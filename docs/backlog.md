@@ -158,3 +158,7 @@ Code review findings, deferred because none is Important and a fix would need th
 
 - **A field on Blizzard's achievement frame** (taint review, older than this work): `Gui/Gui.lua:117` sets `AchievementFrame.ResetPosition`, which the window's Reset position button calls (`Options/Layout.lua:697`). That breaks the rule against fields on Blizzard's frames. The fix: put `ResetAchievementWindowPosition` on `addon.Gui` and call it from the option, as its own work item.
 - **The saved window width is written and never read** (code review): `lib.SetShared("Size", ...)` still stores the width, which the window now takes from the game's. Harmless; drop it with the next change to the saved shape. The removed `HeadingLines` and `ControlsFromCentre` keys were never released, so only test installs hold them.
+
+## From the Bleeding Bloodhoof report (2026-11-02, Discord, docs/work/2026-11-02-bleeding-bloodhoof)
+
+- **Bleeding Bloodhoof (611) shows as Past on Retail although players earn it.** Baine came back to Thunder Bluff by hotfix on 2021-12-17, and the data still ends it at 9.0.1. Decided and planned, parked on branch `fix/2026-11-02-bleeding-bloodhoof` before the build: Retail gets `Obtainable("From", "Date", {2021, 12, 17})` after the 9.0.1 window, and 611 moves out of Shared so Mists keeps no window. The entry leaves this list with that PR.
