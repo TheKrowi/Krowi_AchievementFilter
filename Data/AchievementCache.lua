@@ -100,6 +100,35 @@ local buildCacheHelper = CreateFrame("Frame")
 local co, coMaxDuration, coStart, coStarted, coFinished
 local coOnFinish, coOnDelay = {}, {}
 local maxGapSize = 20000 -- Biggest gap is 19320 in 11.0.5 as of 2024-11-10
+
+local function FinishCache()
+    buildCacheHelper:SetScript("OnUpdate", nil)
+    coFinished = true
+    coStarted = nil
+    addon.Diagnostics.Trace("Cache: Finished loading data")
+    local onFinishes = coOnFinish
+    coOnFinish, coOnDelay = {}, {}
+    for _, onFinish in next, onFinishes do
+        onFinish(criteriaCache)
+    end
+end
+
+-- coroutine.resume returns an error instead of raising it, so the cache hands it to the game's error handler itself,
+-- with the coroutine's stack, and finishes with what it has: the end of the login load still runs
+-- (docs/work/337-handynotes-categories)
+local function ResumeCache(...)
+    local ok, err = coroutine.resume(co, ...)
+    if ok then
+        return
+    end
+    CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(co)))
+    if coFinished then -- a finish callback raised: the cache itself was done
+        buildCacheHelper:SetScript("OnUpdate", nil)
+    else
+        FinishCache()
+    end
+end
+
 -- local biggestGapSize = 0;
 local function HandleAchievements(gapSize, i, highestId, characterGuid)
     while gapSize < maxGapSize or i < highestId do
@@ -124,16 +153,7 @@ local function HandleAchievements(gapSize, i, highestId, characterGuid)
         end
     end
     -- print("Biggest gap size:", biggestGapSize);
-    buildCacheHelper:SetScript("OnUpdate", nil)
-    coFinished = true
-    coStarted = nil
-    addon.Diagnostics.Trace("Cache: Finished loading data")
-    if #coOnFinish >= 1 then
-        for _, onFinish in next, coOnFinish do
-            onFinish(criteriaCache)
-        end
-    end
-    coOnFinish, coOnDelay = {}, {}
+    FinishCache()
 end
 
 function addon.BuildCacheAsync(onFinish, onDelay)
@@ -167,10 +187,10 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     buildCacheHelper:SetScript("OnUpdate", function()
         if co ~= nil then
             coStart = debugprofilestop()
-            coroutine.resume(co, gapSize, i, highestId, characterGuid)
+            ResumeCache(gapSize, i, highestId, characterGuid)
         end
     end)
-    coroutine.resume(co, gapSize, i, highestId, characterGuid)
+    ResumeCache(gapSize, i, highestId, characterGuid)
     addon.Data.SortAchievementIds() -- Achievements are added to the back so we need to make sure the list is sorted again
 end
 

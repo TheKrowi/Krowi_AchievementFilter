@@ -59,7 +59,12 @@ end
 
 function data:RegisterCategoryDataTasks()
     local name = "Category Data: "
-    local v = {{self.LoadDiagnostics.SetSource, "CategoryData"}, KrowiAF.CreateCategories}
+    local v = {{self.LoadDiagnostics.SetSource, "CategoryData"}, KrowiAF.StartCategories}
+    for _, treeName in next, KrowiAF.CategoryTreeOrder do -- a task per tab tree, so a failing tree costs only its tab
+        tinsert(v, {KrowiAF.CreateCategoryTree, treeName})
+    end
+    tinsert(v, KrowiAF.CreatePluginCategoryTrees)
+    tinsert(v, KrowiAF.FinishCategories)
     self.InjectLoadingDebug(v, name .. 1)
     tinsert(self.TasksGroups, 1, v)
 end
@@ -128,6 +133,7 @@ function data.RecountAfterLoad()
 end
 
 local function PostLoadOnPlayerLogin(self, start)
+    self.TasksLoaded = true -- every task ran: a tab without categories now failed to load (AchievementsFrameMixin.lua)
     self.EventsLoaded = true -- every event object exists; Features/EventReminders/Data/EventScheduler.lua waits for this, not for the cache build
     self.LoadDiagnostics:Print()
 

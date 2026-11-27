@@ -38,6 +38,10 @@ Spec: [spec.md](spec.md). Status: accepted
 8. **Changelog.** `## 107.1`, `### Fixed`: "An error in one piece of the addon's data no longer leaves the achievement window without categories; the rest loads."
 9. Set each scenario's `Recorded` to its `Target`. Commit: `fix: a failing data entry no longer stops the login load (#337)`.
 
+## Departures during the build
+- **No `addon.RunTaskProtected`.** The headless data pipeline loads only `Api/`, `Objects/`, `Data/Data.lua`, `Data/LoadDiagnostics.lua` and the data files (`.claude/tools/headless/client-env.lua:260`), not `Data/TaskRunner.lua`, so the export was a do-nothing stub there and `plugin-tree-error` made no plugin categories at all. `CreatePluginCategoryTrees` protects each plugin tree itself (`xpcall` with a file-level tree and fixed functions, the error reported as `TaskFailed` and handed to `CallErrorHandler`), and the runner exports nothing. Changing the pipeline's file list would have changed an existing line of the test tooling (class `harness`).
+- **`plugin-tree-error` counts six good plugins** around the bad one: with one good plugin, table order happened to parse it first and the scenario did not reproduce.
+
 ## Risks
 - **The category ids.** Categories without `:WithId` draw ids in parse order. The five trees keep their order and the plugin pass stays last, so the category snapshot must not change; a diff there is a bug in step 4.
 - **Plugins calling `KrowiAF.CreateCategories`.** None in this repo; it stays as a function that does the four steps, so an outside caller keeps working.

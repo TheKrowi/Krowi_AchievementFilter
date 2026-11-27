@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 107.1
+### Fixed
+- An error in one piece of the addon's data no longer leaves the achievement window without categories; the rest loads
+
 ## 107.0 - 2026-11-27
 ### Changed
 - The addon no longer loads three Ace3 libraries it stopped using (AceTimer, AceSerializer and AceEvent)

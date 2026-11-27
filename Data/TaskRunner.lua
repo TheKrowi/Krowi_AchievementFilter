@@ -1,10 +1,30 @@
 local _, addon = ...
 
+-- A task that raises is handed to the game's error handler with its stack, recorded in the load's diagnostics and
+-- skipped, so one bad entry costs only itself and never stops the load (docs/work/337-handynotes-categories). The task
+-- and its error go through file-level variables, so the protected call allocates nothing per task.
+local currentTask, currentError
+local function RunCurrentTask()
+    if type(currentTask) == "function" then
+        currentTask()
+    elseif type(currentTask) == "table" then
+        currentTask[1](unpack(currentTask, 2, #currentTask))
+    end
+end
+
+local function OnTaskError(err)
+    currentError = err
+    return CallErrorHandler(err)
+end
+
 local function RunTask(task)
-    if type(task) == "function" then
-        task()
-    elseif type(task) == "table" then
-        task[1](unpack(task, 2, #task))
+    currentTask = task
+    local ok = xpcall(RunCurrentTask, OnTaskError)
+    currentTask = nil
+    if not ok then
+        local diagnostics = addon.Data.LoadDiagnostics
+        diagnostics:Report(diagnostics.Kind.TaskFailed, "task", tostring(currentError))
+        currentError = nil
     end
 end
 

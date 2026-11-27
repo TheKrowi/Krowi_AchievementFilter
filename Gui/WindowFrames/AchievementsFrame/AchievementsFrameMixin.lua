@@ -117,7 +117,9 @@ function KrowiAF_AchievementsFrameMixin:OnShow()
 	local selectedCategory = selectedTab.SelectedCategory
 	if not selectedCategory then
 		if not selectedTab:GetCategories() then
-			self.Text:SetText(addon.L["Categories not loaded"]:KAF_InjectAddonName())
+			-- Once the load has run every task, reopening cannot help: this tab's categories failed (Data/TaskRunner.lua)
+			local text = addon.Data.TasksLoaded and addon.L["Categories failed to load"] or addon.L["Categories not loaded"]
+			self.Text:SetText(text:KAF_InjectAddonName())
 		else
 			self.Text:SetText(addon.L["No category selected"])
 		end

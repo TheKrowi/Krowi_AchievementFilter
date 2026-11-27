@@ -25,7 +25,10 @@ loadDiagnostics.Kind = {
     -- A V1 category node that matches no parser branch; it and everything under it is dropped
     UnparsedCategoryNode = "UnparsedCategoryNode",
     -- An event bound to a category id no category file declares
-    UnregisteredCategory = "UnregisteredCategory"
+    UnregisteredCategory = "UnregisteredCategory",
+    -- A task of the login load raised; the error went to the game's error handler and the load skipped the task and
+    -- went on (Data/TaskRunner.lua). Its Detail is the error
+    TaskFailed = "TaskFailed"
 }
 local kind = loadDiagnostics.Kind
 
@@ -49,7 +52,7 @@ function loadDiagnostics.SourceToString(entrySource)
     return entrySource.Registry .. (entrySource.Key ~= nil and (" " .. tostring(entrySource.Key)) or "")
 end
 
-local defectKinds = { kind.UnknownAnchorFunction, kind.MalformedObtainable, kind.UnparsedCategoryNode, kind.UnregisteredCategory }
+local defectKinds = { kind.TaskFailed, kind.UnknownAnchorFunction, kind.MalformedObtainable, kind.UnparsedCategoryNode, kind.UnregisteredCategory }
 
 -- Called once the task groups have run; prints in debug mode only
 function loadDiagnostics:Print()

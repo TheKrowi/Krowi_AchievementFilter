@@ -2976,24 +2976,24 @@ end
 local loaderScenarios = {
     -- groups A (its second task raises, in a timer slice), B and C: the tasks that ran, the finish callback's calls, and
     -- the errors that left the slice they ran in
-    {Name = "task-error-later-groups", Recorded = "ran=a1 finish=0 escaped=1", Target = "ran=a1,a3,b1,c1 finish=1 escaped=0"},
+    {Name = "task-error-later-groups", Recorded = "ran=a1,a3,b1,c1 finish=1 escaped=0", Target = "ran=a1,a3,b1,c1 finish=1 escaped=0"},
     -- the same load: the error handler's calls and what the load recorded
-    {Name = "task-error-reported", Recorded = "handler=0 recorded=none", Target = "handler=1 recorded=TaskFailed@Test A"},
+    {Name = "task-error-reported", Recorded = "handler=1 recorded=TaskFailed@Test A", Target = "handler=1 recorded=TaskFailed@Test A"},
     -- the failing task in the load's first slice, which runs inside the PLAYER_LOGIN handler: the handler's next step
-    {Name = "task-error-first-slice", Recorded = "after=no ran=a1", Target = "after=yes ran=a1,a3,b1,c1"},
+    {Name = "task-error-first-slice", Recorded = "after=yes ran=a1,a3,b1,c1", Target = "after=yes ran=a1,a3,b1,c1"},
     -- three groups without an error: the order and one finish, unchanged by the fix
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
     -- the real data load with the PvP tree replaced by an injection whose target key does not exist: which tabs have
     -- categories
-    {Name = "category-tree-error", Recorded = "Achievements=yes Expansions=yes Events=yes PvP=no Specials=no",
+    {Name = "category-tree-error", Recorded = "Achievements=yes Expansions=yes Events=yes PvP=no Specials=yes",
         Target = "Achievements=yes Expansions=yes Events=yes PvP=no Specials=yes"},
     -- the real data load with seven plugin trees, one an injection whose target key does not exist: how many of the six
     -- good ones made their category, and how many of the five tabs have categories
-    {Name = "plugin-tree-error", Recorded = "plugins=2/6 tabs=5", Target = "plugins=6/6 tabs=5"},
+    {Name = "plugin-tree-error", Recorded = "plugins=6/6 tabs=5", Target = "plugins=6/6 tabs=5"},
     -- the text of a tab without categories while the load runs and once it has finished
-    {Name = "window-text-after-failure", Recorded = "before=Categories not loaded after=Categories not loaded", Target = "before=Categories not loaded after=Categories failed to load"},
+    {Name = "window-text-after-failure", Recorded = "before=Categories not loaded after=Categories failed to load", Target = "before=Categories not loaded after=Categories failed to load"},
     -- the cache's work raises: the error handler's calls and the finish callbacks' calls
-    {Name = "cache-error", Recorded = "handler=0 finish=0", Target = "handler=1 finish=1"},
+    {Name = "cache-error", Recorded = "handler=1 finish=1", Target = "handler=1 finish=1"},
 }
 
 suites.loader = function(c)

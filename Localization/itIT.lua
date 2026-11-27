@@ -7,6 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Categories failed to load"] = [=[{addonName} non è riuscito a caricare le categorie di questa scheda.
+Segnalalo insieme agli errori Lua di BugSack.]=]
+L["Categories not loaded"] = [=[{addonName} non è ancora caricato del tutto.
+Chiudi e riapri la finestra delle Imprese per aggiornare le categorie.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
