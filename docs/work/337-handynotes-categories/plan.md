@@ -1,5 +1,5 @@
 # Plan: Categories never load on Retail with HandyNotes: Dragonflight enabled
-Spec: [spec.md](spec.md). Status: draft
+Spec: [spec.md](spec.md). Status: accepted
 
 ## Files that change
 | File | Change |
