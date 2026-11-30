@@ -7,7 +7,7 @@ This brief covers only KAF's own layer. The general rules are the global layer, 
 | Layer | Where it lives | Covers |
 |---|---|---|
 | Global | `ai-native-sdlc` skill, `~/.claude/CLAUDE.md` | the brief, follow-ups, closing, enforcement, git and merging, messages, recurring work, Windows |
-| WoW kit | `Krowi_ClaudeKit`: `krowi:process-issue`, its gate table, `Measure-Gates.ps1`, `Guard-ToolUse.ps1`, `WowAddons.md` | what the enrolled Krowi repos share: how the gates map onto the signature, the plan and merge cells, the gate log, the guard, the game loop, releases |
+| WoW kit | `Krowi_ClaudeKit`: `krowi:process-issue`, `Guard-ToolUse.ps1`, `Get-ChangeClass.ps1`, `WowAddons.md` | what the Krowi repos share: the kit's adaptation, the class check at the merge, the guard, the game loop, releases |
 | KAF | `CLAUDE.md`, `.claude/rules/`, `docs/sdlc-playbook.md`, the data skills | what only this repo has |
 
 ## What you want and why
@@ -16,11 +16,13 @@ You decide what gets built, sign one brief for it, and the agent carries it to d
 
 ## What KAF adopts
 
-The global layer as a whole and the kit brief's decisions (K1 to K7) once signed. Only what KAF adds is written here.
+The global layer as a whole and the kit brief's decisions once signed (its lean option, K9). Only what KAF adds is written here.
 
 - **Follow-ups:** in the work folder's `plan.md`, as the kit brief says.
+- **No gate log for new work** (kit K9). KAF's existing `gates.md` files stay as history.
+- **The plan stops only on harness work** (kit K2).
 - **Test set before closing:** only the suites the change can affect (Krowi, 2026-11-07). The full in-game gate runs before a release only (`.claude/rules/release.md`).
-- **Merging:** the global default with the kit's cells: the agent merges once the done-when checks that can be proven before the merge pass, after the look gate on GUI work; harness merges ask (global D7-A, kit K3).
+- **Merging:** the agent merges once the done-when checks that can be proven before the merge pass, after the look gate on GUI work. Harness merges go to Krowi, and the guard enforces that at `gh pr merge` from the PR's diff (global D7-A, kit K3 and K10).
 
 ## Where KAF is stricter
 
@@ -30,7 +32,7 @@ The global layer as a whole and the kit brief's decisions (K1 to K7) once signed
 - **The before-run gate** on GUI work stays (`docs/sdlc-playbook.md`).
 - **Return points no signature covers:**
   - the in-game look check (`ask*`);
-  - merging harness changes (`ask*`);
+  - merging harness changes (the guard asks or refuses, kit K10);
   - the release go, on every release (no standing permission, global D9);
   - starting a client when there was input in the last 5 minutes;
   - ticks at character select on Krowi's own character;
@@ -39,17 +41,16 @@ The global layer as a whole and the kit brief's decisions (K1 to K7) once signed
 
 ## Done when
 
-1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. `Gate log: enrolled` and `--stability stable` move too, once the kit's tools read them from the playbook (kit brief, done-when 4a). The playbook also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; `CLAUDE.md` never named it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
+1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. The `Gate log: enrolled` line goes, since no gate log is kept for new work. `--stability stable` stays in `CLAUDE.md` until the kit's tools read the playbook (the kit's next brief). `CLAUDE.md` now also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; today it never names it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
 2. The `work-items` lint rule accepts a brief and a plan in new work folders, and the old intent/spec/plan files in existing ones. Its messages name the global skill's templates instead of the kit's, which leave the kit. Evidence: one fixture folder of each kind passes, and one broken folder of each kind fails.
 3. This brief moves into its work folder, next to the test-gating handoff and its phase 1 result, which today sit in the agent's memory. Evidence: `git log`.
 4. The open follow-ups in the agent's memory (the 12.1.7 recheck, Bleeding Bloodhoof, #337) are `Check after:` lines in their work folders' `plan.md`, and their memory entries are removed. Evidence: the memory index and the diff.
-5. The 18 gate rows named `build` or `test` in 4 work folders (feature-split-poc, reward-preview-texts, right-click-menu, event-reminders) carry the kit gate each one records. Evidence: `Measure-Gates.ps1` reports no malformed rows for KAF.
 
 ## Decisions
 
 | # | Question | Options (recommendation first) | Answer |
 |---|---|---|---|
-| D1 | The plan gate | Decided in the kit brief (K2), since the cells are the kit's. | — |
+| D1 | The plan gate | Decided in the kit brief (K2), since the cells are the kit's. | No plan stop except harness (Krowi, kit K2). |
 | D2 | Do the kit's changes go in this brief? | **B. A separate `Krowi_ClaudeKit` brief**, because the kit serves every enrolled repo. A: here. | Written: `Krowi_ClaudeKit` `docs/work/2026-11-30-way-of-working/brief.md`. |
 | D3 | Where this brief lives until the lint accepts it | **A. `docs/briefs/`**, for this brief only: a work folder without `intent.md` fails the `work-items` rule today; item 3 moves it once item 2 lands. B. A work folder now. | — |
 | D4 | Merging | B: follow the global self-merge default, with the look gate before GUI merges and harness merges asking. A: keep asking for every merge. | **B**: the signed global brief, stage 5 and D7-A. |
@@ -67,7 +68,7 @@ For this change itself:
 
 ## Known gaps
 
-- **The kit's guard fails open.** `Guard-ToolUse.ps1` exits 0 on any internal error (its `catch`), so a guard error lets the call through. It also guards pushes, `gh` writes and the release path, which the global playbook says fail closed, so this is a known difference from the global layer. The fix is the kit's next brief; the PA hook pilot has shown how (`|| exit 2` registration, exit 2 in the `catch`).
+- **The kit's guard fails open, except at the merge.** After the kit brief, `gh pr merge` fails closed (kit done-when 5). Every other call still goes through when `Guard-ToolUse.ps1` errors, pushes, `gh` writes and the release path included, which the global playbook says fail closed. That is a known difference from the global layer until the kit's next brief.
 - **Unattended runs have no boundary yet.** No per-job allow list, no settings profile, no wrapper. Nothing unattended starts before that brief.
 
 ## Rules nothing enforces
@@ -80,12 +81,12 @@ Accepted knowingly.
 | The style of player-facing text (changelog, descriptions, setting names) | It is a judgement; `REVIEW.md` checks it at review. |
 | Ask Krowi before a client start when there was input in the last 5 minutes | `Send-GameInput.ps1 -State` reports the idle time, but the asking is an instruction. |
 | A guard hook that times out does not block | A timeout kills the hook and the call goes through, wrapped or not (proven by the PA hook pilot, 2026-11-30). |
-| The kit's guard lets a call through on an internal error | A known difference from the global layer until the kit's next brief; see Known gaps. |
-| Harness merges and GUI merges before the look gate wait for Krowi | Branch protection on `main` requires a pull request but 0 approvals, and the allow rule for `gh pr merge` skips the auto-mode classifier. The gate table and the instructions hold it. |
+| The kit's guard lets a call through on an internal error, except `gh pr merge` | A known difference from the global layer until the kit's next brief; see Known gaps. |
+| A GUI change waits for the in-game look check before it merges | The guard checks a merge's class, not whether Krowi has looked; the skill and the playbook hold it. Harness merges, by contrast, are enforced by the guard (kit done-when 4). |
 
 ## Rollout
 
-After the kit brief is merged: one PR in this repo with items 1 to 5. It changes the lint rule and the instruction files, so it is class `harness`, and you merge it. No release is needed: `docs/` and `.claude/` never ship.
+After the kit brief is merged: one PR in this repo with items 1 to 4. It changes the lint rule and the instruction files, so it is class `harness`, and you merge it. No release is needed: `docs/` and `.claude/` never ship.
 
 ## Undo
 
@@ -96,11 +97,12 @@ Revert the PR. Work folders written in the new format keep working, because the 
 1. Sign the kit brief, then this one.
 2. Merge the kit brief's PR and this repo's PR (both harness).
 
-Your signature covers these go-aheads: a branch, commits, a push and a PR in this repo; editing `CLAUDE.md`, `docs/sdlc-playbook.md`, the `work-items` lint rule and its fixtures, and the gate rows of item 5; moving and removing the agent's memory files for this repo.
+Your signature covers these go-aheads: a branch, commits, a push and a PR in this repo; editing `CLAUDE.md`, `docs/sdlc-playbook.md`, the `work-items` lint rule and its fixtures; moving and removing the agent's memory files for this repo.
 
 ## Out of scope
 
 - any change to addon code;
 - the test-gating phases 2 to 4;
 - the unattended profile, the watcher and schedules;
-- any gate change beyond the kit brief's.
+- any gate change beyond the kit brief's;
+- the 18 gate rows named `build`/`test` in 4 old work folders, which stay as history now that no gate log is kept for new work.
