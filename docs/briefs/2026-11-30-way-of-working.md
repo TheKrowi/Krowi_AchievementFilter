@@ -31,13 +31,13 @@ All of it, sections 2 to 9. Only what KAF adds is written here.
 - **Undo:** a saved-variable migration runs one way, so a brief that adds one says how it is reversed.
 - **Return points no signature covers:**
   - the in-game look check (`ask*`, never relaxes);
-  - merging, if D4 keeps it asking;
+  - merging harness changes (`ask*`, D4);
   - the release go;
   - starting a client when there was input in the last 5 minutes;
   - ticks at character select on Krowi's own character;
   - the remote-desktop click;
   - adding allow rules.
-- **Git:** a signed brief covers pushing its own branch, as in the shared file. The shared file allows self-merge by default (§6). Today KAF and the kit tighten that: `CLAUDE.md`, `WowAddons.md` and the kit's gate table (merge `ask` in every row) say merging waits for Krowi. D4 decides whether KAF keeps that.
+- **Git:** a signed brief covers pushing its own branch, as in the shared file. KAF follows the shared self-merge default (§6, D4): the agent merges once the done-when checks that can be proven before the merge pass, after the look gate on GUI work. `CLAUDE.md`, `WowAddons.md` and the kit's gate table still say merging waits for Krowi until item 1 and the kit brief change them.
 
 ## Done when
 
@@ -54,7 +54,7 @@ All of it, sections 2 to 9. Only what KAF adds is written here.
 | D1 | The plan gate. The shared file has none by default; the kit asks for the plan on fix/gui, feature, saved-data, library and harness work. | A: drop it everywhere except harness (`ask*`). B: keep the kit's plan cells until `Measure-Gates` shows each has 10 answers with the last 8 taken; the signature covers whatever the brief names. | **B.** It is your own rule ("don't relax a gate early"). Feature and library plans were always taken so far, but on fewer than 10 answers; fix/gui was not taken twice in 5. |
 | D2 | Do the kit's changes go in this brief? | A: here. B: a separate `Krowi_ClaudeKit` brief. | **B.** The kit's `process-issue`, gate table, `Gates.ps1` and `Measure-Gates.ps1` serve all 5 enrolled repos, and KEVU adopts the same change. The kit brief maps the old gate names (intent, scope, design) onto the signature, keeps existing work folders in the old format, and gives the guard a fail-closed mode for unattended runs. The KAF session writes it once the shared layer is signed. |
 | D3 | Where a brief lives until the lint accepts it | A: `docs/briefs/`. B: a work folder now. | **A, for this brief only.** A work folder without `intent.md` fails the `work-items` rule today; item 3 moves it once item 2 lands. |
-| D4 | Merging. The shared file now allows self-merge once the done-when checks pass; KAF and the kit ask today. | A: keep asking, stated as KAF's tightening. B: adopt the shared default; the look gate (`ask*`) still comes before the merge on GUI work, and the release stays its own gate. Harness merges keep `ask*`. | **B.** Nothing on `main` reaches players before a release, and the release never relaxes. By your 10/8 rule no class is ready yet: data, fix/logic, fix/gui and feature have 5 merge answers each, all taken, and library 4 of 5. You set the shared default yourself, which overrides that rule here; if you would rather wait for the evidence, A until each class reaches 10/8. The kit's gate table, `WowAddons.md` and `CLAUDE.md` change with it, through the kit brief (D2) and done-when item 1. |
+| D4 | Merging. The shared file allows self-merge once the done-when checks pass; KAF and the kit asked until now. | A: keep asking, stated as KAF's tightening. B: adopt the shared default; the look gate (`ask*`) still comes before the merge on GUI work, and the release stays its own gate. Harness merges keep `ask*`. | **Decided: B** (Krowi, 2026-11-30: all repos follow the self-merge default; shared file §6). The kit's gate table, `WowAddons.md` and `CLAUDE.md` change with it, through the kit brief (D2) and done-when item 1. |
 
 ## Known gaps
 
@@ -72,7 +72,7 @@ Accepted knowingly.
 | Ask Krowi before a client start when there was input in the last 5 minutes | `Send-GameInput.ps1 -State` reports the idle time, but the asking is an instruction. |
 | A guard hook that times out does not block | A timeout kills the hook and the call goes through (shared §5; to be confirmed by the PA pilot). |
 | The kit's guard lets a call through on an internal error | By design for lint guards; see Known gaps. |
-| Merging waits for Krowi (if D4 is A) | Branch protection on `main` requires a pull request but 0 approvals, and your allow rule for `gh pr merge` skips the auto-mode classifier. Only the instructions hold it. |
+| Harness merges wait for Krowi (D4) | Branch protection on `main` requires a pull request but 0 approvals, and your allow rule for `gh pr merge` skips the auto-mode classifier. Only the gate table and the instructions hold it. |
 
 ## What KAF needs from the PA hook pilot
 
@@ -90,7 +90,7 @@ Revert the PRs. Work folders written in the new format during the trial keep wor
 
 ## Needs you
 
-1. Sign the shared layer first (shared file, steps 0 to 3), then this brief, with D1 and D4 decided.
+1. Sign the shared layer first (shared file, steps 0 to 3), then this brief, with D1 decided.
 2. Merge this brief's own PRs: they change the merge rule itself, so they merge under today's rule.
 
 Your signature covers these go-aheads: a branch, commits and a push in this repo; editing `CLAUDE.md`, `docs/sdlc-playbook.md`, the `work-items` lint rule and its fixtures; moving and removing the agent's memory files for this repo; writing the kit brief.
