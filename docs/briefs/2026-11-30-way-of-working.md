@@ -56,7 +56,7 @@ The global layer as a whole and the kit brief's decisions (K1 to K6) once signed
 
 ## Known gaps
 
-- **The kit's guard fails open.** `Guard-ToolUse.ps1` exits 0 on any internal error (its `catch`), so a guard error lets the call through. That is right for a lint guard; an unattended run's boundary needs it closed. It comes with the kit's next brief, after the PA hook pilot.
+- **The kit's guard fails open.** `Guard-ToolUse.ps1` exits 0 on any internal error (its `catch`), so a guard error lets the call through. It also guards pushes, `gh` writes and the release path, which the global playbook says fail closed, so this is a known difference from the global layer, fixed in the kit's next brief after the PA hook pilot.
 - **Unattended runs have no boundary yet.** No per-job allow list, no settings profile, no wrapper. Nothing unattended starts before that brief.
 
 ## Rules nothing enforces
@@ -69,7 +69,7 @@ Accepted knowingly.
 | The style of player-facing text (changelog, descriptions, setting names) | It is a judgement; `REVIEW.md` checks it at review. |
 | Ask Krowi before a client start when there was input in the last 5 minutes | `Send-GameInput.ps1 -State` reports the idle time, but the asking is an instruction. |
 | A guard hook that times out does not block | A timeout kills the hook and the call goes through (global playbook, *pilot pending*). |
-| The kit's guard lets a call through on an internal error | By design for lint guards; see Known gaps. |
+| The kit's guard lets a call through on an internal error | A known difference from the global layer until the kit's next brief; see Known gaps. |
 | Harness merges and GUI merges before the look gate wait for Krowi | Branch protection on `main` requires a pull request but 0 approvals, and the allow rule for `gh pr merge` skips the auto-mode classifier. The gate table and the instructions hold it. |
 
 ## Rollout
