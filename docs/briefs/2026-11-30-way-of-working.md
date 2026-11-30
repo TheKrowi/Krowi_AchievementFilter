@@ -16,7 +16,7 @@ You decide what gets built, sign one brief for it, and the agent carries it to d
 
 ## What KAF adopts
 
-The global layer as a whole and the kit brief's decisions (K1 to K6) once signed. Only what KAF adds is written here.
+The global layer as a whole and the kit brief's decisions (K1 to K7) once signed. Only what KAF adds is written here.
 
 - **Follow-ups:** in the work folder's `plan.md`, as the kit brief says.
 - **Test set before closing:** only the suites the change can affect (Krowi, 2026-11-07). The full in-game gate runs before a release only (`.claude/rules/release.md`).
@@ -39,7 +39,7 @@ The global layer as a whole and the kit brief's decisions (K1 to K6) once signed
 
 ## Done when
 
-1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. `Gate log: enrolled` and `--stability stable` move too, once the kit's tools read them from the playbook (kit brief, done-when 4a). The playbook also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; `CLAUDE.md` never named it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
+1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. `Gate log: enrolled` and `--stability stable` move too, once the kit's tools read them from the playbook (kit brief, done-when 4a). The playbook also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; `CLAUDE.md` never named it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
 2. The `work-items` lint rule accepts a brief and a plan in new work folders, and the old intent/spec/plan files in existing ones. Its messages name the global skill's templates instead of the kit's, which leave the kit. Evidence: one fixture folder of each kind passes, and one broken folder of each kind fails.
 3. This brief moves into its work folder, next to the test-gating handoff and its phase 1 result, which today sit in the agent's memory. Evidence: `git log`.
 4. The open follow-ups in the agent's memory (the 12.1.7 recheck, Bleeding Bloodhoof, #337) are `Check after:` lines in their work folders' `plan.md`, and their memory entries are removed. Evidence: the memory index and the diff.
@@ -53,6 +53,17 @@ The global layer as a whole and the kit brief's decisions (K1 to K6) once signed
 | D2 | Do the kit's changes go in this brief? | **B. A separate `Krowi_ClaudeKit` brief**, because the kit serves every enrolled repo. A: here. | Written: `Krowi_ClaudeKit` `docs/work/2026-11-30-way-of-working/brief.md`. |
 | D3 | Where this brief lives until the lint accepts it | **A. `docs/briefs/`**, for this brief only: a work folder without `intent.md` fails the `work-items` rule today; item 3 moves it once item 2 lands. B. A work folder now. | — |
 | D4 | Merging | B: follow the global self-merge default, with the look gate before GUI merges and harness merges asking. A: keep asking for every merge. | **B**: the signed global brief, stage 5 and D7-A. |
+
+## Areas of concern
+
+For this change itself:
+- **Data leaving the machine:** only the PR on the public KAF repo. It holds process text and file names, no player or account data.
+- **Money, live devices:** none.
+- **Anything irreversible:** removing the agent's memory entries (item 4). Each entry's content goes into its work folder in the same commit first, so nothing is lost.
+- **Taint and secret values, clients, plugins and skins, saved variables, locales, background jobs:** none. No addon code, saved variable or locale file changes.
+- **Data snapshots and the headless pipeline:** none. Only the `work-items` lint rule and its fixtures change.
+- **Work folders in flight** (`fix/337-loader-hardening`, the test-gating work) keep the old format, which the lint still accepts (item 2).
+- **The before-run gate and the in-game look check** are unchanged.
 
 ## Known gaps
 
