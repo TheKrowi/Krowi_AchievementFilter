@@ -67,7 +67,7 @@ For this change itself:
 
 ## Known gaps
 
-- **The kit's guard fails open.** `Guard-ToolUse.ps1` exits 0 on any internal error (its `catch`), so a guard error lets the call through. It also guards pushes, `gh` writes and the release path, which the global playbook says fail closed, so this is a known difference from the global layer, fixed in the kit's next brief after the PA hook pilot.
+- **The kit's guard fails open.** `Guard-ToolUse.ps1` exits 0 on any internal error (its `catch`), so a guard error lets the call through. It also guards pushes, `gh` writes and the release path, which the global playbook says fail closed, so this is a known difference from the global layer. The fix is the kit's next brief; the PA hook pilot has shown how (`|| exit 2` registration, exit 2 in the `catch`).
 - **Unattended runs have no boundary yet.** No per-job allow list, no settings profile, no wrapper. Nothing unattended starts before that brief.
 
 ## Rules nothing enforces
@@ -79,7 +79,7 @@ Accepted knowingly.
 | Run only the suites the change can affect | No tool knows which suites a change can reach. |
 | The style of player-facing text (changelog, descriptions, setting names) | It is a judgement; `REVIEW.md` checks it at review. |
 | Ask Krowi before a client start when there was input in the last 5 minutes | `Send-GameInput.ps1 -State` reports the idle time, but the asking is an instruction. |
-| A guard hook that times out does not block | A timeout kills the hook and the call goes through (global playbook, *pilot pending*). |
+| A guard hook that times out does not block | A timeout kills the hook and the call goes through, wrapped or not (proven by the PA hook pilot, 2026-11-30). |
 | The kit's guard lets a call through on an internal error | A known difference from the global layer until the kit's next brief; see Known gaps. |
 | Harness merges and GUI merges before the look gate wait for Krowi | Branch protection on `main` requires a pull request but 0 approvals, and the allow rule for `gh pr merge` skips the auto-mode classifier. The gate table and the instructions hold it. |
 
