@@ -41,7 +41,7 @@ The global layer as a whole and the kit brief's decisions once signed (its lean 
 
 ## Done when
 
-1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. The `Gate log: enrolled` line goes, since no gate log is kept for new work. `--stability stable` stays in `CLAUDE.md` until the kit's tools read the playbook (the kit's next brief). `CLAUDE.md` now also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; today it never names it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
+1. `docs/sdlc-playbook.md` takes the shape every repo now has (kit brief, K4). It has a *Builds on: krowi:process-issue* line, *Project adaptation* with each item a value or "as krowi:process-issue", and *Stricter rules*: the scenario suites, the before-run gate, the review passes and the rules above. Its *Rules nothing enforces* item holds the list under that heading below. Today it is a 118-line copy of the old global playbook, which drifts. The lifecycle facts in `CLAUDE.md` (*Work items and GitHub*, *Which suites to run*) move into it. The `Gate log: enrolled` line goes, since no gate log is kept for new work. `--stability stable` stays in `CLAUDE.md` until the kit's tools read the playbook (the kit's next brief). `CLAUDE.md` now also names `.claude/release-gate.ps1`, so the release preflight stops if that file is ever lost; today it never names it. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
 2. The `work-items` lint rule accepts a brief and a plan in new work folders, and the old intent/spec/plan files in existing ones. Its messages name the global skill's templates instead of the kit's, which leave the kit. Evidence: one fixture folder of each kind passes, and one broken folder of each kind fails.
 3. This brief moves into its work folder, next to the test-gating handoff and its phase 1 result, which today sit in the agent's memory. Evidence: `git log`.
 4. The open follow-ups in the agent's memory (the 12.1.7 recheck, Bleeding Bloodhoof, #337) are `Check after:` lines in their work folders' `plan.md`, and their memory entries are removed. Evidence: the memory index and the diff.
@@ -73,7 +73,9 @@ For this change itself:
 
 ## Rules nothing enforces
 
-Accepted knowingly.
+**This work relies on one:** the guard lets a call through on an internal error, except `gh pr merge`. This brief's pushes and its PR pass through that guard. Its lint and instruction changes go to Krowi as a harness merge, so a guard error cannot merge them unseen.
+
+The lasting rules below go into the playbook's *Rules nothing enforces* item (done-when 1), where the global template keeps them. Accepted knowingly:
 
 | Rule | Why nothing enforces it |
 |---|---|
