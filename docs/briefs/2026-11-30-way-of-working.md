@@ -39,7 +39,7 @@ The global layer as a whole and the kit brief's decisions (K1 to K6) once signed
 
 ## Done when
 
-1. `docs/sdlc-playbook.md` and `CLAUDE.md` describe the brief flow and the merge rule, and point to the global layer and the kit for the rest. "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
+1. `docs/sdlc-playbook.md` holds only what KAF adds beyond the kit: the scenario suites, the before-run gate, the review passes and the stricter rules above. One line points to `krowi:process-issue` for the rest. Today it is a 118-line copy of the old global playbook, which drifts. `CLAUDE.md` describes the brief flow and the merge rule, and "Merge only when the maintainer says so" is gone. Evidence: the diff, and `Check-Repo.ps1` passes its `instructions` rule.
 2. The `work-items` lint rule accepts a brief and a plan in new work folders, and the old intent/spec/plan files in existing ones. Evidence: one fixture folder of each kind passes, and one broken folder of each kind fails.
 3. This brief moves into its work folder, next to the test-gating handoff and its phase 1 result, which today sit in the agent's memory. Evidence: `git log`.
 4. The open follow-ups in the agent's memory (the 12.1.7 recheck, Bleeding Bloodhoof, #337) are `Check after:` lines in their work folders' `plan.md`, and their memory entries are removed. Evidence: the memory index and the diff.
