@@ -2,7 +2,7 @@
 Asked by Krowi (maintainer), 2026-11-30. Source: rollout step 10 of the signed global brief.
 Status: draft
 
-This brief covers only KAF's own layer. The general rules are the global layer, live since 2026-11-30: the `ai-native-sdlc` skill and `~/.claude/CLAUDE.md`, versioned in `C:\git\claude-global` (its signed brief: `docs/work/2026-11-30-shared-way-of-working/brief.md`). What the WoW repos share is the kit's brief: `Krowi_ClaudeKit`, `docs/work/2026-11-30-way-of-working/brief.md`, signed by Krowi on 2026-11-30, with its PR TheKrowi/Krowi_ClaudeKit#33 open. Where KAF follows a layer above, this brief points to it; where KAF is stricter, it says so.
+This brief covers only KAF's own layer. The general rules are the global layer, live since 2026-11-30: the `ai-native-sdlc` skill and `~/.claude/CLAUDE.md`, versioned in `C:\git\claude-global` (its signed brief: `docs/work/2026-11-30-shared-way-of-working/brief.md`). What the WoW repos share is the kit's brief: `Krowi_ClaudeKit`, `docs/work/2026-11-30-way-of-working/brief.md`, signed by Krowi on 2026-11-30 and merged on 2026-12-02 (TheKrowi/Krowi_ClaudeKit#33, merge commit 5a7a934). Where KAF follows a layer above, this brief points to it; where KAF is stricter, it says so.
 
 | Layer | Where it lives | Covers |
 |---|---|---|
@@ -16,7 +16,7 @@ You decide what gets built, sign one brief for it, and the agent carries it to d
 
 ## What KAF adopts
 
-The global layer as a whole and the kit brief's decisions once signed (its lean option, K9). Only what KAF adds is written here.
+The global layer as a whole and the kit brief's decisions (its lean option, K9). Only what KAF adds is written here.
 
 - **Follow-ups:** in the work folder's `plan.md`, as the kit brief says.
 - **No gate log for new work** (kit K9). KAF's existing `gates.md` files stay as history.
@@ -88,7 +88,7 @@ The lasting rules below go into the playbook's *Rules nothing enforces* item (do
 
 ## Rollout
 
-After the kit brief is merged: one PR in this repo with items 1 to 4. It changes the lint rule and the instruction files, so it is class `harness`, and you merge it. No release is needed: `docs/` and `.claude/` never ship.
+The kit brief is merged, so the next step is one PR in this repo with items 1 to 4. It changes the lint rule and the instruction files, so it is class `harness`, and you merge it. No release is needed: `docs/` and `.claude/` never ship.
 
 ## Undo
 
@@ -96,9 +96,8 @@ Revert the PR. Work folders written in the new format keep working, because the 
 
 ## Needs you
 
-1. Merge the kit's PR TheKrowi/Krowi_ClaudeKit#33.
-2. Sign this brief, with D3.
-3. Merge this repo's PR (harness: the guard asks you).
+1. Sign this brief, with D3.
+2. Merge this repo's PR (harness: the guard asks you).
 
 Your signature covers these go-aheads: a branch, commits, a push and a PR in this repo; editing `CLAUDE.md`, `docs/sdlc-playbook.md`, the `work-items` lint rule and its fixtures; moving and removing the agent's memory files for this repo.
 
