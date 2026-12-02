@@ -62,5 +62,21 @@ Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Wr
 - Done when 3: `git log --follow docs/work/2026-11-30-way-of-working/brief.md`.
 - Done when 4: the memory index without the four lines. `KROWI_TODAY=2026-12-09` with the kit's `Get-RepoDueFollowUps` on this checkout lists the three lines; after the merge, the next session start on `main` lists them.
 
+## Where the build departed
+
+- **Late old-shape folders fail.** An old-shape folder dated 2026-11-30 or later fails the rule (a `/code-review` finding). No branch, local or remote, holds such a folder, checked 2026-12-02.
+- **More fixtures.** Four more fail fixtures (neither file, both shapes, a bad name, a late old shape) and a check that the pass fixtures exist (`/code-review`).
+- **The `gh` line in `CLAUDE.md`** now says merging follows `krowi:process-issue` stage 5, in place of "merging is not among them".
+- **The playbook's release item** points to `.claude/rules/release.md` instead of listing the gate's runs (`/code-review`: the list left out the matrix run).
+- **Quoted follow-up lines.** The lines quoted in this plan lost their `Check after:` prefix, which the kit's reader counts wherever it stands.
+- **`docs/harness-roadmap.md`** keeps its references to the playbook's old stages as history.
+
+## Results
+
+- `Test-WorkItems.ps1`: PASS, with 2 pass and 6 fail fixtures. The new rule gives 0 findings on today's folders, as the old one did.
+- `Check-Repo.ps1`, whole tree: 0 errors, 0 warnings (`instructions` included).
+- The kit's `Get-RepoDueFollowUps` on this branch, dated 2026-12-09: exactly the four `Check after:` lines.
+- `/code-review` (medium): six nits, all fixed in `feb0094f`.
+
 ## Follow-ups
 Check after: 2026-12-03 | Done when 4 | a session opened on main after the merge shows the 12.1.7 and Bleeding Bloodhoof lines from the SessionStart hook
