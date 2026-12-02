@@ -10,6 +10,7 @@ The everyday commands and the rules these tools enforce are in `CLAUDE.md` (Buil
 |---|---|
 | `KitPath.ps1` | finds the kit for the scripts below (next to the main checkout, or `$env:KROWI_CLAUDEKIT` to test a kit worktree) and throws when it is missing |
 | `Check-Repo.ps1` | the repo lint; `Check-Repo.globals`, `Check-Repo.jobs`, `Check-Repo.ignore`, `Check-Repo.removed-api` and `Check-Repo.deprecated-api` are its data files |
+| `WorkItems.ps1`, `Test-WorkItems.ps1` | the `work-items` rule, which `Check-Repo.ps1` dot-sources, and its test: every folder in `fixtures/work-items/pass` gives no finding, every folder in `fixtures/work-items/fail` exactly the findings the test lists (one of each shape) |
 | `headless/load-data.lua` | the data load for both clients, headless |
 | `headless/run-tests.lua` | the scenario suites in `Tests/`, headless |
 | `headless/snapshot-categories.lua` | the category tree baselines in `headless/snapshots/` |
@@ -86,7 +87,7 @@ The kit carries Lua 5.1.5 (`$kit\tools\lua51\lua.exe`, `luac.exe`), the exact in
 | `instructions` | `CLAUDE.md` stays within 16 KB and 200 lines, each `.claude/rules/*.md` within 8 KB and opens with `---` frontmatter holding a `paths:` key (without it a rule loads into every call); always on |
 | `zone-decisions` | the zone-decisions log `raw/ZoneDataDecisions.md` agrees with the ZoneData files |
 | `mapverifier` | the Map Verifier CSV `raw/MapVerifier.csv` is valid and in canonical form |
-| `work-items` | the work-item folders under `docs/work/`: folder name, titles, status line, required headings (the kit's `skills/process-issue/templates/`) |
+| `work-items` | the work-item folders under `docs/work/`: folder name, titles, status line, required headings; a `brief.md` and `plan.md` from the global `ai-native-sdlc` skill's `templates/`, or in a folder from before 2026-11-30 its `intent.md`, `spec.md` and `plan.md` (`WorkItems.ps1`, tested by `Test-WorkItems.ps1`) |
 | `category-node-shape` | no V1 category node starts with a boolean (`{ name, true, ... }`, never `{ true, name, ... }`) |
 | `category-snapshot` | the category tree each client builds matches the baseline in `headless/snapshots/` |
 | `data-snapshot` | the achievements, zone placements and registries each client builds match their baselines in `headless/snapshots/` |

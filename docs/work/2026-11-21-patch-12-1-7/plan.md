@@ -46,3 +46,6 @@ Requirements 1, 3 and 4 by the Achievements snapshot diff and verify; 2 by the h
 - Look gate on the 12.1.7 PTR (Krowiwo, 2026-11-22): approved.
 - In game: Retail 12.1.5 options 37, special 27, navigation 10, tooltip 4 passed; Mists 5.5.4 options 37, special 27 passed; nothing failed; no addon error in BugGrabber on either.
 - Taint review: none found.
+
+## Follow-ups
+Check after: 2026-12-01 | live recheck | 12.1.7 is live: Find-NewAchievements.ps1 on live 12.1.7 against 12.1.5.70961 and Verify-AchievementData.ps1 on Midnight show nothing changed since the PTR, or a data release carries the changes; the agent translations of "Echoes of the Worldcore" and "Traveling Raven" are swapped for Blizzard's

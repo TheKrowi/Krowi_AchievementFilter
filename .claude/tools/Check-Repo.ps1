@@ -85,10 +85,10 @@
                                  ($Ids/$Terms/$Names = @(), $Table/$Name = ""), param() defaults included
       pinned-build     [Warning] no skill or raw/ script types a game build ($build = "12..."); builds come
                                  from Krowi_ClaudeKit's tools/Get-WowBuilds.ps1
-      work-items       [Warning] docs/work/<issue>-<slug>/ folders follow docs/sdlc-playbook.md: folder
-                                 name, an intent.md, no plan.md without a spec.md, and in each file the
-                                 template's title (Krowi_ClaudeKit's skills/process-issue/templates/), a
-                                 Status: draft|accepted|done line and its headings
+      work-items       [Warning] docs/work/<issue>-<slug>/ folders follow docs/sdlc-playbook.md (WorkItems.ps1,
+                                 its fixtures Test-WorkItems.ps1): folder name; a brief.md and plan.md with
+                                 the global ai-native-sdlc templates' titles, status lines and headings, or
+                                 in a folder from before 2026-11-30 its intent.md, spec.md and plan.md
       instructions     [Warning] CLAUDE.md stays within 16 KB and 200 lines, each .claude/rules/*.md within 8 KB
                                  and opens with '---' frontmatter holding a paths: key; always on
       bom              [Warning] no UTF-8 byte order mark (.editorconfig: utf-8), in the addon files and in the
@@ -1155,44 +1155,12 @@ foreach ($script in @(Get-ChildItem -Path (Join-Path $root '.claude\skills') -Re
 Write-Timing 'pinned-build'
 
 # --- work-items: docs/work/<issue>-<slug>/ folders have the shape docs/sdlc-playbook.md gives them --
-$workRoot = Join-Path $root 'docs\work'
-$workShape = [ordered]@{
-    'intent.md' = @{ Title = '# Intent: '; Headings = @('Problem', 'Proposed outcome', 'Affected users and systems', 'Constraints', 'Open questions') }
-    'spec.md'   = @{ Title = '# Spec: '; Headings = @('Requirements', 'Design', 'Areas of concern', 'Verification', 'Decision') }
-    'plan.md'   = @{ Title = '# Plan: '; Headings = @('Files that change', 'Order of work', 'Risks', 'Proof') }
-}
-if (Test-Path $workRoot) {
-    foreach ($dir in Get-ChildItem -Path $workRoot -Directory | Where-Object { -not $_.Name.StartsWith('_') }) {   # an _-prefixed folder is not a work item
-        $dirRel = "docs/work/$($dir.Name)"
-        $present = @($workShape.Keys | Where-Object { Test-Path (Join-Path $dir.FullName $_) })
-        $anchor = if ($present.Count) { "$dirRel/$($present[0])" } else { $dirRel }
-        $sev = if (@($changed.Keys | Where-Object { $_ -like "$dirRel/*" }).Count) { 'Error' } else { 'Warning' }
-        if ($dir.Name -cnotmatch '^(\d+|\d{4}-\d{2}-\d{2})-[a-z0-9]+(-[a-z0-9]+)*$') {
-            Add-Finding 'work-items' $sev $anchor 1 "work folder '$($dir.Name)' is not named <issue>-<slug> or <yyyy-mm-dd>-<slug> with a lower-case slug"
-        }
-        if ($present -notcontains 'intent.md') {
-            Add-Finding 'work-items' $sev $anchor 1 'work folder has no intent.md; every work item starts with one (docs/sdlc-playbook.md)'
-        }
-        if ($present -contains 'plan.md' -and $present -notcontains 'spec.md') {
-            Add-Finding 'work-items' $sev "$dirRel/plan.md" 1 'plan.md without a spec.md; the design stage comes before the plan'
-        }
-        foreach ($name in $present) {
-            $rel = "$dirRel/$name"
-            $lines = @(Get-Content -LiteralPath (Join-Path $dir.FullName $name) -Encoding UTF8)
-            $shape = $workShape[$name]
-            if (-not $lines.Count -or -not $lines[0].StartsWith($shape.Title)) {
-                Add-Finding 'work-items' $sev $rel 1 "first line must start with '$($shape.Title.Trim())' (template: Krowi_ClaudeKit\skills\process-issue\templates\$name)"
-            }
-            if (-not @($lines | Where-Object { $_ -cmatch 'Status: (draft|accepted|done)\b' }).Count) {
-                Add-Finding 'work-items' $sev $rel 2 "no 'Status: draft', 'Status: accepted' or 'Status: done' line"
-            }
-            foreach ($heading in $shape.Headings) {
-                if ($lines -cnotcontains "## $heading") {
-                    Add-Finding 'work-items' $sev $rel 1 "missing heading '## $heading' (template: Krowi_ClaudeKit\skills\process-issue\templates\$name)"
-                }
-            }
-        }
-    }
+# The rule is in WorkItems.ps1, so its fixtures can run it (Test-WorkItems.ps1); a folder is a brief.md folder or,
+# from before 2026-11-30, an intent.md one
+. (Join-Path $PSScriptRoot 'WorkItems.ps1')
+foreach ($f in @(Get-WorkItemFindings (Join-Path $root 'docs\work') 'docs/work')) {
+    $sev = if (@($changed.Keys | Where-Object { $_ -like "docs/work/$($f.Folder)/*" }).Count) { 'Error' } else { 'Warning' }
+    Add-Finding 'work-items' $sev $f.Path $f.Line $f.Message
 }
 Write-Timing 'work-items'
 
