@@ -1,5 +1,5 @@
 # Plan: how we work in Krowi_AchievementFilter
-Brief: [brief.md](brief.md). Status: accepted (Krowi, 2026-12-02)
+Brief: [brief.md](brief.md). Status: done (accepted by Krowi, 2026-12-02)
 
 Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Written in `docs/briefs/` and moved here with the brief in step 3.
 
@@ -79,4 +79,4 @@ Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Wr
 - `/code-review` (medium): six nits, all fixed in `feb0094f`.
 
 ## Follow-ups
-Check after: 2026-12-03 | Done when 4 | a session opened on main after the merge shows the 12.1.7 and Bleeding Bloodhoof lines from the SessionStart hook
+Check after: 2026-12-03 | Done when 4 | a session opened on main after the merge shows the 12.1.7 and Bleeding Bloodhoof lines from the SessionStart hook | proven 2026-12-02: a headless session started in the main checkout on 725d054 named both plan.md files from the hook
