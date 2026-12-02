@@ -6,8 +6,9 @@ Builds on: `krowi:process-issue`, the kit's adaptation of the global `ai-native-
 
 Each item: a value, `as krowi:process-issue` where the kit already covers it, or `none`.
 
-- **Integration branch and remote:** as `krowi:process-issue`; work branches are `fix/<id>-<slug>` or `feature/<id>-<slug>`.
-- **Work folder and follow-ups:** as `krowi:process-issue`: `docs/work/<id>-<slug>/` with `brief.md` and `plan.md`, follow-ups as `Check after:` lines in `plan.md`. The `work-items` lint rule checks the shape, and still accepts the `intent.md`, `spec.md` and `plan.md` of folders from before 2026-11-30. A contributor without the kit copies the shape of a recent folder. Routine data work under a data skill (`add-achievement-data`, `add-category-data`, `add-zone-data`, `migrate-to-shared`, `verify-achievement-data`, `sync-mapverifier`) needs a folder only when it comes from an issue or needs a decision.
+- **Integration branch and remote:** as `krowi:process-issue`; work branches are `fix/<id>-<slug>` or `feature/<id>-<slug>`. Work merges through a PR with a merge commit and closes with its issue closed, naming the merge commit and the version it ships in (`CLAUDE.md`, *Work items and GitHub*). Straight to `main`: none; data skill runs keep a branch and PR, where their snapshot diffs are reviewed.
+- **Work folder:** as `krowi:process-issue`: `docs/work/<id>-<slug>/` with `brief.md` and `plan.md`. The `work-items` lint rule checks the shape, and still accepts the `intent.md`, `spec.md` and `plan.md` of folders from before 2026-11-30. A contributor without the kit copies the shape of a recent folder. Routine data work under a data skill (`add-achievement-data`, `add-category-data`, `add-zone-data`, `migrate-to-shared`, `verify-achievement-data`, `sync-mapverifier`) needs a folder only when it comes from an issue or needs a decision.
+- **Follow-ups:** place `docs/work/*/plan.md`; format `Check after: YYYY-MM-DD | Done when N | evidence`, the outcome appended to the line (`| proven <date>`, `| not yet, Check after: <date>` or `| failed <date>`); hook `own Krowi_ClaudeKit/hooks/Show-FollowUps.ps1`.
 - **Areas of concern** (after the global and kit lists), one line each when they don't apply:
   - taint and secret values;
   - Retail, Mists and Forever;
