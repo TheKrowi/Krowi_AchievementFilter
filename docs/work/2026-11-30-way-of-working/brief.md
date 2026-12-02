@@ -1,6 +1,6 @@
 # Brief: how we work in Krowi_AchievementFilter
 Asked by Krowi (maintainer), 2026-11-30. Source: rollout step 10 of the signed global brief.
-Status: signed (Krowi, 2026-12-02)
+Status: done (signed by Krowi 2026-12-02; PR #441 merged 2026-12-02, 725d054)
 
 This brief covers only KAF's own layer. The general rules are the global layer, live since 2026-11-30: the `ai-native-sdlc` skill and `~/.claude/CLAUDE.md`, versioned in `C:\git\claude-global` (its signed brief: `docs/work/2026-11-30-shared-way-of-working/brief.md`). What the WoW repos share is the kit's brief: `Krowi_ClaudeKit`, `docs/work/2026-11-30-way-of-working/brief.md`, signed by Krowi on 2026-11-30 and merged on 2026-12-02 (TheKrowi/Krowi_ClaudeKit#33, merge commit 5a7a934). Where KAF follows a layer above, this brief points to it; where KAF is stricter, it says so.
 
