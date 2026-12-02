@@ -1,6 +1,6 @@
 # Brief: how we work in Krowi_AchievementFilter
 Asked by Krowi (maintainer), 2026-11-30. Source: rollout step 10 of the signed global brief.
-Status: draft
+Status: signed (Krowi, 2026-12-02)
 
 This brief covers only KAF's own layer. The general rules are the global layer, live since 2026-11-30: the `ai-native-sdlc` skill and `~/.claude/CLAUDE.md`, versioned in `C:\git\claude-global` (its signed brief: `docs/work/2026-11-30-shared-way-of-working/brief.md`). What the WoW repos share is the kit's brief: `Krowi_ClaudeKit`, `docs/work/2026-11-30-way-of-working/brief.md`, signed by Krowi on 2026-11-30 and merged on 2026-12-02 (TheKrowi/Krowi_ClaudeKit#33, merge commit 5a7a934). Where KAF follows a layer above, this brief points to it; where KAF is stricter, it says so.
 
@@ -52,7 +52,7 @@ The global layer as a whole and the kit brief's decisions (its lean option, K9).
 |---|---|---|---|
 | D1 | The plan gate | Decided in the kit brief (K2), since the cells are the kit's. | No plan stop except harness (Krowi, kit K2). |
 | D2 | Do the kit's changes go in this brief? | **B. A separate `Krowi_ClaudeKit` brief**, because the kit serves every enrolled repo. A: here. | Written: `Krowi_ClaudeKit` `docs/work/2026-11-30-way-of-working/brief.md`. |
-| D3 | Where this brief lives until the lint accepts it | **A. `docs/briefs/`**, for this brief only: a work folder without `intent.md` fails the `work-items` rule today; item 3 moves it once item 2 lands. B. A work folder now. | — |
+| D3 | Where this brief lives until the lint accepts it | **A. `docs/briefs/`**, for this brief only: a work folder without `intent.md` fails the `work-items` rule today; item 3 moves it once item 2 lands. B. A work folder now. | **A** (Krowi, 2026-12-02). |
 | D4 | Merging | B: follow the global self-merge default, with the look gate before GUI merges and harness merges asking. A: keep asking for every merge. | **B**: the signed global brief, stage 5 and D7-A. |
 
 ## Areas of concern
