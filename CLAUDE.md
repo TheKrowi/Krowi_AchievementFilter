@@ -65,9 +65,9 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 
 ## Work items and GitHub
 
-- Every issue, feature and fix goes through `krowi:process-issue` before any work on it, with this repo's `docs/sdlc-playbook.md` (test first, the before-run, the review passes); review policy: `REVIEW.md`.
+- Every issue, feature and fix goes through the `ai-native-sdlc` skill before any work on it, with this repo's `docs/sdlc-playbook.md` (test first, the before-run, the review passes); review policy: `REVIEW.md`.
 - Conventional Commits with a custom `data:` type: `data(midnight): add 12.1.0 achievements (23)`, `fix(retail): ...`, `locale(enUS): ...`; the type and scope tables are in `CONTRIBUTING.md`.
-- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); merging follows `krowi:process-issue`, stage 5 (harness merges ask Krowi through the guard). When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
+- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); the session merges its own PR (`docs/sdlc-playbook.md`). When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
 
 ## Subagents and skills
 
