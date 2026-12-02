@@ -31,9 +31,10 @@ Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Wr
   - `test-gating-handoff.md`, the phase 1 handoff from memory, with local user paths removed;
   - `ccn.lua`, the complexity scanner it names. `docs/` is outside the addon's Lua lint and never ships.
 - Follow-ups, in the kit's format. The SessionStart hook reads only `main`'s `docs/work/*/plan.md`, so each parked item's folder must be on `main`:
-  - `docs/work/2026-11-21-patch-12-1-7/plan.md`: `## Follow-ups` with `Check after: 2026-12-01 | live recheck | ...`, already due.
-  - `docs/work/2026-11-02-bleeding-bloodhoof/` (intent, spec, plan), copied unchanged from its branch, plus `Check after: 2026-12-02 | parked build | resume from plan step 2 on branch fix/2026-11-02-bleeding-bloodhoof`.
-  - `docs/work/337-handynotes-categories/` (intent, spec, plan, gates), copied from `fix/337-loader-hardening`, plus `Check after: 2026-12-09 | reporter's answer | Krowi has Brirdy's reply, or decides to ship the loader hardening without it`.
+  - `docs/work/2026-11-21-patch-12-1-7/plan.md`: a `## Follow-ups` section with the live recheck, dated 2026-12-01, already due.
+  - `docs/work/2026-11-02-bleeding-bloodhoof/` (intent, spec, plan), copied unchanged from its branch, plus the parked build, dated 2026-12-02: resume from plan step 2 on branch `fix/2026-11-02-bleeding-bloodhoof`.
+  - `docs/work/337-handynotes-categories/` (intent, spec, plan, gates), copied from `fix/337-loader-hardening`, plus the reporter's answer, dated 2026-12-09: Krowi has the reply, or decides to ship the loader hardening without it.
+  - Lines quoted elsewhere never carry the `Check after:` prefix, which the kit's reader counts wherever it stands.
 - Memory, outside the repo:
   - delete `patch-12-1-7-open.md`, `bleeding-bloodhoof-parked.md`, `issue-337-parked.md`, `test-gating-phases.md` and `test-gating-ccn.lua`, and their index lines;
   - trim `autonomy-plan-2026-11-30.md` to the plan steps not yet in a work folder.
