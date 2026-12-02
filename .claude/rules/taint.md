@@ -12,7 +12,7 @@ paths:
 ---
 # Taint and secret values
 
-Most fixes (the changelog's dev notes, the root causes in `docs/work/*/spec.md`) are taint or secret-value errors; the workspace rules hold the general ones.
+Most fixes (the changelog's dev notes, the root causes in `docs/work/*/brief.md`, and in `spec.md` in older folders) are taint or secret-value errors; the workspace rules hold the general ones.
 
 ## This addon
 - Never override Blizzard API functions (`GetAchievementCriteriaInfo`, `GetAchievementNumCriteria` and the like); that approach was removed years ago and its leftovers still cause bugs.

@@ -21,7 +21,7 @@ There is no build step, no external linter or test framework and no CI: never ru
 
 - **Stop hook:** `.claude/hooks/Check-RepoOnStop.ps1` runs `Check-Repo.ps1 -ChangedOnly` when a turn ends, unless nothing changed since its last clean run, and hands errors back. Fix them, or add a deliberate exception to `.claude/tools/Check-Repo.ignore` with a comment. After a switch with EnterWorktree it still runs from the checkout the session started in, and lints the checkout the session's cwd is in; the guard maps worktree paths onto the checkout's own.
 - **Worktrees:** Claude Code's own (EnterWorktree with a name, `claude --worktree`, subagent `isolation: "worktree"`) branch from the session's HEAD (`worktree.baseRef` is `head` here) but have no `Libs/` submodules, so the headless pipeline fails in them. For real work, use the kit's `New-Worktree.ps1` and switch with EnterWorktree and its path.
-- **Which suites to run** (Krowi, 2026-11-07): in development and in a pull request only the suites the change can affect, never the whole set; before a release the gate wants a green in-game run of all but the probes on the newest Retail and Mists build (`.claude/rules/release.md`). Green means it failed nothing and passed something (Krowi, 2026-11-08). The suites: `Tests/README.md`.
+- **Which suites to run:** only those the change can affect (`docs/sdlc-playbook.md`, Feedback loop); the suites: `Tests/README.md`.
 - **Without the client:** follow existing patterns exactly; register every new `.lua` file in the right `Files.xml` (a file not listed silently never loads, and a file can use only what earlier files define; the load order is in `docs/architecture.md`); declare every new saved variable in the `.toc`; keep XML template names and Lua frame references in sync.
 - **Language server:** it runs on `.luarc.json` plus the WoW API and FrameXML annotations of the VS Code extension `ketho.wow-api`, so `diagnostics.globals` lists only what no annotation covers: global strings, Classic-only frames and API, third-party addon globals, and the frames the addon creates by name in Lua or XML. Do not add a name the language server already resolves; add a new global string or third-party global sorted (`luarc` rule; `.claude/tools/README.md`, Language server).
 
@@ -65,10 +65,9 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 
 ## Work items and GitHub
 
-- Every issue, feature and fix goes through `krowi:process-issue` before any work on it, with this repo's steps from `docs/sdlc-playbook.md`; review policy: `REVIEW.md`. The maintainer holds every gate. A bug fix is built test first (`.claude/rules/tests.md`). Merge only when the maintainer says so, with a merge commit (`gh pr merge <n> --merge`); never push work-item commits straight to `main`, never release on your own.
-- Gate log: enrolled. Every work folder keeps a `gates.md` with a row per gate answer; which gates ask is the kit's `skills/process-issue/gates.md`.
+- Every issue, feature and fix goes through `krowi:process-issue` before any work on it, with this repo's `docs/sdlc-playbook.md` (test first, the before-run, the review passes); review policy: `REVIEW.md`.
 - Conventional Commits with a custom `data:` type: `data(midnight): add 12.1.0 achievements (23)`, `fix(retail): ...`, `locale(enUS): ...`; the type and scope tables are in `CONTRIBUTING.md`.
-- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); merging is not among them. When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
+- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); merging follows `krowi:process-issue`, stage 5 (harness merges ask Krowi through the guard). When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
 
 ## Subagents and skills
 
@@ -79,7 +78,7 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 
 ## Releasing
 
-Only through `krowi:release`. This repo's facts for it: the release branch is `main`; uploads are `--stability stable`; the addon manager's release commit includes `.vscode/settings.json`, which is accepted here. What the release gate needs: `.claude/rules/release.md`.
+Only through `krowi:release`. This repo's facts for it: the release branch is `main`; uploads are `--stability stable`; the addon manager's release commit includes `.vscode/settings.json`, which is accepted here. The release gate is `.claude/release-gate.ps1`; what it needs: `.claude/rules/release.md`.
 
 ## Where things are
 
