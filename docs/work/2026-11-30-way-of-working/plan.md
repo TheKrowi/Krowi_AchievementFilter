@@ -1,7 +1,7 @@
 # Plan: how we work in Krowi_AchievementFilter
-Brief: [2026-11-30-way-of-working.md](2026-11-30-way-of-working.md). Status: accepted (Krowi, 2026-12-02)
+Brief: [brief.md](brief.md). Status: accepted (Krowi, 2026-12-02)
 
-Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Moves to `docs/work/2026-11-30-way-of-working/plan.md` with the brief in step 3.
+Harness work: waited for Krowi's OK before the build (kit, *Stricter rules*). Written in `docs/briefs/` and moved here with the brief in step 3.
 
 ## Files that change
 
