@@ -12,7 +12,7 @@
 
 $script:WorkItemShapes = @{
     brief = [ordered]@{
-        'brief.md' = @{ Title = '# Brief: '; Status = 'Status: (draft|signed\b|done\b)'; StatusText = "'Status: draft', 'Status: signed (<who>, <date>)' or 'Status: done'"
+        'brief.md' = @{ Title = '# Brief: '; Status = 'Status: (draft|signed|done)\b'; StatusText = "'Status: draft', 'Status: signed (<who>, <date>)' or 'Status: done'"
             Headings = @('What you want and why', 'Done when', 'Decisions', 'Rollout', 'Undo', 'Areas of concern', 'Needs you', 'Out of scope') }
         'plan.md'  = @{ Title = '# Plan: '; Status = 'Status: (draft|accepted|done)\b'; StatusText = "'Status: draft', 'Status: accepted' or 'Status: done'"
             Headings = @('Files that change', 'Order of work', 'Risks', 'Proof', 'Follow-ups') }
@@ -45,8 +45,13 @@ function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix) {
         if ($kind -eq 'brief' -and -not (& $has 'brief.md')) {
             & $finding $anchor 1 "work folder has no brief.md; every work item starts with one (template: the ai-native-sdlc skill's templates/brief.md; folders from before 2026-11-30 start with intent.md)"
         }
-        if ($kind -eq 'brief' -and ((& $has 'intent.md') -or (& $has 'spec.md'))) {
-            & $finding "$dirRel/brief.md" 1 'a brief.md folder has no intent.md or spec.md; the brief replaces both (docs/sdlc-playbook.md)'
+        foreach ($stale in @('intent.md', 'spec.md')) {
+            if ($kind -eq 'brief' -and (& $has $stale)) {
+                & $finding "$dirRel/$stale" 1 "$stale does not belong in a brief.md folder; the brief replaces intent.md and spec.md (docs/sdlc-playbook.md)"
+            }
+        }
+        if ($kind -eq 'old' -and $dir.Name -match '^(\d{4}-\d{2}-\d{2})-' -and [string]::CompareOrdinal($Matches[1], '2026-11-30') -ge 0) {
+            & $finding "$dirRel/intent.md" 1 "a work folder from 2026-11-30 on starts with brief.md, not intent.md (template: the ai-native-sdlc skill's templates/brief.md)"
         }
         if ($kind -eq 'old' -and (& $has 'plan.md') -and -not (& $has 'spec.md')) {
             & $finding "$dirRel/plan.md" 1 'plan.md without a spec.md; the design stage comes before the plan'

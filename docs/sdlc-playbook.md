@@ -25,7 +25,7 @@ Each item: a value, `as krowi:process-issue` where the kit already covers it, or
   **The test set before work closes** (Krowi, 2026-11-07): only the suites the change can affect, never the whole set, headless and in game. Green means it failed nothing and passed something (Krowi, 2026-11-08). The suites are in `Tests/README.md`.
 - **Checks before a merge:** as `krowi:process-issue`, plus the review passes in `REVIEW.md`.
 - **Releases, test target and production:** as `krowi:release`.
-  - The repo's gate, `.claude/release-gate.ps1`, wants a green in-game run of every suite but the probes on the newest Retail and Mists build (`.claude/rules/release.md`).
+  - The repo's gate is `.claude/release-gate.ps1`; what it needs is in `.claude/rules/release.md`.
   - After a release, `Read-GameErrors.ps1` on both clients and new issues are the production signal.
 - **Standing permissions:** none. Which `gh` calls need no asking is a repo fact in `CLAUDE.md` (*Work items and GitHub*).
 - **Rules nothing enforces** (lasting, accepted knowingly; a brief lists only those its own work relies on):
