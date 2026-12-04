@@ -1,5 +1,5 @@
 # Intent: Bleeding Bloodhoof shows as no longer obtainable although players still earn it
-Author: t1redmonkey (player), on Discord 2026-10-31, with a screenshot; captured by Claude. Source: Discord report. Status: accepted
+Author: t1redmonkey (player), on Discord 2026-10-31, with a screenshot; captured by Claude. Source: Discord report. Status: done
 
 ## Problem
 On Retail, Bleeding Bloodhoof (611, Alliance: "Kill Baine Bloodhoof") has a red tooltip line: "This achievement was temporarily obtainable from the start of Wrath of the Lich King (pre-patch) (3.0.2) up until the start of Shadowlands (pre-patch) (9.0.1)." The reporter earned it on 2026-10-31, so it can be earned today. The addon counts it as Past obtainable, so a player who hides Past achievements never sees it, and one who sees it is told not to bother.
