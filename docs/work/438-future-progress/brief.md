@@ -35,11 +35,15 @@ What turns orange, as the data stands (`Data/TemporaryObtainable.lua:102-168`, `
 
 Without a decision the build cannot write the text. Recommendation: build A and B behind a temporary debug switch, deploy to Retail, and you pick by looking (your way for visual choices); C only if neither reads well.
 
+Answered by Krowi, 2026-12-04: "Look of all 3": A, B and C are built behind the debug switch and Krowi picks in Retail. C's two texts are written in all 11 languages only once C is picked.
+
 **2. Which setting switches the orange part** (the issue's second open question).
 - **A. (Recommended) The existing Show Not Obtainable** (Layout > Categories > Tooltip, on by default) switches both parts. Players who turned red off see no orange either. Cost: its description changes in every locale, which point 7 needs anyway.
 - **B. A setting of its own,** Show Future (name to be fixed), under the same group. Players can keep red and drop orange, or the other way. Cost: a declaration, an options row, two texts in 11 languages, and the headless settings fixtures regenerated (harness files, whose plan the signature would cover).
 
 Recommendation A: the smallest change; nobody has asked to switch them apart.
+
+Answered by Krowi, 2026-12-04: **A**.
 
 **Decided by the session:**
 - The 2024 prototype (`7bbe0560`, branch `finercategoryprogressbar`) is a guide, not cherry-picked: it predates `ignoreFilters`, the settings store and the Lua style, and has slips (a `state == false` branch that never runs, a nil text in the total bar).
@@ -52,22 +56,22 @@ Recommendation A: the smallest change; nobody has asked to switch them apart.
 1. Branch `feature/438-future-progress` (worktree), this folder, the brief signed.
 2. The before-run: deploy `main` to Retail, `/kaftest earned, worldmap` green before any code.
 3. Test first: the `progress` suite with `Recorded` = today, headless red on the split.
-4. The counts, the three places, the setting per decision 2, the skins, the texts in 11 languages, the changelog line; for decision 1 A and B behind a debug switch.
+4. The counts, the three places, the setting per decision 2, the skins, the texts in 11 languages, the changelog line; for decision 1 A, B and C behind a debug switch (C's texts in English until picked).
 5. Deploy to Retail; **Krowi looks and picks** (decision 1). The switch goes, the pick stays.
 6. Headless suites, lint, taint review, `/code-review`; in game `/kaftest progress, earned, worldmap` on Retail and Mists, `Read-GameErrors.ps1`.
 7. CurseForge export of the changed texts (Krowi's go).
 8. PR into `main` (`Closes #438`), merged by the session; back to `main`, worktree removed.
 
 ## Undo
-Revert the merge commit. Nothing is saved differently (decision 2 A adds no setting; with B the new setting's value stays in the saved file unused, harmless). The CurseForge strings go back with the next export.
+Revert the merge commit. Nothing is saved differently (decision 2 A adds no setting). The CurseForge strings go back with the next export.
 
 ## Areas of concern
 - Data leaving the machine: the CurseForge export of the changed texts, with Krowi's go. Money, live devices, anything irreversible: none.
 - Taint and secret values: none expected; only the addon's own frames (category list, Summary, `Krowi_ProgressBarTooltip`, the world map button's tooltip), no hook, no Blizzard frame touched. The obtainable state already reads the calendar cache, which handles secret values (`Data/EventData.lua:102-105`). The taint reviewer checks the diff.
 - Retail, Mists and Forever: the same code on Retail and Mists; the suites run on both. Forever does not load KAF.
 - Plugins and skins on the frames involved: ElvUI, GW2_UI and EllesmereUI recolour these bars with two colours; without a change the orange part is black under them (`Krowi_ProgressBarMixin:SetColors` fills a missing colour with black). Covered in Done when 6.
-- Saved variables and migrations: none with decision 2 A; with B one new boolean, no migration.
-- Every locale: two changed texts (three or four new with decision 1 C or 2 B), all 11 languages in the same change.
+- Saved variables and migrations: none (decision 2 A).
+- Every locale: two changed texts, and two new ones if decision 1 lands on C, all 11 languages in the same change.
 - The data snapshots and the headless pipeline: snapshots unchanged (no data change); `run-tests.lua` gains the `progress` model.
 - Background jobs that allocate: none added; the world map button's refresh adds a number, no table.
 
@@ -77,7 +81,7 @@ Revert the merge commit. Nothing is saved differently (decision 2 A adds no sett
 - The style of the changelog line and the setting texts (`REVIEW.md` at review).
 
 ## Needs you
-- The signature, after decisions 1 and 2.
+- The signature (decision 2 is answered; decision 1 is settled at the look).
 - The look in Retail (decision 1's pick), with a link to a page of screenshots.
 - The CurseForge export of the changed texts.
 - Optional: ticking ElvUI on your own character for one skin look.
