@@ -16,7 +16,7 @@ local obtainable = addon.Tests.Obtainable
 -- (.claude/tools/headless/run-tests.lua) against the data load of .claude/tools/headless/client-env.lua.
 -- Every anchor is 5.1.0 or older, so the states are the same on Retail and on Mists Classic, where 5.0.4
 -- resolves to 5.5.0 and 5.1.0 to 5.5.1 through DataAddons/Classic/ContentTimeline.lua.
--- RecordedClassic / TargetClassic: Classic values where the clients differ (data-5313, whose data differs).
+-- RecordedClassic / TargetClassic: Classic values where the clients differ (data-5313 and data-611, whose data differs).
 --
 -- Before 101.1 a three-argument "Until" was read as an open-ended start until 2100 (until-version, data-5313): the
 -- reported tooltip "was temporarily obtainable Mists of Pandaria (pre-patch) (5.0.4) until the end of
@@ -53,7 +53,12 @@ obtainable.Scenarios = {
         Recorded = "From Version 4.0.3 own .. Until Version 5.0.4; state=Past",
         Target = "From Version 4.0.3 own .. Until Version 5.0.4; state=Past",
         RecordedClassic = "From Version 4.0.3 own .. Before Version 5.0.4; state=Past",
-        TargetClassic = "From Version 4.0.3 own .. Before Version 5.0.4; state=Past"} -- Classic removed it when Mists of Pandaria Classic started
+        TargetClassic = "From Version 4.0.3 own .. Before Version 5.0.4; state=Past"}, -- Classic removed it when Mists of Pandaria Classic started
+    {Name = "data-611", Id = 611, -- Bleeding Bloodhoof, players still earn it on Retail since Baine came back on 2021-12-17 (docs/work/2026-11-02-bleeding-bloodhoof)
+        Recorded = "From Version 3.0.2 own .. Before Version 9.0.1 | From Date 2021-12-17 .. Until Date 2100-1-1; state=Current",
+        Target = "From Version 3.0.2 own .. Before Version 9.0.1 | From Date 2021-12-17 .. Until Date 2100-1-1; state=Current",
+        RecordedClassic = "none; state=none",
+        TargetClassic = "none; state=none"} -- Mists Classic never reaches 9.0.1, so it shows as obtainable there
 }
 
 local function DescribeValue(side)

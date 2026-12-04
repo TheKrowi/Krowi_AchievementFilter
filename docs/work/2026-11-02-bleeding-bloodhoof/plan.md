@@ -1,5 +1,5 @@
 # Plan: Bleeding Bloodhoof shows as no longer obtainable although players still earn it
-Spec: [spec.md](spec.md). Status: draft
+Spec: [spec.md](spec.md). Status: accepted
 
 Routine data work: one line moves between files; no code, strings or saved variables change. Parked on 2026-11-02 at Krowi's request ("put on backlog and we fix tomorrow"), before step 2.
 
@@ -39,5 +39,15 @@ Routine data work: one line moves between files; no code, strings or saved varia
 - In game, Mists: the same suite; `data-611` reads `none; state=none`.
 - Then the PR against `main`, linking this folder, and `/code-review`; no taint review (data only).
 
+## Where the build departed
+- Resumed 2026-12-04. Merging `main` into the branch conflicted in this file and in `docs/backlog.md`; both took `main`'s side: this file on `main` was the branch's plus the follow-up line, and the branch's only backlog change was the parked entry, which step 5 removes anyway.
+- The changelog line goes under 107.1's Fixed, the unreleased entry; `Options/Window/Changelog.lua` is left to the release, as recent PRs did.
+- In game not run on 2026-12-04: Krowi was playing on Retail. It is the follow-up below.
+
+## Results
+- Headless: `obtainable` 9 passed on Retail and Classic, `data-611` open before the fix and met after, `Recorded` now equals `Target`; `load-data.lua Both` 0 problems; snapshots differ only on 611 (Retail adds the record from 2021-12-17, Classic drops the 9.0.1 window); `Check-Repo.ps1 -ChangedOnly` 0 errors.
+- `data-verifier`: 611 (Alliance) and 616 (Horde) exist on Retail 12.1.7.71263 and Mists 5.5.4.71089 with the names in the comments, a correct pair, no reward text; the Shared `FactionSplit` to 611 resolves on both clients.
+
 ## Follow-ups
-Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges | not yet, Check after: 2026-12-11 (checked 2026-12-04: the branch still ends at the plan commit 39dd4ba2, no PR opened)
+Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges | not yet, Check after: 2026-12-11 (checked 2026-12-04: the branch still ends at the plan commit 39dd4ba2, no PR opened) | proven 2026-12-04: built from step 2 and merged by this branch's PR
+Check after: 2026-12-05 | in game | `Run-GameTests.ps1 obtainable` green on Retail 12.1.7 (611's tooltip with the red 3.0.2 to 9.0.1 line and the green line from 2021-12-17) and on Mists 5.5.4 (`data-611` reads `none; state=none`), no new `Read-GameErrors.ps1` row; then intent, spec and plan go to `done`

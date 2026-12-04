@@ -9,6 +9,9 @@ All notable changes to this project will be documented in this file.
 - Krowi_PopupDialog library updated to 2.1
 - Traveling Raven in Talebound now uses the game's own name in Spanish (Spain), Italian, Korean and Chinese
 
+### Fixed
+- Bleeding Bloodhoof shows as obtainable again on Retail
+
 ## 107.0 - 2026-11-27
 ### Changed
 - The addon no longer loads three Ace3 libraries it stopped using (AceTimer, AceSerializer and AceEvent)
