@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 ## 107.2
 ### Changed
-- Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category and world map tooltips say how many of each
+- Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category, Summary and world map tooltips say how many of each
 
 ## 107.1 - 2026-12-04
 ### Added

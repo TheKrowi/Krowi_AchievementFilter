@@ -289,10 +289,10 @@ local function SkinStatusBar(statusBar)
         htex:SetAllPoints(statusBar.backdrop)
         button:SetHighlightTexture(htex)
 
-        button:SetScript("OnLeave", function(self)
-        end)
-        button:SetScript("OnEnter", function(self)
-        end)
+        -- The highlight above replaces the button's border; its OnEnter and OnLeave stay, since they show the bar's tooltip
+        for _, borderPart in next, button.Border or {} do
+            borderPart:SetAlpha(0)
+        end
     end
 end
 

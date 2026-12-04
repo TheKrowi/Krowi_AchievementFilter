@@ -1064,7 +1064,7 @@ L["Show Icon on Achievements Desc"] = "Show / hide an icon on achievements with 
 L["Show Menu Button"] = true
 L["Show Menu Button Desc"] = "Show / hide a button on each achievement that opens its right-click menu."
 L["Show Not Obtainable"] = "Show {notObtainable}"
-L["Show Not Obtainable Desc"] = "Show / hide {notObtainable} achievements on the progress bar: in orange those that can be earned later, in red those that can no longer be earned."
+L["Show Not Obtainable Desc"] = "Show / hide {notObtainable} achievements on the progress bar, in orange those you can earn later and in red those you can no longer earn."
 L["Show Objectives progress"] = "Show {objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[Show / hide {objectivesProgress}.
 

@@ -1057,7 +1057,7 @@ L["Show Icon on Achievements Desc"] = "Affiche / masque une icône sur les hauts
 L["Show Menu Button"] = "Afficher le bouton du menu"
 L["Show Menu Button Desc"] = "Affiche ou masque sur chaque haut fait un bouton qui ouvre son menu clic droit."
 L["Show Not Obtainable"] = "afficher {non disponible}"
-L["Show Not Obtainable Desc"] = "Affiche ou masque les hauts faits {notObtainable} sur la barre de progression : en orange ceux qui pourront être obtenus plus tard, en rouge ceux qui ne peuvent plus l'être."
+L["Show Not Obtainable Desc"] = "Affiche ou masque les hauts faits {notObtainable} sur la barre de progression, en orange ceux que vous pourrez obtenir plus tard et en rouge ceux que vous ne pouvez plus obtenir."
 L["Show Objectives progress"] = "Afficher {objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[Affiche ou masque {objectivesProgress}.
 

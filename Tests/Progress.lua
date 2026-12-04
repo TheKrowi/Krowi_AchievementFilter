@@ -307,6 +307,38 @@ function gameEnv.StatusBarTooltip()
     return {Values = bar.Values, Colors = bar.Colors, Max = bar.Max, Text = bar.TextLeft:GetText(), Lines = lines}
 end
 
+-- The frame's OnEnter run as the mouse does, then its tooltip against the counts: "matches" when it has the bar's values
+-- and a line per part that is not 0, "no tooltip" when none shows, else "differs"
+local function HoverLabel(frame, completed, future, past)
+    local tooltip = addon.ProgressBarLib.GameTooltipWithProgressBar
+    tooltip:Hide()
+    local onEnter = frame:GetScript("OnEnter")
+    if onEnter then
+        onEnter(frame)
+    end
+    if not tooltip.Tooltip:IsShown() then
+        return "no tooltip"
+    end
+    local shown = gameEnv.StatusBarTooltip()
+    local want, lines = {}, {}
+    if future > 0 then
+        tinsert(want, "orange " .. future)
+    end
+    if past > 0 then
+        tinsert(want, "red " .. past)
+    end
+    for _, line in ipairs(shown.Lines) do
+        tinsert(lines, LineLabel(line))
+    end
+    tooltip:Hide()
+    local onLeave = frame:GetScript("OnLeave")
+    if onLeave then
+        onLeave(frame)
+    end
+    return (shown.Values[1] == completed and Count(shown.Values[2]) == future and Count(shown.Values[3]) == past
+        and table.concat(lines, "/") == table.concat(want, "/")) and "matches" or "differs"
+end
+
 -- The window opened on the Events tab, the Summary updated, then the window as it was. With hover, the total bar's
 -- tooltip, shown by its own OnEnter script as the mouse does, against the same sums: "matches" when it has the bar's
 -- values and a line per part that is not 0, "no tooltip" when the bar shows none
@@ -342,30 +374,12 @@ function gameEnv.SummaryTotal(hover)
     local values = bar.Values
     local label = (values[1] == completed and Count(values[2]) == future and Count(values[3]) == past and Count(values[4]) == 0) and "matches" or "differs"
     if hover then
-        local tooltip = addon.ProgressBarLib.GameTooltipWithProgressBar
-        tooltip:Hide()
-        local onEnter = bar:GetScript("OnEnter")
-        if onEnter then
-            onEnter(bar)
-        end
-        if not tooltip.Tooltip:IsShown() then
-            label = "no tooltip"
-        else
-            local shown = gameEnv.StatusBarTooltip()
-            local want = {}
-            if future > 0 then
-                tinsert(want, "orange " .. future)
-            end
-            if past > 0 then
-                tinsert(want, "red " .. past)
-            end
-            local lines = {}
-            for _, line in ipairs(shown.Lines) do
-                tinsert(lines, LineLabel(line))
-            end
-            label = (shown.Values[1] == completed and Count(shown.Values[2]) == future and Count(shown.Values[3]) == past
-                and table.concat(lines, "/") == table.concat(want, "/")) and "matches" or "differs"
-            tooltip:Hide()
+        -- the total bar, then the first category bar through its button, as each shows its tooltip
+        label = HoverLabel(bar, completed, future, past)
+        local first = KrowiAF_SummaryFrame:GetStatusBar(1)
+        local category = first and first:IsShown() and first.Button.Category
+        if label == "matches" and category then
+            label = HoverLabel(first.Button, category.NumOfCompAch, Count(category.NumOfFutureAch), category.NumOfNotObtAch)
         end
     end
     if not wasShown then

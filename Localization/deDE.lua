@@ -1052,7 +1052,7 @@ L["Show Icon on Achievements Desc"] = "Zeigt / verbirgt ein Symbol an Erfolgen m
 L["Show Menu Button"] = "Menü-Button anzeigen"
 L["Show Menu Button Desc"] = "Zeigt / versteckt auf jedem Erfolg einen Button, der sein Rechts-Klick Menü öffnet."
 L["Show Not Obtainable"] = "Zeige {notObtainable}"
-L["Show Not Obtainable Desc"] = "Zeigt / versteckt {notObtainable} Erfolge auf dem Fortschrittsbalken: in Orange die, die später errungen werden können, in Rot die, die nicht mehr errungen werden können."
+L["Show Not Obtainable Desc"] = "Zeigt / versteckt {notObtainable} Erfolge auf dem Fortschrittsbalken, in Orange die später erreichbaren und in Rot die nicht mehr erreichbaren."
 L["Show Objectives progress"] = "Zeige {objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[{objectivesProgress} ein-/ausblenden.
 

@@ -1041,7 +1041,7 @@ L["Show Icon on Achievements Desc"] = "顯示/隱藏可預覽獎勵的成就上�
 L["Show Menu Button"] = "顯示選單按鈕"
 L["Show Menu Button Desc"] = "在每個成就上顯示/隱藏一個按鈕，用於開啟其右鍵選單。"
 L["Show Not Obtainable"] = "顯示{notObtainable}"
-L["Show Not Obtainable Desc"] = "在進度條中顯示/隱藏{notObtainable}成就：橘色為稍後可獲得的成就，紅色為已無法獲得的成就。"
+L["Show Not Obtainable Desc"] = "在進度條中顯示/隱藏{notObtainable}成就，稍後可獲得的顯示為橘色，已無法獲得的顯示為紅色。"
 L["Show Objectives progress"] = "顯示{objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[顯示/隱藏{objectivesProgress}
 
