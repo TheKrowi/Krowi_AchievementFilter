@@ -1,6 +1,6 @@
 # Brief: Achievements that come back later in orange on the progress bars
 Asked by Krowi (maintainer). Source: [issue #438](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/438).
-Status: signed (Krowi, 2026-12-04)
+Status: done (merged in da714639, PR #456; texts exported to CurseForge 2026-12-04)
 
 ## What you want and why
 The category progress bars and their tooltips put every achievement the player cannot earn right now into one red part, for example `12 (+8) / 40`. Achievements gone for good (Past) and achievements that come back or arrive later (Future: a holiday out of season, a later season, a Classic phase not yet out) look the same, so a player cannot tell "missed it" from "wait for next time".

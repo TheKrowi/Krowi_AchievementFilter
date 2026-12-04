@@ -1,5 +1,5 @@
 # Plan: Achievements that come back later in orange on the progress bars
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Globals.lua`: `addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters)`: Past adds to `numOfNotObtAch`, Future to `numOfFutureAch`; returns four counts.
@@ -45,4 +45,4 @@ Brief: [brief.md](brief.md). Status: accepted
 - In game: `Run-GameTests.ps1 progress, earned, worldmap` on Retail and Mists; `Read-GameTests.ps1`; `Read-GameErrors.ps1`.
 
 ## Follow-ups
-None so far.
+None: every Done when was proven before the merge; the CurseForge export ran after it (2 phrases added, 2 changed, 4 or 5 translations per language, CurseForge has them all).
