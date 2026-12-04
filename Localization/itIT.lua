@@ -14,8 +14,8 @@ L["Still loading change shows in {list}"] = "{addonName} è ancora in caricament
 L["Still loading try again"] = "{addonName} è ancora in caricamento. Riprova tra un momento."
 L["Categories failed to load"] = [=[{addonName} non è riuscito a caricare le categorie di questa scheda.
 Segnalalo insieme agli errori Lua di BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} sta ancora caricando le categorie di questa scheda.
-Compariranno qui da sole tra un momento.]=]
+L["Categories not loaded"] = [=[{addonName} non è ancora caricato del tutto.
+Chiudi e riapri la finestra delle Imprese per aggiornare le categorie.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
