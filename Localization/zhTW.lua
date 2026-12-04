@@ -6,14 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "這不是{addonName}的角色匯出。"
-L["Import own character"] = "這是你目前登入的角色。{addonName}會自動保持其成就為最新狀態。"
-L["Import replace character"] = "以此匯出取代{character}的成就？"
-L["Still loading change shows in {list}"] = "{addonName}仍在載入中。載入完成後，你的變更會顯示在{list}中。"
-L["Still loading try again"] = "{addonName}仍在載入中。請稍後再試。"
-L["Categories failed to load"] = [=[{addonName}無法載入此分頁的類別。
-請連同BugSack中的Lua錯誤一起回報。]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -167,6 +160,8 @@ L["Card Tooltips"] = "獲得者、獎勵、成就鏈和進度。"
 L["Card Window"] = "大小、位置以及首先開啟的內容。"
 L["Cataclysm (pre-patch)"] = "浩劫與重生（前夕）"
 L["Categories"] = "類別"
+L["Categories failed to load"] = [=[{addonName}無法載入此分頁的類別。
+請連同BugSack中的Lua錯誤一起回報。]=]
 L["Categories not loaded"] = [=[{addonName}仍在載入此分頁的分類。
 稍後會自動顯示在這裡。]=]
 L["Categories width offset"] = "類別寬度"
@@ -658,6 +653,9 @@ L["Ignore Filters"] = "忽略過濾器"
 L["Ignore Filters Desc"] = "忽略所有過濾器，在{category}中顯示所有成就"
 L["Imbu"] = "伊姆布"
 L["Import"] = "匯入"
+L["Import not an export"] = "這不是{addonName}的角色匯出。"
+L["Import own character"] = "這是你目前登入的角色。{addonName}會自動保持其成就為最新狀態。"
+L["Import replace character"] = "以此匯出取代{character}的成就？"
 L["In"] = "在"
 L["In instances"] = "副本中"
 L["In Instances Desc"] = "你在副本中時也顯示。"
@@ -1134,6 +1132,8 @@ L["StarCraft II"] = "星海爭霸II"
 L["Start Time"] = "開始時間"
 L["Starting Height"] = "初始高度"
 L["Starting Width"] = "初始寬度"
+L["Still loading change shows in {list}"] = "{addonName}仍在載入中。載入完成後，你的變更會顯示在{list}中。"
+L["Still loading try again"] = "{addonName}仍在載入中。請稍後再試。"
 L["Stop tracking"] = "停止追蹤"
 L["Stopped tracking completed achievement"] = "已停止追蹤已完成的成就"
 L["Stormheim"] = "斯鐸海姆"

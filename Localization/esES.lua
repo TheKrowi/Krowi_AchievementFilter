@@ -6,16 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "Esto no es una exportación de personaje de {addonName}."
-L["Import own character"] = "Este es el personaje con el que has iniciado sesión. {addonName} mantiene sus logros al día por sí mismo."
-L["Import replace character"] = "¿Reemplazar los logros de {character} con esta exportación?"
-L["Still loading change shows in {list}"] = "{addonName} aún se está cargando. Tu cambio aparecerá en {list} cuando termine de cargar."
-L["Still loading try again"] = "{addonName} aún se está cargando. Inténtalo de nuevo en un momento."
-L["Categories failed to load"] = [=[{addonName} no ha podido cargar las categorías de esta pestaña.
-Informa de ello junto con los errores de Lua de BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} aún está cargando las categorías de esta pestaña.
-Aparecerán aquí solas en un momento.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -78,6 +69,10 @@ L["Card Summary"] = "Los últimos logros conseguidos y el progreso por categorí
 L["Card Tabs"] = "Qué pestañas se muestran y en qué orden."
 L["Card Tooltips"] = "Quién lo consiguió, recompensas, cadenas y progreso."
 L["Card Window"] = "Tamaño, posición y qué se abre primero."
+L["Categories failed to load"] = [=[{addonName} no ha podido cargar las categorías de esta pestaña.
+Informa de ello junto con los errores de Lua de BugSack.]=]
+L["Categories not loaded"] = [=[{addonName} aún está cargando las categorías de esta pestaña.
+Aparecerán aquí solas en un momento.]=]
 L["Category list"] = "Lista de categorías"
 L["Category shown temporarily"] = "Esta categoría se seleccionó al hacer clic en el recordatorio del evento {eventName} y se muestra temporalmente porque no tiene logros que coincidan con los filtros establecidos."
 L["Changes need a reload."] = "Los cambios requieren recargar la interfaz."
@@ -357,6 +352,9 @@ L["Holidays"] = "Festividades"
 L["Horizontal Position"] = "Posición horizontal"
 L["Horizontal Position Desc"] = "Mueve las ventanas emergentes a la izquierda o a la derecha desde el centro de la pantalla."
 L["Icons"] = "Iconos"
+L["Import not an export"] = "Esto no es una exportación de personaje de {addonName}."
+L["Import own character"] = "Este es el personaje con el que has iniciado sesión. {addonName} mantiene sus logros al día por sí mismo."
+L["Import replace character"] = "¿Reemplazar los logros de {character} con esta exportación?"
 L["In"] = "En"
 L["In instances"] = "En instancias"
 L["In Instances Desc"] = "También los muestra mientras estás en una instancia."
@@ -500,6 +498,8 @@ L["Special categories per tab"] = "Categorías especiales por pestaña"
 L["Start Time"] = "Hora de inicio"
 L["Starting Height"] = "Alto inicial"
 L["Starting Width"] = "Ancho inicial"
+L["Still loading change shows in {list}"] = "{addonName} aún se está cargando. Tu cambio aparecerá en {list} cuando termine de cargar."
+L["Still loading try again"] = "{addonName} aún se está cargando. Inténtalo de nuevo en un momento."
 L["Stop tracking"] = "Dejar de seguir"
 L["Stopped tracking completed achievement"] = "Se ha dejado de seguir un logro completado"
 L["Style"] = "Estilo"

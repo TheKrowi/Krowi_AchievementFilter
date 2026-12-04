@@ -5,14 +5,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "This is not a character export of {addonName}."
-L["Import own character"] = "This is the character you are logged in with. {addonName} keeps its achievements up to date by itself."
-L["Import replace character"] = "Replace {character}'s achievements with this export?"
-L["Still loading change shows in {list}"] = "{addonName} is still loading. Your change shows in {list} once it has loaded."
-L["Still loading try again"] = "{addonName} is still loading. Try again in a moment."
-L["Categories failed to load"] = [=[{addonName} could not load the categories of this tab.
-Please report this, with the Lua errors from BugSack.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -168,6 +161,8 @@ L["Card Tooltips"] = "Who earned it, rewards, chains and progress."
 L["Card Window"] = "Size, position and what opens first."
 L["Cataclysm (pre-patch)"] = true
 L["Categories"] = true
+L["Categories failed to load"] = [=[{addonName} could not load the categories of this tab.
+Please report this, with the Lua errors from BugSack.]=]
 L["Categories not loaded"] = [=[{addonName} is still loading the categories of this tab.
 They show here by themselves in a moment.]=]
 L["Categories width offset"] = true
@@ -671,6 +666,9 @@ L["Ignore Filters"] = true
 L["Ignore Filters Desc"] = "Ignore any filters and show all the achievements in the {category}."
 L["Imbu"] = true
 L["Import"] = true
+L["Import not an export"] = "This is not a character export of {addonName}."
+L["Import own character"] = "This is the character you are logged in with. {addonName} keeps its achievements up to date by itself."
+L["Import replace character"] = "Replace {character}'s achievements with this export?"
 L["In"] = true
 L["In instances"] = true
 L["In Instances Desc"] = "Also shows them while you are in an instance."
@@ -1157,6 +1155,8 @@ L["StarCraft II"] = true
 L["Start Time"] = true
 L["Starting Height"] = true
 L["Starting Width"] = true
+L["Still loading change shows in {list}"] = "{addonName} is still loading. Your change shows in {list} once it has loaded."
+L["Still loading try again"] = "{addonName} is still loading. Try again in a moment."
 L["Stop tracking"] = true
 L["Stopped tracking completed achievement"] = true
 L["Stormheim"] = true

@@ -6,14 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "{addonName}의 캐릭터 내보내기가 아닙니다."
-L["Import own character"] = "현재 접속 중인 캐릭터입니다. {addonName}이(가) 이 캐릭터의 업적을 직접 최신 상태로 유지합니다."
-L["Import replace character"] = "이 내보내기로 {character}의 업적을 바꾸시겠습니까?"
-L["Still loading change shows in {list}"] = "{addonName} 불러오는 중입니다. 변경 사항은 불러오기가 끝나면 {list}에 표시됩니다."
-L["Still loading try again"] = "{addonName} 불러오는 중입니다. 잠시 후 다시 시도하세요."
-L["Categories failed to load"] = [=[{addonName}이(가) 이 탭의 카테고리를 불러오지 못했습니다.
-BugSack의 Lua 오류와 함께 제보해 주세요.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -157,6 +150,8 @@ L["Card Tooltips"] = "달성한 사람, 보상, 연계 업적, 진행도."
 L["Card Window"] = "크기, 위치, 처음 열리는 화면."
 L["Cataclysm (pre-patch)"] = "대격변 (사전 패치)"
 L["Categories"] = "카테고리"
+L["Categories failed to load"] = [=[{addonName}이(가) 이 탭의 카테고리를 불러오지 못했습니다.
+BugSack의 Lua 오류와 함께 제보해 주세요.]=]
 L["Categories not loaded"] = [=[{addonName} 이 탭의 분류를 아직 불러오는 중입니다.
 잠시 후 여기에 자동으로 표시됩니다.]=]
 L["Categories width offset"] = "카테고리 넓이"
@@ -498,6 +493,9 @@ L["Holidays"] = "축제"
 L["Horizontal Position"] = "가로 위치"
 L["Horizontal Position Desc"] = "팝업을 화면 가운데에서 왼쪽이나 오른쪽으로 옮깁니다."
 L["Icons"] = "아이콘"
+L["Import not an export"] = "{addonName}의 캐릭터 내보내기가 아닙니다."
+L["Import own character"] = "현재 접속 중인 캐릭터입니다. {addonName}이(가) 이 캐릭터의 업적을 직접 최신 상태로 유지합니다."
+L["Import replace character"] = "이 내보내기로 {character}의 업적을 바꾸시겠습니까?"
 L["In"] = "남은 시간:"
 L["In instances"] = "인스턴스에서"
 L["In Instances Desc"] = "인스턴스 안에 있을 때도 표시합니다."
@@ -653,6 +651,8 @@ L["Special categories per tab"] = "탭별 특수 카테고리"
 L["Start Time"] = "시작 시간"
 L["Starting Height"] = "시작 높이"
 L["Starting Width"] = "시작 너비"
+L["Still loading change shows in {list}"] = "{addonName} 불러오는 중입니다. 변경 사항은 불러오기가 끝나면 {list}에 표시됩니다."
+L["Still loading try again"] = "{addonName} 불러오는 중입니다. 잠시 후 다시 시도하세요."
 L["Stop tracking"] = "추적 중지"
 L["Stopped tracking completed achievement"] = "완료한 업적 추적 해제"
 L["Style"] = "스타일"
