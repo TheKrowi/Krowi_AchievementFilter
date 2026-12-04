@@ -28,7 +28,7 @@ Each item: a value, `as WowPlaybook.md` where the kit already covers it, or `non
 - **Releases, test target and production:** as `krowi:release`.
   - The repo's gate is `.claude/release-gate.ps1`; what it needs is in `.claude/rules/release.md`.
   - After a release, `Read-GameErrors.ps1` on both clients and new issues are the production signal.
-- **Standing permissions:** none. Which `gh` calls need no asking is a repo fact in `CLAUDE.md` (*Work items and GitHub*).
+- **Standing permissions:** as `WowPlaybook.md` (the CurseForge export of a merged work item's strings; Krowi, 2026-12-04). Which `gh` calls need no asking is a repo fact in `CLAUDE.md` (*Work items and GitHub*).
 - **Rules nothing enforces** (lasting, accepted knowingly; a brief lists only those its own work relies on):
 
   | Rule | Why nothing enforces it |
