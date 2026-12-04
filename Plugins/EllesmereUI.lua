@@ -56,6 +56,7 @@ end
 -- Muted stand-ins for Krowi's parchment-tuned colors.
 local mutedMissing = {R = 0.5, G = 0.13, B = 0.13}
 local neutralMissing = {R = 0.34, G = 0.34, B = 0.34}
+local mutedFuture = {R = 0.6, G = 0.38, B = 0.12} -- comes back later (issue #438)
 local completedCriteria = {0.4, 0.85, 0.5}
 
 -- Neutral gray in place of the red when the earned fill's own red channel dominates.
@@ -77,7 +78,7 @@ local function InstallBarFillShim(bar)
     end
     bar.SetStatusBarColor = function(self, r, g, b, a)
         earnedFill.R, earnedFill.G, earnedFill.B = r, g, b
-        self:SetColors(earnedFill, GetMissingColor(r, g, b))
+        self:SetColors(earnedFill, mutedFuture, GetMissingColor(r, g, b))
         -- Only once the bar has been populated. Resize, not UpdateTextures: this runs
         -- inside that hook.
         if self.Min and self.Max and self.Values then
@@ -465,7 +466,7 @@ local function SkinSummaryStatusBar(statusBar)
         fill:SetAlpha(1)
     end
 
-    -- Replaces Krowi's pure (0,1,0)/(1,0,0) with the house fill and a muted red, through our
+    -- Replaces Krowi's pure (0,1,0)/(1,0.5,0)/(1,0,0) with the house fill, a muted orange and a muted red, through our
     -- own tables; the caller's are shared constants (addon.Util.Colors).
     if statusBar.SetColors then
         InstallBarFillShim(statusBar)

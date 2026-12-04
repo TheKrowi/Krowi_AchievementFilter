@@ -53,17 +53,35 @@ local function GetNewStatusBar(self)
     OverRideTextures(statusBar)
     statusBar:SetHeight(49)
     statusBar:Reset()
-    statusBar:SetColors({R = 0, G = 1, B = 0}, {R = 1, G = 0, B = 0})
+    statusBar:SetColors({R = 0, G = 1, B = 0}, {R = 1, G = 0.5, B = 0}, {R = 1, G = 0, B = 0}) -- earned, comes back later, gone for good
     statusBar.TextRight:SetFontObject(GameFontHighlight)
     statusBar.TextLeft:SetFontObject(GameFontNormal)
     statusBar.TextLeft:SetWordWrap(false)
     return statusBar
 end
 
+-- A bar's tooltip, the category tooltip's (Gui.ShowStatusBarTooltip): the bar, then a line per orange and red part
+local function ShowTooltip(owner)
+    if owner.NumOfAch and owner.NumOfAch > 0 then
+        addon.Gui.ShowStatusBarTooltip(owner)
+    end
+end
+
+local function HideTooltip()
+    addon.ProgressBarLib.GameTooltipWithProgressBar:Hide()
+end
+
+local function SetTooltipData(owner, text, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
+    owner.Text, owner.NumOfAch, owner.NumOfCompAch, owner.NumOfFutureAch, owner.NumOfNotObtAch = text, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch
+end
+
 local function LoadTotalStatusBar(self)
     self.TotalStatusBar = GetNewStatusBar(self)
     local totalStatusBar = self.TotalStatusBar
     totalStatusBar.TextLeft:SetText(addon.L["Achievements Earned"])
+    totalStatusBar:EnableMouse(true)
+    totalStatusBar:SetScript("OnEnter", ShowTooltip)
+    totalStatusBar:SetScript("OnLeave", HideTooltip)
     totalStatusBar:SetPoint("TOP", self.Categories.Header, "BOTTOM", 0, 5)
     totalStatusBar:SetPoint("LEFT", self, 14, 0)
     totalStatusBar:SetPoint("RIGHT", self, -14, 0)
@@ -180,12 +198,14 @@ local function AddButton(statusBar)
         for _, borderPart in next, self.Border do
             borderPart:Hide()
         end
+        HideTooltip()
     end)
 
     button:SetScript("OnEnter", function(self)
         for _, borderPart in next, self.Border do
             borderPart:Show()
         end
+        ShowTooltip(self)
     end)
 
     button:SetScript("OnClick", function(self)
@@ -242,42 +262,36 @@ local function GetNextCategory()
     return category
 end
 
-local function AddStatusBar(self, index, category, showNotObtainable, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch)
+local function AddStatusBar(self, index, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     local statusBar = self:GetAndAlignStatusBar(index)
     statusBar.TextLeft:SetText(category.Name)
     statusBar.Button.Category = category
-    if category.NumOfAch == nil or category.NumOfCompAch == nil or category.NumOfNotObtAch == nil then
+    if category.NumOfAch == nil or category.NumOfCompAch == nil or category.NumOfNotObtAch == nil or category.NumOfFutureAch == nil then
         category:GetAchievementNumbers()
     end
-    local numOfAch, numOfCompAch, numOfNotObtAch = category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch
+    local numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch = category.NumOfAch, category.NumOfCompAch, category.NumOfFutureAch, category.NumOfNotObtAch
     totalNumOfAch = totalNumOfAch + numOfAch
     totalNumOfCompAch = totalNumOfCompAch + numOfCompAch
+    totalNumOfFutureAch = totalNumOfFutureAch + numOfFutureAch
     totalNumOfNotObtAch = totalNumOfNotObtAch + numOfNotObtAch
-    local numOfNotObtAchText = ""
-    if numOfNotObtAch > 0 and showNotObtainable then
-        numOfNotObtAchText = " (+" .. numOfNotObtAch .. ")"
-    end
-    statusBar.TextRight:SetText(numOfCompAch .. numOfNotObtAchText .. " / " .. numOfAch)
+    local text, futurePart, notObtPart = addon.Gui.GetProgressBarParts(numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
+    statusBar.TextRight:SetText(text)
+    SetTooltipData(statusBar.Button, category.Name, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
     statusBar:SetMinMaxValues(0, numOfAch)
-    if not showNotObtainable then
-        numOfNotObtAch = 0
-    end
-    statusBar:SetValues(numOfCompAch, numOfNotObtAch, 0, 0)
+    statusBar:SetValues(numOfCompAch, futurePart, notObtPart, 0)
     statusBar.TextLeft:SetWidth(statusBar.BorderMiddleMiddle:GetWidth() - statusBar.TextRight:GetWidth() - 10)
     statusBar:UpdateTextures()
     statusBar:Show()
-    return statusBar, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch
+    return statusBar, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch
 end
 
-local function UpdateTotalStatusBar(self, showNotObtainable, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch)
-    local totalNumOfNotObtAchText = ""
-    if totalNumOfNotObtAch > 0 and showNotObtainable then
-        totalNumOfNotObtAchText = " (+" .. totalNumOfNotObtAch .. ")"
-    end
+local function UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
+    local text, futurePart, notObtPart = addon.Gui.GetProgressBarParts(totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     local totalStatusBar = self.TotalStatusBar
-    totalStatusBar.TextRight:SetText(totalNumOfCompAch .. totalNumOfNotObtAchText .. " / " .. totalNumOfAch)
+    totalStatusBar.TextRight:SetText(text)
+    SetTooltipData(totalStatusBar, addon.L["Achievements Earned"], totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     totalStatusBar:SetMinMaxValues(0, totalNumOfAch)
-    totalStatusBar:SetValues(totalNumOfCompAch, totalNumOfNotObtAch, 0, 0)
+    totalStatusBar:SetValues(totalNumOfCompAch, futurePart, notObtPart, 0)
     totalStatusBar:UpdateTextures()
 end
 
@@ -310,16 +324,15 @@ local function UpdateCategories(self, event)
     ResetStatusBars()
     local numStatusBars = 0
     lastShown = self.TotalStatusBar
-    local totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch = 0, 0, 0
-    local showNotObtainable = addon.Settings.Get("categories.tooltip.showNotObtainable")
+    local totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = 0, 0, 0, 0
     repeat
         local category = GetNextCategory()
         if category then
             numStatusBars = numStatusBars + 1
-            lastShown, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch = AddStatusBar(self, numStatusBars, category, showNotObtainable, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch)
+            lastShown, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = AddStatusBar(self, numStatusBars, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
         end
 	until not category
-    UpdateTotalStatusBar(self, showNotObtainable, totalNumOfAch, totalNumOfCompAch, totalNumOfNotObtAch)
+    UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     AlignCategoriesHeader(self, lastShown)
 end
 

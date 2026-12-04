@@ -347,6 +347,8 @@ L["Dreamsurges"] = true
 L["Drops"] = true
 L["Drustvar"] = true
 L["Dueler's Guild"] = true
+L["Progress Earned Later"] = "{count} can be earned later"
+L["Progress No Longer Earned"] = "{count} can no longer be earned"
 L["during"] = true
 L["Dustwallow Marsh"] = true
 L["Earned By"] = true
@@ -615,7 +617,7 @@ L["Help Shared Hover"] = "Hover"
 L["Help Shared Icons"] = "Icons"
 L["Help Shared No Longer"] = "Can no longer be earned."
 L["Help Shared Right Click"] = "Right-click"
-L["Help Summary Progress"] = "Per category: earned (+ no longer obtainable) / total. Green is earned, red can no longer be earned."
+L["Help Summary Progress"] = "Per category: earned (+ later) (+ no longer obtainable) / total. Green is earned, orange can be earned later, red can no longer be earned."
 L["Help Summary Progress Term"] = "Progress bars"
 L["Help Summary Recent"] = "The last ones you earned, account-wide and on this character."
 L["Help Summary Recent Term"] = "Recent achievements"
@@ -1062,7 +1064,7 @@ L["Show Icon on Achievements Desc"] = "Show / hide an icon on achievements with 
 L["Show Menu Button"] = true
 L["Show Menu Button Desc"] = "Show / hide a button on each achievement that opens its right-click menu."
 L["Show Not Obtainable"] = "Show {notObtainable}"
-L["Show Not Obtainable Desc"] = "Show / hide {notObtainable} achievements in red on the progress bar."
+L["Show Not Obtainable Desc"] = "Show / hide {notObtainable} achievements on the progress bar, in orange those you can earn later and in red those you can no longer earn."
 L["Show Objectives progress"] = "Show {objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[Show / hide {objectivesProgress}.
 

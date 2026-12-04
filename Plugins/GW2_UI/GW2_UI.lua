@@ -257,7 +257,7 @@ local function SkinGameTooltipProgressBar()
     progressBar.backdrop:SetPoint("TOPLEFT", 6, -5)
     progressBar.backdrop:SetPoint("BOTTOMRIGHT", -6, 5)
     progressBar.backdrop:SetBackdropBorderColor(0, 0, 0, 1)
-    progressBar:SetColors({R = 33 / 255, G = 116 / 255, B = 66 / 255}, {R = 162 / 255, G = 17 / 255, B = 11 / 255})
+    progressBar:SetColors({R = 33 / 255, G = 116 / 255, B = 66 / 255}, {R = 176 / 255, G = 98 / 255, B = 20 / 255}, {R = 162 / 255, G = 17 / 255, B = 11 / 255})
 end
 
 -- [[ Achievements]]
@@ -699,7 +699,7 @@ local function SkinStatusBar(statusBar)
     statusBar.backdrop:SetPoint("TOPLEFT", 13, -13)
     statusBar.backdrop:SetPoint("BOTTOMRIGHT", -11, 13)
     statusBar.backdrop:SetBackdropBorderColor(0, 0, 0, 1)
-    statusBar:SetColors({R = 33 / 255, G = 116 / 255, B = 66 / 255}, {R = 162 / 255, G = 17 / 255, B = 11 / 255})
+    statusBar:SetColors({R = 33 / 255, G = 116 / 255, B = 66 / 255}, {R = 176 / 255, G = 98 / 255, B = 20 / 255}, {R = 162 / 255, G = 17 / 255, B = 11 / 255})
     if statusBar.Button then
         local button = statusBar.Button
         button:GwStripTextures()

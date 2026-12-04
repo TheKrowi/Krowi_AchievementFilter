@@ -273,23 +273,53 @@ function gui:ShowHideTabs(_addonName, tabName)
     self:UpdateTabsLayout(tabsOrder)
 end
 
-function gui.ShowStatusBarTooltip(frame, anchor, extraText, color) -- . instead of : because it needs to work for the frame
-    local text = ""
-    local numOfNotObtAch = frame.NumOfNotObtAch
-    if numOfNotObtAch > 0 and addon.Settings.Get("categories.tooltip.showNotObtainable") then
-        text = " (+" .. numOfNotObtAch .. ")"
-    else
-        numOfNotObtAch = 0
+-- What a progress bar shows: its text, and its orange part (Future: can be earned later) and red part (Past: can no longer
+-- be earned), both 0 with Show Not Obtainable off. The text stays white, orange's count first as on the bar; the tooltips
+-- add a line per part (Krowi's pick, docs/work/438-future-progress, decision 1)
+function gui.GetProgressBarParts(numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
+    numOfFutureAch, numOfNotObtAch = numOfFutureAch or 0, numOfNotObtAch or 0
+    if not addon.Settings.Get("categories.tooltip.showNotObtainable") then
+        numOfFutureAch, numOfNotObtAch = 0, 0
     end
-    text = frame.NumOfCompAch .. text .. " / " .. frame.NumOfAch
+    local text = tostring(numOfCompAch)
+    if numOfFutureAch > 0 then
+        text = text .. " (+" .. numOfFutureAch .. ")"
+    end
+    if numOfNotObtAch > 0 then
+        text = text .. " (+" .. numOfNotObtAch .. ")"
+    end
+    return text .. " / " .. numOfAch, numOfFutureAch, numOfNotObtAch
+end
+
+local function AddPartLine(tooltip, textKey, count, rgb)
+    GameTooltip_AddColoredLine(tooltip, addon.L[textKey]:K_ReplaceVars({count = count}), CreateColor(rgb.R, rgb.G, rgb.B))
+end
+
+function gui.ShowStatusBarTooltip(frame, anchor, extraText, color) -- . instead of : because it needs to work for the frame
+    local text, numOfFutureAch, numOfNotObtAch = gui.GetProgressBarParts(frame.NumOfAch, frame.NumOfCompAch, frame.NumOfFutureAch, frame.NumOfNotObtAch)
+    local colours = addon.Util.Colors
 
     local sub = addon.ProgressBarLib.GameTooltipWithProgressBar
-    sub:Show(frame, anchor, frame.Text, 0, frame.NumOfAch, frame.NumOfCompAch, numOfNotObtAch, 0, 0, addon.Util.Colors.GreenRGB, addon.Util.Colors.RedRGB, nil, nil, text)
+    sub:Show(frame, anchor, frame.Text, 0, frame.NumOfAch, frame.NumOfCompAch, numOfFutureAch, numOfNotObtAch, 0, colours.GreenRGB, colours.OrangeRGB, colours.RedRGB, nil, text)
 
+    local tooltip = sub.Tooltip
+    local addedLines
+    if numOfFutureAch > 0 or numOfNotObtAch > 0 then
+        GameTooltip_AddBlankLineToTooltip(tooltip)
+        if numOfFutureAch > 0 then
+            AddPartLine(tooltip, "Progress Earned Later", numOfFutureAch, colours.OrangeRGB)
+        end
+        if numOfNotObtAch > 0 then
+            AddPartLine(tooltip, "Progress No Longer Earned", numOfNotObtAch, colours.RedRGB)
+        end
+        addedLines = true
+    end
     if extraText then
-        local tooltip = sub.Tooltip
         GameTooltip_AddBlankLineToTooltip(tooltip)
         GameTooltip_AddColoredLine(tooltip, extraText, color or NORMAL_FONT_COLOR)
+        addedLines = true
+    end
+    if addedLines then
         tooltip:Show()
     end
 end

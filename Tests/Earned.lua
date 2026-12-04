@@ -336,13 +336,13 @@ steps["earn-counts-match"] = function(env, notes)
     env.Select(achievement.Id)
     local counts = {}
     for _, category in next, addon.Tabs.Expansions.Categories do
-        counts[category] = {category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch}
+        counts[category] = {category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch, category.NumOfFutureAch}
     end
     tinsert(notes, ("earn-counts-match: %s went from %s to %s completed"):format(tostring(topLevel.Name), tostring(completedBefore), tostring(topLevel.NumOfCompAch)))
     KrowiAF_CategoriesFrame:Update(true)
     local differ = 0
     for category, before in next, counts do
-        if before[1] ~= category.NumOfAch or before[2] ~= category.NumOfCompAch or before[3] ~= category.NumOfNotObtAch then
+        if before[1] ~= category.NumOfAch or before[2] ~= category.NumOfCompAch or before[3] ~= category.NumOfNotObtAch or before[4] ~= category.NumOfFutureAch then
             differ = differ + 1
         end
     end
@@ -394,12 +394,12 @@ steps["counts-after-data-load"] = function(env, notes)
     KrowiAF_CategoriesFrame:Update()
     local counts = {}
     for _, category in next, addon.Tabs.Expansions.Categories do
-        counts[category] = {category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch}
+        counts[category] = {category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch, category.NumOfFutureAch}
     end
     KrowiAF_CategoriesFrame:Update(true)
     local differ = 0
     for category, before in next, counts do
-        if before[1] ~= category.NumOfAch or before[2] ~= category.NumOfCompAch or before[3] ~= category.NumOfNotObtAch then
+        if before[1] ~= category.NumOfAch or before[2] ~= category.NumOfCompAch or before[3] ~= category.NumOfNotObtAch or before[4] ~= category.NumOfFutureAch then
             differ = differ + 1
         end
     end

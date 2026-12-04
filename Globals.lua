@@ -61,9 +61,10 @@ function addon.GetAchievementsInZone(mapID, getAll)
     return achievements
 end
 
-function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompAch, numOfNotObtAch, ignoreFilters) -- , numOfIncompAch
+-- numOfNotObtAch counts the achievements gone for good (Past), numOfFutureAch those that come back or arrive later (Future)
+function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters) -- , numOfIncompAch
     if achievement.AlwaysVisible then
-        return numOfAch, numOfCompAch, numOfNotObtAch -- , numOfIncompAch
+        return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
     end
     local filters = addon.Filters
 	if filters and filters.Validate(_filters, achievement, ignoreFilters, true) > 0 then -- If set to false we lag the game
@@ -74,12 +75,14 @@ function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompA
 			numOfCompAch = numOfCompAch + 1
 		-- else
 		-- 	numOfIncompAch = numOfIncompAch + 1;
-        elseif state == "Past" or state == "Future" then
+        elseif state == "Past" then
 			numOfNotObtAch = numOfNotObtAch + 1
+        elseif state == "Future" then
+			numOfFutureAch = numOfFutureAch + 1
 		end
 	end
 
-	return numOfAch, numOfCompAch, numOfNotObtAch -- , numOfIncompAch
+	return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
 end
 
 function addon.GetSecondsSince(date)

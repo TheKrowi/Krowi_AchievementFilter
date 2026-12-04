@@ -69,7 +69,7 @@ local function SkinGameTooltipProgressBar()
     progressBar:CreateBackdrop()
     progressBar.backdrop:Point("TOPLEFT", 7, -5)
     progressBar.backdrop:Point("BOTTOMRIGHT", -5, 5)
-    progressBar:SetColors({R = 0, G = 0.5, B = 0}, {R = 0.8, G = 0, B = 0})
+    progressBar:SetColors({R = 0, G = 0.5, B = 0}, {R = 0.8, G = 0.4, B = 0}, {R = 0.8, G = 0, B = 0})
 end
 
 -- [[ Achievements ]]
@@ -279,7 +279,7 @@ local function SkinStatusBar(statusBar)
     statusBar:CreateBackdrop("Transparent")
     statusBar.backdrop:Point("TOPLEFT", 14, -14)
     statusBar.backdrop:Point("BOTTOMRIGHT", -12, 14)
-    statusBar:SetColors({R = 0, G = 0.5, B = 0}, {R = 0.8, G = 0, B = 0})
+    statusBar:SetColors({R = 0, G = 0.5, B = 0}, {R = 0.8, G = 0.4, B = 0}, {R = 0.8, G = 0, B = 0})
     if statusBar.Button then
         local button = statusBar.Button
         button:StripTextures()
@@ -289,10 +289,10 @@ local function SkinStatusBar(statusBar)
         htex:SetAllPoints(statusBar.backdrop)
         button:SetHighlightTexture(htex)
 
-        button:SetScript("OnLeave", function(self)
-        end)
-        button:SetScript("OnEnter", function(self)
-        end)
+        -- The highlight above replaces the button's border; its OnEnter and OnLeave stay, since they show the bar's tooltip
+        for _, borderPart in next, button.Border or {} do
+            borderPart:SetAlpha(0)
+        end
     end
 end
 
