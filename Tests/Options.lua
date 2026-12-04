@@ -263,6 +263,37 @@ options.Scenarios = {
         end,
         Recorded = "differences=0",
         Target = "differences=0"},
+    -- The check above puts the player's own values back: every option reads after it what it read before. Where two rows
+    -- share one setting (the Pop Out modifier, the date formats, the sort priorities), a put-back in list order undid
+    -- an earlier one, and each in-game run left ten settings changed (found 2026-11-27; changed=10 before the fix of
+    -- 2026-12-04, which reads every value before changing any)
+    {Name = "defaults-restore-puts-back",
+        Observe = function()
+            local model = Model()
+            if not model then return "no window" end
+            local valueTypes = { toggle = true, range = true, select = true, input = true }
+            local function Values()
+                local values = {}
+                for _, item in ipairs(model.Options()) do
+                    local option = item.Option
+                    if option.Node and valueTypes[option.Type] then
+                        local ok, value = pcall(option.Get, option)
+                        values[#values + 1] = ok and tostring(value) or "error"
+                    end
+                end
+                return values
+            end
+            local before = Values()
+            model.CheckDefaults()
+            local after = Values()
+            local changed = 0
+            for i, value in ipairs(before) do
+                if after[i] ~= value then changed = changed + 1 end
+            end
+            return ("changed=%d"):format(changed)
+        end,
+        Recorded = "changed=0",
+        Target = "changed=0"},
     {Name = "derived-default-matches-text",
         Observe = function()
             local model = Model()

@@ -19,6 +19,7 @@ KrowiAF.AchievementData["03_00_02"] = {
 	Ach(419):PvP(3), -- Vengeful Gladiator
 	Ach(420):PvP(4), -- Brutal Gladiator
 	Ach(546), -- Safe Deposit
+	Ach(611):IsPvP():FactionSplit(faction.Alliance, 616):Obtainable("Before", "Version", {9, 0, 1}):Obtainable("From", "Date", {2021, 12, 17}), -- Bleeding Bloodhoof
 	Ach(662), -- Collector's Edition: Mini-Diablo
 	Ach(663), -- Collector's Edition: Panda
 	Ach(664), -- Collector's Edition: Zergling

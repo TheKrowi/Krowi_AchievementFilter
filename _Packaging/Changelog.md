@@ -2,7 +2,15 @@
 All notable changes to this project will be documented in this file.
 
 ## 107.1
+### Added
+- The Giant of Greenthistle Wood in Talebound's Bosses, added to the game when 12.1.7 went live
+
+### Changed
+- Krowi_PopupDialog library updated to 2.1
+- Traveling Raven in Talebound now uses the game's own name in Spanish (Spain), Italian, Korean and Chinese
+
 ### Fixed
+- Bleeding Bloodhoof shows as obtainable again on Retail
 - An error in one piece of the addon's data no longer leaves the achievement window without categories; the rest loads
 
 ## 107.0 - 2026-11-27

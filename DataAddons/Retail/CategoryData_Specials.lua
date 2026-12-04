@@ -688,6 +688,7 @@ local talebound = specials:Named(addon.GetCategoryInfoTitle(15625, addon.L["Tale
     63823, -- The Inquisitor and the Scribe
 })
 talebound:Named(addon.GetCategoryInfoTitle(15627, addon.L["Bosses"]), {
+    63729, -- The Giant of Greenthistle Wood
     63734, -- Veteran: The Giant of Greenthistle Wood
     63735, -- Heroic: The Giant of Greenthistle Wood
     63737, -- The Witch of the Woods

@@ -274,7 +274,7 @@ ACH 607 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=
 ACH 608 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=Calendar 327
 ACH 609 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=Calendar 327
 ACH 610 | patch=3.0.2 | faction=Alliance | otherFaction=615 | pvp | obtainable=[From Version 3.0.2 (own patch) .. Before Version 8.0.1]
-ACH 611 | patch=3.0.2 | faction=Alliance | otherFaction=616 | pvp | obtainable=[From Version 3.0.2 (own patch) .. Before Version 9.0.1]
+ACH 611 | patch=3.0.2 | faction=Alliance | otherFaction=616 | pvp | obtainable=[From Version 3.0.2 (own patch) .. Before Version 9.0.1] [From Date 2021-12-17 .. Until Date 2100-01-01]
 ACH 612 | patch=3.0.2 | faction=Alliance | otherFaction=617 | pvp | obtainable=[From Version 3.0.2 (own patch) .. Before Version 9.0.1]
 ACH 613 | patch=3.0.2 | faction=Alliance | otherFaction=618 | pvp
 ACH 614 | patch=3.0.2 | faction=Alliance | otherFaction=619 | reward=Mount | pvp | preview=MountId 271
@@ -8672,6 +8672,7 @@ ACH 63723 | patch=12.1.5
 ACH 63724 | patch=12.1.5
 ACH 63727 | patch=12.1.5
 ACH 63728 | patch=12.1.5
+ACH 63729 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63734 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63735 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63737 | patch=12.1.7 | reward=TaleboundSilver
@@ -15747,10 +15748,10 @@ GUIDE 60973 # 2 Npc MapId=695 Name=Einar the Runecaster NpcId=107994 X=46.5 Y=29
 GUIDE 60973 # 3 Criteria Operator=Any
 
 == Summary ==
-achievements           8788
+achievements           8789
   with a faction       976
-  with a reward type   2244
-  temporarily obtain.  2464   (2501 records)
+  with a reward type   2245
+  temporarily obtain.  2464   (2502 records)
   with a preview       515
   with custom criteria 19
   in an event          991

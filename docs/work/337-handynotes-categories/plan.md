@@ -55,3 +55,6 @@ Spec: [spec.md](spec.md). Status: accepted
 - `load-data.lua <root> Both`: no new diagnostics; the category and data snapshots unchanged.
 - `krowi:taint-reviewer` on the diff (it changes an event-driven load and a window frame's text).
 - In game, Retail and Mists: deploy, `/reload`, `Read-GameErrors.ps1` clean; the load time against the before figures; `/kaftest earned, special, navigation` green. The new text cannot show without a failure, so the look gate gets a screenshot from a debug-only forced failure: a temporary data line that raises, on a local build only, never committed.
+
+## Follow-ups
+Check after: 2026-12-09 | reporter's answer | Krowi has the reporter's Discord reply (asked 2026-10-17: Lua errors and trace on, /reload, a screenshot of the loading lines, the HandyNotes plugin list), or decides to ship the loader hardening on branch fix/337-loader-hardening (fix 6104fd91, test efc34ded) without it; merge main into that branch first, keeping both sides of this file | proven 2026-12-04: no reply from the reporter; Krowi decided to ship the loader hardening in 107.1 without it ("Yes, add #337"), main merged into the branch

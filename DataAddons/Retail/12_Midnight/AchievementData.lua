@@ -941,6 +941,7 @@ KrowiAF.AchievementData["12_01_07"] = {
 	Ach(63710):HousingDecor(28582), -- Lorewalking: Titans
 	Ach(63712):HousingDecor(28496), -- Lorewalking: Jaina
 	Ach(63713), -- The Coreway Advance
+	Ach(63729):TaleboundSilver(), -- The Giant of Greenthistle Wood
 	Ach(63734):TaleboundSilver(), -- Veteran: The Giant of Greenthistle Wood
 	Ach(63735):TaleboundSilver(), -- Heroic: The Giant of Greenthistle Wood
 	Ach(63737):TaleboundSilver(), -- The Witch of the Woods

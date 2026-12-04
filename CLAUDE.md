@@ -4,7 +4,7 @@
 
 ## Instructions
 
-This file loads into every session and every general-purpose subagent, so it holds only what most tasks need and the code does not show. A rule one area of the code needs is in `.claude/rules/` (data, events, features, localization, tests, release) and loads once a file of that area is read or edited. A lesson goes back where it applies (`docs/sdlc-playbook.md`, stage 6): here only when every task needs it, else its path rule, a skill, a lint rule or a scenario. The `instructions` lint rule keeps this file within 16 KB and 200 lines and each rule within 8 KB.
+This file loads into every session and every general-purpose subagent, so it holds only what most tasks need and the code does not show. A rule one area of the code needs is in `.claude/rules/` (data, events, features, localization, settings, taint, tests, release) and loads once a file of that area is read or edited. A lesson goes back where it applies (`docs/sdlc-playbook.md`, *Instruction file, skills, backlog*): here only when every task needs it, else its path rule, a skill, a lint rule or a scenario. The `instructions` lint rule keeps this file within 16 KB and 200 lines and each rule within 8 KB.
 
 ## Build and checks
 
@@ -21,7 +21,7 @@ There is no build step, no external linter or test framework and no CI: never ru
 
 - **Stop hook:** `.claude/hooks/Check-RepoOnStop.ps1` runs `Check-Repo.ps1 -ChangedOnly` when a turn ends, unless nothing changed since its last clean run, and hands errors back. Fix them, or add a deliberate exception to `.claude/tools/Check-Repo.ignore` with a comment. After a switch with EnterWorktree it still runs from the checkout the session started in, and lints the checkout the session's cwd is in; the guard maps worktree paths onto the checkout's own.
 - **Worktrees:** Claude Code's own (EnterWorktree with a name, `claude --worktree`, subagent `isolation: "worktree"`) branch from the session's HEAD (`worktree.baseRef` is `head` here) but have no `Libs/` submodules, so the headless pipeline fails in them. For real work, use the kit's `New-Worktree.ps1` and switch with EnterWorktree and its path.
-- **Which suites to run** (Krowi, 2026-11-07): in development and in a pull request only the suites the change can affect, never the whole set; before a release the gate wants a green in-game run of all but the probes on the newest Retail and Mists build (`.claude/rules/release.md`). Green means it failed nothing and passed something (Krowi, 2026-11-08). The suites: `Tests/README.md`.
+- **Which suites to run:** only those the change can affect (`docs/sdlc-playbook.md`, Feedback loop); the suites: `Tests/README.md`.
 - **Without the client:** follow existing patterns exactly; register every new `.lua` file in the right `Files.xml` (a file not listed silently never loads, and a file can use only what earlier files define; the load order is in `docs/architecture.md`); declare every new saved variable in the `.toc`; keep XML template names and Lua frame references in sync.
 - **Language server:** it runs on `.luarc.json` plus the WoW API and FrameXML annotations of the VS Code extension `ketho.wow-api`, so `diagnostics.globals` lists only what no annotation covers: global strings, Classic-only frames and API, third-party addon globals, and the frames the addon creates by name in Lua or XML. Do not add a name the language server already resolves; add a new global string or third-party global sorted (`luarc` rule; `.claude/tools/README.md`, Language server).
 
@@ -40,12 +40,7 @@ There is no build step, no external linter or test framework and no CI: never ru
 
 ## Taint
 
-Most fixes (the changelog's dev notes, the root causes in `docs/work/*/spec.md`) are taint or secret-value errors; the workspace rules hold the general ones.
-- Never override Blizzard API functions (`GetAchievementCriteriaInfo`, `GetAchievementNumCriteria` and the like); that approach was removed years ago and its leftovers still cause bugs.
-- The only globals the addon writes on purpose are the FrameXML UI functions it replaces in `addon.OverwriteFunctions` and the polyfills for removed API in `addon.LoadBlizzardApiChanges` (both in `Gui/BlizzardOverrides.lua`). They are listed in `.claude/tools/Check-Repo.globals`, and the `globals` rule fails on any other write to the global environment. A new global is allowlisted there with a reason, and needing one is a design smell.
-- Do not compare or do arithmetic on values from `C_Calendar`, aura or objective-tracker APIs without considering `SecretInChatMessagingLockdown`.
-- `TaintDiagnostics.lua` and `Diagnostics.lua` exist for probing this; `addon.Diagnostics.DebugEnabled()` gates debug paths.
-- `krowi:taint-reviewer` reviews every change to GUI code, hooks, event handlers or lockdown-protected APIs.
+Most fixes are taint or secret-value errors. Never override Blizzard API functions, and write globals only through the allowlist in `.claude/tools/Check-Repo.globals` (`globals` rule). `krowi:taint-reviewer` reviews every change to GUI code, hooks, event handlers or lockdown-protected APIs. The rest, for this addon and in general: `.claude/rules/taint.md`, which loads with the GUI, feature, option, settings, plugin, runtime-data, test and root files.
 
 ## Background jobs allocate nothing when nothing changed
 
@@ -70,10 +65,9 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 
 ## Work items and GitHub
 
-- Every issue, feature and fix goes through `krowi:process-issue` before any work on it, with this repo's steps from `docs/sdlc-playbook.md`; review policy: `REVIEW.md`. The maintainer holds every gate. A bug fix is built test first (`.claude/rules/tests.md`). Merge only when the maintainer says so, with a merge commit (`gh pr merge <n> --merge`); never push work-item commits straight to `main`, never release on your own.
-- Gate log: enrolled. Every work folder keeps a `gates.md` with a row per gate answer; which gates ask is the kit's `skills/process-issue/gates.md`.
+- Every issue, feature and fix goes through the `ai-native-sdlc` skill before any work on it, with this repo's `docs/sdlc-playbook.md` (test first, the before-run, the review passes); review policy: `REVIEW.md`.
 - Conventional Commits with a custom `data:` type: `data(midnight): add 12.1.0 achievements (23)`, `fix(retail): ...`, `locale(enUS): ...`; the type and scope tables are in `CONTRIBUTING.md`.
-- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); merging is not among them. When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
+- `gh` calls run without asking first, reads and writes alike (view, comment, close, label, create a PR against `TheKrowi/Krowi_AchievementFilter`); the session merges its own PR (`docs/sdlc-playbook.md`). When the fix for a reported issue is on `main` (the maintainer merged its PR, or committed it there), close the issue as completed with a one-line comment naming the commit and when it ships, the way the maintainer's own closing comments read; when a PR's `Closes #N` already closed it, add only the comment.
 
 ## Subagents and skills
 
@@ -84,7 +78,7 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 
 ## Releasing
 
-Only through `krowi:release`. This repo's facts for it: the release branch is `main`; uploads are `--stability stable`; the addon manager's release commit includes `.vscode/settings.json`, which is accepted here. What the release gate needs: `.claude/rules/release.md`.
+Only through `krowi:release`. This repo's facts for it: the release branch is `main`; uploads are `--stability stable`; the addon manager's release commit includes `.vscode/settings.json`, which is accepted here. The release gate is `.claude/release-gate.ps1`; what it needs: `.claude/rules/release.md`.
 
 ## Where things are
 
