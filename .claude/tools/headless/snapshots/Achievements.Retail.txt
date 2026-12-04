@@ -8672,6 +8672,7 @@ ACH 63723 | patch=12.1.5
 ACH 63724 | patch=12.1.5
 ACH 63727 | patch=12.1.5
 ACH 63728 | patch=12.1.5
+ACH 63729 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63734 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63735 | patch=12.1.7 | reward=TaleboundSilver
 ACH 63737 | patch=12.1.7 | reward=TaleboundSilver
@@ -15747,9 +15748,9 @@ GUIDE 60973 # 2 Npc MapId=695 Name=Einar the Runecaster NpcId=107994 X=46.5 Y=29
 GUIDE 60973 # 3 Criteria Operator=Any
 
 == Summary ==
-achievements           8788
+achievements           8789
   with a faction       976
-  with a reward type   2244
+  with a reward type   2245
   temporarily obtain.  2464   (2501 records)
   with a preview       515
   with custom criteria 19
