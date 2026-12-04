@@ -41,7 +41,7 @@
     if ($LASTEXITCODE -eq 0) { Pass ($anniversaryCheck -join ' ') } else { Fail ($anniversaryCheck -join ' ') }
 
     # Every in-game scenario suite, for each client family, and where its saved variables are
-    $suites = @('escape', 'special', 'navigation', 'worldmap', 'obtainable', 'tooltip', 'guide', 'menu', 'memory', 'events',
+    $suites = @('escape', 'special', 'navigation', 'worldmap', 'obtainable', 'progress', 'tooltip', 'guide', 'menu', 'memory', 'events',
         'schedules', 'tracking', 'options', 'help', 'earned', 'popups', 'features', 'datamanager')
     # The suites whose file is not the title-cased suite name
     $suiteFiles = @{ special = 'SpecialCategories'; popups = 'PopUps'; worldmap = 'WorldMap'; datamanager = 'DataManager' }
