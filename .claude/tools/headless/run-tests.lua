@@ -4032,6 +4032,102 @@ local storeScenarios = {
         Target = "touched=account:a.debug=true,options:Default:m.events=true,options:Default:o.x=true,options:Second:*=true,profileOf:options:Tester - Realm=true"},
 }
 
+-- The Data Manager's import (docs/work/2026-12-04-data-manager-import, Gui/DataManager/DataManager.lua ImportCharacter):
+-- headless only, each scenario on a client of its own with the real LibSerialize and LibDeflate, the saved-data module
+-- (Data/SavedData/AchievementData.lua) and the game's achievement info modelled (nothing earned by the importing
+-- character, nothing account-wide). Each line: what the import answered and what it wrote. The game's suite
+-- (Tests/DataManager.lua, datamanager) keeps the round trip through the real text window.
+local importScenarios = {
+    -- text that decodes but is no character export: a character without its achievements, and a number
+    {Name = "import-not-an-export", Recorded = "notExport/notExport written=none", Target = "notExport/notExport written=none"},
+    -- a character already in the list: the first import, then the same with the player's yes to replace
+    {Name = "import-existing-character", Recorded = "exists/imported name=Old Alt->New Alt", Target = "exists/imported name=Old Alt->New Alt"},
+    -- the character the player is logged in with
+    {Name = "import-own-character", Recorded = "ownCharacter written=none", Target = "ownCharacter written=none"},
+    -- an achievement the export says was earned, which the importing character has not earned
+    {Name = "import-earned-elsewhere", Recorded = "imported earned=yes", Target = "imported earned=yes"},
+}
+
+suites.import = function(c)
+    local playerGuid, altGuid = "Player-1-0000PLAY", "Player-1-0000ALT1"
+    local function Import()
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        env.UnitGUID = function() return playerGuid end
+        env.date, env.time = os.date, os.time
+        env.KrowiAF_SavedData = { CharacterList = {} }
+        env.KrowiAF_Achievements = { Completed = {}, NotCompleted = {} }
+        addon.Settings = { Get = function() return false end }
+        addon.Gui = {}
+        addon.Data = { SavedData = {} }
+        addon.GetAchievementInfoTable = function(id)
+            return { Id = id, WasEarnedByMe = false, Flags = { IsAccountWide = false }, DateTime = { Year = 26, Month = 1, Day = 1 } }
+        end
+        rawset(env, "LibStub", false) -- the model's stand-in for a missing global is a table, which LibStub reads as an older copy
+        client.loadAddonFile("Libs/Krowi_Util/Libs/LibStub.lua")
+        client.loadAddonFile("Libs/LibDeflate/LibDeflate.lua")
+        client.loadAddonFile("Libs/LibSerialize/LibSerialize.lua")
+        client.loadAddonFile("Data/SavedData/AchievementData.lua")
+        client.loadAddonFile("Gui/DataManager/DataManager.lua")
+        local dataManager = addon.Gui.DataManager
+        local r = { env = env }
+        function r.Encode(data) return dataManager.EncodeCharacter(data) end
+        function r.Export(guid, name, earned)
+            return r.Encode({ Guid = guid, Character = { Name = name, Realm = "Test" }, Completed = { { Id = earned or 100, Date = 1767225600 } },
+                NotCompleted = { { Id = 200, Progress = { 3 } } } })
+        end
+        function r.Try(text, replace)
+            local ok, answer, reason = pcall(dataManager.ImportCharacter, text, replace)
+            if not ok then return "error" end
+            if answer then return "imported" end
+            return tostring(reason or "refused")
+        end
+        function r.Written()
+            local list = env.KrowiAF_SavedData.CharacterList
+            return next(list) and "character" or "none"
+        end
+        return r
+    end
+
+    local reads = {
+        ["import-not-an-export"] = function()
+            local r = Import()
+            local first = r.Try(r.Encode({ Guid = altGuid, Character = { Name = "Alt" } })) -- no achievements in it
+            local second = r.Try(r.Encode(42))
+            return ("%s/%s written=%s"):format(first, second, r.Written())
+        end,
+        ["import-existing-character"] = function()
+            local r = Import()
+            r.env.KrowiAF_SavedData.CharacterList[altGuid] = { Name = "Old Alt", Realm = "Test" }
+            local first = r.Try(r.Export(altGuid, "New Alt"))
+            r.env.KrowiAF_SavedData.CharacterList[altGuid] = { Name = "Old Alt", Realm = "Test" }
+            local second = r.Try(r.Export(altGuid, "New Alt"), true)
+            return ("%s/%s name=Old Alt->%s"):format(first, second, r.env.KrowiAF_SavedData.CharacterList[altGuid].Name)
+        end,
+        ["import-own-character"] = function()
+            local r = Import()
+            local answer = r.Try(r.Export(playerGuid, "Me"))
+            return ("%s written=%s"):format(answer, r.Written())
+        end,
+        ["import-earned-elsewhere"] = function()
+            local r = Import()
+            local answer = r.Try(r.Export(altGuid, "Alt", 100))
+            local completed = r.env.KrowiAF_Achievements.Completed[100]
+            return ("%s earned=%s"):format(answer, completed and completed.EarnedBy and completed.EarnedBy[altGuid] and "yes" or "no")
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(importScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("import/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
 suites.store = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
     local store = assert(loadfile(scriptDir .. "/settings-store.lua"))()

@@ -4,13 +4,58 @@ local _, addon = ...
 KrowiAF_DataManagerFrameImportMixin = {}
 
 local textFrame
-local function Import(input)
-	if not addon.Gui.DataManager.ImportCharacter(input) then
+
+-- The import's answers as popups (docs/work/2026-12-04-data-manager-import). A notice has one button, Okay (Krowi,
+-- 2026-12-04): Blizzard's own notification dialog on both clients, which sets the text as is. The replace question asks
+-- the way the character list asks before a delete (CharacterListEntryMixin.lua): Blizzard's generic confirmation on
+-- Retail, a dialog of the addon's own on Classic
+local function ShowNotice(text)
+	StaticPopup_ShowNotification("KrowiAF_", "DataManagerImport", text)
+end
+
+local function Confirm(text, callback)
+	text = text:gsub("%%", "%%%%")
+	if addon.Util.IsClassicWithAchievements then
+		StaticPopupDialogs["KrowiAF_DataManagerImportReplace"] = {
+			text = text,
+			button1 = YES,
+			button2 = NO,
+			OnAccept = callback,
+			hideOnEscape = 1,
+			timeout = 0,
+			whileDead = 1,
+		}
+		StaticPopup_Show("KrowiAF_DataManagerImportReplace")
 		return
 	end
+	StaticPopup_ShowCustomGenericConfirmation{
+		text = text,
+		callback = callback,
+		referenceKey = "KrowiAF_DataManagerImportReplace"
+	}
+end
+
+local function Imported()
 	textFrame:Hide()
 	if KrowiAF_DataManagerFrame.CharacterList:IsShown() then
 		KrowiAF_DataManagerFrame.CharacterList:Refresh()
+	end
+end
+
+local function Import(input)
+	local imported, reason, name = addon.Gui.DataManager.ImportCharacter(input)
+	if imported then
+		Imported()
+	elseif reason == "exists" then
+		Confirm(addon.L["Import replace character"]:K_ReplaceVars({ character = tostring(name):SetColorYellow() }), function()
+			if addon.Gui.DataManager.ImportCharacter(input, true) then
+				Imported()
+			end
+		end)
+	elseif reason == "ownCharacter" then
+		ShowNotice(addon.L["Import own character"]:KAF_InjectAddonName())
+	else
+		ShowNotice(addon.L["Import not an export"]:KAF_InjectAddonName())
 	end
 end
 

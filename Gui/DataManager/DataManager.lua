@@ -108,22 +108,61 @@ function dataManager.EncodeCharacter(data)
 	return LibDeflate:EncodeForPrint(compressed)
 end
 
--- An export's text read back into the saved data: true when it was one, false when it could not be read
-function dataManager.ImportCharacter(text)
+-- Whether data has the shape GatherCharacter gives: checked before anything is written, so a text that is no export
+-- never leaves half a character in the saved data (docs/work/2026-12-04-data-manager-import)
+local function IsCharacterExport(data)
+	if type(data) ~= "table" or type(data.Guid) ~= "string" or type(data.Character) ~= "table"
+		or type(data.Completed) ~= "table" or type(data.NotCompleted) ~= "table" then
+		return false
+	end
+	for _, achievement in next, data.Completed do
+		if type(achievement) ~= "table" or type(achievement.Id) ~= "number" or type(achievement.Date) ~= "number" then
+			return false
+		end
+	end
+	for _, achievement in next, data.NotCompleted do
+		if type(achievement) ~= "table" or type(achievement.Id) ~= "number" or type(achievement.Progress) ~= "table" then
+			return false
+		end
+	end
+	return true
+end
+
+-- An export's text, decoded, or nil when it is no character export
+local function DecodeCharacter(text)
 	local LibSerialize = LibStub("LibSerialize")
 	local LibDeflate = LibStub("LibDeflate")
 
 	local decoded = LibDeflate:DecodeForPrint(text)
 	if not decoded then
-		return false
+		return
 	end
 	local decompressed = LibDeflate:DecompressDeflate(decoded)
 	if not decompressed then
-		return false
+		return
 	end
 	local success, data = LibSerialize:Deserialize(decompressed)
-	if not success then
-		return false
+	if not success or not IsCharacterExport(data) then
+		return
+	end
+	return data
+end
+
+-- An export's text read back into the saved data (docs/work/2026-12-04-data-manager-import, Krowi's decisions): true when
+-- imported; else false and why: "notExport" (nothing written), "ownCharacter" (the logged-in character, whose data the
+-- addon keeps itself) or "exists" (a character already in the list, with its name: import again with replace once the
+-- player said yes)
+function dataManager.ImportCharacter(text, replace)
+	local data = DecodeCharacter(text)
+	if not data then
+		return false, "notExport"
+	end
+	if data.Guid == UnitGUID("player") then
+		return false, "ownCharacter"
+	end
+	local existing = KrowiAF_SavedData.CharacterList[data.Guid]
+	if existing and not replace then
+		return false, "exists", existing.Name or data.Character.Name
 	end
 
 	KrowiAF_SavedData.CharacterList[data.Guid] = data.Character
@@ -136,6 +175,8 @@ function dataManager.ImportCharacter(text)
 	end
 	for _, achievement in next, data.Completed do
 		local achievementInfo = addon.GetAchievementInfoTable(achievement.Id)
+		-- The export says this character earned it; the game's info is the importing character's (Krowi's decision 2)
+		achievementInfo.WasEarnedByMe = true
 		local dateTable = date("*t", achievement.Date)
 		achievementInfo.DateTime = {
 			Year = dateTable.year - 2000,

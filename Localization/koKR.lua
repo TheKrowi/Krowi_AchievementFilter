@@ -7,6 +7,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Import not an export"] = "{addonName}의 캐릭터 내보내기가 아닙니다."
+L["Import own character"] = "현재 접속 중인 캐릭터입니다. {addonName}이(가) 이 캐릭터의 업적을 직접 최신 상태로 유지합니다."
+L["Import replace character"] = "이 내보내기로 {character}의 업적을 바꾸시겠습니까?"
 L["Still loading change shows in {list}"] = "{addonName} 불러오는 중입니다. 변경 사항은 불러오기가 끝나면 {list}에 표시됩니다."
 L["Still loading try again"] = "{addonName} 불러오는 중입니다. 잠시 후 다시 시도하세요."
 L["Categories failed to load"] = [=[{addonName}이(가) 이 탭의 카테고리를 불러오지 못했습니다.
