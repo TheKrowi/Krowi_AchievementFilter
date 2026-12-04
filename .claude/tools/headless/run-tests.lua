@@ -19,7 +19,9 @@
 --         the Krowi_WorldMapButtons library: whether the button stays in front of the Classic map when it resizes; on
 --         Retail the strata game rule the map reads when it shows),
 --         obtainable (Objects/Achievement.lua's SetTemporaryObtainable and Data/TemporaryObtainable.lua: the record an
---         Obtainable() call stores and the state it gives, on the real data load of client-env.lua), tooltip
+--         Obtainable() call stores and the state it gives, on the real data load of client-env.lua), progress
+--         (Globals.lua, Objects/Category.lua and Gui/Gui.lua: the green, orange and red parts of a progress bar, issue #438,
+--         on the real data load of client-env.lua), tooltip
 --         (Gui/AchievementTooltip/TransmogObjectives.lua: whether the transmog set progress section of the achievement
 --         tooltip finishes in a 12.1.5 environment without the global GetItemInfo; MostProgress.lua: whether the Most
 --         progress section shows on an achievement with transmog set data; Gui/BlizzardOverrides.lua: which tooltip a

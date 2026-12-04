@@ -15,7 +15,9 @@ local progress = addon.Tests.Progress
 -- colour codes.
 -- The same scenarios run in game (/kaftest progress) and headlessly (.claude/tools/headless/run-tests.lua) on the data
 -- load of client-env.lua, where the tooltip's bar is the call ShowStatusBarTooltip makes.
--- Before the change (headless on both clients, 2026-12-04) one red part held Past and Future together.
+-- Before the change (headless on both clients, 2026-12-04) one red part held Past and Future together: counts-row gave
+-- "orange 0, red 2", counts-category "orange 0, red 4", tooltip "values 12/5/0/0 ... colours green/red/none/none, text
+-- 12 (+5) / 40".
 
 local fakeBaseId = 999999200
 local fakePatch = "040003"
@@ -31,16 +33,16 @@ local fakes = {
 
 progress.Scenarios = {
     -- the five fakes counted one by one, as the world map button does
-    {Name = "counts-row", Recorded = "total 5, earned 1, orange 0, red 2", Target = "total 5, earned 1, orange 1, red 1"},
+    {Name = "counts-row", Recorded = "total 5, earned 1, orange 1, red 1", Target = "total 5, earned 1, orange 1, red 1"},
     -- a parent category with the five and a child with the five: the parent's counts, as the category list keeps them
-    {Name = "counts-category", Recorded = "total 10, earned 2, orange 0, red 4", Target = "total 10, earned 2, orange 2, red 2"},
+    {Name = "counts-category", Recorded = "total 10, earned 2, orange 2, red 2", Target = "total 10, earned 2, orange 2, red 2"},
     -- the category tooltip of 40 achievements, 12 earned, 3 Future and 5 Past
     {Name = "tooltip",
-        Recorded = "values 12/5/0/0 of 40, colours green/red/none/none, text 12 (+5) / 40",
+        Recorded = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40",
         Target = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40"},
     -- the same with Show Not Obtainable off
     {Name = "tooltip-off",
-        Recorded = "values 12/0/0/0 of 40, colours green/red/none/none, text 12 / 40",
+        Recorded = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40",
         Target = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40"},
     -- the Events tab's Summary: its total bar holds the sums of the tab's categories. Before the change it put Past and
     -- Future in its red part (and drew it with the setting off)

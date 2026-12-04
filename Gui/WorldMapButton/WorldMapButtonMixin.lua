@@ -107,13 +107,13 @@ function KrowiAF_WorldMapButtonMixin:Refresh()
     local mapID = WorldMapFrame:GetMapID()
     local mapInfo = C_Map.GetMapInfo(mapID)
     self.Achievements = GetAchievementsForMap(mapID, mapInfo)
-    local numOfAch, numOfCompAch, numOfNotObtAch = 0, 0, 0
+    local numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = 0, 0, 0, 0
     for _, achievement in next, self.Achievements do
-        numOfAch, numOfCompAch, numOfNotObtAch = addon.GetAchievementNumbers(addon.Settings.GetObject("filters").SelectedZone, achievement, numOfAch, numOfCompAch, numOfNotObtAch) -- , numOfIncompAch
+        numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = addon.GetAchievementNumbers(addon.Settings.GetObject("filters").SelectedZone, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch) -- , numOfIncompAch
     end
 
     self.Text = mapInfo and mapInfo.name or ""
-    self.NumOfAch, self.NumOfCompAch, self.NumOfNotObtAch = numOfAch, numOfCompAch, numOfNotObtAch
+    self.NumOfAch, self.NumOfCompAch, self.NumOfNotObtAch, self.NumOfFutureAch = numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
     if self.NumOfAch > 0 then
         self:Enable()
 		self:DesaturateHierarchy(0)

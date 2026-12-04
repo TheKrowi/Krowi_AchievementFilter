@@ -273,23 +273,78 @@ function gui:ShowHideTabs(_addonName, tabName)
     self:UpdateTabsLayout(tabsOrder)
 end
 
-function gui.ShowStatusBarTooltip(frame, anchor, extraText, color) -- . instead of : because it needs to work for the frame
-    local text = ""
-    local numOfNotObtAch = frame.NumOfNotObtAch
-    if numOfNotObtAch > 0 and addon.Settings.Get("categories.tooltip.showNotObtainable") then
-        text = " (+" .. numOfNotObtAch .. ")"
-    else
-        numOfNotObtAch = 0
+-- TEMPORARY, decision 1 of docs/work/438-future-progress until Krowi picks: "A" each count in its part's colour, "B" plain,
+-- "C" plain with a line per part under the tooltip's bar. /kaf438 a, b or c switches it
+gui.ProgressTextVariant = "A"
+if SlashCmdList then
+    SLASH_KAF4381 = "/kaf438"
+    SlashCmdList.KAF438 = function(msg)
+        local variant = (msg or ""):upper()
+        if variant == "A" or variant == "B" or variant == "C" then
+            gui.ProgressTextVariant = variant
+            if KrowiAF_SummaryFrame and KrowiAF_SummaryFrame:IsShown() then
+                KrowiAF_SummaryFrame:Update()
+            end
+        end
+        print("KAF #438 progress text variant: " .. gui.ProgressTextVariant)
     end
-    text = frame.NumOfCompAch .. text .. " / " .. frame.NumOfAch
+end
+
+local function CountText(count, colourFormat)
+    local text = "+" .. count
+    if gui.ProgressTextVariant == "A" then
+        text = colourFormat:format(text)
+    end
+    return " (" .. text .. ")"
+end
+
+-- What a progress bar shows: its text, and its orange part (Future: comes back or arrives later) and red part (Past: gone
+-- for good), both 0 with Show Not Obtainable off
+function gui.GetProgressBarParts(numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
+    numOfFutureAch, numOfNotObtAch = numOfFutureAch or 0, numOfNotObtAch or 0
+    if not addon.Settings.Get("categories.tooltip.showNotObtainable") then
+        numOfFutureAch, numOfNotObtAch = 0, 0
+    end
+    local colours = addon.Util.Colors
+    local text = tostring(numOfCompAch)
+    if numOfFutureAch > 0 then
+        text = text .. CountText(numOfFutureAch, colours.Orange)
+    end
+    if numOfNotObtAch > 0 then
+        text = text .. CountText(numOfNotObtAch, colours.Red)
+    end
+    return text .. " / " .. numOfAch, numOfFutureAch, numOfNotObtAch
+end
+
+local function AddColoredLine(tooltip, text, rgb)
+    GameTooltip_AddColoredLine(tooltip, text, CreateColor(rgb.R, rgb.G, rgb.B))
+end
+
+function gui.ShowStatusBarTooltip(frame, anchor, extraText, color) -- . instead of : because it needs to work for the frame
+    local text, numOfFutureAch, numOfNotObtAch = gui.GetProgressBarParts(frame.NumOfAch, frame.NumOfCompAch, frame.NumOfFutureAch, frame.NumOfNotObtAch)
+    local colours = addon.Util.Colors
 
     local sub = addon.ProgressBarLib.GameTooltipWithProgressBar
-    sub:Show(frame, anchor, frame.Text, 0, frame.NumOfAch, frame.NumOfCompAch, numOfNotObtAch, 0, 0, addon.Util.Colors.GreenRGB, addon.Util.Colors.RedRGB, nil, nil, text)
+    sub:Show(frame, anchor, frame.Text, 0, frame.NumOfAch, frame.NumOfCompAch, numOfFutureAch, numOfNotObtAch, 0, colours.GreenRGB, colours.OrangeRGB, colours.RedRGB, nil, text)
 
+    local tooltip = sub.Tooltip
+    local addedLines
+    if gui.ProgressTextVariant == "C" and (numOfFutureAch > 0 or numOfNotObtAch > 0) then -- TEMPORARY texts, see above
+        GameTooltip_AddBlankLineToTooltip(tooltip)
+        if numOfFutureAch > 0 then
+            AddColoredLine(tooltip, numOfFutureAch .. " come back later", colours.OrangeRGB)
+        end
+        if numOfNotObtAch > 0 then
+            AddColoredLine(tooltip, numOfNotObtAch .. " no longer obtainable", colours.RedRGB)
+        end
+        addedLines = true
+    end
     if extraText then
-        local tooltip = sub.Tooltip
         GameTooltip_AddBlankLineToTooltip(tooltip)
         GameTooltip_AddColoredLine(tooltip, extraText, color or NORMAL_FONT_COLOR)
+        addedLines = true
+    end
+    if addedLines then
         tooltip:Show()
     end
 end
