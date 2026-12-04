@@ -37,6 +37,8 @@ Without a decision the build cannot write the text. Recommendation: build A and 
 
 Answered by Krowi, 2026-12-04: "Look of all 3": A, B and C are built behind the debug switch and Krowi picks in Retail. C's two texts are written in all 11 languages only once C is picked.
 
+Picked by Krowi, 2026-12-04, from [the screenshots](https://claude.ai/artifact/SmJDe4AiYCNUGWE6rbyXLC): "For categories I'd lean to C. For summary B", which is C as built (the Summary has no room for lines and reads as B). Decided by the session: the lines say "{count} can be earned later" and "{count} can no longer be earned" instead of the prototype's "come back later" and "no longer obtainable", since Future also holds achievements that were never out yet, and to match the setting's description and the help.
+
 **2. Which setting switches the orange part** (the issue's second open question).
 - **A. (Recommended) The existing Show Not Obtainable** (Layout > Categories > Tooltip, on by default) switches both parts. Players who turned red off see no orange either. Cost: its description changes in every locale, which point 7 needs anyway.
 - **B. A setting of its own,** Show Future (name to be fixed), under the same group. Players can keep red and drop orange, or the other way. Cost: a declaration, an options row, two texts in 11 languages, and the headless settings fixtures regenerated (harness files, whose plan the signature would cover).
