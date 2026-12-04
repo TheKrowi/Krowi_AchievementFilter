@@ -40,4 +40,4 @@ Routine data work: one line moves between files; no code, strings or saved varia
 - Then the PR against `main`, linking this folder, and `/code-review`; no taint review (data only).
 
 ## Follow-ups
-Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges
+Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges | not yet, Check after: 2026-12-11 (checked 2026-12-04: the branch still ends at the plan commit 39dd4ba2, no PR opened)
