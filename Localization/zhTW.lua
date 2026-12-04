@@ -602,7 +602,7 @@ L["Help Shared Hover"] = "滑鼠懸停"
 L["Help Shared Icons"] = "圖示"
 L["Help Shared No Longer"] = "已無法再獲得。"
 L["Help Shared Right Click"] = "右鍵點擊"
-L["Help Summary Progress"] = "每個類別：已獲得（+已絕版）/總數。綠色為已獲得，紅色為已無法獲得。"
+L["Help Summary Progress"] = "每個類別：已獲得（+稍後可獲得）（+已絕版）/總數。綠色為已獲得，橘色為稍後可獲得，紅色為已無法獲得。"
 L["Help Summary Progress Term"] = "進度條"
 L["Help Summary Recent"] = "帳號和目前角色最近獲得的成就。"
 L["Help Summary Recent Term"] = "最近達成的成就"
@@ -1039,7 +1039,7 @@ L["Show Icon on Achievements Desc"] = "顯示/隱藏可預覽獎勵的成就上�
 L["Show Menu Button"] = "顯示選單按鈕"
 L["Show Menu Button Desc"] = "在每個成就上顯示/隱藏一個按鈕，用於開啟其右鍵選單。"
 L["Show Not Obtainable"] = "顯示{notObtainable}"
-L["Show Not Obtainable Desc"] = "在進度條中以紅色進度顯示/隱藏{notObtainable}成就"
+L["Show Not Obtainable Desc"] = "在進度條中顯示/隱藏{notObtainable}成就：橘色為稍後可獲得的成就，紅色為已無法獲得的成就。"
 L["Show Objectives progress"] = "顯示{objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[顯示/隱藏{objectivesProgress}
 
