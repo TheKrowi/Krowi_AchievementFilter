@@ -1763,13 +1763,22 @@ suites.progress = function(c)
         return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
     end
     addon.Util.Colors = colours
+    -- the two line texts as Localization/enUS.lua has them (client-env's addon.L gives the key back)
+    local enUS = readFile(root .. "/Localization/enUS.lua")
+    for _, key in ipairs({ "Progress Earned Later", "Progress No Longer Earned" }) do
+        rawset(addon.L, key, assert(enUS:match('L%["' .. key .. '"%] = "(.-)"'), key .. " is not in enUS.lua"))
+    end
     local bar
     addon.ProgressBarLib = { GameTooltipWithProgressBar = {
         Show = function(_, _, _, _, min, max, v1, v2, v3, v4, c1, c2, c3, c4, text)
-            bar = { Min = min, Max = max, Values = { v1, v2, v3, v4 }, Colors = { c1, c2, c3, c4 }, Text = text }
+            bar = { Min = min, Max = max, Values = { v1, v2, v3, v4 }, Colors = { c1, c2, c3, c4 }, Text = text, Lines = {} }
         end,
         Hide = function() end,
+        Tooltip = { Show = function() end },
     } }
+    env.GameTooltip_AddBlankLineToTooltip = function() end
+    env.GameTooltip_AddColoredLine = function(_, text, color) table.insert(bar.Lines, { Text = text, R = color.r, G = color.g, B = color.b }) end
+    env.CreateColor = function(r, g, b) return { r = r, g = g, b = b } end
     addon.Tests = { Suites = {}, Ready = {} }
     for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/TemporaryObtainable.lua", "Gui/Gui.lua", "Tests/Progress.lua" }) do
         local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
@@ -1778,13 +1787,20 @@ suites.progress = function(c)
     end
     local headless = {}
     function headless.IsRetail() return c.isRetail end
+    -- Libs/Krowi_Util/Strings.lua adds K_ReplaceVars to string. A method call on a string resolves through the host's
+    -- string table, not env's, so Setup puts a stand-in there and Teardown takes it out, keeping later suites clean
+    local hostReplaceVars
     function headless.Setup()
         if not addon.Data.BuildVersions["040003"] then return false, "build version 040003 is not registered" end
+        hostReplaceVars = string.K_ReplaceVars
+        string.K_ReplaceVars = function(text, vars)
+            return (text:gsub("{(%w+)}", function(name) return vars[name] ~= nil and tostring(vars[name]) or nil end))
+        end
         return true
     end
     function headless.TooltipOwner() return {} end
     function headless.StatusBarTooltip() return bar end
-    function headless.Teardown() end
+    function headless.Teardown() string.K_ReplaceVars = hostReplaceVars end
     return addon.Tests.Progress.Run(headless), "Tests/Progress.lua", {}
 end
 

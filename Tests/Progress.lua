@@ -12,7 +12,7 @@ local progress = addon.Tests.Progress
 -- which Filters.Validate accepts at once, so the player's filters do not change a count.
 -- Labels: "total t, earned e, orange o, red r" for counts; for a bar "values v1/v2/v3/v4 of max, colours c1/c2/c3/c4,
 -- text <text>", the colours by name (green, orange, red, none for no colour or black, other) and the text without its
--- colour codes.
+-- colour codes, then the tooltip's lines under the bar by colour and count (Krowi's pick of 2026-12-04: a line per part).
 -- The same scenarios run in game (/kaftest progress) and headlessly (.claude/tools/headless/run-tests.lua) on the data
 -- load of client-env.lua, where the tooltip's bar is the call ShowStatusBarTooltip makes.
 -- Before the change (headless on both clients, 2026-12-04) one red part held Past and Future together: counts-row gave
@@ -38,15 +38,15 @@ progress.Scenarios = {
     {Name = "counts-category", Recorded = "total 10, earned 2, orange 2, red 2", Target = "total 10, earned 2, orange 2, red 2"},
     -- the category tooltip of 40 achievements, 12 earned, 3 Future and 5 Past
     {Name = "tooltip",
-        Recorded = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40",
-        Target = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40"},
+        Recorded = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40, lines orange 3/red 5",
+        Target = "values 12/3/5/0 of 40, colours green/orange/red/none, text 12 (+3) (+5) / 40, lines orange 3/red 5"},
     -- the same with Show Not Obtainable off
     {Name = "tooltip-off",
-        Recorded = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40",
-        Target = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40"},
+        Recorded = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40, lines none",
+        Target = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40, lines none"},
     -- the Events tab's Summary: its total bar holds the sums of the tab's categories. Before the change it put Past and
     -- Future in its red part (and drew it with the setting off)
-    {Name = "summary-total", GameOnly = true, Recorded = "differs", Target = "matches"}
+    {Name = "summary-total", GameOnly = true, Recorded = "matches", Target = "matches"}
 }
 
 local function Count(value)
@@ -71,14 +71,31 @@ local function ColourName(colour)
     return "other"
 end
 
+-- A line as "<colour> <count>": the colour by name within rounding (a font string gives its colour back as floats), the
+-- first number in its text, so the label is the same in every language
+local function LineLabel(line)
+    local name = "other"
+    local colours = addon.Util.Colors
+    for _, known in next, {"Orange", "Red"} do
+        local rgb = colours[known .. "RGB"]
+        if math.abs(rgb.R - line.R) < 0.01 and math.abs(rgb.G - line.G) < 0.01 and math.abs(rgb.B - line.B) < 0.01 then
+            name = known:lower()
+        end
+    end
+    return name .. " " .. tostring(line.Text:match("%d+"))
+end
+
 local function BarLabel(bar)
-    local values, colours = {}, {}
+    local values, colours, lines = {}, {}, {}
     for i = 1, 4 do
         values[i] = tostring(Count(bar.Values[i]))
         colours[i] = ColourName(bar.Colors[i])
     end
-    return ("values %s of %s, colours %s, text %s"):format(table.concat(values, "/"), tostring(bar.Max),
-        table.concat(colours, "/"), tostring(addon.Util.Colors.RemoveColor(bar.Text)))
+    for _, line in ipairs(bar.Lines) do
+        tinsert(lines, LineLabel(line))
+    end
+    return ("values %s of %s, colours %s, text %s, lines %s"):format(table.concat(values, "/"), tostring(bar.Max),
+        table.concat(colours, "/"), tostring(addon.Util.Colors.RemoveColor(bar.Text)), #lines > 0 and table.concat(lines, "/") or "none")
 end
 
 local made
@@ -265,9 +282,20 @@ function gameEnv.TooltipOwner()
     return owner
 end
 
+-- The bar, and the tooltip's lines after the title that hold text (the bar sits on a blank one)
 function gameEnv.StatusBarTooltip()
-    local bar = addon.ProgressBarLib.GameTooltipWithProgressBar.ProgressBar
-    return {Values = bar.Values, Colors = bar.Colors, Max = bar.Max, Text = bar.TextLeft:GetText()}
+    local sub = addon.ProgressBarLib.GameTooltipWithProgressBar
+    local bar, tooltip = sub.ProgressBar, sub.Tooltip
+    local lines = {}
+    for i = 2, tooltip:NumLines() do
+        local fontString = _G[tooltip:GetName() .. "TextLeft" .. i]
+        local text = fontString and fontString:GetText()
+        if text and text:match("%S") then
+            local r, g, b = fontString:GetTextColor()
+            tinsert(lines, {Text = text, R = r, G = g, B = b})
+        end
+    end
+    return {Values = bar.Values, Colors = bar.Colors, Max = bar.Max, Text = bar.TextLeft:GetText(), Lines = lines}
 end
 
 -- The window opened on the Events tab, the Summary updated, then the window as it was
