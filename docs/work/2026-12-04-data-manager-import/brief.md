@@ -1,6 +1,6 @@
 # Brief: The Data Manager's import refuses what is not an export, asks before replacing a character, and keeps the export's earned achievements
 Asked by Krowi (maintainer). Source: backlog, "From leaving AceGUI" (code review of [docs/work/2026-11-25-leave-acegui](../2026-11-25-leave-acegui/)); picked up for 107.2 on 2026-12-04.
-Status: signed (Krowi, 2026-12-04)
+Status: done
 
 ## What you want and why
 The Data Manager's Import takes another character's export (from the same player on another account or PC) and adds that character to the list, so the tooltips can show what it earned and how far it got. The import has three gaps, all older than 107 and none reported:
