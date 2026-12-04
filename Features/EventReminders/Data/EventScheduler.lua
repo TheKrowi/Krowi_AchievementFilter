@@ -56,7 +56,7 @@ local function Watched()
     if watched then
         return watched
     end
-    if not addon.Data.EventsLoaded then
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then
         return
     end
     watched = {}

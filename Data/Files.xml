@@ -1,4 +1,5 @@
 <Ui>
+    <Script file="LoadState.lua" />
     <Script file="TaskRunner.lua" />
     <Script file="Data.lua" />
     <Script file="LoadDiagnostics.lua" />

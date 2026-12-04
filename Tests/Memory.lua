@@ -438,7 +438,7 @@ addon.Tests.Ready.memory = function()
     if measuring then
         return false, "the previous memory run is still measuring its idle minute"
     end
-    if not addon.Data.IsLoaded then -- the login load's garbage would swamp the idle minute
+    if not addon.LoadState.IsCacheBuilt() then -- the login load's garbage would swamp the idle minute
         return false, "the data load has not finished"
     end
     return true

@@ -169,17 +169,21 @@ local function AddCategory(id, specialCategory, categoryTypeTable, tab, category
     tinsert(specialCategoryIds[specialCategory.CategoryType], id)
     specialCategoryIds[specialCategory.CategoryType][tab.Name] = id
     data.Categories[id] = addon.Objects.Category:New(id, specialCategory.Text)
-    local parentCategoryId = tab.Category.Id
-    if specialCategory.ParentCategoryType then
-        local parentCategoryIds = specialCategoryIds[specialCategory.ParentCategoryType]
-        if parentCategoryIds then
-            parentCategoryId = parentCategoryIds[tab.Name] or parentCategoryId
+    -- A tab whose tree failed to load has no root category (docs/work/337-handynotes-categories): its special category
+    -- is made but hangs nowhere, so each list keeps one entry per tab, in tab order, as categories.shownOnTab reads it
+    if tab.Category then
+        local parentCategoryId = tab.Category.Id
+        if specialCategory.ParentCategoryType then
+            local parentCategoryIds = specialCategoryIds[specialCategory.ParentCategoryType]
+            if parentCategoryIds then
+                parentCategoryId = parentCategoryIds[tab.Name] or parentCategoryId
+            end
         end
-    end
-    if specialCategory.Side == "TOP" then
-        data.Categories[parentCategoryId]:InsertCategory(data.Categories[id], categoryOrder)
-    else
-        data.Categories[parentCategoryId]:AddCategory(data.Categories[id])
+        if specialCategory.Side == "TOP" then
+            data.Categories[parentCategoryId]:InsertCategory(data.Categories[id], categoryOrder)
+        else
+            data.Categories[parentCategoryId]:AddCategory(data.Categories[id])
+        end
     end
     tinsert(categoryTypeTable, data.Categories[id])
     if specialCategory.PostLoad then

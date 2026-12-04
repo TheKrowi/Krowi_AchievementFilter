@@ -1515,7 +1515,8 @@ suites.memory = function(c)
     AddEvent(widgetEvents, enabledWidget, 4729, "Community Feast")
     worldEvents[8938] = { Id = 8938, Name = "Curse Surges", Source = 1 } -- from the event scheduler model above; Event:New makes a row's false map nil
     enabledWorld[8938] = true
-    addon.Data = { Events = { [1] = calendarEvents, [2] = widgetEvents, [3] = worldEvents }, IsLoaded = true, EventsLoaded = true }
+    addon.Data = { Events = { [1] = calendarEvents, [2] = widgetEvents, [3] = worldEvents } }
+    addon.LoadState = { AreCategoriesLoaded = function() return true end, AreSpecialCategoriesLoaded = function() return true end, IsCacheBuilt = function() return true end } -- the login load done (Data/LoadState.lua)
     addon.Options = { db = { profile = { EnableTaintDiagnostics = true, EventReminders = { Enabled = true, RefreshInterval = 60,
         CalendarEvents = enabledCalendar, WidgetEvents = enabledWidget, WorldEvents = enabledWorld, UpcomingCalendarEvents = { Enabled = true, Days = 7 } } } } }
     local function SetState(state)
@@ -1620,8 +1621,7 @@ suites.events = function(c)
         UpcomingCalendarEvents = { Enabled = true, Days = 14 },
         DateTimeFormat = { StartTimeAndEndTime = "%d/%m/%Y %R" }, TimeDisplay = { Line1 = 1, Line2 = 3 }, Compact = false } } } } -- Features/EventReminders/Options.lua
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
-    addon.Data.IsLoaded = true -- the game sets it once the data load and the cache build are done (Data/Data.lua)
-    addon.Data.EventsLoaded = true -- and this one when every event object exists, before the cache build
+    addon.LoadState = { AreCategoriesLoaded = function() return true end, AreSpecialCategoriesLoaded = function() return true end, IsCacheBuilt = function() return true end } -- the login load done, the cache built (Data/LoadState.lua)
     addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
     for _, rel in ipairs({ "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
         "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventData.lua", "Features/EventReminders/AlertSystem.lua", "Tests/Events.lua" }) do
@@ -1680,7 +1680,7 @@ suites.schedules = function(c)
         WidgetEvents = c.isRetail and allOn or nil, WorldEvents = c.isRetail and allOn or nil,
         UpcomingCalendarEvents = { Enabled = true, Days = 14 } } } } }
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
-    addon.Data.IsLoaded, addon.Data.EventsLoaded = true, true
+    addon.LoadState = { AreCategoriesLoaded = function() return true end, AreSpecialCategoriesLoaded = function() return true end, IsCacheBuilt = function() return true end } -- the login load done (Data/LoadState.lua)
     addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
     for _, rel in ipairs({ "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
         "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventSchedules.lua", "Features/EventReminders/Data/EventObserver.lua",
@@ -3007,14 +3007,14 @@ local loaderScenarios = {
     {Name = "load-state", Recorded = "before=no waited=1 late=1 twice=1 handler=1 others=2", Target = "before=no waited=1 late=1 twice=1 handler=1 others=2"},
     -- the end of the load with the Specials tree failed (seen in game at #337's look gate, 2026-12-04): whether
     -- SpecialCategories:Load runs, and which tabs get their special categories
-    {Name = "special-categories-tab-without-tree", Recorded = "error", Target = "load=ok summary=Achievements,Expansions,Events,PvP"},
+    {Name = "special-categories-tab-without-tree", Recorded = "load=ok summary=Achievements,Expansions,Events,PvP", Target = "load=ok summary=Achievements,Expansions,Events,PvP"},
     -- the world map button clicked before the special categories exist: the map hidden, the chat line
-    {Name = "map-button-during-data-load", Recorded = "error", Target = "hidden=0 line=Still loading try again"},
+    {Name = "map-button-during-data-load", Recorded = "hidden=0 line=Still loading try again", Target = "hidden=0 line=Still loading try again"},
     -- "show all results" (as a category) clicked before the special categories exist
-    {Name = "search-all-during-data-load", Recorded = "error", Target = "line=Still loading try again preview=open"},
+    {Name = "search-all-during-data-load", Recorded = "line=Still loading try again preview=open", Target = "line=Still loading try again preview=open"},
     -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
     -- and whether the categories list still holds the tab before's categories
-    {Name = "tab-switch-without-categories", Recorded = "text=This category has no achievements list=kept", Target = "text=Categories failed to load list=cleared"},
+    {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
 }
 
 suites.loader = function(c)
@@ -3132,18 +3132,20 @@ suites.loader = function(c)
             local client = BuildClient(c.client)
             local addon = client.addon
             addon.Data = {}
+            client.loadAddonFile("Data/LoadState.lua")
+            client.env.CreateDataProvider = function() return { Insert = function() end } end
             addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = false
             addon.Gui = { SelectedTab = { GetCategories = function() return nil end } }
             client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
             local shown
             local function NoOp() end
-            local frame = { RegisterEvent = NoOp, ForceUpdate = NoOp, Text = { Hide = NoOp, Show = NoOp, SetText = function(_, text) shown = text end } }
+            local frame = { RegisterEvent = NoOp, ForceUpdate = NoOp, ScrollBox = { SetDataProvider = NoOp }, Text = { Hide = NoOp, Show = NoOp, SetText = function(_, text) shown = text end } }
             local inject = rawget(string, "KAF_InjectAddonName") -- Krowi_Util's string method, not loaded here
             string.KAF_InjectAddonName = inject or function(s) return s end
             local ok, err = pcall(function()
                 client.env.KrowiAF_AchievementsFrameMixin.OnShow(frame)
                 local before = shown
-                addon.Data.TasksLoaded = true
+                addon.LoadState.TriggerOnCategoriesLoaded()
                 client.env.KrowiAF_AchievementsFrameMixin.OnShow(frame)
                 shown = ("before=%s after=%s"):format(tostring(before), tostring(shown))
             end)
@@ -3198,8 +3200,9 @@ suites.loader = function(c)
             local tabs = {}
             for _, name in ipairs(tabNames) do
                 local summary = addon.SpecialCategories.Summary
-                for _, category in ipairs(summary or {}) do
-                    if category.Parent == (addon.Tabs[name] and addon.Tabs[name].Category) then
+                local tabRoot = addon.Tabs[name] and addon.Tabs[name].Category
+                for _, category in ipairs(tabRoot and summary or {}) do
+                    if category.Parent == tabRoot then
                         tabs[#tabs + 1] = name
                         break
                     end
@@ -3250,7 +3253,7 @@ suites.loader = function(c)
             local env, addon = client.env, client.addon
             client.loadAddonFile("Data/LoadState.lua")
             if addon.LoadState then addon.LoadState.TriggerOnCategoriesLoaded() end
-            addon.Data = { TasksLoaded = true, GetCurrentZoneAchievements = function() end }
+            addon.Data = { GetCurrentZoneAchievements = function() end }
             addon.L = setmetatable({}, { __index = function(_, k) return k end })
             local tab = { Filters = {}, GetCategories = function() return nil end }
             addon.Gui = { SelectedTab = tab }

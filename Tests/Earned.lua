@@ -59,7 +59,7 @@ earned.Scenarios = {
     {Name = "earn-select-open-hidden", Recorded = "selected", Target = "selected"},
     -- the window opened, as Y does, in the first seconds after a login or reload (docs/work/2026-11-13-window-before-data):
     -- the tabs' categories are loaded (Api/CategoryDataApi.lua) but the special categories are not, since
-    -- addon.SpecialCategories:Load runs at the end of the data load (Data/Data.lua PostLoadOnPlayerLogin). The categories
+    -- addon.SpecialCategories:Load runs at the end of the data load (Data/Data.lua RegisterEndOfLoadTasks). The categories
     -- frame's OnShow runs its Update; the scenario calls that Update itself, since in game an error in a script the
     -- frame's Show runs goes to the error handler, not to the caller (seen 2026-11-13: an open through the toggle got
     -- "opened" and a BugGrabber row)
@@ -75,8 +75,8 @@ earned.Scenarios = {
     -- 862 watched, and 862 excluded, in the same first seconds, before the special categories exist
     -- (docs/work/2026-12-04-early-login-reads): the choice is saved, and a chat line says it shows once loaded (Krowi's
     -- decisions 2 and 3); the saved choice is put back afterwards. Before the fix both raised ("error")
-    {Name = "watch-during-data-load", Recorded = "error", Target = "saved, line shows once loaded"},
-    {Name = "exclude-during-data-load", Recorded = "error", Target = "saved, line shows once loaded"}
+    {Name = "watch-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
+    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"}
 }
 
 -- "raised at <file> line <n>: <message>": an observation in the "<file>:<n>: " form would read as a failing scenario to
@@ -530,7 +530,7 @@ end
 
 local snapshot
 function gameEnv.Setup()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     if not AchievementFrame then
@@ -617,7 +617,7 @@ addon.Tests.Suites.earned = function()
 end
 
 addon.Tests.Ready.earned = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

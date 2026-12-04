@@ -936,7 +936,7 @@ addon.Tests.Ready.popups = function()
     if live then
         return false, "the previous popups run is still going"
     end
-    if not addon.Data.IsLoaded then -- the placeholders are built from the event data
+    if not addon.LoadState.IsCacheBuilt() then -- the placeholders are built from the event data
         return false, "the achievement data is not loaded yet"
     end
     -- the feature not started this session (Features.lua): the run skips instead of waiting for pop-ups that never come

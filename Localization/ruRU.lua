@@ -7,6 +7,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName} ещё загружается. Ваше изменение появится в разделе «{list}» после загрузки."
+L["Still loading try again"] = "{addonName} ещё загружается. Повторите попытку через мгновение."
 L["Categories failed to load"] = [=[Аддону {addonName} не удалось загрузить категории этой вкладки.
 Сообщите об этом, приложив ошибки Lua из BugSack.]=]
 L["%c"] = true

@@ -720,7 +720,7 @@ local function ObserveLive(observations)
 end
 
 addon.Tests.Ready.events = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

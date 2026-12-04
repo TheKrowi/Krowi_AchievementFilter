@@ -124,7 +124,8 @@ function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 
 	local displayCategories = {}
 	local categories = addon.Gui.SelectedTab:GetCategories()
-    if not categories then
+    if not categories then -- not loaded yet, or failed to load: the list of the tab before goes (#337's look gate)
+        self.ScrollBox:SetDataProvider(CreateDataProvider())
         return
     end
 

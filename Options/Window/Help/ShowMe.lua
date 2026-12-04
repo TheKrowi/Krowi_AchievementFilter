@@ -18,7 +18,7 @@ local scenes = window.HelpScenes
 local tabPreference = {"Expansions", "Achievements", "Events", "PvP", "Specials"}
 
 local function CanShow()
-    return addon.Data.IsLoaded and not InCombatLockdown()
+    return addon.LoadState.IsCacheBuilt() and not InCombatLockdown()
 end
 
 local function LoadAchievementUI()

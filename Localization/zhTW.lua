@@ -7,6 +7,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName}仍在載入中。載入完成後，你的變更會顯示在{list}中。"
+L["Still loading try again"] = "{addonName}仍在載入中。請稍後再試。"
 L["Categories failed to load"] = [=[{addonName}無法載入此分頁的類別。
 請連同BugSack中的Lua錯誤一起回報。]=]
 L["%c"] = true

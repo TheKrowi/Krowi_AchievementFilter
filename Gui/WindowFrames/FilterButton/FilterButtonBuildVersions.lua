@@ -63,7 +63,7 @@ local function GetNodes()
     -- InUse is set while the achievements load, so nodes built before the load finished are rebuilt on the next open
     if not versionNodes or not versionNodes.complete then
         BuildNodes()
-        versionNodes.complete = addon.Data.IsLoaded
+        versionNodes.complete = addon.LoadState.IsCacheBuilt()
     end
     return versionNodes
 end

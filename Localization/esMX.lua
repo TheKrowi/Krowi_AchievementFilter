@@ -7,6 +7,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName} todavía se está cargando. Tu cambio aparecerá en {list} cuando termine de cargar."
+L["Still loading try again"] = "{addonName} todavía se está cargando. Vuelve a intentarlo en un momento."
 L["Categories failed to load"] = [=[{addonName} no pudo cargar las categorías de esta pestaña.
 Por favor, repórtalo junto con los errores de Lua de BugSack.]=]
 L["Categories not loaded"] = [=[{addonName} aún no termina de cargar.

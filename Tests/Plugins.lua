@@ -374,7 +374,7 @@ function gameEnv.Teardown(observations, results)
 end
 
 addon.Tests.Ready.plugins = function()
-    if not addon.Data.IsLoaded then -- categories are set only at the end of the login data load (Data/Data.lua)
+    if not addon.LoadState.IsCacheBuilt() then -- categories are set only at the end of the login data load (Data/Data.lua)
         return false, "the achievement data is not loaded yet"
     end
     return true

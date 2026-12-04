@@ -288,6 +288,8 @@ function features.StartAll()
         return
     end
     hasStarted = true
+    -- the started features' AfterDataLoad, once the login load made the special categories (Data/LoadState.lua)
+    addon.LoadState.ContinueOnSpecialCategoriesLoaded(features.DataLoaded)
     for name, record in next, records do
         if not record.Registered then
             CallErrorHandler("feature " .. name .. " adds parts but never registers")
