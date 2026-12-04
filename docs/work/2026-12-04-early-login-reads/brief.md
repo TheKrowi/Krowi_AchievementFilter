@@ -22,7 +22,7 @@ The outcome: no error in the gap, the player's watch or exclude is not lost, and
    - a second Trigger does nothing;
    - a waiting function that errors goes to the error handler, and the ones after it still run.
 2. **The five checks of today use it**: `addon.Data.TasksLoaded` (#337), `EventsLoaded`, `IsLoaded`, the cache's `coFinished`, and the `addon.SpecialCategories.WatchList == nil` tests in `Options/Layout.lua:60`, `:165` and `Data/SavedData/AchievementData.lua:290`. The feature registry's `AfterDataLoad` runs through `ContinueOnSpecialCategoriesLoaded`. `git grep` finds none of the old flags.
-3. **The four actions**, test first: four scenarios in the `earned` suite (`Tests/Earned.lua`), each running one action before `TriggerOnSpecialCategoriesLoaded` as in the gap. `Recorded` is `error` before the fix and equals `Target` after it, headless on Retail and Classic.
+3. **The four actions**, test first: four scenarios in the `earned` suite (`Tests/Earned.lua`), each running one action before `TriggerOnSpecialCategoriesLoaded` as in the gap. `Recorded` is `error` before the fix; `Target` is no error and the action's chat line (decision 3), and `Recorded` equals it after the fix, headless on Retail and Classic.
 4. A watch or exclude made in the gap is in the Watch List or Excluded once the load is done (a scenario reads the saved state and the list after the end of the load).
 5. After the load, everything works as today: every headless suite green on both clients with its scenarios unchanged (the features suite included); `load-data.lua Both` 0 problems; the snapshots unchanged.
 6. In game, Retail and Mists: `/kaftest earned, special, navigation, features` green, `Read-GameErrors.ps1` no new row (with the next release gate if not before; the gap cannot be hit on purpose with the kit's input, as on 2026-11-13).
@@ -65,6 +65,16 @@ Without a decision the errors stay possible, as today. Recommendation A: the gap
 
 Answered by Krowi, 2026-12-04: **B**, "user should be aware of their actions".
 
+**3. Watch and exclude in the gap** (follows from 2). They save the choice before they read the list, so a "try again" line would invite a second click that undoes the first.
+- Refuse all four, one "try again" line (recommended): nothing changes in the gap; one text.
+- Save watch and exclude, with a line of their own (chosen): the change is kept and shows in its list once loaded; the map button and "show all results" keep the "try again" line. Two texts; a second click in the gap still undoes the first, and the line says what happened.
+
+Answered by Krowi, 2026-12-04: **save, with their own line**.
+
+The player sees, in the gap, in the chat frame (decided by the session: `addon.Util` print with the addon's name, as the addon's other chat lines; the texts in all 11 languages, exported to CurseForge with Krowi's go):
+- the map button, "show all results": "{addonName} is still loading. Try again in a moment.";
+- watch, unwatch, exclude, include: "{addonName} is still loading. Your change shows in {list} once it has loaded.", with `{list}` the existing "Watch List" or "Excluded" text.
+
 Decided by the session:
 - The guards go inside the four functions, where the lists are read, not at their callers, so the right-click menu, the modifier clicks and any later caller are covered by one guard each.
 - `Data/LoadState.lua` loads before `Features.lua` (the registry waits through it); its place in the `.toc` and `Files.xml` and the load order are in the plan.
@@ -88,7 +98,7 @@ Revert the merge commit; nothing is saved differently, so no migration and nothi
 - Plugins and skins on the frames involved: none; the frames are unchanged. The load state is internal; no plugin API changes.
 - The features: the registry's after-load moves onto `ContinueOnSpecialCategoriesLoaded`, at the same moment as today; the `features` suite and the matrix check it.
 - Saved variables and migrations: none; watch and exclude save as today.
-- Every locale: none with A; B adds one text in 11 languages.
+- Every locale: two new texts (decision 3), in all 11 languages in the same change, exported to CurseForge with Krowi's go.
 - The data snapshots and the headless pipeline: snapshots unchanged; the pipeline's file list gains `Data/LoadState.lua` (harness, above).
 - Background jobs that allocate: none added; a Trigger runs once per session.
 
@@ -97,7 +107,8 @@ Revert the merge commit; nothing is saved differently, so no migration and nothi
 - New code that needs the login load asks `addon.LoadState`; nothing stops a new flag. A line in `.claude/rules/` (data) says so; a lint rule only if one comes back.
 
 ## Needs you
-- Decision 2, then the signature.
+- The signature (decisions 1 to 3 are answered).
+- The CurseForge export of the two new texts.
 - After that, only the release (107.2 or later), as always.
 
 The signature covers: this branch and worktree, the new `Data/LoadState.lua`, the edits in the files above, `Tests/Earned.lua`, the `loader` suite and the headless pipeline's file list, the plan of that harness change, the headless runs, pushing this branch, the PR and its merge.
