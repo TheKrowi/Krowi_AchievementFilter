@@ -166,7 +166,8 @@ L["Card Tooltips"] = "Wer ihn errungen hat, Belohnungen, Ketten und Fortschritt.
 L["Card Window"] = "Größe, Position und was zuerst geöffnet wird."
 L["Cataclysm (pre-patch)"] = true
 L["Categories"] = "Kategorien"
-L["Categories not loaded"] = "{addonName} ist noch nicht vollständig geladen. Schließ das Erfolgsfenster und öffne es erneut, um die angezeigten Kategorien zu aktualisieren."
+L["Categories not loaded"] = [=[{addonName} lädt die Kategorien dieses Tabs noch.
+Sie erscheinen hier gleich von selbst.]=]
 L["Categories width offset"] = "Kategorien Fensterbreite"
 L["Categories width offset Desc"] = [=[Die zusätzliche Breite, die zur Standardkategorienbreite addiert oder von ihr subtrahiert wird.
 

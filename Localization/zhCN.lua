@@ -166,8 +166,8 @@ L["Card Tooltips"] = "获得者、奖励、成就链和进度。"
 L["Card Window"] = "大小、位置以及首先打开的内容。"
 L["Cataclysm (pre-patch)"] = "大地的裂变（前夕）"
 L["Categories"] = "类别"
-L["Categories not loaded"] = [=[{addonName}未完全加载。
-重新打开成就窗口刷新类别。]=]
+L["Categories not loaded"] = [=[{addonName}仍在加载此标签页的分类。
+稍后会自动显示在这里。]=]
 L["Categories width offset"] = "类别宽度"
 L["Categories width offset Desc"] = [=[设置类别窗口默认宽度的偏移。
 

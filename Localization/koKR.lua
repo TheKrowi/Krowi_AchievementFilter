@@ -154,7 +154,8 @@ L["Card Tooltips"] = "달성한 사람, 보상, 연계 업적, 진행도."
 L["Card Window"] = "크기, 위치, 처음 열리는 화면."
 L["Cataclysm (pre-patch)"] = "대격변 (사전 패치)"
 L["Categories"] = "카테고리"
-L["Categories not loaded"] = "{addonName}이 아직 완전히 로드되지 않았습니다. 업적 창을 닫았다가 다시 열어 카테고리를 새로 고치세요."
+L["Categories not loaded"] = [=[{addonName} 이 탭의 분류를 아직 불러오는 중입니다.
+잠시 후 여기에 자동으로 표시됩니다.]=]
 L["Categories width offset"] = "카테고리 넓이"
 L["Categories width offset Desc"] = "카테고리 넓이를 조절합니다. 값을 조절하는 동안 느려지거나 랙이 생길 수 있습니다. 다른 애드온은 해당하지 않습니다."
 L["Category list"] = "카테고리 목록"

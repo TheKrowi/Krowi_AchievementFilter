@@ -11,8 +11,8 @@ L["Still loading change shows in {list}"] = "{addonName} ainda está carregando.
 L["Still loading try again"] = "{addonName} ainda está carregando. Tente novamente em instantes."
 L["Categories failed to load"] = [=[{addonName} não conseguiu carregar as categorias desta aba.
 Informe isso junto com os erros de Lua do BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} ainda não foi totalmente carregado.
-Feche e abra a janela de Conquistas de novo para atualizar as categorias.]=]
+L["Categories not loaded"] = [=[{addonName} ainda está carregando as categorias desta aba.
+Elas aparecerão aqui sozinhas em instantes.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true

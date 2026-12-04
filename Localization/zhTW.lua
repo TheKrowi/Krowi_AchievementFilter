@@ -164,8 +164,8 @@ L["Card Tooltips"] = "獲得者、獎勵、成就鏈和進度。"
 L["Card Window"] = "大小、位置以及首先開啟的內容。"
 L["Cataclysm (pre-patch)"] = "浩劫與重生（前夕）"
 L["Categories"] = "類別"
-L["Categories not loaded"] = [=[{addonName}未完全載入
-重新打開成就介面重新整理類別]=]
+L["Categories not loaded"] = [=[{addonName}仍在載入此分頁的分類。
+稍後會自動顯示在這裡。]=]
 L["Categories width offset"] = "類別寬度"
 L["Categories width offset Desc"] = [=[在預設基礎上增加或減少類別寬度
 

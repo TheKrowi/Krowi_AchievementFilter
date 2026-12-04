@@ -165,8 +165,8 @@ L["Card Tooltips"] = "Who earned it, rewards, chains and progress."
 L["Card Window"] = "Size, position and what opens first."
 L["Cataclysm (pre-patch)"] = true
 L["Categories"] = true
-L["Categories not loaded"] = [=[{addonName} is not yet fully loaded.
-Close and open the Achievement Window again to refresh the categories.]=]
+L["Categories not loaded"] = [=[{addonName} is still loading the categories of this tab.
+They show here by themselves in a moment.]=]
 L["Categories width offset"] = true
 L["Categories width offset Desc"] = [=[The width that will be added to or subtracted from the default categories width.
 

@@ -166,7 +166,8 @@ L["Card Tooltips"] = "Qui l'a obtenu, récompenses, chaînes et progression."
 L["Card Window"] = "Taille, position et ce qui s'ouvre en premier."
 L["Cataclysm (pre-patch)"] = "Cataclysme (pré-patch)"
 L["Categories"] = "Catégories"
-L["Categories not loaded"] = "{addonName} n'est pas encore complètement chargé. Fermez et ouvrez à nouveau la fenêtre des hauts faits pour actualiser les catégories."
+L["Categories not loaded"] = [=[{addonName} charge encore les catégories de cet onglet.
+Elles s'afficheront ici d'elles-mêmes dans un instant.]=]
 L["Categories width offset"] = "Largeur des catégories"
 L["Categories width offset Desc"] = [=[Ajoute ou soustrait de la largeur à la largeur de catégorie par défaut.
 

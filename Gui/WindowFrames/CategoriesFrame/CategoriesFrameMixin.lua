@@ -41,6 +41,22 @@ function KrowiAF_CategoriesFrameMixin:OnLoad()
 
 	CreateScrollView(self)
 	AddManagedScrollBarVisibilityBehavior(self)
+	self:FillWhenCategoriesLoad()
+end
+
+-- A window open before the category build has run draws its categories and achievements by itself once it has
+-- (Data/LoadState.lua), instead of asking the player to reopen it; a tab whose tree failed gets its text then
+-- (docs/work/2026-12-04-early-login-reads, Krowi 2026-12-04)
+function KrowiAF_CategoriesFrameMixin:FillWhenCategoriesLoad()
+	addon.LoadState.ContinueOnCategoriesLoaded(function()
+		if not self:IsVisible() then
+			return
+		end
+		self:Update(true)
+		if KrowiAF_AchievementsFrame:IsShown() then -- not while the tab's Summary is shown instead
+			KrowiAF_AchievementsFrame:Update()
+		end
+	end)
 end
 
 function KrowiAF_CategoriesFrameMixin:OnEvent(event)

@@ -3016,7 +3016,7 @@ local loaderScenarios = {
     -- and whether the categories list still holds the tab before's categories
     -- the window open before the category build has run: once it has (TriggerOnCategoriesLoaded), the categories list
     -- and the achievements are drawn again by themselves, without the player reopening the window (Krowi, 2026-12-04)
-    {Name = "window-fills-when-categories-load", Recorded = "error", Target = "before=none after=categories,achievements"},
+    {Name = "window-fills-when-categories-load", Recorded = "before=none after=categories,achievements", Target = "before=none after=categories,achievements"},
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
 }
 
@@ -3258,7 +3258,7 @@ suites.loader = function(c)
             client.loadAddonFile("Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua")
             local drawn = {}
             local frame = { IsVisible = function() return true end, Update = function() drawn[#drawn + 1] = "categories" end }
-            env.KrowiAF_AchievementsFrame = { Update = function() drawn[#drawn + 1] = "achievements" end }
+            env.KrowiAF_AchievementsFrame = { IsShown = function() return true end, Update = function() drawn[#drawn + 1] = "achievements" end }
             if not pcall(env.KrowiAF_CategoriesFrameMixin.FillWhenCategoriesLoad, frame) then
                 return "error"
             end
