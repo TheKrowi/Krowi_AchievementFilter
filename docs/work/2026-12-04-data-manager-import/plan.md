@@ -25,4 +25,10 @@ Into 107.1 at Krowi's word (2026-12-04, "Put the datamanager in this build").
 - The four scenarios run headless (the `import` suite), not in the game's `datamanager` suite: the import's logic needs no window, and in game a popup would show to the player during the run. The game suite's `import-roundtrip` still runs the real text window.
 - The logged-in character is refused with a popup, like the other two answers, not with a line in the import window (the window has no place for one).
 
+## Results
+- Headless: `import` 4 passed on Retail and Classic (Recorded before the fix: every gap reproduced); every suite green; `Check-Repo.ps1` 0 errors.
+- `krowi:taint-reviewer`: none found (the dialogs follow the character list's delete; the `UnitGUID` comparison is the one the window already makes).
+- Look gate on Retail 12.1.7: the replace question approved; the notices changed to one button, Okay, and seen in game (2026-12-04).
+
 ## Follow-ups
+Check after: 2026-12-05 | in game | `datamanager` green on Retail and Mists with this build, `Read-GameErrors.ps1` no new row; then brief and plan go to `done` | not yet
