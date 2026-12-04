@@ -1726,6 +1726,66 @@ suites.obtainable = function(c)
     return addon.Tests.Obtainable.Run(), "Tests/Obtainable.lua", {}
 end
 
+-- The parts of a progress bar (issue #438): the real data load of client-env.lua, then the files that count and draw the
+-- bar (Globals.lua, Filters.lua, Data/TemporaryObtainable.lua, Gui/Gui.lua) on top. The addon's progress-bar tooltip is
+-- the one call Gui.ShowStatusBarTooltip makes, recorded as the in-game bar holds it; the colours are Krowi_Util's, from
+-- Blizzard's QuestDifficultyColors. The settings are a real store on the defaults. The Summary is game only.
+suites.progress = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local clientEnv = assert(loadfile(scriptDir .. "/client-env.lua"))()
+    local ctx = clientEnv.New(root, c.client)
+    local failures = {}
+    local function fail(label) return function(_, err) failures[#failures + 1] = label .. ": " .. tostring(type(err) == "table" and err.msg or err) end end
+    ctx:LoadFiles{ ParseError = fail("parse"), RuntimeError = fail("load") }
+    ctx:RunPipeline{ StepError = fail("step"), TaskError = fail("task") }
+    assert(#failures == 0, "data load failed (run load-data.lua): " .. tostring(failures[1]))
+    local env, addon = ctx.env, ctx.addon
+    env.time, env.GetServerTime = os.time, os.time
+    env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end
+    env.GetAchievementInfo = function() return nil end -- every id unknown to the game: the addon's placeholder, not earned
+    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    addon.Options = { db = { profile = {} } } -- a real settings store on the defaults (client-env.lua)
+    local colours = { -- Libs/Krowi_Util/Colors.lua on QuestDifficultyColors standard, verydifficult and impossible
+        GreenRGB = { R = 0.25, G = 0.75, B = 0.25 }, OrangeRGB = { R = 1, G = 0.5, B = 0.25 }, RedRGB = { R = 1, G = 0.1, B = 0.1 },
+        Green = "|cff40bf40%s|r", Orange = "|cffff8040%s|r", Red = "|cffff1919%s|r",
+    }
+    function colours.RemoveColor(text)
+        if not text then return end
+        return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+    end
+    addon.Util.Colors = colours
+    local bar
+    addon.ProgressBarLib = { GameTooltipWithProgressBar = {
+        Show = function(_, _, _, _, min, max, v1, v2, v3, v4, c1, c2, c3, c4, text)
+            bar = { Min = min, Max = max, Values = { v1, v2, v3, v4 }, Colors = { c1, c2, c3, c4 }, Text = text }
+        end,
+        Hide = function() end,
+    } }
+    addon.Tests = { Suites = {}, Ready = {} }
+    for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/TemporaryObtainable.lua", "Gui/Gui.lua", "Tests/Progress.lua" }) do
+        local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+    end
+    local headless = {}
+    function headless.IsRetail() return c.isRetail end
+    function headless.Setup()
+        if not addon.Data.BuildVersions["040003"] then return false, "build version 040003 is not registered" end
+        return true
+    end
+    function headless.TooltipOwner() return {} end
+    function headless.StatusBarTooltip() return bar end
+    function headless.Teardown() end
+    return addon.Tests.Progress.Run(headless), "Tests/Progress.lua", {}
+end
+
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
 -- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
 -- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load
