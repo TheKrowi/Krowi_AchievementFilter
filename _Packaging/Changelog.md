@@ -14,6 +14,9 @@ All notable changes to this project will be documented in this file.
 - Bleeding Bloodhoof shows as obtainable again on Retail
 - An error in one piece of the addon's data no longer leaves the achievement window without categories; the rest loads
 - Watching or excluding an achievement, the world map button and Show all results no longer give an error right after logging in; a chat line says the addon is still loading
+- The Data Manager's import no longer gives an error on text that is not an export; a popup says so
+- Importing a character that is already in the Data Manager's list now asks before replacing it, and the character you are logged in with can no longer be imported over itself
+- An imported character now keeps every achievement it earned, not only those the importing character also earned
 
 ## 107.0 - 2026-11-27
 ### Changed

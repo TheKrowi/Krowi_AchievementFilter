@@ -4039,13 +4039,13 @@ local storeScenarios = {
 -- (Tests/DataManager.lua, datamanager) keeps the round trip through the real text window.
 local importScenarios = {
     -- text that decodes but is no character export: a character without its achievements, and a number
-    {Name = "import-not-an-export", Recorded = "error/error written=character", Target = "notExport/notExport written=none"},
+    {Name = "import-not-an-export", Recorded = "notExport/notExport written=none", Target = "notExport/notExport written=none"},
     -- a character already in the list: the first import, then the same with the player's yes to replace
-    {Name = "import-existing-character", Recorded = "imported/imported name=Old Alt->New Alt", Target = "exists/imported name=Old Alt->New Alt"},
+    {Name = "import-existing-character", Recorded = "exists/imported name=Old Alt->New Alt", Target = "exists/imported name=Old Alt->New Alt"},
     -- the character the player is logged in with
-    {Name = "import-own-character", Recorded = "imported written=character", Target = "ownCharacter written=none"},
+    {Name = "import-own-character", Recorded = "ownCharacter written=none", Target = "ownCharacter written=none"},
     -- an achievement the export says was earned, which the importing character has not earned
-    {Name = "import-earned-elsewhere", Recorded = "imported earned=no", Target = "imported earned=yes"},
+    {Name = "import-earned-elsewhere", Recorded = "imported earned=yes", Target = "imported earned=yes"},
 }
 
 suites.import = function(c)

@@ -7,6 +7,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Import not an export"] = "这不是{addonName}的角色导出。"
+L["Import own character"] = "这是你当前登录的角色。{addonName}会自动保持其成就为最新状态。"
+L["Import replace character"] = "用此导出替换{character}的成就？"
 L["Still loading change shows in {list}"] = "{addonName}仍在加载中。加载完成后，你的更改将显示在{list}中。"
 L["Still loading try again"] = "{addonName}仍在加载中。请稍后再试。"
 L["Categories failed to load"] = [=[{addonName}无法加载此标签页的分类。
