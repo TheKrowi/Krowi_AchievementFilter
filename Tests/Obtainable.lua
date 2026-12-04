@@ -194,7 +194,7 @@ addon.Tests.Suites.obtainable = function()
 end
 
 addon.Tests.Ready.obtainable = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

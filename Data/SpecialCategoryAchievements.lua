@@ -1,5 +1,16 @@
 local _, addon = ...
 
+-- Watch, unwatch, exclude and include in the login load's first seconds, before the special categories exist
+-- (docs/work/2026-12-04-early-login-reads): the choice is saved first, the end of the load builds the Watch List and
+-- Excluded from what is saved, and a chat line tells the player so (Krowi's decisions 2 and 3). True when it said so
+local function SavedForLater(listName)
+    if addon.LoadState.AreSpecialCategoriesLoaded() then
+        return false
+    end
+    addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
+    return true
+end
+
 -- Mirrors sourceCategory's chain (tab category down to the achievement's own category) under the special
 -- category and returns the leaf, reusing nodes of the same name that are already there
 local function AddCategoriesTree(category, sourceCategory, extraFunc)
@@ -136,6 +147,9 @@ end
 
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
+    if SavedForLater(addon.L["Watch List"]) then
+        return
+    end
     local numWatchListCategories = achievement.WatchListCategories and #achievement.WatchListCategories or 0
     for i = 1, numWatchListCategories do
         achievement.WatchListCategories[i]:RemoveWatchedAchievement(achievement)
@@ -159,6 +173,9 @@ end
 
 function addon.WatchAchievement(achievement, update)
     achievement:Watch()
+    if SavedForLater(addon.L["Watch List"]) then
+        return
+    end
     for i = 1, #addon.SpecialCategories.WatchList do
         if addon.Settings.GetEntry("categories.shownOnTab", "WatchList", i) then
             local watchListCategory = AddWatchListCategoriesTree(addon.SpecialCategories.WatchList[i], achievement)
@@ -203,6 +220,9 @@ end
 
 function addon.IncludeAchievement(achievement, update)
     achievement:Include()
+    if SavedForLater(addon.L["Excluded"]) then
+        return
+    end
     local numExcludedCategories = achievement.ExcludedCategories and #achievement.ExcludedCategories or 0
     for i = 1, numExcludedCategories do
         achievement.ExcludedCategories[i]:RemoveExcludedAchievement(achievement)
@@ -231,6 +251,9 @@ end
 
 function addon.ExcludeAchievement(achievement, update)
     achievement:Exclude()
+    if SavedForLater(addon.L["Excluded"]) then
+        return
+    end
     if addon.Settings.Get("categories.excluded.show") then
         for i = 1, #addon.SpecialCategories.Excluded do
             if addon.Settings.GetEntry("categories.shownOnTab", "Excluded", i) then

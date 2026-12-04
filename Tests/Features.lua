@@ -334,7 +334,7 @@ function gameEnv.Global(name)
 end
 
 addon.Tests.Ready.features = function()
-    if not addon.Data.IsLoaded then -- the reward ids reach the feature during the data load
+    if not addon.LoadState.IsCacheBuilt() then -- the reward ids reach the feature during the data load
         return false, "the data load has not finished"
     end
     return true

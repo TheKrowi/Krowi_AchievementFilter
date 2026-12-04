@@ -284,7 +284,7 @@ end
 
 local snapshot
 function gameEnv.Setup()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     if not AchievementFrame then
@@ -401,7 +401,7 @@ addon.Tests.Suites.navigation = function()
 end
 
 addon.Tests.Ready.navigation = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

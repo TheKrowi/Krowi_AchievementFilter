@@ -7,6 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName} ещё загружается. Ваше изменение появится в разделе «{list}» после загрузки."
+L["Still loading try again"] = "{addonName} ещё загружается. Повторите попытку через мгновение."
+L["Categories failed to load"] = [=[Аддону {addonName} не удалось загрузить категории этой вкладки.
+Сообщите об этом, приложив ошибки Lua из BugSack.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -158,7 +162,8 @@ L["Card Tooltips"] = "Кто получил, награды, цепочки и �
 L["Card Window"] = "Размер, положение и что открывается первым."
 L["Cataclysm (pre-patch)"] = "Cataclysm (пре-патч)"
 L["Categories"] = "Категории"
-L["Categories not loaded"] = "{addonName} еще полностью не загружено. Закрытие и заново открытое окно Достижений обновит категории."
+L["Categories not loaded"] = [=[{addonName} ещё загружает категории этой вкладки.
+Они появятся здесь сами через мгновение.]=]
 L["Categories width offset"] = "Смещение категорий по ширине"
 L["Categories width offset Desc"] = "Значение, которое будет добавлено ​​к ширине категорий по умолчанию или вычтена из нее. Это значение можно изменить, пока окно достижений открыто и хоть она вкладка добавлена ​​ {addonName}. Это может повлиять (1) на игру. (1) падения FPS и зависания при настройке значения, НЕ при обычном использовании дополнения."
 L["Category list"] = "Список категорий"

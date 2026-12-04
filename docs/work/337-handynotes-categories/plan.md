@@ -41,6 +41,7 @@ Spec: [spec.md](spec.md). Status: accepted
 ## Departures during the build
 - **No `addon.RunTaskProtected`.** The headless data pipeline loads only `Api/`, `Objects/`, `Data/Data.lua`, `Data/LoadDiagnostics.lua` and the data files (`.claude/tools/headless/client-env.lua:260`), not `Data/TaskRunner.lua`, so the export was a do-nothing stub there and `plugin-tree-error` made no plugin categories at all. `CreatePluginCategoryTrees` protects each plugin tree itself (`xpcall` with a file-level tree and fixed functions, the error reported as `TaskFailed` and handed to `CallErrorHandler`), and the runner exports nothing. Changing the pipeline's file list would have changed an existing line of the test tooling (class `harness`).
 - **`plugin-tree-error` counts six good plugins** around the bad one: with one good plugin, table order happened to parse it first and the scenario did not reproduce.
+- **The look gate (2026-12-04) found more, fixed on this branch with the signed load state** (Krowi: "fix it immidiatly, with the load things we discussed, not this temporary fix"): a failed tree still stopped the whole end of the load at `SpecialCategories:Load`, and the window kept the last tab's list and text. `TasksLoaded` is replaced by `addon.LoadState.AreCategoriesLoaded`. Details: [../2026-12-04-early-login-reads/plan.md](../2026-12-04-early-login-reads/plan.md), Departures.
 
 ## Risks
 - **The category ids.** Categories without `:WithId` draw ids in parse order. The five trees keep their order and the plugin pass stays last, so the category snapshot must not change; a diff there is a bug in step 4.
@@ -56,5 +57,11 @@ Spec: [spec.md](spec.md). Status: accepted
 - `krowi:taint-reviewer` on the diff (it changes an event-driven load and a window frame's text).
 - In game, Retail and Mists: deploy, `/reload`, `Read-GameErrors.ps1` clean; the load time against the before figures; `/kaftest earned, special, navigation` green. The new text cannot show without a failure, so the look gate gets a screenshot from a debug-only forced failure: a temporary data line that raises, on a local build only, never committed.
 
+## Results
+- 2026-12-04, after merging `main`: every headless suite green on Retail and Classic (`loader` 8 passed); `load-data.lua Both` 0 problems; `Check-Repo.ps1` 0 errors on the whole tree.
+- Code review (the diff): nothing found; a tree that fails part-way is already marked parsed, so the plugin pass does not parse it again.
+- `krowi:taint-reviewer`: none found. `CallErrorHandler` only calls the error handler; the new names are on `KrowiAF`; the end of the load now also runs after a failed task, and it makes the same calls as a load that succeeds.
+- Still to do: the look gate (the new text, forced on a local build) and the in-game suites, with the 107.1 release gate.
+
 ## Follow-ups
-Check after: 2026-12-09 | reporter's answer | Krowi has the reporter's Discord reply (asked 2026-10-17: Lua errors and trace on, /reload, a screenshot of the loading lines, the HandyNotes plugin list), or decides to ship the loader hardening on branch fix/337-loader-hardening (fix 6104fd91, test efc34ded) without it; merge main into that branch first, keeping both sides of this file
+Check after: 2026-12-09 | reporter's answer | Krowi has the reporter's Discord reply (asked 2026-10-17: Lua errors and trace on, /reload, a screenshot of the loading lines, the HandyNotes plugin list), or decides to ship the loader hardening on branch fix/337-loader-hardening (fix 6104fd91, test efc34ded) without it; merge main into that branch first, keeping both sides of this file | proven 2026-12-04: no reply from the reporter; Krowi decided to ship the loader hardening in 107.1 without it ("Yes, add #337"), main merged into the branch

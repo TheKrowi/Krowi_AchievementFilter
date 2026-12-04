@@ -19,6 +19,11 @@ function KrowiAF_WorldMapButtonMixin:OnMouseUp()
 end
 
 function KrowiAF_WorldMapButtonMixin:OnClick()
+    -- Selected Zone exists once the login load made the special categories (docs/work/2026-12-04-early-login-reads)
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then
+        addon.LoadState.StillLoading(addon.L["Still loading try again"])
+        return
+    end
     local achievements = self.Achievements
     if achievements and #achievements > 0 then
         HideUIPanel(WorldMapFrame)

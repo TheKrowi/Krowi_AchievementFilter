@@ -59,7 +59,13 @@ end
 
 function data:RegisterCategoryDataTasks()
     local name = "Category Data: "
-    local v = {{self.LoadDiagnostics.SetSource, "CategoryData"}, KrowiAF.CreateCategories}
+    local v = {{self.LoadDiagnostics.SetSource, "CategoryData"}, KrowiAF.StartCategories}
+    for _, treeName in next, KrowiAF.CategoryTreeOrder do -- a task per tab tree, so a failing tree costs only its tab
+        tinsert(v, {KrowiAF.CreateCategoryTree, treeName})
+    end
+    tinsert(v, KrowiAF.CreatePluginCategoryTrees)
+    tinsert(v, KrowiAF.FinishCategories)
+    tinsert(v, addon.LoadState.TriggerOnCategoriesLoaded) -- the build has run; a tab whose tree failed has no categories now
     self.InjectLoadingDebug(v, name .. 1)
     tinsert(self.TasksGroups, 1, v)
 end
@@ -127,39 +133,56 @@ function data.RecountAfterLoad()
     end
 end
 
-local function PostLoadOnPlayerLogin(self, start)
-    self.EventsLoaded = true -- every event object exists; Features/EventReminders/Data/EventScheduler.lua waits for this, not for the cache build
-    self.LoadDiagnostics:Print()
-
+-- The end of the login load, a task group of its own that runs after every data group (docs/work/2026-12-04-early-login-
+-- reads): one task per step, so the runner protects each and one that fails costs only itself. Before, one finish
+-- callback did it all, and a tab whose tree had failed stopped it at the special categories: none on any tab, no
+-- features' after-load, no cache build (#337's look gate). The load state's moments are triggered here
+-- (Data/LoadState.lua); the started features' after-load waits for the special categories (Features.lua)
+local function SetSummaryMaximum()
     local custom = addon.Options.Registry.Get(addon.Metadata.Prefix .. "_Layout").args.Summary.args.Summary.args.NumAchievements
-    custom.max = #self.AchievementIds
+    custom.max = #data.AchievementIds
+end
 
-    -- self:LoadZoneAchievements();
-
-    self.LoadBlizzardTabAchievements()
-
+local function LoadSpecialCategories()
     addon.SpecialCategories:Load()
+end
 
-    addon.Features.DataLoaded() -- the started features' AfterDataLoad: they need self.Achievements populated, so this can't run at ADDON_LOADED
+local function FinishCacheBuild(start)
+    xpcall(addon.SpecialCategories.LoadData, CallErrorHandler)
+    addon.LoadState.TriggerOnCacheBuilt() -- every achievement object exists and the special categories are filled
 
-    local function PostBuildCache()
-        addon.SpecialCategories.LoadData()
-        self.IsLoaded = true -- every achievement object exists and the special categories are filled; the test runner waits for this
-
-        self.RecountAfterLoad()
-        if AchievementFrame and AchievementFrame:IsShown() then
-            addon.Gui:RefreshViewAfterPlayerLogin()
-        end
-
-        addon.Diagnostics.Trace("On Player Login: Finished loading data in " .. floor(debugprofilestop() - start + 0.5) .. " ms")
+    data.RecountAfterLoad()
+    if AchievementFrame and AchievementFrame:IsShown() then
+        addon.Gui:RefreshViewAfterPlayerLogin()
     end
 
-    addon.BuildCacheAsync(PostBuildCache, function(numOfWork)
+    addon.Diagnostics.Trace("On Player Login: Finished loading data in " .. floor(debugprofilestop() - start + 0.5) .. " ms")
+end
+
+local function BuildCache(start)
+    addon.BuildCacheAsync(function() FinishCacheBuild(start) end, function(numOfWork)
         addon.Diagnostics.Trace(numOfWork .. " remaining after " .. ("%.2d"):format(debugprofilestop() - start) / 1000)
     end)
+end
 
-    -- The client caches the guide NPCs' names before a guide shows them. Last, so nothing in it can stop the load
-    addon.Gui.Guide.RequestNpcNames(self.Achievements)
+-- The client caches the guide NPCs' names before a guide shows them. Last, so nothing in it can stop the load
+local function RequestGuideNpcNames()
+    addon.Gui.Guide.RequestNpcNames(data.Achievements)
+end
+
+function data:RegisterEndOfLoadTasks(start)
+    local v = {
+        {self.LoadDiagnostics.SetSource, "EndOfLoad"},
+        {self.LoadDiagnostics.Print, self.LoadDiagnostics},
+        SetSummaryMaximum,
+        self.LoadBlizzardTabAchievements,
+        LoadSpecialCategories,
+        addon.LoadState.TriggerOnSpecialCategoriesLoaded,
+        {BuildCache, start},
+        RequestGuideNpcNames,
+    }
+    self.InjectLoadingDebug(v, "End of load")
+    tinsert(self.TasksGroups, 1, v)
 end
 
 function data:LoadOnPlayerLogin()
@@ -180,9 +203,10 @@ function data:LoadOnPlayerLogin()
     self:RegisterZoneDataTasks()
 
     local overallStart = debugprofilestop()
+    self:RegisterEndOfLoadTasks(overallStart)
     addon.StartTasksGroups(
         self.TasksGroups,
-        function() PostLoadOnPlayerLogin(self, overallStart); end,
+        nil,
         function(numOfWork)
             addon.Diagnostics.Trace(numOfWork .. " remaining after " .. ("%.2d"):format(debugprofilestop() - overallStart) / 1000)
         end
@@ -193,7 +217,7 @@ local cachedZone
 function data.GetCurrentZoneAchievements()
 	diagnostics.Trace("data.GetCurrentZoneAchievements")
 
-    -- The list exists once SpecialCategories:Load runs at the end of the login data load (PostLoadOnPlayerLogin), and the
+    -- The list exists once SpecialCategories:Load runs at the end of the login data load (RegisterEndOfLoadTasks), and the
     -- window can open before that; the zone cache stays unset, so the first update after the load fills Current Zone
     local currentZone = addon.SpecialCategories.CurrentZone
     if not currentZone or #currentZone == 0 then

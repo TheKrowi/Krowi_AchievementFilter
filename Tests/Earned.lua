@@ -59,7 +59,7 @@ earned.Scenarios = {
     {Name = "earn-select-open-hidden", Recorded = "selected", Target = "selected"},
     -- the window opened, as Y does, in the first seconds after a login or reload (docs/work/2026-11-13-window-before-data):
     -- the tabs' categories are loaded (Api/CategoryDataApi.lua) but the special categories are not, since
-    -- addon.SpecialCategories:Load runs at the end of the data load (Data/Data.lua PostLoadOnPlayerLogin). The categories
+    -- addon.SpecialCategories:Load runs at the end of the data load (Data/Data.lua RegisterEndOfLoadTasks). The categories
     -- frame's OnShow runs its Update; the scenario calls that Update itself, since in game an error in a script the
     -- frame's Show runs goes to the error handler, not to the caller (seen 2026-11-13: an open through the toggle got
     -- "opened" and a BugGrabber row)
@@ -71,7 +71,12 @@ earned.Scenarios = {
     -- counts match a full recount? Headlessly 862 is completed after the gap's counts, standing for what the load still
     -- changes (the excluded achievements, the cache); the game cannot, so there the counts only have to stay. Code review
     -- of the fix: once the gap's update no longer raised, its counts were kept after the load ("differ in 1" headless)
-    {Name = "counts-after-data-load", Recorded = "match", Target = "match"}
+    {Name = "counts-after-data-load", Recorded = "match", Target = "match"},
+    -- 862 watched, and 862 excluded, in the same first seconds, before the special categories exist
+    -- (docs/work/2026-12-04-early-login-reads): the choice is saved, and a chat line says it shows once loaded (Krowi's
+    -- decisions 2 and 3); the saved choice is put back afterwards. Before the fix both raised ("error")
+    {Name = "watch-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
+    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"}
 }
 
 -- "raised at <file> line <n>: <message>": an observation in the "<file>:<n>: " form would read as a failing scenario to
@@ -401,6 +406,66 @@ steps["counts-after-data-load"] = function(env, notes)
     return differ == 0 and "match" or ("differ in %d"):format(differ)
 end
 
+-- Runs call(achievement, false) as in the data load's gap: the special categories not loaded (Data/LoadState.lua) and
+-- the list listName not there yet, both put back afterwards, also when it raises. Returns which chat line it said
+-- ("shows once loaded", "try again", "none"), or nil when it raised
+local function ChoiceDuringDataLoad(notes, name, listName, call, achievement)
+    local loadState = addon.LoadState
+    local list = addon.SpecialCategories[listName]
+    addon.SpecialCategories[listName] = nil
+    local said
+    local stillLoading = loadState and loadState.StillLoading
+    if loadState then
+        loadState.StillLoading = function(text) said = text end
+    end
+    local ok, problem
+    if loadState then
+        ok, problem = loadState.WithSpecialCategoriesNotLoaded(call, achievement, false)
+    else
+        ok, problem = pcall(call, achievement, false)
+    end
+    if loadState then
+        loadState.StillLoading = stillLoading
+    end
+    addon.SpecialCategories[listName] = list
+    if not ok then
+        tinsert(notes, name .. " " .. DescribeError(problem))
+        return nil
+    end
+    if said == nil then
+        return "none"
+    end
+    return said == addon.L["Still loading change shows in {list}"] and "shows once loaded" or said == addon.L["Still loading try again"] and "try again" or "other"
+end
+
+steps["watch-during-data-load"] = function(_, notes)
+    local achievement = addon.Data.Achievements[earned.Achievement]
+    if achievement.IsWatched then
+        return nil, "862 is on the Watch List; unwatch it first"
+    end
+    local said = ChoiceDuringDataLoad(notes, "watch-during-data-load", "WatchList", addon.WatchAchievement, achievement)
+    local saved = achievement.IsWatched
+    achievement:ClearWatch() -- the saved choice back as it was
+    if not said then
+        return "error"
+    end
+    return ("%s, line %s"):format(saved and "saved" or "not saved", said)
+end
+
+steps["exclude-during-data-load"] = function(_, notes)
+    local achievement = addon.Data.Achievements[earned.Achievement]
+    if achievement.IsExcluded then
+        return nil, "862 is excluded; include it first"
+    end
+    local said = ChoiceDuringDataLoad(notes, "exclude-during-data-load", "Excluded", addon.ExcludeAchievement, achievement)
+    local saved = achievement.IsExcluded
+    achievement:Include() -- the saved choice back as it was
+    if not said then
+        return "error"
+    end
+    return ("%s, line %s"):format(saved and "saved" or "not saved", said)
+end
+
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line, GameOnly
 local function RunScenario(env, observations, scenario, isRetail, ready, reason)
     local recorded = (not isRetail and scenario.RecordedClassic) or scenario.Recorded
@@ -465,7 +530,7 @@ end
 
 local snapshot
 function gameEnv.Setup()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     if not AchievementFrame then
@@ -552,7 +617,7 @@ addon.Tests.Suites.earned = function()
 end
 
 addon.Tests.Ready.earned = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

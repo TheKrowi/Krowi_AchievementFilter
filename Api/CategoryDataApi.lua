@@ -200,19 +200,53 @@ local function ParseOnce(categoryData)
     ParseCategory(categoryData)
 end
 
-function KrowiAF.CreateCategories()
+-- The category build runs in steps, each tab's tree a task of its own in the login load (Data/Data.lua), so a tree that
+-- fails costs only its own tab (docs/work/337-handynotes-categories). The trees keep their order, so the ids drawn for
+-- categories without one stay the same.
+KrowiAF.CategoryTreeOrder = { "Achievements", "Expansions", "Events", "PvP", "Specials" }
+
+function KrowiAF.StartCategories()
     parsed = {}
+end
 
-    ParseOnce(KrowiAF.CategoryData.Achievements)
-    ParseOnce(KrowiAF.CategoryData.Expansions)
-    ParseOnce(KrowiAF.CategoryData.Events)
-    ParseOnce(KrowiAF.CategoryData.PvP)
-    ParseOnce(KrowiAF.CategoryData.Specials)
-
-    -- Load the plugins
-    for _, categoryData in next, KrowiAF.CategoryData do
+function KrowiAF.CreateCategoryTree(treeName)
+    local categoryData = KrowiAF.CategoryData[treeName]
+    if categoryData then
         ParseOnce(categoryData)
     end
+end
 
+-- The plugins' trees, walked when the task runs: a plugin registers its tree in its own PLAYER_LOGIN, after this addon's
+-- load is registered (Api/ApiDocumentation.lua). Each tree is protected on its own, as the load's runner protects a task
+-- (Data/TaskRunner.lua), so one plugin cannot drop another's
+local pluginTree
+local function ParsePluginTree()
+    ParseOnce(pluginTree)
+end
+local function OnPluginTreeError(err)
+    local diagnostics = addon.Data.LoadDiagnostics
+    diagnostics:Report(diagnostics.Kind.TaskFailed, "plugin category tree", tostring(err))
+    return CallErrorHandler(err)
+end
+function KrowiAF.CreatePluginCategoryTrees()
+    for _, categoryData in next, KrowiAF.CategoryData do
+        if not parsed[categoryData] then
+            pluginTree = categoryData
+            xpcall(ParsePluginTree, OnPluginTreeError)
+        end
+    end
+    pluginTree = nil
+end
+
+function KrowiAF.FinishCategories()
     parsed = nil
+end
+
+function KrowiAF.CreateCategories()
+    KrowiAF.StartCategories()
+    for _, treeName in next, KrowiAF.CategoryTreeOrder do
+        KrowiAF.CreateCategoryTree(treeName)
+    end
+    KrowiAF.CreatePluginCategoryTrees()
+    KrowiAF.FinishCategories()
 end

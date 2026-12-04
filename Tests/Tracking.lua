@@ -540,7 +540,7 @@ addon.Tests.Ready.tracking = function()
     if live then
         return false, "the previous tracking run is still going"
     end
-    if not addon.Data.IsLoaded then -- categories and series are set only at the end of the login data load (Data/Data.lua)
+    if not addon.LoadState.IsCacheBuilt() then -- categories and series are set only at the end of the login data load (Data/Data.lua)
         return false, "the achievement data is not loaded yet"
     end
     return true
