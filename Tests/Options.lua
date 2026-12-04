@@ -265,7 +265,8 @@ options.Scenarios = {
         Target = "differences=0"},
     -- The check above puts the player's own values back: every option reads after it what it read before. Where two rows
     -- share one setting (the Pop Out modifier, the date formats, the sort priorities), a put-back in list order undid
-    -- an earlier one, and each in-game run left ten settings changed (docs/backlog.md, found 2026-11-27)
+    -- an earlier one, and each in-game run left ten settings changed (found 2026-11-27; changed=10 before the fix of
+    -- 2026-12-04, which reads every value before changing any)
     {Name = "defaults-restore-puts-back",
         Observe = function()
             local model = Model()
@@ -291,7 +292,7 @@ options.Scenarios = {
             end
             return ("changed=%d"):format(changed)
         end,
-        Recorded = "changed=10",
+        Recorded = "changed=0",
         Target = "changed=0"},
     {Name = "derived-default-matches-text",
         Observe = function()
