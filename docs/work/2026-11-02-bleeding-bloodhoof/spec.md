@@ -1,5 +1,5 @@
 # Spec: Bleeding Bloodhoof shows as no longer obtainable although players still earn it
-Intent: [intent.md](intent.md). Status: accepted
+Intent: [intent.md](intent.md). Status: done
 
 ## Requirements
 1. On Retail, Bleeding Bloodhoof (611) is Current: the Past obtainability filter does not hide it, and its tooltip keeps the 3.0.2 to 9.0.1 line and adds that it can be earned again since Baine came back.

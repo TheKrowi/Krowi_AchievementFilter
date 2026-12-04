@@ -1,5 +1,5 @@
 # Plan: Bleeding Bloodhoof shows as no longer obtainable although players still earn it
-Spec: [spec.md](spec.md). Status: accepted
+Spec: [spec.md](spec.md). Status: done
 
 Routine data work: one line moves between files; no code, strings or saved variables change. Parked on 2026-11-02 at Krowi's request ("put on backlog and we fix tomorrow"), before step 2.
 
@@ -50,4 +50,4 @@ Routine data work: one line moves between files; no code, strings or saved varia
 
 ## Follow-ups
 Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges | not yet, Check after: 2026-12-11 (checked 2026-12-04: the branch still ends at the plan commit 39dd4ba2, no PR opened) | proven 2026-12-04: built from step 2 and merged by this branch's PR
-Check after: 2026-12-05 | in game | `Run-GameTests.ps1 obtainable` green on Retail 12.1.7 (611's tooltip with the red 3.0.2 to 9.0.1 line and the green line from 2021-12-17) and on Mists 5.5.4 (`data-611` reads `none; state=none`), no new `Read-GameErrors.ps1` row; then intent, spec and plan go to `done`
+Check after: 2026-12-05 | in game | `Run-GameTests.ps1 obtainable` green on Retail 12.1.7 (611's tooltip with the red 3.0.2 to 9.0.1 line and the green line from 2021-12-17) and on Mists 5.5.4 (`data-611` reads `none; state=none`), no new `Read-GameErrors.ps1` row; then intent, spec and plan go to `done` | proven 2026-12-04: `obtainable` 9 passed on Retail 12.1.7 (`data-611` Current, from 2021-12-17) and Mists 5.5.4 (`data-611` none), 0 differences from headless, 0 addon errors in BugGrabber on either
