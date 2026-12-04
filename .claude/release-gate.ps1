@@ -11,7 +11,9 @@
     .claude/tools/Run-GameTests.ps1 (Krowi, 2026-11-08: a run that only skipped proves nothing), so a suite with little
     to do on a client checks there, read only, that what it covers is absent (docs/work/2026-11-08-test-run-history).
     `scheduler` and `sources` (game-only observations) and `pictures` (makes the help pictures) are not checks and never
-    count. In development and in pull requests only the suites a change can affect are run, never the whole set.
+    count. `plugins` is not required either (Krowi, 2026-12-04: "Plugin run is not mandatory for a release"): it needs the
+    third-party addons on the test character, and without them it only skips. In development and in pull requests only the
+    suites a change can affect are run, never the whole set.
 
     The options window's frames are built on Blizzard templates a patch can change; their steps live in Krowi_Options'
     test addon (Krowi_OptionsTests, /kotest). Its full run (`all`) is required once per client version, not on every
@@ -40,7 +42,7 @@
 
     # Every in-game scenario suite, for each client family, and where its saved variables are
     $suites = @('escape', 'special', 'navigation', 'worldmap', 'obtainable', 'tooltip', 'guide', 'menu', 'memory', 'events',
-        'schedules', 'tracking', 'options', 'help', 'earned', 'plugins', 'popups', 'features', 'datamanager')
+        'schedules', 'tracking', 'options', 'help', 'earned', 'popups', 'features', 'datamanager')
     # The suites whose file is not the title-cased suite name
     $suiteFiles = @{ special = 'SpecialCategories'; popups = 'PopUps'; worldmap = 'WorldMap'; datamanager = 'DataManager' }
     $families = @(
