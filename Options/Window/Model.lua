@@ -184,19 +184,21 @@ function model.Fingerprint()
     return #parts, Hash(table.concat(parts, "\n"))
 end
 
--- After a section's Defaults every option with a default reads its default again; the player's values go back after
+-- After a section's Defaults every option with a default reads its default again; the player's values go back after.
+-- Every value is read before any is changed: rows that share one setting (the Pop Out modifier, the date formats, the
+-- sort priorities, which swap) would otherwise save what an earlier row's change left
 function model.CheckDefaults()
     local differences = {}
     local saved = {}
     local list = model.Options()
     for _, item in ipairs(list) do
         local option = item.Option
-        if Settable(option) and option:GetDefault() then
-            local before = option:Get()
-            saved[#saved + 1] = { option, before }
-            local value = OtherValue(option, before)
-            if value ~= nil then pcall(option.Set, option, value) end
-        end
+        if Settable(option) and option:GetDefault() then saved[#saved + 1] = { option, option:Get() } end
+    end
+    for _, pair in ipairs(saved) do
+        local option = pair[1]
+        local value = OtherValue(option, option:Get())
+        if value ~= nil then pcall(option.Set, option, value) end
     end
     for _, section in ipairs(window.Map.Sections) do model.ResetSection(section.Id) end
     for _, pair in ipairs(saved) do

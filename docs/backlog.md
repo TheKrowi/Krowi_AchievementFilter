@@ -13,10 +13,6 @@ Krowi keeps these on the backlog (2026-11-28, docs/work/2026-11-28-setup-review-
 
 `Tests/WorldMap.lua:204, 245, 256` set and restore `miniWorldMap` with `SetCVar`, which runs every `CVAR_UPDATE` handler tainted; the workspace rule is that an in-game test routine never sets a CVar. Older than the rule; found by the code review of that work item. A fix has the player's own click change the map size: a real click served by the kit's `Send-GameInput.ps1 -WaitForDone` through `KrowiGameInput`, never `Button:Click()` from Lua, whose handler would set the CVar from tainted code again. Or the scenario drops its mini-map half.
 
-## The options suite changes a player's settings (found 2026-11-27, docs/work/2026-11-25-settings-store)
-
-`Options/Window/Model.lua`'s `CheckDefaults` (the `defaults-restore-acedb` scenario) puts each option back in list order after a section's Defaults. Where two rows share one setting (the Pop Out modifier in Keys and clicks and in Pop Out, the date formats' Presets and Custom rows, the sort priority rows that swap), the later put-back undoes the earlier one, and ten values stay changed: on `main` too, so every in-game `options` run leaves them in the player's real settings (Krowi's Pop Out modifier, date presets and sort order may themselves be leftovers). The rule is that a run puts settings back. A fix: put back by setting (each key once), or snapshot the settings and restore them whole. Test first: a headless scenario that reads every option before and after the run.
-
 ## Leaving Ace (2026-11-25, docs/work/2026-11-25-unused-ace)
 
 Krowi split the move off Ace3 into work items, unused libraries first, then AceGUI, then AceConfig with AceDBOptions (2026-11-25; done: docs/work/2026-11-25-unused-ace, docs/work/2026-11-25-leave-acegui, docs/work/2026-11-25-leave-aceconfig). AceDB went with the settings store (docs/work/2026-11-25-settings-store); AceLocale comes with Krowi_Util. The libraries and the AceConfig *format* of the option tables are separate: the options window reads the tables itself (`Options/Window/Source.lua`), so a library can go with every saved key in place, and only rewriting the tables can move one. The first, single-item draft of this (commit b588b39d, `docs/work/2026-11-25-leave-ace/`) holds the inventory and a saved-settings safety net for the later items.
@@ -208,7 +204,6 @@ Two weaknesses of the Data Manager's character import, older than this work (its
 ## From the options markers (2026-11-01, docs/work/2026-10-31-options-markers)
 
 Code review findings, deferred because none is Important and a fix would need the in-game runs again.
-- **The options suite's `toggle-reset` step keeps the row it found before `Change`** (`Tests/Options.lua`, `ResetStep`). If the option starts at its default and changing it shows or hides rows, the page is rebuilt and the step works on another option's row. Neither happens today. The fix: `RowOf(option)` again after `Change`.
 - **The `toggle-reset` screenshot does not show the arrow**: the step clicks it and leaves the row inside `Run`, before the capture. The fix: a separate step that enters the row and is captured with the arrow shown.
 
 ## From the options widths (2026-11-02, docs/work/2026-11-02-options-widths)
