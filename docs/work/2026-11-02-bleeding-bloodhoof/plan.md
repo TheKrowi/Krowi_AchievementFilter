@@ -38,3 +38,6 @@ Routine data work: one line moves between files; no code, strings or saved varia
 - In game, Retail: `Deploy.ps1 -WhatIf`, deploy (naming what it replaces from peer sessions' builds), `/reload`, `/kaftest obtainable`, `/reload`, `Read-GameTests.ps1`; 611's tooltip shows the red 3.0.2 to 9.0.1 line and a green line from 2021-12-17; `Read-GameErrors.ps1` shows no new rows.
 - In game, Mists: the same suite; `data-611` reads `none; state=none`.
 - Then the PR against `main`, linking this folder, and `/code-review`; no taint review (data only).
+
+## Follow-ups
+Check after: 2026-12-02 | parked build | parked by Krowi on 2026-11-02 to build next; resume on the local branch fix/2026-11-02-bleeding-bloodhoof (worktree .claude/worktrees/fix-2026-11-02-bleeding-bloodhoof; merge main into it first, keeping both sides of this file) from step 2, test first in the obtainable suite, until its PR merges | not yet, Check after: 2026-12-11 (checked 2026-12-04: the branch still ends at the plan commit 39dd4ba2, no PR opened)

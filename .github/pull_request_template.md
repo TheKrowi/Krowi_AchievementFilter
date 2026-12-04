@@ -2,7 +2,7 @@
 <!-- Short summary of the change. One sentence is enough. -->
 
 ## Why
-<!-- Why is this needed? Link the issue (Closes #NNN; it does not auto-close, dev is not the default branch) and the work folder docs/work/<issue>-<slug>/ (intent.md, spec.md, plan.md). -->
+<!-- Why is this needed? Link the issue (Closes #NNN) and the work folder docs/work/<issue>-<slug>/ (brief.md, plan.md). -->
 
 ## Game Client Affected
 <!-- Mark all that apply -->
@@ -17,7 +17,7 @@
 <!-- The REVIEW.md passes run on this PR, their findings and what was fixed or deferred -->
 
 ## Checklist
-- [ ] Work folder `docs/work/<issue>-<slug>/` with intent, spec and plan, all `Status: done` (or n/a: documentation only, routine data under a data skill, release)
+- [ ] Work folder `docs/work/<issue>-<slug>/` with a brief and a plan, both `Status: done` (or n/a: documentation only, routine data under a data skill, release)
 - [ ] Bug fix: a scenario in `Tests/` reproduced the bug (`Recorded` differed from `Target`) and now passes with `Recorded` = `Target`
 - [ ] New Lua files are registered in the appropriate `Files.xml` manifest
 - [ ] New SavedVariables are declared in `Krowi_AchievementFilter.toc`

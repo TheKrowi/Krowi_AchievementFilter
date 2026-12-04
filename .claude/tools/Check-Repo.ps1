@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Repo lint for Krowi_AchievementFilter: the mechanical rules from .github/copilot-instructions.md that the game
+    Repo lint for Krowi_AchievementFilter: the mechanical rules from CLAUDE.md and .claude/rules/ that the game
     cannot check for you. Runs offline in about a second and installs nothing.
 
 .DESCRIPTION
@@ -26,11 +26,20 @@
       library-names    [Error]   every library name addon code (and Libs/Libs.lua) passes to LibStub( or
                                  KROWI_LIBMAN:GetLibrary( is one a NewLibrary( call in Libs/ registers; always
                                  tree-wide, because a library rename breaks call sites nobody touched
-      settings-close   [Error]   addon code closes the settings panel with SettingsPanel:Close(true): without the
-                                 argument it reopens the game menu through ToggleGameMenu, whose SpellStopCasting
-                                 call is forbidden from addon code
-      event-clock      [Error]   the event reminder and obtainability files (Gui/EventReminder/, Data/Event*.lua,
-                                 Data/Custom*EventTimers.lua, Data/TemporaryObtainable.lua) never call time(): they
+      settings-panel-close [Error] addon code (not Tests/) never closes or hides Blizzard's Settings window
+                                 (SettingsPanel:Close, :ExitWithCommit, :ExitWithoutCommit, :Hide,
+                                 HideUIPanel(SettingsPanel)): each runs Blizzard's commit and key binding save, or
+                                 the panel's OnHide, under the addon's taint; comments are left out
+      feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
+                                 under Features/<Name>/ defines, and a feature names nothing another defines
+                                 (addon.* and KrowiAF.* it assigns, KrowiAF_* globals, CreateFrame and XML names);
+                                 Plugins/<Plugin>/<Name>.lua belongs to feature <Name>; always tree-wide
+      feature-texts    [Error]   every text a feature's files (Features/, its Plugins/<Plugin>/<Name>.lua, Features.lua)
+                                 read, as L["..."] or as a quoted enUS key in a file with an L[variable] lookup,
+                                 has a line in every language
+                                 (Localization/<lang>[.<Namespace>].lua or Shared.lua); "= true" counts; always tree-wide
+      event-clock      [Error]   the event reminder and obtainability files (Features/EventReminders/, Data/Event*.lua,
+                                 Data/TemporaryObtainable.lua) never call time(): they
                                  judge times by the realm's clock, GetServerTime(), which the sources use
       background-jobs  [Error]   every job addon code starts that can run with every window closed (an OnUpdate script,
                                  a C_Timer.NewTicker, a tooltip post-call or OnTooltipSet* hook, an event registration)
@@ -42,7 +51,16 @@
                                  GETGLOBAL), none is assigned by one, no duplicates, sorted ordinally
       util-flags       [Error]   every addon.Util.Is* flag or check the addon reads is defined in Libs/Krowi_Util;
                                  always tree-wide, because a removal there breaks files nobody touched
-      luals            [Warning] the Lua language server reports nothing on a tree-wide check, using the
+      settings-direct  [Error]   only Settings/ touches the settings' saved variables: no db.profile and no
+                                 KrowiAF_Settings, KrowiAF_Options, KrowiAF_Filters or KrowiAF_SearchOptions elsewhere
+                                 (whole words; comments left out); always tree-wide
+      settings-keys    [Error]   every setting key a call to addon.Settings or KAF_AddDefaultValueText names is
+                                 declared, and every declared key is used (literally, or through a prefix the rule
+                                 lists); always tree-wide
+      settings-choices [Error]   a dropdown's numbers go by name: no setting compared with a bare number, no bare
+                                 number default that is no slider's (Min) unless its key is in $settingsIndexes;
+                                 always tree-wide
+      luals           [Warning] the Lua language server reports nothing on a tree-wide check, using the
                                  VS Code extensions sumneko.lua and ketho.wow-api when installed
                                  (about 30 s; full runs only, or -Luals; skipped when they are absent)
       data-load        [Error]   the data pipeline runs headlessly for Retail and Classic
@@ -67,12 +85,15 @@
                                  ($Ids/$Terms/$Names = @(), $Table/$Name = ""), param() defaults included
       pinned-build     [Warning] no skill or raw/ script types a game build ($build = "12..."); builds come
                                  from Krowi_ClaudeKit's tools/Get-WowBuilds.ps1
-      work-items       [Warning] docs/work/<issue>-<slug>/ folders follow docs/sdlc-playbook.md: folder
-                                 name, an intent.md, no plan.md without a spec.md, and in each file the
-                                 template's title (Krowi_ClaudeKit's skills/process-issue/templates/), a
-                                 Status: draft|accepted|done line and its headings
-      bom              [Warning] no UTF-8 byte order mark (.editorconfig: utf-8)
-      line-endings     [Warning] CRLF only (.editorconfig: crlf)
+      work-items       [Warning] docs/work/<issue>-<slug>/ folders follow docs/sdlc-playbook.md (WorkItems.ps1,
+                                 its fixtures Test-WorkItems.ps1): folder name; a brief.md and plan.md with
+                                 the global ai-native-sdlc templates' titles, status lines and headings, or
+                                 in a folder from before 2026-11-30 its intent.md, spec.md and plan.md
+      instructions     [Warning] CLAUDE.md stays within 16 KB and 200 lines, each .claude/rules/*.md within 8 KB
+                                 and opens with '---' frontmatter holding a paths: key; always on
+      bom              [Warning] no UTF-8 byte order mark (.editorconfig: utf-8), in the addon files and in the
+                                 .md and .ps1 files outside Libs/
+      line-endings     [Warning] CRLF only (.editorconfig: crlf), in the same files
       semicolon        [Error]   no trailing semicolons on added .lua lines (changed files only)
       enus-autogen     [Error]   no L[...] string added above the AUTOGENTOKEN marker in any locale file;
                                  new strings go directly below its "Exported at" line
@@ -219,9 +240,14 @@ foreach ($rel in $allFiles) { $fileBytes[$rel] = [IO.File]::ReadAllBytes((Join-P
 Write-Timing 'read'
 
 # --- bom / line-endings ------------------------------------------------------------------------
-foreach ($rel in $allFiles) {
+# Also the Markdown and PowerShell files, which no other rule reads; listed through git, so the gitignored worktrees
+# under .claude\ (full repo copies) stay out
+$docFiles = @(git ls-files --cached --others --exclude-standard -- '*.md' '*.ps1' 2>$null |
+    Where-Object { $_ -and $_ -notlike 'Libs/*' -and (Test-Path -LiteralPath (Join-Path $root $_)) })
+foreach ($rel in @($allFiles) + $docFiles) {
     if ($rel -like 'Libs/*') { continue }
     $b = $fileBytes[$rel]
+    if ($null -eq $b) { $b = [IO.File]::ReadAllBytes((Join-Path $root $rel)) }
     $sev = if ($changed.ContainsKey($rel)) { 'Error' } else { 'Warning' }
     if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) {
         Add-Finding 'bom' $sev $rel 1 'file starts with a UTF-8 byte order mark; .editorconfig says plain utf-8'
@@ -473,8 +499,7 @@ if ($emptySubmodules) {
 } else {
     $libraryNames = [hashtable]::new([StringComparer]::Ordinal)
     foreach ($rel in $luaFiles) {
-        # Krowi_Options/ is a library kept inside the addon until it moves to Krowi_Libraries (docs/work/2026-10-25-options-revamp)
-        if (-not ($rel.StartsWith('Libs/') -or $rel.StartsWith('Krowi_Options/'))) { continue }
+        if (-not $rel.StartsWith('Libs/')) { continue }
         $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
         if (-not $text.Contains('NewLibrary(')) { continue }
         foreach ($m in [regex]::Matches($text, '(?m)^(?!\s*(?:local\s+)?function\b).*?NewLibrary\(\s*(?:nil\s*,\s*)?([^,\)\s]+)')) {
@@ -503,23 +528,156 @@ if ($emptySubmodules) {
 }
 Write-Timing 'library-names'
 
-# --- settings-close: addon code closes the settings panel without Blizzard's way back to the game menu -----------
-# SettingsPanel:Close() returns to the panel the settings were opened from through ToggleGameMenu(). Called from
-# addon code that runs tainted, and ToggleGameMenu calls the protected SpellStopCasting: ADDON_ACTION_FORBIDDEN on
-# Mists Classic (docs/work/2026-10-11-latent-bugs, verified in game 2026-10-13). It also reopens the game menu
-# behind whatever the addon shows next. Close(true) commits and hides the panel without that step.
+# --- settings-panel-close: addon code leaves Blizzard's Settings window to the player ------------------------------
+# Every way to close it runs Blizzard's code in the addon's call. Close and ExitWithCommit commit the visit's settings
+# and save the key bindings (SaveBindings, which fires UPDATE_BINDINGS), then hide the panel; its OnHide saves again and
+# updates the micro buttons; Close() without true also reopens the game menu through ToggleGameMenu, whose
+# SpellStopCasting is forbidden from addon code (docs/work/2026-10-11-latent-bugs). All of it runs under the addon's
+# taint (docs/work/2026-11-07-settings-panel-taint, Blizzard_SettingsPanel.lua). A plain Hide or HideUIPanel still runs
+# that OnHide; SetShown and a click on Settings' own close buttons from code do the same. A `_G.` prefix is no way out.
+# Tests/ is left out: test code never closes it either, but may name it in a check. Comments, also those over several
+# lines, are left out; an alias or a string-indexed call is not caught.
+$settingsPanelClose = '(?<![\w.:])(?:_G\s*\.\s*)?SettingsPanel\s*[:.]\s*(?<call>Close|ExitWithCommit|ExitWithoutCommit|Hide|SetShown)\s*\(|(?<![\w.:])(?:_G\s*\.\s*)?SettingsPanel\s*\.\s*(?<button>CloseButton|ClosePanelButton)\s*[:.]\s*Click\s*\(|(?<![\w.:])(?:_G\s*\.\s*)?HideUIPanel\s*\(\s*(?:_G\s*\.\s*)?SettingsPanel(?!\w)'
 foreach ($rel in $ownLuaFiles) {
+    if ($rel -like 'Tests/*') { continue }
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
     if (-not $text.Contains('SettingsPanel')) { continue }
+    # Blank the comments out, keeping their line breaks so the line numbers stay
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
     $lineNo = 0
-    foreach ($line in ($text -split "`r?`n")) {
+    foreach ($code in ($text -split "`r?`n")) {
         $lineNo++
-        if (($line -replace '--.*$', '') -match '\bSettingsPanel\s*:\s*Close\s*\(\s*\)') {
-            Add-Finding 'settings-close' 'Error' $rel $lineNo "SettingsPanel:Close() goes back to the game menu through ToggleGameMenu, whose SpellStopCasting call is forbidden from addon code; call SettingsPanel:Close(true)"
+        if ($code -cmatch $settingsPanelClose) {
+            $call = if ($Matches['call']) { "SettingsPanel:$($Matches['call'])()" } elseif ($Matches['button']) { "SettingsPanel.$($Matches['button']):Click()" } else { 'HideUIPanel(SettingsPanel)' }
+            Add-Finding 'settings-panel-close' 'Error' $rel $lineNo "${call}: addon code leaves Blizzard's Settings window to the player; closing or hiding it runs Blizzard's commit and key binding save under the addon's taint (docs/work/2026-11-07-settings-panel-taint)"
         }
     }
 }
-Write-Timing 'settings-close'
+Write-Timing 'settings-panel-close'
+
+# --- feature-boundary: the core names no feature, a feature names no other feature ---------------------------------
+# A feature is a folder Features/<Name>/ (docs/work/2026-11-08-feature-split-poc); a skin file Plugins/<Plugin>/<Name>.lua
+# belongs to feature <Name>. Every other own Lua and XML file outside Tests/ is the core. A feature reaches the core
+# through the slots (Slots.lua) and the registry (Features.lua), so the core never needs a feature's name, and a feature
+# that names another could not run without it. A feature's names are what its files define: addon.* and KrowiAF.*
+# assignments and function definitions, KrowiAF_* globals, frame names passed to CreateFrame, and every name= in its
+# XML. A name counts as a whole word or dotted path; comments are left out. Reached through a local alias of a core table
+# (local gui = addon.Gui; gui.RewardPreview) a name is not caught. Always tree-wide: a move can break a file nobody
+# touched.
+# A definition is "function <name>(" or "<name> =" at the start of a line; a call there ("addon.Features.Register(",
+# "KrowiAF_SelectAchievementFromID(id)") defines nothing, or two features calling the same core function would each
+# "define" it (docs/work/2026-11-09-boundary-lint-calls)
+$definesPath = '(?m)^\s*(?:function\s+((?:addon|KrowiAF)(?:\.[A-Za-z_]\w*)+)\s*\(|((?:addon|KrowiAF)(?:\.[A-Za-z_]\w*)+)\s*=(?!=))'
+$definesGlobal = '(?m)^\s*(?:function\s+(KrowiAF_\w+)\s*\(|(KrowiAF_\w+)\s*=(?!=))'
+$featureNames = @{}   # feature -> list of names it defines
+$featureFolders = @($allFiles | Where-Object { $_ -match '^Features/([^/]+)/' } | ForEach-Object { $Matches[1] } | Sort-Object -Unique)
+$blankLua = { param($t) $b = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }; [regex]::Replace([regex]::Replace($t, '--\[(=*)\[.*?\]\1\]', $b, 'Singleline'), '--[^\r\n]*', $b) }
+$blankXml = { param($t) [regex]::Replace($t, '<!--.*?-->', { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }, 'Singleline') }
+function Get-FeatureOwner([string]$Rel) {
+    if ($Rel -match '^Features/([^/]+)/') { return $Matches[1] }
+    if ($Rel -match '^Plugins/[^/]+/([^/]+)\.lua$' -and $featureFolders -contains $Matches[1]) { return $Matches[1] }
+    return $null
+}
+foreach ($rel in $allFiles) {
+    $owner = Get-FeatureOwner $rel
+    if (-not $owner -or $rel -like 'Plugins/*') { continue }
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    $names = New-Object System.Collections.Generic.List[string]
+    if ($rel -like '*.lua') {
+        $text = & $blankLua $text
+        foreach ($m in [regex]::Matches($text, $definesPath)) { $names.Add($m.Groups[1].Value + $m.Groups[2].Value) }
+        foreach ($m in [regex]::Matches($text, $definesGlobal)) { $names.Add($m.Groups[1].Value + $m.Groups[2].Value) }
+        foreach ($m in [regex]::Matches($text, 'CreateFrame\s*\(\s*[^,()]+,\s*["''](\w+)["'']')) { $names.Add($m.Groups[1].Value) }
+    } elseif ($rel -like '*.xml') {
+        $text = & $blankXml $text
+        foreach ($m in [regex]::Matches($text, '\sname\s*=\s*["'']([A-Za-z_]\w*)["'']')) { $names.Add($m.Groups[1].Value) }
+    }
+    if (-not $featureNames.ContainsKey($owner)) { $featureNames[$owner] = New-Object System.Collections.Generic.List[string] }
+    foreach ($n in $names) {
+        if (-not $featureNames[$owner].Contains($n)) { $featureNames[$owner].Add($n) }
+    }
+}
+if ($featureNames.Count -gt 0) {
+    # A name a core file defines too is the core's, not the feature's
+    $coreDefined = @{}
+    foreach ($rel in $ownLuaFiles) {
+        if ($rel -like 'Tests/*' -or (Get-FeatureOwner $rel)) { continue }
+        $text = & $blankLua ([Text.Encoding]::UTF8.GetString($fileBytes[$rel]))
+        foreach ($m in [regex]::Matches($text, $definesPath)) { $coreDefined[$m.Groups[1].Value + $m.Groups[2].Value] = $true }
+    }
+    $patterns = @{}
+    foreach ($owner in @($featureNames.Keys)) {
+        $own = @($featureNames[$owner] | Where-Object { -not $coreDefined.ContainsKey($_) } | Sort-Object { $_.Length } -Descending)
+        if ($own.Count -gt 0) {
+            $patterns[$owner] = New-Object regex ('(?<![\w.])(' + (($own | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')(?!\w)')
+        }
+    }
+    foreach ($rel in $allFiles) {
+        if ($rel -like 'Libs/*' -or $rel -like 'Tests/*' -or $rel -like '*.toc') { continue }
+        $owner = Get-FeatureOwner $rel
+        $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+        $text = if ($rel -like '*.lua') { & $blankLua $text } else { & $blankXml $text }
+        $lines = $text -split "`r?`n"
+        foreach ($other in @($patterns.Keys)) {
+            if ($other -eq $owner) { continue }
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+                $m = $patterns[$other].Match($lines[$i])
+                if ($m.Success) {
+                    $who = if ($owner) { "feature $owner" } else { 'the core' }
+                    Add-Finding 'feature-boundary' 'Error' $rel ($i + 1) "$who names '$($m.Groups[1].Value)', which feature $other defines; reach it through a slot (Slots.lua) or the registry (Features.lua) instead (docs/work/2026-11-08-feature-split-poc)"
+                }
+            }
+        }
+    }
+}
+Write-Timing 'feature-boundary'
+
+# --- feature-texts: every text a feature shows is in every language ----------------------------------------------
+# Krowi, 2026-11-11 (docs/work/2026-11-11-feature-texts-every-language): a feature ships with all its texts in all 11
+# languages, never English in some. A feature's file is one under Features/, its skin files (Plugins/<Plugin>/<Name>.lua,
+# as feature-boundary counts them) and the registry (Features.lua). Each key it reads as a literal L["..."], and each
+# other quoted string that is an enUS key in a file that looks a key up at run time (local key = cond and "A" or "B";
+# L[key]; elsewhere a quoted "Open" is a method name for hooksecurefunc),
+# needs a line in every language: in Localization/<lang>.lua or one of its namespaces (<lang>.Plugins.lua,
+# <lang>.WrathClassic.lua), or in Localization/Shared.lua (Blizzard's own strings, every language). "= true" in a
+# translated file counts: an English word on purpose (German "Pop Out", "Wowhead"). Comments are left out, in the locale
+# files too. A key built from parts is not seen. Each file reports its own uses, so an ignore line for one file hides no
+# other. Keys differ by case ("Reward preview", "Reward Preview"), so the sets are ordinal; a hashtable would merge them.
+# Always tree-wide: a removed locale line breaks a feature nobody touched.
+$localeKey = '(?m)^\s*L\["((?:[^"\\]|\\.)*)"\]\s*='
+$localeKeys = @{}   # language -> keys of its base file and namespaces
+foreach ($rel in @($allFiles | Where-Object { $_ -match '^Localization/([a-z]{2}[A-Z]{2})(\.\w+)?\.lua$' })) {
+    $lang = [regex]::Match($rel, '^Localization/([a-z]{2}[A-Z]{2})').Groups[1].Value
+    if (-not $localeKeys.ContainsKey($lang)) { $localeKeys[$lang] = New-Object 'System.Collections.Generic.HashSet[string]' }
+    foreach ($m in [regex]::Matches((& $blankLua ([Text.Encoding]::UTF8.GetString($fileBytes[$rel]))), $localeKey)) { [void]$localeKeys[$lang].Add($m.Groups[1].Value) }
+}
+$languages = @($localeKeys.Keys | Sort-Object)
+$sharedKeys = New-Object 'System.Collections.Generic.HashSet[string]'
+if ($fileBytes.ContainsKey('Localization/Shared.lua')) {
+    foreach ($m in [regex]::Matches((& $blankLua ([Text.Encoding]::UTF8.GetString($fileBytes['Localization/Shared.lua']))), $localeKey)) { [void]$sharedKeys.Add($m.Groups[1].Value) }
+}
+if ($localeKeys.ContainsKey('enUS')) {
+    foreach ($rel in @($ownLuaFiles | Where-Object { $_ -eq 'Features.lua' -or (Get-FeatureOwner $_) })) {
+        $code = & $blankLua ([Text.Encoding]::UTF8.GetString($fileBytes[$rel]))
+        $lines = $code -split "`r?`n"
+        $picksKeys = $code -match '(?<![\w.])(?:addon\.)?L\[\s*[A-Za-z_]'   # only a file that looks a key up at run time; elsewhere a quoted "Open" is a method name
+        $seen = New-Object 'System.Collections.Generic.HashSet[string]'
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            foreach ($m in [regex]::Matches($lines[$i], '(?<![\w.])(?:addon\.)?(L\[)?"((?:[^"\\]|\\.)*)"')) {
+                $key = $m.Groups[2].Value
+                $literal = $m.Groups[1].Success -and $lines[$i].Substring($m.Index + $m.Length).StartsWith(']')
+                if (-not $literal -and -not ($picksKeys -and $localeKeys['enUS'].Contains($key))) { continue }   # a quoted string that is no text
+                if ($sharedKeys.Contains($key) -or -not $seen.Add($key)) { continue }
+                $missing = @($languages | Where-Object { -not $localeKeys[$_].Contains($key) })
+                if ($missing.Count -gt 0) {
+                    Add-Finding 'feature-texts' 'Error' $rel ($i + 1) "text '$key' has no line in $($missing -join ', '); a feature's texts are in every language (.claude/rules/localization.md): translate it into each of those files below the ""Exported at"" line"
+                }
+            }
+        }
+    }
+}
+Write-Timing 'feature-texts'
 
 # --- options-templates: the options window draws Blizzard's Settings look without Blizzard's Settings code --------
 # Blizzard's category list keeps its selection in one file-level variable that every SettingsCategoryListTemplate
@@ -528,10 +686,16 @@ Write-Timing 'settings-close'
 # keybinding buttons drive the global KeybindListener, and on Retail UIPanelButtonTemplate hides GameTooltip on every
 # mouse-leave (docs/work/2026-10-30-options-settings-look, the taint review in its spec). SettingsFrameTemplate is only
 # the frame's art and stays allowed. The same code mixed in by name (Mixin(f, SettingsCheckboxMixin), mixin="...") or the
-# panel's shared objects named directly count too. Comments, also those over several lines, are left out.
+# panel's shared objects named directly count too. Comments, also those over several lines, are left out. The window is
+# the Krowi_Options library, embedded under Libs/ since its 2.0 (docs/work/2026-11-04-krowi-options-library); it has no
+# lint of its own, so this rule checks it here.
 $forbiddenTemplate = '^(Settings(?!FrameTemplate$)\w*Template|KeyBindingFrameBinding\w*|UIPanelButtonTemplate)$'
 $forbiddenCode = '(?<![\w.])(Settings\w*Mixin|KeyBindingFrameBinding\w*Mixin|KeybindListener|SettingsPanel|SettingsTooltip|SettingsInbound|SettingsCallbackRegistry)(?!\w)'
-foreach ($rel in ($allFiles | Where-Object { $_ -like 'Krowi_Options/*' })) {
+$optionsLibrary = @($allFiles | Where-Object { $_ -like 'Libs/Krowi_Options/*' })
+if ($optionsLibrary.Count -eq 0) {
+    Add-Finding 'options-templates' 'Warning' '.gitmodules' 1 "skipped: no files in Libs/Krowi_Options, the options window's library; make the checkout with the kit's New-Worktree.ps1"
+}
+foreach ($rel in $optionsLibrary) {
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
     # Blank the comments out, keeping their line breaks so the line numbers stay
     $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
@@ -559,7 +723,7 @@ Write-Timing 'options-templates'
 # seconds through KrowiAF_GetUtcOffsetSeconds, which reads the realm's clock too. time{...} converts a date and stays
 # allowed.
 foreach ($rel in $ownLuaFiles) {
-    if ($rel -notlike 'Gui/EventReminder/*' -and $rel -notlike 'Data/Event*.lua' -and $rel -notlike 'Data/Custom*EventTimers.lua' -and $rel -ne 'Data/TemporaryObtainable.lua') { continue }
+    if ($rel -notlike 'Features/EventReminders/*' -and $rel -notlike 'Data/Event*.lua' -and $rel -ne 'Data/TemporaryObtainable.lua') { continue }
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
     $lineNo = 0
     foreach ($line in ($text -split "`r?`n")) {
@@ -690,6 +854,116 @@ if ($utilFlags.Count -eq 0) {
     }
 }
 Write-Timing 'util-flags'
+
+# --- settings-direct: only Settings/ touches the settings' saved variables ---------------------------------------
+# docs/work/2026-11-25-settings-store, requirement 9: code reads and writes settings through addon.Settings, so no
+# AceDB profile (db.profile) and no KrowiAF_Settings, KrowiAF_Options, KrowiAF_Filters or KrowiAF_SearchOptions outside
+# Settings/. Whole words, since frame names such as KrowiAF_SearchOptionsMenuButton contain one; comments are left out.
+# Always tree-wide.
+foreach ($rel in $ownLuaFiles) {
+    if ($rel.StartsWith('Settings/')) { continue }
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if (-not ($text.Contains('db.profile') -or $text.Contains('KrowiAF_'))) { continue }
+    $lineNo = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $lineNo++
+        foreach ($m in [regex]::Matches(($line -replace '--.*$', ''), '\bdb\.profile\b|\bKrowiAF_(?:Settings|Options|Filters|SearchOptions)\b')) {
+            Add-Finding 'settings-direct' 'Error' $rel $lineNo "reads '$($m.Value)': settings go through addon.Settings (Settings/Store.lua), only Settings/ touches their saved variables (docs/work/2026-11-25-settings-store)"
+        }
+    }
+}
+Write-Timing 'settings-direct'
+
+# --- settings-keys: every key code names is declared, every declaration is used ----------------------------------
+# docs/work/2026-11-25-settings-store: a typo in a key is a Lua error only when that line runs; this finds it at once.
+# Declared: Declare("<key>" anywhere, a feature's Defaults ("[`"<key>`"] =" in Features/*/Options.lua), and each feature
+# switch (Switch = "<key>", which the registry declares). Used: the literal
+# first argument of addon.Settings' calls and of KAF_AddDefaultValueText, an On = "<key>" field, and the keys code
+# builds from a prefix below. A swapped key is not found here: the settings suite's renames-by-option and
+# rows-round-trip catch that. Always tree-wide.
+# Keys code builds from a prefix: the pop-ups' fields and triggers (Features/EventReminders/AlertSystem.lua), the Pop
+# Out's rows (Features/PopOut/Options.lua, Key), the remembered positions (Gui/MovableFrames.lua), the guide options'
+# setter (Options/Layout.lua) and the event toggles' maps (EventOptions.lua, EventsKey; Menu/StopTracking.lua)
+$settingsDynamic = @('eventReminders.popUps.', 'eventReminders.chatMessages.', 'popOut.', 'window.rememberPosition.', 'guides.',
+    'eventReminders.calendarEvents', 'eventReminders.widgetEvents', 'eventReminders.worldEvents')
+$settingsDeclared = [hashtable]::new([StringComparer]::Ordinal)
+$settingsUsed = [hashtable]::new([StringComparer]::Ordinal)
+$settingsUses = @()
+foreach ($rel in $ownLuaFiles) {
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if (-not ($text.Contains('Settings') -or $text.Contains('Switch') -or $text.Contains('KAF_AddDefaultValueText'))) { continue }
+    $lineNo = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $lineNo++
+        $code = $line -replace '--.*$', ''
+        foreach ($m in [regex]::Matches($code, '\bDeclare\(\s*"([^"]+)"')) { $settingsDeclared[$m.Groups[1].Value] = "${rel}:$lineNo" }
+        if ($rel -like 'Features/*/Options.lua') {
+            foreach ($m in [regex]::Matches($code, '^\s*\["([a-z]\w*(?:\.\w+)+)"\]\s*=')) { $settingsDeclared[$m.Groups[1].Value] = "${rel}:$lineNo" }
+        }
+        foreach ($m in [regex]::Matches($code, '\bSwitch\s*=\s*"([a-z]\w*(?:\.\w+)+)"')) {
+            $settingsDeclared[$m.Groups[1].Value] = "${rel}:$lineNo"
+            $settingsUsed[$m.Groups[1].Value] = $true # the registry declares and reads it (Features.lua, IsOn)
+        }
+        if ($rel.StartsWith('Settings/')) { continue }
+        foreach ($m in [regex]::Matches($code, '\b[Ss]ettings\.(?:Get|Set|Reset|GetEntry|SetEntry|HasEntry|RemoveEntries|Entries|EntryDefault|RegisterEntryDefault|GetObject|OnChange|Row|Declaration)\(\s*"([^"]+)"|KAF_AddDefaultValueText\(\s*"([^"]+)"|\bOn\s*=\s*"([a-z]\w*(?:\.\w+)+)"')) {
+            $key = $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value
+            $settingsUsed[$key] = $true
+            $settingsUses += @{ Key = $key; Rel = $rel; Line = $lineNo }
+        }
+    }
+}
+foreach ($use in $settingsUses) {
+    if ($use.Key.EndsWith('.')) { # a prefix code adds to: one of $settingsDynamic
+        if ($settingsDynamic -notcontains $use.Key) {
+            Add-Finding 'settings-keys' 'Error' $use.Rel $use.Line "builds setting keys from '$($use.Key)', which `$settingsDynamic does not list, so their declarations look unused"
+        }
+        continue
+    }
+    if (-not $settingsDeclared.ContainsKey($use.Key)) {
+        Add-Finding 'settings-keys' 'Error' $use.Rel $use.Line "names the setting '$($use.Key)', which nothing declares (Settings/Declarations.lua, a feature's Defaults, a plugin's InjectOptions)"
+    }
+}
+foreach ($key in $settingsDeclared.Keys) {
+    if ($settingsUsed.ContainsKey($key)) { continue }
+    $dynamic = $false
+    foreach ($prefix in $settingsDynamic) { if ($key.StartsWith($prefix)) { $dynamic = $true; break } }
+    if ($dynamic) { continue }
+    $at = $settingsDeclared[$key] -split ':'
+    Add-Finding 'settings-keys' 'Error' $at[0] ([int]$at[1]) "declares the setting '$key', which no code reads or writes by name; remove it, or add the prefix code builds it from to `$settingsDynamic"
+}
+Write-Timing 'settings-keys'
+
+# --- settings-choices: a dropdown's numbers go by name ----------------------------------------------------------------
+# Krowi 2026-11-27, Blizzard's way: each number a dropdown saves is written once, in a names table (addon.Enum in
+# Settings/Enum.lua, a feature's own Enum), and its default, its choices and the code that reads it use the
+# names. Found here: a setting compared with a literal number (Get("<key>") == 2), and a literal number default that is
+# no slider's (no Min) in a declaration or a feature's Defaults. A setting whose number is no choice of a fixed list is
+# listed below. Always tree-wide.
+# Numbers that are no fixed list's: the weekday (Blizzard's CALENDAR_WEEKDAY_NAMES, -1 the client's), the micro button's
+# and tab priority's tab (an index into the tab list, built at run time), the search previews (a slider whose limits its
+# row works out)
+$settingsIndexes = @('calendar.firstWeekDay', 'window.microButtonTab', 'window.tabPriority.tab', 'searchBox.numberOfSearchPreviews')
+foreach ($rel in $ownLuaFiles) {
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if (-not ($text.Contains('ettings.Get(') -or $text.Contains('Declare(') -or $rel -like 'Features/*/Options.lua')) { continue }
+    $lineNo = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $lineNo++
+        $code = $line -replace '--.*$', ''
+        foreach ($m in [regex]::Matches($code, '\b[Ss]ettings\.Get\(\s*"([^"]+)"\s*\)\s*[~=]=\s*-?\d')) {
+            if ($settingsIndexes -contains $m.Groups[1].Value) { continue }
+            Add-Finding 'settings-choices' 'Error' $rel $lineNo "compares '$($m.Groups[1].Value)' with a bare number: name its choices (addon.Enum, Settings/Enum.lua, or the feature's Enum) and compare with the name"
+        }
+        $default = [regex]::Match($code, '\bDeclare\(\s*"([^"]+)"[^)]*\bDefault\s*=\s*-?\d')
+        if (-not $default.Success -and $rel -like 'Features/*/Options.lua') {
+            $default = [regex]::Match($code, '^\s*\["([a-z]\w*(?:\.\w+)+)"\]\s*=\s*(?:\{[^}]*\bDefault\s*=\s*)?-?\d')
+        }
+        if ($default.Success -and $code -notmatch '\bMin\s*=' -and $settingsIndexes -notcontains $default.Groups[1].Value) {
+            Add-Finding 'settings-choices' 'Error' $rel $lineNo "gives '$($default.Groups[1].Value)' a bare number default that is no slider's: name its choices and default to the name, or list it in `$settingsIndexes if its number is no choice of a fixed list"
+        }
+    }
+}
+Write-Timing 'settings-choices'
 
 # --- luarc: .luarc.json diagnostics.globals stays exact ------------------------------------------
 # The language server resolves the WoW API and FrameXML (ketho.wow-api annotations) and every global
@@ -858,7 +1132,7 @@ foreach ($script in Get-ChildItem -Path (Join-Path $root '.claude\skills') -Recu
             $line -match ($typePrefix + '\$(table|name)\s*=\s*"[^"]')
         if ($filled) {
             $sev = if ($changed.ContainsKey($rel)) { 'Error' } else { 'Warning' }
-            Add-Finding 'lookup-placeholders' $sev $rel $n 'lookup script committed with values in its placeholder; pass them as parameters (-Ids, -Terms, -Names) or reset the default to @() / "" after running (.github/copilot-instructions.md rule)'
+            Add-Finding 'lookup-placeholders' $sev $rel $n 'lookup script committed with values in its placeholder; pass them as parameters (-Ids, -Terms, -Names) or reset the default to @() / "" after running (.claude/rules/data.md, Lookup scripts)'
         }
     }
 }
@@ -881,46 +1155,45 @@ foreach ($script in @(Get-ChildItem -Path (Join-Path $root '.claude\skills') -Re
 Write-Timing 'pinned-build'
 
 # --- work-items: docs/work/<issue>-<slug>/ folders have the shape docs/sdlc-playbook.md gives them --
-$workRoot = Join-Path $root 'docs\work'
-$workShape = [ordered]@{
-    'intent.md' = @{ Title = '# Intent: '; Headings = @('Problem', 'Proposed outcome', 'Affected users and systems', 'Constraints', 'Open questions') }
-    'spec.md'   = @{ Title = '# Spec: '; Headings = @('Requirements', 'Design', 'Areas of concern', 'Verification', 'Decision') }
-    'plan.md'   = @{ Title = '# Plan: '; Headings = @('Files that change', 'Order of work', 'Risks', 'Proof') }
+# The rule is in WorkItems.ps1, so its fixtures can run it (Test-WorkItems.ps1); a folder is a brief.md folder or,
+# from before 2026-11-30, an intent.md one
+. (Join-Path $PSScriptRoot 'WorkItems.ps1')
+foreach ($f in @(Get-WorkItemFindings (Join-Path $root 'docs\work') 'docs/work')) {
+    $sev = if (@($changed.Keys | Where-Object { $_ -like "docs/work/$($f.Folder)/*" }).Count) { 'Error' } else { 'Warning' }
+    Add-Finding 'work-items' $sev $f.Path $f.Line $f.Message
 }
-if (Test-Path $workRoot) {
-    foreach ($dir in Get-ChildItem -Path $workRoot -Directory | Where-Object { -not $_.Name.StartsWith('_') }) {   # an _-prefixed folder is not a work item
-        $dirRel = "docs/work/$($dir.Name)"
-        $present = @($workShape.Keys | Where-Object { Test-Path (Join-Path $dir.FullName $_) })
-        $anchor = if ($present.Count) { "$dirRel/$($present[0])" } else { $dirRel }
-        $sev = if (@($changed.Keys | Where-Object { $_ -like "$dirRel/*" }).Count) { 'Error' } else { 'Warning' }
-        if ($dir.Name -cnotmatch '^(\d+|\d{4}-\d{2}-\d{2})-[a-z0-9]+(-[a-z0-9]+)*$') {
-            Add-Finding 'work-items' $sev $anchor 1 "work folder '$($dir.Name)' is not named <issue>-<slug> or <yyyy-mm-dd>-<slug> with a lower-case slug"
-        }
-        if ($present -notcontains 'intent.md') {
-            Add-Finding 'work-items' $sev $anchor 1 'work folder has no intent.md; every work item starts with one (docs/sdlc-playbook.md)'
-        }
-        if ($present -contains 'plan.md' -and $present -notcontains 'spec.md') {
-            Add-Finding 'work-items' $sev "$dirRel/plan.md" 1 'plan.md without a spec.md; the design stage comes before the plan'
-        }
-        foreach ($name in $present) {
-            $rel = "$dirRel/$name"
-            $lines = @(Get-Content -LiteralPath (Join-Path $dir.FullName $name) -Encoding UTF8)
-            $shape = $workShape[$name]
-            if (-not $lines.Count -or -not $lines[0].StartsWith($shape.Title)) {
-                Add-Finding 'work-items' $sev $rel 1 "first line must start with '$($shape.Title.Trim())' (template: Krowi_ClaudeKit\skills\process-issue\templates\$name)"
-            }
-            if (-not @($lines | Where-Object { $_ -cmatch 'Status: (draft|accepted|done)\b' }).Count) {
-                Add-Finding 'work-items' $sev $rel 2 "no 'Status: draft', 'Status: accepted' or 'Status: done' line"
-            }
-            foreach ($heading in $shape.Headings) {
-                if ($lines -cnotcontains "## $heading") {
-                    Add-Finding 'work-items' $sev $rel 1 "missing heading '## $heading' (template: Krowi_ClaudeKit\skills\process-issue\templates\$name)"
-                }
-            }
+Write-Timing 'work-items'
+
+# --- instructions: CLAUDE.md and the path rules stay inside their budgets (docs/work/2026-11-09-lean-instructions) --
+# CLAUDE.md loads into every call and every general-purpose subagent; a path rule loads once a file its paths match is
+# read or edited, and a rule without valid paths: frontmatter loads into every call like CLAUDE.md
+$instructionFiles = @()
+if (Test-Path (Join-Path $root 'CLAUDE.md')) { $instructionFiles += @{ Full = (Join-Path $root 'CLAUDE.md'); MaxBytes = 16384; MaxLines = 200; IsRule = $false } }
+$rulesDir = Join-Path $root '.claude\rules'
+if (Test-Path $rulesDir) {
+    foreach ($f in Get-ChildItem -Path $rulesDir -Recurse -File -Filter '*.md') { $instructionFiles += @{ Full = $f.FullName; MaxBytes = 8192; MaxLines = 0; IsRule = $true } }
+}
+foreach ($i in $instructionFiles) {
+    $rel = ConvertTo-RelativePath $i.Full
+    $sev = if ($changed.ContainsKey($rel)) { 'Error' } else { 'Warning' }
+    $bytes = (Get-Item -LiteralPath $i.Full).Length
+    $lines = @(Get-Content -LiteralPath $i.Full -Encoding UTF8)
+    if ($bytes -gt $i.MaxBytes) {
+        Add-Finding 'instructions' $sev $rel 1 "$bytes bytes, over the budget of $($i.MaxBytes); what one area of code needs goes into a path rule (.claude/rules/), a procedure into a skill, detail into docs (CLAUDE.md, Instructions)"
+    }
+    if ($i.MaxLines -and $lines.Count -gt $i.MaxLines) {
+        Add-Finding 'instructions' $sev $rel $lines.Count "$($lines.Count) lines, over the budget of $($i.MaxLines) (CLAUDE.md, Instructions)"
+    }
+    if ($i.IsRule) {
+        $close = -1
+        if ($lines.Count -and $lines[0] -eq '---') { for ($n = 1; $n -lt $lines.Count; $n++) { if ($lines[$n] -eq '---') { $close = $n; break } } }
+        $hasPaths = $close -ge 2 -and @($lines[1..($close - 1)] | Where-Object { $_ -match '^paths:' }).Count
+        if (-not $hasPaths) {
+            Add-Finding 'instructions' $sev $rel 1 "no '---' frontmatter with a paths: key; without it a rule loads into every call like CLAUDE.md"
         }
     }
 }
-Write-Timing 'work-items'
+Write-Timing 'instructions'
 
 # --- mapverifier: raw/MapVerifier.csv must be valid and in canonical form (Sync-MapVerifier.ps1 -Verify) --
 $mvSync = Join-Path $root '.claude\skills\sync-mapverifier\Sync-MapVerifier.ps1'
@@ -961,7 +1234,7 @@ foreach ($rel in @($changed.Keys | Where-Object { $_ -like '*.lua' -and $_ -notl
     $added = Get-AddedLines $rel
     foreach ($a in $added) {
         if ($a.Text -match ';\s*(--.*)?$' -and $a.Text -notmatch '^\s*--') {
-            Add-Finding 'semicolon' 'Error' $rel $a.Line 'trailing semicolon on an added line; new and edited code drops them (.github/copilot-instructions.md)'
+            Add-Finding 'semicolon' 'Error' $rel $a.Line 'trailing semicolon on an added line; new and edited code drops them (CLAUDE.md, Code style)'
         }
     }
     if ($rel -like 'Localization/*.lua' -and $rel -ne 'Localization/Shared.lua') {
@@ -1022,7 +1295,7 @@ if (Test-Path $ignoreFile) {
         if ($t -match '^(\S+)\s+(\S+)(?:\s+(\S+))?$') { $ignore += @{ Rule = $Matches[1]; Path = $Matches[2]; Name = $Matches[3] } }
     }
 }
-$alwaysOn = @('section-order', 'dup-id', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit')
+$alwaysOn = @('section-order', 'dup-id', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices')
 $report = $findings | Where-Object {
     $f = $_
     -not ($ignore | Where-Object { ($_.Rule -eq '*' -or $_.Rule -eq $f.Rule) -and $f.Path -like $_.Path -and (-not $_.Name -or $f.Message.Contains("'$($_.Name)'")) })

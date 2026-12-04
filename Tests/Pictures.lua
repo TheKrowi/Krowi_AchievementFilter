@@ -235,7 +235,7 @@ end
 
 -- The event reminder buttons beside the window, out of a picture that lies over them (the guide panel, the centred
 -- reward preview: the 2026-10-29 run). Hidden ones come back within a second, since the alert system's refresh shows
--- every button with an event again while the window is open (Gui/EventReminder/SideButtonSystem.lua), so they go
+-- every button with an event again while the window is open (Features/EventReminders/SideButtonSystem.lua), so they go
 -- transparent instead; the next step's clean-up gives them their alpha back
 local function FadeSideButtons()
     live.FadedSideButtons = live.FadedSideButtons or {}
@@ -351,6 +351,20 @@ local function SceneStep(name, picture, scene, text, cut, check, more)
     }
 end
 
+-- A setting changed for the pictures, back to the player's own value at the end of the run (RestoreOptions). The
+-- player's values wait in the saved variables by key, so a /reload mid-run still puts them back at login, with the
+-- profile they belong to.
+local function SetForRun(key, value)
+    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
+    KrowiAF_DebugTable.PicturesRestore = KrowiAF_DebugTable.PicturesRestore or {}
+    KrowiAF_DebugTable.PicturesRestoreProfile = KrowiAF_DebugTable.PicturesRestoreProfile or addon.Settings.CurrentProfile("options")
+    local saved = KrowiAF_DebugTable.PicturesRestore
+    if saved[key] == nil then
+        saved[key] = addon.Settings.Get(key)
+    end
+    addon.Settings.Set(key, value)
+end
+
 local function ColorStep(look, more)
     return {
         Name = "colors-" .. look:lower(),
@@ -359,15 +373,9 @@ local function ColorStep(look, more)
         More = more, -- the first row's top and the last row's bottom: the rows between them are stacked as they are
         Run = function()
             KrowiAF_SearchBoxFrame:SetText("") -- the list must show the category, not search results
-            -- green, yellow and red headers and the blue warband one are options; on for these rows, back at the end.
-            -- The player's own values wait in the saved variables, so a /reload mid-run still puts them back at login.
-            if not live.HeaderColors then
-                local achievements = addon.Options.db.profile.Achievements
-                live.HeaderColors = {TemporarilyObtainableHeaderColors = achievements.TemporarilyObtainableHeaderColors,
-                    WarbandHeaderColor = achievements.WarbandHeaderColor}
-                KrowiAF_DebugTable.PicturesRestore = live.HeaderColors
-                achievements.TemporarilyObtainableHeaderColors, achievements.WarbandHeaderColor = true, true
-            end
+            -- green, yellow and red headers and the blue warband one are options; on for these rows, back at the end
+            SetForRun("achievements.temporarilyObtainableHeaderColors", true)
+            SetForRun("achievements.warbandHeaderColor", true)
             live.Look = FindLook(look)
             if not live.Look then
                 return "no achievement with this look in the data"
@@ -439,7 +447,7 @@ steps = {
         Text = "compact achievements",
         More = {Top = 30, Left = 30},
         Run = function()
-            if not addon.Options.db.profile.Achievements.Compact then
+            if not addon.Settings.Get("achievements.compact") then
                 return "Compact Achievements is off; it needs a /reload, so turn it on and run the pictures again"
             end
             Scenes().achievements(function(opened)
@@ -576,6 +584,9 @@ steps = {
         Picture = "MenuMain",
         Text = "the right-click menu",
         Run = function()
+            if not addon.Features.IsStarted("RightClickMenu") then -- switched off (Features.lua)
+                return "the right-click menu is off"
+            end
             Scenes().rightclick(function(opened)
                 live.Scene = opened
             end)
@@ -614,6 +625,9 @@ steps = {
         Picture = "PopOut",
         Text = "an achievement popped out",
         Run = function()
+            if not addon.Features.IsStarted("PopOut") then -- switched off (Features.lua)
+                return "Pop Out is off"
+            end
             CloseMenus()
             live.PopoutsBefore = {}
             for id in next, addon.Gui.AchievementPopout.OpenPopouts do
@@ -625,7 +639,7 @@ steps = {
         end,
         -- With Fade when not hovered on (the player's profile) the pop-out is see-through while the mouse is off it,
         -- which the pink shot shows: the picture has it as when hovered. The mouse's next enter or leave fades it again
-        -- (Gui/AchievementPopout/AchievementPopoutMixin.lua UpdateChrome)
+        -- (Features/PopOut/AchievementPopoutMixin.lua UpdateChrome)
         After = function()
             local popout = live.Scene and live.Scene.Popout
             if popout then
@@ -642,6 +656,13 @@ steps = {
         Picture = "RewardPreview",
         Text = "the reward preview of a mount",
         Run = function()
+            if not addon.Features.IsStarted("RewardPreview") then -- switched off (Features.lua)
+                return "the reward preview is off"
+            end
+            -- at its default size, not the player's: the 2026-11-01 run's was 485 x 654, of which Overview's card showed
+            -- only the title bar (Krowi, 2026-11-02, docs/work/2026-11-02-overview-cards)
+            SetForRun("rewardPreview.defaultWidth", addon.Settings.Declaration("rewardPreview.defaultWidth").Default)
+            SetForRun("rewardPreview.defaultHeight", addon.Settings.Declaration("rewardPreview.defaultHeight").Default)
             Scenes().rewards(function(opened)
                 live.Scene = opened
             end)
@@ -706,6 +727,9 @@ steps = {
         Picture = "Reminders",
         Text = "placeholder event reminders",
         Run = function()
+            if not addon.Features.IsStarted("EventReminders") then -- switched off (Features.lua)
+                return "Event reminders is off"
+            end
             KrowiAF_AchievementCalendarFrame:Hide()
             AchievementFrame:Hide()
             Scenes().events(function(opened)
@@ -735,6 +759,14 @@ steps = {
         Picture = "MapButton",
         Text = "last step: press M and hover the addon's achievement button on the map (30 s)",
         More = {Top = 30, Left = 30},
+        -- For the kit: M, the player's own key, opens the map (addon code opening it would taint), then the hover
+        Hover = function(kit)
+            if not WorldMapFrame:IsShown() then
+                kit.PressKey("M")
+            elseif type(addon.Gui.WorldMapButton) == "table" then
+                kit.HoverAt(addon.Gui.WorldMapButton, 0, 0)
+            end
+        end,
         Mouse = function()
             local button = addon.Gui.WorldMapButton
             return WorldMapFrame:IsShown() and type(button) == "table" and button:IsMouseOver()
@@ -799,18 +831,29 @@ function SetBanner(text)
     banner.Text:SetText(("Krowi's Achievement Filter pictures %d/%d: %s"):format(step and step.Number or live.StepIndex, #steps, text))
 end
 
--- The header colour options the colour rows switched on, back to the player's own values: at the end of the run, or at
--- the next login when a /reload cut the run short
-local function RestoreHeaderColors()
+-- The options the run set (SetForRun: the colour rows' header colours, the reward preview's size), back to the player's
+-- own values: at the end of the run, or at the next login when a /reload cut the run short. A login on another profile
+-- leaves them waiting, so it does not get the run's player's values.
+local function RestoreOptions()
     local saved = KrowiAF_DebugTable and KrowiAF_DebugTable.PicturesRestore
     if not saved then
         return
     end
-    local achievements = addon.Options.db.profile.Achievements
-    for option, value in next, saved do
-        achievements[option] = value
+    local profile = KrowiAF_DebugTable.PicturesRestoreProfile
+    if profile and profile ~= addon.Settings.CurrentProfile("options") then
+        return
     end
-    KrowiAF_DebugTable.PicturesRestore = nil
+    for key, value in next, saved do
+        -- a value a run before the settings store kept under its old name, "WarbandHeaderColor": the old path's key
+        -- (docs/work/2026-11-25-settings-store)
+        if not key:find(".", 1, true) then
+            key = addon.Settings.Renames.Values["Achievements." .. key]
+        end
+        if key then
+            addon.Settings.Set(key, value)
+        end
+    end
+    KrowiAF_DebugTable.PicturesRestore, KrowiAF_DebugTable.PicturesRestoreProfile = nil, nil
     if KrowiAF_SummaryFrame then
         KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow() -- as the options' own setters do (Options/Layout.lua)
     end
@@ -823,7 +866,7 @@ local restoreAtLogin = CreateFrame("Frame")
 restoreAtLogin:RegisterEvent("PLAYER_LOGIN")
 restoreAtLogin:SetScript("OnEvent", function(self)
     self:UnregisterAllEvents()
-    RestoreHeaderColors()
+    RestoreOptions()
 end)
 
 -- The run goes into the saved variables when it starts and each picture is added to it as it is taken, so a /reload
@@ -847,7 +890,9 @@ local function Restore()
         KrowiAF_SearchBoxFrame:SetText("")
         KrowiAF_SearchBoxFrame:ClearFocus()
     end
-    addon.Gui.RewardPreview:Close()
+    if addon.Features.IsStarted("RewardPreview") then -- no preview while it is switched off
+        addon.Gui.RewardPreview:Close()
+    end
     if addon.Util.IsMainline then
         addon.Gui.Guide.Panel:Close()
     end
@@ -871,7 +916,7 @@ local function Restore()
     if live.DebugEnabled then
         addon.Diagnostics.DebugEnabled = live.DebugEnabled
     end
-    RestoreHeaderColors()
+    RestoreOptions()
 end
 
 -- What an earlier step left open, so it does not show through this step's picture
@@ -880,7 +925,9 @@ local function Cleanup()
     CloseMenus()
     Krowi_Tooltip:Hide()
     Krowi_ProgressBarTooltip:Hide()
-    addon.Gui.RewardPreview:Close()
+    if addon.Features.IsStarted("RewardPreview") then -- no preview while it is switched off
+        addon.Gui.RewardPreview:Close()
+    end
     if addon.Util.IsMainline then
         addon.Gui.Guide.Panel:Close()
     end
@@ -1052,12 +1099,20 @@ local function Capture()
     end)
 end
 
+-- While the kit's marker addon is loaded (KrowiGameInput, Krowi_ClaudeKit's docs/work/2026-11-05-kit-test-runs), a
+-- step's Hover(kit) asks the kit for its key or hover on every poll, so an unattended run gets them
 local function WaitForMouse(step, waited)
     if step.Mouse() then
+        if KrowiGameInput then
+            KrowiGameInput.Clear()
+        end
         After(settle, Capture)
         return
     end
     if waited >= mouseWait then
+        if KrowiGameInput then
+            KrowiGameInput.Clear()
+        end
         Add("SKIP", ("waited %d s for the mouse: %s"):format(mouseWait, step.Text))
         if step.Probe then
             local ok, seen = pcall(step.Probe)
@@ -1067,6 +1122,9 @@ local function WaitForMouse(step, waited)
             RunStep(live.StepIndex + 1)
         end)
         return
+    end
+    if KrowiGameInput and step.Hover then
+        pcall(step.Hover, KrowiGameInput)
     end
     After(pollEvery, function()
         WaitForMouse(step, waited + pollEvery)
@@ -1236,7 +1294,8 @@ addon.Tests.Suites.pictures = function(done, what)
     end
     -- The options window stays out of the scenes, on whichever addon's tab it is open; an open menu was refused by the
     -- Ready check
-    local optionsWindow = KROWI_LIBMAN:GetLibrary("Krowi_Options_1").Frame
+    local optionsLib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+    local optionsWindow = (optionsLib.Internal or optionsLib).Frame
     if optionsWindow and optionsWindow:IsShown() then
         optionsWindow:Hide()
     end

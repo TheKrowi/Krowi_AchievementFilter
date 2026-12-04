@@ -1,10 +1,10 @@
-## Interface: 120105, 50504, 38002
+## Interface: 120105, 120107, 50504, 38002
 ## Title: Krowi's |cFF1D92C2Achievement Filter|r
 ## X-Prefix: KrowiAF
 ## X-Acronym: KAF
-## Version: 104.0
+## Version: 107.0
 ## Author: Krowi-Frostmane EU
-## SavedVariables: KrowiAF_DebugTable, KrowiAF_Options, KrowiAF_SavedData, KrowiAF_Filters, KrowiAF_SearchOptions, KrowiAF_Achievements, KrowiAF_MapVerifier
+## SavedVariables: KrowiAF_DebugTable, KrowiAF_Settings, KrowiAF_Options, KrowiAF_SavedData, KrowiAF_Filters, KrowiAF_SearchOptions, KrowiAF_Achievements, KrowiAF_MapVerifier
 ## OptionalDeps: BetterWardrobe, EllesmereUI, ElvUI, GW2_UI, InstanceAchievementTracker
 ## Notes: Filters your achievements.
 ## AddonCompartmentFuncOnEnter: KrowiAF_OnAddonCompartmentEnter
@@ -27,7 +27,8 @@
 ## X-Wago-ID: XrNkx46a
 
 Libs\Files.xml
-Krowi_Options\Files.xml
+
+Settings\Files.xml
 
 Api\Files.xml
 
@@ -37,10 +38,12 @@ Localization\Files.xml
 
 Krowi_AchievementFilter.lua
 Globals.lua
+Slots.lua
 
 Diagnostics.lua
 TaintDiagnostics.lua
 Options\Files.xml
+Features.lua
 Libs\Krowi_Util\Icon.lua
 Icon.lua
 BrowsingHistory.lua
@@ -51,6 +54,7 @@ Filters.lua
 SearchOptions.lua
 Gui\FilesModern.xml [AllowLoadGameType mainline]
 Gui\FilesClassic.xml [AllowLoadGameType wrath, cata, mists]
+Features\Files.xml
 
 Data\Files.xml
 

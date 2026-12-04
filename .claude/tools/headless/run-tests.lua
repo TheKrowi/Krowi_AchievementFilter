@@ -14,33 +14,49 @@
 --         layout options trigger; the option setters themselves live in Options/Layout.lua and only run in game),
 --         navigation (Gui/Gui.lua's tab sub frames, the search box and Gui/BrowsingHistory/BrowsingHistory.lua: which
 --         navigation buttons each tab of the achievement window shows, issue #325, and whether the back arrow's
---         tooltip can list an achievement the game does not know), worldmap (Gui/WorldMapButton/ with
---         the Krowi_WorldMapButtons library: whether the button stays in front of the Classic map when it resizes),
+--         tooltip can list an achievement the game does not know; Gui/WindowFrames/AchievementFrameTabButtonFactory/:
+--         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Gui/WorldMapButton/ with
+--         the Krowi_WorldMapButtons library: whether the button stays in front of the Classic map when it resizes; on
+--         Retail the strata game rule the map reads when it shows),
 --         obtainable (Objects/Achievement.lua's SetTemporaryObtainable and Data/TemporaryObtainable.lua: the record an
 --         Obtainable() call stores and the state it gives, on the real data load of client-env.lua), tooltip
 --         (Gui/AchievementTooltip/TransmogObjectives.lua: whether the transmog set progress section of the achievement
 --         tooltip finishes in a 12.1.5 environment without the global GetItemInfo; MostProgress.lua: whether the Most
 --         progress section shows on an achievement with transmog set data; Gui/BlizzardOverrides.lua: which tooltip a
---         category button of Blizzard's Achievements and Guild tabs shows, issue #300), guide (Gui/Guide/, the guide's tooltip and
+--         category button of Blizzard's Achievements and Guild tabs shows, issue #300; on Classic, on the real data load,
+--         that no achievement has transmog set data and Blizzard's category tooltip function stays Blizzard's), guide
+--         (Gui/Guide/, the guide's tooltip and
 --         right-click menu sections: achievement guides and their waypoints, once their files exist), menu
---         (Gui/RightClickMenu/AchievementMenu/AchievementMenu.lua: whether a "go to" entry for an achievement the addon
+--         (Features/RightClickMenu/AchievementMenu.lua: whether a "go to" entry for an achievement the addon
 --         does not register is greyed out, and whether entries and the title for an id the game does not know can be
 --         built and what they say), memory (TaintDiagnostics.lua and Data/EventData.lua with the custom event
 --         timers: what the addon's background jobs, the taint probe's sweep and the event-reminder refresh, allocate a
---         minute and keep), events (Data/EventData.lua with Data/EventScheduler.lua and the custom timers, on the real
+--         minute and keep), events (Data/EventData.lua with Features/EventReminders/Data/EventScheduler.lua and the custom timers, on the real
 --         data load: the Curse Surges from Blizzard's event scheduler and the soup on its fixed schedule), schedules
---         (Data/EventSchedules.lua and Data/EventObserver.lua on the real data load: the older expansions' events on
+--         (Features/EventReminders/Data/EventSchedules.lua and Features/EventReminders/Data/EventObserver.lua on the real data load: the older expansions' events on
 --         their fixed schedules, and what the watcher learns from the POIs), tracking
 --         (Gui/WindowFrames/AchievementButton/TrackingSlots.lua: what the Track button does at the tracking cap), options
 --         (the options window's model over the real AceConfig tables, on the whole-addon load of options-env.lua), help
---         (Options/Window/Help/: the explanations, pictures and Show me the window's help pane reads, on the same load),
+--         (Options/Window/Help/: the explanations, pictures and Show me the window's help pane reads, on the same load;
+--         and Options/Window/Help/ShowMe.lua's map route on a load of its own, against models of Blizzard's Settings
+--         window, the game menu and the minimap's map button: whether it lays its see-through button while either window
+--         is open, docs/work/2026-11-07-settings-panel-taint),
 --         earned (Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua with Api/API.lua and
 --         Data/AchievementCache.lua on the real data load: what the achievement window recounts when an achievement is
 --         earned and then opened in it), plugins (Plugins/ZygorGuidesViewer.lua with Api/PluginsApi.lua and the
 --         ADDON_LOADED wiring of Krowi_AchievementFilter.lua: whether Zygor's guide icons are on the addon's rows at the
---         list's first draw, issue #365), popups (Gui/EventReminder/AlertSystem.lua and Options/EventReminders.lua on the
+--         list's first draw, issue #365; on Classic, with Mists' own Zygor on, that the plugin's gate stays shut), popups (Features/EventReminders/AlertSystem.lua and Features/EventReminders/Options.lua on the
 --         whole-addon load, against a model of Blizzard's alert frames: where the location options put the pop-ups,
---         whether the game's toasts keep Blizzard's stacking, Show and Hide placeholders, issues #188 and #364)
+--         whether the game's toasts keep Blizzard's stacking, Show and Hide placeholders, issues #188 and #364; and
+--         Features/EventReminders/SideButtonSystem.lua after a Side Button Anchor change, on models of its two anchors), runner
+--         (Tests/Tests.lua itself, headless only, docs/work/2026-11-08-test-run-history: how many runs History keeps
+--         after a /kaftest run of many entries, also with a run from outside it reporting in between, and after a single
+--         run, and that a run puts the suites that need the achievement window's first draw first), features
+--         (Features.lua, Slots.lua and every feature under Features/, docs/work/2026-11-08-feature-split-poc: two
+--         whole-addon boots through options-env.lua, one with each feature off and one with it on, and whether a
+--         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
+--         while they load), store (Settings/Store.lua on its own through settings-store.lua,
+--         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -213,6 +229,8 @@ end
 -------------------------------------------------------------------------------------------------
 -- One client: a sandboxed global environment plus the Blizzard model for that client
 -------------------------------------------------------------------------------------------------
+local headlessDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+
 local function BuildClient(client)
     local isRetail = client == "Retail"
     local env = {}
@@ -285,9 +303,24 @@ local function BuildClient(client)
         L = setmetatable({}, { __index = function(_, k) return k end }),
         Diagnostics = { DebugEnabled = function() return true end, TraceEnabled = function() return false end, Trace = function() end, Debug = function() end },
         Util = { IsMainline = isRetail, IsModern = isRetail, IsForever = false, IsClassicWithAchievements = not isRetail },
-        Tests = { Suites = {}, Ready = {}, Async = {} },
+        Tests = { Suites = {}, Ready = {}, Async = {}, FirstDraw = {} },
     }
-    setmetatable(addon, { __index = function(t, k) local s = Stub("addon." .. tostring(k)) rawset(t, k, s) return s end })
+    setmetatable(addon, { __index = function(t, k)
+        -- a real settings store made from the suite's fake old-shaped addon.Options.db (docs/work/2026-11-25-settings-store),
+        -- made the first time code asks for it
+        local options = rawget(t, "Options")
+        if k == "Settings" and type(options) == "table" and type(rawget(options, "db")) == "table" then
+            return assert(loadfile(headlessDir .. "/settings-store.lua"))().FromFakeProfile(root, t)
+        end
+        -- the dropdowns' numbers by name are the real ones (Settings/Enum.lua), never a stub: a stub compares only
+        -- with itself, so code and scenarios would agree on values no saved file holds
+        if k == "Enum" then
+            local chunk = assert(loadstring(readFile(root .. "/Settings/Enum.lua"), "@Settings/Enum.lua"))
+            chunk("Krowi_AchievementFilter", t)
+            return rawget(t, "Enum")
+        end
+        local s = Stub("addon." .. tostring(k)) rawset(t, k, s) return s
+    end })
 
     local function loadAddonFile(rel)
         local chunk, err = loadstring(readFile(root .. "/" .. rel), "@" .. rel)
@@ -390,8 +423,17 @@ local suites = {}
 
 suites.escape = function(c)
     local env, addon, state = c.env, c.addon, c.state
+    -- The options window's library is not loaded here: the model gives its name as Krowi_Options 2 does (lib.WindowName),
+    -- which Tests/Escape.lua looks the window up by
+    local optionsWindowName = "Krowi_Options_2_Window"
+    local libMan = Stub("KROWI_LIBMAN")
+    rawset(libMan, "GetLibrary", function(_, name)
+        if name == "Krowi_Options_2" then return { WindowName = optionsWindowName } end
+        return Stub("KROWI_LIBMAN:GetLibrary(" .. tostring(name) .. ")")
+    end)
+    rawset(env, "KROWI_LIBMAN", libMan)
     local frames = {}
-    for key, name in pairs({ Tooltip = "KrowiAF_FloatingAchievementTooltip", Options = "Krowi_OptionsWindow", Text = "KrowiAF_TextFrame", MapVerifier = "KrowiAF_MapVerifierFrame",
+    for key, name in pairs({ Tooltip = "KrowiAF_FloatingAchievementTooltip", Options = optionsWindowName, Text = "KrowiAF_TextFrame", MapVerifier = "KrowiAF_MapVerifierFrame",
         DataManager = "KrowiAF_DataManagerFrame", Calendar = "KrowiAF_AchievementCalendarFrame", Achievements = "AchievementFrame", GameMenu = "GameMenuFrame" }) do
         frames[key] = env.CreateFrame("Frame", name, env.UIParent)
     end
@@ -399,7 +441,8 @@ suites.escape = function(c)
     frames.Calendar.SideFrame = frames.CalendarSide
     frames.OptionsPicture = env.CreateFrame("Frame", nil, frames.Options) -- the options window's lightbox
     frames.Options.Lightbox = frames.OptionsPicture
-    -- The reward preview closes with the window its row belongs to (Gui/RewardPreview/RewardPreview.lua, OnOwnerWindowHide)
+    -- The reward preview closes with the window its row belongs to (Features/RewardPreview/Window.lua, OnOwnerWindowHide);
+    -- the feature counts as started here, as with every feature on
     frames.RewardPreview = env.CreateFrame("Frame", "KrowiAF_RewardPreview", env.UIParent)
     frames.Achievements:HookScript("OnHide", function() frames.RewardPreview:Hide() end)
 
@@ -447,7 +490,7 @@ end
 
 -- The real object, special-category and saved-data code with the frames and options stubbed; two tabs, so
 -- every special category has two roots. The rebuild is what Options/Layout.lua's DrawSubCategories does
--- (reset, reload) without the frame updates, since the option tables need AceConfig and the whole GUI.
+-- (reset, reload) without the frame updates, since the option tables need the whole addon's load and its GUI.
 suites.special = function(c)
     local env, addon = c.env, c.addon
     env.UnitGUID = function() return "Player-Test" end
@@ -505,12 +548,12 @@ suites.special = function(c)
         resets[kind]()
         loaders[kind]()
     end
-    function headless.SetSubCategories(kind, on)
-        profile.Categories[kind].ShowSubCategories = on
+    function headless.SetSubCategories(kind, on) -- "WatchList" is categories.watchList.showSubCategories
+        addon.Settings.Set("categories." .. kind:sub(1, 1):lower() .. kind:sub(2) .. ".showSubCategories", on)
         headless.Rebuild(kind)
     end
     function headless.SetExcludedShown(on) -- Options/Layout.lua's ShowExcludedCategory
-        profile.Categories.Excluded.Show = on
+        addon.Settings.Set("categories.excluded.show", on)
         if on then addon.SpecialCategories.LoadExcludedAchievements() else addon.ResetExcludedCategories() end
     end
     return special.Run(headless), "Tests/SpecialCategories.lua", {}
@@ -602,22 +645,36 @@ suites.navigation = function(c)
             page:SetShown(show)
         end
     end
-    local guildView = false -- achievementFunctions == GUILD_ACHIEVEMENT_FUNCTIONS
-    env.AchievementFrame_RefreshView = function()
-        achievementFrame.Header.Title:SetText(guildView and env.GUILD_ACHIEVEMENTS_TITLE or env.ACHIEVEMENT_TITLE)
-    end
+    local guildView = false -- Retail: achievementFunctions == GUILD_ACHIEVEMENT_FUNCTIONS; Classic: IN_GUILD_VIEW
     env.AchievementFrame_UpdateTabs = noop -- PanelTemplates_Tab_OnClick and the tab text offsets; the addon hooks it
-    env.AchievementFrameBaseTab_OnClick = function(tabIndex)
-        env.AchievementFrame_UpdateTabs(tabIndex)
-        guildView = tabIndex == 2
-        if tabIndex == 3 then
-            env.AchievementFrame_ShowSubFrame(env.AchievementFrameStats)
-        else -- InitAchievementPage, a category selected rather than the summary
-            env.AchievementFrame_ShowSubFrame(env.AchievementFrameAchievements)
-            env.AchievementFrame_RefreshView()
+    if isRetail then
+        env.AchievementFrame_RefreshView = function()
+            achievementFrame.Header.Title:SetText(guildView and env.GUILD_ACHIEVEMENTS_TITLE or env.ACHIEVEMENT_TITLE)
         end
-        if isRetail then -- AchievementFrame_RefreshBackButton(tabIndex ~= StatisticsCategoryIndex)
+        env.AchievementFrameBaseTab_OnClick = function(tabIndex)
+            env.AchievementFrame_UpdateTabs(tabIndex)
+            guildView = tabIndex == 2
+            if tabIndex == 3 then
+                env.AchievementFrame_ShowSubFrame(env.AchievementFrameStats)
+            else -- InitAchievementPage, a category selected rather than the summary
+                env.AchievementFrame_ShowSubFrame(env.AchievementFrameAchievements)
+                env.AchievementFrame_RefreshView()
+            end
+            -- AchievementFrame_RefreshBackButton(tabIndex ~= StatisticsCategoryIndex)
             achievementFrame.HeaderDetails.Back:SetShown(tabIndex ~= 3)
+        end
+    else -- Cata/Blizzard_AchievementUI.lua (Mists): no AchievementFrame_RefreshView; AchievementFrame_ToggleView flips
+        -- IN_GUILD_VIEW and the header (:126), tab 1 and 2 toggle into their own look, Statistics leaves it as it is (:166)
+        env.AchievementFrame_ToggleView = function()
+            guildView = not guildView
+            achievementFrame.Header.Title:SetText(guildView and env.GUILD_ACHIEVEMENTS_TITLE or env.ACHIEVEMENT_TITLE)
+        end
+        env.AchievementFrameBaseTab_OnClick = function(tabIndex)
+            env.AchievementFrame_UpdateTabs(tabIndex)
+            if (tabIndex == 1 and guildView) or (tabIndex == 2 and not guildView) then
+                env.AchievementFrame_ToggleView()
+            end
+            env.AchievementFrame_ShowSubFrame(tabIndex == 3 and env.AchievementFrameStats or env.AchievementFrameAchievements)
         end
     end
     env.AchievementFrameTab_OnClick = env.AchievementFrameBaseTab_OnClick
@@ -644,7 +701,12 @@ suites.navigation = function(c)
     local profile = { TrackAchievementBrowserHistory = true, ResetViewOnOpen = false, ToggleWindow = true,
         Window = { AchievementFrameHeightOffset = 0, CategoriesFrameWidthOffset = 0, AchievementsFrameWidthOffset = 0 } }
     addon.Options = { db = { profile = profile } }
-    addon.Tabs, addon.TabsOrder = { Achievements = { Name = "Achievements", Text = "Achievements", Categories = { {} }, Filters = {} } }, { "Achievements" }
+    -- The addon's five tabs, as the game has them: the tab factory's hook guard depended on how many it makes
+    -- (docs/work/2026-11-13-tab-hooks-once)
+    addon.Tabs, addon.TabsOrder = {}, { "Achievements", "Expansions", "Events", "PvP", "Specials" }
+    for _, name in ipairs(addon.TabsOrder) do
+        addon.Tabs[name] = { Name = name, Text = name, Categories = { {} }, Filters = {} }
+    end
     for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "BrowsingHistory.lua", "Gui/Gui.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
@@ -685,7 +747,7 @@ suites.navigation = function(c)
     function headless.ToggleOption() -- what Options/Layout.lua's BrowserHistoryTrackSet does for off, then on
         local prevButton, nextButton = env.KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, env.KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
         for _, on in ipairs({ false, true }) do
-            profile.TrackAchievementBrowserHistory = on
+            addon.Settings.Set("window.trackBrowsingHistory", on)
             prevButton:Hide()
             nextButton:Hide()
             if on then
@@ -735,6 +797,14 @@ suites.worldmap = function(c)
     local worldMap = addon.Tests.WorldMap
     local observations = {}
     if c.isRetail then
+        -- The game rule WorldMapMixin:OnShow reads (Blizzard_WorldMap.lua:349-352, live): on this model's realm no rule
+        -- gives the map a strata, which the game answers as UNKNOWN (GameRulesDocumentation.lua: the return is never nil).
+        -- The enum's value is the model's own.
+        rawset(env, "Enum", { GameRule = { WorldMapFrameStrata = 1 } })
+        rawset(env, "C_GameRules", { GetGameRuleAsFrameStrata = function(rule)
+            assert(rule == env.Enum.GameRule.WorldMapFrameStrata, "GetGameRuleAsFrameStrata(): not the world map's rule")
+            return "UNKNOWN"
+        end })
         return worldMap.Run(worldMap.GameEnv, observations), "Tests/WorldMap.lua", observations
     end
     c.frames.lenient = true -- the library reads WorldMapFrame.overlayFrames, which Mists does have but the model leaves nil
@@ -851,16 +921,48 @@ end
 -- without yielding. Like 12.1.5 the environment has no global GetItemInfo, only C_Item.GetItemInfo. And the real
 -- Gui/BlizzardOverrides.lua against a model of GameTooltip, the addon's progress-bar tooltip and Blizzard's category
 -- tooltip (sources in Tests/Tooltip.lua).
+-- Classic runs the suite's own reads (GameEnv.TransmogSetCount and CategoryTooltipGlobal) on the real data load of
+-- client-env.lua, with the real Gui/BlizzardOverrides.lua over a model of Blizzard's category tooltip function
+-- (Blizzard_AchievementUI_Shared.lua:227, classic branch) and of issecurevariable for it: secure while it is that
+-- function, else tainted by the addon, as the game names it on Retail ("replaced by Krowi_AchievementFilter", 2026-11-08).
 suites.tooltip = function(c)
+    local observations = {}
+    if not c.isRetail then
+        local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+        local clientEnv = assert(loadfile(scriptDir .. "/client-env.lua"))()
+        local ctx = clientEnv.New(root, c.client)
+        local failures = {}
+        local function fail(label) return function(_, err) failures[#failures + 1] = label .. ": " .. tostring(type(err) == "table" and err.msg or err) end end
+        ctx:LoadFiles{ ParseError = fail("parse"), RuntimeError = fail("load") }
+        ctx:RunPipeline{ StepError = fail("step"), TaskError = fail("task") }
+        assert(#failures == 0, "data load failed (run load-data.lua): " .. tostring(failures[1]))
+        local env, addon = ctx.env, ctx.addon
+        local blizzardTooltip = function() end -- what it draws is not looked at
+        rawset(env, "AchievementFrameCategory_StatusBarTooltip", blizzardTooltip)
+        rawset(env, "issecurevariable", function(name)
+            local value = rawget(env, name)
+            if name == "AchievementFrameCategory_StatusBarTooltip" and value ~= nil and value ~= blizzardTooltip then
+                return false, "Krowi_AchievementFilter"
+            end
+            return true
+        end)
+        addon.Tests = { Suites = {}, Ready = {}, Async = {}, FirstDraw = {} }
+        for _, rel in ipairs({ "Gui/BlizzardOverrides.lua", "Tests/Tooltip.lua" }) do
+            local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+            setfenv(chunk, env)
+            chunk("Krowi_AchievementFilter", addon)
+        end
+        addon.OverwriteFunctions() -- in game at Blizzard_AchievementUI's ADDON_LOADED
+        local suite = addon.Tests.Tooltip
+        local headless = { TransmogSetCount = suite.GameEnv.TransmogSetCount, CategoryTooltipGlobal = suite.GameEnv.CategoryTooltipGlobal }
+        function headless.IsRetail() return false end
+        return suite.Run(headless, observations), "Tests/Tooltip.lua", observations
+    end
     local env, addon = c.env, c.addon
     c.loadAddonFile("Tests/Tooltip.lua")
     local suite = addon.Tests.Tooltip
-    local observations = {}
     local headless = {}
     function headless.IsRetail() return c.isRetail end
-    if not c.isRetail then
-        return suite.Run(headless, observations), "Tests/Tooltip.lua", observations
-    end
     local krowiTooltip, getLines = ModelKrowiTooltip(env)
 
     -- --- Transmog and item APIs (C_TransmogSets, C_TransmogCollection, C_Item on 12.1.5) ---------------------------------
@@ -1110,15 +1212,15 @@ suites.guide = function(c)
     c.loadAddonFile("Localization/enUS.lua")
     addon.L = strings
     c.frames.lenient = true -- the guide frames keep their pools in fields that start out nil, as the game allows
-    addon.Gui = { AchievementTooltip = { Sections = {} }, RightClickMenu = { AchievementMenu = { Sections = {} } },
-        RegisterFrameForClosing = function() end, -- Gui/FramesForClosing.lua, which the escape suite covers
-        RewardPreview = { Close = function() end } } -- the guide panel closes it on open (Gui/RewardPreview/RewardPreview.lua)
+    addon.Gui = { AchievementTooltip = { Sections = {} },
+        RegisterFrameForClosing = function() end } -- Gui/FramesForClosing.lua, which the escape suite covers
     addon.Options = { db = { profile = { Achievements = { Guide = { Tooltip = true, RightClickMenu = true, Icon = true, ExpandedRow = false,
         ActionStyle = 1, WaypointProvider = 1 } } } } } -- Options/Defaults.lua
     local loaded = {}
-    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read
-    for _, rel in ipairs({ "Gui/SidePanels.lua", "Gui/Guide/Guide.lua", "Gui/Guide/Waypoint.lua", "Gui/Guide/Content.lua", "Gui/Guide/Panel.lua",
-        "Gui/AchievementTooltip/Guide.lua", "Gui/RightClickMenu/AchievementMenu/Guide.lua" }) do
+    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read; Slots.lua before the menu entry, which adds
+    -- itself to the core's menu slot
+    for _, rel in ipairs({ "Gui/SidePanels.lua", "Slots.lua", "Gui/Guide/Guide.lua", "Gui/Guide/Waypoint.lua", "Gui/Guide/Content.lua", "Gui/Guide/Panel.lua",
+        "Gui/AchievementTooltip/Guide.lua", "Gui/Guide/MenuEntry.lua" }) do
         local f = io.open(root .. "/" .. rel, "rb")
         if f then
             f:close()
@@ -1143,11 +1245,11 @@ suites.guide = function(c)
     function headless.Achievements() return achievements end
     local savedOptions
     function headless.SetOptions(options)
-        local guideOptions = addon.Options.db.profile.Achievements.Guide
         savedOptions = {}
-        for key, value in pairs(options or {}) do
-            savedOptions[key] = { Value = guideOptions[key] }
-            guideOptions[key] = value
+        for field, value in pairs(options or {}) do
+            local key = "guides." .. field:sub(1, 1):lower() .. field:sub(2) -- "ExpandedRow" is guides.expandedRow
+            savedOptions[key] = { Value = addon.Settings.Get(key) }
+            addon.Settings.Set(key, value)
         end
     end
     local anchor = env.CreateFrame("Frame", nil, env.UIParent)
@@ -1165,14 +1267,13 @@ suites.guide = function(c)
         return getLines()
     end
     function headless.Teardown()
-        local guideOptions = addon.Options.db.profile.Achievements.Guide
-        for key, saved in pairs(savedOptions or {}) do guideOptions[key] = saved.Value end
+        for key, saved in pairs(savedOptions or {}) do addon.Settings.Set(key, saved.Value) end
         savedOptions = nil
     end
     return suite.Run(headless, observations), "Tests/Guide.lua", observations
 end
 
--- The real Gui/RightClickMenu/AchievementMenu/AchievementMenu.lua and Globals.lua against a model of addon.MenuBuilder that
+-- The real Features/RightClickMenu/AchievementMenu.lua and Globals.lua against a model of addon.MenuBuilder that
 -- keeps the one rule this suite is about: CreateButtonAndAdd disables an entry only when its fourth argument, isEnabled,
 -- is false (Libs/Krowi_Menu/Krowi_MenuBuilder.lua, CreateSubmenuButton on Retail and on Classic). The model's game knows
 -- 6 and the fake missing id; the model's data registers 6 and the fake placeholder; the fake unknown id is in neither
@@ -1206,8 +1307,18 @@ suites.menu = function(c)
     addon.Gui = { RightClickMenu = {} }
     addon.Data = { Achievements = { [6] = { Id = 6 }, [ids.placeholder] = { Id = ids.placeholder, DoesNotExist = true } } }
     env.KrowiAF = { PluginsApi = { AddAchievementRightClickMenuItems = function() end } }
-    c.loadAddonFile("Gui/RightClickMenu/AchievementMenu/AchievementMenu.lua")
+    c.loadAddonFile("Slots.lua") -- the features' menu entries the menu merges with its own sections; none started here
+    c.loadAddonFile("Features/RightClickMenu/AchievementMenu.lua")
+    c.loadAddonFile("Features/RightClickMenu/RowButton.lua") -- the row button's art the picture scenario reads
     local achievementMenu = addon.Gui.RightClickMenu.AchievementMenu
+    achievementMenu.Create() -- the builder, as the feature's Start makes it (Features/RightClickMenu/RightClickMenu.lua)
+
+    -- The game files the model's clients load a picture from: each has its own quest tracker button art, and Mists lacks
+    -- Retail's (file id nil in game, Mists 5.5.4, 2026-11-09)
+    local pictures = {
+        Retail = { ["Interface\\Buttons\\QuestTrackerButtons"] = true },
+        Classic = { ["Interface\\Buttons\\UI-Panel-QuestHideButton"] = true, ["Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight"] = true }
+    }
 
     local notes = {
         missing = "a fake id the model's game knows and its data does not hold",
@@ -1228,6 +1339,19 @@ suites.menu = function(c)
         achievementMenu:CreateMenu(rootMenu, addon.Data.Achievements[id])
         return rootMenu
     end
+    -- Through the real Slots.lua's Open, with the opener swapped for a build as in game (Tests/Menu.lua, gameEnv.Open)
+    function headless.Open(id)
+        local slot = addon.Slots.AchievementMenu
+        local opener, opened = slot.Opener, false
+        slot.Opener = function(_, achievement)
+            opened = true
+            achievementMenu:CreateMenu({ Entries = {} }, achievement)
+        end
+        local ok, problem = pcall(slot.Open, nil, addon.Data.Achievements[id])
+        slot.Opener = opener
+        if not ok then error(problem, 0) end
+        return opened and "menu" or "no menu"
+    end
     function headless.ReadEntry(rootMenu)
         local entry = rootMenu.Entries[1]
         if not entry then return nil, "the root menu got no entry" end
@@ -1236,6 +1360,10 @@ suites.menu = function(c)
     function headless.ReadTitle(rootMenu)
         local entry = rootMenu.Entries[1]
         return entry and entry.Text
+    end
+    function headless.HasPicture(file)
+        local loaded = pictures[c.client][file] == true
+        return loaded, loaded and "in the model's files" or "not in the model's files"
     end
     return suite.Run(headless, observations), "Tests/Menu.lua", observations
 end
@@ -1270,14 +1398,14 @@ end
 -- Blizzard_SharedXMLGame/Tooltip/TooltipDataHandler.lua, the template's fields and children), a widget container with
 -- about as many as UIWidgetContainerMixin's, and issecurevariable reporting three of them insecure: the sweep reports
 -- those once, on the run the scenarios do not count, and skips them on every run after.
--- And the real Data/CustomWidgetEventTimers.lua, Data/CustomWorldEventTimers.lua and Data/EventData.lua, the reads of
+-- And the real Features/EventReminders/Data/CustomWidgetEventTimers.lua, Features/EventReminders/Data/CustomWorldEventTimers.lua and Data/EventData.lua, the reads of
 -- the event-reminder refresh, against a model of the calendar, POI and widget APIs: a POI or widget that is there
 -- returns a new table of the size of the real one (AreaPOIInfo, TextWithStateWidgetVisualizationInfo, 20-odd fields),
 -- one that is not returns nothing; the calendar holds one holiday going on and one starting in three days. The world and
 -- widget events are real ids, so their real custom timers apply. Three states:
 --   "refresh", what the game run of 2026-10-19 found: Theater Troupe's widget 6264 there with the POIs of its five
 --     events (7943, 8076-8079) not on their map; no other POI or widget there; plus a Curse Surge going on, from a model
---     of Blizzard's event scheduler (Data/EventScheduler.lua), and the soup on its fixed schedule
+--     of Blizzard's event scheduler (Features/EventReminders/Data/EventScheduler.lua), and the soup on its fixed schedule
 --   "poi-on-map": a world event on the POI's own timer going on (9001, a fake id), and Dreamsurges: Thaldraszus (7553,
 --     widget 4993) outside its zone, its POI on the map and its widget not there; both POIs asked on every refresh
 --   "widget-active": a widget-timed event going on in its zone, Researchers Under Fire: Titan Lockdown (7459), its POI and
@@ -1321,7 +1449,7 @@ suites.memory = function(c)
     env.MINUTES_ABBR, env.SECONDS_ABBR = "%d min", "%d sec"
     env.D_MINUTES, env.D_SECONDS = "%d |4minute:minutes;", "%d |4second:seconds;"
     env.GetServerTime, env.time = os.time, os.time
-    -- one watched family for Data/EventObserver.lua: the model's POIs 9001 and 7553, on their own state for each job
+    -- one watched family for Features/EventReminders/Data/EventObserver.lua: the model's POIs 9001 and 7553, on their own state for each job
     env.KrowiAF = { Enum = { EventType = { Calendar = 1, Widget = 2, World = 3 }, EventSource = { Scheduler = 1, FixedSchedule = 2 } },
         EventSchedules = { Watched = { Interval = 7200, Window = { 0, 7200 }, Variants = { 9001, 7553 }, Observe = true } } }
     env.KrowiAF_SavedData = {}
@@ -1330,7 +1458,7 @@ suites.memory = function(c)
     local now = os.time()
 
     -- Blizzard's event scheduler: a Curse Surge going on now and one every 2.5 hours for three days, as the game lists
-    -- them (Tests/Scheduler.lua); Data/EventScheduler.lua reads it on the run the scenarios do not count
+    -- them (Tests/Scheduler.lua); Features/EventReminders/Data/EventScheduler.lua reads it on the run the scenarios do not count
     env.C_EventScheduler = {
         HasData = function() return true end,
         RequestEvents = function() end,
@@ -1402,8 +1530,10 @@ suites.memory = function(c)
         end
     end
 
-    for _, rel in ipairs({ "TaintDiagnostics.lua", "Data/CustomWidgetEventTimers.lua", "Data/CustomWorldEventTimers.lua", "Data/EventScheduler.lua",
-        "Data/EventSchedules.lua", "Data/EventObserver.lua", "Data/EventData.lua", "Tests/Memory.lua" }) do
+    addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
+    for _, rel in ipairs({ "TaintDiagnostics.lua", "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
+        "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventSchedules.lua", "Features/EventReminders/Data/EventObserver.lua",
+        "Features/EventReminders/Data/EventData.lua", "Tests/Memory.lua" }) do
         c.loadAddonFile(rel)
     end
     local suite = addon.Tests.Memory
@@ -1413,10 +1543,10 @@ suites.memory = function(c)
     function headless.IsRetail() return c.isRetail end
     function headless.Jobs(name)
         if name == "SchedulerUpdate" then
-            return { Call = addon.Data.EventScheduler.OnSchedulerUpdate, PerMinute = 60 }
+            return { Call = addon.EventReminders.EventScheduler.OnSchedulerUpdate, PerMinute = 60 }
         elseif name == "ObserverRun" then
             SetState("poi-on-map") -- a watched POI up, which the uncounted first run takes in
-            return { Call = addon.Data.EventObserver.RunOnce, PerMinute = 60 / 300 }
+            return { Call = addon.EventReminders.EventObserver.RunOnce, PerMinute = 60 / 300 }
         elseif name == "TaintSweep" then
             return { Call = probe.SweepOnce, PerMinute = probe.SweepsPerMinute }
         elseif name == "EventRefresh" or name == "EventRefreshNoPoiOnMap" then
@@ -1428,7 +1558,7 @@ suites.memory = function(c)
         elseif name == "ActiveWidgetTimers" then
             SetState("widget-active")
             local event = worldEvents[7459]
-            return { Call = function() addon.EventData.GetWorldEventDetails(event) end, PerMinute = 60 }
+            return { Call = function() addon.EventReminders.EventData.GetWorldEventDetails(event) end, PerMinute = 60 }
         end
         return nil, "no job " .. tostring(name)
     end
@@ -1437,9 +1567,9 @@ suites.memory = function(c)
     return suite.Run(headless, observations), "Tests/Memory.lua", observations
 end
 
--- The real data load of client-env.lua, then the event runtime on top (Data/CustomWidgetEventTimers.lua,
--- Data/CustomWorldEventTimers.lua, Data/EventScheduler.lua once it exists, Data/EventData.lua, and
--- Gui/EventReminder/AlertSystem.lua for the date line and chat scenarios) against a model of what it reads: C_EventScheduler returning the suite's own fixture, C_AreaPoiInfo knowing the Curse Surges' English names and
+-- The real data load of client-env.lua, then the event runtime on top (Features/EventReminders/Data/CustomWidgetEventTimers.lua,
+-- Features/EventReminders/Data/CustomWorldEventTimers.lua, Features/EventReminders/Data/EventScheduler.lua once it exists, Data/EventData.lua, and
+-- Features/EventReminders/AlertSystem.lua for the date line and chat scenarios) against a model of what it reads: C_EventScheduler returning the suite's own fixture, C_AreaPoiInfo knowing the Curse Surges' English names and
 -- no POI on a map unless a scenario puts one there (SetPoi), no widget anywhere (as outside the Azure Span), the open
 -- world, the region Europe and every event toggle on. The scenarios pass their own times, so the clock is not modelled
 -- (sources in Tests/Events.lua).
@@ -1488,19 +1618,18 @@ suites.events = function(c)
     addon.Options = { db = { profile = { EventReminders = { Enabled = true, RefreshInterval = 60, CalendarEvents = allOn,
         WidgetEvents = c.isRetail and allOn or nil, WorldEvents = c.isRetail and allOn or nil,
         UpcomingCalendarEvents = { Enabled = true, Days = 14 },
-        DateTimeFormat = { StartTimeAndEndTime = "%d/%m/%Y %R" }, TimeDisplay = { Line1 = 1, Line2 = 3 }, Compact = false } } } } -- Options/Defaults.lua
+        DateTimeFormat = { StartTimeAndEndTime = "%d/%m/%Y %R" }, TimeDisplay = { Line1 = 1, Line2 = 3 }, Compact = false } } } } -- Features/EventReminders/Options.lua
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
     addon.Data.IsLoaded = true -- the game sets it once the data load and the cache build are done (Data/Data.lua)
     addon.Data.EventsLoaded = true -- and this one when every event object exists, before the cache build
-    for _, rel in ipairs({ "Data/CustomWidgetEventTimers.lua", "Data/CustomWorldEventTimers.lua", "Data/EventScheduler.lua", "Data/EventData.lua",
-        "Gui/EventReminder/AlertSystem.lua", "Tests/Events.lua" }) do
-        local file = io.open(root .. "/" .. rel, "rb")
-        if file then
-            file:close()
-            local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
-            setfenv(chunk, env)
-            chunk("Krowi_AchievementFilter", addon)
-        end
+    addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
+    for _, rel in ipairs({ "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
+        "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventData.lua", "Features/EventReminders/AlertSystem.lua", "Tests/Events.lua" }) do
+        -- readFile raises on a missing file: a move must never leave the suite green on nothing
+        -- (docs/work/2026-11-12-event-reminders)
+        local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
     end
     local suite = addon.Tests.Events
     local headless = {}
@@ -1509,15 +1638,15 @@ suites.events = function(c)
     function headless.PoiName(id) return poiNames[id] end
     function headless.SetPoi(id, mapId, secondsLeft) pois[id] = mapId and { MapId = mapId, SecondsLeft = secondsLeft } or nil end
     function headless.Restore()
-        addon.Data.EventScheduler.Reset()
-        addon.Data.EventScheduler.EnsureData()
+        addon.EventReminders.EventScheduler.Reset()
+        addon.EventReminders.EventScheduler.EnsureData()
     end
     local observations = {}
     return suite.Run(headless, observations), "Tests/Events.lua", observations
 end
 
 -- The real data load of client-env.lua, then the event runtime with the fixed schedules on top
--- (Data/CustomWidgetEventTimers.lua, Data/CustomWorldEventTimers.lua, Data/EventSchedules.lua and Data/EventObserver.lua
+-- (Features/EventReminders/Data/CustomWidgetEventTimers.lua, Features/EventReminders/Data/CustomWorldEventTimers.lua, Features/EventReminders/Data/EventSchedules.lua and Features/EventReminders/Data/EventObserver.lua
 -- once they exist, Data/EventData.lua) against a model of what it reads: no POI and no widget unless a scenario sets
 -- them (SetPoiState), no POI on any map, the region Europe and every event toggle on. The scenarios swap their own clock,
 -- region and weekly reset into the schedules, and their own POI model into the watcher (sources in Tests/Schedules.lua).
@@ -1552,15 +1681,15 @@ suites.schedules = function(c)
         UpcomingCalendarEvents = { Enabled = true, Days = 14 } } } } }
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
     addon.Data.IsLoaded, addon.Data.EventsLoaded = true, true
-    for _, rel in ipairs({ "Data/CustomWidgetEventTimers.lua", "Data/CustomWorldEventTimers.lua", "Data/EventScheduler.lua", "Data/EventSchedules.lua",
-        "Data/EventObserver.lua", "Data/EventData.lua", "Data/DataIntegrityManager.lua", "Tests/Schedules.lua" }) do
-        local file = io.open(root .. "/" .. rel, "rb")
-        if file then
-            file:close()
-            local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
-            setfenv(chunk, env)
-            chunk("Krowi_AchievementFilter", addon)
-        end
+    addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
+    for _, rel in ipairs({ "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
+        "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventSchedules.lua", "Features/EventReminders/Data/EventObserver.lua",
+        "Features/EventReminders/Data/EventData.lua", "Settings/Migrations.lua", "Tests/Schedules.lua" }) do
+        -- readFile raises on a missing file: a move must never leave the suite green on nothing
+        -- (docs/work/2026-11-12-event-reminders)
+        local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
     end
     local headless = {}
     function headless.IsRetail() return c.isRetail end
@@ -1597,6 +1726,16 @@ suites.obtainable = function(c)
     return addon.Tests.Obtainable.Run(), "Tests/Obtainable.lua", {}
 end
 
+-- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
+-- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
+-- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load
+-- (options-env.Get), so each counts from its own start.
+local function HandlerErrors(ctx, from, suite, results)
+    for errorAt = from + 1, #ctx.Errors do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = suite .. "/errorhandler: FAIL " .. ctx.Errors[errorAt] }
+    end
+end
+
 -- The whole addon loaded the way the game loads it (options-env.lua), so the options window's model reads the real
 -- AceConfig tables with every injection and plugin. A load or step error of that load is a FAIL line of its own: a
 -- regression suite must not pass while options are missing.
@@ -1605,9 +1744,10 @@ suites.options = function(c)
     local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
     local ctx = optionsEnv.Get(root, c.client)
     local results = {}
-    for _, err in ipairs(ctx.Errors) do
-        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "options/load: FAIL " .. err }
+    for errorAt = 1, ctx.LoadErrorCount do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "options/load: FAIL " .. ctx.Errors[errorAt] }
     end
+    local loaded = #ctx.Errors
     local env, addon = ctx.env, ctx.addon
     addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
     addon.Tests.NewInstall = ctx.NewInstall -- what the load, as a new install, did to Y (y-on-new-install)
@@ -1615,15 +1755,122 @@ suites.options = function(c)
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
     for _, r in ipairs(addon.Tests.Options.Run()) do results[#results + 1] = r end
-    return results, "Tests/Options.lua", addon.Tests.Options.Observations()
+    local observations = addon.Tests.Options.Observations()
+    HandlerErrors(ctx, loaded, "options", results)
+    return results, "Tests/Options.lua", observations
+end
+
+-- A frame of the map route's model below: the frame model above with the methods it lacks, and, as in the game, nil for
+-- a field nobody set, so the route's own fields (Owner, Close, ReleasePending) and its probes for a method a client
+-- lacks (HasAnyForbiddenAspects) read as they do there; calling a method neither has errors at the route's line
+local function MapRouteFrame(name, parent, methods)
+    local frame = NewFrame(name, parent)
+    return setmetatable(frame, { __index = function(_, k) return methods[k] or Frame[k] end })
+end
+
+-- The Maps help's map route (Options/Window/Help/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
+-- load of its own (options-env.lua's New), so the shared load stays as the other scenarios read it. Its models are
+-- installed before ShowMe.lua runs again on that load, so whatever the file hooks at load finds them:
+--   SettingsPanel and GameMenuFrame: Blizzard's Settings window and the game menu, shown and hidden only through
+--     SetWindows, which runs their OnShow and OnHide scripts and hooks as the game does (Settings hides before the menu
+--     shows, as closing Settings goes back to the menu); nothing else of them is modelled
+--   the minimap's map button the route clicks through (Retail: MinimapCluster.ZoneTextButton, Mists:
+--     MiniMapWorldMapButton): not forbidden, visible, an OnClick, no access constraints
+--   UnitAffectingCombat false (the load's stub would answer truthy), UIParent at scale 1
+--   CreateFrame from SecureActionButtonTemplate: the see-through secure button, kept so Laid can read it
+--   the owner, the pane's Show me button: placed (left 100, bottom 50, 120 x 22, scale 1) and shown
+-- Laid: the secure button exists, is shown and placed (ReleaseMapButton hides it and clears its points).
+local function MapRouteModel(optionsEnv, client, isRetail)
+    local ctx = optionsEnv.New(root, client)
+    local env, addon = ctx.env, ctx.addon
+    local uiParent = MapRouteFrame("UIParent", nil, { GetEffectiveScale = function() return 1 end })
+    uiParent.shown = true
+    rawset(env, "UIParent", uiParent)
+    rawset(env, "UnitAffectingCombat", function() return false end)
+    local settingsPanel = MapRouteFrame("SettingsPanel", nil, {})
+    local gameMenu = MapRouteFrame("GameMenuFrame", nil, {})
+    rawset(env, "SettingsPanel", settingsPanel)
+    rawset(env, "GameMenuFrame", gameMenu)
+    local delegateName = isRetail and "MinimapCluster.ZoneTextButton" or "MiniMapWorldMapButton"
+    local delegate = MapRouteFrame(isRetail and nil or delegateName, nil, {
+        IsForbidden = function() return false end,
+        HasAccessConstraints = function() return false end,
+        HasAnyForbiddenAspects = function() return false end,
+        GetDebugName = function() return delegateName end,
+    })
+    delegate.shown = true
+    delegate:SetScript("OnClick", function() end)
+    if isRetail then
+        rawset(env, "MinimapCluster", { ZoneTextButton = delegate })
+    else
+        rawset(env, "MiniMapWorldMapButton", delegate)
+    end
+    local secure
+    -- Where SetPoint placed it, for the route's debug line: PlaceOver sets one point on UIParent with x and y
+    local function Placed(frame)
+        local _, _, _, x, y = frame:GetPoint(1)
+        return x, y
+    end
+    local secureMethods = {
+        SetAttribute = function(self, key, value) rawset(self, "_attr_" .. tostring(key), value) end,
+        GetAttribute = function(self, key) return rawget(self, "_attr_" .. tostring(key)) end,
+        RegisterForClicks = function() end,
+        UnregisterAllEvents = function() end,
+        GetLeft = function(self) return (Placed(self)) end,
+        GetBottom = function(self) return select(2, Placed(self)) end,
+        GetEffectiveScale = function() return 1 end,
+        GetDebugName = function() return "the map route's secure button" end,
+        CreateTexture = function(self)
+            local texture = MapRouteFrame(nil, self, { SetColorTexture = function() end })
+            texture.shown = true
+            return texture
+        end,
+    }
+    local createFrame = env.CreateFrame
+    rawset(env, "CreateFrame", function(kind, name, parent, template)
+        if template == "SecureActionButtonTemplate" then
+            secure = MapRouteFrame(name, parent, secureMethods)
+            return secure
+        end
+        return createFrame(kind, name, parent, template)
+    end)
+    local chunk = assert(loadstring(readFile(root .. "/Options/Window/Help/ShowMe.lua"), "@Options/Window/Help/ShowMe.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local owner = MapRouteFrame(nil, nil, {
+        GetLeft = function() return 100 end,
+        GetBottom = function() return 50 end,
+        GetEffectiveScale = function() return 1 end,
+        LockHighlight = function() end,
+        UnlockHighlight = function() end,
+        GetDebugName = function() return "the pane's Show me button" end,
+    })
+    owner.shown = true
+    owner:SetSize(120, 22)
+    local route = { Ctx = ctx, ErrorsBefore = #ctx.Errors, Owner = owner }
+    route.Maps = addon.Options.Window.Help.maps
+    function route.Close() end
+    function route.SetWindows(settingsShown, menuShown)
+        if not settingsShown then settingsPanel:Hide() end
+        if not menuShown then gameMenu:Hide() end
+        if settingsShown then settingsPanel:Show() end
+        if menuShown then gameMenu:Show() end
+    end
+    function route.Laid()
+        return secure ~= nil and secure:IsShown() and secure:GetPoint(1) ~= nil
+    end
+    return route
 end
 
 -- The help pane's content on the same whole-addon load. Here the runner can also look for each picture's file, which
--- the game cannot; a load error is the options suite's to report.
+-- the game cannot; a load error is the options suite's to report. headless.MapRoute builds the map route's model above
+-- for the scenario that needs Blizzard's windows shown and hidden (map-showme-under-settings, headless only); an error
+-- its load sends to the error handler during the scenarios is a FAIL line too.
 suites.help = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
     local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
     local ctx = optionsEnv.Get(root, c.client)
+    local before = #ctx.Errors
     local env, addon = ctx.env, ctx.addon
     addon.Tests = addon.Tests or { Suites = {}, Ready = {} }
     addon.Tests.FileExists = function(path)
@@ -1632,10 +1879,21 @@ suites.help = function(c)
         if f then f:close() end
         return f ~= nil
     end
+    local route
+    local headless = {}
+    function headless.MapRoute()
+        route = route or MapRouteModel(optionsEnv, c.client, c.isRetail)
+        return route
+    end
     local chunk = assert(loadstring(readFile(root .. "/Tests/Help.lua"), "@Tests/Help.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
-    return addon.Tests.Help.Run(), "Tests/Help.lua", addon.Tests.Help.Observations()
+    local results, observations = addon.Tests.Help.Run(headless), addon.Tests.Help.Observations()
+    HandlerErrors(ctx, before, "help", results)
+    if route then
+        HandlerErrors(route.Ctx, route.ErrorsBefore, "help", results)
+    end
+    return results, "Tests/Help.lua", observations
 end
 
 -- The real data load of client-env.lua with Api/API.lua's select path, then the window's counting on top: Globals.lua,
@@ -1808,6 +2066,20 @@ end
 --     put in after the toggle got the icons drawn that way)
 suites.plugins = function(c)
     local env, addon = c.env, c.addon
+    if not c.isRetail then
+        -- Mists with its own Zygor on, the case the plugin's gate must tell apart: ZygorGuidesViewerClassicTBC loaded, Retail's
+        -- ZygorGuidesViewer not, and ZGV.Achievement as its Code-MOP/Achievement.lua sets it (an empty AvailGuides and an
+        -- IconSetup, so only the addon's name keeps the gate shut). The real plugin API and plugin answer.
+        env.C_AddOns = { IsAddOnLoaded = function(name) return name == "ZygorGuidesViewerClassicTBC" end }
+        env.ZGV = { Achievement = { Icons = {}, AvailGuides = {}, IconSetup = function() end } }
+        env.KrowiAF = {}
+        c.loadAddonFile("Api/PluginsApi.lua")
+        c.loadAddonFile("Plugins/ZygorGuidesViewer.lua")
+        c.loadAddonFile("Tests/Plugins.lua")
+        local results, observations = nil, {}
+        addon.Tests.Plugins.Run(addon.Tests.Plugins.GameEnv, observations, function(r) results = r end)
+        return results, "Tests/Plugins.lua", observations
+    end
     c.frames.lenient = true -- the plugin reads row fields that can be nil, as the game allows
     local hookFunction = env.hooksecurefunc -- the shared model only records hooks on a table's method; Zygor's plugin needs them
     env.hooksecurefunc = function(target, key, hook)
@@ -1920,6 +2192,7 @@ suites.plugins = function(c)
 
     local picks = { Expansions = 40622, Achievements = 40623 }
     local headless = {}
+    function headless.IsRetail() return true end
     function headless.Setup() return true end
     function headless.OpenWithBlizzardBinding() env.ToggleAchievementFrame() end
     function headless.PickAchievement(tabName) return { Id = picks[tabName] } end
@@ -1954,7 +2227,7 @@ local function InstallAlertModel(env, isRetail)
     local model = { Blizzard = {}, LoginCallbacks = {}, EventFrames = {} }
 
     local ModelFrame = {}
-    -- the child regions of the addon's alert template (Gui/EventReminder/AlertFrame/AlertFrame.xml) that its mixin
+    -- the child regions of the addon's alert template (Features/EventReminders/AlertFrame/AlertFrame.xml) that its mixin
     -- touches; calls on them do nothing. Any other field the code reads is nil, as on a frame the game has not given it
     local templateRegions = { Icon = true, Name = true, Unlocked = true, Background = true, glow = true, shine = true }
     local modelFrameMt = { __index = function(self, k)
@@ -2373,8 +2646,9 @@ local function InstallAlertModel(env, isRetail)
 end
 
 -- The event reminder pop-ups on the whole-addon load of options-env.lua, a load of the suite's own, against the alert
--- model above (sources in Tests/PopUps.lua). The GUI load itself (Gui/Gui.lua LoadWithAddon) runs for real, with the
--- parts that draw frames this load does not build (world map button, side buttons, floating tooltip) stubbed.
+-- model above (sources in Tests/PopUps.lua). The pop-ups' and the side buttons' own Load run for real, called in the
+-- order the feature's Start calls them (Features/EventReminders/EventReminders.lua; the rest of Start, its listener and
+-- its Data Manager tab, is the features suite's), with the side buttons on models of their anchors (below).
 suites.popups = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
     local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
@@ -2388,26 +2662,83 @@ suites.popups = function(c)
     rawset(env, "KrowiAF_SavedData", rawget(env, "KrowiAF_SavedData") or {})
     local gui = addon.Gui
     gui.WorldMapButton = { Load = function() end, Refresh = function() end }
-    gui.EventReminderSideButtonSystem = { Load = function() end, Refresh = function() end, Reload = function() end }
     gui.FloatingAchievementTooltip = { Load = function() end }
     addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
-    local chunk = assert(loadstring(readFile(root .. "/Tests/PopUps.lua"), "@Tests/PopUps.lua"))
-    setfenv(chunk, env)
-    chunk("Krowi_AchievementFilter", addon)
+    local function RunFile(rel)
+        local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+    end
+    RunFile("Tests/PopUps.lua")
+
+    -- The side buttons (Features/EventReminders/SideButtonSystem.lua) run for real, on models of their two anchors: the world
+    -- map, there from the login, and the achievement window, there once Blizzard_AchievementUI loads
+    -- (LoadAchievementUI). A side button template gives its frame the side button's mixins and OnShow
+    -- (Features/EventReminders/SideButton/SideButton.xml). Unlike the game, the model runs a frame's OnShow only on its own
+    -- Show, not when its parent shows, so the scenarios check the state behind the side buttons' error (a button shown
+    -- with no event), not the error itself.
+    RunFile("Features/EventReminders/AlertFrame/AlertFrameMixin.lua")
+    RunFile("Features/EventReminders/SideButton/SideButtonMixin.lua")
+    local sideButtonMixin = env.Mixin({}, rawget(env, "KrowiAF_EventReminderAlertFrameMixin"), rawget(env, "KrowiAF_EventReminderSideButtonMixin"))
+    local createFrame = env.CreateFrame
+    rawset(env, "CreateFrame", function(kind, name, parent, template)
+        local frame = createFrame(kind, name, parent, template)
+        if type(template) == "string" and template:match("^KrowiAF_EventReminderSideButton_") then
+            rawset(frame, "_mixin", sideButtonMixin)
+            frame:SetScript("OnShow", sideButtonMixin.OnShow)
+        end
+        return frame
+    end)
+    local loadedAtLogin -- what the side buttons' Load answered at the feature's Start, as AfterAchievementUI reads it
+    -- No event going on, for the side buttons' own refresh, which reads the active events (Data/EventData.lua): an
+    -- empty calendar, no POI on any map and no widget, as in the events suite
+    env.C_Calendar.GetNumDayEvents = function() return 0 end
+    env.C_AreaPoiInfo.GetAreaPOIInfo = function() return nil end
+    env.C_AreaPoiInfo.GetAreaPOISecondsLeft = function() return nil end
+    env.C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo = function() return nil end
+    env.C_DateAndTime.GetCurrentCalendarTime = function() return { year = 2026, month = 10, monthDay = 25, weekday = 1, hour = 21, minute = 30 } end
+    env.C_DateAndTime.GetServerTimeLocal = function() return env.GetServerTime() end
 
     local headless = { Model = model }
     function headless.IsRetail() return c.isRetail end
-    -- A login with the current profile: a fresh AlertFrame, the alert system's file run again (a fresh module table),
-    -- prepare (another addon, say) before the addon's GUI load, then the login events
+    -- A login with the current profile: a fresh AlertFrame, the alert system's and the side buttons' files run again
+    -- (fresh module tables), a fresh world map and no achievement window yet, prepare (another addon, say) before the
+    -- addon's GUI load, then the login events. The achievement window is false, not nil, because the env answers an
+    -- unknown global with a stub.
     function headless.Reload(prepare)
         model.NewAlertFrame()
+        env.CreateFrame("Frame", "WorldMapFrame", env.UIParent)
+        rawset(env, "AchievementFrame", false)
         if prepare then prepare(env, model) end
-        local system = assert(loadstring(readFile(root .. "/Gui/EventReminder/AlertSystem.lua"), "@Gui/EventReminder/AlertSystem.lua"))
-        setfenv(system, env)
-        system("Krowi_AchievementFilter", addon)
-        gui:LoadWithAddon()
+        RunFile("Features/EventReminders/AlertSystem.lua")
+        RunFile("Features/EventReminders/SideButtonSystem.lua")
+        local sideButtons = gui.EventReminderSideButtonSystem
+        local load = sideButtons.Load
+        sideButtons.Load = function(...)
+            loadedAtLogin = load(...)
+            return loadedAtLogin
+        end
+        -- what the feature's Start loads of these two (Features/EventReminders/EventReminders.lua)
+        gui.EventReminderAlertSystem:Load()
+        sideButtons:Load()
+        sideButtons.Load = load
         model.FireLogin()
         return true
+    end
+    -- Blizzard_AchievementUI loading: the window's model, then what the feature's AfterAchievementUI does for the side
+    -- buttons (Load again only when it did not hook its anchor yet)
+    function headless.LoadAchievementUI()
+        if rawget(env, "AchievementFrame") then return end
+        env.CreateFrame("Frame", "AchievementFrame", env.UIParent)
+        local sideButtons = gui.EventReminderSideButtonSystem
+        local loaded = sideButtons.Loaded
+        if loaded == nil then loaded = loadedAtLogin end
+        if not loaded then sideButtons:Load() end
+    end
+    function headless.OpenAnchor(name) env[name]:Show() end
+    function headless.CloseAnchor(name)
+        local frame = rawget(env, name)
+        if frame then frame:Hide() end
     end
     function headless.ShowGameToast(loot) -- an achievement toast (a loot one with loot); returns the newest frame
         local system = loot and model.LootSystem or model.AchievementSystem
@@ -2428,6 +2759,1141 @@ suites.popups = function(c)
     local observations = {}
     for _, r in ipairs(addon.Tests.PopUps.Run(headless, observations)) do results[#results + 1] = r end
     return results, "Tests/PopUps.lua", observations
+end
+
+-- The features that switch off (Tests/Features.lua, docs/work/2026-11-08-feature-split-poc): per state a whole-addon boot
+-- of its own through options-env.lua with every known feature's switch set to it in the profile, every top-level XML frame
+-- made where its file loads, and what each file makes while it loads watched. Load errors are FAIL lines, as in options.
+suites.features = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local results, observations = {}, {}
+    local function HasFeatureFiles(name)
+        local f = io.open(root .. "/Features/" .. name .. "/Files.xml", "rb")
+        if f then f:close() end
+        return f ~= nil
+    end
+    for _, state in ipairs({ "off", "on" }) do
+        -- The known features come from the suite file itself, read once outside the boot for their switch paths
+        local known = {}
+        do
+            local probe = { Tests = { Suites = {}, Ready = {} }, Data = {} }
+            local chunk = assert(loadstring(readFile(root .. "/Tests/Features.lua"), "@Tests/Features.lua"))
+            setfenv(chunk, setmetatable({ tinsert = table.insert }, { __index = _G }))
+            chunk("Krowi_AchievementFilter", probe)
+            known = probe.Tests.Features.Known
+        end
+        -- the boot's options profile as a player's old file held it: each switch at its old path (the rename table
+        -- reversed), which the migration moves to its key
+        local oldPathOf = {}
+        for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
+        local profile = {}
+        for _, feature in ipairs(known) do
+            local segments = {}
+            for segment in assert(oldPathOf[feature.Switch], "no old path for " .. feature.Switch):gmatch("[^%.]+") do segments[#segments + 1] = segment end
+            local tbl = profile
+            for depth = 1, #segments - 1 do
+                tbl[segments[depth]] = tbl[segments[depth]] or {}
+                tbl = tbl[segments[depth]]
+            end
+            tbl[segments[#segments]] = state == "on"
+        end
+        local loadCalls = {}
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile, XmlFrames = true,
+            Watch = function(file, what) loadCalls[#loadCalls + 1] = { File = file, What = what } end })
+        for _, err in ipairs(ctx.Errors) do
+            results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("features/%s/load-error: FAIL %s"):format(state, err) }
+        end
+        local env, addon = ctx.env, ctx.addon
+        addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
+        local chunk = assert(loadstring(readFile(root .. "/Tests/Features.lua"), "@Tests/Features.lua"))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+        local runEnv = {
+            Global = function(name) return rawget(env, name) end,
+            LoadCalls = loadCalls,
+            HasFeatureFiles = HasFeatureFiles,
+            State = function() return state end
+        }
+        for _, r in ipairs(addon.Tests.Features.Run(runEnv, observations)) do results[#results + 1] = r end
+    end
+    return results, "Tests/Features.lua", observations
+end
+
+-- The in-game runner itself, headless only (docs/work/2026-11-08-test-run-history): Tests/Tests.lua in an environment of
+-- its own with the few game calls it makes stubbed, driven through /kaftest with fake suites that each pass one check.
+-- Its frames draw nothing, its timers run once the command returns, there is no kit marker (KrowiGameInput) and debug mode
+-- is on. The scenarios run in order on the same History.
+local runnerScenarios = {
+    -- a /kaftest run of 12 entries, from an empty History: how many runs History holds once the run's summary is up
+    {Name = "run-of-12-keeps-12", Recorded = "12", Target = "12"},
+    -- then one /kaftest <suite> on its own: how many runs History holds after it
+    {Name = "single-run-trims-to-10", Recorded = "10", Target = "10"},
+    -- /kaftest run a, p, b, with p marked as needing the achievement window's first draw: the order the suites ran in
+    {Name = "first-draw-first", Recorded = "p,a,b", Target = "p,a,b"},
+    -- a /kaftest run of 12 other entries, History full from the runs above, while a run from outside it reports in
+    -- between (as a /kaftest login run 5 s after the reload can): how many of the 12 runs History holds after the summary
+    {Name = "outside-run-keeps-all", Recorded = "12", Target = "12"},
+    -- a /kaftest login run set, then PLAYER_ENTERING_WORLD as a zone change (neither login nor reload) and as a reload,
+    -- through the frame Tests.lua listens on (docs/work/2026-11-25-unused-ace): the suites each one ran
+    {Name = "login-run-on-reload", Recorded = "zone=[] reload=[a]", Target = "zone=[] reload=[a]"},
+}
+
+suites.runner = function(c)
+    local function NoDrawFrame() -- every method does nothing; the summary panel reads only its text's height
+        return setmetatable({}, { __index = function(_, method)
+            if method == "GetStringHeight" then return function() return 12 end end
+            if method == "CreateTexture" or method == "CreateFontString" then return function() return NoDrawFrame() end end
+            return function() end
+        end })
+    end
+    local timers = {}
+    -- A frame that keeps the events it registers and its OnEvent script, so Fire can call it as the game would
+    local eventFrames = {}
+    local function EventFrame()
+        local frame, events = NoDrawFrame(), {}
+        rawset(frame, "RegisterEvent", function(_, event) events[event] = true end)
+        rawset(frame, "SetScript", function(_, name, fn) if name == "OnEvent" then events.OnEvent = fn end end)
+        eventFrames[#eventFrames + 1] = { Frame = frame, Events = events }
+        return frame
+    end
+    local function Fire(event, ...)
+        for _, f in ipairs(eventFrames) do
+            if f.Events[event] and f.Events.OnEvent then f.Events.OnEvent(f.Frame, event, ...) end
+        end
+    end
+    -- Lua's own library falls through; every other global is nil unless stubbed here, so KrowiAF_DebugTable starts empty
+    local env = setmetatable({
+        CreateFrame = function() return EventFrame() end,
+        UIParent = NoDrawFrame(),
+        C_Timer = { After = function(_, fn) timers[#timers + 1] = fn end },
+        date = os.date,
+        GetBuildInfo = c.env.GetBuildInfo,
+        Screenshot = function() end,
+        strsplit = c.env.strsplit,
+        strtrim = c.env.strtrim,
+        tinsert = table.insert,
+        tremove = table.remove,
+        sort = table.sort,
+        InCombatLockdown = function() return false end,
+        CopyTable = c.env.CopyTable,
+        print = function() end,
+        SlashCmdList = {},
+    }, { __index = _G })
+    local addon = {
+        Diagnostics = { DebugEnabled = function() return true end },
+        Options = { db = { profile = {} } },
+        Metadata = { Version = "0.0" },
+    }
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Tests.lua"), "@Tests/Tests.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local tests = addon.Tests
+    local order = {}
+    local function FakeSuite(name)
+        tests.Suites[name] = function()
+            order[#order + 1] = name
+            return { { Name = "check", Status = "PASS", Line = name .. "/check: PASS" } }, {}
+        end
+    end
+    for n = 1, 12 do FakeSuite("s" .. n) end
+    FakeSuite("a")
+    FakeSuite("p")
+    FakeSuite("b")
+    for n = 1, 12 do FakeSuite("t" .. n) end
+    FakeSuite("x")
+    local t6 = tests.Suites.t6
+    tests.Suites.t6 = function() -- x, from outside the run, reports first
+        tests.Run("x")
+        return t6()
+    end
+    local function Command(text) -- what typing the command does, then the timers it started, the summary's among them
+        env.SlashCmdList.KAFTEST(text)
+        while #timers > 0 do table.remove(timers, 1)() end
+    end
+    local function Kept()
+        return tostring(#env.KrowiAF_DebugTable.Tests.History)
+    end
+    local reads = {
+        ["run-of-12-keeps-12"] = function()
+            local entries = {}
+            for n = 1, 12 do entries[n] = "s" .. n end
+            Command("run " .. table.concat(entries, ", "))
+            return Kept()
+        end,
+        ["single-run-trims-to-10"] = function()
+            Command("s1")
+            return Kept()
+        end,
+        ["first-draw-first"] = function()
+            tests.FirstDraw.p = true -- Tests.lua's own table: without it the scenario fails
+            order = {}
+            Command("run a, p, b")
+            return table.concat(order, ",")
+        end,
+        ["outside-run-keeps-all"] = function()
+            local entries = {}
+            for n = 1, 12 do entries[n] = "t" .. n end
+            Command("run " .. table.concat(entries, ", "))
+            local kept = 0
+            for _, run in ipairs(env.KrowiAF_DebugTable.Tests.History) do
+                if run.Suite:match("^t%d+$") then kept = kept + 1 end
+            end
+            return tostring(kept)
+        end,
+        ["login-run-on-reload"] = function()
+            local saved = env.KrowiAF_DebugTable.Tests
+            saved.RunOnLogin = "a"
+            local function RunTimers() while #timers > 0 do table.remove(timers, 1)() end end
+            order = {}
+            Fire("PLAYER_ENTERING_WORLD", false, false)
+            RunTimers()
+            local zone = table.concat(order, ",")
+            order = {}
+            Fire("PLAYER_ENTERING_WORLD", false, true)
+            RunTimers()
+            saved.RunOnLogin = nil
+            return ("zone=[%s] reload=[%s]"):format(zone, table.concat(order, ","))
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(runnerScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("runner/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- A table on one line, keys sorted (numbers before strings), for the settings and store suites' lines
+local function KeyOrder(a, b)
+    local ta, tb = type(a), type(b)
+    if ta ~= tb then return ta < tb end
+    return a < b
+end
+local function Compact(v)
+    if type(v) == "string" then return ("%q"):format(v) end
+    if type(v) ~= "table" then return tostring(v) end
+    local keys = {}
+    for k in next, v do keys[#keys + 1] = k end
+    table.sort(keys, KeyOrder)
+    local parts = {}
+    for _, k in ipairs(keys) do
+        local name = (type(k) == "string" and k:match("^[%a_][%w_]*$")) and k or ("[" .. Compact(k) .. "]")
+        parts[#parts + 1] = name .. "=" .. Compact(v[k])
+    end
+    return "{" .. table.concat(parts, ",") .. "}"
+end
+
+-- The saved-settings proof, headless only (docs/work/2026-11-25-leave-aceconfig), each scenario on a whole-addon load of
+-- its own, recorded on the code before AceConfig went. A change to the options must keep every line, or say why it moves.
+-- None of it runs in game: saved-keys-unchanged sets every option, and a script the game cuts short between a set and its
+-- put-back ("script ran too long", Retail, 2026-11-25, on a 7 MB saved file) leaves a player's setting changed. In game,
+-- Compare-SavedSettings.ps1 checks a player's files instead, touching nothing.
+local settingsScenarios = {
+    -- the old file (fixtures/settings-baseline-<client>.lua, write-settings-fixture.lua): the values each option reads in
+    -- the profiles Default and Second, and the filter and search values, against those it was written with
+    {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=0",
+        Target = "default=0 second=0 filters=0 search=0 missing=0"},
+    -- the next login on what the logout save wrote, with the migration done (Version 1): every option, filter, search
+    -- toggle and sort list still reads as the old build read it, and nothing migrates again
+    {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
+    -- the two profile systems on the settings store (docs/work/2026-11-25-settings-store, requirements 6-8): an options
+    -- profile switch moves the options and fires the change events of the values that differ, keeps the filter profile and
+    -- the account values; a filter profile switch re-points every tab's filters, makes the search results stale (the
+    -- search toggles follow it) and keeps the options profile
+    {Name = "profile-switch", Recorded = "options-switch=yes events=2 filters-kept=yes account-kept=yes filters-follow=yes search-stale=yes options-kept=yes", Target = "options-switch=yes events=2 filters-kept=yes account-kept=yes filters-follow=yes search-stale=yes options-kept=yes"},
+    -- the old file's sort lists, saved by AceDB with holes, come back whole from its migrated store
+    {Name = "sort-lists", Recorded = "old-holes=1 list=3,2,4,5,1 length=5", Target = "old-holes=1 list=3,2,4,5,1 length=5"},
+    -- the migration runs with debug info on in the old file and diagnostics not loaded yet, without an error; its log waits
+    {Name = "runner-quiet", Recorded = "errors=0 log=yes debug=on", Target = "errors=0 log=yes debug=on"},
+    -- the logout save: a value set back to its default is not saved, a filter changed is saved as its difference only
+    {Name = "sparse-save", Recorded = "compact=absent filters={MergeSmallCategories=false}", Target = "compact=absent filters={MergeSmallCategories=false}"},
+    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 1 (with
+    -- clearing on since plan step 12: a new install has nothing to migrate, so it is current at once)
+    {Name = "first-install-boot",
+        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=1}',
+        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=1}'},
+    -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
+    -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
+    -- (settings-old-defaults-<client>.lua) and every options value of the old file (settings-baseline-<client>.lua)
+    -- has a row, and no two old paths share a key. Read from frozen fixtures only, so it holds once the old code is gone.
+    {Name = "renames-cover", Recorded = "option-paths=422 defaults=414 fixture=737 no-row=0 shared=0",
+        Target = "option-paths=422 defaults=414 fixture=737 no-row=0 shared=0",
+        RecordedClassic = "option-paths=271 defaults=263 fixture=435 no-row=0 shared=0",
+        TargetClassic = "option-paths=271 defaults=263 fixture=435 no-row=0 shared=0"},
+    -- for every option of the old code, the keys this build's row writes in KrowiAF_Settings when set are the keys the
+    -- rename table gives its old paths: a row and a rename that disagree (two swapped keys) fail here, before the game.
+    -- Until the rows name keys (plan step 7) no option writes KrowiAF_Settings.
+    {Name = "renames-by-option", Recorded = "options=359 match=359 differ=0 none=0 missing=0",
+        Target = "options=359 match=359 differ=0 none=0 missing=0",
+        RecordedClassic = "options=255 match=255 differ=0 none=0 missing=0",
+        TargetClassic = "options=255 match=255 differ=0 none=0 missing=0"},
+    -- every declaration's default equals the old default at its old path (requirement 5), by the rename table, on a
+    -- whole-addon boot (the store not loaded yet, so a read gives the declared default): every leaf of the old defaults
+    -- (settings-old-defaults-<client>.lua: values, map entries, objects), the filters and search objects; no old
+    -- default undeclared and no declared value without an old default
+    {Name = "defaults-unchanged", Recorded = "values=183 map-entries=220 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
+        Target = "values=183 map-entries=220 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
+        RecordedClassic = "values=183 map-entries=69 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
+        TargetClassic = "values=183 map-entries=69 object-fields=11 differ=0 missing=0 new=0 filters=same search=same"},
+    -- every option that stores a value, set to another value through its own set, reads that value back through its
+    -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
+    -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7)
+    {Name = "rows-round-trip", Recorded = "options=359 back=359 differ=0", Target = "options=359 back=359 differ=0",
+        RecordedClassic = "options=255 back=255 differ=0", TargetClassic = "options=255 back=255 differ=0"},
+    -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
+    -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
+    -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
+    {Name = "migrate-fixture", Recorded = "result=migrated version=1 records=946 failures=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        Target = "result=migrated version=1 records=946 failures=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        RecordedClassic = "result=migrated version=1 records=567 failures=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        TargetClassic = "result=migrated version=1 records=567 failures=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
+    -- a second load changes nothing; with clearing off every load builds the same store again and keeps the old tables
+    {Name = "migrate-twice", Recorded = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept",
+        Target = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept"},
+    -- two planted dropped values: nothing cleared, Version 0, the failing records kept, the new store in use; the same
+    -- version waits; a new one moves the failed values again, keeps the one the player set since, and clears on a pass
+    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=1 cleared=yes failed-record=gone",
+        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=1 cleared=yes failed-record=gone"},
+    -- the retry after a failed check keeps what the player changed since inside a live table (the code review's probe,
+    -- 2026-11-27): the move drops the minimap position, a sort place and a filter; the player then drags the icon,
+    -- swaps the sort and changes the filter, and logs out; the fix release's retry leaves all three as the player set them
+    {Name = "retry-keeps-live-changes", Recorded = "first=failed third=migrated minimap=222 earned-by=CharacterAccount priority=2,1,4,5,1", Target = "first=failed third=migrated minimap=222 earned-by=CharacterAccount priority=2,1,4,5,1"},
+    -- an error midway through the build: no new store in place, the old tables kept, the failure recorded; an error in
+    -- the check: the store as built is used, every value is retried after the next update
+    {Name = "migrate-errors", Recorded = "result=error store=none old=kept recorded=yes check-error=failed/all/kept/in-use",
+        Target = "result=error store=none old=kept recorded=yes check-error=failed/all/kept/in-use"},
+    -- an old value with no row (an option removed in the past) is not carried, is logged, and does not fail the check
+    -- a value in the old variables that the migration does not read (an AceDB global section, a search profile other
+    -- than Default) fails the check, so the old tables are not cleared with it in them
+    {Name = "unread-blocks-clear", Recorded = "result=failed unread=KrowiAF_Options.global.Something,KrowiAF_SearchOptions.profiles.Other.SearchIds old=kept version=nil",
+        Target = "result=failed unread=KrowiAF_Options.global.Something,KrowiAF_SearchOptions.profiles.Other.SearchIds old=kept version=nil"},
+    {Name = "dead-key", Recorded = "result=migrated logged=yes carried=no", Target = "result=migrated logged=yes carried=no"},
+    -- the Legion Assaults merge (Tests/Schedules.lua's merge scenarios, now migration 1's step 1) on a pre-104 file, and
+    -- nothing for a file that ran it: per profile 5175 on or off and the zone toggles left; the check passes on both
+    {Name = "legion-assaults",
+        Recorded = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)",
+        Target = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)"},
+    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 1
+    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=1}",
+        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=1}"},
+    -- the DataIntegrityManager's other steps, in place: a character's missing name and realm from its GUID, the dead
+    -- keys and the old alert copy out, on Retail the account-wide achievements out of the character records, and its
+    -- marks (Build, Version, Fixes, Verifications) only with the clear
+    {Name = "saved-data-steps",
+        Recorded = "migrated names=Krowi/1234 0FEDCBA/5678 earned-by=nil/y not-completed=3 saved-data=CharacterList,Tabs / clearing off: migrated names=Krowi/1234 0FEDCBA/5678 earned-by=nil/y not-completed=3 saved-data=Build,CharacterList,Fixes,Tabs,Verifications,Version",
+        Target = "migrated names=Krowi/1234 0FEDCBA/5678 earned-by=nil/y not-completed=3 saved-data=CharacterList,Tabs / clearing off: migrated names=Krowi/1234 0FEDCBA/5678 earned-by=nil/y not-completed=3 saved-data=Build,CharacterList,Fixes,Tabs,Verifications,Version",
+        RecordedClassic = "migrated names=Krowi/1234 0FEDCBA/5678 earned-by=x/y not-completed=1,3 saved-data=CharacterList,Tabs / clearing off: migrated names=Krowi/1234 0FEDCBA/5678 earned-by=x/y not-completed=1,3 saved-data=Build,CharacterList,Fixes,Tabs,Version",
+        TargetClassic = "migrated names=Krowi/1234 0FEDCBA/5678 earned-by=x/y not-completed=1,3 saved-data=CharacterList,Tabs / clearing off: migrated names=Krowi/1234 0FEDCBA/5678 earned-by=x/y not-completed=1,3 saved-data=Build,CharacterList,Fixes,Tabs,Version"},
+}
+
+suites.settings = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local proof = assert(loadfile(scriptDir .. "/settings-proof.lua"))()
+    local isRetail = c.client == "Retail"
+    local function Boot(opts)
+        local ctx = optionsEnv.New(root, c.client, opts)
+        assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
+        return ctx, ctx.addon.Options.Window.Model
+    end
+    local function Walk(t, keys)
+        for _, key in ipairs(keys) do
+            if type(t) ~= "table" then return nil end
+            t = t[key]
+        end
+        return t
+    end
+    -- The old file (fixtures/settings-baseline-<client>.lua) as a boot reads it, with the mark every file the old code
+    -- wrote since 104 holds (the DataIntegrityManager set it at the first load): the fixture writer never ran it, and
+    -- without it the migration would merge the Legion Assault toggles
+    local function OldFileForBoot()
+        local file = scriptDir .. "/fixtures/settings-baseline-" .. c.client
+        local saved = assert(loadfile(file .. ".lua"))()
+        local values = assert(loadfile(file .. "-values.lua"))()
+        saved.KrowiAF_SavedData.Fixes = { MergeLegionAssaultToggles = true }
+        return saved, values
+    end
+    -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
+    -- build read (the -values fixture), by option Id
+    local function SameByOption(values, ctx)
+        local byId = {}
+        for _, item in ipairs(ctx.addon.Options.Window.Model.Options()) do byId[item.Option.Id] = item.Option end
+        local missing = 0
+        local function Compare(expected)
+            local wrong = 0
+            for id, value in next, expected do
+                local option = byId[id]
+                if not option then
+                    missing = missing + 1
+                elseif option:Get() ~= value then
+                    wrong = wrong + 1
+                end
+            end
+            return wrong
+        end
+        local settings = ctx.addon.Settings
+        local default = Compare(values.Options.Default)
+        settings.SetProfile("options", "Second")
+        local second = Compare(values.Options.Second)
+        settings.SetProfile("options", "Default")
+        local filters, search = 0, 0
+        for _, entry in ipairs(values.Filters) do
+            if Walk(settings.GetObject("filters"), entry.Keys) ~= entry.Value then filters = filters + 1 end
+        end
+        for _, entry in ipairs(values.Search) do
+            if Walk(settings.GetObject("search"), entry.Keys) ~= entry.Value then search = search + 1 end
+        end
+        return ("default=%d second=%d filters=%d search=%d missing=%d"):format(default, second, filters, search, missing)
+    end    -- The migration runner alone (settings-store.lua), the old file as plain tables, and the runner's context
+    local storeHelper = assert(loadfile(scriptDir .. "/settings-store.lua"))()
+    local function Runner(clear)
+        local s = storeHelper.Runner(root)
+        s.Migrations.ClearOld = clear
+        return s
+    end
+    local function OldFile()
+        local saved = assert(loadfile(scriptDir .. "/fixtures/settings-baseline-" .. c.client .. ".lua"))()
+        return { Options = saved.KrowiAF_Options, Filters = saved.KrowiAF_Filters, SearchOptions = saved.KrowiAF_SearchOptions,
+            SavedData = saved.KrowiAF_SavedData }
+    end
+    local function Context(version)
+        return { Character = "Player - Realm", AddonVersion = version or "107.0", IsMainline = isRetail,
+            IsAccountWide = function() return false end }
+    end
+    local function Keys(t)
+        local keys = {}
+        for k in next, t or {} do keys[#keys + 1] = k end
+        table.sort(keys, KeyOrder)
+        for n, k in ipairs(keys) do keys[n] = tostring(k) end
+        return table.concat(keys, ",")
+    end
+    -- The rename table and the migration's own classifier (Settings/Check.lua's Home: an old options path's home, "value",
+    -- "map" or "object", its key, the keys under the map's or object's path, and whether it is of account scope)
+    local function Renames()
+        local s = storeHelper.Runner(root)
+        return s.Renames, s.Check
+    end
+    local function Split(path)
+        local segments = {}
+        for segment in path:gmatch("[^%.]+") do segments[#segments + 1] = segment end
+        return segments
+    end
+    -- Where in KrowiAF_Settings the old path's value goes, as SavedKeys writes a path (a profile as *)
+    local function NewPath(check, segments)
+        local kind, key, rest, account = check.Home(segments)
+        if not kind then return nil end
+        local base = account and "KrowiAF_Settings.Account." or "KrowiAF_Settings.Options.Profiles.*."
+        if kind == "value" then return base .. key end
+        return base .. key .. "." .. check.Join(rest)
+    end
+    local reads = {
+        ["old-file-same-values"] = function()
+            local saved, values = OldFileForBoot()
+            return SameByOption(values, Boot({ SavedVariables = saved }))
+        end,
+        ["second-login"] = function()
+            local saved, values = OldFileForBoot()
+            local first = Boot({ SavedVariables = saved })
+            first.Logout()
+            local store = rawget(first.env, "KrowiAF_Settings")
+            store.Version = 1 -- as the final build leaves it: the next login does not migrate again
+            local again = Boot({ SavedVariables = { KrowiAF_Settings = store, KrowiAF_SavedData = saved.KrowiAF_SavedData } })
+            local priority = again.addon.Settings.GetObject("tooltips.points.sortPriority")
+            local parts = {}
+            for n = 1, 5 do parts[n] = tostring(priority[n]) end
+            return SameByOption(values, again) .. " sort=" .. table.concat(parts, ",") .. " migrated-again=" ..
+                (#again.addon.Settings.Migrations.Log == 0 and "no" or "yes")
+        end,
+        ["profile-switch"] = function()
+            local ctx = Boot()
+            local addon = ctx.addon
+            local s = addon.Settings
+            local function Yes(v) return v and "yes" or "no" end
+            s.Set("advanced.debugInfo", true) -- account scope: no profile switch moves it
+            local events = 0
+            s.OnChange("achievements.compact", function() events = events + 1 end)
+            s.SetProfile("options", "SettingsTest")
+            s.Set("achievements.compact", true) -- this profile's own value: an event
+            s.SetProfile("options", "Default") -- the value differs again: an event
+            local switched = s.CurrentProfile("options") == "Default" and s.Get("achievements.compact") == false
+            local filtersKept = s.CurrentProfile("filters") == "Default"
+            local accountKept = s.Get("advanced.debugInfo") == true
+            s.DeleteProfile("options", "SettingsTest")
+            addon.SearchOptions.Changed = nil
+            s.SetProfile("filters", "SettingsTest")
+            local follow = true
+            for t in next, addon.Tabs do
+                if addon.Tabs[t].Filters ~= s.GetObject("filters").Tabs[t] then follow = false end
+            end
+            local searchStale, optionsKept = addon.SearchOptions.Changed == true, s.CurrentProfile("options") == "Default"
+            s.SetProfile("filters", "Default")
+            s.DeleteProfile("filters", "SettingsTest")
+            s.Set("advanced.debugInfo", false)
+            return ("options-switch=%s events=%d filters-kept=%s account-kept=%s filters-follow=%s search-stale=%s options-kept=%s"):format(
+                Yes(switched), events, Yes(filtersKept), Yes(accountKept), Yes(follow), Yes(searchStale), Yes(optionsKept))
+        end,
+        ["sort-lists"] = function()
+            local file = scriptDir .. "/fixtures/settings-baseline-" .. c.client
+            local saved = assert(loadfile(file .. ".lua"))()
+            local sort = saved.KrowiAF_Options.profiles.Default.AchievementPoints.Tooltip.Sort
+            local holes = 0
+            for n = 1, 5 do if sort.Priority[n] == nil then holes = holes + 1 end end
+            local ctx = Boot({ SavedVariables = saved })
+            local priority = ctx.addon.Settings.GetObject("tooltips.points.sortPriority")
+            local reverse = ctx.addon.Settings.GetObject("tooltips.points.sortReverse")
+            local parts = {}
+            for n = 1, 5 do parts[n] = tostring(priority[n]) .. (reverse[n] and "r" or "") end
+            return ("old-holes=%d list=%s length=%d"):format(holes, table.concat(parts, ","), #priority)
+        end,
+        ["runner-quiet"] = function()
+            local file = scriptDir .. "/fixtures/settings-baseline-" .. c.client
+            local saved = assert(loadfile(file .. ".lua"))()
+            saved.KrowiAF_Options.profiles.Default.EnableDebugInfo = true
+            local ctx = optionsEnv.New(root, c.client, { SavedVariables = saved })
+            local log = ctx.addon.Settings.Migrations.Log
+            return ("errors=%d log=%s debug=%s"):format(#ctx.Errors, #log > 0 and "yes" or "no",
+                ctx.addon.Diagnostics.DebugEnabled() and "on" or "off")
+        end,
+        ["sparse-save"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            s.Set("achievements.compact", true)
+            s.Set("achievements.compact", false) -- back to its default: not saved
+            s.GetObject("filters").MergeSmallCategories = false
+            ctx.Logout()
+            local stored = rawget(ctx.env, "KrowiAF_Settings")
+            local options = stored.Options.Profiles.Default or {}
+            local filters = (stored.Filters.Profiles.Default or {}).filters
+            return ("compact=%s filters=%s"):format(options["achievements.compact"] == nil and "absent" or "saved", Compact(filters))
+        end,
+        ["first-install-boot"] = function()
+            local ctx = Boot()
+            ctx.Logout()
+            return "saved=" .. Compact(rawget(ctx.env, "KrowiAF_Settings"))
+        end,
+        ["renames-cover"] = function()
+            local renames, check = Renames()
+            local counts, noRow, seen = {}, {}, {}
+            local function Check(source, segments)
+                local path = table.concat(segments, ".")
+                if path == "Categories.Excluded.CharacterSpecific" then return end -- an unused default (renames.md, Not carried over)
+                counts[source] = (counts[source] or 0) + 1
+                if not check.Home(segments) and not seen[path] then
+                    seen[path] = true
+                    noRow[#noRow + 1] = path
+                end
+            end
+            local function Leaves(t, prefix, source)
+                for k, v in next, t do
+                    if k ~= "*" and k ~= "**" then
+                        local segments = { unpack(prefix) }
+                        segments[#segments + 1] = tostring(k)
+                        if type(v) == "table" then Leaves(v, segments, source) else Check(source, segments) end
+                    end
+                end
+            end
+            for _, paths in next, assert(loadfile(scriptDir .. "/fixtures/settings-option-paths-" .. c.client .. ".lua"))() do
+                for _, path in ipairs(paths) do Check("option-paths", Split(path:gsub("^KrowiAF_Options%.profiles%.%*%.", ""))) end
+            end
+            Leaves(assert(loadfile(scriptDir .. "/fixtures/settings-old-defaults-" .. c.client .. ".lua"))().Options.profile, {}, "defaults")
+            for _, profile in next, assert(loadfile(scriptDir .. "/fixtures/settings-baseline-" .. c.client .. ".lua"))().KrowiAF_Options.profiles do
+                Leaves(profile, {}, "fixture")
+            end
+            local byKey, shared = {}, 0
+            for _, key in next, renames.Values do
+                if byKey[key] then shared = shared + 1 end
+                byKey[key] = true
+            end
+            table.sort(noRow)
+            return ("option-paths=%d defaults=%d fixture=%d no-row=%d shared=%d%s"):format(counts["option-paths"] or 0,
+                counts.defaults or 0, counts.fixture or 0, #noRow, shared, #noRow > 0 and (" (" .. table.concat(noRow, ", ", 1, math.min(3, #noRow)) .. ")") or "")
+        end,
+        ["renames-by-option"] = function()
+            local _, check = Renames()
+            local frozen = assert(loadfile(scriptDir .. "/fixtures/settings-option-paths-" .. c.client .. ".lua"))()
+            local ctx, model = Boot()
+            local present = {}
+            for _, item in ipairs(model.Options()) do present[item.Option.Id] = true end
+            local function Save()
+                local settings = ctx.addon.Settings
+                if settings and settings.IsLoaded() then settings.Save() end
+            end
+            local _, _, lines = proof.SavedKeys(ctx, { "KrowiAF_Settings" }, Save)
+            local written = {}
+            for _, line in ipairs(lines) do
+                local id, list = line:match("^(.-) => (.*)$")
+                written[id] = list
+            end
+            local count, match, differ, none, missing = 0, 0, 0, 0, 0
+            for id, paths in next, frozen do
+                count = count + 1
+                if not present[id] then
+                    missing = missing + 1
+                else
+                    local expected, unique = {}, {}
+                    for _, path in ipairs(paths) do
+                        local new = NewPath(check, Split(path:gsub("^KrowiAF_Options%.profiles%.%*%.", "")))
+                        if new and not unique[new] then
+                            unique[new] = true
+                            expected[#expected + 1] = new
+                        end
+                    end
+                    table.sort(expected)
+                    local got = written[id] or ""
+                    if got == "" then
+                        none = none + 1
+                    elseif got == table.concat(expected, ",") then
+                        match = match + 1
+                    else
+                        differ = differ + 1
+                    end
+                end
+            end
+            return ("options=%d match=%d differ=%d none=%d missing=%d"):format(count, match, differ, none, missing)
+        end,
+        ["defaults-unchanged"] = function()
+            local ctx = Boot()
+            local settings = ctx.addon.Settings
+            local check = storeHelper.Runner(root).Check
+            local old = assert(loadfile(scriptDir .. "/fixtures/settings-old-defaults-" .. c.client .. ".lua"))()
+            local counts = { value = 0, map = 0, object = 0 }
+            local differ, missing, seenValue = {}, {}, {}
+            local function Leaves(t, prefix)
+                for k, v in next, t do
+                    local segments = { unpack(prefix) }
+                    segments[#segments + 1] = k
+                    if type(v) == "table" then
+                        Leaves(v, segments)
+                    else
+                        local path = check.Join(segments)
+                        local kind, key, rest = check.Home(segments)
+                        local declaration = key and settings.Declaration(key)
+                        if path == "Categories.Excluded.CharacterSpecific" then
+                            -- an unused default (renames.md, Not carried over)
+                        elseif not declaration then
+                            missing[#missing + 1] = path
+                        else
+                            counts[kind] = counts[kind] + 1
+                            local got
+                            if kind == "value" then
+                                seenValue[key] = true
+                                got = declaration.Default
+                                if declaration.Type ~= type(v) then got = "type " .. tostring(declaration.Type) end
+                            elseif kind == "map" then
+                                got = settings.EntryDefault(key, unpack(rest))
+                            else
+                                got = Walk(declaration.Default, rest)
+                            end
+                            if got ~= v then differ[#differ + 1] = path end
+                        end
+                    end
+                end
+            end
+            Leaves(old.Options.profile, {})
+            local function Same(a, b)
+                if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+                for k, v in next, a do if not Same(v, b[k]) then return false end end
+                for k in next, b do if a[k] == nil then return false end end
+                return true
+            end
+            local new = {}
+            for key, declaration in settings.Declared() do
+                if declaration.Kind == "value" and not seenValue[key] then new[#new + 1] = key end
+            end
+            table.sort(differ)
+            table.sort(missing)
+            table.sort(new)
+            local function List(t) return #t == 0 and "0" or (#t .. " (" .. table.concat(t, ", ", 1, math.min(3, #t)) .. ")") end
+            return ("values=%d map-entries=%d object-fields=%d differ=%s missing=%s new=%s filters=%s search=%s"):format(
+                counts.value, counts.map, counts.object, List(differ), List(missing), List(new),
+                Same(settings.Declaration("filters").Default, old.Filters.profile) and "same" or "differ",
+                Same(settings.Declaration("search").Default, old.SearchOptions.profile) and "same" or "differ")
+        end,
+        ["rows-round-trip"] = function()
+            local _, model = Boot()
+            local count, back, differ = 0, 0, {}
+            for _, item in ipairs(model.Options()) do
+                local option = item.Option
+                if model.Settable(option) then
+                    local before = option:Get()
+                    local value = model.OtherValue(option, before)
+                    if value ~= nil then
+                        count = count + 1
+                        pcall(option.Set, option, value)
+                        local ok, got = pcall(option.Get, option)
+                        if ok and got == value then back = back + 1 else differ[#differ + 1] = option.Id end
+                        pcall(option.Set, option, before)
+                    end
+                end
+            end
+            table.sort(differ)
+            return ("options=%d back=%d differ=%s"):format(count, back,
+                #differ == 0 and "0" or (#differ .. " (" .. table.concat(differ, ", ", 1, math.min(4, #differ)) .. ")"))
+        end,
+        ["migrate-fixture"] = function()
+            local s = Runner(true)
+            local sv = OldFile()
+            local result = s.Migrations.Run(sv, Context())
+            -- the check again, against a fresh copy of the old file with the Legion Assaults merge applied
+            local fresh = OldFile()
+            local profiles = fresh.Options.profiles
+            s.Migrations.MergeLegionAssaultToggles(profiles, {}, false)
+            local old = s.Check.Old(fresh, profiles, Context())
+            local records = 0
+            s.Check.Records(old, function() records = records + 1 end)
+            local failures, notCarried = s.Check.Run(old, sv.Settings)
+            local cleared = (sv.Options == nil and 1 or 0) + (sv.Filters == nil and 1 or 0) + (sv.SearchOptions == nil and 1 or 0)
+            return ("result=%s version=%s records=%d failures=%d not-carried=%d profiles=%s filter-profiles=%s profile-of=%s cleared=%d"):format(
+                result, tostring(sv.Settings.Version), records, #failures, #notCarried, Keys(sv.Settings.Options.Profiles),
+                Keys(sv.Settings.Filters.Profiles), Compact(sv.Settings.Options.ProfileOf), cleared)
+        end,
+        ["migrate-twice"] = function()
+            local s = Runner(true)
+            local sv = OldFile()
+            local first = s.Migrations.Run(sv, Context())
+            local before = Compact(sv.Settings)
+            local second = s.Migrations.Run(sv, Context())
+            local dry = Runner(false)
+            local svDry = OldFile()
+            local a = dry.Migrations.Run(svDry, Context())
+            local built = Compact(svDry.Settings)
+            local b = dry.Migrations.Run(svDry, Context())
+            return ("first=%s second=%s unchanged=%s dry=%s/%s rebuilt-same=%s version=%s old=%s"):format(first, second,
+                Compact(sv.Settings) == before and "yes" or "no", a, b, Compact(svDry.Settings) == built and "yes" or "no",
+                svDry.Settings.Version == nil and "none" or tostring(svDry.Settings.Version),
+                (svDry.Options and svDry.Filters and svDry.SearchOptions) and "kept" or "cleared")
+        end,
+        ["migrate-fails"] = function()
+            local s = Runner(true)
+            local check = s.Check
+            -- two value rows of the old Default profile are dropped by a broken move: the first (sorted) that the
+            -- second profile holds too, which the player then sets in Default only, and the first that it does not
+            local both, defaultOnly = {}, {}
+            local profiles = OldFile().Options.profiles
+            check.Records(check.Old({}, { Default = profiles.Default }, Context()), function(record)
+                if check.Home(record.Path) == "value" then
+                    local list = Walk(profiles.Second, record.Path) ~= nil and both or defaultOnly
+                    list[#list + 1] = check.Join(record.Path)
+                end
+            end)
+            table.sort(both)
+            table.sort(defaultOnly)
+            local kept, moved = both[1], defaultOnly[1]
+            local realMove = check.Move
+            check.Move = function(new, record, value, old)
+                local path = record.Section == "options" and check.Join(record.Path)
+                if path == kept or path == moved then return end
+                return realMove(new, record, value, old)
+            end
+            local sv = OldFile()
+            local first = s.Migrations.Run(sv, Context())
+            local failed = sv.Settings.MigrationFailed
+            local failing = failed and failed.Paths and #failed.Paths or -1
+            local version = sv.Settings.Version or 0
+            local oldKept = (sv.Options and sv.Filters and sv.SearchOptions) and "kept" or "cleared"
+            local inUse = sv.Settings.Options and sv.Settings.Options.Profiles.Default and "yes" or "no"
+            local second = s.Migrations.Run(sv, Context())
+            -- the fix release; meanwhile the player set the first value (the store records it in Touched)
+            check.Move = realMove
+            local _, keptKey = check.Home(Split(kept))
+            local _, movedKey = check.Home(Split(moved))
+            sv.Settings.Options.Profiles.Default[keptKey] = "player"
+            failed.Touched["options:Default:" .. keptKey] = true -- set in Default only: the other profiles are moved again
+            local third = s.Migrations.Run(sv, Context("107.1"))
+            local default, oldProfiles = sv.Settings.Options.Profiles.Default, OldFile().Options.profiles
+            -- the two values in the second profile, which failed there too where it holds them
+            local inSecond = {}
+            for _, path in ipairs({ kept, moved }) do
+                local oldValue = Walk(oldProfiles.Second, Split(path))
+                local _, key = check.Home(Split(path))
+                inSecond[#inSecond + 1] = oldValue == nil and "-" or (sv.Settings.Options.Profiles.Second[key] == oldValue and "moved" or "lost")
+            end
+            return ("first=%s version=%d failing=%d old=%s in-use=%s second=%s third=%s moved=%s kept=%s second-profile=%s version=%s cleared=%s failed-record=%s"):format(
+                first, version, failing, oldKept, inUse, second, third,
+                default[movedKey] == Walk(oldProfiles.Default, Split(moved)) and "yes" or "no",
+                default[keptKey] == "player" and "yes" or "no", table.concat(inSecond, "/"), tostring(sv.Settings.Version),
+                (sv.Options == nil and sv.Filters == nil and sv.SearchOptions == nil) and "yes" or "no",
+                sv.Settings.MigrationFailed == nil and "gone" or "kept")
+        end,
+        ["retry-keeps-live-changes"] = function()
+            local s = Runner(true)
+            local check = s.Check
+            local dropped = { ["options:Minimap.minimapPos"] = true, ["options:AchievementPoints.Tooltip.Sort.Priority.1"] = true, ["filters:EarnedBy"] = true }
+            local realMove = check.Move
+            check.Move = function(new, record, value, old)
+                if record.Path and dropped[record.Section .. ":" .. check.Join(record.Path)] then return end
+                return realMove(new, record, value, old)
+            end
+            local sv = OldFile()
+            sv.Options.profiles.Default.Minimap = { minimapPos = 100 }
+            sv.Filters.profiles.Default.EarnedBy = "CharacterOnly"
+            local first = s.Migrations.Run(sv, Context())
+            -- a session on the store as placed: the player's changes inside the live tables, then the logout save
+            local session = storeHelper.New(root, { Saved = sv.Settings, Declarations = {
+                ["minimap.icon"] = { Kind = "object", Default = { hide = true } },
+                ["tooltips.points.sortPriority"] = { Kind = "object", Default = { 1, 2, 3, 4, 5 } },
+                ["filters"] = { Kind = "object", System = "filters", Default = {} },
+            } })
+            session.Settings.GetObject("minimap.icon").minimapPos = 222
+            local priority = session.Settings.GetObject("tooltips.points.sortPriority")
+            priority[1], priority[2] = 2, 1
+            session.Settings.GetObject("filters").EarnedBy = "CharacterAccount"
+            session.Logout()
+            check.Move = realMove
+            local third = s.Migrations.Run(sv, Context("107.1"))
+            local options, filters = sv.Settings.Options.Profiles.Default, sv.Settings.Filters.Profiles.Default
+            local list = { 1, 2, 3, 4, 5 }
+            for i, v in next, options["tooltips.points.sortPriority"] or {} do list[i] = v end
+            return ("first=%s third=%s minimap=%s earned-by=%s priority=%s"):format(first, third,
+                tostring((options["minimap.icon"] or {}).minimapPos), tostring((filters.filters or {}).EarnedBy), table.concat(list, ","))
+        end,
+        ["migrate-errors"] = function()
+            local s = Runner(true)
+            local calls, realMove = 0, s.Check.Move
+            s.Check.Move = function(...)
+                calls = calls + 1
+                if calls == 100 then error("planted") end
+                return realMove(...)
+            end
+            local sv = OldFile()
+            local result = s.Migrations.Run(sv, Context())
+            local failed = sv.Settings and sv.Settings.MigrationFailed
+            local s2 = Runner(true)
+            s2.Check.Run = function() error("planted") end
+            local sv2 = OldFile()
+            local result2 = s2.Migrations.Run(sv2, Context())
+            local failed2 = sv2.Settings.MigrationFailed
+            return ("result=%s store=%s old=%s recorded=%s check-error=%s/%s/%s/%s"):format(result,
+                (sv.Settings and sv.Settings.Options) and "placed" or "none",
+                (sv.Options and sv.Filters and sv.SearchOptions) and "kept" or "cleared",
+                (failed and failed.Error) and "yes" or "no", result2, (failed2 and failed2.Paths == nil) and "all" or "some",
+                (sv2.Options and sv2.Filters and sv2.SearchOptions) and "kept" or "cleared",
+                sv2.Settings.Options and sv2.Settings.Options.Profiles.Default and "in-use" or "none")
+        end,
+        ["unread-blocks-clear"] = function()
+            local s = Runner(true)
+            local sv = OldFile()
+            sv.Options.global = { Something = true } -- an AceDB section the migration does not read
+            sv.SearchOptions.profiles.Other = { SearchIds = false } -- a search profile other than Default
+            local result = s.Migrations.Run(sv, Context())
+            local failed = sv.Settings.MigrationFailed
+            local unread = {}
+            for _, record in ipairs(failed and failed.Paths or {}) do
+                if record.Section == "unread" then unread[#unread + 1] = record.Variable .. "." .. s.Check.Join(record.Path) end
+            end
+            table.sort(unread)
+            return ("result=%s unread=%s old=%s version=%s"):format(result, table.concat(unread, ","),
+                (sv.Options and sv.Filters and sv.SearchOptions) and "kept" or "cleared", tostring(sv.Settings.Version))
+        end,
+        ["dead-key"] = function()
+            local s = Runner(true)
+            local sv = OldFile()
+            local default = sv.Options.profiles.Default
+            default.Achievements = default.Achievements or {}
+            default.Achievements.ShowDateCompletedTime = true
+            local result = s.Migrations.Run(sv, Context())
+            local logged = false
+            for _, line in ipairs(s.Migrations.Log) do
+                if line:find("no-row: Default.Achievements.ShowDateCompletedTime", 1, true) then logged = true end
+            end
+            local carried = Compact(sv.Settings):find("ShowDateCompletedTime") ~= nil
+            return ("result=%s logged=%s carried=%s"):format(result, logged and "yes" or "no", carried and "yes" or "no")
+        end,
+        ["legion-assaults"] = function()
+            local function Case(fixes)
+                local s = Runner(true)
+                local sv = { Options = { profiles = {
+                    AllOff = { EventReminders = { WorldEvents = { [5175] = false, [5177] = false, [5178] = false, [5210] = false } } },
+                    Azsuna = { EventReminders = { WorldEvents = { [5175] = false } } }, -- only Azsuna off: the others were on
+                    Others = { EventReminders = { WorldEvents = { [5177] = false } } }, -- Azsuna on, Highmountain off
+                    Active = { EventReminders = { WorldEvents = { [5175] = true, [5177] = true, [5178] = true, [5210] = false } } },
+                    Untouched = {},
+                }, profileKeys = {} }, SavedData = { Fixes = fixes } }
+                local result = s.Migrations.Run(sv, Context())
+                local parts = {}
+                for _, name in ipairs({ "Active", "AllOff", "Azsuna", "Others", "Untouched" }) do
+                    local world = sv.Settings.Options.Profiles[name]["eventReminders.worldEvents"] or {}
+                    local left = 0
+                    for _, id in ipairs({ 5177, 5178, 5210 }) do
+                        if world[id] ~= nil then left = left + 1 end
+                    end
+                    parts[#parts + 1] = ("%s %s%s"):format(name, world[5175] == false and "off" or "on", left > 0 and (", " .. left .. " left") or "")
+                end
+                return table.concat(parts, "; ") .. " (" .. result .. ")"
+            end
+            return ("pre-104: %s / ran-before: %s"):format(Case(nil), Case({ MergeLegionAssaultToggles = true }))
+        end,
+        ["first-install"] = function()
+            local s = Runner(true)
+            local sv = {}
+            local result = s.Migrations.Run(sv, Context())
+            return ("result=%s settings=%s"):format(result, Compact(sv.Settings))
+        end,
+        ["saved-data-steps"] = function()
+            local function Case(clear)
+                local s = Runner(clear)
+                local sv = {
+                    SavedData = { AlertSystem = {}, CalendarEventsCache = {}, DebugTable = {}, Build = "11.0", Version = "100.0",
+                        Fixes = { MergeLegionAssaultToggles = true }, Tabs = {},
+                        CharacterList = { ["Player-1234-0ABCDEF"] = { Name = "Krowi" }, ["Player-5678-0FEDCBA"] = {} } },
+                    Achievements = { Completed = { [1] = { EarnedBy = "x" }, [2] = { EarnedBy = "y" } }, NotCompleted = { [1] = {}, [3] = {} } },
+                }
+                local context = Context()
+                context.IsAccountWide = function(id) return id == 1 end
+                local result = s.Migrations.Run(sv, context)
+                local list = sv.SavedData.CharacterList
+                local names = ("%s/%s %s/%s"):format(tostring(list["Player-1234-0ABCDEF"].Name), tostring(list["Player-1234-0ABCDEF"].Realm),
+                    tostring(list["Player-5678-0FEDCBA"].Name), tostring(list["Player-5678-0FEDCBA"].Realm))
+                local a = sv.Achievements
+                local achievements = ("earned-by=%s/%s not-completed=%s"):format(tostring(a.Completed[1].EarnedBy),
+                    tostring(a.Completed[2].EarnedBy), Keys(a.NotCompleted))
+                return ("%s names=%s %s saved-data=%s"):format(result, names, achievements, Keys(sv.SavedData))
+            end
+            return Case(true) .. " / clearing off: " .. Case(false)
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(settingsScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local recorded = (not isRetail and scenario.RecordedClassic) or scenario.Recorded
+        local target = (not isRetail and scenario.TargetClassic) or scenario.Target
+        local status = got == recorded and "PASS" or "FAIL"
+        local targetMet = got == target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("settings/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, recorded, got, target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- The settings store on its own (Settings/Store.lua through settings-store.lua; docs/work/2026-11-25-settings-store,
+-- requirements 4, 6-8 and 10), headless only: declarations, the three kinds, the two profile systems, the account
+-- scope, change events, WithDefaults and the logout save, each scenario on a fresh store. The same for both clients.
+local storeScenarios = {
+    -- before Load: Get gives the default and a write is an error; an undeclared key or the wrong kind is an error
+    {Name = "store-before-load", Recorded = "get=true loaded=false set=error undeclared=error kind=error",
+        Target = "get=true loaded=false set=error undeclared=error kind=error"},
+    -- only what differs from a default is saved, false included; the holed sort list comes back whole and is saved
+    -- holed again; an object's fields its default lacks (a disabled plugin's tab) survive the logout save
+    {Name = "store-sparse-save",
+        Recorded = 'saved-false=false bool=false/removed num=absent/7 list=3,2,4,5,1 options={["o.sort"]={Priority={[1]=3,[3]=4,[4]=5,[5]=1}},["v.num"]=7} filters={["f.filters"]={Tabs={A={X=false},Plugin={Z=true}}}}',
+        Target = 'saved-false=false bool=false/removed num=absent/7 list=3,2,4,5,1 options={["o.sort"]={Priority={[1]=3,[3]=4,[4]=5,[5]=1}},["v.num"]=7} filters={["f.filters"]={Tabs={A={X=false},Plugin={Z=true}}}}'},
+    -- maps: an entry with no default and nothing saved reads nil; a saved entry nobody registered reads and survives;
+    -- an entry set to its default leaves the file; Entries lists registered and saved; RemoveEntries drops an addon
+    {Name = "store-maps",
+        Recorded = "none=nil unregistered=false has=false/true set=false/removed entries=374=true,500=false tabs=KAF=true,Other=true/KAF=true tab=Ach=true removed={[\"m.events\"]={[500]=false}}",
+        Target = "none=nil unregistered=false has=false/true set=false/removed entries=374=true,500=false tabs=KAF=true,Other=true/KAF=true tab=Ach=true removed={[\"m.events\"]={[500]=false}}"},
+    -- the options profiles: switch, copy, delete, reset; change events for the values that differ, the profile event
+    -- each time; the filter profile and the account values do not move; a deleted or reset profile's objects are not
+    -- written back by the logout save
+    {Name = "store-profiles",
+        Recorded = 'x=3,2,3,1 events=4 changed=4 filter-events=0 filters=Default account=true copy-obj=9 reset-obj=1 profiles=Default,Second/Default other=Default delete-active=error delete-missing=error delete-silent=ok options={Default={}}',
+        Target = 'x=3,2,3,1 events=4 changed=4 filter-events=0 filters=Default account=true copy-obj=9 reset-obj=1 profiles=Default,Second/Default other=Default delete-active=error delete-missing=error delete-silent=ok options={Default={}}'},
+    -- the profiles listed are those that exist and the current one: with Default deleted it is not offered (copy or
+    -- delete would raise on it)
+    {Name = "store-profile-list", Recorded = "Second", Target = "Second"},
+    -- WithDefaults: reads give defaults and fn's own writes, objects are copies of the default, no event, the real
+    -- settings untouched after, also when fn errors; whether a setting was read
+    {Name = "store-with-defaults", Recorded = "read=true inner=1/9/true/7 after=5/2/false events=0 default=1 error=boom/5 noread=false",
+        Target = "read=true inner=1/9/true/7 after=5/2/false events=0 default=1 error=boom/5 noread=false"},
+    -- the logout save is a PLAYER_LOGOUT handler on a frame of its own, made at Load
+    {Name = "store-logout", Recorded = "frames=0/1 registered=yes saved={[\"o.obj\"]={N=4}}", Target = "frames=0/1 registered=yes saved={[\"o.obj\"]={N=4}}"},
+    -- while a failed migration waits for its retry, every key the player sets is recorded (requirement 15), never
+    -- inside WithDefaults
+    {Name = "store-touched", Recorded = "touched=account:a.debug=true,options:Default:m.events=true,options:Default:o.x=true,options:Second:*=true,profileOf:options:Tester - Realm=true",
+        Target = "touched=account:a.debug=true,options:Default:m.events=true,options:Default:o.x=true,options:Second:*=true,profileOf:options:Tester - Realm=true"},
+}
+
+suites.store = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local store = assert(loadfile(scriptDir .. "/settings-store.lua"))()
+    local function List(iterator, state, init)
+        local keys, values = {}, {}
+        for k, v in iterator, state, init do
+            keys[#keys + 1] = k
+            values[k] = v
+        end
+        table.sort(keys, KeyOrder)
+        for n, k in ipairs(keys) do keys[n] = tostring(k) .. "=" .. tostring(values[k]) end
+        return table.concat(keys, ",")
+    end
+    local function Fails(fn, ...) return pcall(fn, ...) and "ok" or "error" end
+    local reads = {
+        ["store-before-load"] = function()
+            local s = store.New(root, { Declarations = { ["a.flag"] = { Default = true }, ["a.map"] = { Kind = "map" } } })
+            local settings = s.Settings
+            return ("get=%s loaded=%s set=%s undeclared=%s kind=%s"):format(tostring(settings.Get("a.flag")),
+                tostring(settings.IsLoaded()), Fails(settings.Set, "a.flag", false), Fails(settings.Get, "a.nope"),
+                Fails(settings.Get, "a.map"))
+        end,
+        ["store-sparse-save"] = function()
+            local saved = {
+                Options = { Profiles = { Default = { ["v.flag"] = false, ["o.sort"] = { Priority = { [1] = 3, [3] = 4, [4] = 5, [5] = 1 } } } } },
+                Filters = { Profiles = { Default = { ["f.filters"] = { Tabs = { Plugin = { Z = true } } } } } },
+            }
+            local s = store.New(root, { Saved = saved, Declarations = {
+                ["v.flag"] = { Default = true }, ["v.bool"] = { Default = true }, ["v.num"] = { Default = 5 },
+                ["o.sort"] = { Kind = "object", Default = { Priority = { 1, 2, 3, 4, 5 }, Reverse = { true, false, false, false, false } } },
+                ["f.filters"] = { Kind = "object", System = "filters", Default = { Tabs = { A = { X = true, Y = false } } } },
+            } })
+            local settings, profile = s.Settings, saved.Options.Profiles.Default
+            local savedFalse = tostring(settings.Get("v.flag"))
+            settings.Set("v.flag", true) -- back to its default: removed
+            settings.Set("v.bool", false)
+            local bool = tostring(profile["v.bool"])
+            settings.Set("v.bool", true)
+            bool = bool .. "/" .. (profile["v.bool"] == nil and "removed" or tostring(profile["v.bool"]))
+            settings.Set("v.num", 5)
+            local num = profile["v.num"] == nil and "absent" or tostring(profile["v.num"])
+            settings.Set("v.num", 7)
+            num = num .. "/" .. tostring(profile["v.num"])
+            local list = table.concat(settings.GetObject("o.sort").Priority, ",")
+            settings.GetObject("f.filters").Tabs.A.X = false
+            s.Logout()
+            return ("saved-false=%s bool=%s num=%s list=%s options=%s filters=%s"):format(savedFalse, bool, num, list,
+                Compact(profile), Compact(saved.Filters.Profiles.Default))
+        end,
+        ["store-maps"] = function()
+            local saved = { Options = { Profiles = { Default = { ["m.events"] = { [500] = false }, ["m.tabs"] = { Other = { T = false } } } } } }
+            local s = store.New(root, { Saved = saved, Declarations = {
+                ["m.events"] = { Kind = "map" }, ["m.tabs"] = { Kind = "map", Depth = 2 },
+            } })
+            local settings, profile = s.Settings, saved.Options.Profiles.Default
+            settings.RegisterEntryDefault("m.events", 374, true)
+            settings.RegisterEntryDefault("m.tabs", "KAF", "Ach", true)
+            local none = tostring(settings.GetEntry("m.events", 999))
+            local unregistered = tostring(settings.GetEntry("m.events", 500))
+            local has = tostring(settings.HasEntry("m.events", 999)) .. "/" .. tostring(settings.HasEntry("m.events", 500))
+            settings.SetEntry("m.events", 374, false)
+            local set = tostring(profile["m.events"][374])
+            settings.SetEntry("m.events", 374, true)
+            set = set .. "/" .. (profile["m.events"][374] == nil and "removed" or "kept")
+            local entries = List(settings.Entries("m.events"))
+            local tabs = List(settings.Entries("m.tabs"))
+            local tab = List(settings.Entries("m.tabs", "KAF"))
+            settings.RemoveEntries("m.tabs", "Other")
+            tabs = tabs .. "/" .. List(settings.Entries("m.tabs"))
+            s.Logout()
+            return ("none=%s unregistered=%s has=%s set=%s entries=%s tabs=%s tab=%s removed=%s"):format(none,
+                unregistered, has, set, entries, tabs, tab, Compact(profile))
+        end,
+        ["store-profiles"] = function()
+            local saved = {
+                Options = { Profiles = { Default = { ["o.x"] = 2 }, Second = { ["o.x"] = 3 } },
+                    ProfileOf = { ["Other - Realm"] = "Second" } },
+            }
+            local s = store.New(root, { Saved = saved, Declarations = {
+                ["o.x"] = { Default = 1 }, ["f.y"] = { Default = "a", System = "filters" },
+                ["acc.debug"] = { Default = false, Scope = "account" }, ["o.obj"] = { Kind = "object", Default = { N = 1 } },
+            } })
+            local settings = s.Settings
+            local events, changed, filterEvents = 0, 0, 0
+            settings.OnChange("o.x", function() events = events + 1 end)
+            settings.OnChange("f.y", function() filterEvents = filterEvents + 1 end)
+            settings.OnProfileChanged("options", function() changed = changed + 1 end)
+            settings.Set("acc.debug", true)
+            local x = {}
+            settings.SetProfile("options", "Second")
+            x[#x + 1] = settings.Get("o.x")
+            settings.GetObject("o.obj").N = 9
+            settings.SetProfile("options", "Default")
+            x[#x + 1] = settings.Get("o.x")
+            local profiles = table.concat(settings.Profiles("options"), ",")
+            settings.CopyProfile("options", "Second")
+            x[#x + 1] = settings.Get("o.x")
+            local copyObj = settings.GetObject("o.obj").N
+            settings.DeleteProfile("options", "Second")
+            profiles = profiles .. "/" .. table.concat(settings.Profiles("options"), ",")
+            settings.ResetProfile("options")
+            x[#x + 1] = settings.Get("o.x")
+            local resetObj = settings.GetObject("o.obj").N
+            settings.Set("o.x", 1) -- no change: no event
+            local deleteActive = Fails(settings.DeleteProfile, "options", "Default")
+            local deleteMissing = Fails(settings.DeleteProfile, "options", "Nope")
+            local deleteSilent = Fails(settings.DeleteProfile, "options", "Nope", true)
+            s.Logout()
+            return ("x=%s events=%d changed=%d filter-events=%d filters=%s account=%s copy-obj=%d reset-obj=%d profiles=%s other=%s delete-active=%s delete-missing=%s delete-silent=%s options=%s"):format(
+                table.concat(x, ","), events, changed, filterEvents, settings.CurrentProfile("filters"),
+                tostring(settings.Get("acc.debug")), copyObj, resetObj, profiles,
+                saved.Options.ProfileOf["Other - Realm"] or "Default", deleteActive, deleteMissing, deleteSilent,
+                Compact(saved.Options.Profiles))
+        end,
+        ["store-profile-list"] = function()
+            local saved = { Options = { Profiles = { Second = {} }, ProfileOf = { ["Tester - Realm"] = "Second" } } }
+            local s = store.New(root, { Saved = saved, Declarations = { ["o.x"] = { Default = 1 } } })
+            return table.concat(s.Settings.Profiles("options"), ",")
+        end,
+        ["store-with-defaults"] = function()
+            local saved = { Options = { Profiles = { Default = { ["o.x"] = 5, ["m.e"] = { [1] = false }, ["o.obj"] = { A = { B = 2 } } } } } }
+            local s = store.New(root, { Saved = saved, Declarations = {
+                ["o.x"] = { Default = 1 }, ["m.e"] = { Kind = "map" }, ["o.obj"] = { Kind = "object", Default = { A = { B = 1 } } },
+            } })
+            local settings = s.Settings
+            settings.RegisterEntryDefault("m.e", 1, true)
+            local events = 0
+            settings.OnChange("o.x", function() events = events + 1 end)
+            local read, inner = settings.WithDefaults(function()
+                local v = settings.Get("o.x")
+                settings.Set("o.x", 9)
+                local v2 = settings.Get("o.x")
+                local obj = settings.GetObject("o.obj")
+                local e = settings.GetEntry("m.e", 1)
+                settings.SetEntry("m.e", 1, false)
+                obj.A.B = 7
+                return v .. "/" .. v2 .. "/" .. tostring(e) .. "/" .. settings.GetObject("o.obj").A.B
+            end)
+            local after = settings.Get("o.x") .. "/" .. settings.GetObject("o.obj").A.B .. "/" .. tostring(settings.GetEntry("m.e", 1))
+            local ok, err = pcall(settings.WithDefaults, function()
+                settings.Set("o.x", 8)
+                error("boom", 0)
+            end)
+            local errorText = (ok and "none" or tostring(err)) .. "/" .. settings.Get("o.x")
+            local noRead = settings.WithDefaults(function() return 1 end)
+            return ("read=%s inner=%s after=%s events=%d default=%d error=%s noread=%s"):format(tostring(read), inner,
+                after, events, settings.Declaration("o.obj").Default.A.B, errorText, tostring(noRead))
+        end,
+        ["store-logout"] = function()
+            local s = store.New(root, { Declarations = { ["o.obj"] = { Kind = "object", Default = { N = 1 } } } })
+            local before = #s.Frames
+            local saved = {}
+            s.Settings.Load(saved, "Tester - Realm")
+            s.Settings.GetObject("o.obj").N = 4
+            s.Logout()
+            local frame = s.Frames[1]
+            return ("frames=%d/%d registered=%s saved=%s"):format(before, #s.Frames,
+                (frame and frame.Events.PLAYER_LOGOUT) and "yes" or "no", Compact(saved.Options.Profiles.Default))
+        end,
+        ["store-touched"] = function()
+            local saved = { MigrationFailed = { Touched = {} } }
+            local s = store.New(root, { Saved = saved, Declarations = {
+                ["o.x"] = { Default = 1 }, ["o.y"] = { Default = 1 }, ["m.events"] = { Kind = "map" },
+                ["a.debug"] = { Default = false, Scope = "account" },
+            } })
+            local settings = s.Settings
+            settings.Set("o.x", 2)
+            settings.SetEntry("m.events", 3, true)
+            settings.Set("a.debug", true)
+            settings.WithDefaults(function() settings.Set("o.y", 2) end)
+            settings.SetProfile("options", "Second")
+            settings.ResetProfile("options")
+            return "touched=" .. List(next, saved.MigrationFailed.Touched)
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(storeScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("store/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
 end
 
 -------------------------------------------------------------------------------------------------

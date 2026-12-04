@@ -1,10 +1,17 @@
 ---
 name: verify-achievement-data
 description: Verifies Krowi_AchievementFilter Lua achievement entries against the WoW game database via wow.tools.local (http://localhost:5000). Use when checking if achievement IDs exist in the game DB, faction splits are correct, title rewards or reward items are properly tagged, or inline `-- Name` comments match live game data.
-version: "1.1.0"
 ---
 
 # Verify Achievement Data
+
+## One achievement first
+
+For a question about one or a few ids (its window, its state, which client has it, where it is placed), start with `Show-Achievement.ps1` instead of reading the data files: it prints the data line and patch key, the snapshot line, the state the real code gives, the categories, zones and other stores per client, and with `-Db` the name, description and builds from the game database (`.claude/tools/README.md`, One achievement).
+
+```powershell
+& ".claude\tools\Show-Achievement.ps1" 5313,8246 -Db
+```
 
 ## Prerequisites
 

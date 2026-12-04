@@ -1,9 +1,4 @@
--- [[ Namespaces ]] --
-local addonName, addon = ...
-
--- [[ Ace ]] --
-addon.Event = {}
-LibStub("AceEvent-3.0"):Embed(addon.Event)
+local _, addon = ...
 
 -- [[ Binding names ]] --
 BINDING_HEADER_KrowiAF = addon.Metadata.Title
@@ -24,27 +19,34 @@ loadHelper:RegisterEvent("PLAYER_ENTERING_WORLD")
 loadHelper:RegisterEvent("ACHIEVEMENT_EARNED")
 
 local function LoadKrowi_AchievementFilter()
+    -- The saved variables' migrations, then the settings store on their result, before anything reads a setting
+    -- (Settings/Migrations.lua, docs/work/2026-11-25-settings-store)
+    addon.Settings.Migrations.Load()
     addon.Diagnostics.Load()
 
     KrowiAF.LoadTabs()
 
     addon.SpecialCategories.InjectDynamicOptions()
-    KrowiAF.InjectEventDataDynamicOptions()
+    addon.Features.BuildOptions() -- every feature's settings, now that every file loaded (Features.lua)
 
     KrowiAF.InjectTabDataDynamicOptions()
     addon.Gui.AchievementFrameHeader:InjectDynamicOptions()
     addon.Filters:InjectDefaults()
     KrowiAF.PluginsApi:InjectPluginOptions()
     addon.Options:Load(true)
+    addon.Features.StartAll() -- the features that are on in this profile (Features.lua), before the rows or the data load
 
     KrowiAF.PluginsApi:LoadPlugins()
 
-    addon.Data.DataIntegrityManager.Load()
     addon.Data.SavedData.Load()
 
     addon.Gui:LoadWithAddon()
 
+    -- Krowi_Util's Icon:Load reads its two settings from addon.Options.db, once: it gets exactly those for that call,
+    -- the live minimap.icon table LibDBIcon keeps and writes into (docs/work/2026-11-25-settings-store, Design)
+    addon.Options.db = { profile = { Minimap = addon.Settings.GetObject("minimap.icon"), ShowMinimapIcon = addon.Settings.Get("minimap.showIcon") } }
     addon.Icon:Load()
+    addon.Options.db = nil
     addon.BrowsingHistory:Load()
 
     -- addon.TooltipData.Load(); -- Temporarily disabled (Issue #300 taint diagnostic build): the 99.4 securecall fix here was confirmed insufficient by a later user report; disabling entirely to confirm/deny this is the taint source before attempting another fix
@@ -54,8 +56,11 @@ end
 
 local function LoadBlizzard_AchievementUI()
     addon.Gui:LoadWithBlizzard_AchievementUI()
+    -- The started features' step once the window exists, where the side buttons always attached, so an error in a later
+    -- step cannot keep them off; it has its own run-once latch and runs each feature under xpcall (Features.lua)
+    addon.Features.AchievementUILoaded()
 
-    if addon.Options.db.profile.Window.Movable then
+    if addon.Settings.Get("window.movable") then
         addon.MakeWindowMovable()
     else
         addon.MakeWindowStatic()
@@ -71,9 +76,14 @@ local function LoadBlizzard_AchievementUI()
 end
 
 local function LoadPlayerLogin()
+    -- Once a session while the settings' move failed and waits for an update (Settings/Migrations.lua, requirement 15)
+    if addon.Settings.Migrations.Failed then
+        print(addon.Metadata.Title .. ": " .. addon.L["Settings Move Failed"])
+    end
+
     addon.Data:LoadOnPlayerLogin()
 
-    if addon.Diagnostics.DebugEnabled() or addon.Options.db.profile.PrintMapInfo then
+    if addon.Diagnostics.DebugEnabled() or addon.Settings.Get("advanced.printMapInfo") then
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
             local mapID = WorldMapFrame.mapID
             print(mapID, addon.GetMapName(mapID))
@@ -83,18 +93,12 @@ local function LoadPlayerLogin()
     addon.ChangeAchievementMicroButtonOnClick()
 end
 
-local function LoadBlizzard_Calendar()
-    addon.EventData.LoadBlizzard_Calendar()
-end
-
-function loadHelper:OnEvent(event, arg1, arg2)
+function loadHelper:OnEvent(event, arg1)
     if event == "ADDON_LOADED" then
         if arg1 == "Krowi_AchievementFilter" then -- This always needs to load
             LoadKrowi_AchievementFilter()
         elseif arg1 == "Blizzard_AchievementUI" then -- This needs the Blizzard_AchievementUI addon available to load
             LoadBlizzard_AchievementUI()
-        elseif arg1 == "Blizzard_Calendar" then
-            LoadBlizzard_Calendar()
         end
     elseif event == "PLAYER_LOGIN" then
         LoadPlayerLogin()
@@ -102,42 +106,14 @@ function loadHelper:OnEvent(event, arg1, arg2)
         if C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
             LoadBlizzard_AchievementUI()
         end
-        if C_AddOns.IsAddOnLoaded("Blizzard_Calendar") then
-            LoadBlizzard_Calendar()
-        end
 
         -- Last, so an error in it cannot stop the loads above; the key bindings are loaded by now and the micro button's
         -- tab is resolved (LoadPlayerLogin)
         addon.Gui:MoveYToMicroButtonTab()
     elseif event == "PLAYER_ENTERING_WORLD" then
-         -- arg1 = isLogin, arg2 = isReload
+        -- The calendar may be readable again on the new map (Data/EventData.lua); the reminders listen for this event
+        -- themselves while their feature is on (docs/work/2026-11-12-event-reminders)
         addon.EventData.ClearCalendarEventsCacheDeferral()
-        local popUpsOptions, chatMessagesOptions, popUpsUpcomingOptions, chatMessagesUpcomingOptions
-        if arg1 then
-            popUpsOptions = addon.Options.db.profile.EventReminders.PopUps.OnLogin
-            chatMessagesOptions = addon.Options.db.profile.EventReminders.ChatMessages.OnLogin
-            popUpsUpcomingOptions = addon.Options.db.profile.EventReminders.PopUps.OnLoginUpcoming
-            chatMessagesUpcomingOptions = addon.Options.db.profile.EventReminders.ChatMessages.OnLoginUpcoming
-        elseif arg2 then
-            popUpsOptions = addon.Options.db.profile.EventReminders.PopUps.OnReload
-            chatMessagesOptions = addon.Options.db.profile.EventReminders.ChatMessages.OnReload
-            popUpsUpcomingOptions = addon.Options.db.profile.EventReminders.PopUps.OnReloadUpcoming
-            chatMessagesUpcomingOptions = addon.Options.db.profile.EventReminders.ChatMessages.OnReloadUpcoming
-        end
-        if arg1 or arg2 then -- Required cause event also is called when zoning in an instance for example
-            C_Timer.After(0, function()
-                C_Timer.After(addon.Options.db.profile.EventReminders.OnLoginDelay, function()
-                    addon.Data.EventScheduler.EnsureData() -- the times of the events from Blizzard's event scheduler, for the reminders below
-                    addon.Gui.EventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions)
-                    addon.Data.EventObserver.Start() -- after the reminders, so nothing it does can stop them; learns the older events' starts, once a session
-                end)
-            end)
-            C_Timer.After(0, function()
-                C_Timer.After(addon.Options.db.profile.EventReminders.OnLoginUpcomingDelay, function()
-                    addon.Gui.EventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsUpcomingOptions, chatMessagesUpcomingOptions)
-                end)
-            end)
-        end
     elseif event == "ACHIEVEMENT_EARNED" then
         addon.OnAchievementEarned(arg1)
     end

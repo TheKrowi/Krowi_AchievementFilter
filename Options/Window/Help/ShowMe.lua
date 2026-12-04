@@ -29,12 +29,11 @@ end
 
 -- The preferred tab of this addon if the player shows it, else the first one shown
 local function ShownTab(preferred)
-    local tabs = addon.Options.db.profile.Tabs[addonName]
-    if tabs[preferred] and tabs[preferred].Show then
+    if addon.Settings.GetEntry("tabs.show", addonName, preferred) then
         return preferred
     end
     for _, name in ipairs(tabPreference) do
-        if tabs[name] and tabs[name].Show then
+        if addon.Settings.GetEntry("tabs.show", addonName, name) then
             return name
         end
     end
@@ -131,19 +130,6 @@ local function NotEarned(id)
     return knownId and not completed
 end
 
-local function HasMountPreview(id)
-    local entries = addon.RewardPreviewData and addon.RewardPreviewData.GetPreviewableEntries(id)
-    if not entries then
-        return false
-    end
-    for _, entry in ipairs(entries) do
-        if entry.RewardPreviewType == KrowiAF.Enum.RewardPreviewType.MountId then
-            return true
-        end
-    end
-    return false
-end
-
 -- Selects the achievement in the window and hands its row on; false without one
 local function ShowAchievement(achievement, func)
     if not achievement then
@@ -153,6 +139,10 @@ local function ShowAchievement(achievement, func)
     KrowiAF_SelectAchievement(achievement)
     WhenRowShown(func)
 end
+
+-- For the Show me scenes the features add (Features.lua AddHelp), which the registry wires as the loop below wires these
+window.ShowMeKit = {CanShow = CanShow, Ready = Ready, PickAchievement = PickAchievement, NotEarned = NotEarned, EarnedByMe = EarnedByMe,
+    ShowAchievement = ShowAchievement, LoadAchievementUI = LoadAchievementUI}
 
 -- The last category of a tab that is not a summary or a flexible special category: on Expansions the current expansion
 local function LastCategory(tab)
@@ -184,7 +174,7 @@ function scenes.tabs(ready)
 end
 
 function scenes.window(ready)
-    local tab = KrowiAF_SavedData.Tabs[addon.Options.db.profile.MicroButtonTab]
+    local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
     KrowiAF_ToggleAchievementFrame(tab.AddonName, tab.Name, nil, true)
     Ready(ready, {Tab = tab.Name})
 end
@@ -251,39 +241,6 @@ function scenes.tooltips(ready, id)
     end)
 end
 
-function scenes.rightclick(ready)
-    return ShowAchievement(PickAchievement(EarnedByMe), function(row, achievement)
-        addon.Gui.RightClickMenu.AchievementMenu:Open(row, achievement)
-        Ready(ready, {Row = row, Achievement = achievement})
-    end)
-end
-
--- The achievement the player tracks, else the one selected in the window, else one not earned yet
-function scenes.popout(ready)
-    LoadAchievementUI()
-    local achievement
-    for _, id in ipairs(addon.Gui.TrackingSlots.GetTrackedIds()) do
-        achievement = achievement or addon.Data.Achievements[id]
-    end
-    achievement = achievement or KrowiAF_AchievementsFrame.SelectionBehavior:GetFirstSelectedElementData() or PickAchievement(NotEarned)
-    if not achievement then
-        return false
-    end
-    local popout = addon.Gui.AchievementPopout:Open(achievement)
-    Ready(ready, {Popout = popout, Achievement = achievement})
-end
-
-function scenes.rewards(ready)
-    local achievement = PickAchievement(function(id) return NotEarned(id) and HasMountPreview(id) end) or PickAchievement(HasMountPreview)
-    return ShowAchievement(achievement, function(row, selected)
-        local frame = KrowiAF_RewardPreview -- the list reuses row frames, so the achievement is checked too
-        if not (frame:IsShown() and frame.Pinned and frame.OwnerButton == row and frame.OwnerAchievementId == selected.Id) then
-            addon.Gui.RewardPreview:TogglePin(row, selected.Id)
-        end
-        Ready(ready, {Row = row, Achievement = selected, Preview = frame})
-    end)
-end
-
 local ebonBladeResearch = 60962 -- Legendary Research of the Ebon Blade, the guide the mockup named
 function scenes.guides(ready)
     local achievement = addon.Data.Achievements[ebonBladeResearch]
@@ -303,26 +260,6 @@ function scenes.calendar(ready)
     LoadAchievementUI()
     KrowiAF_AchievementCalendarFrame:Show()
     Ready(ready, {Calendar = KrowiAF_AchievementCalendarFrame})
-end
-
--- Placeholder reminders, as the Location button shows them (Gui/EventReminder/AlertSystem.lua ShowPlaceholders), for the
--- fade delay. worldFirst: the event list's Show me starts with the world events, the reminders' with the calendar ones.
-local function ShowPlaceholders(ready, worldFirst)
-    local system = addon.Gui.EventReminderAlertSystem
-    if not system.SubSystem then -- reminders were off at login, so there is no alert system to show them in
-        print(addon.Metadata.Title, "-", L["Help Events Off"])
-        return false
-    end
-    local shown = system:ShowPlaceholders(worldFirst, addon.Options.db.profile.EventReminders.PopUps.FadeDelay)
-    Ready(ready, {Shown = shown})
-end
-
-function scenes.events(ready)
-    return ShowPlaceholders(ready, false)
-end
-
-function scenes.eventlist(ready)
-    return ShowPlaceholders(ready, true)
 end
 
 for id, scene in next, scenes do
@@ -487,6 +424,15 @@ if help.maps then
             ReleaseMapButton()
             return true
         end
+        -- Blizzard's Settings window can be brought to the front over the options window (a click on it after Open
+        -- options, Stub.lua), and the button, one strata above the options window, would lie over Settings there: while it
+        -- is open the note shows instead (Krowi, docs/work/2026-11-07-settings-panel-taint). The game menu never shows over
+        -- the options window: every way to it reaches CloseAllWindows first.
+        if SettingsPanel and SettingsPanel:IsShown() then
+            DebugMapState("Blizzard's Settings window is open: the note shows")
+            ReleaseMapButton()
+            return false
+        end
         local delegate, why = MapDelegate()
         if not delegate then
             DebugMapState(why .. ": the note shows")
@@ -541,5 +487,23 @@ if help.maps then
     help.maps.ShowMeNote = function()
         local key = GetBindingKey("TOGGLEWORLDMAP")
         return key and L["Help Maps Press Key"]:format(GetBindingText(key)) or L["Help Maps No Key"]
+    end
+
+    -- Settings shown or hidden while the options window is open: the window draws Show me again, so it goes off and comes
+    -- back at once. Script post-hooks run after Blizzard's own handler and only refresh the addon's window.
+    if SettingsPanel and SettingsPanel.HookScript then
+        local function RefreshShowMe()
+            local controller = window.Controller
+            if controller and controller:IsShown() then
+                controller:Refresh()
+            end
+        end
+        SettingsPanel:HookScript("OnShow", RefreshShowMe)
+        SettingsPanel:HookScript("OnHide", RefreshShowMe)
+    end
+
+    -- For the tests (Tests/Options.lua): whether the secure button lies over Show me now
+    help.maps.SecureLaid = function()
+        return mapButton ~= nil and mapButton:IsShown() and mapButton.Owner ~= nil
     end
 end

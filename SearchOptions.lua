@@ -13,6 +13,5 @@ local defaults = {
     }
 }
 
-function searchOptions:Load()
-    self.db = LibStub("AceDB-3.0"):New("KrowiAF_SearchOptions", defaults, true)
-end
+-- The search toggles follow the filter profile (docs/work/2026-11-25-settings-store), one live table per profile
+addon.Settings.Declare("search", {Kind = "object", System = "filters", Default = defaults.profile})

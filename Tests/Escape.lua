@@ -81,7 +81,7 @@ escape.Scenarios = {
     {Name = "closed-with-button", Shown = {"DataManager"}, CloseFirst = {"DataManager"}, Recorded = {"GameMenu"}, Target = {"GameMenu"}}, -- before 101.0 the proxy stayed shown after the close button, so the next Escape was eaten
     {Name = "closed-with-button-over-achievements", Shown = {"Achievements", "DataManager"}, CloseFirst = {"DataManager"}, Recorded = {}, Target = {}},
     -- The reward preview pinned next to a row (docs/work/2026-10-13-reward-preview-escape). It closes with its window
-    -- (Gui/RewardPreview/RewardPreview.lua). Before 103.0 it never registered for Escape, so one press closed the window and
+    -- (Features/RewardPreview/Window.lua). Before 103.0 it never registered for Escape, so one press closed the window and
     -- the preview went with it (seen in game on Classic 5.5.4 on 2026-10-13); now it closes on its own first, like the
     -- guide panel next to it
     {Name = "reward-preview-over-achievements", Shown = {"Achievements", "RewardPreview"}, Recorded = {"Achievements"}, Target = {"Achievements"}},
@@ -250,10 +250,16 @@ local shownByScenario = {}
 local observations = {}
 escape.Observations = observations -- facts about the client noted while arming, stored with the run
 
+-- The options window by the name the Krowi_Options library gives it (lib.WindowName)
+local function OptionsWindow()
+    local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2", true)
+    return lib and _G[lib.WindowName]
+end
+
 local getters = {
     Tooltip = function() return KrowiAF_FloatingAchievementTooltip end,
-    Options = function() return Krowi_OptionsWindow end,
-    OptionsPicture = function() return Krowi_OptionsWindow and Krowi_OptionsWindow.Lightbox end,
+    Options = function() return OptionsWindow() end,
+    OptionsPicture = function() local window = OptionsWindow() return window and window.Lightbox end,
     Text = function() return KrowiAF_TextFrame end,
     MapVerifier = function() return KrowiAF_MapVerifierFrame end,
     DataManager = function() return KrowiAF_DataManagerFrame end,
@@ -268,6 +274,9 @@ local getters = {
 -- whichever category the window shows. Hidden again by Reset, and its row takes no mouse input
 local previewOwner, previewAchievementId
 local function PinRewardPreview()
+    if not addon.Features.IsStarted("RewardPreview") then -- switched off (Features.lua): the features suite checks it is absent
+        return false, "the reward preview is off"
+    end
     if not AchievementFrame then
         return false, "the achievement window is not loaded; show Achievements first"
     end

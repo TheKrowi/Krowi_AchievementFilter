@@ -22,8 +22,6 @@ KrowiAF_Categories = data.Categories
 -- data.ZonesWithAchievements = {};
 -- KrowiAF_ZonesWithAchievements = data.ZonesWithAchievements;
 
-data.RightClickMenuExtras = {}
-
 data.Maps = {}
 
 data.Events = {}
@@ -120,11 +118,20 @@ function data:RegisterZoneDataTasks()
     end
 end
 
+-- A window opened while the load ran counted its categories before the load was done (the excluded achievements, the
+-- cache), and the categories frame keeps a count until its tab's filters ask for a recount; so every tab recounts at
+-- its next draw
+function data.RecountAfterLoad()
+    for _, tab in next, addon.Tabs do
+        tab.Filters.Refresh = true
+    end
+end
+
 local function PostLoadOnPlayerLogin(self, start)
-    self.EventsLoaded = true -- every event object exists; Data/EventScheduler.lua waits for this, not for the cache build
+    self.EventsLoaded = true -- every event object exists; Features/EventReminders/Data/EventScheduler.lua waits for this, not for the cache build
     self.LoadDiagnostics:Print()
 
-    local custom =LibStub("AceConfigRegistry-3.0"):GetOptionsTable(addon.Metadata.Prefix .. "_Layout", "cmd", "KROWIAF-0.0").args.Summary.args.Summary.args.NumAchievements -- cmd and KROWIAF-0.0 are just to make the function work
+    local custom = addon.Options.Registry.Get(addon.Metadata.Prefix .. "_Layout").args.Summary.args.Summary.args.NumAchievements
     custom.max = #self.AchievementIds
 
     -- self:LoadZoneAchievements();
@@ -133,12 +140,13 @@ local function PostLoadOnPlayerLogin(self, start)
 
     addon.SpecialCategories:Load()
 
-    addon.Gui.AchievementPopout:Load() -- Achievement lookups need self.Achievements populated, so this can't run at ADDON_LOADED
+    addon.Features.DataLoaded() -- the started features' AfterDataLoad: they need self.Achievements populated, so this can't run at ADDON_LOADED
 
     local function PostBuildCache()
         addon.SpecialCategories.LoadData()
         self.IsLoaded = true -- every achievement object exists and the special categories are filled; the test runner waits for this
 
+        self.RecountAfterLoad()
         if AchievementFrame and AchievementFrame:IsShown() then
             addon.Gui:RefreshViewAfterPlayerLogin()
         end
@@ -185,7 +193,10 @@ local cachedZone
 function data.GetCurrentZoneAchievements()
 	diagnostics.Trace("data.GetCurrentZoneAchievements")
 
-    if #addon.SpecialCategories.CurrentZone == 0 then
+    -- The list exists once SpecialCategories:Load runs at the end of the login data load (PostLoadOnPlayerLogin), and the
+    -- window can open before that; the zone cache stays unset, so the first update after the load fills Current Zone
+    local currentZone = addon.SpecialCategories.CurrentZone
+    if not currentZone or #currentZone == 0 then
         return
     end
     if cachedZone == C_Map.GetBestMapForUnit("player") then
@@ -193,9 +204,9 @@ function data.GetCurrentZoneAchievements()
     end
     cachedZone = C_Map.GetBestMapForUnit("player")
     local achievements = addon.GetAchievementsInZone(cachedZone)
-    for i = 1, #addon.SpecialCategories.CurrentZone do
-        local category = addon.SpecialCategories.CurrentZone[i]
-        category.Achievements = addon.Options.db.profile.AdjustableCategories.CurrentZone[i] and achievements or nil
+    for i = 1, #currentZone do
+        local category = currentZone[i]
+        category.Achievements = addon.Settings.GetEntry("categories.shownOnTab", "CurrentZone", i) and achievements or nil
         category.CountsDirty = true
     end
     return true -- Output that the zone has changed
@@ -267,7 +278,7 @@ local function AddAchievementToCategory(categoryID, achId, excludeTracking)
 end
 
 local function AddAchievementsToCategory()
-    local excludeTracking = not addon.Options.db.profile.Categories.TrackingAchievements.DoLoad
+    local excludeTracking = not addon.Settings.Get("categories.trackingAchievements.doLoad")
     for i = 1, #data.AchievementIds do
         local achId = data.AchievementIds[i]
         if addedOutOfOrder[achId] == nil then -- Not yet added

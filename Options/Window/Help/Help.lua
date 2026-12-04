@@ -29,7 +29,14 @@ local function Heading(text)
     return {Heading = text}
 end
 
+-- text: a string, or a function returning one, called each time the block's Text is read, so a line that names a setting
+-- follows it (the pane reads a section's blocks every time it draws them, WindowHelp.lua ShowSectionHelp)
 local function Text(text)
+    if type(text) == "function" then
+        return setmetatable({}, {__index = function(_, key)
+            if key == "Text" then return text() end
+        end})
+    end
     return {Text = text}
 end
 
@@ -57,11 +64,16 @@ local function RetailOnly(block)
     return isMainline and block or nil
 end
 
+-- For the help pages the features add (Features.lua AddHelp)
+window.HelpBlocks = {Picture = Picture, Heading = Heading, Text = Text, Term = Term, Blocks = Blocks, RetailOnly = RetailOnly}
+
 local completedIcon, notCompletedIcon, noLongerIcon = "|T136814:0|t", "|T136815:0|t", "|T136813:0|t" -- as the tooltip draws them
 
--- The rows' markers stand before the lines that explain them (Krowi_Options' Markup); the reload line reuses the hover
--- text's string (docs/work/2026-10-31-options-markers)
-local markup = KROWI_LIBMAN:GetLibrary("Krowi_Options_1").Markup
+-- The rows' markers stand before the lines that explain them (Krowi_Options' Markup); the reload line is the library's
+-- phrase, the one its hover text shows (docs/work/2026-10-31-options-markers). Not Krowi_Util's: that one is orange on
+-- every client but English, where AceLocale keeps enUS.lua's plain text (code review of PR #395).
+local optionsLib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+local markup = optionsLib.Markup
 
 help.overview = {
     Title = L["Help Overview Title"],
@@ -69,7 +81,7 @@ help.overview = {
         Text(L["Help Overview Hover"]),
         Text(L["Help Overview Sections"]),
         Text(markup.Changed .. " " .. L["Help Overview Changed"]),
-        Text(markup.Reload .. " " .. addon.Util.L["Requires a reload"]),
+        Text(markup.Reload .. " " .. optionsLib.GetStrings().NeedsReload),
         Text(L["Help Overview New"])
     )
 }
@@ -200,36 +212,6 @@ help.tooltips = {
     )
 }
 
-help.rightclick = {
-    Title = L["Right Click Menu"],
-    Blocks = Blocks(
-        Picture("MenuMain"),
-        Term(L["Wowhead"], L["Help Right Click Wowhead"]),
-        Term(L["Go to"], L["Help Right Click Go To"]),
-        Term(L["Xu-Fu's Pet Guides"], L["Help Right Click Xu Fu"]),
-        Term(L["Transmog Sets"], L["Help Right Click Transmog"]),
-        RetailOnly(Term(L["Guide"], L["Help Right Click Guide"])),
-        Term(L["More"], L["Help Right Click More"])
-    )
-}
-
-help.popout = {
-    Title = L["Pop Out"],
-    Blocks = Blocks(
-        Picture("PopOut"),
-        Text(L["Help Popout Intro"]),
-        Term(L["Close On Earn"], L["Help Popout Close On Earn"])
-    )
-}
-
-help.rewards = {
-    Title = L["Reward Preview"],
-    Blocks = Blocks(
-        Picture("RewardPreview"),
-        Text(L["Help Rewards Intro"])
-    )
-}
-
 help.guides = {
     Title = L["Guides"],
     Blocks = Blocks(
@@ -266,24 +248,6 @@ help.criteria = {
     Title = L["Criteria"],
     Blocks = Blocks(
         Text(L["Help Criteria Off"])
-    )
-}
-
-help.events = {
-    Title = L["Event Reminders"],
-    Blocks = Blocks(
-        Picture("Reminders"),
-        Text(L["Help Events Intro"]),
-        Term(L["Help Shared Click"], L["Help Events Click"]),
-        Term(L["Help Shared Right Click"], L["Help Events Right Click"]),
-        Term(L["Help Events Time Term"], L["Help Events Time"])
-    )
-}
-
-help.eventlist = {
-    Title = L["Help Eventlist Title"],
-    Blocks = Blocks(
-        Text(L["Help Eventlist Intro"])
     )
 }
 

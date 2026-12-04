@@ -9,16 +9,25 @@ local options = addon.Tests.Options
 -- .claude/tools/headless/options-env.lua. Recorded is the behaviour of the current code; a scenario passes when the
 -- code still behaves that way. Target is the desired behaviour; a scenario whose Recorded differs from Target is open.
 -- These scenarios are stage 2's regression suite: the definition format that replaces AceConfig must keep them green.
+-- The suite is this addon's own (docs/work/2026-11-06-options-tests-move): its options and their mapping into the
+-- window, defaults, the move of Y at login, its window config and help content, the plugin groups, and a smoke through
+-- Krowi_Options' public surface. The library tests its own internals (search, row and card geometry, the window's
+-- frames, hover help, tabs, sizes, strings, globals) in Krowi_Libraries\Krowi_Options: its test addon
+-- Tests/Krowi_OptionsTests (/kotest, which hosts the library without this addon) and its headless suites in
+-- Tests/headless.
 
 local function Model()
     return addon.Options.Window and addon.Options.Window.Model
 end
 
--- AceConfigDialog:AddToBlizOptions keeps every page it adds under BlizOptions[appName]
+-- AceConfigDialog:AddToBlizOptions keeps every page it adds under BlizOptions[appName]. The addon no longer loads it
+-- (docs/work/2026-11-25-leave-acegui), so it is asked silently: without it no page can be added, and when another addon
+-- loads it the count still proves the addon added none.
 local function CountKafPages()
-    local pages = LibStub("AceConfigDialog-3.0").BlizOptions or {}
+    local dialog = LibStub("AceConfigDialog-3.0", true)
+    local pages = dialog and dialog.BlizOptions or {}
     local n = 0
-    for _, app in ipairs({ addon.Metadata.Title, "KrowiAF_Layout", "KrowiAF_EventReminders", "KrowiAF_Profiles", "KrowiAF_Plugins", "KrowiAF_Credits" }) do
+    for _, app in ipairs({ addon.Metadata.Title, "KrowiAF_Layout", "KrowiAF_Profiles", "KrowiAF_Plugins", "KrowiAF_Credits" }) do
         if pages[app] then n = n + 1 end
     end
     return n
@@ -63,56 +72,42 @@ local function MoveYAtLogin(case)
     return ("y=%s pending=%s saved=%s"):format(keys.Y, tostring(setUp.YBindingPending), saved)
 end
 
--- The window's tabs, one per addon that registered with Krowi_Options (docs/work/2026-10-30-options-settings-look)
-local function TabNames(lib)
-    local names = {}
-    for _, tab in ipairs(lib.Tabs) do names[#names + 1] = tab.Config.TabName end
-    return Join(names)
-end
-
-local function GroupNames(groups)
-    local names = {}
-    for _, group in ipairs(groups) do names[#names + 1] = group.Tab.Config.TabName end
-    return Join(names)
-end
-
--- A second addon's tab, registered for the scenario and taken away again: the tab order, the window's state that every
--- addon keeps (written to each one's saved table), and a search of the open tab or of every tab
-local function SecondTab(lib)
-    local saved = {}
-    local tab = lib.CreateWindow({
-        TabName = "Zz Test",
-        Saved = saved,
-        Search = function(text) return { { SectionId = "test", Path = "Zz Test", Label = "Zz " .. text } } end,
-    })
-    local ok, line = pcall(function()
-        local tabs = TabNames(lib)
-        lib.SetShared("TestShared", true)
-        local kaf = addon.Options.Window.Controller:GetSaved()
-        local shared = (kaf.TestShared and saved.TestShared) and "both" or ("kaf=" .. tostring(kaf.TestShared) .. ",test=" .. tostring(saved.TestShared))
-        lib.SetShared("TestShared", nil)
-        local open = GroupNames(lib.Search("Tooltip", false, tab))
-        local all = GroupNames(lib.Search("Tooltip", true, tab))
-        return ("tabs=%s shared=%s open=%s all=%s"):format(tabs, shared, open, all)
-    end)
-    tab:Unregister()
-    if not ok then error(line, 0) end
-    return line .. " after=" .. TabNames(lib)
-end
-
--- Where a row's name and controls stand, as x from the row's left, in the right-hand column
--- (docs/work/2026-11-02-options-widths), on the game's 635 rows and the 619 left while the section list shows its scroll
--- bar; the name's left at indent 0 and 1
-local rowControls = { "Toggle", "Range", "Select", "Execute", "Input", "Key", "Sub", "TabArrows" }
-local function RowGeometryLine(lib)
-    local parts = {}
-    for _, width in ipairs({ 635, 619 }) do
-        local flat, indented = lib.RowGeometry(0), lib.RowGeometry(1)
-        local line = { ("name %g/%g-%g"):format(lib.RowX(flat.NameLeft, width), lib.RowX(indented.NameLeft, width), lib.RowX(flat.NameRight, width)) }
-        for _, key in ipairs(rowControls) do line[#line + 1] = ("%s %g"):format(key, lib.RowX(flat[key], width)) end
-        parts[#parts + 1] = ("column %d [%s]"):format(width, table.concat(line, " "))
+-- The headings of every section that have nothing under them on this client, and the All / None rows whose options are
+-- all hidden, as section/heading. A heading's rows end at the next heading, a sub-heading's also at the next sub-heading;
+-- a note is a row (About's credits are notes), an All / None row is not one of its own.
+local contentKinds = { Note = true, Grid = true, TabList = true, Link = true, Cards = true }
+local function EmptyHeadings()
+    local window = addon.Options.Window
+    local empty = {}
+    for _, section in ipairs(window.Map.Sections) do
+        local header, subHeading
+        local function Close(heading)
+            if heading and not heading.Filled then empty[#empty + 1] = section.Id .. "/" .. heading.Text end
+        end
+        for _, element in ipairs(window.Source.Elements(section)) do
+            local kind = element.Kind
+            if kind == "Header" then
+                Close(subHeading)
+                Close(header)
+                header, subHeading = { Text = element.Text }, nil
+            elseif kind == "SubHeading" then
+                Close(subHeading)
+                subHeading = { Text = element.Text }
+            elseif kind == "Sub" then
+                local shown = false
+                for _, member in ipairs(element.Members or {}) do
+                    if not member:IsHidden() then shown = true end
+                end
+                if not shown then empty[#empty + 1] = section.Id .. "/" .. element.Text end
+            elseif contentKinds[kind] or (kind == "Option" and not element.Option:IsHidden()) then
+                if header then header.Filled = true end
+                if subHeading then subHeading.Filled = true end
+            end
+        end
+        Close(subHeading)
+        Close(header)
     end
-    return table.concat(parts, " ")
+    return #empty == 0 and "none" or table.concat(empty, ",")
 end
 
 -- The rows under one of a section's headings (docs/work/2026-11-02-options-widths): each row's option key, and the
@@ -132,6 +127,65 @@ local function RowsUnder(sectionId, header)
     return table.concat(rows, " ")
 end
 
+-- Per feature section (one whose first entry is a feature's switch, Features.lua): whether the first option drawn is the
+-- switch, and whether with the switch off every other option is disabled and the switch is not
+local function FeatureSectionsLine()
+    local window, features = addon.Options.Window, addon.Features
+    local source = window.Source
+    local n = { sections = 0, first = 0, greyed = 0 }
+    for _, section in ipairs(window.Map.Sections) do
+        local entry = section.Groups and section.Groups[1] and section.Groups[1].Entries and section.Groups[1].Entries[1]
+        local name = entry and entry.Path and entry.Path:match("^Features%.args%.([^.]+)%.args%.Enabled$")
+        if name then
+            n.sections = n.sections + 1
+            local rows = {}
+            for _, element in ipairs(source.Elements(section)) do
+                if element.Option then tinsert(rows, element.Option) end
+                if element.With then tinsert(rows, element.With) end
+            end
+            local switch = rows[1]
+            if switch and switch.Info[#switch.Info] == "Enabled" and switch.Info[#switch.Info - 1] == name then
+                n.first = n.first + 1
+            end
+            local was = features.GetSwitch(name)
+            features.SetSwitch(name, false)
+            local greyed = switch ~= nil and not switch:IsDisabled() and #rows > 1
+            for i = 2, #rows do
+                if not rows[i]:IsDisabled() then greyed = false end
+            end
+            features.SetSwitch(name, was)
+            if greyed then n.greyed = n.greyed + 1 end
+        end
+    end
+    return ("sections=%d switch-first=%d greyed-when-off=%d"):format(n.sections, n.first, n.greyed)
+end
+
+-- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
+-- cards take, and what fills each card's picture area and line
+local function OverviewLine()
+    local window = addon.Options.Window
+    local groups = {}
+    for _, group in ipairs(window.Map.Groups) do groups[group.Name] = true end
+    local n = { links = 0, cards = 0, rows = 0, pictures = 0, icons = 0, lines = 0 }
+    local optionsLib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+    local columns = (optionsLib.Internal or optionsLib).CardColumns
+    local under = false
+    for _, element in ipairs(window.Controller.Config.GetElements("overview")) do
+        if element.Kind == "Header" then under = groups[element.Text] or false end
+        if under and element.Kind == "Link" then
+            n.links = n.links + 1
+        elseif under and element.Kind == "Cards" then
+            n.cards = n.cards + #element.Cards
+            n.rows = n.rows + math.ceil(#element.Cards / columns)
+            for _, card in ipairs(element.Cards) do
+                if card.Picture then n.pictures = n.pictures + 1 elseif card.Icon then n.icons = n.icons + 1 end
+                if card.Text and card.Text ~= "" then n.lines = n.lines + 1 end
+            end
+        end
+    end
+    return ("links=%d cards=%d rows=%d pictures=%d icons=%d lines=%d"):format(n.links, n.cards, n.rows, n.pictures, n.icons, n.lines)
+end
+
 -- Observe: a function returning the line's value, or nil and the reason it could not run
 options.Scenarios = {
     {Name = "settings-entry",
@@ -143,13 +197,15 @@ options.Scenarios = {
         Target = "pages=0 stub=yes"},
     {Name = "options-registered",
         Observe = function()
-            local registry = LibStub("AceConfigRegistry-3.0")
+            -- the addon's own registry, which replaced AceConfig's (docs/work/2026-11-25-leave-aceconfig)
             local n = 0
-            for _, app in ipairs({ addon.Metadata.Title, "KrowiAF_Layout", "KrowiAF_EventReminders", "KrowiAF_Profiles", "KrowiAF_Plugins", "KrowiAF_Credits" }) do
-                if registry:GetOptionsTable(app, "cmd", "KROWIAF-0.0") then n = n + 1 end
+            for _, app in ipairs({ addon.Metadata.Title, "KrowiAF_Layout", "KrowiAF_Profiles", "KrowiAF_Plugins", "KrowiAF_Credits", "KrowiAF_Features" }) do
+                if addon.Options.Registry.Get(app) then n = n + 1 end
             end
             return ("apps=%d"):format(n)
         end,
+        -- apps=6 before the Features page (docs/work/2026-11-08-feature-split-poc), 7 until Event reminders' own page went into
+        -- it (docs/work/2026-11-12-event-reminders)
         Recorded = "apps=6",
         Target = "apps=6"},
     {Name = "every-option-mapped-once",
@@ -181,10 +237,24 @@ options.Scenarios = {
         -- The key binding options' keys carry an auto-numbered order (Binding523Key1): removing the tutorial button
         -- (2026-10-25) took one number out and moved them all, c7f9546a / 3ffe49dd before. Stage 2 gives them fixed ids.
         -- #188 added Position applies to and Hide placeholders (406 / 302 before, 8bb98662 / 06ba645e)
-        Recorded = "options=408 hash=13b38c99",
-        Target = "options=408 hash=13b38c99",
-        RecordedClassic = "options=304 hash=122eff6c",
-        TargetClassic = "options=304 hash=122eff6c"},
+        -- The feature split added Reward preview's switch and moved its six rows under Features.args.RewardPreview
+        -- (408 / 304 before, 13b38c99 / 122eff6c; docs/work/2026-11-08-feature-split-poc)
+        -- The right-click menu's switch added and its three rows moved under Features.args.RightClickMenu (409 / 305
+        -- before, 8e6ec075 / 50b2fed1; docs/work/2026-11-09-right-click-menu)
+        -- Pop Out's switch added, its rows moved under Features.args.PopOut with a button to Keys and clicks, its modifier
+        -- row and a button to its section put into General's Modifiers group, the empty spacer row gone (410 / 306 before,
+        -- bfbb66bf / 86480864; docs/work/2026-11-09-pop-out). Event reminders' rows moved under Features.args.EventReminders, its
+        -- Enable row became the registry's switch and a button to it joined, beside it (414 / 310 before, 69ad48db / 87a98b80;
+        -- docs/work/2026-11-12-event-reminders). Its look gate renamed its rows and moved Side Buttons Beside under
+        -- Reminders (abdb0fd0 / 9fcc188e before). The dead Experimental page and its one toggle, Collections Achievement
+        -- Window, taken out, which also moved the key binding keys' numbers by three (415 / 311 before, 34c0493f / 28b151fd;
+        -- docs/work/2026-11-13-dead-collections-binding). The WoW's 10th Anniversary reminder toggle (Other, id 514) became
+        -- WoW's Anniversary under Holidays (id 467, the first of every anniversary's calendar ids; 88087335 before;
+        -- docs/work/2026-11-21-wows-anniversary-event)
+        Recorded = "options=414 hash=723de62c",
+        Target = "options=414 hash=723de62c",
+        RecordedClassic = "options=310 hash=83fced41",
+        TargetClassic = "options=310 hash=83fced41"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -225,6 +295,19 @@ options.Scenarios = {
         end,
         Recorded = "visible-retail-only=0",
         Target = "visible-retail-only=0"},
+    -- No heading without rows under it, and no All / None row with nothing to switch (Krowi on Mists, 2026-11-04: Reminder
+    -- events' World Events and Other calendar events headings, whose options are all Retail-only)
+    {Name = "no-empty-headings",
+        Observe = function()
+            if not (addon.Options.Window and addon.Options.Window.Map) then return "no window" end
+            return EmptyHeadings()
+        end,
+        Recorded = "none",
+        Target = "none",
+        -- before the map marked them Retail as headings: eventlist/All other calendar events, eventlist/Other calendar events
+        -- and the six eventlist/World Events: <expansion> headings
+        RecordedClassic = "none",
+        TargetClassic = "none"},
     -- Issue #197: a new install moves Y from Blizzard's Toggle Achievements to the micro button's tab once the key bindings
     -- are loaded. The headless load is a new install, with the bindings loaded as the game loads them (none at
     -- ADDON_LOADED, the account's set by PLAYER_LOGIN); a game session is not, so the game skips this one
@@ -270,47 +353,50 @@ options.Scenarios = {
         Observe = function() return MoveYAtLogin({Command = "TOGGLEACHIEVEMENT"}) end, -- the micro button opens Blizzard's own tab
         Recorded = "y=TOGGLEACHIEVEMENT pending=nil saved=none",
         Target = "y=TOGGLEACHIEVEMENT pending=nil saved=none"},
-    -- One window for every Krowi addon, a tab each; KAF alone registers today (docs/work/2026-10-30-options-settings-look)
+    -- One window for every Krowi addon, a tab each (docs/work/2026-10-30-options-settings-look): this addon's tab is in
+    -- the registry under its name, whatever tabs other addons add (the library's test addon adds its own). The registry's
+    -- order and the other tabs are the library's to test (Krowi_Options' window-tabs and window-second-tab).
     {Name = "window-tabs",
         Observe = function()
-            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-            if not lib.Tabs then return "no tab registry" end
-            return "tabs=" .. TabNames(lib)
+            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+            local tabs = (lib.Internal or lib).Tabs
+            if not tabs then return "no tab registry" end
+            local names = {}
+            for _, tab in ipairs(tabs) do
+                if tab == addon.Options.Window.Controller then names[#names + 1] = tab.Config.TabName end
+            end
+            return "tabs=" .. Join(names)
         end,
-        Recorded = "tabs=Achievement Filter", -- "no tab registry" before the tabs
+        -- "no tab registry" before the tabs; until 2026-11-06 the whole list, so another addon's tab failed it
+        -- ("tabs=Achievement Filter,Options Test" with the library's test addon in game)
+        Recorded = "tabs=Achievement Filter",
         Target = "tabs=Achievement Filter"},
-    {Name = "window-second-tab",
+    -- The window's texts are Krowi_Options' own (docs/work/2026-11-04-krowi-options-library): this addon's config passes
+    -- none. This addon's half only; the library's half, its strings with none empty, is Krowi_Options' library-strings.
+    {Name = "library-strings",
         Observe = function()
-            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-            if not lib.Tabs then return "no tab registry" end
-            return SecondTab(lib)
+            return "config=" .. (addon.Options.Window.Controller.Config.Strings and "yes" or "no")
         end,
-        Recorded = "tabs=Achievement Filter,Zz Test shared=both open=Zz Test all=Achievement Filter,Zz Test after=Achievement Filter", -- "no tab registry" before the tabs
-        Target = "tabs=Achievement Filter,Zz Test shared=both open=Zz Test all=Achievement Filter,Zz Test after=Achievement Filter"},
-    -- The game's Options window's sizes (docs/work/2026-11-02-options-widths): its width with the help pane added, and
-    -- the rows' names and controls in the right-hand column
-    {Name = "window-width",
+        -- "strings=22 empty=0 config=no" with the library's half until 2026-11-06; "no strings of its own" with
+        -- Krowi_Options 1, whose 22 texts this addon passed
+        Recorded = "config=no",
+        Target = "config=no"},
+    -- The Overview's legend explains the reload arrow with the very line the hover text shows (code review of PR #395).
+    -- It used Krowi_Util's phrase, which is orange on every client but English, while the library's hover text is plain:
+    -- the two differed on those clients only, so this English run cannot show it.
+    {Name = "help-reload-line",
         Observe = function()
-            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-            if not lib.WindowWidth then return "resizable from 1000x560" end
-            return ("open=%d collapsed=%d"):format(lib.WindowWidth(false), lib.WindowWidth(true))
+            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+            local prefix = lib.Markup.Reload .. " "
+            for _, block in ipairs(addon.Options.Window.Help.overview.Blocks) do
+                if block.Text and block.Text:sub(1, #prefix) == prefix then
+                    return block.Text:sub(#prefix + 1) == lib.GetStrings().NeedsReload and "the hover text" or "another text"
+                end
+            end
+            return "no reload line"
         end,
-        Recorded = "open=1300 collapsed=950", -- "resizable from 1000x560" before the game's width
-        Target = "open=1300 collapsed=950"},
-    {Name = "row-geometry",
-        Observe = function()
-            local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-            if not lib.RowGeometry then return "column 300 from the right, names from 16" end
-            return RowGeometryLine(lib)
-        end,
-        -- "column 300 from the right, names from 16" before the game's sizes; the column's Select 315 before Krowi's look in
-        -- game, and the game's placement from the row's centre beside it until Krowi kept the column (2026-11-02)
-        Recorded = "column 635 [name 16/36-293 Toggle 305 Range 305 Select 323.5 Execute 305 Input 311 Key 305 Sub 305 TabArrows 305]"
-            .. " column 619 [name 16/36-277 Toggle 289 Range 289 Select 307.5 Execute 289 Input 295 Key 289 Sub 289 TabArrows 289]",
-        -- Krowi's look in game (2026-11-02): the dropdown's left arrow on the check boxes' line, 2.5 in as the game has it,
-        -- and the input box 6 in from it, so its border starts on that line
-        Target = "column 635 [name 16/36-293 Toggle 305 Range 305 Select 323.5 Execute 305 Input 311 Key 305 Sub 305 TabArrows 305]"
-            .. " column 619 [name 16/36-277 Toggle 289 Range 289 Select 307.5 Execute 289 Input 295 Key 289 Sub 289 TabArrows 289]"},
+        Recorded = "the hover text",
+        Target = "the hover text"},
     -- Krowi (2026-11-02): each window's reset button after its Remember check box, named as its own row was
     {Name = "position-rows",
         Observe = function() return RowsUnder("window", addon.L["Position"]) end,
@@ -323,27 +409,35 @@ options.Scenarios = {
         Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
             .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"
             .. " DataManagerRememberLastPosition+DataManagerResetPosition[Reset position]"},
-    -- A button that belongs to a check box is found as its check box's row
-    {Name = "search-reset-position",
-        Observe = function()
-            local labels = {}
-            for _, result in ipairs(Model().Search(addon.L["Reset position"])) do
-                if result.OptionId then labels[#labels + 1] = result.Label end
-            end
-            return Join(labels)
-        end,
-        Recorded = "Remember Achievement Window position,Remember Achievement Calendar position,Remember Data Manager position",
-        Target = "Remember Achievement Window position,Remember Achievement Calendar position,Remember Data Manager position"},
     -- Krowi (2026-11-02): the threshold's slider after the Force two columns check box, as the game's Mouse Sensitivity
     {Name = "objectives-rows",
         Observe = function() return RowsUnder("achievements", addon.L["Objectives"]) end,
         Recorded = "ForceTwoColumns+ForceTwoColumnsThreshold CriteriaBehaviour", -- a row each before
         Target = "ForceTwoColumns+ForceTwoColumnsThreshold CriteriaBehaviour"},
-    -- Krowi (2026-11-02): the pop outs' delay and snap distance after their check boxes
+    -- Krowi (2026-11-02): the pop outs' delay and snap distance after their check boxes. Since Pop Out is a feature
+    -- (docs/work/2026-11-09-pop-out) its section is one group under the switch, Buttons and Appearance its sub-headings,
+    -- and the modifier comes first with its button to Keys and clicks
     {Name = "popout-rows",
         Observe = function() return RowsUnder("popout", addon.L["Pop Outs"]) end,
-        Recorded = "PersistAcrossSessions RememberSize RememberLastPosition DefaultWidth CloseOnEarn+CloseOnEarnDelay EnableSnapping+SnapDistance", -- a row each before
-        Target = "PersistAcrossSessions RememberSize RememberLastPosition DefaultWidth CloseOnEarn+CloseOnEarnDelay EnableSnapping+SnapDistance"},
+        Recorded = "Enabled Modifier+GoToKeys[Go to Keys and clicks] PersistAcrossSessions RememberSize RememberLastPosition DefaultWidth CloseOnEarn+CloseOnEarnDelay EnableSnapping+SnapDistance AutoHideCloseButton AutoHideResizeButton FadeWhenNotHovered FadedOpacity FadeSpeed",
+        Target = "Enabled Modifier+GoToKeys[Go to Keys and clicks] PersistAcrossSessions RememberSize RememberLastPosition DefaultWidth CloseOnEarn+CloseOnEarnDelay EnableSnapping+SnapDistance AutoHideCloseButton AutoHideResizeButton FadeWhenNotHovered FadedOpacity FadeSpeed"},
+    -- Krowi (2026-11-02): Overview shows each group's sections as cards, three to a row, with the section's first help
+    -- picture or, without one, a game icon, and a line on what it covers; Achievement guides has no picture on Mists
+    {Name = "overview-cards",
+        Observe = OverviewLine,
+        Recorded = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22",
+        Target = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22",
+        TargetClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22"},
+    -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
+    -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
+    -- in the profile directly, without its setter, and put back
+    -- (one section until the right-click menu became the second feature, docs/work/2026-11-09-right-click-menu; two until
+    -- Pop Out, docs/work/2026-11-09-pop-out)
+    {Name = "feature-sections",
+        Observe = FeatureSectionsLine,
+        Recorded = "sections=4 switch-first=4 greyed-when-off=4",
+        Target = "sections=4 switch-first=4 greyed-when-off=4"},
 }
 
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
@@ -391,27 +485,31 @@ end
 
 -- [[ Game only: the window itself ]] --
 
--- After the scenarios the suite drives the real window, the /kevutest way (Krowi_ExtendedVendorUI): each step sets a state
--- through the window's own functions, names itself in a banner over the window, checks what the window shows and takes a
--- screenshot, which Read-GameTests.ps1 pairs with its file.
---   open: /kaf opens the window where the landing rule says (the first open after a /reload also builds it)
---   tabs: a tab per addon that registered with the window, this addon's selected, under the game's Options title
---     (docs/work/2026-10-30-options-settings-look)
---   section-<id>: Overview and every section draw their rows, and every drawn check box, slider and text box shows its
---     option's value
---   toggle, range, input: one row of each changed through its own control: the value is stored, and the changed line and
---     the footer's count follow it; toggle-reset: the toggle's row shows its arrow on enter, before the name, and the
---     arrow sets the option back to its default (docs/work/2026-10-31-options-markers)
---   search: a search lists results; pane: the help pane collapses to its strip; close: the close button hides the window
--- At the end every value the steps changed and the window's saved state (place, pane, last section, the sections seen,
--- which the walk marks) are put back, and the addon's Lua errors of the session are reported from BugGrabber. Combat
--- stops the run; the values go back once it ends.
+-- After the scenarios the suite opens the real window, the /kevutest way (Krowi_ExtendedVendorUI): each step sets a
+-- state, names itself in a banner over the window, checks what the window shows and takes a screenshot, which
+-- Read-GameTests.ps1 pairs with its file. The steps reach the window only through Krowi_Options' public surface (a tab's
+-- Open, Toggle, IsShown, GetFrame and GetSaved, and lib.WindowName; Krowi_Options.lua's header), so a change inside the
+-- library cannot break them; the window's own steps are the library's (Tests/Krowi_OptionsTests in Krowi_Options).
+--   open: /kaf opens the window on this addon's tab, on the section its Landing names (the first open after a /reload
+--     also builds it)
+--   close: the tab's Toggle hides it again
+--   settings-menu, settings-open, settings-showme, settings-close, settings-return, settings-showme-back: the Maps
+--     help's Show me while Blizzard's Settings window or the game menu is open, through real clicks on Blizzard's own
+--     buttons (docs/work/2026-11-07-settings-panel-taint; Game only: Blizzard's Settings window and the game menu, below).
+--     These also read the window's own frames (Show me, its note, the help pane's state) and the map route's test seam.
+--     A click comes from Krowi_ClaudeKit's marker addon (KrowiGameInput.ClickAt) or the player, within 30 s a step.
+-- /kaftest options <what> runs only some steps (SelectSteps, at the end of the file): the set smoke (what
+-- Krowi_ClaudeKit's two-copy release gate runs), a step's name, the start of names (settings: the six above), or a
+-- step's number in the banner, each with the steps it builds on and the open first.
+-- At the end this addon's saved table for the window (the shared Window block, LastSection and Seen) goes back as it was
+-- before the run, through the tab's GetSaved (restore), the window is open or closed as before the run, and the addon's
+-- Lua errors of the session are reported from BugGrabber (lua-errors). Combat stops the run; the saved state goes back
+-- once it ends.
 
 local settle = 1 -- a state change -> its check and screenshot
 local afterShot = 1 -- a screenshot -> the next step
-local toggleId = "Layout.args.Header.args.General.args.CenterHeader"
-local rangeId = "Layout.args.Categories.args.Indentation.args.Indentation"
-local inputId = "Layout.args.Achievements.args.TemporarilyObtainable.args.StartTimeAndEndTime.args.Custom"
+local mouseWait, pollEvery = 30, 0.25 -- a step that needs a click or the mouse waits this long, looking this often
+local clickHold = 1 -- a click the kit made -> when it counts as one that changed nothing
 
 local live -- the run in progress
 local runToken = 0 -- bumped by every stop, so a stopped run's timers do nothing
@@ -436,8 +534,9 @@ local function After(seconds, func)
     end)
 end
 
+-- The options window by the name its library gives it (lib.WindowName)
 local function Window()
-    return Krowi_OptionsWindow
+    return _G[KROWI_LIBMAN:GetLibrary("Krowi_Options_2").WindowName]
 end
 
 local function DeepCopy(value)
@@ -451,426 +550,431 @@ local function DeepCopy(value)
     return copy
 end
 
--- The section that draws an option, and the option
-local function FindOption(optionId)
-    local window = addon.Options.Window
-    for _, section in ipairs(window.Map.Sections) do
-        for _, element in ipairs(window.Source.Elements(section)) do
-            if element.Option and element.Option.Id == optionId then
-                return section.Id, element.Option
-            end
-        end
+-- [[ Game only: Blizzard's Settings window and the game menu, by real clicks ]] --
+
+-- docs/work/2026-11-07-settings-panel-taint: the Maps help's Show me while Blizzard's Settings window (SettingsPanel,
+-- HIGH) is open. The map route's see-through secure button lies one strata above this window (DIALOG), so above Settings;
+-- while Settings is shown the route is to answer false and lay nothing (Show me hidden, the Maps help's note shown), and
+-- to lay it again once Settings is gone. The game menu is left alone (it never shows over this window: every way to it
+-- reaches CloseAllWindows first); the steps only pass through it. Test code never opens, closes or hides a
+-- Blizzard window and never calls into one: it only reads them (shown, children, texts, levels). Every change to them
+-- comes from one real click per step, asked of Krowi_ClaudeKit's marker addon (KrowiGameInput.ClickAt, which serves a
+-- request once) or made by the player within mouseWait. A click is asked only on a button found and checked right
+-- before: the micro menu's game menu button, the game menu's Options and Return to Game (found among the menu's
+-- buttons by their text), and Settings' Close button (SettingsPanel.CloseButton, its text checked); never another game
+-- menu button. The steps:
+--   settings-menu: this window closed (test code), a click on the micro menu's game menu button: the game menu shows
+--   settings-open: a click on the game menu's Options: Settings shows
+--   settings-showme: no click: this window opened on Maps over Settings (test code); Show me hidden, its note shown,
+--     nothing laid
+--   settings-close: this window closed (test code: it covers Settings' Close, and Lower() leaves it on top), a click on
+--     Settings' Close: Settings hides and Blizzard's way back shows the game menu
+--   settings-return: a click on the game menu's Return to Game, when the menu came back: the menu hides
+--   settings-showme-back: no click: this window on Maps (opened again by test code when a step closed it), neither of
+--     Blizzard's windows shown; Show me shown and laid
+-- An option's hover help replaces the section's help and its Show me, so the two steps without a click move the mouse
+-- onto the page's title first when it rests on an option row (a hover asked of the marker). A step whose state the step
+-- before should have left is not there SKIPs and says why. A click that did not land can leave a Blizzard window open:
+-- the run says so and leaves it to the player. Whether the button is laid is read through the map route's test seam,
+-- help.maps.SecureLaid() (Options/Window/Help/ShowMe.lua); "unknown" while it has none.
+
+-- What the mouse is on, by the frame's debug name
+local function MouseFocusName()
+    local foci = GetMouseFoci and GetMouseFoci()
+    local focus = foci and foci[1]
+    if not focus then
+        return "no frame"
     end
+    local ok, name = pcall(function() return focus:GetDebugName() end)
+    return ok and name and name ~= "" and name or "a frame without a name"
 end
 
--- The first option whose check box carries a slider, and its section
-local function FindSliderPair()
-    local window = addon.Options.Window
-    for _, section in ipairs(window.Map.Sections) do
-        for _, element in ipairs(window.Source.Elements(section)) do
-            if element.With and element.With.Type == "range" and not element.Option:IsHidden() then
-                return section.Id, element.Option
-            end
-        end
+-- The map route's see-through button through its seam: "laid", "not laid", or "unknown (why)"
+local function SecureLaid()
+    local maps = addon.Options.Window.Help and addon.Options.Window.Help.maps
+    if not (maps and type(maps.SecureLaid) == "function") then
+        return "unknown (no help.maps.SecureLaid seam)"
     end
+    local ok, laid = pcall(maps.SecureLaid)
+    if not ok then
+        return "unknown (" .. tostring(laid) .. ")"
+    end
+    return laid and "laid" or "not laid"
 end
 
--- The drawn row of an option on the current page
-local function RowOf(option)
+-- The help pane where Show me goes, read from the window's own frames (Krowi_Options internals, read knowingly):
+-- nil and why when the pane shows no section help, else whether Show me and the note are shown
+local function ShowMeShown()
+    local frame = Window()
+    if not (frame and frame:IsShown()) then
+        return nil, "this window is closed"
+    end
+    if frame.PaneCollapsed then
+        return nil, "the help pane is collapsed (the player's choice), so it draws neither Show me nor its note"
+    end
+    if frame.HoverOption then
+        return nil, "the mouse rests on an option row, so the help pane shows that option instead of Show me"
+    end
+    return frame.ShowMeButton:IsShown() and true or false, frame.ShowMeNote:IsShown() and true or false
+end
+
+-- One of the game menu's buttons, found among its children by its text; only Options and Return to Game are ever asked
+-- for. The menu builds them from a pool each time it shows (Blizzard_GameMenu/Shared/GameMenuFrame.lua InitButtons,
+-- MainMenuFrameTemplates.lua AddButton and AddCloseButton, live and classic)
+local function MenuButton(text)
+    if text ~= GAMEMENU_OPTIONS and text ~= RETURN_TO_GAME then
+        return nil, "the run clicks no game menu button but Options and Return to Game"
+    end
     local found
-    Window().PageScrollBox:ForEachFrame(function(row)
-        if row.Option == option then
-            found = row
+    for _, child in ipairs({GameMenuFrame:GetChildren()}) do
+        if child:IsObjectType("Button") and child:IsVisible() and child:GetText() == text then
+            if found then
+                return nil, ("two game menu buttons read %q"):format(text)
+            end
+            found = child
         end
-    end)
+    end
+    if not found then
+        return nil, ("no game menu button reads %q"):format(text)
+    end
+    if not found:IsEnabled() then
+        return nil, ("the game menu's %q is disabled"):format(text)
+    end
     return found
 end
 
--- The first value change of an option keeps the player's value, which Restore puts back
-local function Remember(option)
-    if not live.Before[option] then
-        live.Before[option] = { Value = option:Get() }
+-- The step's one click, asked of the marker once, on the button Find returns right then; false and why when there is none
+local function AskClick(kit, Find)
+    local click = live.Click
+    if click.Asked ~= nil or not kit.ClickAt then
+        return
+    end
+    local button, why = Find()
+    if not button then
+        click.Asked, click.Refused = false, why
+        return
+    end
+    click.Asked = kit.ClickAt(button, 0, 0) and true or false
+    if not click.Asked then
+        click.Refused = "the marker cannot click there: the button has no place or lies off the screen"
     end
 end
 
--- The game's control widths (docs/work/2026-11-02-options-widths), by the row's key; the dropdown's is inside Select
-local controlWidths = { Toggle = 30, Range = 250, Execute = 200, Key1 = 160, Key2 = 160 }
-local rowControlKeys = { "Toggle", "Range", "Execute", "Input", "Key1", "Key2", "All", "None", "Up", "Down" }
-
--- How far a name's text reaches, whatever its anchors: a sub row's text spans the row
-local function NameEnd(name)
-    return name:GetLeft() + math.min(name:GetStringWidth(), name:GetWidth())
+-- Whether the click step may go on to its check: its state holds, the marker refused, or a click it made was heard
+-- (GLOBAL_MOUSE_UP) clickHold ago and changed nothing
+local function ClickDone(Holds)
+    local click = live.Click
+    if Holds() or click.Refused then
+        return true
+    end
+    if click.UpAt and GetTime() - click.UpAt >= clickHold then
+        click.Missed = true
+        return true
+    end
+    return false
 end
 
--- Where a drawn row breaks the layout: a control of the wrong width, one past the row's right edge, a name's text that
--- runs into the first control, a dropdown whose left arrow is off the check boxes' line (the game's stands 2.5 in from
--- it); and whether the name is cut short
-local function RowLayout(row)
-    local right = row:GetRight()
-    if not right then
-        return nil
+-- The click's own line when it did not do what the step needs; true when it did
+local function ClickLanded(what)
+    local click = live.Click
+    if click.Refused then
+        Add("SKIP", ("%s: %s"):format(what, click.Refused))
+        return false
     end
-    local wrong, firstLeft = {}, nil
-    if row.Geometry and row.Select and row.Select:IsShown() then
-        local line = row:GetLeft() + KROWI_LIBMAN:GetLibrary("Krowi_Options_1").RowX(row.Geometry.Toggle, row:GetWidth())
-        if math.abs(row.Select.DecrementButton:GetLeft() - line - 2.5) > 0.5 then
-            tinsert(wrong, ("arrow %g from the check boxes' line"):format(row.Select.DecrementButton:GetLeft() - line))
-        end
+    if click.Missed then
+        Add("FAIL", ("%s: the kit's click landed on %s and changed nothing"):format(what, tostring(click.UpOn)))
+        return false
     end
-    -- The option after a check box 5 after it, as the game's Tutorials and Mouse Sensitivity rows
-    local withControl = row.With and (row.With.Type == "range" and row.Range or row.Execute)
-    if withControl and withControl:IsShown() and math.abs(withControl:GetLeft() - row.Toggle:GetRight() - 5) > 0.5 then
-        tinsert(wrong, ("%s %g after its check box"):format(row.With.Type, withControl:GetLeft() - row.Toggle:GetRight()))
-    end
-    local function Control(key, control, width)
-        if not control or not control:IsShown() or not control:GetRight() then
-            return
-        end
-        if width and math.abs(control:GetWidth() - width) > 0.5 then
-            tinsert(wrong, ("%s %g wide"):format(key, control:GetWidth()))
-        end
-        if control:GetRight() > right + 0.5 then
-            tinsert(wrong, key .. " past the row's edge")
-        end
-        firstLeft = math.min(firstLeft or control:GetLeft(), control:GetLeft())
-    end
-    for _, key in ipairs(rowControlKeys) do
-        -- the game's slider after a check box is 214 (SettingsCheckboxSliderControlMixin)
-        Control(key, row[key], key == "Range" and withControl == row.Range and 214 or controlWidths[key])
-    end
-    if row.Select and row.Select:IsShown() then
-        Control("Dropdown", row.Select.Dropdown, 220)
-        Control("arrow", row.Select.DecrementButton)
-        Control("arrow", row.Select.IncrementButton)
-    end
-    local name = row.Source and row.Source:GetText() ~= "" and row.Source or row.Label or row.Text
-    local cut = false
-    if name and name:IsShown() and name:GetLeft() and firstLeft and not row.Cells then
-        if NameEnd(name) > firstLeft + 0.5 then
-            tinsert(wrong, "name into the control")
-        end
-        cut = name.IsTruncated and name:IsTruncated() or false
-    end
-    return wrong, cut
+    return true
 end
 
--- The slider moves in whole steps: a value saved between them (the reward preview's size after a resize of the preview)
--- shows on the nearest step
-local function SliderShows(row, option)
-    local value = option:Get()
-    local min, max, step = option:GetRange()
-    if value and step and step > 0 then
-        value = math.min(math.max(min + math.floor((value - min) / step + 0.5) * step, min), max)
+local function ClickedBy()
+    return live.Click and live.Click.Asked and "the kit's marker" or "the player"
+end
+
+-- Starts a click step: its click state, and the click heard anywhere (only a click the kit made counts as a miss)
+local function StartClick()
+    live.Click = {}
+    pcall(banner.RegisterEvent, banner, "GLOBAL_MOUSE_UP")
+end
+
+-- A step without a click that needs the mouse off the page's option rows: the hover onto the page's title, once
+local function HoverOffRows(kit)
+    local frame = Window()
+    if live.Hovered ~= nil or not (frame and frame:IsShown() and frame.HoverOption) then
+        return
     end
-    return value == nil or math.abs(row.Range.Slider:GetValue() - value) < 0.001
+    live.Hovered = kit.HoverAt(frame.PageTitle, 0, 0) and true or false
 end
 
--- Drawn rows whose control does not show its option's value, rows that break the layout, and names cut short
-local function CheckDrawnRows()
-    local drawn, differ, misfit, cut = 0, {}, {}, {}
-    Window().PageScrollBox:ForEachFrame(function(row)
-        drawn = drawn + 1
-        local wrong, isCut = RowLayout(row)
-        local id = row.Option and row.Option.Id or (row.Element and (row.Element.Text or row.Element.Label)) or tostring(drawn)
-        if wrong and #wrong > 0 then
-            tinsert(misfit, id .. ": " .. table.concat(wrong, ", "))
-        end
-        if isCut then
-            tinsert(cut, id)
-        end
-        local option = row.Option
-        if not option or not option.Type then
-            return
-        end
-        local value = option:Get()
-        local shows
-        if option.Type == "toggle" then
-            shows = (row.Toggle:GetChecked() and true or false) == (value and true or false)
-                and (not row.With or row.With.Type ~= "range" or SliderShows(row, row.With))
-        elseif option.Type == "range" then
-            shows = SliderShows(row, option)
-        elseif option.Type == "input" then
-            shows = row.Input:HasFocus() or row.Input:GetText() == tostring(value or "")
-        elseif option.Type == "select" then
-            -- the dropdowns never show GameTooltip from our rows (docs/work/2026-10-30-options-settings-look)
-            shows = not row.Select.Dropdown:ShouldShowTooltip()
-        else
-            shows = true
-        end
-        if not shows then
-            tinsert(differ, option.Id)
-        end
-    end)
-    return drawn, differ, misfit, cut
+local function MouseOffRows()
+    local frame = Window()
+    return not (frame and frame:IsShown() and frame.HoverOption)
 end
 
-local function SectionStep(sectionId, name)
+local function BlizzardWindowsShown()
+    local shown = {}
+    if SettingsPanel and SettingsPanel:IsShown() then
+        shown[#shown + 1] = "Settings"
+    end
+    if GameMenuFrame and GameMenuFrame:IsShown() then
+        shown[#shown + 1] = "the game menu"
+    end
+    return shown
+end
+
+local function SettingsSteps(tab)
+    local function Line(shown, note)
+        return ("Show me %s, the note %s, the see-through button %s"):format(shown and "shown" or "hidden",
+            note and "shown" or "hidden", SecureLaid())
+    end
     return {
-        Name = "section-" .. sectionId,
-        Text = name,
-        Run = function()
-            Window():ShowSection(sectionId)
-        end,
-        Check = function()
-            local rows = #(Window().Elements or {})
-            local drawn, differ, misfit, cut = CheckDrawnRows()
-            local ok = (rows == 0 or drawn > 0) and #differ == 0 and #misfit == 0
-            Add(ok and "PASS" or "FAIL", ("%d rows, %d drawn%s%s%s"):format(rows, drawn,
-                #differ > 0 and (", controls that do not show their value: [" .. table.concat(differ, ",") .. "]") or "",
-                #misfit > 0 and (", rows out of the layout: [" .. table.concat(misfit, "; ") .. "]") or "",
-                #cut > 0 and (", names cut short: [" .. table.concat(cut, ",") .. "]") or ""))
-        end
+        {
+            Name = "settings-menu",
+            Text = ("click the game menu button of the micro menu (%d s)"):format(mouseWait),
+            Waits = "the click on the micro menu's game menu button",
+            Clicks = true,
+            Run = function()
+                if InCombatLockdown() then
+                    return "in combat"
+                end
+                local open = BlizzardWindowsShown()
+                if #open > 0 then
+                    return table.concat(open, " and ") .. " already open; the steps start with both closed"
+                end
+                if not (MainMenuMicroButton and MainMenuMicroButton:IsVisible()) then
+                    return "the micro menu's game menu button is hidden (the player's layout or another addon)"
+                end
+                if tab:IsShown() then
+                    tab:Toggle()
+                end
+                StartClick()
+            end,
+            Hover = function(kit)
+                AskClick(kit, function()
+                    if not (MainMenuMicroButton:IsVisible() and MainMenuMicroButton:IsEnabled()) then
+                        return nil, "the micro menu's game menu button is hidden or disabled"
+                    end
+                    return MainMenuMicroButton
+                end)
+            end,
+            Mouse = function()
+                return ClickDone(function() return GameMenuFrame:IsShown() end)
+            end,
+            Check = function()
+                if not ClickLanded("the micro menu's game menu button") then
+                    return
+                end
+                local shown = GameMenuFrame:IsShown()
+                Add(shown and "PASS" or "FAIL", ("a click on the micro menu's game menu button (by %s): the game menu %s"):format(
+                    ClickedBy(), shown and "shows" or "does not show"))
+            end
+        },
+        {
+            Name = "settings-open",
+            Needs = "settings-menu",
+            Text = ("click the game menu's %s (%d s)"):format(tostring(GAMEMENU_OPTIONS), mouseWait),
+            Waits = "the click on the game menu's Options",
+            Clicks = true,
+            Run = function()
+                if not GameMenuFrame:IsShown() then
+                    return "the game menu is not open (settings-menu)"
+                end
+                StartClick()
+            end,
+            Hover = function(kit)
+                AskClick(kit, function() return MenuButton(GAMEMENU_OPTIONS) end)
+            end,
+            Mouse = function()
+                return ClickDone(function() return SettingsPanel:IsShown() end)
+            end,
+            Check = function()
+                if not ClickLanded("the game menu's Options") then
+                    return
+                end
+                local shown = SettingsPanel:IsShown()
+                Add(shown and "PASS" or "FAIL", ("a click on the game menu's Options (by %s): Blizzard's Settings window %s"):format(
+                    ClickedBy(), shown and "shows" or "does not show"))
+            end
+        },
+        {
+            Name = "settings-showme",
+            Needs = "settings-open",
+            Text = "this addon's window on Maps over Blizzard's Settings: Show me off, its note shown (mouse off the option rows)",
+            Waits = "the mouse to leave the page's option rows",
+            Run = function()
+                if not SettingsPanel:IsShown() then
+                    return "Blizzard's Settings window is not open (settings-open)"
+                end
+                tab:Open("maps")
+            end,
+            Hover = HoverOffRows,
+            Mouse = MouseOffRows,
+            Check = function()
+                local section = tab:GetSaved().LastSection
+                local shown, note = ShowMeShown()
+                if shown == nil then
+                    Add("SKIP", note)
+                    return
+                end
+                local laid = SecureLaid()
+                -- The route's own answer (the seam ships with the fix): "not laid" exactly, an unknown is no pass. Show me also
+                -- hides when the minimap's map button is hidden, so settings-showme-back proves the same route lays it again.
+                Add(section == "maps" and not shown and note and laid == "not laid" and "PASS" or "FAIL",
+                    ("on %s over Blizzard's Settings window: %s"):format(tostring(section), Line(shown, note)))
+            end
+        },
+        {
+            Name = "settings-close",
+            Needs = "settings-showme",
+            Text = ("click Close in Blizzard's Settings window (%d s)"):format(mouseWait),
+            Waits = "the click on Settings' Close",
+            Clicks = true,
+            Run = function()
+                if not (SettingsPanel:IsShown() and tab:IsShown()) then
+                    return "Blizzard's Settings window and this addon's window are not both open (settings-showme)"
+                end
+                local shown = ShowMeShown()
+                if shown or SecureLaid() == "laid" then
+                    return "Show me is on over Settings (settings-showme), so the see-through button may lie over Settings' Close; a click there would open the map"
+                end
+                -- This window (wider than Settings, shown over it) covers Settings' Close, and Lower() leaves both at one
+                -- level with this window still on top (2026-11-07, both clients): it is closed first (test code, this
+                -- addon's own window), and settings-showme-back opens it again
+                tab:Toggle()
+                live.Levels = tab:IsShown() and "this window could not be closed first" or "this window closed first"
+                StartClick()
+            end,
+            Hover = function(kit)
+                AskClick(kit, function()
+                    local button = SettingsPanel.CloseButton
+                    if not (button and button:IsVisible()) then
+                        return nil, "Settings' Close button is not shown"
+                    end
+                    if button:GetText() ~= SETTINGS_CLOSE then
+                        return nil, ("Settings' Close button reads %q, not %q"):format(tostring(button:GetText()), tostring(SETTINGS_CLOSE))
+                    end
+                    return button
+                end)
+            end,
+            Mouse = function()
+                return ClickDone(function() return not SettingsPanel:IsShown() end)
+            end,
+            Check = function()
+                if not ClickLanded("Settings' Close (" .. tostring(live.Levels) .. ")") then
+                    return
+                end
+                local settings, menu = SettingsPanel:IsShown(), GameMenuFrame:IsShown()
+                Add(not settings and "PASS" or "FAIL", ("a click on Settings' Close (by %s): Settings %s, the game menu %s; this window was closed by the test before the click"):format(
+                    ClickedBy(), settings and "stays open" or "hides", menu and "shows" or "does not show"))
+            end
+        },
+        {
+            Name = "settings-return",
+            Needs = "settings-close",
+            Text = ("click the game menu's %s (%d s)"):format(tostring(RETURN_TO_GAME), mouseWait),
+            Waits = "the click on the game menu's Return to Game",
+            Clicks = true,
+            Run = function()
+                if SettingsPanel:IsShown() then
+                    return "Blizzard's Settings window is still open (settings-close)"
+                end
+                if not GameMenuFrame:IsShown() then
+                    return "the game menu did not come back when Settings closed (this window was closed by the test before the click)"
+                end
+                StartClick()
+            end,
+            Hover = function(kit)
+                AskClick(kit, function() return MenuButton(RETURN_TO_GAME) end)
+            end,
+            Mouse = function()
+                return ClickDone(function() return not GameMenuFrame:IsShown() end)
+            end,
+            Check = function()
+                if not ClickLanded("the game menu's Return to Game") then
+                    return
+                end
+                local shown = GameMenuFrame:IsShown()
+                Add(not shown and "PASS" or "FAIL", ("a click on the game menu's Return to Game (by %s): the game menu %s"):format(
+                    ClickedBy(), shown and "stays open" or "hides"))
+            end
+        },
+        {
+            Name = "settings-showme-back",
+            Needs = "settings-return",
+            Text = "this addon's window on Maps with Blizzard's windows closed: Show me back (mouse off the option rows)",
+            Waits = "the mouse to leave the page's option rows",
+            Run = function()
+                local open = BlizzardWindowsShown()
+                if #open > 0 then
+                    return table.concat(open, " and ") .. " still open (a click did not land), so Show me stays off; close it by hand"
+                end
+                live.Reopened = not tab:IsShown() or tab:GetSaved().LastSection ~= "maps"
+                if live.Reopened then
+                    tab:Open("maps")
+                end
+            end,
+            Hover = HoverOffRows,
+            Mouse = MouseOffRows,
+            Check = function()
+                local section = tab:GetSaved().LastSection
+                local shown, note = ShowMeShown()
+                if shown == nil then
+                    Add("SKIP", note)
+                    return
+                end
+                local laid = SecureLaid()
+                Add(section == "maps" and shown and laid == "laid" and "PASS" or "FAIL", ("on %s with Settings and the game menu closed%s: %s"):format(
+                    tostring(section), live.Reopened and " (opened again by the test)" or "", Line(shown, note)))
+            end
+        },
     }
 end
 
--- The footer names the section's changed options
-local function FooterAgrees(sectionId)
-    local window = Window()
-    local count = addon.Options.Window.Model.ChangedCount(sectionId)
-    local expected = count > 0 and window.Strings.ChangedCount:format(count) or ""
-    return (window.ChangedText:GetText() or "") == expected, count
-end
-
--- Shows the option's section scrolled to it, then changes it through its row's control in Change(row, option)
-local function ChangeSteps(kind, optionId, Change)
-    local sectionId, option
-    return {
-        Name = kind .. "-shown",
-        Text = ("the %s row to change"):format(kind),
-        Run = function()
-            sectionId, option = FindOption(optionId)
-            if not option then
-                return optionId .. " is in no section on this client"
-            end
-            Window():ShowSection(sectionId, optionId)
-        end,
-        Check = function()
-            Add(RowOf(option) and "PASS" or "FAIL", ("%s is drawn in %s"):format(optionId, sectionId))
-        end
-    }, {
-        Name = kind,
-        Text = ("a %s changed through its own control"):format(kind),
-        Run = function()
-            local row = option and RowOf(option)
-            if not row then
-                return "its row is not drawn"
-            end
-            Remember(option)
-            Change(row, option)
-        end,
-        Check = function()
-            local row = RowOf(option)
-            local stored = option:Get() ~= live.Before[option].Value
-            local line = row and row.ChangedBar:IsShown() == option:IsChanged()
-            local footer, count = FooterAgrees(sectionId)
-            Add(stored and line and footer and "PASS" or "FAIL", ("%s: %s -> %s, changed line %s, footer %s (%d changed)"):format(optionId,
-                tostring(live.Before[option].Value), tostring(option:Get()), line and "follows" or "wrong", footer and "follows" or "wrong", count))
-        end
-    }
-end
-
--- The arrow on a changed row sets its option back to the default (docs/work/2026-10-31-options-markers). A test does not
--- move the mouse, so the step runs the row's own enter and leave and the arrow's click. An option still at its default
--- is changed through its control first. The arrow is hidden away from the mouse, shows on enter with its atlas in the
--- margin before the name, and its click sets the option back and takes the line away.
-local function ResetStep(kind, optionId, Change)
-    local sectionId, option, arrow
-    return {
-        Name = kind .. "-reset",
-        Text = ("the %s set back by its row's arrow"):format(kind),
-        Run = function()
-            sectionId, option = FindOption(optionId)
-            local row = option and RowOf(option)
-            if not row then
-                return "its row is not drawn"
-            end
-            Remember(option)
-            if not option:IsChanged() then
-                Change(row, option)
-            end
-            local reset = row.Reset
-            local hiddenAway = row:IsMouseOver() or not reset:IsShown()
-            row:OnEnter()
-            local texture = reset:GetNormalTexture()
-            arrow = {
-                Hidden = hiddenAway,
-                Shown = reset:IsShown(),
-                Atlas = texture and texture:GetAtlas() == "common-icon-undo" or false,
-                Margin = (reset:GetLeft() or -1) >= (row:GetLeft() or 0) and (reset:GetRight() or 1e9) <= (row.Label:GetLeft() or 0) + 0.5,
-            }
-            reset:GetScript("OnClick")(reset, "LeftButton")
-            row:OnLeave()
-        end,
-        Check = function()
-            local row = RowOf(option)
-            local back = not option:IsChanged()
-            local line = row and not row.ChangedBar:IsShown()
-            local shows = arrow.Hidden and arrow.Shown and arrow.Atlas and arrow.Margin
-            local footer, count = FooterAgrees(sectionId)
-            Add(back and line and shows and footer and "PASS" or "FAIL", ("%s: %s, changed line %s, arrow %s, footer %s (%d changed)"):format(optionId,
-                back and "back at its default" or "still changed", line and "gone" or "still shown",
-                shows and "hidden away from the mouse and shown on enter before the name" or ("wrong (hidden away %s, shown on enter %s, atlas %s, in the margin %s)"):format(
-                    tostring(arrow.Hidden), tostring(arrow.Shown), tostring(arrow.Atlas), tostring(arrow.Margin)),
-                footer and "follows" or "wrong", count))
-        end
-    }
-end
-
+-- The steps, on this addon's tab (window.Controller) through the library's public surface only, then the Settings steps
+-- above, which read the window's own frames too
 local function BuildSteps()
     local window = addon.Options.Window
+    local tab = window.Controller
     local list = {
         {
             Name = "open",
             Required = true,
-            Text = "/kaf opens the window",
+            Text = "/kaf opens the window on this addon's tab",
             Run = function()
                 live.FirstOpen = Window() == nil
                 live.Landing = window.Landing()
-                if Window() then
-                    Window():Hide()
+                if tab:IsShown() then
+                    tab:Toggle()
                 end
                 SlashCmdList.KAF("")
             end,
+            -- The section shown is the one the library saves as LastSection
             Check = function()
-                local frame = Window()
-                local shown = frame and frame:IsShown()
-                Add(shown and frame.SectionId == live.Landing and "PASS" or "FAIL", ("the window opens on %s, the landing section %s (first open after a /reload: %s)"):format(
-                    tostring(frame and frame.SectionId), live.Landing, live.FirstOpen and "yes" or "no"))
+                local shown = tab:IsShown() and tab:GetFrame():IsShown()
+                local section = tab:GetSaved().LastSection
+                Add(shown and section == live.Landing and "PASS" or "FAIL", ("the window %s on this addon's tab, on %s, the landing section %s (first open after a /reload: %s)"):format(
+                    shown and "opens" or "does not open", tostring(section), live.Landing, live.FirstOpen and "yes" or "no"))
             end
         },
         {
-            Name = "tabs",
-            Text = "a tab per addon, this addon's selected",
-            Run = function() end,
-            Check = function()
-                local frame = Window()
-                local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-                local shown, selected = 0, "none"
-                for _, button in ipairs(frame.TabButtons) do
-                    if button:IsShown() then
-                        shown = shown + 1
-                        if button:IsSelected() then selected = button.Tab.Config.TabName end
-                    end
+            Name = "close",
+            Text = "the tab's Toggle closes the window",
+            Run = function()
+                if not tab:IsShown() then
+                    return "the window is not open on this addon's tab"
                 end
-                local title = frame.NineSlice.Text:GetText()
-                local searchAll = frame.SearchAll:IsShown()
-                local ok = shown == #lib.Tabs and frame.Tab == window.Controller and selected == "Achievement Filter"
-                    and title == SETTINGS_TITLE and searchAll == (#lib.Tabs > 1)
-                Add(ok and "PASS" or "FAIL", ("%d of %d tabs shown, %s selected, title '%s', Search all tabs %s"):format(shown, #lib.Tabs, selected,
-                    tostring(title), searchAll and "shown" or "hidden"))
-            end
-        },
-        -- The game's Options window's sizes (docs/work/2026-11-02-options-widths)
-        {
-            Name = "sizes",
-            Text = "the window, its rows and its controls at the sizes of the game's Options window",
-            Run = function() end,
+                tab:Toggle()
+            end,
             Check = function()
                 local frame = Window()
-                local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_1")
-                local function Is(value, expected) return math.abs(value - expected) < 0.5 end
-                local width = lib.WindowWidth(frame.PaneCollapsed)
-                local minWidth, _, maxWidth = width, nil, width
-                if frame.GetResizeBounds then minWidth, _, maxWidth = frame:GetResizeBounds() end
-                local rows = frame.NavScrollShown and 619 or 635
-                local defaults = frame.DefaultsButton
-                local fitsIn96 = defaults:GetFontString():GetStringWidth() + 24 <= 96
-                local ok = Is(frame:GetWidth(), width) and Is(minWidth, width) and Is(maxWidth, width) and Is(frame:PageWidth(), rows)
-                    and Is(frame.SearchBox:GetWidth(), 350) and (fitsIn96 and Is(defaults:GetWidth(), 96) or not fitsIn96 and defaults:GetWidth() > 96)
-                    and Is(frame.SearchAll:GetWidth(), 30) and Is(frame.SearchAll:GetHeight(), 29) and Is(frame.Divider:GetWidth(), 630)
-                Add(ok and "PASS" or "FAIL", ("window %g wide (resizes from %g to %g), rows %g, search box %g, Defaults %g, check box %gx%g, divider %g, scale %.2f"):format(
-                    frame:GetWidth(), minWidth, maxWidth, frame:PageWidth(), frame.SearchBox:GetWidth(), defaults:GetWidth(),
-                    frame.SearchAll:GetWidth(), frame.SearchAll:GetHeight(), frame.Divider:GetWidth(), frame:GetScale()))
+                Add(not tab:IsShown() and not (frame and frame:IsShown()) and "PASS" or "FAIL", "the window is hidden")
             end
         },
-        SectionStep("overview", addon.L["Overview"])
     }
-    for _, section in ipairs(window.Map.Sections) do
-        tinsert(list, SectionStep(section.Id, section.Name))
+    for _, step in ipairs(SettingsSteps(tab)) do
+        tinsert(list, step)
     end
-    for _, step in ipairs({ ChangeSteps("toggle", toggleId, function(row) row.Toggle:Click() end) }) do tinsert(list, step) end
-    tinsert(list, ResetStep("toggle", toggleId, function(row) row.Toggle:Click() end))
-    for _, step in ipairs({ ChangeSteps("range", rangeId, function(row, option)
-        local min, max = option:GetRange()
-        row.Range:SetValue(option:Get() ~= min and min or max)
-    end) }) do tinsert(list, step) end
-    for _, step in ipairs({ ChangeSteps("input", inputId, function(row, option)
-        row.Input:SetText((option:Get() or "") .. " x")
-        row.Input:GetScript("OnEnterPressed")(row.Input)
-    end) }) do tinsert(list, step) end
-    -- Over a check box's slider the help pane explains the slider, not the check box (Krowi, 2026-11-02: Force two
-    -- columns threshold); the mouse's arrival on the bar is played through the row's own handler
-    local pairSection, pairOption
-    tinsert(list, {
-        Name = "slider-help",
-        Text = "a check box's slider explains itself",
-        Run = function()
-            local frame = Window()
-            pairSection, pairOption = FindSliderPair()
-            if frame.PaneCollapsed then frame:SetPaneCollapsed(false) end
-            if pairSection then frame:ShowSection(pairSection, pairOption.Id) end
-        end,
-        Check = function()
-            local row = pairOption and RowOf(pairOption)
-            if not row then
-                Add("FAIL", "no drawn row whose check box carries a slider")
-                return
-            end
-            row:OnEnter(row.Range.Slider)
-            local shown = Window().HoverOption
-            row:OnLeave()
-            Add(shown == row.With and "PASS" or "FAIL", ("over %s's slider the help explains %s"):format(pairOption:GetLabel(),
-                shown and shown:GetLabel() or "the section"))
-        end
-    })
-    local searchText
-    tinsert(list, {
-        Name = "search",
-        Text = "a search lists results",
-        Run = function()
-            local _, option = FindOption(toggleId)
-            searchText = option and option:GetLabel():match("^(%S+)") or "a"
-            Window().SearchBox:SetText(searchText)
-            Window():OnSearch(searchText)
-        end,
-        Check = function()
-            local links = 0
-            for _, element in ipairs(Window().Elements or {}) do
-                if element.Kind == "Link" then
-                    links = links + 1
-                end
-            end
-            Add(Window().Searching and links > 0 and "PASS" or "FAIL", ("'%s' lists %d results"):format(searchText, links))
-        end
-    })
-    tinsert(list, {
-        Name = "pane",
-        Text = "the help pane collapsed to its strip",
-        Run = function()
-            local frame = Window()
-            frame:ShowSection("window")
-            frame:SetPaneCollapsed(not frame.PaneCollapsed)
-        end,
-        Check = function()
-            local frame = Window()
-            local agrees = frame.ExpandButton:IsShown() == frame.PaneCollapsed and frame.HelpScrollBox:IsShown() == not frame.PaneCollapsed
-            -- The pane adds its own width to the game's window (docs/work/2026-11-02-options-widths)
-            local width = KROWI_LIBMAN:GetLibrary("Krowi_Options_1").WindowWidth(frame.PaneCollapsed)
-            local wide = math.abs(frame:GetWidth() - width) < 0.5 and math.abs(frame:PageWidth() - (frame.NavScrollShown and 619 or 635)) < 0.5
-            Add(agrees and wide and "PASS" or "FAIL", ("the pane is %s and shows it, the window %g wide (%g expected), rows %g"):format(
-                frame.PaneCollapsed and "collapsed" or "open", frame:GetWidth(), width, frame:PageWidth()))
-        end
-    })
-    tinsert(list, {
-        Name = "close",
-        Text = "the close button hides the window",
-        Run = function()
-            Window().CloseButton:Click()
-        end,
-        Check = function()
-            Add(not Window():IsShown() and "PASS" or "FAIL", "the window is hidden")
-        end
-    })
     return list
 end
 
@@ -893,42 +997,47 @@ local function CheckErrors()
     end
 end
 
--- Every value the steps changed goes back, then the window's saved state as it was before the run
+-- This addon's saved table for the window as it was before the run, read and written through the tab's GetSaved (the
+-- library's public surface): the Window block every addon shares (place, size, pane, search ticks and their change
+-- time), LastSection and Seen, which the open writes. It goes back in place, since the window keeps the table; the
+-- window opens again on the section it showed, when it was open on this addon's tab before the run, and closes when it
+-- was not (the Settings steps leave it open on Maps).
 local function Restore()
-    local frame = Window()
-    local notBack = {}
-    for option, before in next, live.Before do
-        pcall(option.Set, option, before.Value)
-        if option:Get() ~= before.Value then
-            tinsert(notBack, option.Id)
-        end
+    local tab = addon.Options.Window.Controller
+    if live.WasShown and not (tab:IsShown() and tab:GetSaved().LastSection == live.WasShown) then
+        tab:Open(live.WasShown)
+    elseif not live.WasShown and tab:IsShown() then
+        tab:Toggle()
     end
-    if frame then
-        if frame.PaneCollapsed ~= (live.SavedWindow.PaneCollapsed and true or false) then
-            frame:SetPaneCollapsed(live.SavedWindow.PaneCollapsed and true or false)
-        end
-        if live.WasShown then
-            frame:Open(live.WasShown)
-        end
-    end
-    local saved = KrowiAF_SavedData.OptionsWindow -- the window keeps this table, so its fields go back in place
+    local saved = tab:GetSaved()
     wipe(saved)
-    for k, v in next, live.SavedWindow do
+    for k, v in next, DeepCopy(live.SavedBefore) do
         saved[k] = v
     end
-    return notBack
+end
+
+-- Nothing more asked of the kit's marker, and no click listened for
+local function EndMouse()
+    if KrowiGameInput then
+        KrowiGameInput.Clear()
+    end
+    pcall(banner.UnregisterEvent, banner, "GLOBAL_MOUSE_UP")
 end
 
 local function Finish()
+    EndMouse()
     banner:UnregisterAllEvents()
-    live.StepName = "restore"
-    local ok, notBack = pcall(Restore)
-    if not ok then
-        Add("FAIL", "could not put the values back: " .. tostring(notBack))
-    else
-        Add(#notBack == 0 and "PASS" or "FAIL", "the changed values and the window's saved state are as before the run"
-            .. (#notBack > 0 and (", except [" .. table.concat(notBack, ",") .. "]") or ""))
+    -- Blizzard's windows are the player's: a click of the Settings steps that did not land can leave one open
+    if live.SettingsSteps then
+        local open = BlizzardWindowsShown()
+        if #open > 0 then
+            tinsert(live.Observations, table.concat(open, " and ") .. " left open for the player: the Settings steps never close a Blizzard window themselves")
+        end
     end
+    live.StepName = "restore"
+    local restored, restoreError = pcall(Restore)
+    Add(restored and "PASS" or "FAIL", restored and "this addon's saved state for the window is as before the run"
+        or ("could not put the window's saved state back: " .. tostring(restoreError)))
     live.StepName = "lua-errors"
     local checked, err = pcall(CheckErrors)
     if not checked then
@@ -941,6 +1050,7 @@ end
 
 local function Stop(reason, combatStarted)
     runToken = runToken + 1
+    EndMouse()
     banner:Hide()
     if reason then
         tinsert(live.Observations, "stopped: " .. reason)
@@ -948,7 +1058,7 @@ local function Stop(reason, combatStarted)
     if combatStarted or InCombatLockdown() then
         banner:UnregisterAllEvents()
         banner:RegisterEvent("PLAYER_REGEN_ENABLED")
-        print("|cFF88CCFFKrowiAF Tests:|r options: stopped for combat; the changed values go back when it ends")
+        print("|cFF88CCFFKrowiAF Tests:|r options: stopped for combat; the window's saved state goes back when it ends")
         return
     end
     Finish()
@@ -969,6 +1079,55 @@ local function Capture()
     end)
 end
 
+-- Why a step that needs the mouse got nothing within mouseWait
+local function WaitedFor(step)
+    local why
+    if not KrowiGameInput then
+        why = "Krowi_ClaudeKit's marker addon (KrowiGameInput) is not loaded, and nobody did it by hand"
+    elseif step.Clicks and not KrowiGameInput.ClickAt then
+        why = "the kit's marker addon cannot click (no KrowiGameInput.ClickAt: an older kit), and nobody clicked by hand"
+    else
+        why = "the kit's marker was asked, and it did not happen"
+    end
+    return ("waited %d s for %s: %s"):format(mouseWait, step.Waits or "the mouse", why)
+end
+
+-- A step that needs a click or the mouse (Mouse): while the kit's marker addon is loaded (KrowiGameInput, Krowi_ClaudeKit's
+-- docs/work/2026-11-05-kit-test-runs) its Hover(kit) asks for the click or hover, once (the marker serves a request
+-- once, Krowi_Options' show-me-secure-click); without it the player has mouseWait to do it. Once Mouse() holds the
+-- request is cleared at once, so a -WaitForDone started again does not click a second time, and the check and the
+-- screenshot follow; after mouseWait the step SKIPs and says why
+local function WaitForMouse(step, waited)
+    local ok, ready = pcall(step.Mouse)
+    if ok and ready then
+        EndMouse()
+        After(settle, Capture)
+        return
+    end
+    if not ok or waited >= mouseWait then
+        EndMouse()
+        Add(ok and "SKIP" or "FAIL", ok and WaitedFor(step) or ("test error: " .. tostring(ready)))
+        After(afterShot, function()
+            RunStep(live.StepIndex + 1)
+        end)
+        return
+    end
+    if KrowiGameInput and step.Hover then
+        local asked, err = pcall(step.Hover, KrowiGameInput)
+        if not asked then
+            EndMouse()
+            Add("FAIL", "test error: " .. tostring(err))
+            After(afterShot, function()
+                RunStep(live.StepIndex + 1)
+            end)
+            return
+        end
+    end
+    After(pollEvery, function()
+        WaitForMouse(step, waited + pollEvery)
+    end)
+end
+
 RunStep = function(n)
     local step = steps[n]
     if not step then
@@ -976,7 +1135,11 @@ RunStep = function(n)
         return
     end
     live.StepIndex, live.StepName = n, step.Name
-    banner.Text:SetText(("Krowi's Achievement Filter test %d/%d: %s"):format(n, #steps, step.Text))
+    live.Click, live.Hovered = nil, nil
+    if step.Name:sub(1, 9) == "settings-" then
+        live.SettingsSteps = true
+    end
+    banner.Text:SetText(("Krowi's Achievement Filter test %d/%d: %s"):format(step.Number or n, live.AllSteps or #steps, step.Text))
     local ok, skip = pcall(step.Run)
     if not ok or (skip and step.Required) then
         Add("FAIL", ok and skip or ("test error: " .. tostring(skip)))
@@ -993,7 +1156,14 @@ RunStep = function(n)
         banner:SetPoint("BOTTOM", Window(), "TOP", 0, 6)
         banner:Show()
     end
-    After(settle, Capture)
+    if step.Mouse then
+        -- A moment first, so a row the window just opened under the mouse has had its hover (the Settings steps)
+        After(pollEvery, function()
+            WaitForMouse(step, 0)
+        end)
+    else
+        After(settle, Capture)
+    end
 end
 
 local function CreateBanner()
@@ -1005,12 +1175,18 @@ local function CreateBanner()
     background:SetColorTexture(0, 0, 0, 0.85)
     banner.Text = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     banner.Text:SetPoint("CENTER")
-    banner:SetScript("OnEvent", function(_, event)
+    banner:SetScript("OnEvent", function(_, event, mouseButton)
         if not live then
             return
         end
         if event == "SCREENSHOT_FAILED" and live.Shot then
             live.Shot.Failed = true
+        elseif event == "GLOBAL_MOUSE_UP" then
+            -- A Settings step's click: the first left click after the kit was asked for it, and where it landed
+            local click = live.Click
+            if click and click.Asked and not click.UpAt and mouseButton == "LeftButton" then
+                click.UpAt, click.UpOn = GetTime(), MouseFocusName()
+            end
         elseif event == "PLAYER_REGEN_DISABLED" then
             Stop("combat started", true)
         elseif event == "PLAYER_REGEN_ENABLED" then
@@ -1030,24 +1206,91 @@ addon.Tests.Ready.options = function()
     return true
 end
 
+-- The named set of steps, for Krowi_ClaudeKit's two-copy release gate, whose mixed cases need no full run (Krowi,
+-- 2026-11-05: the full run with equal copies, a short one elsewhere): smoke opens the window on this addon's tab and
+-- closes it; restore and lua-errors end it, as they end every run
+local smokeSteps = { open = true, close = true }
+local stepSets = {
+    smoke = function(step) return smokeSteps[step.Name] end
+}
+
+-- /kaftest options <what>: the smoke set's steps, only the steps named what or whose name starts with "what-", or the
+-- step with that number in the banner, each with the steps it builds on (Needs) and with the window's open first; nil
+-- when nothing matches. The scenarios before the steps run either way: they take no time.
+local function SelectSteps(list, what)
+    if not what or what == "" then
+        return list
+    end
+    local wanted, number = what:lower(), tonumber(what)
+    local InSet = stepSets[wanted]
+    local byName, chosen, any = {}, {}, false
+    for _, step in ipairs(list) do
+        byName[step.Name] = step
+    end
+    local function Choose(step)
+        while step and not chosen[step] do
+            chosen[step] = true
+            step = byName[step.Needs]
+        end
+    end
+    for i, step in ipairs(list) do
+        if InSet and InSet(step) or not InSet and (i == number or step.Name == wanted or step.Name:sub(1, #wanted + 1) == wanted .. "-") then
+            Choose(step)
+            any = true
+        end
+    end
+    if not any then
+        return nil
+    end
+    Choose(byName.open)
+    local selected = {}
+    for _, step in ipairs(list) do
+        if chosen[step] then
+            tinsert(selected, step)
+        end
+    end
+    return selected
+end
+
 addon.Tests.Async.options = true
-addon.Tests.Suites.options = function(done)
-    local frame = Window()
-    KrowiAF_SavedData.OptionsWindow = KrowiAF_SavedData.OptionsWindow or {}
+addon.Tests.Suites.options = function(done, what)
+    local all = BuildSteps()
+    for i, step in ipairs(all) do
+        step.Number = i
+    end
+    local chosen = SelectSteps(all, what)
+    if not chosen then
+        local names = {}
+        for _, step in ipairs(all) do
+            tinsert(names, ("%d %s"):format(step.Number, step.Name))
+        end
+        done({{Name = "select", Status = "SKIP", GameOnly = true,
+            Line = ("options/select: SKIP no step '%s'; one of: %s"):format(what, table.concat(names, ", "))}}, {})
+        return
+    end
+    -- Before the scenarios and the steps, so restore puts back the player's own
+    local tab = addon.Options.Window.Controller
+    local savedBefore = DeepCopy(tab:GetSaved())
     live = {
         Results = options.Run(),
         Observations = options.Observations(),
         Finish = done,
-        Before = {},
-        SavedWindow = DeepCopy(KrowiAF_SavedData.OptionsWindow),
-        WasShown = frame and frame:IsShown() and frame.SectionId or nil
+        SavedBefore = savedBefore,
+        WasShown = tab:IsShown() and savedBefore.LastSection or nil,
+        AllSteps = #all
     }
     if not banner then
         CreateBanner()
     end
     banner:RegisterEvent("SCREENSHOT_FAILED")
     banner:RegisterEvent("PLAYER_REGEN_DISABLED")
-    steps = BuildSteps()
-    print(("|cFF88CCFFKrowiAF Tests:|r options: %d steps, about %d s; it changes three options and puts them back"):format(#steps, #steps * (settle + afterShot)))
+    steps = chosen
+    local clicks = 0
+    for _, step in ipairs(steps) do
+        if step.Clicks then clicks = clicks + 1 end
+    end
+    local waits = clicks == 0 and "" or (" %d steps click Blizzard's game menu and Settings through Krowi_ClaudeKit's marker addon, or wait up to %d s each for your click on what the banner names."):format(clicks, mouseWait)
+    print(("|cFF88CCFFKrowiAF Tests:|r options: %d of %d steps, about %d s; the window's saved state goes back at the end.%s%s"):format(#steps, #all,
+        #steps * (settle + afterShot), waits, what and "" or " /kaftest options <smoke, a name, start of a name or number> runs only those steps."))
     RunStep(1)
 end

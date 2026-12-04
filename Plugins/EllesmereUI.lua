@@ -695,6 +695,9 @@ local function SkinDataManager()
     end
 
     skin.Button(frame.Import)
+    if frame.Log then -- the log tab's box (docs/work/2026-11-25-leave-acegui)
+        SkinScrollBar(frame.Log.ScrollBar)
+    end
 end
 
 -- [[ TextFrame (lazily created on first use) ]]
@@ -709,6 +712,7 @@ local function SkinTextFrame()
     skin.Inset(frame.Inset)
     skin.CloseButton(frame.CloseButton)
     frame.CloseButton:SetPoint("TOPRIGHT", 0, 2)
+    SkinScrollBar(frame.Input.ScrollBar) -- the box's scroll bar (docs/work/2026-11-25-leave-acegui)
     skin.Button(frame.Button1)
 end
 
@@ -798,118 +802,22 @@ local function SkinCalendarSideFrame()
     SkinAchievementsFrameLight(sideFrame.AchievementsFrame)
 end
 
--- [[ EventReminder alert toasts ]]
--- Clears a texture outright rather than alphaing it out: a toast fades in through an
--- animation that drives alpha every frame and overwrites a SetAlpha.
-local function KillTexture(texture)
-    if not texture then
-        return
-    end
-    if texture.SetAtlas then
-        texture:SetAtlas("")
-    end
-    if texture.SetTexture then
-        texture:SetTexture("")
-    end
-    if texture.SetAlpha then
-        texture:SetAlpha(0)
-    end
+-- [[ The features' parts ]]
+-- A feature's skin is a part of its own (Plugins/EllesmereUI/<Feature>.lua, the feature's file for the feature-boundary
+-- lint rule): Install(GetSkin) runs with InstallHooks, Apply(GetSkin) with ApplyVisuals; GetSkin() is EllesmereUI's skin
+-- primitives once registered, nil before (docs/work/2026-11-09-pop-out)
+local parts = {}
+
+local function GetSkin()
+    return skin
 end
 
-local function SkinAlertFrameTemplate(frame)
-    if not (skin and frame) then
-        return
-    end
-
-    -- Backdrop before art, so a throw leaves the plate rather than floating text. S.Shell is
-    -- the toast-shaped primitive (no top bar, the frame has no title row); S.Panel is the
-    -- fallback and is known to throw inside its region walk on this AlertFrameTemplate-derived
-    -- frame. Both pcall-isolated: this runs inside Blizzard's ShowAlert flow, once per toast.
-    local ok = pcall(skin.Shell, frame, {noTopBar = true})
-    if not ok then
-        ok = pcall(skin.Panel, frame)
-    end
-    if not ok then
-        return false -- no backdrop, so leave Blizzard's plate in place
-    end
-
-    KillTexture(frame.Background)
-    KillTexture(frame.glow)
-    KillTexture(frame.shine)
-    if frame.Icon then
-        KillTexture(frame.Icon.Overlay) -- AchievementToast ring; SquareIcon supplies the border
-        if frame.Icon.Texture then
-            skin.SquareIcon(frame.Icon.Texture, frame.Icon)
-        end
-    end
-
-    skin.Font(frame.Name)
-    skin.White(frame.Name)
-    skin.Font(frame.Unlocked)
-    skin.White(frame.Unlocked) -- GameFontBlack, unreadable on the shell
-    return true -- reports that the frame rect is now the panel
+function compatibility.AddPart(part)
+    tinsert(parts, part)
 end
 
--- [[ EventReminder side strip ]]
--- The side buttons inherit the alert toast templates (SideButton.xml), so they take the same
--- skin. A skinned button's frame rect is the panel and seats flush on a one-pixel seam; the
--- offsets below are for the unskinned art, which insets the plate inside the frame rect.
-local function SkinSideButton(button, previous, anchor)
-    local x, y, stack = 5, 6, 9 -- offsets for the unskinned toast art
-    if SkinAlertFrameTemplate(button) then
-        local seam = GetPixelSeam(button)
-        x, y, stack = seam, 0, -seam
-    end
-
-    button:ClearAllPoints()
-    if previous then
-        button:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", 0, stack)
-    else
-        button:SetPoint("TOPLEFT", anchor, "TOPRIGHT", x, y)
-    end
-end
-
-local function SkinSideButtons()
-    -- The strip can be anchored to the world map instead; SideButtonSystem owns that choice.
-    local system = addon.Gui.EventReminderSideButtonSystem
-    local anchor = system.GetAnchor and system:GetAnchor()
-    if not anchor then
-        return
-    end
-
-    local index = 1
-    local button = _G["KrowiAF_AchievementFrameSideButton" .. index]
-    local previous
-    while button do
-        -- Buttons are pooled by index and never destroyed, so hidden ones linger in _G.
-        -- SideButtonSystem's SetPoints chains the shown ones only.
-        if button:IsShown() then
-            SkinSideButton(button, previous, anchor)
-            previous = button
-        end
-        index = index + 1
-        button = _G["KrowiAF_AchievementFrameSideButton" .. index]
-    end
-end
-
--- [[ AchievementPopout ]]
--- The button clone and its objectives ride the mixin hooks; corner chrome only.
-local function SkinAchievementPopout(popout)
-    if not (skin and popout) then
-        return
-    end
-    skin.CloseButton(popout.CloseButton)
-    if popout.ResizeButton then
-        skin.Button(popout.ResizeButton)
-    end
-end
-
-local function SkinAchievementPopouts()
-    local popouts = addon.Gui.AchievementPopout and addon.Gui.AchievementPopout.OpenPopouts
-    for _, popout in next, popouts or {} do
-        SkinAchievementPopout(popout)
-    end
-end
+-- The one-pixel seam a skinned frame seats on, for the parts (Plugins/EllesmereUI/EventReminders.lua)
+compatibility.GetPixelSeam = GetPixelSeam
 
 -- [[ FloatingAchievementTooltip ]]
 local function SkinFloatingAchievementTooltip()
@@ -945,20 +853,15 @@ local function ApplyVisuals()
     SkinCalendarFrame()
     SkinCalendarSideFrame()
     SkinFloatingAchievementTooltip()
-    SkinAchievementPopouts()
+    for _, part in ipairs(parts) do
+        if part.Apply then part.Apply(GetSkin) end
+    end
 end
 
 local function RefreshScrollBar(self)
     if self then
         SkinScrollBar(self.ScrollBar)
     end
-end
-
-local function InstallAlertFrameHooks()
-    hooksecurefunc(addon.Gui.EventReminderAlertSystem, "SetUpAlert", SkinAlertFrameTemplate)
-
-    hooksecurefunc(addon.Gui.EventReminderSideButtonSystem, "Load", SkinSideButtons)
-    hooksecurefunc(addon.Gui.EventReminderSideButtonSystem, "Refresh", SkinSideButtons)
 end
 
 local function InstallHooks()
@@ -1004,14 +907,9 @@ local function InstallHooks()
 
     hooksecurefunc(addon.Gui.DataManager, "GetTextFrame", SkinTextFrame)
 
-    -- Popouts are pooled and reused.
-    if addon.Gui.AchievementPopout then
-        hooksecurefunc(addon.Gui.AchievementPopout, "Open", function(self, achievement)
-            SkinAchievementPopout(self.OpenPopouts[achievement and achievement.Id])
-        end)
+    for _, part in ipairs(parts) do
+        if part.Install then part.Install(GetSkin) end
     end
-
-    InstallAlertFrameHooks()
 end
 
 local function AddInfo(localizationName, getFunction, hidden)
@@ -1039,7 +937,7 @@ function compatibility:InjectOptions()
 end
 
 -- The pop-up location options grey out by themselves while EllesmereUI's mover places the game's alerts
--- (Gui/EventReminder/AlertSystem.lua)
+-- (Features/EventReminders/AlertSystem.lua)
 local function DisableOptions()
     local appName = addon.Metadata.Prefix .. "_Layout"
     KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetX").disabled = true

@@ -215,6 +215,11 @@ function Option:IsDisabled()
     return AnyTrue(self.Chain, "disabled", self.Info)
 end
 
+-- The check box this option hangs under (Parent in Map.lua), which a search finds it with (Krowi_Options/Search.lua)
+function Option:GetParent()
+    return self.ParentPath and source.OptionAt(self.ParentPath) or nil
+end
+
 -- values as an ordered list of { key, text }: AceConfig's sorting list, else numeric keys ascending, else by text
 function Option:GetValues()
     local values = Evaluate(self.Node.values, self.Info) or {}
@@ -236,27 +241,15 @@ function Option:GetValues()
     return list
 end
 
--- The default: the option's own get, called against a defaults-only profile (design decision 1 of plan.md). An option
--- has one only when its get read that profile and it has a set; the real profile is back on every path.
-local function DeepCopy(t)
-    local copy = {}
-    for k, v in next, t do copy[k] = type(v) == "table" and DeepCopy(v) or v end
-    return copy
-end
-
+-- The default: the option's own get, called with every setting at its default (the settings store's WithDefaults,
+-- docs/work/2026-11-25-settings-store). An option has one only when its get read a setting and it has a set; the real
+-- settings are back on every path, and what the get wrote went to a throwaway layer.
 function Option:ComputeDefault()
     if self.DefaultComputed then return end
     self.DefaultComputed = true
     if self.Type == "execute" or self.Type == "key" or self.Entry.NoDefault or not self:CanSet() then return end
-    local db = addon.Options.db
-    local real = rawget(db, "profile")
-    local copy = DeepCopy(addon.Options.Defaults.profile)
-    local touched = false
-    local proxy = setmetatable({}, { __index = function(_, k) touched = true return copy[k] end })
-    rawset(db, "profile", proxy)
-    local ok, value = pcall(self.Get, self)
-    rawset(db, "profile", real)
-    if ok and touched and value ~= nil then
+    local ok, read, value = pcall(addon.Settings.WithDefaults, self.Get, self)
+    if ok and read and value ~= nil then
         self.HasDefault, self.Default = true, value
     end
 end
@@ -282,13 +275,13 @@ function source.NewKeyOption(label, slots)
     return option
 end
 
--- --- profiles, drawn on AceDB's own API (AceDBOptions' tables call handler methods the window does not emulate) ----
+-- --- profiles, on the settings store's two profile systems (docs/work/2026-11-25-settings-store) ------------------
 local Custom = setmetatable({}, { __index = Option })
 Custom.__index = Custom
 
 function Custom:GetLabel() return self.Label end
 function Custom:GetDescription() return self.Desc or "" end
-function Custom:GetNeedsReload() return false end
+function Custom:GetNeedsReload() return self.NeedsReload == true end
 function Custom:GetButtonText() return self.Button or self.Label end
 function Custom:Get() return self.GetFunc and self.GetFunc() end
 function Custom:Set(value) if self.SetFunc then self.SetFunc(value) end end
@@ -301,12 +294,13 @@ function Custom:IsChanged() return false end
 function Custom:Reset() end
 
 local function ProfileOptions(database)
-    local db = database == "Filters" and addon.Filters.db or addon.Options.db
+    local system = database == "Filters" and "filters" or "options"
+    local settings = addon.Settings
     local L = addon.L
     local function Profiles(excludeCurrent)
         local list = {}
-        local current = db:GetCurrentProfile()
-        for _, name in ipairs((db:GetProfiles({}))) do
+        local current = settings.CurrentProfile(system)
+        for _, name in ipairs(settings.Profiles(system)) do
             if not (excludeCurrent and name == current) then list[#list + 1] = { name, name } end
         end
         table.sort(list, function(a, b) return a[1] < b[1] end)
@@ -314,19 +308,22 @@ local function ProfileOptions(database)
     end
     local function New(fields)
         fields.Id = "profiles." .. database .. "." .. fields.Key
+        -- Every options profile action lights the reload bar: one can turn features on or off, which takes a reload
+        -- (Features.lua, docs/work/2026-11-08-feature-split-poc); the filters' profiles hold no switch
+        fields.NeedsReload = database ~= "Filters"
         return setmetatable(fields, Custom)
     end
     return {
-        New{ Key = "current", Type = "select", Label = L["Current profile"], GetFunc = function() return db:GetCurrentProfile() end,
-            SetFunc = function(name) db:SetProfile(name) end, ValuesFunc = function() return Profiles(false) end },
+        New{ Key = "current", Type = "select", Label = L["Current profile"], GetFunc = function() return settings.CurrentProfile(system) end,
+            SetFunc = function(name) settings.SetProfile(system, name) end, ValuesFunc = function() return Profiles(false) end },
         New{ Key = "new", Type = "input", Label = L["New profile"], GetFunc = function() return "" end,
-            SetFunc = function(name) if name and name ~= "" then db:SetProfile(name) end end },
+            SetFunc = function(name) if name and name ~= "" then settings.SetProfile(system, name) end end },
         New{ Key = "copy", Type = "select", Label = L["Copy From"], Placeholder = L["Choose a profile"], GetFunc = function() return nil end,
-            SetFunc = function(name) db:CopyProfile(name) end, ValuesFunc = function() return Profiles(true) end },
+            SetFunc = function(name) settings.CopyProfile(system, name) end, ValuesFunc = function() return Profiles(true) end },
         New{ Key = "delete", Type = "select", Label = L["Delete a Profile"], Placeholder = L["Choose a profile"], GetFunc = function() return nil end,
-            SetFunc = function(name) db:DeleteProfile(name) end, ValuesFunc = function() return Profiles(true) end,
+            SetFunc = function(name) settings.DeleteProfile(system, name) end, ValuesFunc = function() return Profiles(true) end,
             Confirm = function(_, name) return L["Delete a Profile"] .. ": " .. name .. "?" end }, -- AceDBOptions asked too
-        New{ Key = "reset", Type = "execute", Label = L["Reset Profile"], Button = L["Reset"], SetFunc = function() db:ResetProfile() end },
+        New{ Key = "reset", Type = "execute", Label = L["Reset Profile"], Button = L["Reset"], SetFunc = function() settings.ResetProfile(system) end },
     }
 end
 
@@ -494,51 +491,61 @@ local function AddPluginNotes(elements, path, added)
     end
 end
 
+local function AddGroup(elements, group, notesAdded)
+    if group.Kind == "EachChild" then
+        EachChild(elements, group.Group)
+        return
+    end
+    elements[#elements + 1] = { Kind = "Header", Text = group.Header }
+    if group.Note then elements[#elements + 1] = { Kind = "Note", Text = group.Note } end
+    if group.Kind == "Grid" then
+        elements[#elements + 1] = Grid(group)
+    elseif group.Kind == "TabList" then
+        elements[#elements + 1] = TabList(group)
+    elseif group.Kind == "Profiles" then
+        for _, option in ipairs(ProfileOptions(group.Database)) do
+            elements[#elements + 1] = { Kind = "Option", Option = option }
+        end
+    else
+        local before = #elements
+        for _, entry in ipairs(group.Entries) do
+            if entry.Families then
+                ExpandFamilies(elements, entry.Families, entry)
+            elseif entry.Group then
+                AddLeaves(elements, Leaves(entry.Group, entry.Header), entry)
+            else
+                local option = source.OptionAt(entry.Path, entry)
+                if option then
+                    AddPluginNotes(elements, entry.Path, notesAdded)
+                    -- the option after the check box, shown where its check box is
+                    local with = entry.With and source.OptionAt(entry.With, { Retail = entry.Retail, ShowIf = entry.ShowIf })
+                    elements[#elements + 1] = { Kind = "Option", Option = option, With = with }
+                end
+            end
+        end
+        if group.AllNone then
+            local members = {}
+            for i = before + 1, #elements do
+                local option = elements[i].Option
+                if option and option.Type == "toggle" then members[#members + 1] = option end
+            end
+            table.insert(elements, before + 1, { Kind = "Sub", Text = group.AllNone, Members = members })
+        end
+    end
+end
+
+-- A heading the map marks Retail is Retail's alone: the other clients leave it out with everything under it, so they
+-- show no heading without rows (Reminder events on Mists, docs/work/2026-11-04-krowi-options-library)
+function source.OnThisClient(group)
+    return not group.Retail or addon.Util.IsMainline
+end
+
 -- section id -> elements, built fresh each draw, so injected and hidden options are current
 function source.Elements(section)
     local elements = {}
     local notesAdded = {}
     for _, group in ipairs(section.Groups) do
-        if group.Kind == "EachChild" then
-            EachChild(elements, group.Group)
-        else
-            elements[#elements + 1] = { Kind = "Header", Text = group.Header }
-            if group.Note then elements[#elements + 1] = { Kind = "Note", Text = group.Note } end
-            if group.Kind == "Grid" then
-                elements[#elements + 1] = Grid(group)
-            elseif group.Kind == "TabList" then
-                elements[#elements + 1] = TabList(group)
-            elseif group.Kind == "Profiles" then
-                for _, option in ipairs(ProfileOptions(group.Database)) do
-                    elements[#elements + 1] = { Kind = "Option", Option = option }
-                end
-            else
-                local before = #elements
-                for _, entry in ipairs(group.Entries) do
-                    if entry.Families then
-                        ExpandFamilies(elements, entry.Families, entry)
-                    elseif entry.Group then
-                        AddLeaves(elements, Leaves(entry.Group, entry.Header), entry)
-                    else
-                        local option = source.OptionAt(entry.Path, entry)
-                        if option then
-                            AddPluginNotes(elements, entry.Path, notesAdded)
-                            -- the option after the check box, shown where its check box is
-                            local with = entry.With and source.OptionAt(entry.With, { Retail = entry.Retail, ShowIf = entry.ShowIf })
-                            elements[#elements + 1] = { Kind = "Option", Option = option, With = with }
-                        end
-                    end
-                end
-                if group.AllNone then
-                    local members = {}
-                    for i = before + 1, #elements do
-                        local option = elements[i].Option
-                        if option and option.Type == "toggle" then members[#members + 1] = option end
-                    end
-                    table.insert(elements, before + 1, { Kind = "Sub", Text = group.AllNone, Members = members })
-                end
-            end
-        end
+        if source.OnThisClient(group) then AddGroup(elements, group, notesAdded) end
     end
     return elements
 end

@@ -5,8 +5,8 @@ local schedules = addon.Tests.Schedules
 -- The older expansions' events on the fixed schedules KAF carries (docs/work/2026-10-21-fixed-event-schedules), and
 -- what the addon learns from the POIs it sees. The scenarios read the reminders' own details at fixed times and regions;
 -- the clock, the region and the weekly reset reach the schedules through a model in place of the game
--- (Data/EventSchedules.lua UseSourceForTest), so they run the same in game and headlessly. The learning stories tell
--- Data/EventObserver.lua a sequence of POIs through a model of the POI API, with a model of its saved data.
+-- (Features/EventReminders/Data/EventSchedules.lua UseSourceForTest), so they run the same in game and headlessly. The learning stories tell
+-- Features/EventReminders/Data/EventObserver.lua a sequence of POIs through a model of the POI API, with a model of its saved data.
 -- Kind:
 --   Window: GetWorldEventDetails or GetWidgetEventDetails of Event at At in Region: "ends in <seconds>", "no time" or
 --     "not shown"
@@ -18,6 +18,8 @@ local schedules = addon.Tests.Schedules
 --     the one toggle left is on, and how many of the other three ids remain
 --   MergeCase: the solution in the case Case: run again after the player changed the toggle, on a profile holding
 --     AceDB's copied defaults, or on a first install
+--   EventRows: how many world and widget event rows the client has, and whether it has calendar rows (the event data
+--     loaded); Classic, which has no world or widget events, runs only this one
 -- Until 2026-10-21 these families came from their POIs (read live, so a scenario SKIPs in game while its family's POI
 -- is up) or their widgets (only in their zone); the Recorded values are that code's answers with them absent.
 
@@ -143,9 +145,13 @@ schedules.Scenarios = {
     -- The watcher's log on the Data Manager's second tab (Krowi, 2026-10-22): one line per family with what was learned,
     -- then what was seen, newest first
     {Name = "log-text", Kind = "Learn", Story = "LogText", RetailOnly = true,
-        Recorded = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen", Target = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen"}
+        Recorded = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen", Target = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen"},
+    -- Classic's events are calendar events only (DataAddons/Shared/*/EventData.lua), read only
+    {Name = "classic-no-world-events", Kind = "EventRows", ClassicOnly = true,
+        Recorded = "world 0, widget 0, calendar rows present", Target = "world 0, widget 0, calendar rows present"}
 }
--- RetailOnly: every family is DataAddons/Retail data; Classic has no world or widget events
+-- RetailOnly: every family is DataAddons/Retail data; Classic has no world or widget events, which its ClassicOnly
+-- scenario checks
 
 local function WorldEvent(id)
     return addon.Data.Events[KrowiAF.Enum.EventType.World][id]
@@ -153,6 +159,19 @@ end
 
 local function WidgetEvent(id)
     return addon.Data.Events[KrowiAF.Enum.EventType.Widget][id]
+end
+
+-- The client's world and widget event rows, and whether it has calendar rows, which proves the event data loaded
+-- (Data/Data.lua makes the three tables on every client; DataAddons/Shared/*/EventData.lua fills the calendar's)
+local function DescribeEventRows()
+    local counts = {}
+    for name, eventType in next, {World = KrowiAF.Enum.EventType.World, Widget = KrowiAF.Enum.EventType.Widget, Calendar = KrowiAF.Enum.EventType.Calendar} do
+        counts[name] = 0
+        for _ in next, addon.Data.Events[eventType] or {} do
+            counts[name] = counts[name] + 1
+        end
+    end
+    return ("world %d, widget %d, calendar rows %s"):format(counts.World, counts.Widget, counts.Calendar > 0 and "present" or "none")
 end
 
 -- The schedules' view of the game at the scenario's time and region; the weekly reset is the region's from its last
@@ -172,7 +191,7 @@ local function NewClock(region, now, learned, locked)
             return week - passed
         end,
         Learned = function(key, forRegion)
-            return learned and addon.Data.EventObserver.GetLearned(key, forRegion) or nil
+            return learned and addon.EventReminders.EventObserver.GetLearned(key, forRegion) or nil
         end,
     }
     return clock
@@ -180,9 +199,9 @@ end
 
 local learning -- a learning story is being told: the schedules read what the story's watcher learned
 
--- Runs read at the scenario's time and region; before Data/EventSchedules.lua exists it runs on today's code
+-- Runs read at the scenario's time and region; before Features/EventReminders/Data/EventSchedules.lua exists it runs on today's code
 local function WithClock(region, at, read, locked)
-    local engine = addon.Data.EventSchedules
+    local engine = addon.EventReminders.EventSchedules
     if not engine then
         return read()
     end
@@ -211,9 +230,9 @@ local function ReadEvent(id, widget, at)
         return nil, "no event " .. id
     end
     if widget then
-        return addon.EventData.GetWidgetEventDetails(event, at)
+        return addon.EventReminders.EventData.GetWidgetEventDetails(event, at)
     end
-    return addon.EventData.GetWorldEventDetails(event, at)
+    return addon.EventReminders.EventData.GetWorldEventDetails(event, at)
 end
 
 local function DescribeWindow(scenario)
@@ -238,7 +257,7 @@ end
 
 -- Model profiles, as AceDB keeps them in KrowiAF_Options.profiles: a toggle is only saved when it differs from the default
 local function DescribeMerge()
-    local manager = addon.Data.DataIntegrityManager
+    local manager = addon.Settings.Migrations -- migration 1's step 1 (docs/work/2026-11-25-settings-store)
     if not manager or not manager.MergeLegionAssaultToggles then
         return "no merge"
     end
@@ -263,7 +282,7 @@ local function DescribeMerge()
     return table.concat(parts, "; ")
 end
 
--- The solution as DataIntegrityManager runs it, on model profiles and a model of KrowiAF_SavedData.Fixes
+-- The merge as migration 1 runs it (Settings/Migrations.lua), on model profiles and a model of KrowiAF_SavedData.Fixes
 local mergeCases = {}
 
 -- Merged on one update; the player turns Legion Assaults off; the next update must leave it off
@@ -293,14 +312,14 @@ function mergeCases.FirstInstall(merge)
 end
 
 local function DescribeMergeCase(scenario)
-    local manager = addon.Data.DataIntegrityManager
+    local manager = addon.Settings.Migrations -- migration 1's step 1 (docs/work/2026-11-25-settings-store)
     if not manager or not manager.MergeLegionAssaultToggles then
         return "no merge"
     end
     return mergeCases[scenario.Case](manager.MergeLegionAssaultToggles)
 end
 
--- [[ The learning stories: Data/EventObserver.lua told a sequence of POIs through a model of the POI API ]] --
+-- [[ The learning stories: Features/EventReminders/Data/EventObserver.lua told a sequence of POIs through a model of the POI API ]] --
 
 local function NewPoiModel(region, now)
     local model = {Region = region, Now = now, Left = {}, Reports = {}, Debug = true}
@@ -449,7 +468,7 @@ function stories.LogText(model, observer)
     end
     model.Store[regions.EU] = {
         FactionAssaults = {Seen = {{Start = factionT0, Id = 5964}, {Start = factionT0 + 68400, Id = 5973}}, Anchor = factionT0 + 68400,
-            RotationAnchor = factionT0, Definition = addon.Data.EventSchedules.GetDefinition(KrowiAF.EventSchedules.FactionAssaults)},
+            RotationAnchor = factionT0, Definition = addon.EventReminders.EventSchedules.GetDefinition(KrowiAF.EventSchedules.FactionAssaults)},
         GrandHunts = {Seen = {{Start = hour, Id = 7343}}},
     }
     local lines = {}
@@ -488,7 +507,7 @@ function stories.NothingChanged(model, observer)
 end
 
 local function TellStory(scenario)
-    local observer = addon.Data.EventObserver
+    local observer = addon.EventReminders.EventObserver
     if not observer or not observer.UseSourceForTest then
         return "no watcher"
     end
@@ -508,7 +527,7 @@ end
 -- the environment cannot set POIs and widgets (the game)
 local function RunScenario(env, scenario)
     local got, blocked
-    local before = not addon.Data.EventSchedules -- today's code reads the live POIs of these families
+    local before = not addon.EventReminders.EventSchedules -- today's code reads the live POIs of these families
     if scenario.Kind == "Window" or scenario.Kind == "Family" then
         if before and not scenario.Widget then
             for _, id in ipairs(scenario.Ids or {scenario.Event}) do
@@ -535,6 +554,8 @@ local function RunScenario(env, scenario)
         got = DescribeMerge()
     elseif scenario.Kind == "MergeCase" then
         got = DescribeMergeCase(scenario)
+    elseif scenario.Kind == "EventRows" then
+        got = DescribeEventRows()
     else
         blocked = "unknown kind " .. tostring(scenario.Kind)
     end
@@ -558,14 +579,16 @@ end
 -- The toggles the scenarios read, on for the run whatever the player chose, and the player's own back after it, with
 -- the events' details read again at the real time
 local function ForceToggles()
-    local eventReminders = addon.Options.db.profile.EventReminders
     local saved = {}
+    if not addon.Util.IsMainline then -- Classic has neither world nor widget event toggles
+        return saved
+    end
     for _, scenario in ipairs(schedules.Scenarios) do
-        local toggles = scenario.Widget and eventReminders.WidgetEvents or eventReminders.WorldEvents
+        local key = scenario.Widget and "eventReminders.widgetEvents" or "eventReminders.worldEvents"
         for _, id in ipairs(scenario.Ids or {scenario.Event}) do
-            if toggles and saved[id] == nil then
-                saved[id] = {Toggles = toggles, Value = toggles[id], Widget = scenario.Widget}
-                toggles[id] = true
+            if saved[id] == nil then
+                saved[id] = {Key = key, Value = addon.Settings.GetEntry(key, id), Widget = scenario.Widget}
+                addon.Settings.SetEntry(key, id, true)
             end
         end
     end
@@ -574,13 +597,13 @@ end
 
 local function RestoreToggles(saved)
     for id, entry in next, saved do
-        entry.Toggles[id] = entry.Value
+        addon.Settings.SetEntry(entry.Key, id, entry.Value)
         local event = entry.Widget and WidgetEvent(id) or WorldEvent(id)
         if event then
             if entry.Widget then
-                addon.EventData.GetWidgetEventDetails(event)
+                addon.EventReminders.EventData.GetWidgetEventDetails(event)
             else
-                addon.EventData.GetWorldEventDetails(event)
+                addon.EventReminders.EventData.GetWorldEventDetails(event)
             end
         end
     end
@@ -589,13 +612,30 @@ end
 function schedules.Run(env, observations)
     local results = {}
     if not env.IsRetail() then
-        tinsert(observations, "Retail only: Classic has no world or widget events")
+        for _, scenario in ipairs(schedules.Scenarios) do
+            if scenario.ClassicOnly then
+                tinsert(results, RunScenario(env, scenario))
+            end
+        end
+        return results
+    end
+    -- The Retail scenarios read the feature's own code, which stays idle while Event reminders did not start this session
+    -- (Features.lua; docs/work/2026-11-12-event-reminders)
+    if not addon.Features.IsStarted("EventReminders") then
+        for _, scenario in ipairs(schedules.Scenarios) do
+            if not scenario.ClassicOnly then
+                tinsert(results, {Name = scenario.Name, Status = "SKIP",
+                    Line = ("schedules/%s: SKIP recorded=[%s] event reminders are off this session"):format(scenario.Name, scenario.Recorded)})
+            end
+        end
         return results
     end
     local saved = ForceToggles()
     local ok, err = pcall(function()
         for _, scenario in ipairs(schedules.Scenarios) do
-            tinsert(results, RunScenario(env, scenario))
+            if not scenario.ClassicOnly then
+                tinsert(results, RunScenario(env, scenario))
+            end
         end
     end)
     RestoreToggles(saved)

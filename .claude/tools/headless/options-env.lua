@@ -2,18 +2,34 @@
 -- Headless options environment: the whole addon loaded the way the game loads it, for the options suite.
 --
 -- client-env.lua loads only the data files into a namespace it builds by hand. The options need the
--- libraries too (LibStub, Krowi_Util with LibMan and AceLocale, AceDB), which build the addon's namespace
+-- libraries too (LibStub, Krowi_Util with LibMan and AceLocale), which build the addon's namespace
 -- themselves, so this module loads every file of the client's TOC instead, with WoW's globals stubbed. The
--- AceConfig family is replaced by fakes that record what the addon registers; AceGUI, the serializers and
--- Tests/ are not loaded. It then runs the ADDON_LOADED steps of Krowi_AchievementFilter.lua that build and
+-- serializers and Tests/ are not loaded; LibStub hands back a stub for a library Libs/ doesn't have, so a call to a
+-- removed library errors only in the lint's library-names rule, not here. It then runs the ADDON_LOADED steps of Krowi_AchievementFilter.lua that build and
 -- register the options. Every parse, load and step error is kept with its file and line in ctx.Errors.
 --
 --   local optionsEnv = assert(loadfile(dir .. "/options-env.lua"))()
 --   local ctx = optionsEnv.Get(root, "Retail")   -- cached per client; optionsEnv.New(root, "Retail") loads afresh
---   ctx.addon.Options.OptionsTable, ctx.Registry[appName], ctx.BlizOptions, ctx.Errors
+--   ctx.addon.Options.OptionsTable, ctx.addon.Options.Registry.Get(appName), ctx.Errors
+--
+-- optionsEnv.New(root, client, opts) takes options for a suite that boots the addon its own way (the features suite):
+--   opts.Profile    the Default options profile in AceDB's old shape, as a player's saved variables held it; the migration
+--                   moves it into the settings store at the first step
+--   opts.SavedVariables  { [name] = table }: whole saved variables (KrowiAF_Options, KrowiAF_Filters, ...) as a player's
+--                   files hold them, set after the files ran, where the game sets them (the settings suite's old file)
+--   opts.XmlFrames  every top-level named frame an XML file declares without virtual="true" becomes a stub global where
+--                   the file loads, as the game makes such a frame at file load
+--   opts.Watch      Watch(file, what) for everything a file makes while it loads: a frame (CreateFrame or XML), a hook
+--                   (hooksecurefunc, HookScript), a script, an event, a timer or a slash command
+-- ctx.Logout() runs the settings store's logout save, as the game's logout does before the files are written
 
 local M = {}
 local cache = {}
+
+-- While a file loads under opts.Watch: what a call on a stub made, by the stub method's name
+local watcher
+local watchedMethods = { HookScript = true, SetScript = true, RegisterEvent = true, RegisterUnitEvent = true,
+    After = true, NewTicker = true, NewTimer = true }
 
 local function readFile(path)
     local f = io.open(path, "rb")
@@ -31,7 +47,17 @@ local function Stub(name)
         rawset(t, k, child)
         return child
     end
-    mt.__call = function() return Stub(name .. "()") end
+    mt.__call = function()
+        if watcher then
+            local method = name:match("%.(%a+)$")
+            if method and watchedMethods[method] then watcher(method) end
+        end
+        return Stub(name .. "()")
+    end
+    mt.__newindex = function(t, k, v)
+        if watcher and name == "SlashCmdList" then watcher("SlashCmdList." .. tostring(k)) end
+        rawset(t, k, v)
+    end
     mt.__tostring = function() return "<stub " .. name .. ">" end
     mt.__concat = function(a, b) return tostring(a) .. tostring(b) end
     local zero = function() return 0 end
@@ -61,19 +87,50 @@ local absentGlobals = { ElvUI = true, GW2_ADDON = true, EllesmereUI = true, ZGV 
     KROWI_LIBMAN = true, BINDING_HEADER_KrowiAF = true, GAME_LOCALE = true, LibStub = true,
     GetBindingByKey = true } -- C_KeyBindings.GetBindingByKey since 11.2.7 and 5.5.1; the global is gone
 
-local skip = { "^Libs/AceGUI%-3%.0/", "^Libs/AceConfig%-3%.0/", "^Libs/TaintLess/", "^Libs/LibSerialize/", "^Libs/LibDeflate/",
-    "^Libs/AceSerializer%-3%.0/", "^Tests/" }
+local skip = { "^Libs/LibSerialize/", "^Libs/LibDeflate/", "^Tests/" }
 
-local function New(root, client)
+-- The frame types an XML file can declare at its top level
+local frameTags = { Frame = true, Button = true, CheckButton = true, ScrollFrame = true, Slider = true, StatusBar = true,
+    EditBox = true, GameTooltip = true, ModelScene = true, PlayerModel = true, DressUpModel = true, Cooldown = true,
+    MessageFrame = true, ScrollingMessageFrame = true, SimpleHTML = true, ColorSelect = true }
+
+-- The names of the frames an XML file (comments removed) declares directly under <Ui> without virtual="true"
+local function TopLevelFrames(xml)
+    local names, depth = {}, 0
+    for close, tag, attrs, selfClose in xml:gmatch("<(/?)([%a_]+)([^>]-)(/?)>") do
+        if close == "/" then
+            depth = depth - 1
+        else
+            if depth == 1 and frameTags[tag] then
+                local name = attrs:match("%sname%s*=%s*[\"']([^\"']+)[\"']")
+                local virtual = attrs:match("%svirtual%s*=%s*[\"']true[\"']")
+                if name and not virtual and not name:find("$parent", 1, true) then names[#names + 1] = name end
+            end
+            if selfClose ~= "/" then depth = depth + 1 end
+        end
+    end
+    return names
+end
+
+local function New(root, client, opts)
+    opts = opts or {}
     root = root:gsub("\\", "/"):gsub("/$", "")
     assert(client == "Retail" or client == "Classic", "client must be Retail or Classic")
-    local ctx = { Root = root, Client = client, Errors = {}, Registry = {}, BlizOptions = {}, FilesLoaded = 0 }
+    local ctx = { Root = root, Client = client, Errors = {}, FilesLoaded = 0, XmlFrames = {} }
     local function Fail(where, err) ctx.Errors[#ctx.Errors + 1] = where .. ": " .. tostring(err) end
+    -- What a file makes while it loads, told to opts.Watch with the file that loads
+    local function Watched(what)
+        if ctx.LoadingFile and opts.Watch then opts.Watch(ctx.LoadingFile, what) end
+    end
 
     local env = {}
     ctx.env = env
     env._G = env
     setmetatable(env, {
+        __newindex = function(t, k, v)
+            if type(k) == "string" and k:match("^SLASH_") then Watched(k) end
+            rawset(t, k, v)
+        end,
         __index = function(t, k)
             local base = rawget(_G, k)
             if base ~= nil then return base end
@@ -104,7 +161,10 @@ local function New(root, client)
 
     -- WoW's Lua extensions and the API the options touch, implemented for real
     env.print = function() end
+    -- silent as print: the debug and trace output a player's saved settings can turn on (Diagnostics.lua)
+    env.DEFAULT_CHAT_FRAME = { AddMessage = function() end }
     env.CreateFrame = function(_, name)
+        Watched("CreateFrame " .. tostring(name))
         local frame = Stub("Frame:" .. tostring(name))
         if type(name) == "string" then rawset(env, name, frame) end
         return frame
@@ -142,12 +202,13 @@ local function New(root, client)
     env.CreateFromMixins = function(...) return env.Mixin({}, ...) end
     env.securecall = function(f, ...) if type(f) == "function" then return f(...) end end
     env.securecallfunction = env.securecall
-    env.hooksecurefunc = function() end
+    env.hooksecurefunc = function() Watched("hooksecurefunc") end
     env.issecurevariable = function() return true end
     env.issecretvalue = function() return false end
     env.canaccesstable = function() return true end
     env.canaccessvalue = function() return true end
     env.geterrorhandler = function() return function(e) Fail("errorhandler", e) end end
+    env.CallErrorHandler = function(e) Fail("errorhandler", e) end -- Krowi_Options 2 refreshes each row in xpcall with it
     env.seterrorhandler = function() end
     env.GetLocale = function() return "enUS" end
     env.UnitName = function() return "Player" end
@@ -239,46 +300,18 @@ local function New(root, client)
     env.GetAddOnMetadata = C_AddOns.GetAddOnMetadata
     env.IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 
-    -- The AceConfig family, faked: registrations are recorded, nothing is drawn
-    local function InstallFakes(LibStub)
-        local function fallback(lib, name)
-            return setmetatable(lib, { __index = function(t, k) local s = Stub(name .. "." .. tostring(k)) rawset(t, k, s) return s end })
-        end
-        local aceConfig = LibStub:NewLibrary("AceConfig-3.0", 999999)
-        aceConfig.RegisterOptionsTable = function(_, appName, options) ctx.Registry[appName] = options end
-        fallback(aceConfig, "AceConfig-3.0")
-        local aceReg = LibStub:NewLibrary("AceConfigRegistry-3.0", 999999)
-        aceReg.RegisterOptionsTable = aceConfig.RegisterOptionsTable
-        aceReg.GetOptionsTable = function(_, appName, uiType, uiName)
-            local t = ctx.Registry[appName]
-            if type(t) == "function" then t = t(uiType or "dialog", uiName or "x", appName) end
-            return t
-        end
-        aceReg.NotifyChange = function() end
-        fallback(aceReg, "AceConfigRegistry-3.0")
-        local aceDialog = LibStub:NewLibrary("AceConfigDialog-3.0", 999999)
-        aceDialog.BlizOptionsIDMap = {}
-        aceDialog.BlizOptions = {}
-        aceDialog.AddToBlizOptions = function(_, appName, name, parent)
-            ctx.BlizOptions[#ctx.BlizOptions + 1] = { AppName = appName, Name = name, Parent = parent }
-            aceDialog.BlizOptions[appName] = aceDialog.BlizOptions[appName] or {}
-            aceDialog.BlizOptions[appName][appName] = Stub("BlizOptionsGroup." .. appName)
-            return Stub("BlizPanel." .. appName), appName
-        end
-        fallback(aceDialog, "AceConfigDialog-3.0")
-    end
     local stubLibs = {}
     local function PatchLibStub()
         local LS = rawget(env, "LibStub")
         if not LS or LS.__patched then return end
         LS.__patched = true
-        function LS:GetLibrary(major)
+        function LS:GetLibrary(major, silent)
             if self.libs[major] then return self.libs[major], self.minors[major] end
+            if silent then return nil end -- as the real LibStub: a silent lookup of a library nobody loaded is nil
             stubLibs[major] = stubLibs[major] or Stub("Lib:" .. tostring(major))
             return stubLibs[major]
         end
         getmetatable(LS).__call = function(self, major, silent) return self:GetLibrary(major, silent) end
-        InstallFakes(LS)
     end
 
     -- Every file of the client's TOC in load order, honouring [AllowLoadGameType]
@@ -292,6 +325,10 @@ local function New(root, client)
         for tag, file in xml:gmatch("<(%a+)%s+file%s*=%s*[\"']([^\"']+)[\"']") do
             local child = normalise((dir ~= "" and dir .. "/" or "") .. file:gsub("\\", "/"))
             if tag == "Include" or child:match("%.xml$") then addFromXml(child) elseif tag == "Script" then files[#files + 1] = child end
+        end
+        -- After the file's scripts, which come first in this addon's XML files
+        if opts.XmlFrames then
+            for _, name in ipairs(TopLevelFrames(xml)) do files[#files + 1] = { XmlFrame = name, From = rel } end
         end
     end
     for line in toc:gmatch("[^\r\n]+") do
@@ -321,8 +358,19 @@ local function New(root, client)
 
     local addon = {}
     ctx.addon = addon
+    if opts.Watch then watcher = Watched end
     for _, rel in ipairs(files) do
-        if not skipped(rel) then
+        if type(rel) == "table" then
+            if skipped(rel.From) then rel = nil end
+        end
+        if type(rel) == "table" then
+            ctx.LoadingFile = rel.From
+            Watched("XML frame " .. rel.XmlFrame)
+            rawset(env, rel.XmlFrame, Stub("XmlFrame:" .. rel.XmlFrame))
+            ctx.XmlFrames[#ctx.XmlFrames + 1] = rel.XmlFrame
+            ctx.LoadingFile = nil
+        elseif not skipped(rel) then
+            ctx.LoadingFile = rel
             local text = readFile(root .. "/" .. rel)
             if not text then
                 Fail(rel, "missing file")
@@ -337,8 +385,13 @@ local function New(root, client)
                 end
                 if rel:match("LibStub%.lua$") then PatchLibStub() end
             end
+            ctx.LoadingFile = nil
         end
     end
+    watcher = nil
+
+    -- A player's saved variables, where the game puts them: after the files ran, before ADDON_LOADED
+    for name, value in next, opts.SavedVariables or {} do rawset(env, name, value) end
 
     -- The ADDON_LOADED steps of Krowi_AchievementFilter.lua that build and register the options, in order
     local KrowiAF = rawget(env, "KrowiAF")
@@ -348,16 +401,30 @@ local function New(root, client)
         if not ok then Fail("step " .. label, err) end
         return ok
     end
-    if addon.Data and addon.Data.EventScheduler then addon.Data.EventScheduler.GetName = function() return nil end end
+    if addon.EventReminders and addon.EventReminders.EventScheduler then addon.EventReminders.EventScheduler.GetName = function() return nil end end
+    -- A suite's own options profile, as AceDB kept one: the migration moves it into the settings store
+    if opts.Profile then
+        rawset(env, "KrowiAF_Options", { profileKeys = { ["Player - Realm"] = "Default" }, profiles = { Default = opts.Profile } })
+    end
+    -- The saved variables' migrations and the settings store on their result, first (Settings/Migrations.lua)
+    Step("Settings.Migrations.Load", function() addon.Settings.Migrations.Load() end)
     Step("Diagnostics.Load", function() addon.Diagnostics.Load() end)
     Step("LoadTabs", function() KrowiAF.LoadTabs() end)
     Step("SpecialCategories.InjectDynamicOptions", function() addon.SpecialCategories.InjectDynamicOptions() end)
-    Step("InjectEventDataDynamicOptions", function() KrowiAF.InjectEventDataDynamicOptions() end)
+    -- every feature's settings, built after every file loaded (Features.lua BuildOptions); Event reminders' per-event
+    -- toggles among them
+    if addon.Features and type(addon.Features.BuildOptions) == "function" then
+        Step("Features.BuildOptions", function() addon.Features.BuildOptions() end)
+    end
     Step("InjectTabDataDynamicOptions", function() KrowiAF.InjectTabDataDynamicOptions() end)
     Step("AchievementFrameHeader:InjectDynamicOptions", function() addon.Gui.AchievementFrameHeader:InjectDynamicOptions() end)
     Step("Filters:InjectDefaults", function() addon.Filters:InjectDefaults() end)
     Step("PluginsApi:InjectPluginOptions", function() KrowiAF.PluginsApi:InjectPluginOptions() end)
-    Step("Options:Load", function() addon.Options:Load(true) end)
+    Step("Options:Load", function() addon.Options:Load() end)
+    -- The feature registry starts the features that are on (Features.lua), right after the options as in the game
+    if addon.Features and type(addon.Features.StartAll) == "function" then
+        Step("Features.StartAll", function() addon.Features.StartAll() end)
+    end
 
     -- What PLAYER_LOGIN builds and some setters refresh: the data load, driven the way client-env.lua's RunPipeline
     -- drives Data.lua:LoadOnPlayerLogin, and the world map button the GUI load makes (a stub here)
@@ -377,6 +444,15 @@ local function New(root, client)
             if not ok then Fail("data task", err) end
         end
     end
+    -- The started features' step after the data load, where LoadOnPlayerLogin runs it (Data/Data.lua)
+    if addon.Features and type(addon.Features.DataLoaded) == "function" then
+        Step("Features.DataLoaded", function() addon.Features.DataLoaded() end)
+    end
+    -- The started features' step once Blizzard's achievement window loaded (Krowi_AchievementFilter.lua,
+    -- LoadBlizzard_AchievementUI); the window itself is not modelled here
+    if addon.Features and type(addon.Features.AchievementUILoaded) == "function" then
+        Step("Features.AchievementUILoaded", function() addon.Features.AchievementUILoaded() end)
+    end
     if addon.Gui and addon.Gui.WorldMapButton and not addon.Gui.WorldMapButton.Refresh then
         addon.Gui.WorldMapButton = Stub("addon.Gui.WorldMapButton")
     end
@@ -392,19 +468,29 @@ local function New(root, client)
     local setUp = savedData and savedData.FirstTimeSetUp
     ctx.NewInstall = { Y = C_KeyBindings.GetBindingByKey("Y"), Pending = setUp and setUp.YBindingPending }
     ctx.Bindings = {}
+
+    -- PLAYER_LOGOUT as the settings store handles it before the game writes the files: its logout save writes every
+    -- live object back into its profile (Settings/Store.lua, Save). The load's frames are stubs, so the store's own handler
+    -- never registered
+    function ctx.Logout()
+        addon.Settings.Save()
+    end
     return ctx
 end
 
 function M.Get(root, client)
     local key = root .. "|" .. client
-    if not cache[key] then cache[key] = New(root, client) end
+    if not cache[key] then
+        cache[key] = New(root, client)
+        cache[key].LoadErrorCount = #cache[key].Errors -- what the load itself sent; a suite's own come after
+    end
     return cache[key]
 end
 
 -- A load of its own, not shared through the cache, for a suite that changes what it loads (the popups suite reloads the
--- alert system against its model of Blizzard's alert frames)
-function M.New(root, client)
-    return New(root, client)
+-- alert system against its model of Blizzard's alert frames; the features suite boots with its own profile, opts above)
+function M.New(root, client, opts)
+    return New(root, client, opts)
 end
 
 return M

@@ -33,15 +33,15 @@ function KrowiAF_SelectAchievement(achievement)
 
 	-- Get category
 	local category
-	if filters and filters.db.profile.MergeSmallCategories then
+	if filters and addon.Settings.GetObject("filters").MergeSmallCategories then
 		category = achievement:GetMergedCategory() -- This way we get the parent category
 	else
 		category = achievement.Category
 	end
 
-	if addon.Options.db.profile.Achievements.EnableTabPriority and achievement.MoreCategories then
+	if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
 		for _, moreCategory in next, achievement.MoreCategories do
-			if moreCategory:GetTree()[1].TabName == KrowiAF_SavedData.Tabs[addon.Options.db.profile.Achievements.TabPriority].Name then
+			if moreCategory:GetTree()[1].TabName == KrowiAF_SavedData.Tabs[addon.Settings.Get("window.tabPriority.tab")].Name then
 				category = moreCategory
 			end
 		end
@@ -138,8 +138,11 @@ function KrowiAF_OpenCurrentZone(collapsed)
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
 
+    if not addon.SpecialCategories.CurrentZone then -- the login data load has not made the special categories yet (Data/Data.lua)
+        return
+    end
 	for i = 1, #addon.SpecialCategories.CurrentZone do
-		if addon.Options.db.profile.AdjustableCategories.CurrentZone[i] then
+		if addon.Settings.GetEntry("categories.shownOnTab", "CurrentZone", i) then
 			KrowiAF_SelectCategory(addon.SpecialCategories.CurrentZone[i], collapsed)
 			return
 		end
@@ -158,7 +161,7 @@ do --[[ KrowiAF_GetOptions ]]
 	KrowiAF_GetOptions = {}
 	function KrowiAF_GetOptions.GetTable(appName, tablePath)
 		-- print(appName, tablePath)
-		local tbl = assert(LibStub("AceConfigRegistry-3.0"):GetOptionsTable(appName, "cmd", "KROWIAF-0.0"), "No options table registered for " .. tostring(appName))
+		local tbl = assert(addon.Options.Registry.Get(appName), "No options table registered for " .. tostring(appName))
 		local pathParts = strsplittable(".", tablePath)
 		for _, part in next, pathParts do
 			tbl = tbl[part]

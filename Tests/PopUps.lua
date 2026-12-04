@@ -4,8 +4,9 @@ local popUps = addon.Tests.PopUps
 
 -- The event reminder pop-ups and Blizzard's alert frame (issues #188 and #364, docs/work/188-event-reminder-popups):
 -- where the location options put the pop-ups, whether the addon changes how the game's own toasts stack, whether it
--- follows another addon that places the game's alerts, and what Show placeholders and Hide placeholders do. Every
--- scenario goes through the options' own setters (Options/EventReminders.lua) and puts back what it changed; it hides
+-- follows another addon that places the game's alerts, and what Show placeholders and Hide placeholders do. Also the
+-- event reminder side buttons after a Side Button Anchor change (docs/work/2026-11-04-side-button-anchor). Every
+-- scenario goes through the options' own setters (Features/EventReminders/Options.lua) and puts back what it changed; it hides
 -- and dequeues only the addon's own pop-ups, so a run also clears the reminders showing at the time.
 --
 -- In game (/kaftest popups) the scenarios read the real AlertFrame; headlessly (.claude/tools/headless/run-tests.lua)
@@ -15,7 +16,8 @@ local popUps = addon.Tests.PopUps
 -- scenarios SKIP in game. After the scenarios the game run shows the placeholders and hides them, each step with a
 -- banner and a screenshot, then reports the addon's Lua errors of the session from BugGrabber.
 
-local location = "EventReminders.PopUps.Location."
+-- The feature's settings below the pages (Features.lua: Features.<Name>.Settings, docs/work/2026-11-12-event-reminders)
+local location = "Features.EventReminders.Settings.PopUps.Location."
 
 local function System()
     return addon.Gui.EventReminderAlertSystem
@@ -189,6 +191,92 @@ local function ToastOwners()
     return #labels == 0 and "none" or table.concat(labels, " and ")
 end
 
+-- [[ The side buttons ]] --
+-- The event reminder side buttons and their Side Button Anchor (docs/work/2026-11-04-side-button-anchor): in game on
+-- the real achievement window, which the scenarios open and close the addon's own way (Tests/Escape.lua), never the
+-- world map; headlessly on the runner's models of both
+
+local sideButtonsAnchor = "Features.EventReminders.Settings.General.Style.SideButtonsAnchor"
+local achievementWindow = addon.EventReminders.Enum.SideButtonsAnchor.AchievementWindow -- the option's values
+local worldMap = addon.EventReminders.Enum.SideButtonsAnchor.WorldMap
+
+local function SideButtonSystem()
+    return addon.Gui.EventReminderSideButtonSystem
+end
+
+-- The side buttons made so far, by the names SideButtonSystem.lua gives them
+local function SideButtons()
+    local buttons = {}
+    while _G["KrowiAF_AchievementFrameSideButton" .. (#buttons + 1)] do
+        buttons[#buttons + 1] = _G["KrowiAF_AchievementFrameSideButton" .. (#buttons + 1)]
+    end
+    return buttons
+end
+
+-- An active event that is never registered, so its button reads only its own times
+local function TestEvent()
+    local now = GetServerTime()
+    return {Id = "kaftest-side-button", Icon = 134400, EventDetails = {Name = "Test", StartTime = now - 60, EndTime = now + 600}}
+end
+
+local function OpenWindow(env)
+    if env.OpenAnchor then
+        env.LoadAchievementUI()
+        env.OpenAnchor("AchievementFrame")
+    else
+        KrowiAF_ToggleAchievementFrame(addonName, "Achievements", nil, true) -- the addon's own path: a plain Show
+    end
+end
+
+local function CloseWindow(env)
+    if env.CloseAnchor then
+        env.CloseAnchor("AchievementFrame")
+    elseif AchievementFrame then
+        AchievementFrame:Hide()
+    end
+end
+
+-- How often the side buttons refresh while func runs
+local function CountRefreshes(func)
+    local system = SideButtonSystem()
+    local refresh, count = system.Refresh, 0
+    system.Refresh = function(...)
+        count = count + 1
+        return refresh(...)
+    end
+    local ok, err = pcall(func)
+    system.Refresh = refresh
+    if not ok then
+        error(err, 0)
+    end
+    return count
+end
+
+local function Times(count)
+    return count == 0 and "none" or count == 1 and "one" or "more than one"
+end
+
+-- Runs observe with the achievement window closed, then puts the anchor and the window back as they were
+local function SideButtonScenario(env, observe)
+    -- the feature not started this session (Features.lua), or switched off since (the reminders-off scenario)
+    if not (addon.Features.IsStarted("EventReminders") and addon.Settings.Get("eventReminders.enabled")) then
+        return nil, "event reminders are off"
+    end
+    local anchor = GetOption(sideButtonsAnchor)
+    local wasOpen = AchievementFrame and AchievementFrame:IsShown()
+    CloseWindow(env)
+    local ok, got = pcall(observe)
+    CloseWindow(env)
+    SetOption(sideButtonsAnchor, anchor)
+    if wasOpen then
+        OpenWindow(env)
+    end
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
 -- Observe(env) returns the line's value, or nil and why it cannot run here
 popUps.Scenarios = {
     {Name = "toast-anchoring",
@@ -216,7 +304,7 @@ popUps.Scenarios = {
                 return "no such setting"
             end
             local before = appliesTo.get()
-            appliesTo.set(nil, 2)
+            appliesTo.set(nil, addon.EventReminders.Enum.PopUpsAppliesTo.EventReminders)
             local moves = NudgeOffset()
             appliesTo.set(nil, before)
             return moves
@@ -288,7 +376,7 @@ popUps.Scenarios = {
             if not env.ShowGameToast then
                 return nil, "headless only: shows one of the game's toasts"
             end
-            SetOption(location .. "GrowDirection", 2)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Down)
             local toast = env.ShowGameToast()
             local point, relativeTo, relativePoint = toast:GetPoint(1)
             local where = relativeTo ~= AlertFrame and "elsewhere"
@@ -296,7 +384,7 @@ popUps.Scenarios = {
                 or point == "BOTTOM" and relativePoint == "TOP" and "above the alert frame"
                 or "elsewhere"
             env.HideGameToasts()
-            SetOption(location .. "GrowDirection", 1)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Up)
             return where
         end,
         Recorded = "below the alert frame",
@@ -308,9 +396,9 @@ popUps.Scenarios = {
             if not env.ShowGameToast then
                 return nil, "headless only: shows one of the game's toasts"
             end
-            SetOption(location .. "GrowDirection", 2)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Down)
             local toast = env.ShowGameToast()
-            SetOption(location .. "GrowDirection", 1)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Up)
             env.ShowGameToast()
             local point, relativeTo, relativePoint = toast:GetPoint(1)
             local where = relativeTo == AlertFrame and point == "BOTTOM" and relativePoint == "TOP" and "above the alert frame" or "elsewhere"
@@ -328,13 +416,13 @@ popUps.Scenarios = {
             if not env.ShowGameToast then
                 return nil, "headless only: shows the game's toasts in an order it picks"
             end
-            SetOption(location .. "GrowDirection", 2)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Down)
             env.ShowGameToast()
             env.ShowGameToast()
             env.ReorderGameToasts()
             local ok = pcall(env.ShowGameToast, true)
             env.HideGameToasts()
-            SetOption(location .. "GrowDirection", 1)
+            SetOption(location .. "GrowDirection", addon.EventReminders.Enum.PopUpsGrowDirection.Up)
             return ok and "no loop" or "loop"
         end,
         Recorded = "no loop",
@@ -446,21 +534,23 @@ popUps.Scenarios = {
             if not env.Reload then
                 return nil, "headless only: switches the profile"
             end
-            local db = addon.Options.db
-            local current = db:GetCurrentProfile()
+            local settings = addon.Settings
+            local current = settings.CurrentProfile("options")
             local test = "KrowiAF_Tests_PopUps"
-            db:SetProfile(test)
-            db.profile.EventReminders.PopUps.OffsetY = 400 -- this profile's own position, as a player's saved one
-            db:SetProfile(current)
+            settings.SetProfile("options", test)
+            settings.Set("eventReminders.popUps.offsetY", 400) -- this profile's own position, as a player's saved one
+            settings.SetProfile("options", current)
             local before = Anchor(AlertFrame) .. Anchor(System().Holder)
-            db:SetProfile(test)
+            settings.SetProfile("options", test)
             local after = Anchor(AlertFrame) .. Anchor(System().Holder)
-            db:SetProfile(current)
-            db:DeleteProfile(test, true)
+            settings.SetProfile("options", current)
+            settings.DeleteProfile("options", test, true)
             return after ~= before and "moves" or "stays"
         end,
-        Recorded = "moves",
-        Target = "moves"},
+        -- moved at once until 106; since then every options-profile action ends with the reload prompt and the pop-ups
+        -- move after the reload (Krowi, 2026-11-12, docs/work/2026-11-12-event-reminders requirement 13)
+        Recorded = "stays",
+        Target = "stays"},
     -- A load with another addon placing the game's alerts at load and after every alert, as Dominos Roll's Alerts bar does
     -- (Dominos_Roll/alertsBar.lua): an offset change, then a pop-up
     {Name = "other-addon",
@@ -502,16 +592,154 @@ popUps.Scenarios = {
             if not env.Reload then
                 return nil, "headless only: loads the addon again with event reminders off"
             end
-            local reminders = addon.Options.db.profile.EventReminders
-            reminders.Enabled = false
+            addon.Settings.Set("eventReminders.enabled", false)
             env.Reload()
             local owners = ToastOwners()
-            reminders.Enabled = true
+            addon.Settings.Set("eventReminders.enabled", true)
             env.Reload()
             return owners
         end,
         Recorded = "Blizzard's",
         Target = "Blizzard's"},
+    -- A button that showed an event on the achievement window, then a switch to the world map: the buttons still shown
+    -- with no event. In game each one gives "attempt to index field 'Event'" when the world map opens
+    -- (AlertFrameMixin.lua:59, seen on Retail 12.1.5 on 2026-10-25, x7).
+    {Name = "side-buttons-anchor-switch",
+        Observe = function(env)
+            return SideButtonScenario(env, function()
+                SetOption(sideButtonsAnchor, achievementWindow)
+                OpenWindow(env)
+                SideButtonSystem():Refresh({TestEvent()}, {})
+                CloseWindow(env)
+                SetOption(sideButtonsAnchor, worldMap)
+                local withoutEvent = 0
+                for _, button in ipairs(SideButtons()) do
+                    if button:IsShown() and not button.Event then
+                        withoutEvent = withoutEvent + 1
+                    end
+                end
+                return tostring(withoutEvent)
+            end)
+        end,
+        Recorded = "0",
+        Target = "0"},
+    -- A switch to the world map and back, then the achievement window opens: how often its buttons refresh
+    {Name = "side-buttons-switch-back",
+        Observe = function(env)
+            return SideButtonScenario(env, function()
+                SetOption(sideButtonsAnchor, achievementWindow)
+                SetOption(sideButtonsAnchor, worldMap)
+                SetOption(sideButtonsAnchor, achievementWindow)
+                return Times(CountRefreshes(function()
+                    OpenWindow(env)
+                end))
+            end)
+        end,
+        Recorded = "one",
+        Target = "one"},
+    -- The buttons on the world map while the achievement window is open, then a switch to the achievement window:
+    -- whether they come onto it at once
+    {Name = "side-buttons-switch-while-open",
+        Observe = function(env)
+            return SideButtonScenario(env, function()
+                SetOption(sideButtonsAnchor, worldMap)
+                OpenWindow(env)
+                local count = CountRefreshes(function()
+                    SetOption(sideButtonsAnchor, achievementWindow)
+                end)
+                return count > 0 and "yes" or "no"
+            end)
+        end,
+        Recorded = "yes",
+        Target = "yes"},
+    -- The achievement window open with the buttons on it, a switch to the world map, then the achievement window closes:
+    -- whether that close takes away the buttons' refresh, which stops their countdown on the world map while it is open
+    {Name = "side-buttons-old-anchor-closes",
+        Observe = function(env)
+            return SideButtonScenario(env, function()
+                SetOption(sideButtonsAnchor, achievementWindow)
+                OpenWindow(env)
+                SetOption(sideButtonsAnchor, worldMap)
+                local alertSystem = addon.Gui.EventReminderAlertSystem
+                local unregister, removed = alertSystem.UnregisterOnRefresh, false
+                alertSystem.UnregisterOnRefresh = function(self, key, ...)
+                    removed = removed or key == "SideButtonSystem"
+                    return unregister(self, key, ...)
+                end
+                local ok, err = pcall(CloseWindow, env)
+                alertSystem.UnregisterOnRefresh = unregister
+                if not ok then
+                    error(err, 0)
+                end
+                return removed and "the close removes it" or "the close leaves it"
+            end)
+        end,
+        Recorded = "the close leaves it",
+        Target = "the close leaves it"},
+    -- A login with the buttons on the world map, a switch to the achievement window before it loads, then its load and
+    -- first opening: how often the buttons refresh on it
+    {Name = "side-buttons-before-achievement-ui",
+        Observe = function(env)
+            if not env.Reload then
+                return nil, "headless only: logs in again before the achievement window loads"
+            end
+            local anchor = addon.Settings.Get("eventReminders.sideButtonsAnchor")
+            addon.Settings.Set("eventReminders.sideButtonsAnchor", worldMap)
+            env.Reload()
+            local ok, got = pcall(function()
+                SetOption(sideButtonsAnchor, achievementWindow)
+                env.LoadAchievementUI()
+                return Times(CountRefreshes(function()
+                    env.OpenAnchor("AchievementFrame")
+                end))
+            end)
+            env.CloseAnchor("AchievementFrame")
+            addon.Settings.Set("eventReminders.sideButtonsAnchor", anchor)
+            env.Reload()
+            if not ok then
+                error(got, 0)
+            end
+            return got
+        end,
+        Recorded = "one",
+        Target = "one"},
+    -- The achievement window open with the buttons on it, a switch to a profile with the buttons on the world map, then
+    -- the achievement window closes: whether the buttons' refresh stops, with no window left to show them
+    {Name = "side-buttons-profile-switch",
+        Observe = function(env)
+            if not env.Reload then
+                return nil, "headless only: switches the profile"
+            end
+            return SideButtonScenario(env, function()
+                local settings = addon.Settings
+                local current = settings.CurrentProfile("options")
+                local test = "KrowiAF_Tests_SideButtons"
+                SetOption(sideButtonsAnchor, achievementWindow)
+                settings.SetProfile("options", test)
+                settings.Set("eventReminders.sideButtonsAnchor", worldMap) -- this profile's own anchor, as a player's saved one
+                settings.SetProfile("options", current)
+                OpenWindow(env)
+                local alertSystem = addon.Gui.EventReminderAlertSystem
+                local unregister, removed = alertSystem.UnregisterOnRefresh, false
+                alertSystem.UnregisterOnRefresh = function(self, key, ...)
+                    removed = removed or key == "SideButtonSystem"
+                    return unregister(self, key, ...)
+                end
+                local ok, err = pcall(function()
+                    settings.SetProfile("options", test)
+                    CloseWindow(env)
+                end)
+                alertSystem.UnregisterOnRefresh = unregister
+                settings.SetProfile("options", current)
+                settings.DeleteProfile("options", test, true)
+                if not ok then
+                    error(err, 0)
+                end
+                return removed and "stops" or "keeps running"
+            end)
+        end,
+        Recorded = "stops",
+        Target = "stops"},
 }
 
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
@@ -711,6 +939,10 @@ addon.Tests.Ready.popups = function()
     if not addon.Data.IsLoaded then -- the placeholders are built from the event data
         return false, "the achievement data is not loaded yet"
     end
+    -- the feature not started this session (Features.lua): the run skips instead of waiting for pop-ups that never come
+    if not addon.Features.IsStarted("EventReminders") then
+        return true
+    end
     if not System().SubSystem then
         return false, "event reminders were off at login; turn them on and /reload"
     end
@@ -726,6 +958,14 @@ addon.Tests.Suites.popups = function(done)
         Finish = done,
         SavedDetails = SaveDetails()
     }
+    if not addon.Features.IsStarted("EventReminders") then
+        live.StepName = "steps"
+        Add("SKIP", "event reminders are off this session")
+        local results = live.Results
+        live = nil
+        done(results, observations)
+        return
+    end
     if not banner then
         CreateBanner()
     end

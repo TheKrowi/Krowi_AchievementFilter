@@ -1,6 +1,7 @@
 local _, addon = ...
 addon.Tests.Events = {}
 local events = addon.Tests.Events
+local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventReminders.Enum.TimeDisplayLine2
 
 -- Event reminders from Blizzard's event scheduler and from fixed schedules (docs/work/2026-10-21-event-scheduler). The
 -- scenarios run at fixed times on a fixture shaped like what C_EventScheduler returned in game on 2026-10-21
@@ -18,7 +19,7 @@ local events = addon.Tests.Events
 --   Duplicates: how many occurrences the scheduler cache keeps for Poi after the fixture
 --   Soup: GetWidgetEventDetails of Event at At; "not shown", or "ends in <seconds>"
 --   FeastTimes: the soup schedule of Region at At: "next start in <seconds>, active <seconds> left | not active"
---   Scheduler: what Data/EventScheduler.lua does in the story Story, told through a model of the game in place of the
+--   Scheduler: what Features/EventReminders/Data/EventScheduler.lua does in the story Story, told through a model of the game in place of the
 --     game (UseSourceForTest): the scheduler's answers and the calls made to it, combat, the world map and the clock. The
 --     model lists the five Curse Surges every 9000 s for three days from its clock, as the game does, so the stories
 --     run the same in game and headlessly.
@@ -103,7 +104,7 @@ events.Scenarios = {
         Recorded = "end names", Target = "end names"},
     {Name = "active-date-abbreviated", Kind = "DateLine", Reminder = "active", Format = "%a %d %b %Y", Names = true, Short = true,
         Recorded = "end names", Target = "end names"},
-    {Name = "upcoming-date-both-lines", Kind = "DateLine", Reminder = "upcoming", Format = "%d/%m/%Y %R", Names = false, Line2 = 2,
+    {Name = "upcoming-date-both-lines", Kind = "DateLine", Reminder = "upcoming", Format = "%d/%m/%Y %R", Names = false, Line2 = line2.EndTime,
         Recorded = "start / end", Target = "start / end"},
     {Name = "chat-ended-event", Kind = "ChatPasses", Ends = {-10}, Passes = 3,
         Recorded = "headers 0, lines 0", Target = "headers 0, lines 0"},
@@ -148,7 +149,7 @@ local function DescribeSurge(env, scenario)
     if not event then
         return "no event"
     end
-    local details = addon.EventData.GetWorldEventDetails(event, surgeT0 + scenario.At)
+    local details = addon.EventReminders.EventData.GetWorldEventDetails(event, surgeT0 + scenario.At)
     if not details or not details.EndTime then
         return "not active"
     end
@@ -159,7 +160,7 @@ local function DescribeSurges(scenario)
     local active = {}
     for _, poi in ipairs(surgeOrder) do
         local event = WorldEvent(poi)
-        if event and addon.EventData.GetWorldEventDetails(event, surgeT0 + scenario.At) then
+        if event and addon.EventReminders.EventData.GetWorldEventDetails(event, surgeT0 + scenario.At) then
             tinsert(active, tostring(poi))
         end
     end
@@ -168,7 +169,7 @@ local function DescribeSurges(scenario)
 end
 
 local function DescribeDuplicates(scenario)
-    local scheduler = addon.Data.EventScheduler
+    local scheduler = addon.EventReminders.EventScheduler
     if not scheduler then
         return "no scheduler"
     end
@@ -180,7 +181,7 @@ local function DescribeSoup(scenario)
     if not event then
         return "no event"
     end
-    local details = addon.EventData.GetWidgetEventDetails(event, scenario.At)
+    local details = addon.EventReminders.EventData.GetWidgetEventDetails(event, scenario.At)
     if not details or not details.EndTime then
         return "not shown"
     end
@@ -188,7 +189,7 @@ local function DescribeSoup(scenario)
 end
 
 local function DescribeFeastTimes(scenario)
-    local timers = addon.Data.CustomWidgetEventTimers
+    local timers = addon.EventReminders.CustomWidgetEventTimers
     if not timers.FeastTimes then
         return "no schedule"
     end
@@ -199,12 +200,12 @@ local function DescribeFeastTimes(scenario)
     return ("next start in %d, %s"):format(secondsToNext, secondsLeft and ("active " .. secondsLeft .. " left") or "not active")
 end
 
--- [[ The scheduler stories: Data/EventScheduler.lua driven through a model of the game ]] --
+-- [[ The scheduler stories: Features/EventReminders/Data/EventScheduler.lua driven through a model of the game ]] --
 
 local soonAfterLogin = 26 * surgeLength * 5 + 50 -- 26 rotations on: inside an occurrence, and the kept times short
 
 local function NewModel()
-    local scheduler = addon.Data.EventScheduler
+    local scheduler = addon.EventReminders.EventScheduler
     local model = {Now = surgeT0, Data = true, Combat = false, Map = false, FireInside = false, Names = {}, Reads = 0, Requests = 0}
     model.Listed = {}
     for _, poi in ipairs(surgeOrder) do
@@ -330,11 +331,11 @@ end
 
 -- The login with event reminders turned off
 function stories.RemindersOff(model, scheduler)
-    local eventReminders = addon.Options.db.profile.EventReminders
-    local enabled = eventReminders.Enabled
-    eventReminders.Enabled = false
+    local settings = addon.Settings
+    local enabled = settings.Get("eventReminders.enabled")
+    settings.Set("eventReminders.enabled", false)
     local ok, err = pcall(scheduler.EnsureData)
-    eventReminders.Enabled = enabled
+    settings.Set("eventReminders.enabled", enabled)
     if not ok then
         error(err, 0)
     end
@@ -351,7 +352,7 @@ end
 
 -- The story runs on a model; then the game is the source again, and the fixture back in the cache for the next scenario
 local function TellStory(scenario)
-    local scheduler = addon.Data.EventScheduler
+    local scheduler = addon.EventReminders.EventScheduler
     if not scheduler or not scheduler.UseSourceForTest then
         return "no scheduler"
     end
@@ -419,19 +420,20 @@ end
 -- The player's settings are put back before the line is judged, also when it raised
 local function DescribeDateLine(scenario, observations)
     local alertSystem = addon.Gui.EventReminderAlertSystem
-    local eventReminders = addon.Options.db.profile.EventReminders
+    local settings = addon.Settings
     local saved = {
-        Format = eventReminders.DateTimeFormat.StartTimeAndEndTime,
-        Line1 = eventReminders.TimeDisplay.Line1,
-        Line2 = eventReminders.TimeDisplay.Line2,
-        Compact = eventReminders.Compact,
+        Format = settings.Get("eventReminders.dateTimeFormat.startTimeAndEndTime"),
+        Line1 = settings.Get("eventReminders.timeDisplay.line1"),
+        Line2 = settings.Get("eventReminders.timeDisplay.line2"),
+        Compact = settings.Get("eventReminders.compact"),
         Names = alertSystem.LocalizeDateNames,
         MonthNames = addon.MonthNames,
         WeekdayNames = addon.WeekdayNames
     }
-    eventReminders.DateTimeFormat.StartTimeAndEndTime = scenario.Format
-    eventReminders.TimeDisplay.Line1, eventReminders.TimeDisplay.Line2 = 1, scenario.Line2 or 1 -- End Time, None unless given
-    eventReminders.Compact = false
+    settings.Set("eventReminders.dateTimeFormat.startTimeAndEndTime", scenario.Format)
+    settings.Set("eventReminders.timeDisplay.line1", line1.EndTime)
+    settings.Set("eventReminders.timeDisplay.line2", scenario.Line2 or line2.None)
+    settings.Set("eventReminders.compact", false)
     alertSystem.LocalizeDateNames = scenario.Names
     if scenario.Names then
         addon.MonthNames, addon.WeekdayNames = testMonthNames, testWeekdayNames
@@ -446,9 +448,10 @@ local function DescribeDateLine(scenario, observations)
         event.EventDetails = occurrence
         built, line = pcall(alertSystem.GetRuntimeText, alertSystem, event)
     end
-    eventReminders.DateTimeFormat.StartTimeAndEndTime = saved.Format
-    eventReminders.TimeDisplay.Line1, eventReminders.TimeDisplay.Line2 = saved.Line1, saved.Line2
-    eventReminders.Compact = saved.Compact
+    settings.Set("eventReminders.dateTimeFormat.startTimeAndEndTime", saved.Format)
+    settings.Set("eventReminders.timeDisplay.line1", saved.Line1)
+    settings.Set("eventReminders.timeDisplay.line2", saved.Line2)
+    settings.Set("eventReminders.compact", saved.Compact)
     alertSystem.LocalizeDateNames = saved.Names
     addon.MonthNames, addon.WeekdayNames = saved.MonthNames, saved.WeekdayNames
     if not built then
@@ -517,7 +520,7 @@ local function DescribePoiSeconds(env, scenario, observations)
     env.SetPoi(poiTestId, poiTestMap, scenario.SecondsLeft)
     local now = GetServerTime()
     local event = {Id = poiTestId, MapId = poiTestMap, Name = "Test"}
-    local ran, details = pcall(addon.EventData.GetWorldEventDetails, event, now)
+    local ran, details = pcall(addon.EventReminders.EventData.GetWorldEventDetails, event, now)
     env.SetPoi(poiTestId)
     if not ran then
         tinsert(observations, scenario.Name .. " " .. DescribeError(details))
@@ -590,19 +593,17 @@ end
 -- The toggles the scenarios read, on for the run whatever the player chose, and put back after it. A client has a
 -- type's toggles only when it has events of that type: Classic has neither world nor widget event toggles.
 local function ForceToggles()
-    local eventReminders = addon.Options.db.profile.EventReminders
-    local saved = {Enabled = eventReminders.Enabled, World = {}, Widget = {}}
-    eventReminders.Enabled = true
-    if eventReminders.WorldEvents then
+    local settings = addon.Settings
+    local saved = {Enabled = settings.Get("eventReminders.enabled"), World = {}, Widget = {}}
+    settings.Set("eventReminders.enabled", true)
+    if addon.Util.IsMainline then
         for _, poi in ipairs(surgeOrder) do
-            saved.World[poi] = eventReminders.WorldEvents[poi]
-            eventReminders.WorldEvents[poi] = true
+            saved.World[poi] = settings.GetEntry("eventReminders.worldEvents", poi)
+            settings.SetEntry("eventReminders.worldEvents", poi, true)
         end
-    end
-    if eventReminders.WidgetEvents then
         for _, id in ipairs({4729, 4731}) do
-            saved.Widget[id] = eventReminders.WidgetEvents[id]
-            eventReminders.WidgetEvents[id] = true
+            saved.Widget[id] = settings.GetEntry("eventReminders.widgetEvents", id)
+            settings.SetEntry("eventReminders.widgetEvents", id, true)
         end
     end
     return saved
@@ -610,27 +611,40 @@ end
 
 -- The player's toggles back, and the events' details read again at the real time, which the scenarios' times replaced
 local function RestoreToggles(saved)
-    local eventReminders = addon.Options.db.profile.EventReminders
-    eventReminders.Enabled = saved.Enabled
+    local settings = addon.Settings
+    settings.Set("eventReminders.enabled", saved.Enabled)
     for poi, value in next, saved.World do
-        eventReminders.WorldEvents[poi] = value
+        settings.SetEntry("eventReminders.worldEvents", poi, value)
         local event = WorldEvent(poi)
         if event then
-            addon.EventData.GetWorldEventDetails(event)
+            addon.EventReminders.EventData.GetWorldEventDetails(event)
         end
     end
     for id, value in next, saved.Widget do
-        eventReminders.WidgetEvents[id] = value
+        settings.SetEntry("eventReminders.widgetEvents", id, value)
         local event = WidgetEvent(id)
         if event then
-            addon.EventData.GetWidgetEventDetails(event)
+            addon.EventReminders.EventData.GetWidgetEventDetails(event)
         end
     end
 end
 
 -- The fixture goes into the scheduler cache for the run; Restore() puts the real data back after it
 function events.Run(env, observations)
-    local scheduler = addon.Data.EventScheduler
+    -- Every scenario reads the feature's own code, which must stay idle while Event reminders did not start this session
+    -- (Features.lua): the matrix's off steps then prove nothing of it runs (docs/work/2026-11-12-event-reminders)
+    if not addon.Features.IsStarted("EventReminders") then
+        local results = {}
+        local isRetail = env.IsRetail()
+        for _, scenario in ipairs(events.Scenarios) do
+            if isRetail or not scenario.RetailOnly then
+                tinsert(results, {Name = scenario.Name, Status = "SKIP",
+                    Line = ("events/%s: SKIP recorded=[%s] event reminders are off this session"):format(scenario.Name, scenario.Recorded)})
+            end
+        end
+        return results
+    end
+    local scheduler = addon.EventReminders.EventScheduler
     local saved = ForceToggles()
     if scheduler then
         scheduler.LoadForTest(events.Fixture())
@@ -652,7 +666,7 @@ function events.Run(env, observations)
         error(err, 0)
     end
     if not scheduler then
-        tinsert(observations, "no scheduler cache (Data/EventScheduler.lua) on this build")
+        tinsert(observations, "no scheduler cache (Features/EventReminders/Data/EventScheduler.lua) on this build")
     end
     return results
 end
@@ -676,25 +690,25 @@ function gameEnv.PoiName(id)
 end
 
 function gameEnv.Restore()
-    local scheduler = addon.Data.EventScheduler
+    local scheduler = addon.EventReminders.EventScheduler
     scheduler.Reset()
     scheduler.EnsureData()
 end
 
 -- What is going on now, from the real data: the Curse Surge and its end, and the soup; standing in the Azure Span, the
--- widget's own reading next to the schedule's, which checks the region offsets (Data/CustomWidgetEventTimers.lua)
+-- widget's own reading next to the schedule's, which checks the region offsets (Features/EventReminders/Data/CustomWidgetEventTimers.lua)
 local function ObserveLive(observations)
     local now = GetServerTime()
     local surge
     for _, poi in ipairs(surgeOrder) do
         local event = WorldEvent(poi)
-        local details = event and addon.EventData.GetWorldEventDetails(event)
+        local details = event and addon.EventReminders.EventData.GetWorldEventDetails(event)
         if details and details.EndTime then
             surge = ("%s (%d) until %s"):format(tostring(details.Name), poi, date("%H:%M:%S", details.EndTime))
         end
     end
     tinsert(observations, "Curse Surge now: " .. (surge or "none known"))
-    local timers = addon.Data.CustomWidgetEventTimers
+    local timers = addon.EventReminders.CustomWidgetEventTimers
     if timers.FeastTimes then
         local secondsToNext, secondsLeft = timers.FeastTimes(now, GetCurrentRegion())
         tinsert(observations, ("soup by the schedule: next start in %s s, %s"):format(tostring(secondsToNext), secondsLeft and ("active, " .. secondsLeft .. " s left") or "not active"))

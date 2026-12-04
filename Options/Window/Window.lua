@@ -5,9 +5,10 @@ local map, source, model = window.Map, window.Source, window.Model
 local L = addon.L
 
 -- The options window (docs/work/2026-10-25-options-revamp): Krowi_Options draws it, this file hands it the sections
--- (Map.lua), their options (Source.lua), the explanations (window.Help, filled by Options/Window/Help) and the place
--- it keeps in KrowiAF_SavedData.OptionsWindow = { Point, Size, PaneCollapsed, SearchAll, LastSection,
--- Seen = { [sectionId] = version } }.
+-- (Map.lua), their options (Source.lua), the explanations (window.Help, filled by Options/Window/Help) and the table
+-- KrowiAF_SavedData.OptionsWindow. The library keeps two keys in it: Window, the place, size, help pane and search ticks
+-- every addon shares, and LastSection (Krowi_Options.lua's config header). This addon keeps Seen = { [sectionId] =
+-- version } there.
 
 window.Help = window.Help or {}
 
@@ -52,11 +53,31 @@ function window.Landing()
     return "overview"
 end
 
-local function SectionLink(section)
-    return { Kind = "Link", Text = section.Name, OnClick = function() window.Controller:Open(section.Id) end }
+local function OpenSection(section)
+    return function() window.Controller:Open(section.Id) end
 end
 
--- New sections, the current version's changelog (Changelog.lua, generated at release) and every section by group
+local function SectionLink(section)
+    return { Kind = "Link", Text = section.Name, OnClick = OpenSection(section) }
+end
+
+-- The section's first help picture, or its game icon while its help has none (docs/work/2026-11-02-overview-cards); a
+-- section with neither, such as one whose picture is not made yet, gets the question mark rather than an empty card
+local function SectionCard(section)
+    local card = { Name = section.Name, Text = section.Card, IsNew = window.IsNew(section.Id), OnClick = OpenSection(section) }
+    local help = window.Help[section.Id]
+    for _, block in ipairs(help and help.Blocks or {}) do
+        if block.Picture then
+            card.Picture, card.Width, card.Height, card.TexCoords = block.Picture, block.Width, block.Height, block.TexCoords
+            card.Part = section.CardPart
+            return card
+        end
+    end
+    card.Icon = section.CardIcon or "Interface\\Icons\\INV_Misc_QuestionMark"
+    return card
+end
+
+-- New sections, the current version's changelog (Changelog.lua, generated at release) and every section by group as cards
 local function OverviewElements()
     local elements = {}
     local new = {}
@@ -77,18 +98,22 @@ local function OverviewElements()
     end
     for _, group in ipairs(map.Groups) do
         elements[#elements + 1] = { Kind = "Header", Text = group.Name }
-        for _, id in ipairs(group.Sections) do elements[#elements + 1] = SectionLink(source.Section(id)) end
+        local cards = {}
+        for _, id in ipairs(group.Sections) do cards[#cards + 1] = SectionCard(source.Section(id)) end
+        elements[#elements + 1] = { Kind = "Cards", Cards = cards }
     end
     return elements
 end
 
--- The addon's tab in the window every Krowi addon shares (docs/work/2026-10-30-options-settings-look)
-window.Controller = KROWI_LIBMAN:GetLibrary("Krowi_Options_1").CreateWindow({
+-- The addon's tab in the window every Krowi addon shares (docs/work/2026-10-30-options-settings-look); the window's own
+-- texts are the library's (docs/work/2026-11-04-krowi-options-library)
+local optionsLib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+window.Controller = optionsLib.CreateWindow({
     TabName = "Achievement Filter",
     Saved = Saved,
     Groups = map.Groups,
     SectionName = function(id)
-        if id == "overview" then return L["Overview"] end
+        if id == "overview" then return optionsLib.GetStrings().Overview end
         local section = source.Section(id)
         return section and section.Name or id
     end,
@@ -103,34 +128,12 @@ window.Controller = KROWI_LIBMAN:GetLibrary("Krowi_Options_1").CreateWindow({
         return section and source.Elements(section) or {}
     end,
     GetHelp = function(id) return window.Help[id] end,
-    Search = model.Search,
     ResetSection = model.ResetSection,
     ChangedCount = model.ChangedCount,
     OnCreated = function(frame)
         addon.Gui:RegisterFrameForClosing(frame)
         addon.Gui:RegisterFrameForClosing(frame.Lightbox) -- Escape closes an enlarged picture before the window
     end,
-    Strings = {
-        Overview = L["Overview"],
-        Search = L["Search"],
-        SearchAll = L["Search all tabs"],
-        SearchResults = L["Search results"],
-        NoResults = L["Nothing found."],
-        Defaults = L["Defaults"],
-        ResetSection = L["Set every option of {section} back to its default?"]:K_ReplaceVars{ section = "%s" },
-        ChangedCount = L["{count} changed"]:K_ReplaceVars{ count = "%d" },
-        ReloadText = L["Some changes take effect after a reload."],
-        ReloadNow = L["Reload now"],
-        ShowMe = L["Show me"],
-        HowItWorks = L["How it works"],
-        All = L["All"],
-        None = L["None"],
-        NotBound = L["Not bound"],
-        PressAKey = L["Press a key"],
-        Default = L["Default: {value}"]:K_ReplaceVars{ value = "%s" },
-        NeedsReload = addon.Util.L["Requires a reload"],
-        NotInCombat = L["Not in combat"],
-    },
 })
 
 -- Replaces Krowi_Util's Options:Open, which opened the Settings pages. Called with and without self (the minimap

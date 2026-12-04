@@ -4,15 +4,8 @@
     <Script file="LoadDiagnostics.lua" />
     <Script file="AchievementCache.lua" />
     <Script file="TemporaryObtainable.lua" />
-    <Script file="CustomWidgetEventTimers.lua" />
-    <Script file="CustomWorldEventTimers.lua" />
-    <Script file="EventScheduler.lua" />
-    <Script file="EventSchedules.lua" />
-    <Script file="EventObserver.lua" />
     <Script file="EventData.lua" />
     <Script file="TooltipData.lua" />
-    <Script file="RewardPreviewData.lua" />
-    <Script file="DataIntegrityManager.lua" />
     <Include file="SavedData\Files.xml"/>
     <Script file="SpecialCategories.lua" />
     <Script file="SpecialCategoryAchievements.lua" />
