@@ -274,7 +274,7 @@ ACH 607 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=
 ACH 608 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=Calendar 327
 ACH 609 | patch=3.0.2 | obtainable=[From Event 327 .. Until Event 327] | events=Calendar 327
 ACH 610 | patch=3.0.2 | faction=Alliance | otherFaction=615 | pvp | obtainable=[From Version 3.0.2=>3.4.0 (own patch) .. Before Version 8.0.1=>none]
-ACH 611 | patch=3.0.2 | faction=Alliance | otherFaction=616 | pvp | obtainable=[From Version 3.0.2=>3.4.0 (own patch) .. Before Version 9.0.1=>none]
+ACH 611 | patch=3.0.2 | faction=Alliance | otherFaction=616 | pvp
 ACH 612 | patch=3.0.2 | faction=Alliance | otherFaction=617 | pvp | obtainable=[From Version 3.0.2=>3.4.0 (own patch) .. Before Version 9.0.1=>none]
 ACH 613 | patch=3.0.2 | faction=Alliance | otherFaction=618 | pvp
 ACH 614 | patch=3.0.2 | faction=Alliance | otherFaction=619 | reward=Mount | pvp | preview=MountId 271
@@ -4336,7 +4336,7 @@ PETBATTLE 8518 # criteria 13: https://www.wow-petguide.com/Encounter/50
 achievements           2752
   with a faction       438
   with a reward type   355
-  temporarily obtain.  881   (882 records)
+  temporarily obtain.  880   (881 records)
   with a preview       54
   with custom criteria 0
   in an event          193
