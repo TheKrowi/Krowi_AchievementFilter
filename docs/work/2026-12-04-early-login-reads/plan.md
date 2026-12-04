@@ -1,5 +1,5 @@
 # Plan: One load state for the login load, and no error from watching, excluding, the map button or "show all results" right after a login
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: done
 
 Built on #337's branch (`fix/337-loader-hardening`, PR #450), not after it: at #337's look gate (2026-12-04) Krowi said "fix it immidiatly, with the load things we discussed, not this temporary fix". #337's own flag (`addon.Data.TasksLoaded`) goes onto the load state, and what the look gate showed is fixed in the same change (Departures).
 
@@ -46,6 +46,12 @@ Done when 1 to 7 of the brief; the look gate's screenshot on the artifact page.
   - The categories list kept the last tab's categories (`CategoriesFrameMixin:Update` returned early), and the tab's text was set only in `OnShow`, so a tab switch while the window was open showed the last tab's text ("This category has no achievements").
 - The not-loaded text no longer asks the player to reopen the window (Krowi, 2026-12-04): the end of the load already redraws an open window. An earlier redraw when the categories arrive was built and dropped at Krowi's word (it only saved a few seconds).
 - `coFinished` is not replaced: it is the cache's own state per build; `IsCacheBuilt` is the session's first build.
+
+## Results
+- Headless: every suite green on Retail and Classic; the scenarios reproduced each gap before the fix (loader, earned) and meet their targets; `load-data.lua Both` 0 problems; snapshots unchanged; `Check-Repo.ps1` 0 errors.
+- `krowi:taint-reviewer`: none found (the three removed `LoadAddOn` calls an improvement).
+- Look gate on Retail 12.1.7 (2026-12-04): with Specials forced to fail, the other tabs keep their special categories and Specials shows its text on the first click; approved by Krowi.
+- In game with the 107.1 release gate: every required suite and the matrix green on Retail and Mists, no addon error. Shipped in 107.1 with #450.
 
 ## Follow-ups
 Check after: 2026-12-11 | build | PR #450 is merged; `main` merged into this branch; the plan written and the build done from the brief's Rollout 3 | proven 2026-12-04: built on #337's branch at Krowi's word, so it ships with #450

@@ -1,5 +1,5 @@
 # Intent: Categories never load on Retail with HandyNotes: Dragonflight enabled
-Author: Brirdy (player, Retail, deDE client), reported on Discord; written up by Krowi (maintainer) as the issue. Source: GitHub issue #337. Status: accepted
+Author: Brirdy (player, Retail, deDE client), reported on Discord; written up by Krowi (maintainer) as the issue. Source: GitHub issue #337. Status: done
 
 ## Problem
 On Retail, with HandyNotes: Dragonflight enabled, the achievement window never gets past "Categories not loaded":

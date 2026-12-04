@@ -1,5 +1,5 @@
 # Spec: Categories never load on Retail with HandyNotes: Dragonflight enabled
-Intent: [intent.md](intent.md). Status: accepted
+Intent: [intent.md](intent.md). Status: done
 
 ## Requirements
 1. An error in any task of the login data load reaches the game's error handler with its stack, as any addon error does: BugSack/BugGrabber records it, and the game's Lua error setting shows it.

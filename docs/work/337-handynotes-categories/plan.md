@@ -1,5 +1,5 @@
 # Plan: Categories never load on Retail with HandyNotes: Dragonflight enabled
-Spec: [spec.md](spec.md). Status: accepted
+Spec: [spec.md](spec.md). Status: done
 
 ## Files that change
 | File | Change |
@@ -61,7 +61,8 @@ Spec: [spec.md](spec.md). Status: accepted
 - 2026-12-04, after merging `main`: every headless suite green on Retail and Classic (`loader` 8 passed); `load-data.lua Both` 0 problems; `Check-Repo.ps1` 0 errors on the whole tree.
 - Code review (the diff): nothing found; a tree that fails part-way is already marked parsed, so the plugin pass does not parse it again.
 - `krowi:taint-reviewer`: none found. `CallErrorHandler` only calls the error handler; the new names are on `KrowiAF`; the end of the load now also runs after a failed task, and it makes the same calls as a load that succeeds.
-- Still to do: the look gate (the new text, forced on a local build) and the in-game suites, with the 107.1 release gate.
+- Look gate on Retail 12.1.7 (2026-12-04, Specials forced to fail on a local build): approved after the second round, built with the load state ([../2026-12-04-early-login-reads](../2026-12-04-early-login-reads/plan.md)).
+- In game with the 107.1 release gate: every required suite and the matrix green on Retail 12.1.7 and Mists 5.5.4, no addon error. Shipped in 107.1 (PR #450, merge 2d612fe9).
 
 ## Follow-ups
 Check after: 2026-12-09 | reporter's answer | Krowi has the reporter's Discord reply (asked 2026-10-17: Lua errors and trace on, /reload, a screenshot of the loading lines, the HandyNotes plugin list), or decides to ship the loader hardening on branch fix/337-loader-hardening (fix 6104fd91, test efc34ded) without it; merge main into that branch first, keeping both sides of this file | proven 2026-12-04: no reply from the reporter; Krowi decided to ship the loader hardening in 107.1 without it ("Yes, add #337"), main merged into the branch

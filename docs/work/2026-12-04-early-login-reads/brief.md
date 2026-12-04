@@ -1,6 +1,6 @@
 # Brief: One load state for the login load, and no error from watching, excluding, the map button or "show all results" right after a login
 Asked by Krowi (maintainer). Source: backlog, scope B of [docs/work/2026-11-13-window-before-data](../2026-11-13-window-before-data/spec.md) (noted by Krowi, 2026-11-13); picked up for 107.2 on 2026-12-04; the load state is Krowi's idea of 2026-12-04.
-Status: signed (Krowi, 2026-12-04)
+Status: done
 
 ## What you want and why
 For about two seconds after every login or `/reload`, the achievement window already shows achievements, but the special categories (Watch List, Excluded, Selected Zone, Search Results, ...) do not exist yet. Four player actions in those seconds raise a Lua error ("attempt to get length of field ... (a nil value)") and stop halfway:
