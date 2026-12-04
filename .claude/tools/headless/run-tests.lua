@@ -3014,9 +3014,6 @@ local loaderScenarios = {
     {Name = "search-all-during-data-load", Recorded = "line=Still loading try again preview=open", Target = "line=Still loading try again preview=open"},
     -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
     -- and whether the categories list still holds the tab before's categories
-    -- the window open before the category build has run: once it has (TriggerOnCategoriesLoaded), the categories list
-    -- and the achievements are drawn again by themselves, without the player reopening the window (Krowi, 2026-12-04)
-    {Name = "window-fills-when-categories-load", Recorded = "before=none after=categories,achievements", Target = "before=none after=categories,achievements"},
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
 }
 
@@ -3250,21 +3247,6 @@ suites.loader = function(c)
                 return "error"
             end
             return ("line=%s preview=%s"):format(line, previewHidden and "closed" or "open")
-        end,
-        ["window-fills-when-categories-load"] = function()
-            local client = BuildClient(c.client)
-            local env, addon = client.env, client.addon
-            client.loadAddonFile("Data/LoadState.lua")
-            client.loadAddonFile("Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua")
-            local drawn = {}
-            local frame = { IsVisible = function() return true end, Update = function() drawn[#drawn + 1] = "categories" end }
-            env.KrowiAF_AchievementsFrame = { IsShown = function() return true end, Update = function() drawn[#drawn + 1] = "achievements" end }
-            if not pcall(env.KrowiAF_CategoriesFrameMixin.FillWhenCategoriesLoad, frame) then
-                return "error"
-            end
-            local before = #drawn > 0 and table.concat(drawn, ",") or "none"
-            addon.LoadState.TriggerOnCategoriesLoaded()
-            return ("before=%s after=%s"):format(before, #drawn > 0 and table.concat(drawn, ",") or "none")
         end,
         ["tab-switch-without-categories"] = function()
             local client = BuildClient(c.client)

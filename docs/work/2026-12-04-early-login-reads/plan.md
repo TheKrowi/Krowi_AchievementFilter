@@ -44,6 +44,7 @@ Done when 1 to 7 of the brief; the look gate's screenshot on the artifact page.
 - The look gate on Retail (2026-12-04, Specials forced to fail inside its parse) showed two more things, both fixed here:
   - `SpecialCategories:Load` raised on the tab without categories (`Data/SpecialCategories.lua:172`, BugGrabber), and since the whole end of the load was one unprotected finish callback, nothing after it ran: no special categories on any tab, no features' after-load, no cache build.
   - The categories list kept the last tab's categories (`CategoriesFrameMixin:Update` returned early), and the tab's text was set only in `OnShow`, so a tab switch while the window was open showed the last tab's text ("This category has no achievements").
+- The not-loaded text no longer asks the player to reopen the window (Krowi, 2026-12-04): the end of the load already redraws an open window. An earlier redraw when the categories arrive was built and dropped at Krowi's word (it only saved a few seconds).
 - `coFinished` is not replaced: it is the cache's own state per build; `IsCacheBuilt` is the session's first build.
 
 ## Follow-ups

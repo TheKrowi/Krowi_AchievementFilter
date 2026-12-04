@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Krowi_PopupDialog library updated to 2.1
 - Traveling Raven in Talebound now uses the game's own name in Spanish (Spain), Italian, Korean and Chinese
-- The achievement window opened right after logging in now fills itself once its categories have loaded, instead of asking to be reopened
+- The achievement window opened right after logging in no longer asks to be reopened; it fills itself once loading is done
 
 ### Fixed
 - Bleeding Bloodhoof shows as obtainable again on Retail
