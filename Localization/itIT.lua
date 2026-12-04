@@ -71,8 +71,8 @@ L["Card Tooltips"] = "Chi l'ha ottenuta, ricompense, catene e progressi."
 L["Card Window"] = "Dimensioni, posizione e cosa si apre per primo."
 L["Categories failed to load"] = [=[{addonName} non è riuscito a caricare le categorie di questa scheda.
 Segnalalo insieme agli errori Lua di BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} non è ancora caricato del tutto.
-Chiudi e riapri la finestra delle Imprese per aggiornare le categorie.]=]
+L["Categories not loaded"] = [=[{addonName} sta ancora caricando le categorie di questa scheda.
+Compariranno qui da sole tra un momento.]=]
 L["Category list"] = "Elenco delle categorie"
 L["Category shown temporarily"] = "Questa categoria è stata scelta con un clic sul promemoria dell'evento {eventName} ed è mostrata temporaneamente perché non ha imprese che corrispondono ai filtri impostati."
 L["Changes need a reload."] = "Le modifiche richiedono di ricaricare l'interfaccia."

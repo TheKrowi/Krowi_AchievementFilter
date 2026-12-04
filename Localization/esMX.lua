@@ -71,8 +71,8 @@ L["Card Tooltips"] = "Quién lo obtuvo, recompensas, cadenas y progreso."
 L["Card Window"] = "Tamaño, posición y qué se abre primero."
 L["Categories failed to load"] = [=[{addonName} no pudo cargar las categorías de esta pestaña.
 Por favor, repórtalo junto con los errores de Lua de BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} aún no termina de cargar.
-Cierra y vuelve a abrir la ventana de logros para actualizar las categorías.]=]
+L["Categories not loaded"] = [=[{addonName} todavía está cargando las categorías de esta pestaña.
+Aparecerán aquí solas en un momento.]=]
 L["Category list"] = "Lista de categorías"
 L["Category shown temporarily"] = "Esta categoría se seleccionó al hacer clic en el recordatorio del evento {eventName} y se muestra temporalmente porque no tiene logros que coincidan con los filtros establecidos."
 L["Changes need a reload."] = "Los cambios requieren recargar la interfaz."

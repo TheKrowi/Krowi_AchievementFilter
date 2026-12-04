@@ -140,8 +140,8 @@ L["Cataclysm (pre-patch)"] = "Cataclysm (pré-patch)"
 L["Categories"] = "Categorias"
 L["Categories failed to load"] = [=[{addonName} não conseguiu carregar as categorias desta aba.
 Informe isso junto com os erros de Lua do BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} ainda não foi totalmente carregado.
-Feche e abra a janela de Conquistas de novo para atualizar as categorias.]=]
+L["Categories not loaded"] = [=[{addonName} ainda está carregando as categorias desta aba.
+Elas aparecerão aqui sozinhas em instantes.]=]
 L["Category list"] = "Lista de categorias"
 L["Category shown temporarily"] = "Esta categoria foi selecionada ao clicar no lembrete do evento {eventName} e é exibida temporariamente porque não tem conquistas que correspondam aos filtros definidos."
 L["Caverns Criss-Cross"] = "Zigue-zague de Cavernas"
