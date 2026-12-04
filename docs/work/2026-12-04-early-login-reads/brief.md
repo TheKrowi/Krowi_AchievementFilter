@@ -63,6 +63,8 @@ Not reproduced in game: the kit's input reaches the game only after the load (20
 
 Without a decision the errors stay possible, as today. Recommendation A: the gap is two seconds that no player has reported, and a click that does nothing once is what the Current Zone key already does since 107.0.
 
+Answered by Krowi, 2026-12-04: **B**, "user should be aware of their actions".
+
 Decided by the session:
 - The guards go inside the four functions, where the lists are read, not at their callers, so the right-click menu, the modifier clicks and any later caller are covered by one guard each.
 - `Data/LoadState.lua` loads before `Features.lua` (the registry waits through it); its place in the `.toc` and `Files.xml` and the load order are in the plan.
