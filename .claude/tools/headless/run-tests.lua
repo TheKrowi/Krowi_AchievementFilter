@@ -1953,6 +1953,10 @@ suites.earned = function(c)
     function util.ConcatTables(t1, t2) if t2 then for _, e in next, t2 do table.insert(t1, e) end end return t1 end
     function util.DelayFunction(_, _, func, ...) func(...) end -- the earn refresh runs at once instead of a second later
     addon.Data.TemporaryObtainable = { GetObtainableState = function() return nil end }
+    -- Data/SavedData/AchievementData.lua's SetWatched, by its effect on the achievement (the saved table is not modelled)
+    addon.Data.SavedData = { AchievementData = { SetWatched = function(achievement, isWatched)
+        achievement.IsWatched = (isWatched or isWatched == nil) or nil
+    end } }
     addon.Options = { db = { profile = { -- Options/Defaults.lua, the keys these files read
         Achievements = { EnableTabPriority = false },
         Categories = { WatchList = { IgnoreFilters = true } },
@@ -1974,8 +1978,8 @@ suites.earned = function(c)
         if type(k) == "string" and k:match("^AchievementEarnedUpdate") then return nil end
         return addonIndex(t, k)
     end })
-    for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/SpecialCategories.lua", "Data/AchievementCache.lua",
-        "Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua", "Tests/Earned.lua" }) do
+    for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/LoadState.lua", "Data/SpecialCategories.lua", "Data/SpecialCategoryAchievements.lua",
+        "Data/AchievementCache.lua", "Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua", "Tests/Earned.lua" }) do
         local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
         setfenv(chunk, env)
         chunk("Krowi_AchievementFilter", addon)
@@ -1983,6 +1987,10 @@ suites.earned = function(c)
     addon.Filters:InjectDefaults()
     addon.Filters:Load()
     addon.SpecialCategories:Load()
+    -- the load's moments as the end of the login load triggers them (Data/Data.lua), for the code that asks
+    addon.LoadState.TriggerOnCategoriesLoaded()
+    addon.LoadState.TriggerOnSpecialCategoriesLoaded()
+    addon.LoadState.TriggerOnCacheBuilt()
 
     local function AddFrame(name)
         local frame = NewFrame(name, nil, true)
@@ -2994,6 +3002,19 @@ local loaderScenarios = {
     {Name = "window-text-after-failure", Recorded = "before=Categories not loaded after=Categories failed to load", Target = "before=Categories not loaded after=Categories failed to load"},
     -- the cache's work raises: the error handler's calls and the finish callbacks' calls
     {Name = "cache-error", Recorded = "handler=1 finish=1", Target = "handler=1 finish=1"},
+    -- The load state (docs/work/2026-12-04-early-login-reads, Data/LoadState.lua): before its Trigger, a function waiting
+    -- and the question; after it, a late ContinueOn, a second Trigger, and a waiting function that errors among others
+    {Name = "load-state", Recorded = "before=no waited=1 late=1 twice=1 handler=1 others=2", Target = "before=no waited=1 late=1 twice=1 handler=1 others=2"},
+    -- the end of the load with the Specials tree failed (seen in game at #337's look gate, 2026-12-04): whether
+    -- SpecialCategories:Load runs, and which tabs get their special categories
+    {Name = "special-categories-tab-without-tree", Recorded = "error", Target = "load=ok summary=Achievements,Expansions,Events,PvP"},
+    -- the world map button clicked before the special categories exist: the map hidden, the chat line
+    {Name = "map-button-during-data-load", Recorded = "error", Target = "hidden=0 line=Still loading try again"},
+    -- "show all results" (as a category) clicked before the special categories exist
+    {Name = "search-all-during-data-load", Recorded = "error", Target = "line=Still loading try again preview=open"},
+    -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
+    -- and whether the categories list still holds the tab before's categories
+    {Name = "tab-switch-without-categories", Recorded = "text=This category has no achievements list=kept", Target = "text=Categories failed to load list=cleared"},
 }
 
 suites.loader = function(c)
@@ -3145,6 +3166,112 @@ suites.loader = function(c)
             client.loadAddonFile("Data/AchievementCache.lua")
             addon.BuildCacheAsync(function() finished = finished + 1 end)
             return ("handler=%d finish=%d"):format(handled, finished)
+        end,
+        ["load-state"] = function()
+            local client = BuildClient(c.client)
+            local handled = 0
+            client.env.CallErrorHandler = function(err) handled = handled + 1 return err end
+            client.loadAddonFile("Data/LoadState.lua")
+            local loadState = client.addon.LoadState
+            local waited, late, others = 0, 0, 0
+            loadState.ContinueOnSpecialCategoriesLoaded(function() waited = waited + 1 end)
+            loadState.ContinueOnSpecialCategoriesLoaded(function() error("forced failure in a waiting function") end)
+            loadState.ContinueOnSpecialCategoriesLoaded(function() others = others + 1 end)
+            local before = loadState.AreSpecialCategoriesLoaded()
+            loadState.TriggerOnSpecialCategoriesLoaded()
+            loadState.TriggerOnSpecialCategoriesLoaded()
+            loadState.ContinueOnSpecialCategoriesLoaded(function() late = late + 1 end)
+            loadState.ContinueOnSpecialCategoriesLoaded(function() others = others + 1 end)
+            return ("before=%s waited=%d late=%d twice=%d handler=%d others=%d"):format(before and "yes" or "no", waited, late,
+                waited, handled, others)
+        end,
+        ["special-categories-tab-without-tree"] = function()
+            local ctx = DataLoad(function(KrowiAF) KrowiAF.CategoryData.Specials = BadTree() end)
+            local env, addon = ctx.env, ctx.addon
+            local chunk = assert(loadstring(readFile(root .. "/Data/SpecialCategories.lua"), "@Data/SpecialCategories.lua"))
+            setfenv(chunk, env)
+            chunk("Krowi_AchievementFilter", addon)
+            addon.Settings = { GetEntry = function() return true end }
+            if not pcall(addon.SpecialCategories.Load, addon.SpecialCategories) then
+                return "error"
+            end
+            local tabs = {}
+            for _, name in ipairs(tabNames) do
+                local summary = addon.SpecialCategories.Summary
+                for _, category in ipairs(summary or {}) do
+                    if category.Parent == (addon.Tabs[name] and addon.Tabs[name].Category) then
+                        tabs[#tabs + 1] = name
+                        break
+                    end
+                end
+            end
+            return "load=ok summary=" .. table.concat(tabs, ",")
+        end,
+        ["map-button-during-data-load"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local hidden, line = 0, "none"
+            env.HideUIPanel = function() hidden = hidden + 1 end
+            env.WorldMapFrame = {}
+            client.loadAddonFile("Data/LoadState.lua")
+            if addon.LoadState then addon.LoadState.StillLoading = function(text) line = text end end
+            addon.L = setmetatable({}, { __index = function(_, k) return k end })
+            addon.SpecialCategories = {}
+            client.loadAddonFile("Gui/WorldMapButton/WorldMapButtonMixin.lua")
+            local button = { Achievements = { {} }, Text = "Zone" }
+            if not pcall(env.KrowiAF_WorldMapButtonMixin.OnClick, button) then
+                return "error"
+            end
+            return ("hidden=%d line=%s"):format(hidden, line)
+        end,
+        ["search-all-during-data-load"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local line, previewHidden = "none", false
+            client.loadAddonFile("Data/LoadState.lua")
+            if addon.LoadState then addon.LoadState.StillLoading = function(text) line = text end end
+            addon.L = setmetatable({}, { __index = function(_, k) return k end })
+            addon.Settings = { Get = function(key) return key == "searchBox.showAllResultsInCategory" end }
+            addon.SpecialCategories = {}
+            local function NoOp() end
+            env.KrowiAF_SearchPreviewButtonMixin = {}
+            env.CreateFromMixins = function(...) local t = {} for _, m in ipairs({...}) do for k, v in pairs(m) do t[k] = v end end return t end
+            env.KrowiAF_SearchBoxFrame = { Results = { {} }, GetText = function() return "query" end, ClearFocus = NoOp }
+            env.PlaySound, env.SOUNDKIT = NoOp, { IG_MAINMENU_OPTION_CHECKBOX_ON = 0 }
+            client.loadAddonFile("Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua")
+            local button = { GetParent = function() return { Hide = function() previewHidden = true end } end }
+            if not pcall(env.KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin.OnClick, button) then
+                return "error"
+            end
+            return ("line=%s preview=%s"):format(line, previewHidden and "closed" or "open")
+        end,
+        ["tab-switch-without-categories"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            client.loadAddonFile("Data/LoadState.lua")
+            if addon.LoadState then addon.LoadState.TriggerOnCategoriesLoaded() end
+            addon.Data = { TasksLoaded = true, GetCurrentZoneAchievements = function() end }
+            addon.L = setmetatable({}, { __index = function(_, k) return k end })
+            local tab = { Filters = {}, GetCategories = function() return nil end }
+            addon.Gui = { SelectedTab = tab }
+            env.CreateDataProvider = function() return { Insert = function() end, Empty = true } end
+            local inject = rawget(string, "KAF_InjectAddonName")
+            string.KAF_InjectAddonName = inject or function(s) return s end
+            client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
+            client.loadAddonFile("Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua")
+            local shown = "This category has no achievements" -- what the tab before left
+            local function NoOp() end
+            local achievements = { RegisterEvent = NoOp, ForceUpdate = NoOp, ScrollBox = { SetDataProvider = NoOp },
+                Text = { Hide = NoOp, Show = NoOp, SetText = function(_, text) shown = text end } }
+            local provider = "the tab before's"
+            local categoriesFrame = { ScrollBox = { SetDataProvider = function(_, p) provider = p end } }
+            local ok, err = pcall(function()
+                env.KrowiAF_CategoriesFrameMixin.Update(categoriesFrame)
+                env.KrowiAF_AchievementsFrameMixin.Update(achievements)
+            end)
+            string.KAF_InjectAddonName = inject
+            assert(ok, err)
+            return ("text=%s list=%s"):format(shown, provider == "the tab before's" and "kept" or "cleared")
         end,
     }
     local results = {}
