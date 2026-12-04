@@ -39,6 +39,8 @@ All three are in `addon.Gui.DataManager.ImportCharacter` (`Gui/DataManager/DataM
 
 Without a decision the import keeps all three gaps. Recommendation: 1A and 2A.
 
+Answered by Krowi, 2026-12-04: **1A and 2A** ("Both questions as recommended").
+
 Decided by the session: a string that is no export (gap 1) is refused like every other bad string today: nothing written, the window stays open, no error. Checked before anything is written: `data` is a table, `Guid` a string, `Character`, `Completed` and `NotCompleted` tables.
 
 ## Rollout
