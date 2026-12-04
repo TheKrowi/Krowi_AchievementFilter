@@ -1,6 +1,6 @@
 # Brief: The Data Manager's import refuses what is not an export, asks before replacing a character, and keeps the export's earned achievements
 Asked by Krowi (maintainer). Source: backlog, "From leaving AceGUI" (code review of [docs/work/2026-11-25-leave-acegui](../2026-11-25-leave-acegui/)); picked up for 107.2 on 2026-12-04.
-Status: draft
+Status: signed (Krowi, 2026-12-04)
 
 ## What you want and why
 The Data Manager's Import takes another character's export (from the same player on another account or PC) and adds that character to the list, so the tooltips can show what it earned and how far it got. The import has three gaps, all older than 107 and none reported:
@@ -41,7 +41,9 @@ Without a decision the import keeps all three gaps. Recommendation: 1A and 2A.
 
 Answered by Krowi, 2026-12-04: **1A and 2A** ("Both questions as recommended").
 
-Decided by the session: a string that is no export (gap 1) is refused like every other bad string today: nothing written, the window stays open, no error. Checked before anything is written: `data` is a table, `Guid` a string, `Character`, `Completed` and `NotCompleted` tables.
+**3. Text that cannot be imported** (any refused text: one that does not decode, decompress or deserialize, and one that is no character export). Krowi, 2026-12-04, at the signature: "If bad text then give user a popup telling them." This replaces the session's silent refusal below: the import shows a popup (Krowi_PopupDialog, as the replace question), "This is not a character export of {addonName}.", with OK; nothing is written and the import window stays open with the text, so it can be fixed or replaced. One more text in all 11 languages; `import-not-an-export`'s `Target` is "refused, nothing written, popup shown".
+
+Decided by the session, then changed by Krowi's decision 3 (a popup instead of a silent refusal): a string that is no export (gap 1) is refused like every other bad string: nothing written, the window stays open, no error. Checked before anything is written: `data` is a table, `Guid` a string, `Character`, `Completed` and `NotCompleted` tables.
 
 ## Rollout
 1. Branch `fix/2026-12-04-data-manager-import`, this folder, the brief signed.
@@ -60,7 +62,7 @@ Revert the merge commit. Imports made with the fix stay valid saved data (same s
 - Retail, Mists and Forever: the Data Manager is the same on Retail and Mists; tested on both. Forever does not load KAF.
 - Plugins and skins: none on these frames.
 - Saved variables and migrations: same shape; no migration. Earlier imports keep what they had.
-- Every locale: 1A adds two texts, 1B one; all 11 languages in the same change, exported to CurseForge.
+- Every locale: three new texts (1A's question and refusal, 3's popup), all 11 languages in the same change, exported to CurseForge with Krowi's go.
 - The data snapshots and the headless pipeline: unchanged.
 - Background jobs that allocate: none.
 
