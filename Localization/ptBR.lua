@@ -6,16 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "Isto não é uma exportação de personagem do {addonName}."
-L["Import own character"] = "Este é o personagem com que você está conectado. O {addonName} mantém as conquistas dele atualizadas sozinho."
-L["Import replace character"] = "Substituir as conquistas de {character} por esta exportação?"
-L["Still loading change shows in {list}"] = "{addonName} ainda está carregando. Sua alteração aparecerá em {list} quando o carregamento terminar."
-L["Still loading try again"] = "{addonName} ainda está carregando. Tente novamente em instantes."
-L["Categories failed to load"] = [=[{addonName} não conseguiu carregar as categorias desta aba.
-Informe isso junto com os erros de Lua do BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} ainda não foi totalmente carregado.
-Feche e abra a janela de Conquistas de novo para atualizar as categorias.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -147,6 +138,10 @@ L["Card Tooltips"] = "Quem a obteve, recompensas, sequências e progresso."
 L["Card Window"] = "Tamanho, posição e o que abre primeiro."
 L["Cataclysm (pre-patch)"] = "Cataclysm (pré-patch)"
 L["Categories"] = "Categorias"
+L["Categories failed to load"] = [=[{addonName} não conseguiu carregar as categorias desta aba.
+Informe isso junto com os erros de Lua do BugSack.]=]
+L["Categories not loaded"] = [=[{addonName} ainda não foi totalmente carregado.
+Feche e abra a janela de Conquistas de novo para atualizar as categorias.]=]
 L["Category list"] = "Lista de categorias"
 L["Category shown temporarily"] = "Esta categoria foi selecionada ao clicar no lembrete do evento {eventName} e é exibida temporariamente porque não tem conquistas que correspondam aos filtros definidos."
 L["Caverns Criss-Cross"] = "Zigue-zague de Cavernas"
@@ -532,6 +527,9 @@ L["ID"] = true
 L["Ignore"] = "Ignorar"
 L["Ignore Filters"] = "Ignorar filtros"
 L["Import"] = "Importar"
+L["Import not an export"] = "Isto não é uma exportação de personagem do {addonName}."
+L["Import own character"] = "Este é o personagem com que você está conectado. O {addonName} mantém as conquistas dele atualizadas sozinho."
+L["Import replace character"] = "Substituir as conquistas de {character} por esta exportação?"
 L["In"] = "Em"
 L["In instances"] = "Em instâncias"
 L["In Instances Desc"] = "Também os mostra enquanto você está numa instância."
@@ -772,6 +770,8 @@ L["StarCraft II"] = true
 L["Start Time"] = "Hora de início"
 L["Starting Height"] = "Altura inicial"
 L["Starting Width"] = "Largura inicial"
+L["Still loading change shows in {list}"] = "{addonName} ainda está carregando. Sua alteração aparecerá em {list} quando o carregamento terminar."
+L["Still loading try again"] = "{addonName} ainda está carregando. Tente novamente em instantes."
 L["Stop tracking"] = "Parar de acompanhar"
 L["Stopped tracking completed achievement"] = "Parou de rastrear uma conquista obtida"
 L["Stormheim"] = "Trommheim"

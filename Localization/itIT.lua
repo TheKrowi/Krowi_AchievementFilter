@@ -6,16 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "Questa non è un'esportazione di personaggio di {addonName}."
-L["Import own character"] = "Questo è il personaggio con cui hai effettuato l'accesso. {addonName} tiene aggiornate le sue imprese da solo."
-L["Import replace character"] = "Sostituire le imprese di {character} con questa esportazione?"
-L["Still loading change shows in {list}"] = "{addonName} è ancora in caricamento. La modifica apparirà in {list} al termine del caricamento."
-L["Still loading try again"] = "{addonName} è ancora in caricamento. Riprova tra un momento."
-L["Categories failed to load"] = [=[{addonName} non è riuscito a caricare le categorie di questa scheda.
-Segnalalo insieme agli errori Lua di BugSack.]=]
-L["Categories not loaded"] = [=[{addonName} non è ancora caricato del tutto.
-Chiudi e riapri la finestra delle Imprese per aggiornare le categorie.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -78,6 +69,10 @@ L["Card Summary"] = "Le ultime imprese ottenute e i progressi per categoria."
 L["Card Tabs"] = "Quali schede mostrare, e in che ordine."
 L["Card Tooltips"] = "Chi l'ha ottenuta, ricompense, catene e progressi."
 L["Card Window"] = "Dimensioni, posizione e cosa si apre per primo."
+L["Categories failed to load"] = [=[{addonName} non è riuscito a caricare le categorie di questa scheda.
+Segnalalo insieme agli errori Lua di BugSack.]=]
+L["Categories not loaded"] = [=[{addonName} non è ancora caricato del tutto.
+Chiudi e riapri la finestra delle Imprese per aggiornare le categorie.]=]
 L["Category list"] = "Elenco delle categorie"
 L["Category shown temporarily"] = "Questa categoria è stata scelta con un clic sul promemoria dell'evento {eventName} ed è mostrata temporaneamente perché non ha imprese che corrispondono ai filtri impostati."
 L["Changes need a reload."] = "Le modifiche richiedono di ricaricare l'interfaccia."
@@ -357,6 +352,9 @@ L["Holidays"] = "Festività"
 L["Horizontal Position"] = "Posizione orizzontale"
 L["Horizontal Position Desc"] = "Sposta le finestre a comparsa a sinistra o a destra dal centro dello schermo."
 L["Icons"] = "Icone"
+L["Import not an export"] = "Questa non è un'esportazione di personaggio di {addonName}."
+L["Import own character"] = "Questo è il personaggio con cui hai effettuato l'accesso. {addonName} tiene aggiornate le sue imprese da solo."
+L["Import replace character"] = "Sostituire le imprese di {character} con questa esportazione?"
 L["In"] = "Tra"
 L["In instances"] = "Nelle istanze"
 L["In Instances Desc"] = "Li mostra anche mentre sei in un'istanza."
@@ -500,6 +498,8 @@ L["Special categories per tab"] = "Categorie speciali per scheda"
 L["Start Time"] = "Ora di inizio"
 L["Starting Height"] = "Altezza iniziale"
 L["Starting Width"] = "Larghezza iniziale"
+L["Still loading change shows in {list}"] = "{addonName} è ancora in caricamento. La modifica apparirà in {list} al termine del caricamento."
+L["Still loading try again"] = "{addonName} è ancora in caricamento. Riprova tra un momento."
 L["Stop tracking"] = "Smetti di seguire"
 L["Stopped tracking completed achievement"] = "Hai smesso di seguire un'impresa compiuta"
 L["Style"] = "Stile"

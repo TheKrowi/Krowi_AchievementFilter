@@ -6,14 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "Das ist kein Charakterexport von {addonName}."
-L["Import own character"] = "Das ist der Charakter, mit dem du eingeloggt bist. {addonName} hält seine Erfolge selbst aktuell."
-L["Import replace character"] = "Die Erfolge von {character} durch diesen Export ersetzen?"
-L["Still loading change shows in {list}"] = "{addonName} wird noch geladen. Deine Änderung erscheint in {list}, sobald alles geladen ist."
-L["Still loading try again"] = "{addonName} wird noch geladen. Versuche es gleich noch einmal."
-L["Categories failed to load"] = [=[{addonName} konnte die Kategorien dieses Reiters nicht laden.
-Bitte melde das zusammen mit den Lua-Fehlern aus BugSack.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -169,6 +162,8 @@ L["Card Tooltips"] = "Wer ihn errungen hat, Belohnungen, Ketten und Fortschritt.
 L["Card Window"] = "Größe, Position und was zuerst geöffnet wird."
 L["Cataclysm (pre-patch)"] = true
 L["Categories"] = "Kategorien"
+L["Categories failed to load"] = [=[{addonName} konnte die Kategorien dieses Reiters nicht laden.
+Bitte melde das zusammen mit den Lua-Fehlern aus BugSack.]=]
 L["Categories not loaded"] = [=[{addonName} lädt die Kategorien dieses Tabs noch.
 Sie erscheinen hier gleich von selbst.]=]
 L["Categories width offset"] = "Kategorien Fensterbreite"
@@ -668,6 +663,9 @@ L["Ignore Filters"] = "Filter Ingorieren"
 L["Ignore Filters Desc"] = "Ignoriere jegliche Filter und zeige alle Erfolge in dieser {category}."
 L["Imbu"] = true
 L["Import"] = true
+L["Import not an export"] = "Das ist kein Charakterexport von {addonName}."
+L["Import own character"] = "Das ist der Charakter, mit dem du eingeloggt bist. {addonName} hält seine Erfolge selbst aktuell."
+L["Import replace character"] = "Die Erfolge von {character} durch diesen Export ersetzen?"
 L["In"] = "in"
 L["In instances"] = "In einer Instanz"
 L["In Instances Desc"] = "Zeigt sie auch, während du in einer Instanz bist."
@@ -1133,6 +1131,8 @@ L["StarCraft II"] = "StarCraft 2"
 L["Start Time"] = "Beginn (Zeit)"
 L["Starting Height"] = "Anfangshöhe"
 L["Starting Width"] = "Anfangsbreite"
+L["Still loading change shows in {list}"] = "{addonName} wird noch geladen. Deine Änderung erscheint in {list}, sobald alles geladen ist."
+L["Still loading try again"] = "{addonName} wird noch geladen. Versuche es gleich noch einmal."
 L["Stop tracking"] = "Verfolgung beenden"
 L["Stopped tracking completed achievement"] = "Abgeschlossener Erfolg wird nicht mehr verfolgt"
 L["Stormheim"] = "Sturmheim"

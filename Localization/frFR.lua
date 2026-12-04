@@ -6,14 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
--- [[ Exported at 2026-11-22 18-28-28 ]] --
-L["Import not an export"] = "Ceci n'est pas un export de personnage de {addonName}."
-L["Import own character"] = "C'est le personnage avec lequel vous êtes connecté. {addonName} tient ses hauts faits à jour de lui-même."
-L["Import replace character"] = "Remplacer les hauts faits de {character} par cet export ?"
-L["Still loading change shows in {list}"] = "{addonName} est encore en cours de chargement. Votre modification apparaîtra dans {list} une fois le chargement terminé."
-L["Still loading try again"] = "{addonName} est encore en cours de chargement. Réessayez dans un instant."
-L["Categories failed to load"] = [=[{addonName} n'a pas pu charger les catégories de cet onglet.
-Merci de le signaler avec les erreurs Lua de BugSack.]=]
+-- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -169,6 +162,8 @@ L["Card Tooltips"] = "Qui l'a obtenu, récompenses, chaînes et progression."
 L["Card Window"] = "Taille, position et ce qui s'ouvre en premier."
 L["Cataclysm (pre-patch)"] = "Cataclysme (pré-patch)"
 L["Categories"] = "Catégories"
+L["Categories failed to load"] = [=[{addonName} n'a pas pu charger les catégories de cet onglet.
+Merci de le signaler avec les erreurs Lua de BugSack.]=]
 L["Categories not loaded"] = [=[{addonName} charge encore les catégories de cet onglet.
 Elles s'afficheront ici d'elles-mêmes dans un instant.]=]
 L["Categories width offset"] = "Largeur des catégories"
@@ -672,6 +667,9 @@ L["Ignore Filters"] = "Ignorer les filtres"
 L["Ignore Filters Desc"] = "Ignorer tous les filtres et afficher tous les hauts faits dans la catégorie {category}"
 L["Imbu"] = "Tempête élémentaire : Imbou"
 L["Import"] = "Importer"
+L["Import not an export"] = "Ceci n'est pas un export de personnage de {addonName}."
+L["Import own character"] = "C'est le personnage avec lequel vous êtes connecté. {addonName} tient ses hauts faits à jour de lui-même."
+L["Import replace character"] = "Remplacer les hauts faits de {character} par cet export ?"
 L["In"] = "Dans"
 L["In instances"] = "Dans les instances"
 L["In Instances Desc"] = "Les affiche aussi pendant que vous êtes dans une instance."
@@ -1147,6 +1145,8 @@ L["StarCraft II"] = true
 L["Start Time"] = "Heure de début"
 L["Starting Height"] = "Hauteur initiale"
 L["Starting Width"] = "Largeur initiale"
+L["Still loading change shows in {list}"] = "{addonName} est encore en cours de chargement. Votre modification apparaîtra dans {list} une fois le chargement terminé."
+L["Still loading try again"] = "{addonName} est encore en cours de chargement. Réessayez dans un instant."
 L["Stop tracking"] = "Arrêter le suivis"
 L["Stopped tracking completed achievement"] = "Suivi arrêté pour un haut fait obtenu"
 L["Stormheim"] = "Tornheim"
