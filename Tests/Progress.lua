@@ -46,7 +46,10 @@ progress.Scenarios = {
         Target = "values 12/0/0/0 of 40, colours green/orange/red/none, text 12 / 40, lines none"},
     -- the Events tab's Summary: its total bar holds the sums of the tab's categories. Before the change it put Past and
     -- Future in its red part (and drew it with the setting off)
-    {Name = "summary-total", GameOnly = true, Recorded = "matches", Target = "matches"}
+    {Name = "summary-total", GameOnly = true, Recorded = "matches", Target = "matches"},
+    -- the same total bar hovered: the category tooltip, with its parts' lines (Krowi, 2026-12-04: "The tooltips on the
+    -- summary bars need to show like the categories"). Before, the Summary's bars had no tooltip
+    {Name = "summary-tooltip", GameOnly = true, Recorded = "matches", Target = "matches"}
 }
 
 local function Count(value)
@@ -210,6 +213,12 @@ steps["summary-total"] = function(env)
     end)
 end
 
+steps["summary-tooltip"] = function(env)
+    return WithShowNotObtainable(true, function()
+        return env.SummaryTotal(true)
+    end)
+end
+
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line, GameOnly
 local function RunScenario(env, scenario, isRetail, ready, reason)
     local recorded = (not isRetail and scenario.RecordedClassic) or scenario.Recorded
@@ -298,8 +307,10 @@ function gameEnv.StatusBarTooltip()
     return {Values = bar.Values, Colors = bar.Colors, Max = bar.Max, Text = bar.TextLeft:GetText(), Lines = lines}
 end
 
--- The window opened on the Events tab, the Summary updated, then the window as it was
-function gameEnv.SummaryTotal()
+-- The window opened on the Events tab, the Summary updated, then the window as it was. With hover, the total bar's
+-- tooltip, shown by its own OnEnter script as the mouse does, against the same sums: "matches" when it has the bar's
+-- values and a line per part that is not 0, "no tooltip" when the bar shows none
+function gameEnv.SummaryTotal(hover)
     if not AchievementFrame then
         AchievementFrame_LoadUI()
     end
@@ -330,6 +341,33 @@ function gameEnv.SummaryTotal()
     local bar = KrowiAF_SummaryFrame.TotalStatusBar
     local values = bar.Values
     local label = (values[1] == completed and Count(values[2]) == future and Count(values[3]) == past and Count(values[4]) == 0) and "matches" or "differs"
+    if hover then
+        local tooltip = addon.ProgressBarLib.GameTooltipWithProgressBar
+        tooltip:Hide()
+        local onEnter = bar:GetScript("OnEnter")
+        if onEnter then
+            onEnter(bar)
+        end
+        if not tooltip.Tooltip:IsShown() then
+            label = "no tooltip"
+        else
+            local shown = gameEnv.StatusBarTooltip()
+            local want = {}
+            if future > 0 then
+                tinsert(want, "orange " .. future)
+            end
+            if past > 0 then
+                tinsert(want, "red " .. past)
+            end
+            local lines = {}
+            for _, line in ipairs(shown.Lines) do
+                tinsert(lines, LineLabel(line))
+            end
+            label = (shown.Values[1] == completed and Count(shown.Values[2]) == future and Count(shown.Values[3]) == past
+                and table.concat(lines, "/") == table.concat(want, "/")) and "matches" or "differs"
+            tooltip:Hide()
+        end
+    end
     if not wasShown then
         AchievementFrame:Hide()
     elseif before then

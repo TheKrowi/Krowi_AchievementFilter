@@ -60,10 +60,28 @@ local function GetNewStatusBar(self)
     return statusBar
 end
 
+-- A bar's tooltip, the category tooltip's (Gui.ShowStatusBarTooltip): the bar, then a line per orange and red part
+local function ShowTooltip(owner)
+    if owner.NumOfAch and owner.NumOfAch > 0 then
+        addon.Gui.ShowStatusBarTooltip(owner)
+    end
+end
+
+local function HideTooltip()
+    addon.ProgressBarLib.GameTooltipWithProgressBar:Hide()
+end
+
+local function SetTooltipData(owner, text, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
+    owner.Text, owner.NumOfAch, owner.NumOfCompAch, owner.NumOfFutureAch, owner.NumOfNotObtAch = text, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch
+end
+
 local function LoadTotalStatusBar(self)
     self.TotalStatusBar = GetNewStatusBar(self)
     local totalStatusBar = self.TotalStatusBar
     totalStatusBar.TextLeft:SetText(addon.L["Achievements Earned"])
+    totalStatusBar:EnableMouse(true)
+    totalStatusBar:SetScript("OnEnter", ShowTooltip)
+    totalStatusBar:SetScript("OnLeave", HideTooltip)
     totalStatusBar:SetPoint("TOP", self.Categories.Header, "BOTTOM", 0, 5)
     totalStatusBar:SetPoint("LEFT", self, 14, 0)
     totalStatusBar:SetPoint("RIGHT", self, -14, 0)
@@ -180,12 +198,14 @@ local function AddButton(statusBar)
         for _, borderPart in next, self.Border do
             borderPart:Hide()
         end
+        HideTooltip()
     end)
 
     button:SetScript("OnEnter", function(self)
         for _, borderPart in next, self.Border do
             borderPart:Show()
         end
+        ShowTooltip(self)
     end)
 
     button:SetScript("OnClick", function(self)
@@ -256,6 +276,7 @@ local function AddStatusBar(self, index, category, totalNumOfAch, totalNumOfComp
     totalNumOfNotObtAch = totalNumOfNotObtAch + numOfNotObtAch
     local text, futurePart, notObtPart = addon.Gui.GetProgressBarParts(numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
     statusBar.TextRight:SetText(text)
+    SetTooltipData(statusBar.Button, category.Name, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
     statusBar:SetMinMaxValues(0, numOfAch)
     statusBar:SetValues(numOfCompAch, futurePart, notObtPart, 0)
     statusBar.TextLeft:SetWidth(statusBar.BorderMiddleMiddle:GetWidth() - statusBar.TextRight:GetWidth() - 10)
@@ -268,6 +289,7 @@ local function UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, tota
     local text, futurePart, notObtPart = addon.Gui.GetProgressBarParts(totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     local totalStatusBar = self.TotalStatusBar
     totalStatusBar.TextRight:SetText(text)
+    SetTooltipData(totalStatusBar, addon.L["Achievements Earned"], totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     totalStatusBar:SetMinMaxValues(0, totalNumOfAch)
     totalStatusBar:SetValues(totalNumOfCompAch, futurePart, notObtPart, 0)
     totalStatusBar:UpdateTextures()
