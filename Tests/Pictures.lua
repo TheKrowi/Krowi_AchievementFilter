@@ -1234,7 +1234,7 @@ addon.Tests.Ready.pictures = function()
     if live then
         return false, "the previous pictures run is still going"
     end
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the achievement data is not loaded yet"
     end
     if not Scenes() then

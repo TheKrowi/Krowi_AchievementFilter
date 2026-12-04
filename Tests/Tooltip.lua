@@ -278,7 +278,7 @@ end
 
 addon.Tests.Ready.tooltip = function()
     if not addon.Util.IsMainline then
-        if not addon.Data.IsLoaded then -- the Classic scenarios count the loaded achievements
+        if not addon.LoadState.IsCacheBuilt() then -- the Classic scenarios count the loaded achievements
             return false, "the data load has not finished"
         end
         return true

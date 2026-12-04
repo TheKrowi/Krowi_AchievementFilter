@@ -1231,7 +1231,7 @@ addon.Tests.Ready.options = function()
     if live then
         return false, "the previous options run is still going"
     end
-    if not addon.Data.IsLoaded then -- some setters refresh the achievement window's data
+    if not addon.LoadState.IsCacheBuilt() then -- some setters refresh the achievement window's data
         return false, "the achievement data is not loaded yet"
     end
     return true

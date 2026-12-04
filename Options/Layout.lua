@@ -57,8 +57,9 @@ local function DrawTrackingAchievementsSubCategories()
 end
 
 local function WatchListClearAllFunc()
-    if not addon.SpecialCategories.WatchList then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+        addon.LoadState.StillLoading(addon.L["Still loading try again"])
+        return
     end
     addon.ResetWatchListCategories()
     if addon.Gui.SelectedTab ~= nil then -- If nil, not yet loaded
@@ -162,8 +163,9 @@ local function ShowExcludedCategory()
 end
 
 local function ExcludedIncludeAllFunc()
-    if not addon.SpecialCategories.Excluded then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+        addon.LoadState.StillLoading(addon.L["Still loading try again"])
+        return
     end
 
     addon.ResetExcludedCategories()

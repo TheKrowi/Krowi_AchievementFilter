@@ -7,6 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName} est encore en cours de chargement. Votre modification apparaîtra dans {list} une fois le chargement terminé."
+L["Still loading try again"] = "{addonName} est encore en cours de chargement. Réessayez dans un instant."
+L["Categories failed to load"] = [=[{addonName} n'a pas pu charger les catégories de cet onglet.
+Merci de le signaler avec les erreurs Lua de BugSack.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -162,7 +166,8 @@ L["Card Tooltips"] = "Qui l'a obtenu, récompenses, chaînes et progression."
 L["Card Window"] = "Taille, position et ce qui s'ouvre en premier."
 L["Cataclysm (pre-patch)"] = "Cataclysme (pré-patch)"
 L["Categories"] = "Catégories"
-L["Categories not loaded"] = "{addonName} n'est pas encore complètement chargé. Fermez et ouvrez à nouveau la fenêtre des hauts faits pour actualiser les catégories."
+L["Categories not loaded"] = [=[{addonName} charge encore les catégories de cet onglet.
+Elles s'afficheront ici d'elles-mêmes dans un instant.]=]
 L["Categories width offset"] = "Largeur des catégories"
 L["Categories width offset Desc"] = [=[Ajoute ou soustrait de la largeur à la largeur de catégorie par défaut.
 

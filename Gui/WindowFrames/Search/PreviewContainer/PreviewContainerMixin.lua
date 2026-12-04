@@ -30,6 +30,11 @@ function KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin:OnClick(
     local results = KrowiAF_SearchBoxFrame.Results
 
     if addon.Settings.Get("searchBox.showAllResultsInCategory") then
+        -- Search Results exists once the login load made the special categories (docs/work/2026-12-04-early-login-reads)
+        if not addon.LoadState.AreSpecialCategoriesLoaded() then
+            addon.LoadState.StillLoading(addon.L["Still loading try again"])
+            return
+        end
         ShowSearchResultsAsCategory(KrowiAF_SearchBoxFrame:GetText(), results)
     else
         ShowSearchResultsAsFrame(KrowiAF_SearchBoxFrame:GetText(), results)

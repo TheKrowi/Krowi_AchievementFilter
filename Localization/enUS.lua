@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName} is still loading. Your change shows in {list} once it has loaded."
+L["Still loading try again"] = "{addonName} is still loading. Try again in a moment."
+L["Categories failed to load"] = [=[{addonName} could not load the categories of this tab.
+Please report this, with the Lua errors from BugSack.]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -161,8 +165,8 @@ L["Card Tooltips"] = "Who earned it, rewards, chains and progress."
 L["Card Window"] = "Size, position and what opens first."
 L["Cataclysm (pre-patch)"] = true
 L["Categories"] = true
-L["Categories not loaded"] = [=[{addonName} is not yet fully loaded.
-Close and open the Achievement Window again to refresh the categories.]=]
+L["Categories not loaded"] = [=[{addonName} is still loading the categories of this tab.
+They show here by themselves in a moment.]=]
 L["Categories width offset"] = true
 L["Categories width offset Desc"] = [=[The width that will be added to or subtracted from the default categories width.
 

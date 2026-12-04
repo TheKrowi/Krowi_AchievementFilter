@@ -437,7 +437,7 @@ end
 local snapshot, frameWasShown
 
 function gameEnv.Setup()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     for key in next, optionPaths do
@@ -502,7 +502,7 @@ addon.Tests.Suites.special = function()
 end
 
 addon.Tests.Ready.special = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

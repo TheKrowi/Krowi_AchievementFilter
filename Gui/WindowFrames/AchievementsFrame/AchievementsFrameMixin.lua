@@ -99,6 +99,25 @@ function KrowiAF_AchievementsFrameMixin:OnEvent(event)
 	end
 end
 
+local cachedCategory, cachedAchievements -- Caching this speeds up the scrolling of achievements when the selected category isn't changed
+
+-- A tab with no category selected: its categories not loaded yet, failed to load (Data/LoadState.lua, docs/work/337-
+-- handynotes-categories), or none selected. From OnShow and Update, so a tab switch while the window is open shows it
+-- too, and the list of the tab before goes (docs/work/2026-12-04-early-login-reads, #337's look gate)
+local function ShowNoCategoryText(self, selectedTab)
+	local text
+	if not selectedTab:GetCategories() then
+		text = addon.LoadState.AreCategoriesLoaded() and addon.L["Categories failed to load"] or addon.L["Categories not loaded"]
+		text = text:KAF_InjectAddonName()
+	else
+		text = addon.L["No category selected"]
+	end
+	cachedCategory, cachedAchievements = nil, nil
+	self.ScrollBox:SetDataProvider(CreateDataProvider())
+	self.Text:SetText(text)
+	self.Text:Show()
+end
+
 local updateOnNextShow
 function KrowiAF_AchievementsFrameMixin:OnShow()
     self:RegisterEvent("ACHIEVEMENT_EARNED")
@@ -116,12 +135,7 @@ function KrowiAF_AchievementsFrameMixin:OnShow()
 
 	local selectedCategory = selectedTab.SelectedCategory
 	if not selectedCategory then
-		if not selectedTab:GetCategories() then
-			self.Text:SetText(addon.L["Categories not loaded"]:KAF_InjectAddonName())
-		else
-			self.Text:SetText(addon.L["No category selected"])
-		end
-		self.Text:Show()
+		ShowNoCategoryText(self, selectedTab)
 		return
 	end
 
@@ -170,7 +184,6 @@ local function UpdateDataProvider(self, achievements, retainScrollPosition)
 end
 
 local highlightedButton
-local cachedCategory, cachedAchievements -- Caching this speeds up the scrolling of achievements when the selected category isn't changed
 function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 	local selectedTab = addon.Gui.SelectedTab
 	if not selectedTab then
@@ -179,6 +192,7 @@ function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 
 	local selectedCategory = selectedTab.SelectedCategory
 	if not selectedCategory then
+		ShowNoCategoryText(self, selectedTab)
 		return
 	end
 

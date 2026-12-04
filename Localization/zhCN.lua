@@ -7,6 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName}仍在加载中。加载完成后，你的更改将显示在{list}中。"
+L["Still loading try again"] = "{addonName}仍在加载中。请稍后再试。"
+L["Categories failed to load"] = [=[{addonName}无法加载此标签页的分类。
+请连同BugSack中的Lua错误一起反馈。]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -162,8 +166,8 @@ L["Card Tooltips"] = "获得者、奖励、成就链和进度。"
 L["Card Window"] = "大小、位置以及首先打开的内容。"
 L["Cataclysm (pre-patch)"] = "大地的裂变（前夕）"
 L["Categories"] = "类别"
-L["Categories not loaded"] = [=[{addonName}未完全加载。
-重新打开成就窗口刷新类别。]=]
+L["Categories not loaded"] = [=[{addonName}仍在加载此标签页的分类。
+稍后会自动显示在这里。]=]
 L["Categories width offset"] = "类别宽度"
 L["Categories width offset Desc"] = [=[设置类别窗口默认宽度的偏移。
 

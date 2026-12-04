@@ -367,7 +367,7 @@ function gameEnv.HasPicture(file)
 end
 
 addon.Tests.Ready.menu = function()
-    if not addon.Data.IsLoaded then -- the cache build registers the achievements the game knows and marks the placeholders
+    if not addon.LoadState.IsCacheBuilt() then -- the cache build registers the achievements the game knows and marks the placeholders
         return false, "the data load has not finished"
     end
     for _, scenario in ipairs(menu.Scenarios) do

@@ -145,7 +145,7 @@ addon.Tests.Ready.sources = function()
     if not addon.Util.IsMainline then
         return false, "Retail only: Classic has no world or widget events"
     end
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

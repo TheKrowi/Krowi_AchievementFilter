@@ -7,6 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-11-22 18-28-28 ]] --
+L["Still loading change shows in {list}"] = "{addonName}仍在載入中。載入完成後，你的變更會顯示在{list}中。"
+L["Still loading try again"] = "{addonName}仍在載入中。請稍後再試。"
+L["Categories failed to load"] = [=[{addonName}無法載入此分頁的類別。
+請連同BugSack中的Lua錯誤一起回報。]=]
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -160,8 +164,8 @@ L["Card Tooltips"] = "獲得者、獎勵、成就鏈和進度。"
 L["Card Window"] = "大小、位置以及首先開啟的內容。"
 L["Cataclysm (pre-patch)"] = "浩劫與重生（前夕）"
 L["Categories"] = "類別"
-L["Categories not loaded"] = [=[{addonName}未完全載入
-重新打開成就介面重新整理類別]=]
+L["Categories not loaded"] = [=[{addonName}仍在載入此分頁的分類。
+稍後會自動顯示在這裡。]=]
 L["Categories width offset"] = "類別寬度"
 L["Categories width offset Desc"] = [=[在預設基礎上增加或減少類別寬度
 

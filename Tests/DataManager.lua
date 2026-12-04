@@ -221,7 +221,7 @@ addon.Tests.Suites.datamanager = function(done)
 end
 
 addon.Tests.Ready.datamanager = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true

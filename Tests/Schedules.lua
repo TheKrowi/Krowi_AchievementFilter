@@ -663,7 +663,7 @@ function gameEnv.SetPoiState()
 end
 
 addon.Tests.Ready.schedules = function()
-    if not addon.Data.IsLoaded then
+    if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"
     end
     return true
