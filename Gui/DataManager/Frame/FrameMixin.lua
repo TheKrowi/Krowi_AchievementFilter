@@ -5,29 +5,12 @@ KrowiAF_DataManagerFrameImportMixin = {}
 
 local textFrame
 
--- The import's answers as popups (docs/work/2026-12-04-data-manager-import), the way the character list asks before a
--- delete (CharacterListEntryMixin.lua): Blizzard's generic confirmation on Retail, a dialog of the addon's own on Classic.
--- Retail has no generic dialog with one button, so a notice there has OK and Close, which both close it
+-- The import's answers as popups (docs/work/2026-12-04-data-manager-import). A notice has one button, Okay (Krowi,
+-- 2026-12-04): Blizzard's own notification dialog on both clients, which sets the text as is. The replace question asks
+-- the way the character list asks before a delete (CharacterListEntryMixin.lua): Blizzard's generic confirmation on
+-- Retail, a dialog of the addon's own on Classic
 local function ShowNotice(text)
-	text = text:gsub("%%", "%%%%") -- both dialogs format their text
-	if addon.Util.IsClassicWithAchievements then
-		StaticPopupDialogs["KrowiAF_DataManagerImportNotice"] = {
-			text = text,
-			button1 = OKAY,
-			hideOnEscape = 1,
-			timeout = 0,
-			whileDead = 1,
-		}
-		StaticPopup_Show("KrowiAF_DataManagerImportNotice")
-		return
-	end
-	StaticPopup_ShowCustomGenericConfirmation{
-		text = text,
-		callback = function() end,
-		acceptText = OKAY,
-		cancelText = CLOSE,
-		referenceKey = "KrowiAF_DataManagerImportNotice"
-	}
+	StaticPopup_ShowNotification("KrowiAF_", "DataManagerImport", text)
 end
 
 local function Confirm(text, callback)

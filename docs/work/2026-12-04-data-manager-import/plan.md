@@ -18,7 +18,7 @@ Into 107.1 at Krowi's word (2026-12-04, "Put the datamanager in this build").
 5. PR, merge; `datamanager` again in game with the release gate.
 
 ## Risks
-- Retail has no generic dialog with one button: a notice there shows OK and Close, which both close it (Krowi judges at the look gate).
+- A notice has one button, Okay (Krowi at the look gate, 2026-12-04: "1 and 2 should only have close or ok, not both"): Blizzard's `StaticPopup_ShowNotification` on both clients, not the generic confirmation, which always has two.
 - An export from another client with achievement ids this client does not know: those entries go through as before.
 
 ## Departures
