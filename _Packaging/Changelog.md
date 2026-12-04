@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 107.1
+## 107.1 - 2026-12-04
 ### Added
 - The Giant of Greenthistle Wood in Talebound's Bosses, added to the game when 12.1.7 went live
 
