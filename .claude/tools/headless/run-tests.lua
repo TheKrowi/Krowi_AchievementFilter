@@ -3075,7 +3075,9 @@ suites.isolation = function(c)
         end
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         local owner = { Achievement = { Id = 1 }, GetHeight = function() return 0 end }
-        env.Krowi_Tooltip = { AddLine = function() end, GetOwner = function() return owner end, Show = function() end }
+        local function NoOp() end
+        env.Krowi_Tooltip = { AddLine = NoOp, AddDoubleLine = NoOp, GetOwner = function() return owner end, SetOwner = NoOp,
+            NumLines = function() return 0 end, Show = NoOp }
         env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = function() return nil end }
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Gui = { AchievementTooltip = { Sections = {} } }
