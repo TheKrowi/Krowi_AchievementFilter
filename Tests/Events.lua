@@ -45,6 +45,18 @@ local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventRemi
 --     SecondsLeft, through a model of C_AreaPoiInfo that only the headless runner has (SKIP in game): "not active",
 --     "no time data", "ends in <seconds>" or "ended <seconds> s ago". Until 2026-10-28 negative seconds left gave an end
 --     in the past ("ended 20 s ago"); they now count as not active, as Krowi chose on 2026-10-28.
+--   CalendarMonth: the month Blizzard's calendar shows and what the holiday cache (Data/EventData.lua) answers at the
+--     end of the story Story, through a model of Blizzard's calendar that only the headless runner has (env.Calendar;
+--     SKIP in game: test code never opens Blizzard's calendar, whose OnShow would run tainted, and the game's C_Calendar
+--     cannot be swapped for a model): "month +<n>, holiday found|not found", n the months from today's to the one the
+--     calendar has selected. Each story starts on a fresh cache. open-after-restriction: the first read meets secret
+--     values, as after a login inside a restricted place; the player opens the calendar and pages two months on;
+--     PLAYER_ENTERING_WORLD on leaving clears the refusal; a read (a row, a tooltip, the reminders' tick).
+--     closed-after-restriction: the same with a read while the calendar is open, then the calendar closes and a read.
+--     not-loaded: Blizzard's calendar not loaded yet, a read. Until 2026-12-05 a read rebuilt the cache with the calendar
+--     open, which walked the months and left the calendar on today's ("month +0, holiday found" for
+--     open-after-restriction); the cache now waits until the calendar closes, as Krowi chose on 2026-12-05
+--     (docs/work/2026-12-05-calendar-month-jump).
 -- Until 2026-10-21 no Curse Surge event existed, nothing kept scheduler data, and the soup was only shown while its
 -- widget was there, in its zone (the Recorded values of the before-run, verified in game on Retail 12.1.5). The code
 -- review of 2026-10-21 found what the scheduler stories record, and Krowi chose that the soup's Next shows only in the
@@ -115,7 +127,13 @@ events.Scenarios = {
     {Name = "poi-negative-seconds", Kind = "PoiSeconds", SecondsLeft = -20, RetailOnly = true,
         Recorded = "not active", Target = "not active"},
     {Name = "poi-seconds-left", Kind = "PoiSeconds", SecondsLeft = 600, RetailOnly = true,
-        Recorded = "ends in 600", Target = "ends in 600"}
+        Recorded = "ends in 600", Target = "ends in 600"},
+    {Name = "calendar-open-after-restriction", Kind = "CalendarMonth", Story = "open-after-restriction",
+        Recorded = "month +2, holiday not found", Target = "month +2, holiday not found"},
+    {Name = "calendar-closed-after-restriction", Kind = "CalendarMonth", Story = "closed-after-restriction",
+        Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
+    {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
+        Recorded = "month +0, holiday found", Target = "month +0, holiday found"}
 }
 -- RetailOnly: the Curse Surges and the soup are DataAddons/Retail events, and the POI scenarios read the world event
 -- toggles, which Classic does not have; FeastTimes runs on every client
@@ -539,8 +557,40 @@ local function DescribePoiSeconds(env, scenario, observations)
     return ("ends in %d"):format(left)
 end
 
--- env: IsRetail() -> bool; Region() -> GetCurrentRegion(); PoiName(id) -> the game's name for an area POI; SetPoi, the
--- headless runner's only
+-- env.Calendar: the headless runner's model of Blizzard's calendar (.claude/tools/headless/run-tests.lua, ModelCalendar)
+local function TellCalendarStory(env, scenario, observations)
+    local calendar = env.Calendar
+    calendar.Install()
+    local ran, got = pcall(function()
+        calendar.Fresh()
+        local holidayId = calendar.HolidayId
+        if scenario.Story == "not-loaded" then
+            calendar.SetLoaded(false)
+        else
+            calendar.Secret = true
+            addon.EventData.GetNextEventOccurance(holidayId)
+            calendar.Show()
+            calendar.Page(2)
+            calendar.Secret = false
+            addon.EventData.ClearCalendarEventsCacheDeferral()
+            if scenario.Story == "closed-after-restriction" then
+                addon.EventData.GetNextEventOccurance(holidayId)
+                calendar.Hide()
+            end
+        end
+        local occurrence = addon.EventData.GetNextEventOccurance(holidayId)
+        return ("month %+d, holiday %s"):format(calendar.MonthOffset(), occurrence and "found" or "not found")
+    end)
+    calendar.Remove()
+    if not ran then
+        tinsert(observations, scenario.Name .. " " .. DescribeError(got))
+        return "error"
+    end
+    return got
+end
+
+-- env: IsRetail() -> bool; Region() -> GetCurrentRegion(); PoiName(id) -> the game's name for an area POI; SetPoi and
+-- Calendar, the headless runner's only
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
 local function RunScenario(env, scenario, observations)
     local got, blocked
@@ -569,6 +619,12 @@ local function RunScenario(env, scenario, observations)
             blocked = "needs a model of C_AreaPoiInfo, which the game's own cannot be swapped for; the headless run has one"
         else
             got = DescribePoiSeconds(env, scenario, observations)
+        end
+    elseif scenario.Kind == "CalendarMonth" then
+        if not env.Calendar then
+            blocked = "needs a model of Blizzard's calendar: test code never opens it, and the game's C_Calendar cannot be swapped for a model; the headless run has one"
+        else
+            got = TellCalendarStory(env, scenario, observations)
         end
     else
         blocked = "unknown kind " .. tostring(scenario.Kind)

@@ -207,6 +207,10 @@ local function New(root, client, opts)
     env.issecretvalue = function() return false end
     env.canaccesstable = function() return true end
     env.canaccessvalue = function() return true end
+    -- Blizzard's calendar, closed: a stub's IsShown answers a stub, which reads as shown, and the holiday cache waits while
+    -- the calendar is shown (Data/EventData.lua, docs/work/2026-12-05-calendar-month-jump)
+    env.CalendarFrame = Stub("CalendarFrame")
+    rawset(env.CalendarFrame, "IsShown", function() return false end)
     env.geterrorhandler = function() return function(e) Fail("errorhandler", e) end end
     env.CallErrorHandler = function(e) Fail("errorhandler", e) end -- Krowi_Options 2 refreshes each row in xpcall with it
     env.seterrorhandler = function() end

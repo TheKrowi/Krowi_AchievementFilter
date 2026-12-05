@@ -102,6 +102,29 @@ special.Scenarios = {
         Recorded = "placed=[.] roots=all perroot=1 testnodes=0 category=own refs=1/root nested=no"}
 }
 
+-- Time Limited and the calendar (docs/work/2026-12-05-calendar-month-jump): how many of the Time Limited categories (one
+-- per tab) hold a fake achievement whose holiday is going on, right after Time Limited's fill at the end of the login
+-- load, then once the calendar can be read again and something reads it (a row, a tooltip, the reminders' tick): "at
+-- login <n> of <tabs>, later <n> of <tabs>". A timer the fill starts runs before each count, as the next frame would.
+-- Each story starts on a fresh holiday cache. calendar-open-at-login: Blizzard's calendar open at the end of the load,
+-- then closed. restricted-at-login: the calendar's values secret at the end of the load, as after a login inside a
+-- restricted place, then PLAYER_ENTERING_WORLD on leaving. normal-login: the calendar closed and readable. Headless only,
+-- on the runner's models of Blizzard's calendar and of the fake's obtainable state (env.Calendar,
+-- env.AddHolidayAchievement); SKIP in game, where test code never opens Blizzard's calendar (its OnShow would run tainted)
+-- and the game's C_Calendar cannot be swapped for a model. Until 2026-12-05 the fill built the cache with the calendar
+-- open (which moved it to today's month: the events suite's CalendarMonth scenarios), "at login 2 of 2, later 2 of 2", and
+-- a fill that met secret values never got the holiday back before a reload, "at login 0 of 2, later 0 of 2"; now Time
+-- Limited adds it once the cache builds, as Krowi asked on 2026-12-05 ("catch edge").
+special.TimeLimitedScenarios = {
+    {Name = "time-limited-calendar-open-at-login", Story = "calendar-open-at-login",
+        Recorded = "at login 0 of 2, later 2 of 2", Target = "at login 0 of 2, later 2 of 2"},
+    {Name = "time-limited-restricted-at-login", Story = "restricted-at-login",
+        Recorded = "at login 0 of 2, later 2 of 2", Target = "at login 0 of 2, later 2 of 2"},
+    {Name = "time-limited-normal-login", Story = "normal-login",
+        Recorded = "at login 2 of 2, later 2 of 2", Target = "at login 2 of 2, later 2 of 2"}
+}
+local holidayFakeId = 999999004
+
 -- What each kind is made of. Roots: the special category per tab; Enabled: the tab shows that category;
 -- ListName: the per-achievement list of mirror nodes (none for tracking, which uses Category/MoreCategories)
 local kinds = {
@@ -397,11 +420,79 @@ local function RunScenario(env, scenario)
     }
 end
 
+local function CountTimeLimited(achievement)
+    local roots, holding = addon.SpecialCategories.TimeLimited, 0
+    for _, category in ipairs(roots) do
+        for _, listed in ipairs(category.Achievements or {}) do
+            if listed == achievement then
+                holding = holding + 1
+            end
+        end
+    end
+    return ("%d of %d"):format(holding, #roots)
+end
+
+-- env.Calendar, env.AddHolidayAchievement, env.RemoveHolidayAchievement: the headless runner's only
+local function TellTimeLimitedStory(env, scenario)
+    local calendar = env.Calendar
+    calendar.Install()
+    local holiday
+    local ok, got = pcall(function()
+        calendar.Fresh()
+        holiday = env.AddHolidayAchievement(holidayFakeId, calendar.HolidayId)
+        if scenario.Story == "calendar-open-at-login" then
+            calendar.Show()
+        elseif scenario.Story == "restricted-at-login" then
+            calendar.Secret = true
+        end
+        addon.SpecialCategories.LoadTimeLimitedAchievements()
+        calendar.RunTimers()
+        local atLogin = CountTimeLimited(holiday)
+        if scenario.Story == "calendar-open-at-login" then
+            calendar.Hide()
+        elseif scenario.Story == "restricted-at-login" then
+            calendar.Secret = false
+            addon.EventData.ClearCalendarEventsCacheDeferral()
+        end
+        addon.EventData.GetNextEventOccurance(calendar.HolidayId)
+        calendar.RunTimers()
+        return ("at login %s, later %s"):format(atLogin, CountTimeLimited(holiday))
+    end)
+    if holiday then
+        env.RemoveHolidayAchievement(holiday)
+    end
+    calendar.Remove()
+    if not ok then
+        got = "error: " .. (tostring(got):gsub("^.-:%d+: ", ""))
+    end
+    local status = got == scenario.Recorded and "PASS" or "FAIL"
+    local targetMet = got == scenario.Target
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        Line = ("special/%s: %s story=%s recorded=[%s] got=[%s] %s"):format(scenario.Name, status, scenario.Story, scenario.Recorded, got, targetMet and "target met" or ("target=[%s] open"):format(scenario.Target))
+    }
+end
+
+local function RunTimeLimitedScenarios(env, results)
+    for _, scenario in ipairs(special.TimeLimitedScenarios) do
+        if env.Calendar then
+            tinsert(results, TellTimeLimitedStory(env, scenario))
+        else
+            tinsert(results, {Name = scenario.Name, Status = "SKIP", Line = ("special/%s: SKIP needs a model of Blizzard's calendar: test code never opens it, and the game's C_Calendar cannot be swapped for a model; the headless run has one"):format(scenario.Name)})
+        end
+    end
+end
+
 function special.Run(env)
     local results = {}
     local ready, reason = env.Setup()
     if not ready then
         for _, scenario in ipairs(special.Scenarios) do
+            tinsert(results, {Name = scenario.Name, Status = "SKIP", Line = ("special/%s: SKIP %s"):format(scenario.Name, reason)})
+        end
+        for _, scenario in ipairs(special.TimeLimitedScenarios) do
             tinsert(results, {Name = scenario.Name, Status = "SKIP", Line = ("special/%s: SKIP %s"):format(scenario.Name, reason)})
         end
         return results
@@ -412,6 +503,7 @@ function special.Run(env)
     end
     DestroyFakes()
     env.Teardown()
+    RunTimeLimitedScenarios(env, results)
     return results
 end
 
