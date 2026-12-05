@@ -3399,7 +3399,7 @@ local settingsScenarios = {
     -- the profiles Default and Second, and the filter and search values, against those it was written with
     {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=0",
         Target = "default=0 second=0 filters=0 search=0 missing=0"},
-    -- the next login on what the logout save wrote, with the migration done (Version 1): every option, filter, search
+    -- the next login on what the logout save wrote, with the migrations done (Version 2): every option, filter, search
     -- toggle and sort list still reads as the old build read it, and nothing migrates again
     {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
     -- the two profile systems on the settings store (docs/work/2026-11-25-settings-store, requirements 6-8): an options
@@ -3413,10 +3413,10 @@ local settingsScenarios = {
     {Name = "runner-quiet", Recorded = "errors=0 log=yes debug=on", Target = "errors=0 log=yes debug=on"},
     -- the logout save: a value set back to its default is not saved, a filter changed is saved as its difference only
     {Name = "sparse-save", Recorded = "compact=absent filters={MergeSmallCategories=false}", Target = "compact=absent filters={MergeSmallCategories=false}"},
-    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 1 (with
+    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 2 (with
     -- clearing on since plan step 12: a new install has nothing to migrate, so it is current at once)
     {Name = "first-install-boot",
-        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=1}',
+        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}',
         Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}'},
     -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
     -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
@@ -3449,16 +3449,16 @@ local settingsScenarios = {
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
-    {Name = "migrate-fixture", Recorded = "result=migrated version=1 records=946 failures=0 retired=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+    {Name = "migrate-fixture", Recorded = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
         Target = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        RecordedClassic = "result=migrated version=1 records=567 failures=0 retired=0 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        RecordedClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
         TargetClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
     -- a second load changes nothing; with clearing off every load builds the same store again and keeps the old tables
     {Name = "migrate-twice", Recorded = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept",
         Target = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept"},
     -- two planted dropped values: nothing cleared, Version 0, the failing records kept, the new store in use; the same
     -- version waits; a new one moves the failed values again, keeps the one the player set since, and clears on a pass
-    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=1 cleared=yes failed-record=gone",
+    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone",
         Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone"},
     -- the retry after a failed check keeps what the player changed since inside a live table (the code review's probe,
     -- 2026-11-27): the move drops the minimap position, a sort place and a filter; the player then drags the icon,
@@ -3479,8 +3479,8 @@ local settingsScenarios = {
     {Name = "legion-assaults",
         Recorded = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)",
         Target = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)"},
-    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 1
-    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=1}",
+    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 2 (both migrations)
+    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}",
         Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}"},
     -- the DataIntegrityManager's other steps, in place: a character's missing name and realm from its GUID, the dead
     -- keys and the old alert copy out, on Retail the account-wide achievements out of the character records, and its
@@ -3495,7 +3495,7 @@ local settingsScenarios = {
     -- a store at Version 1, again on its result (nothing changes), and on the old file right after migration 1 moved
     -- the two old values in
     {Name = "drop-data-manager-window",
-        Recorded = "store: current version=1 held=2/1/1 calendar=true positions=Calendar,DataManager logged=no / again: current unchanged=yes / old file: migrated version=1 held=2/1",
+        Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
         Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
 }
 
@@ -3526,6 +3526,14 @@ suites.settings = function(c)
         saved.KrowiAF_SavedData.Fixes = { MergeLegionAssaultToggles = true }
         return saved, values
     end
+    -- The options of the Data Manager's old window (docs/work/2026-12-05-data-manager): the rows went with the window and
+    -- migration 2 drops their values, so the frozen fixtures' values for them are read by nothing; retired, as
+    -- Categories.Excluded.CharacterSpecific is below
+    local retiredOptions = {
+        ["Layout.args.Window.args.Movable.args.DataManagerRememberLastPosition"] = true,
+        ["Layout.args.Window.args.Movable.args.DataManagerResetPosition"] = true,
+        ["Layout.args.DataManager.args.MouseWheelPanScalar.args.MouseWheelPanScalar"] = true,
+    }
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
     local function SameByOption(values, ctx)
@@ -3536,7 +3544,9 @@ suites.settings = function(c)
             local wrong = 0
             for id, value in next, expected do
                 local option = byId[id]
-                if not option then
+                if retiredOptions[id] then
+                    -- retired
+                elseif not option then
                     missing = missing + 1
                 elseif option:Get() ~= value then
                     wrong = wrong + 1
@@ -3630,8 +3640,7 @@ suites.settings = function(c)
             local saved, values = OldFileForBoot()
             local first = Boot({ SavedVariables = saved })
             first.Logout()
-            local store = rawget(first.env, "KrowiAF_Settings")
-            store.Version = 1 -- as the final build leaves it: the next login does not migrate again
+            local store = rawget(first.env, "KrowiAF_Settings") -- the boot left Version 2: the next login migrates nothing
             local again = Boot({ SavedVariables = { KrowiAF_Settings = store, KrowiAF_SavedData = saved.KrowiAF_SavedData } })
             local priority = again.addon.Settings.GetObject("tooltips.points.sortPriority")
             local parts = {}

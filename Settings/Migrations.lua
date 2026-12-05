@@ -2,7 +2,8 @@ local _, addon = ...
 
 -- The migration runner for every saved variable (docs/work/2026-11-25-settings-store, requirements 11-15), which
 -- replaces Data/DataIntegrityManager.lua. KrowiAF_Settings.Version (absent is 0) counts the migrations run; migration
--- 1 moves AceDB's three databases into the settings store and carries the DataIntegrityManager's steps over.
+-- 1 moves AceDB's three databases into the settings store and carries the DataIntegrityManager's steps over; migration
+-- 2 drops the values of the Data Manager's old window.
 -- It reads and writes raw tables only and calls nothing that reads a setting: Diagnostics is not loaded yet, and its
 -- debug switch is one of the values being moved. Its messages wait in Log until Diagnostics.Load prints them.
 addon.Settings.Migrations = {}
@@ -192,11 +193,8 @@ local function Retry(sv, context, settings, failed, dataError)
     return "failed"
 end
 
--- sv: the saved variables by short name (Settings, Options, Filters, SearchOptions, SavedData, Achievements), changed
--- in place; the caller assigns them back. context: Character ("<name> - <realm>"), AddonVersion, IsMainline and
--- IsAccountWide(id). Returns what happened: "current", "migrated", "failed", "error" or "waiting" (a failure under
--- this addon version, retried after the next update).
-function migrations.Run(sv, context)
+-- Migration 1 on the saved variables; Version 1 once it passed with clearing on
+local function RunFirst(sv, context)
     local settings = type(sv.Settings) == "table" and sv.Settings or nil
     if settings and (settings.Version or 0) >= 1 then return "current" end
 
@@ -252,6 +250,62 @@ function migrations.Run(sv, context)
     Log(("migration 1: check failed, %s"):format(ok and (#failures .. " records") or ("error: " .. tostring(err))))
     if ok then LogFailures(failures) end
     return "failed"
+end
+
+-- Migration 2 (docs/work/2026-12-05-data-manager): the Data Manager left its own window for a section of the options
+-- window, so nothing reads its remembered position or its list's scroll speed any more. Both go from every options
+-- profile and the account values, and the position from KrowiAF_SavedData. Migration 1 still moves older files' values
+-- into these keys (Settings/Renames.lua), so it runs right after migration 1 too. Safe to run twice.
+local dataManagerWindowKeys = { "window.rememberPosition.dataManager", "dataManager.mouseWheelPanScalar" }
+
+local function DropDataManagerWindow(sv)
+    local settings, dropped = sv.Settings, 0
+    local function Drop(values)
+        if type(values) ~= "table" then return end
+        for _, key in ipairs(dataManagerWindowKeys) do
+            if values[key] ~= nil then
+                values[key] = nil
+                dropped = dropped + 1
+            end
+        end
+    end
+    Drop(settings.Account)
+    local profiles = type(settings.Options) == "table" and settings.Options.Profiles
+    if type(profiles) == "table" then
+        for _, profile in next, profiles do Drop(profile) end
+    end
+    local positions = type(sv.SavedData) == "table" and sv.SavedData.RememberLastPosition
+    if type(positions) == "table" and positions.DataManager ~= nil then
+        positions.DataManager = nil
+        dropped = dropped + 1
+    end
+    return dropped
+end
+
+-- Whether it ran; on an error Version stays 1 and it runs again at the next load
+local function RunSecond(sv)
+    local ok, result = xpcall(function() return DropDataManagerWindow(sv) end, Traceback)
+    if not ok then
+        Log("migration 2: error: " .. tostring(result))
+        return false
+    end
+    sv.Settings.Version = 2
+    Log(("migration 2: the Data Manager window's saved values dropped (%d)"):format(result))
+    return true
+end
+
+-- sv: the saved variables by short name (Settings, Options, Filters, SearchOptions, SavedData, Achievements), changed
+-- in place; the caller assigns them back. context: Character ("<name> - <realm>"), AddonVersion, IsMainline and
+-- IsAccountWide(id). Returns what happened: "current", "migrated", "failed", "error" or "waiting" (a failure of
+-- migration 1 under this addon version, retried after the next update). Migration 2 runs once migration 1 left
+-- Version 1, in the same load or a later one; "migrated" then, also when migration 1 was current.
+function migrations.Run(sv, context)
+    local result = RunFirst(sv, context)
+    local settings = type(sv.Settings) == "table" and sv.Settings or nil
+    if (result == "current" or result == "migrated") and settings and settings.Version == 1 and RunSecond(sv) then
+        result = "migrated"
+    end
+    return result
 end
 
 -- At ADDON_LOADED, before anything reads a setting: runs the migrations on the saved variables, puts the result in
