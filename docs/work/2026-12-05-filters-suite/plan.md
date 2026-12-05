@@ -29,7 +29,7 @@ The agent's working file. No gate unless a layer adds one.
 10. Push, open the PR, do not merge.
 
 ## Risks
-- **A scenario that changes the player's settings in game** (Earned By, the search toggles, the Watch List's Ignore filters): each step sets them through one helper that puts every one back in a `pcall`'s aftermath, also on an error.
+- **A scenario that changes the player's settings in game** (Earned By, the search toggles, Only search filtered, the Watch List's Ignore filters, a placeholder setting, an achievement's category for one step): each step sets them through one helper that puts every one back after a `pcall`, also on an error. An error is covered, a script the game cuts short ("script ran too long") is not: so in game the scenarios run one per frame (`addon.Tests.Async`), and the criteria cache is built first in a frame of its own with nothing changed. A cut inside one scenario stays possible (a full search scan with a setting changed); accepted, and checked after every in-game run (below).
 - **The search's order scenario on a hash order:** with few matches a random order can come out sorted by chance; the queries match thousands headlessly, and in game a step with fewer than two matches skips with its reason.
 - **The criteria cache in game:** a criteria search builds it once over every achievement, as a player's first criteria search does; the cost is the player's own.
 - **Changing what `Validate` returns:** `Api/`, plugins and `Tests/Plugins.lua` call it; its signature and return codes stay.
@@ -42,7 +42,8 @@ The agent's working file. No gate unless a layer adds one.
 
 ## In-game runs, owed (the client is not available to this session)
 Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW sessions' runs, not in a client start of their own. The batch plan is in the shared notes folder of this group of sessions (`in-game-runs.md`); one client at a time, and each client has one AddOns folder, so the branches deploy one after the other within a client start.
-- **Before-run, Retail:** deploy the suite commit (step 1) and `Run-GameTests.ps1 filters`; no FAIL, every difference from headless explained. The affected suites' before-run (`progress, earned, special, navigation, plugins`) runs on `main`'s build and can share the other sessions' `main` run.
+- **Before-run, Retail:** deploy the suite commit (`8f208998`) with the one-scenario-a-frame commit of `Tests/Filters.lua` and `run-tests.lua` cherry-picked onto it (test files only, no fix), and `Run-GameTests.ps1 filters`; no FAIL, every difference from headless explained.
+- **After every in-game `filters` run:** `Read-GameErrors.ps1` shows no "script ran too long" from `Tests/Filters.lua`; if it does, check by hand (Options and the filter menu) that Earned By, the search toggles, Only search filtered achievements, the Watch List's Ignore filters and Show placeholders are as before the run. The affected suites' before-run (`progress, earned, special, navigation, plugins`) runs on `main`'s build and can share the other sessions' `main` run.
 - **After the fixes, Retail then Mists:** deploy the branch, `Run-GameTests.ps1 filters, progress, earned, special, navigation, plugins`; `Read-GameTests.ps1`; `Read-GameErrors.ps1` no new or bumped row.
 - **Settings check:** `.claude/tools/Compare-SavedSettings.ps1` on Krowi's real files after the first login on the branch (migration 3 ran).
 - The PR merges only after these.
@@ -54,6 +55,7 @@ Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW s
 - 2026-12-05: **decided by the session, beyond the brief:** `RefreshFilters` marks every tab for a recount on a filters profile switch, since the new tables' counts are not the old ones'. It has no effect in the window today: its tab buttons keep the old profile's tables (found by the code review, now row 59 of `docs/codebase-analysis.md`, left to the profile-switch work).
 - 2026-12-05: headless green on Retail and Classic: `filters` 13/0 (0 open), `settings` 23/0, `store`, `progress`, `earned`, `special`, `navigation`, `plugins`, `options`, `features`. `Check-Repo.ps1 -ChangedOnly` 0 errors.
 - 2026-12-05: `/code-review` (high): four findings. The search sort now reuses the name a name match already holds; the recount on a profile switch recorded above; the stale tab buttons pre-date this work (row 59); `IsEarned`'s settings lookup per call left as it is (foreground only, row 55's count path).
+- 2026-12-05: PR [#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468) opened, not merged: it waits for the batched in-game runs. Then, on review of the risks: in game the suite runs one scenario a frame, the criteria cache first (a script cut short between a set and its put-back); `Check-Repo.ps1` on the whole tree and the `loader` suite added to the proof.
 - 2026-12-05: `krowi:taint-reviewer`: no hazard; every write lands on addon state, the Blizzard calls are reads, and the suite's `AchievementFrame_LoadUI()` is the call `progress`, `earned`, `escape` and `navigation` already make.
 
 ## Follow-ups
