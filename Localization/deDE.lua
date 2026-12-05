@@ -7,6 +7,23 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Character"] = "Charakter"
+L["Points tooltip"] = "Punkte-Tooltip"
+L["Import a character"] = "Charakter importieren"
+L["Card Data Manager"] = "Deine Charaktere, wo jeder angezeigt wird und was für ihn gespeichert ist."
+L["Data Manager Note"] = "Fahre mit der Maus über eine Spalte, um zu sehen, was sie macht. Klicke auf den Titel einer Spalte, um danach zu sortieren."
+L["Data Manager You"] = "(du)"
+L["Data Manager Log Detail"] = "Öffnet das Protokoll als Text, den du kopieren kannst."
+L["Data Manager Character Desc"] = "Der Name des Charakters in seiner Klassenfarbe, seine Fraktion und sein Realm. Ein Charakter wird hinzugefügt, wenn du dich zum ersten Mal mit aktivem Addon mit ihm einloggst oder wenn du ihn importierst."
+L["Data Manager Points Desc"] = "Die Erfolgspunkte, die dieser Charakter hatte, als du dich zuletzt mit ihm eingeloggt hast."
+L["Data Manager Points Tooltip Desc"] = "Zeigt diesen Charakter im Tooltip der Erfolgspunkte oben im Erfolgsfenster."
+L["Data Manager Earned By Desc"] = "Zeigt diesen Charakter unter Erzielt durch im Tooltip eines Erfolgs, mit dem Datum, an dem er ihn errungen hat."
+L["Data Manager Most Progress Desc"] = "Lässt diesen Charakter für die Zeilen unter Fortschritt im Tooltip eines Erfolgs zählen, die zeigen, welcher deiner Charaktere dem Erfolg am nächsten ist."
+L["Data Manager Ignore Desc"] = "Lässt diesen Charakter aus allen drei Tooltips weg und löscht seinen gespeicherten Fortschritt. Die Datumsangaben seiner errungenen Erfolge und seine Punkte bleiben erhalten. Entferne das Häkchen, um den Charakter wieder anzuzeigen; sein Fortschritt wird wieder gespeichert, wenn du dich das nächste Mal mit ihm einloggst."
+L["Data Manager Export Desc"] = "Zeigt die gespeicherten Erfolge dieses Charakters als Text, um sie mit Charakter importieren auf einem anderen Account oder PC hinzuzufügen."
+L["Data Manager Delete Desc"] = "Entfernt diesen Charakter und alles, was für ihn gespeichert ist, nach einer Rückfrage. Er kommt wieder, wenn du dich das nächste Mal mit ihm einloggst. Der Charakter, mit dem du eingeloggt bist, kann nicht gelöscht werden."
+L["Data Manager Import Desc"] = "Fügt einen Charakter aus dem Text eines Exports hinzu. Ein Charakter, der schon in der Liste ist, wird erst ersetzt, nachdem du zugestimmt hast."
+L["Help Data Manager Intro"] = "Jeder Charakter, den du mit diesem Addon spielst, steht hier, mit dem, was beim letzten Einloggen für ihn gespeichert wurde. Die Kontrollkästchen bestimmen, wo ein Charakter angezeigt wird; Export und Import bringen einen Charakter auf einen anderen Account oder PC. Klicke auf die Erfolgspunkte oben im Erfolgsfenster, um diese Seite zu öffnen."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true

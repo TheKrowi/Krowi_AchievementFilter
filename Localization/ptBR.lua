@@ -7,6 +7,26 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Data Manager"] = "Gerenciador de dados"
+L["Most progress"] = "Mais progresso"
+L["Export"] = "Exportar"
+L["Character"] = "Personagem"
+L["Points tooltip"] = "Dica dos pontos"
+L["Import a character"] = "Importar um personagem"
+L["Card Data Manager"] = "Seus personagens, onde cada um aparece e o que está salvo para ele."
+L["Data Manager Note"] = "Passe o mouse sobre uma coluna para ver o que ela faz. Clique no título de uma coluna para ordenar por ela."
+L["Data Manager You"] = "(você)"
+L["Data Manager Log Detail"] = "Abre o registro como texto que você pode copiar."
+L["Data Manager Character Desc"] = "O nome do personagem na cor da classe, sua facção e seu reino. Um personagem é adicionado na primeira vez que você entra com ele com este addon ativado, ou quando você o importa."
+L["Data Manager Points Desc"] = "Os pontos de conquista que este personagem tinha na última vez que você entrou com ele."
+L["Data Manager Points Tooltip Desc"] = "Mostra este personagem na dica dos pontos de conquista, no topo da janela de conquistas."
+L["Data Manager Earned By Desc"] = "Mostra este personagem em Obtido por na dica de uma conquista, com a data em que ele a obteve."
+L["Data Manager Most Progress Desc"] = "Faz este personagem contar para as linhas de Mais progresso na dica de uma conquista, que mostram qual dos seus personagens está mais perto de obtê-la."
+L["Data Manager Ignore Desc"] = "Deixa este personagem fora das três dicas e apaga o progresso salvo dele. As datas de obtenção e os pontos continuam. Desmarque para mostrar o personagem de novo; o progresso dele volta a ser salvo na próxima vez que você entrar com ele."
+L["Data Manager Export Desc"] = "Mostra as conquistas salvas deste personagem como texto, para adicionar com Importar um personagem em outra conta ou PC."
+L["Data Manager Delete Desc"] = "Remove este personagem e tudo o que está salvo para ele, depois de perguntar. Ele volta na próxima vez que você entrar com ele. O personagem com que você está conectado não pode ser apagado."
+L["Data Manager Import Desc"] = "Adiciona um personagem a partir do texto de uma exportação. Um personagem que já está na lista só é substituído depois que você confirmar."
+L["Help Data Manager Intro"] = "Todo personagem que você joga com este addon ativado aparece aqui, com o que foi salvo para ele na última vez que você entrou com ele. As caixas de seleção escolhem onde um personagem aparece; Exportar e Importar levam um personagem para outra conta ou PC. Clique nos pontos de conquista no topo da janela de conquistas para abrir esta página."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true

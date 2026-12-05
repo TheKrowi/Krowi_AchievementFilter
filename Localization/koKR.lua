@@ -7,6 +7,30 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Data Manager"] = "데이터 관리"
+L["Character"] = "캐릭터"
+L["Points"] = "점수"
+L["Points tooltip"] = "점수 툴팁"
+L["Earned By"] = "달성한 캐릭터"
+L["Most progress"] = "최고 진행도"
+L["Ignore"] = "무시"
+L["Export"] = "내보내기"
+L["Import"] = "가져오기"
+L["Import a character"] = "캐릭터 가져오기"
+L["Card Data Manager"] = "내 캐릭터, 각 캐릭터가 표시되는 곳과 저장된 내용."
+L["Data Manager Note"] = "열에 마우스를 올리면 그 열이 하는 일을 볼 수 있습니다. 열 제목을 클릭하면 그 열로 정렬합니다."
+L["Data Manager You"] = "(나)"
+L["Data Manager Log Detail"] = "복사할 수 있는 텍스트로 로그를 엽니다."
+L["Data Manager Character Desc"] = "직업 색상으로 표시된 캐릭터 이름, 진영, 서버입니다. 이 애드온을 켠 채로 캐릭터에 처음 접속하거나 캐릭터를 가져오면 추가됩니다."
+L["Data Manager Points Desc"] = "마지막으로 이 캐릭터로 접속했을 때의 업적 점수입니다."
+L["Data Manager Points Tooltip Desc"] = "업적 창 상단의 업적 점수 툴팁에 이 캐릭터를 표시합니다."
+L["Data Manager Earned By Desc"] = "업적 툴팁의 달성한 캐릭터 항목에 이 캐릭터를 달성 날짜와 함께 표시합니다."
+L["Data Manager Most Progress Desc"] = "업적 툴팁의 최고 진행도 줄에 이 캐릭터를 포함합니다. 이 줄은 내 캐릭터 중 어느 캐릭터가 업적 달성에 가장 가까운지 보여 줍니다."
+L["Data Manager Ignore Desc"] = "세 툴팁 모두에서 이 캐릭터를 빼고 저장된 진행도를 삭제합니다. 달성 날짜와 점수는 남습니다. 체크를 해제하면 캐릭터가 다시 표시되며, 다음에 이 캐릭터로 접속할 때 진행도가 다시 저장됩니다."
+L["Data Manager Export Desc"] = "이 캐릭터의 저장된 업적을 텍스트로 보여 줍니다. 다른 계정이나 PC에서 캐릭터 가져오기로 추가할 수 있습니다."
+L["Data Manager Delete Desc"] = "확인을 거친 뒤 이 캐릭터와 저장된 모든 내용을 제거합니다. 다음에 이 캐릭터로 접속하면 다시 추가됩니다. 현재 접속 중인 캐릭터는 삭제할 수 없습니다."
+L["Data Manager Import Desc"] = "내보낸 텍스트로 캐릭터를 추가합니다. 이미 목록에 있는 캐릭터는 확인한 후에만 교체됩니다."
+L["Help Data Manager Intro"] = "이 애드온을 켜고 플레이한 모든 캐릭터가 마지막 접속 때 저장된 내용과 함께 여기에 표시됩니다. 체크 상자로 캐릭터가 표시될 곳을 정하고, 내보내기와 가져오기로 캐릭터를 다른 계정이나 PC로 옮깁니다. 업적 창 상단의 업적 점수를 클릭하면 이 페이지가 열립니다."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true

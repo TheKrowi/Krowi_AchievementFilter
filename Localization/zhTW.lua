@@ -7,6 +7,23 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Character"] = "角色"
+L["Points tooltip"] = "點數滑鼠提示"
+L["Import a character"] = "匯入角色"
+L["Card Data Manager"] = "你的角色，每個角色顯示在哪裡以及為其儲存了什麼。"
+L["Data Manager Note"] = "滑鼠指向某一欄可查看其作用。點擊欄標題可依該欄排序。"
+L["Data Manager You"] = "（你）"
+L["Data Manager Log Detail"] = "以可複製的文字開啟日誌。"
+L["Data Manager Character Desc"] = "角色名稱（以職業顏色顯示）、陣營和伺服器。在啟用本插件的情況下首次登入某角色時，或匯入該角色時，會新增該角色。"
+L["Data Manager Points Desc"] = "該角色上次登入時的成就點數。"
+L["Data Manager Points Tooltip Desc"] = "在成就介面頂部成就點數的滑鼠提示中顯示該角色。"
+L["Data Manager Earned By Desc"] = "在成就的滑鼠提示中，於「已獲得」下顯示該角色及其獲得該成就的日期。"
+L["Data Manager Most Progress Desc"] = "讓該角色計入成就滑鼠提示中的「進度最多」行，這些行顯示你的哪個角色最接近獲得該成就。"
+L["Data Manager Ignore Desc"] = "在全部三個滑鼠提示中隱藏該角色，並刪除其已儲存的進度。其獲得日期和點數會保留。取消勾選即可再次顯示該角色；下次登入該角色時會重新儲存其進度。"
+L["Data Manager Export Desc"] = "以文字形式顯示該角色已儲存的成就，可在另一個帳號或電腦上透過「匯入角色」新增。"
+L["Data Manager Delete Desc"] = "確認後移除該角色及為其儲存的所有內容。下次登入該角色時會重新新增。無法刪除目前登入的角色。"
+L["Data Manager Import Desc"] = "從匯出的文字中新增角色。清單中已有的角色只有在你確認後才會被取代。"
+L["Help Data Manager Intro"] = "啟用本插件後玩過的每個角色都列在這裡，並顯示上次登入時為其儲存的內容。核取方塊決定角色顯示在哪裡；「匯出」和「匯入」可將角色轉移到另一個帳號或電腦。點擊成就介面頂部的成就點數即可開啟此頁面。"
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true

@@ -7,6 +7,33 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Data Manager"] = "Gestione dati"
+L["Characters"] = "Personaggi"
+L["Debug"] = true
+L["Points"] = "Punti"
+L["Earned By"] = "Ottenuta da"
+L["Most progress"] = "Più progressi"
+L["Ignore"] = "Ignora"
+L["Export"] = "Esporta"
+L["Import"] = "Importa"
+L["Are you sure you want to delete character?"] = "Vuoi davvero eliminare {character}? Questo personaggio verrà aggiunto di nuovo quando accedi con lui. Se non vuoi vedere questo personaggio, spunta l'opzione {ignore}."
+L["Character"] = "Personaggio"
+L["Points tooltip"] = "Tooltip dei punti"
+L["Import a character"] = "Importa un personaggio"
+L["Card Data Manager"] = "I tuoi personaggi, dove appare ciascuno e cosa è salvato per lui."
+L["Data Manager Note"] = "Passa il mouse su una colonna per vedere cosa fa. Fai clic sul titolo di una colonna per ordinare in base a essa."
+L["Data Manager You"] = "(tu)"
+L["Data Manager Log Detail"] = "Apre il registro come testo che puoi copiare."
+L["Data Manager Character Desc"] = "Il nome del personaggio nel colore della sua classe, la sua fazione e il suo reame. Un personaggio viene aggiunto la prima volta che accedi con lui con questo addon attivo, o quando lo importi."
+L["Data Manager Points Desc"] = "I punti impresa che questo personaggio aveva l'ultima volta che hai effettuato l'accesso con lui."
+L["Data Manager Points Tooltip Desc"] = "Mostra questo personaggio nel tooltip dei punti impresa in cima alla finestra delle imprese."
+L["Data Manager Earned By Desc"] = "Mostra questo personaggio sotto Ottenuta da nel tooltip di un'impresa, con la data in cui l'ha ottenuta."
+L["Data Manager Most Progress Desc"] = "Fa contare questo personaggio per le righe Più progressi nel tooltip di un'impresa, che mostrano quale dei tuoi personaggi è più vicino a ottenerla."
+L["Data Manager Ignore Desc"] = "Esclude questo personaggio da tutti e tre i tooltip ed elimina i suoi progressi salvati. Le date delle imprese ottenute e i punti restano. Togli la spunta per mostrare di nuovo il personaggio; i suoi progressi verranno salvati di nuovo al prossimo accesso con lui."
+L["Data Manager Export Desc"] = "Mostra le imprese salvate di questo personaggio come testo, da aggiungere con Importa un personaggio su un altro account o PC."
+L["Data Manager Delete Desc"] = "Rimuove questo personaggio e tutto ciò che è salvato per lui, dopo aver chiesto conferma. Torna al prossimo accesso con lui. Il personaggio con cui hai effettuato l'accesso non può essere eliminato."
+L["Data Manager Import Desc"] = "Aggiunge un personaggio dal testo di un'esportazione. Un personaggio già presente nella lista viene sostituito solo dopo la tua conferma."
+L["Help Data Manager Intro"] = "Qui trovi ogni personaggio con cui giochi con questo addon attivo, con ciò che è stato salvato per lui l'ultima volta che hai effettuato l'accesso. Le caselle scelgono dove appare un personaggio; Esporta e Importa spostano un personaggio su un altro account o PC. Fai clic sui punti impresa in cima alla finestra delle imprese per aprire questa pagina."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
