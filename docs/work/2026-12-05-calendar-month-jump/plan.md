@@ -39,7 +39,12 @@ Brief: [brief.md](brief.md). Status: accepted
 - The Time Limited lines count the tabs' categories that hold the fake ("at login 0 of 2, later 2 of 2", two tabs in the headless model), where the brief wrote "at login 0, later 1".
 
 ## Results
-Not yet.
+- Before the fix (commit `7f46e759`): the six scenarios PASS on today's behaviour, targets open (`calendar-open-after-restriction` "month +0, holiday found"; `time-limited-calendar-open-at-login` "at login 2 of 2, later 2 of 2"; `time-limited-restricted-at-login` "at login 0 of 2, later 0 of 2"), Retail and Classic.
+- After the fix (commit `0720823c`): all six meet their targets on both clients.
+- Mutation: the guard moved after `calendarEventsCache = {}` fails `calendar-closed-after-restriction` ("month +2, holiday not found") and `time-limited-calendar-open-at-login` ("later 0 of 2").
+- Baseline diff, both clients: `events` and `special` differ only by their new lines; `memory`, `schedules`, `options`, `help`, `popups`, `features`, `settings` identical (also after the closed `CalendarFrame` in `options-env.lua`); `earned`, `loader`, `progress`, `obtainable` green; `load-data.lua Both` 0 problems; `Check-Repo.ps1 -ChangedOnly` 0 errors, 0 warnings.
+- `/code-review`: one nit. The late fill's refresh is guarded by `AchievementFrame` rather than the addon's own frames. Kept: phase 2 builds them in the same `ADDON_LOADED` dispatch that creates `AchievementFrame` (or at `PLAYER_LOGIN`), always before the late fill, which comes after the login load.
+- `krowi:taint-reviewer`: none found (the guard only reads `CalendarFrame`; the waiters are the addon's own, protected and only run after a successful build; the late fill writes only the addon's own categories; `RefreshView` from the timer reaches no state its existing callers in `Data/SpecialCategoryAchievements.lua` do not). Its optional tidy-up, refreshing only while the window is shown as `Data/Data.lua:155` does, is not taken: with the window hidden, `ForceUpdate` marks the list for its next show (`updateOnNextShow`), without which a selected Time Limited would show its cached list from before the fill.
 
 ## Follow-ups
 None: nothing is left to prove after the merge (brief, Done when).
