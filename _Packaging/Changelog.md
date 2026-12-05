@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 - Ignoring a character in the Data Manager now deletes only its saved progress; its earned dates and points stay
 - The Data Manager's own window is gone, and with it its Remember position, Reset position and scroll speed settings
 - Krowi_Options library updated to 2.2
+- Clear all on the Watch List and Include all on Excluded now ask first
+- Copy From and Reset Profile now ask first, as Delete a Profile does
 
 ### Fixed
 - The Data Manager's list keeps its sort and no longer shows a character after it is deleted

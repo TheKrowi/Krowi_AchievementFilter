@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Clear all Question Character"] = "Take every achievement off this character's {watchList}?"
+L["Clear all Question Account"] = "Take every achievement off the account-wide {watchList}?"
+L["Include all Question"] = "Include every excluded achievement again?"
 L["Character"] = true
 L["Points tooltip"] = true
 L["Import a character"] = true
@@ -218,7 +221,6 @@ L["Chat Upcoming Login Desc"] = "Prints a chat line for each holiday coming up w
 L["Chat Upcoming Reload Desc"] = "Prints a chat line for each holiday coming up when you reload."
 L["Chat Upcoming Start Desc"] = "Prints a chat line when a holiday starts coming up while you play."
 L["Children's Week"] = true
-L["Choose a profile"] = true
 L["Choose one of {count} rewards"] = true
 L["Class Halls"] = true
 L["Clear all"] = true
@@ -262,7 +264,6 @@ L["Compact Reminders Desc"] = "Shows smaller reminders with one line of time."
 L["Completion"] = true
 L["Copy Account Wide to Character"] = true
 L["Copy Account Wide to Character Desc"] = "Copy the account wide {watchList} (any achievement watched by any character) to the current character specific {watchList}. From now on this character will have it's own {watchList}."
-L["Copy From"] = true
 L["Covenant"] = true
 L["Covenant Assaults"] = true
 L["Covenant assaults"] = true
@@ -282,7 +283,6 @@ L["Criteria on units"] = true
 L["Cross-Expansion"] = true
 L["Ctrl"] = true
 L["Current Obtainable"] = true
-L["Current profile"] = true
 L["Current Zone"] = true
 L["Curse of Ula'tek"] = true
 L["Curse Surges"] = true
@@ -341,7 +341,6 @@ L["Delay for Active Events"] = true
 L["Delay for Active Events Desc"] = "Waits this many seconds after you log in or reload before reminding you of events going on."
 L["Delay for Upcoming Holidays"] = true
 L["Delay for Upcoming Holidays Desc"] = "Waits this many seconds after you log in or reload before reminding you of holidays coming up."
-L["Delete a Profile"] = true
 L["Delves"] = true
 L["Deselect All"] = true
 L["Diablo"] = true
@@ -790,7 +789,6 @@ L["Necrolord Assault"] = true
 L["Necrolords Assault"] = true
 L["never obtainable"] = true
 L["New"] = true
-L["New profile"] = true
 L["News"] = true
 L["Next"] = true
 L["Next from startDate until endDate"] = "Next from {startDate} until {endDate}"
@@ -952,7 +950,6 @@ L["Reopen After Login"] = true
 L["Required for"] = true
 L["Requires"] = true
 L["Researchers Under Fire"] = true
-L["Reset"] = true
 L["Reset Faction Filters"] = true
 L["Reset Faction Filters Desc"] = [=[Reset / keep the Faction Filters.
 
@@ -962,7 +959,6 @@ This is preferred when switching a lot between {alliance} and {horde}.]=]
 L["Reset filters"] = true
 L["Reset position"] = true
 L["Reset position Desc"] = "Reset the {frame} to it's default position."
-L["Reset Profile"] = true
 L["Reset view"] = true
 L["Reset view on open"] = true
 L["Reset view on open Desc"] = "Collapse all categories and select the summary."

@@ -90,6 +90,12 @@ local function InjectDynamicFixedWatchListOptions()
         order = OrderPP(), type = "execute", width = AdjustedWidth(),
         name = addon.L["Clear all"],
         desc = addon.L["Clear all Desc"],
+        -- Asked first, naming the list it empties: this character's with Character Specific on, else the account-wide one
+        -- (docs/work/2026-12-05-ask-before-wiping)
+        confirm = function()
+            local question = addon.Settings.Get("categories.watchList.characterSpecific") and "Clear all Question Character" or "Clear all Question Account"
+            return addon.L[question]:K_ReplaceVars(addon.L["Watch List"])
+        end,
         func = WatchListClearAllFunc
     })
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "IgnoreFilters", addon.Settings.Row("categories.watchList.ignoreFilters", {
@@ -204,6 +210,7 @@ local function InjectMoreDynamicExcludedOptions()
         order = OrderPP(), type = "execute", width = AdjustedWidth(),
         name = addon.L["Include all"],
         desc = addon.L["Include all Desc"],
+        confirm = function() return addon.L["Include all Question"] end, -- asked first (docs/work/2026-12-05-ask-before-wiping)
         func = ExcludedIncludeAllFunc
     })
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.Excluded.args", "ShowExcludedSubCategories", addon.Settings.Row("categories.excluded.showSubCategories", {

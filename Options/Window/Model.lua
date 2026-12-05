@@ -82,11 +82,7 @@ function model.Coverage()
                 end
                 for _, row in ipairs(group.Rows or {}) do Check(row.Group, row) end
             end
-            if group.Kind == "Profiles" then
-                local path = "Profiles.args." .. group.Database
-                local node = source.Resolve(path)
-                if node then for leaf in next, CollectLeaves(path, node, {}) do Claim(claims, leaf) end end
-            elseif group.Kind == "TabList" then
+            if group.Kind == "TabList" then
                 for _, path in ipairs({ group.Order, group.Show }) do
                     local node = source.Resolve(path)
                     if node then for leaf in next, CollectLeaves(path, node, {}) do Claim(claims, leaf) end end
@@ -136,7 +132,7 @@ local function OtherValue(option, current)
     if option.Type == "input" then return (current or "") .. "x" end
 end
 
--- AceConfig options only: the profile rows (no Node) switch, copy or delete the player's profiles
+-- AceConfig options only: an option a section's code makes itself (no Node) can act on the player's data
 local function Settable(option)
     local t = option.Type
     return option.Node ~= nil and (t == "toggle" or t == "range" or t == "select" or t == "input") and option:CanSet() and not option.Entry.Locked
@@ -175,7 +171,7 @@ function model.Fingerprint()
     local parts = {}
     for _, item in ipairs(model.Options()) do
         local option = item.Option
-        if option.Node then -- the profile rows stand apart from AceConfig; stage 2 draws them the same way
+        if option.Node then -- an option a section's code makes itself stands apart from AceConfig
             local hasDefault, default = option:GetDefault()
             parts[#parts + 1] = table.concat({ item.Section, option.Id, option.Type or "?", hasDefault and tostring(default) or "-" }, "|")
         end
