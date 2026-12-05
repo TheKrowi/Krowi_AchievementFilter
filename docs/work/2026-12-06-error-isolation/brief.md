@@ -6,7 +6,7 @@ Status: draft
 
 Three places where one error does more damage than it should, or where the damage stays hidden. Nothing triggers any of them today, as far as anyone knows. The point is that the next data slip, Blizzard API change or feature bug costs one achievement, one feature or one tooltip line, not the rest of the session, and that it shows up in a bug report.
 
-**Row 41: the login cache walk** (`Data/AchievementCache.lua:133-157`, every client). At each login the addon walks every achievement id the game knows (about 80 000 steps, the trailing gap included). An error at one id ends the walk. The error goes to the game's error handler, and the load still finishes (#337's hardening, [docs/work/337-handynotes-categories](../337-handynotes-categories/)). Every id after the failing one is skipped for the session. What a player sees after such an error:
+**Row 41: the login cache walk** (`Data/AchievementCache.lua:133-157`, every client). At each login the addon walks every achievement id up to the highest one it knows (above 60 000), then 20 000 more to catch new ones (`maxGapSize`, `:102`). An error at one id ends the walk. The error goes to the game's error handler, and the load still finishes (#337's hardening, [docs/work/337-handynotes-categories](../337-handynotes-categories/)). Every id after the failing one is skipped for the session. What a player sees after such an error:
 - **Points:** the character's total is reset to 0 at the start (`:179`) and summed per id, so a partial total is saved. The Data Manager then shows too few points for this character until a login whose walk completes.
 - **Uncategorized:** achievements the game has and KAF's data lacks are missing from Uncategorized.
 - **Saved progress:** the earned dates and criteria progress of the skipped ids are not refreshed. Other characters' tooltips ("earned by") show last session's state.
@@ -17,10 +17,10 @@ Three places where one error does more damage than it should, or where the damag
 - A `Start` that fails halfway counts as "not started", yet keeps what it already added: its slot entries (a row part, a menu entry, a row modifier) and its own frames and events. Event reminders, for example, register their listener before they load the side buttons (`Features/EventReminders/EventReminders.lua:60-73`). If the side buttons fail, the login pop-ups still show while the feature counts as off. Its help page then tells the player to enable a switch that is already on.
 - The core calls the features' row parts, row icons and row modifiers unprotected (`Slots.lua:66-70`, `81-88`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:231-233`). One feature's broken row part breaks the achievement list's rows.
 
-**Row 43: error handlers that hide a failure.** Of the 69 error-handling sites in product code, 21 report, 39 are silent by design and these 6 hide a failure (recounted at `f35c4534`):
+**Row 43: error handlers that hide a failure.** Row 43 counts 69 error-handling sites in product code: 21 report, 39 are silent by design, and these 6 hide a failure. This session checked the 6 sites at `f35c4534`, not the whole count:
 - **The tooltip's transmog sets section** (`Gui/AchievementTooltip/TransmogObjectives.lua:9`, `:211`; Retail only, since Classic data has no transmog sets). Row 30 is a set or source the client does not know: `GetSetPrimaryAppearances` returns nothing (`MayReturnNothing`) or `GetSourceInfo` returns nil (`:37-41`), and the section's coroutine errors. `coroutine.resume` swallows the error, so the tooltip stays on "Collecting data". `GET_ITEM_INFO_RECEIVED` stays registered for the session, and each item event resumes the dead coroutine. That breaks the job's own `Check-Repo.jobs` line ("only while an achievement tooltip waits for item data").
 - **The options window's Defaults button** (`Options/Window/Model.lua:245`, `:247`, every client). A row whose check or reset errors is skipped without a word. `:248` (`GetNeedsReload`) is not protected at all.
-- **Blizzard's event scheduler** (`Features/EventReminders/Data/EventScheduler.lua:126-131`, Retail only; Mists has no `C_EventScheduler`). Every error from `C_EventScheduler` reads as "no data", so the current expansion's reminders can stop with nothing printed, even in debug mode.
+- **Blizzard's event scheduler** (`Features/EventReminders/Data/EventScheduler.lua:126-131`). In effect Retail only: Mists has the API (`wow-ui-source\classic`, `EventSchedulerUIDocumentation.lua`), but only Retail's Midnight event rows use the scheduler as their source (`DataAddons/Retail/12_Midnight/EventData.lua`), so nothing calls it on Mists. Every error from `C_EventScheduler` reads as "no data", so the current expansion's reminders can stop with nothing printed, even in debug mode.
 - **A row's computed default** (`Options/Window/Source.lua:263`, every client). An option whose get errors with the settings at their defaults silently has no default: no "Default value" check, and the Defaults button skips it.
 
 The outcome you want: after any one of these errors, the rest works, and the error reaches BugSack or debug mode instead of vanishing.
@@ -29,7 +29,7 @@ The outcome you want: after any one of these errors, the rest works, and the err
 
 1. **The cache walk skips only the failing id.** An error for one id leaves every later id handled, the finish callbacks run once, and the error reaches the handler once. An error at every id is reported once, not 80 000 times. Shown by the `isolation` suite's `cache-error-one-id` and `cache-error-every-id` on Retail and Classic: `Recorded` equals `Target`.
 2. **A feature that errors anywhere in its start costs only itself.** The switch read, `Start`, the data fields and the help wiring all run protected. The later features start and the rest of `ADDON_LOADED` runs. Shown by `feature-switch-read-error`.
-3. **A failed `Start` leaves nothing behind** (decision 1): its slot entries are dropped, and no listener of its own stays. Shown by `feature-start-fails-halfway` (owned entries 0, row parts 0), plus the order of `Start` in each feature under `Features/` (reviewed; listed in the plan).
+3. **A failed `Start` leaves nothing that acts on its own** (decision 1): its slot entries are dropped, and no listener or timer of its own runs. Blizzard hooks it placed before the error stay (see decision 1's limit). Shown by `feature-start-fails-halfway` (owned entries 0, row parts 0), plus the order of `Start` in each feature under `Features/` (reviewed; listed in the plan).
 4. **The help page of a feature that failed to start says so** (decision 2). Shown by `feature-help-after-failed-start`, and by the new phrase in all 11 locale files (`feature-texts` rule).
 5. **The core's row slots survive a broken entry.** A row part, row icon or row modifier that raises is reported, and the others still run. Shown by `row-part-error` (the row icons and modifiers by scenarios of the same shape, added in the build).
 6. **The transmog section ends cleanly on an unknown set.** The unknown set or source is skipped, a real error is reported with its stack, and the event is released. Shown by `transmog-unknown-set`, and a `memory`-suite line for the event handler if the job's `Check-Repo.jobs` reason changes.
@@ -64,15 +64,19 @@ The `isolation` suite (`.claude/tools/headless/run-tests.lua`, headless only, ad
 
 In game, a feature that errors halfway through its start. Today it counts as off while parts of it work: a menu entry, a row part, event reminders' login pop-ups.
 
-1. **(Recommended) Nothing.** The registry drops every slot entry the feature added (a new `Slots.Drop(owner)` over the owner list it already keeps). Each feature's `Start` registers its own events, timers and listeners last, after everything that can fail. The right-click menu already sets its opener last for this reason (`Features/RightClickMenu/RightClickMenu.lua:16`). The rule goes into `.claude/rules/features.md`, and event reminders' `Start` is reordered: the listener after the side buttons and the timeline.
-   - Player sees, every client: the feature is fully absent, as if its switch were off, and its help page says it could not start (decision 2). The error is in BugSack.
+1. **(Recommended) Nothing that acts on its own.**
+   - The registry drops every slot entry the feature added: a new `Slots.Drop(owner)` over the owner list it already keeps.
+   - Each `Start` starts what runs by itself last, after everything that can fail: its event listeners, timers and the Pop Out's logout log (`Features/PopOut/AchievementPopout.lua:43-47`, `StartLog`). The right-click menu already sets its opener last for this reason (`Features/RightClickMenu/RightClickMenu.lua:16`). The rule goes into `.claude/rules/features.md`.
+   - Event reminders' `Start` is reordered: the listener after the side buttons and the timeline.
+   - **The limit:** a frame or a Blizzard hook placed before the error stays, because `hooksecurefunc` cannot be undone. Today that means the pop-ups' alert holder and its four post-hooks on `AlertFrame` (`Features/EventReminders/AlertSystem.lua:217-237`), and the side buttons' Show and Hide hooks on their anchor (`SideButtonSystem.lua:109-121`). They only restack, show or refresh the feature's own frames, so with no pop-up queued and no button attached they change nothing a player sees.
+   - Player sees, every client: the feature does nothing, as if its switch were off, and its help page says it could not start (decision 2). The error is in BugSack.
    - Cost: one function in `Slots.lua`, an ordering rule, one feature reordered. The rule is not enforced; a review checks it.
 2. **Slot entries only.** The registry drops the slot entries; frames and events a `Start` made stay.
    - Player sees: no menu entries or row parts of the broken feature. A listener it registered before the error still runs (event reminders' pop-ups would still show).
    - Cost: the same function, no rule.
 3. **A `Stop` per feature** that undoes its own start, called by the registry after a failure.
    - Player sees the same as option 1.
-   - Cost: five features each write and test an undo path that only runs after a bug; more code than the order rule for no visible gain.
+   - Cost: the four features with a `Start` (the Data Manager has none) each write and test an undo path that only runs after a bug. That is more code than the order rule for no visible gain, and the Blizzard hooks still could not be undone.
 
 Without a decision: option 2's half is the least that row 42 asks for, and the listener case stays.
 
@@ -106,7 +110,9 @@ On a default client Lua errors are hidden, so "the error handler" means players 
 
 1. **(Recommended) Per site, by whose fault it is:**
    - The error handler for the addon's own bugs: the transmog section's coroutine error, with its stack, as `Data/AchievementCache.lua:124` does, and a row whose Defaults reset errors (the others still reset; `GetNeedsReload` protected too).
-   - Debug mode only (`addon.Diagnostics.Debug`) for the two that can fail for reasons outside the addon or by design: a `C_EventScheduler` call that errors (the game's own API, one line per failed call, at most one ask in 300 s), and an option whose get cannot run on the defaults (one line per option, once a session, with the message; no stack exists).
+   - Debug mode only (`addon.Diagnostics.Debug`) for the two that can fail for reasons that are not the addon's bug:
+     - a `C_EventScheduler` call that errors: the game's own API, one line per failed call, at most one ask in 300 s;
+     - an option whose get cannot run on the defaults: a get may read more than settings, which the throwaway layer does not hold. One line per option, once a session, with the message (no stack exists). Whether any option fails so today is not known; the build checks it with the options suite.
    - Player sees: BugSack users get an entry for the two real bugs. Everyone else sees no change, except that the transmog tooltip no longer hangs (row 30's guards: an unknown set or source is skipped).
 2. **All to the error handler.**
    - Player sees: BugSack users would also get entries for Blizzard's scheduler failing, and for options whose get legitimately cannot run on defaults, each looking like a KAF bug.
@@ -179,11 +185,11 @@ Draft changelog lines (`### Fixed`):
 
 | Work | Shared files | What it means here |
 |---|---|---|
-| [#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467) Required for (row 40) | `Data/AchievementCache.lua` (`FinishCache` and a new getter beside it), `run-tests.lua` (`loader` suite), `Tests/README.md` (the `loader` line) | **Merges first.** This branch rebases on it and wraps the walk around its `builtCriteriaCache`. Its fix makes row 41 matter more: a cut-short walk's partial list becomes the session's Required for list. The `isolation` suite and its README line sit away from its hunks. |
-| [#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468) filters suite | `run-tests.lua`, `Tests/README.md`, and at closing `docs/codebase-analysis.md` and `docs/backlog.md` | No code shared, no order needed. Text-only rebases of the two docs at closing. |
-| [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469) profile switch | `run-tests.lua`, `Tests/README.md`, `docs/codebase-analysis.md`, `docs/backlog.md` | The same as #468. |
+| [#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467) Required for (row 40) | `Data/AchievementCache.lua` (`FinishCache` and a new getter beside it), `run-tests.lua` (`loader` suite), `Tests/README.md` (the `loader` line), `_Packaging/Changelog.md`, `docs/codebase-analysis.md` | **Merges first.** This branch rebases on it and wraps the walk around its `builtCriteriaCache`. Its fix makes row 41 matter more: a cut-short walk's partial list becomes the session's Required for list. The `isolation` suite and its README line sit away from its hunks. |
+| [#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468) filters suite | `run-tests.lua`, `Tests/README.md`, `_Packaging/Changelog.md`, and at closing `docs/codebase-analysis.md` and `docs/backlog.md` | No code shared, no order needed. Text-only rebases of the changelog and the two docs. |
+| [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469) profile switch | `run-tests.lua`, `Tests/README.md`, `_Packaging/Changelog.md`, `docs/codebase-analysis.md`, `docs/backlog.md` | The same as #468. |
 | `feature/2026-12-05-event-timeline` (no PR yet) | `Slots.lua` (a new `IconClicks` slot), `Features/EventReminders/EventReminders.lua` (`Start` gains the timeline and an icon click), `Features/EventReminders/Data/EventScheduler.lua` (other regions than `CallScheduler`), `run-tests.lua` (inside `suites.features`) | **Merges before this build's row-42 commit, or the build rebases over it.** `Slots.Drop` covers its new slot through the owner list. Event reminders' reordered `Start` keeps its timeline lines, with the listener after them. |
-| Row 44 Transmog Sets taint, rows 46-48 client fixes | none (`Features/RightClickMenu/TransmogSets.lua`, `WowheadLink.lua`, the tab factory, `AchievementsObjectives.lua`) | Independent. |
+| Row 44 Transmog Sets taint, rows 46-48 client fixes | none, by the files their rows name (`Features/RightClickMenu/TransmogSets.lua`, `WowheadLink.lua`, the tab factory, `AchievementsObjectives.lua`). Their local branches (`fix/2026-12-06-transmog-sets-taint`, `fix/2026-12-06-client-fixes`, `fix/2026-12-06-early-categories`) held only their briefs, or nothing, on 2026-12-06 | Independent; recheck their diffs at the build's rebase. |
 
 ## Needs you
 
