@@ -1,5 +1,5 @@
 # Plan: "Required for" no longer stays missing when first asked during the login load
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: done
 
 The agent's working file. No gate unless a layer adds one.
 

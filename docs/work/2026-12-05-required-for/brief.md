@@ -1,6 +1,6 @@
 # Brief: "Required for" no longer stays missing when first asked during the login load
 Asked by Krowi (maintainer), 2026-12-05. Source: the deep dive's work item 3 ([docs/backlog.md](../../backlog.md), "From the deep dive", the small window bugs), row 40 of [docs/codebase-analysis.md](../../codebase-analysis.md); finding 8 of [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe).
-Status: signed (Krowi, 2026-12-05)
+Status: done (2026-12-06; signed by Krowi, 2026-12-05)
 
 ## What you want and why
 
