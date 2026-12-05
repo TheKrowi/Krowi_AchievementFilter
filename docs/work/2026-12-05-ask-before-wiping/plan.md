@@ -9,7 +9,7 @@ The agent's working file. No gate unless a layer adds one.
 - `Options/Window/Source.lua`: `Custom` and `ProfileOptions` (`:278-328`) out; the `Profiles` branch of `AddGroup` (`:515-518`) and the element comment (`:346`) follow; `NewOption` gives an option a `Confirm` only when its node has AceConfig's `confirm` (a function giving the question, or `true` with `confirmText`).
 - `Options/Window/Model.lua:85-88`: the dead `Profiles` branch of `Coverage` out; the comments at `:139` and `:178` follow.
 - `Options/Layout.lua:89-94, 203-208`: `confirm` on Clear all (two questions by `categories.watchList.characterSpecific`) and Include all.
-- `Localization/*.lua` (11): the three D1 phrases above the CurseForge marker's export block as the repo adds new phrases; the seven retired phrases out.
+- `Localization/*.lua` (11): the three D1 phrases directly below the `Exported at` line (`.claude/rules/localization.md`); the seven retired phrases out.
 - `Tests/Options.lua`: the scenarios `wipe-questions` and `profiles-element`; the live step `wipe-asks`; `.claude/tools/headless/run-tests.lua` if the headless model needs it.
 - `_Packaging/Changelog.md` (107.2, Changed), `docs/backlog.md` (item 1), `docs/codebase-analysis.md` (row 35).
 
@@ -23,6 +23,12 @@ The agent's working file. No gate unless a layer adds one.
 7. **Look gate:** deploy to Retail, open the Watch List with Clear all asking, and the Profiles page with Reset asking; Krowi looks.
 8. `Run-GameTests.ps1 options` on Retail and Mists, `Read-GameErrors.ps1`.
 9. PR, merged by the session; CurseForge export (standing permission); the seven phrases' deletion on Krowi's OK.
+
+## Progress
+- 2026-12-05: step 2 committed (a5571e6b), both scenarios open headlessly on Retail and Classic.
+- 2026-12-05: **departure from the order:** the change (step 3, 035f6613) was built before the before-run, because the Retail client was in use by the session "Event reminder schedules" (Krowi looking at its build). The before-run runs on `main`'s unchanged code from the main checkout once the client is free, which gives the same baseline. Texts went into the same commit as the change; docs in aea59997.
+- 2026-12-05: headless `options` 32/0 and `help` 6/0 on Retail and Classic; `Check-Repo.ps1 -ChangedOnly` clean. `krowi:taint-reviewer`: no hazard. `/code-review` (high): three minor findings fixed (this record, cleanup in `profile-rows-act`, a note on the Reset count); two older translation gaps listed in the PR and `docs/codebase-analysis.md` (zhCN/zhTW call Include all "Clear all"; Clear all and Include all untranslated in esES, esMX, itIT, ptBR).
+- Left: the before-run, the look on Retail, `options` in game on Retail and Mists, the PR and its merge, the CurseForge export and the seven phrases' deletion (asked).
 
 ## Risks
 - **Every dropdown asking:** a `Confirm` on the option class would reach every select (`RowMixins.lua:404, 466`). `NewOption` sets it per instance, only from a node's `confirm`; the `wipe-questions` scenario also counts how many options have a `Confirm` (two expected).

@@ -268,31 +268,40 @@ local function ProfileCallsLine()
         if not (o[key] and f[key]) then return nil, "the " .. key .. " rows are not both drawn" end
     end
     local key, a, b = "categories.watchList.showSubCategories", "KrowiAF_Tests_ProfileA", "KrowiAF_Tests_ProfileB"
-    local original, seen = settings.CurrentProfile("options"), {}
-    o.new:Set(a)
-    seen.new = settings.CurrentProfile("options") == a
-    settings.Set(key, true)
-    o.new:Set(b)
-    o.copy:Set(a)
-    seen.copy = settings.CurrentProfile("options") == b and settings.Get(key) == true
-    o.reset:Set()
-    seen.reset = settings.Get(key) == false
-    o.current:Set(original)
-    seen.switch = settings.CurrentProfile("options") == original
-    o.delete:Set(a)
-    o.delete:Set(b)
-    local left = {}
-    for _, name in ipairs(settings.Profiles("options")) do left[name] = true end
-    seen.delete = not left[a] and not left[b]
-    local filters = settings.CurrentProfile("filters")
-    f.new:Set(a)
-    local made = settings.CurrentProfile("filters") == a
-    f.reset:Set()
-    f.current:Set(filters)
-    f.delete:Set(a)
-    left = {}
-    for _, name in ipairs(settings.Profiles("filters")) do left[name] = true end
-    seen.filters = made and settings.CurrentProfile("filters") == filters and not left[a]
+    local original, filters, seen = settings.CurrentProfile("options"), settings.CurrentProfile("filters"), {}
+    local ok, err = pcall(function()
+        o.new:Set(a)
+        seen.new = settings.CurrentProfile("options") == a
+        settings.Set(key, true)
+        o.new:Set(b)
+        o.copy:Set(a)
+        seen.copy = settings.CurrentProfile("options") == b and settings.Get(key) == true
+        o.reset:Set()
+        seen.reset = settings.Get(key) == false
+        o.current:Set(original)
+        seen.switch = settings.CurrentProfile("options") == original
+        o.delete:Set(a)
+        o.delete:Set(b)
+        local left = {}
+        for _, name in ipairs(settings.Profiles("options")) do left[name] = true end
+        seen.delete = not left[a] and not left[b]
+        f.new:Set(a)
+        local made = settings.CurrentProfile("filters") == a
+        f.reset:Set()
+        f.current:Set(filters)
+        f.delete:Set(a)
+        left = {}
+        for _, name in ipairs(settings.Profiles("filters")) do left[name] = true end
+        seen.filters = made and settings.CurrentProfile("filters") == filters and not left[a]
+    end)
+    -- Whatever happened above, the load goes on with its own profiles and without the two test profiles
+    pcall(settings.SetProfile, "options", original)
+    pcall(settings.SetProfile, "filters", filters)
+    for _, system in ipairs({ "options", "filters" }) do
+        pcall(settings.DeleteProfile, system, a, true)
+        pcall(settings.DeleteProfile, system, b, true)
+    end
+    if not ok then error(err, 0) end
     local out = {}
     for _, step in ipairs({ "new", "copy", "reset", "switch", "delete", "filters" }) do
         out[#out + 1] = ("%s=%s"):format(step, seen[step] and "ok" or "wrong")
@@ -764,7 +773,9 @@ local wipeCases = {
         Count = function() return CountLeaves(KrowiAF_Achievements and KrowiAF_Achievements.Watched) end },
     { Name = "Include all", Section = "categories", Id = includeAllPath,
         Count = function() return CountLeaves(KrowiAF_SavedData and KrowiAF_SavedData.ExcludedAchievements) end },
-    -- the options that differ from their default, over every section: Reset Profile would bring them to 0
+    -- the options that differ from their default, over every section: Reset Profile would bring them to 0, so on a profile
+    -- already at its defaults this count cannot tell (the question and No are still checked); headlessly profile-rows-act
+    -- proves what Reset does, for both sets
     { Name = "Reset Profile", Section = "profiles", Id = "profiles.Options.reset",
         Count = function()
             local n = 0
