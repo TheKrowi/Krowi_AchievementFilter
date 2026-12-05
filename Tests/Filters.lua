@@ -43,15 +43,15 @@ filtersSuite.Scenarios = {
     -- row 37: total and earned of three fakes (one earned by this character, one by another, one by nobody) under
     -- Earned By Account, Character only, and Character only through the Watch List's Ignore filters
     {Name = "counts-earned-by",
-        Recorded = "account 3/2, character only 3/2, character only ignoring filters 3/2",
+        Recorded = "account 3/2, character only 3/1, character only ignoring filters 3/1",
         Target = "account 3/2, character only 3/1, character only ignoring filters 3/1"},
     -- row 37: a pick of Earned By in the filter menu: how many tabs then wait for a recount, and whether the
     -- categories, rows and Summary are redrawn
-    {Name = "earned-by-recounts", Recorded = "tabs to recount none, redraw no", Target = "tabs to recount all, redraw yes"},
+    {Name = "earned-by-recounts", Recorded = "tabs to recount all, redraw yes", Target = "tabs to recount all, redraw yes"},
     -- D2: Sort By Completion on the same three fakes, default order: by another character, by nobody, by this one
-    {Name = "sort-completion-earned-by", Recorded = "account 1 3 2, character only 1 3 2", Target = "account 1 3 2, character only 3 1 2"},
+    {Name = "sort-completion-earned-by", Recorded = "account 1 3 2, character only 3 1 2", Target = "account 1 3 2, character only 3 1 2"},
     -- row 50: every tab waiting for a recount, then a Sort By pick on the all-tabs filters
-    {Name = "sort-pick-keeps-recount", Recorded = "tabs to recount none", Target = "tabs to recount all"},
+    {Name = "sort-pick-keeps-recount", Recorded = "tabs to recount all", Target = "tabs to recount all"},
     -- row 50: a category that ignores the faction filter: Collapse Chain on a chain's second step whose first is not
     -- earned, before and after the category's counts ran with that table
     {Name = "ignore-filters-kept", Recorded = "before -11, after 1", Target = "before -11, after -11"},

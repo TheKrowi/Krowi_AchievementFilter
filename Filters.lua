@@ -133,6 +133,17 @@ function filters:Load()
     self.CharacterOnly = addon.L["Character only"]
 end
 
+-- Whether an achievement counts as earned under Earned By, from the game's completed and wasEarnedByMe: Character only
+-- takes what this character earned, Account and Character / Account the account's (the latter changes only the rows'
+-- look, Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua). The rows' filters, the counts and the Completion
+-- sort all ask here (docs/work/2026-12-05-filters-suite)
+function filters.IsEarned(completed, wasEarnedByMe)
+    if addon.Settings.GetObject("filters").EarnedBy == "CharacterOnly" then
+        return wasEarnedByMe and true or false
+    end
+    return completed
+end
+
 -- [[ Validation ]] --
 local achievementInfoCache
 local validations = {
@@ -278,9 +289,7 @@ function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSe
         return 2
     end
     achievementInfoCache = addon.GetAchievementInfoTable(achievement.Id)
-    if addon.Settings.GetObject("filters").EarnedBy == 'CharacterOnly' then
-        achievementInfoCache.IsCompleted = achievementInfoCache.WasEarnedByMe
-    end
+    achievementInfoCache.IsCompleted = filters.IsEarned(achievementInfoCache.IsCompleted, achievementInfoCache.WasEarnedByMe)
     ignoreFilters = ignoreFilters or {}
     ignoreFilters.CollapsedChainFilter = ignoreFilters.CollapsedChainFilter or ignoreCollapseSeries
     if _filters.Completion.AlwaysShowCompleted and achievementInfoCache.IsCompleted then
@@ -393,10 +402,12 @@ end
 local function CompareCompletion(a, b, reverse, default)
     local completedA, completedB = false, false
     if a then
-        completedA = select(4, addon.GetAchievementInfo(a.Id))
+        local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(a.Id)
+        completedA = filters.IsEarned(completed, wasEarnedByMe) and true or false
     end
     if b then
-        completedB = select(4, addon.GetAchievementInfo(b.Id))
+        local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(b.Id)
+        completedB = filters.IsEarned(completed, wasEarnedByMe) and true or false
     end
 
     if completedA == completedB then

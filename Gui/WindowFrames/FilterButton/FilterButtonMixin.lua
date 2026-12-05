@@ -118,8 +118,17 @@ do -- Checkbox
 end
 
 do -- Radio
+    -- A radio passes no refresh, so a pick never cancels the recount another change left a tab waiting for. Earned By
+    -- changes what counts as earned: every tab recounts, and the categories and the Summary redraw with the rows
     function KrowiAF_AchievementFrameFilterButtonMixin:OnRadioSelect(filters, keys, value, checkTabs)
-        self:SetSelected(filters, keys, value, checkTabs, false)
+        self:SetSelected(filters, keys, value, checkTabs)
+        if keys[1] == "EarnedBy" then
+            for t, _ in next, addon.Tabs do
+                addon.Tabs[t].Filters.Refresh = true
+            end
+            self:UpdateAchievementFrame()
+            return
+        end
         KrowiAF_AchievementsFrame:ForceUpdate()
     end
 end
