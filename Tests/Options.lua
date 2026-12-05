@@ -74,8 +74,9 @@ end
 
 -- The headings of every section that have nothing under them on this client, and the All / None rows whose options are
 -- all hidden, as section/heading. A heading's rows end at the next heading, a sub-heading's also at the next sub-heading;
--- a note is a row (About's credits are notes), an All / None row is not one of its own.
-local contentKinds = { Note = true, Grid = true, TabList = true, Link = true, Cards = true }
+-- a note is a row (About's credits are notes), an All / None row is not one of its own; so is a table (the Data Manager's
+-- characters, a group of Kind "Elements", docs/work/2026-12-05-data-manager).
+local contentKinds = { Note = true, Grid = true, TabList = true, Link = true, Cards = true, Table = true }
 local function EmptyHeadings()
     local window = addon.Options.Window
     local empty = {}
@@ -161,7 +162,10 @@ local function FeatureSectionsLine()
 end
 
 -- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
--- cards take, and what fills each card's picture area and line
+-- cards take, and what fills each card's picture area and line. The rows are counted three to a row, as the game's page
+-- draws them (lib.Internal.CardColumns), whatever width the window has now: since Krowi_Options 2.2 the wide view, the
+-- default, takes five (lib.Internal.CardsPerRow), which the library's own WideView suite and test addon check, and a
+-- count of the live width would differ between views and from the headless run
 local function OverviewLine()
     local window = addon.Options.Window
     local groups = {}
@@ -250,11 +254,13 @@ options.Scenarios = {
         -- Window, taken out, which also moved the key binding keys' numbers by three (415 / 311 before, 34c0493f / 28b151fd;
         -- docs/work/2026-11-13-dead-collections-binding). The WoW's 10th Anniversary reminder toggle (Other, id 514) became
         -- WoW's Anniversary under Holidays (id 467, the first of every anniversary's calendar ids; 88087335 before;
-        -- docs/work/2026-11-21-wows-anniversary-event)
-        Recorded = "options=414 hash=723de62c",
-        Target = "options=414 hash=723de62c",
-        RecordedClassic = "options=310 hash=83fced41",
-        TargetClassic = "options=310 hash=83fced41"},
+        -- docs/work/2026-11-21-wows-anniversary-event). The Data Manager's window and its rows taken out: Remember and Reset
+        -- position, the scroll speed group and its slider (414 / 310 before, 723de62c / 83fced41;
+        -- docs/work/2026-12-05-data-manager)
+        Recorded = "options=410 hash=abe6431f",
+        Target = "options=410 hash=abe6431f",
+        RecordedClassic = "options=306 hash=208614ab",
+        TargetClassic = "options=306 hash=208614ab"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -433,13 +439,12 @@ options.Scenarios = {
         Observe = function() return RowsUnder("window", addon.L["Position"]) end,
         -- a row per option before: "SwitchMovable AchievementWindowRememberLastPosition AchievementWindowResetPosition ...",
         -- then each button named as its row had been ("[Reset window position]")
+        -- then (Krowi, the same day) one "Reset position" for all three: the check box's name says which window; the Data
+        -- Manager's pair went with its window (docs/work/2026-12-05-data-manager)
         Recorded = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"
-            .. " DataManagerRememberLastPosition+DataManagerResetPosition[Reset position]",
-        -- then (Krowi, the same day) one "Reset position" for all three: the check box's name says which window
+            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]",
         Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"
-            .. " DataManagerRememberLastPosition+DataManagerResetPosition[Reset position]"},
+            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"},
     -- Krowi (2026-11-02): the threshold's slider after the Force two columns check box, as the game's Mouse Sensitivity
     {Name = "objectives-rows",
         Observe = function() return RowsUnder("achievements", addon.L["Objectives"]) end,
@@ -456,10 +461,11 @@ options.Scenarios = {
     -- picture or, without one, a game icon, and a line on what it covers; Achievement guides has no picture on Mists
     {Name = "overview-cards",
         Observe = OverviewLine,
-        Recorded = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22",
-        Target = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22",
-        TargetClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22"},
+        -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
+        Recorded = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23",
+        Target = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23",
+        TargetClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back

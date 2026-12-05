@@ -26,8 +26,6 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Reset position (Achievement Window) | Resets the Achievement window to its default location. | N/A | N/A | N/A | Window > Movable |
 | Remember frame position (Achievement Calendar) | Saves the last position of the Calendar window. | N/A | On | N/A | Window > Movable |
 | Reset position (Achievement Calendar) | Resets the Calendar window to its default location. | N/A | N/A | N/A | Window > Movable |
-| Remember frame position (Data Manager) | Saves the last position of the Data Manager window. | N/A | On | N/A | Window > Movable |
-| Reset position (Data Manager) | Resets the Data Manager window to its default location. | N/A | N/A | N/A | Window > Movable |
 | Categories width offset | Adjusts the width of the categories frame. | -125 | 0 | 250 | Window > Offsets |
 | Achievements width offset | Adjusts the width of the achievements frame. | 0 | 0 | 500 | Window > Offsets |
 | Achievement window height offset | Adjusts the height of the achievement window. | -50 | 0 | 750 | Window > Offsets |
@@ -91,7 +89,7 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 Control the behavior and appearance of the main addon windows.
 
 - **Make windows movable**: Toggle whether windows can be dragged.
-- **Remember frame position**: Save the last position of each window (Achievement, Calendar, Data Manager).
+- **Remember frame position**: Save the last position of each window (Achievement, Calendar).
 - **Reset position**: Reset the window to its default location.
 - **Offsets**: Adjust the width and height of categories and achievements frames.
 - **Merge small categories threshold**: Set the minimum number of achievements for categories to be merged.

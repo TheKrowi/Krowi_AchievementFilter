@@ -6,6 +6,23 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Character"] = true
+L["Points tooltip"] = true
+L["Import a character"] = true
+L["Card Data Manager"] = "Your characters, where each one shows and what is saved for it."
+L["Data Manager Note"] = "Hover a column to see what it does. Click a column's title to sort by it."
+L["Data Manager You"] = "you"
+L["Data Manager Log Detail"] = "Opens the log as text you can copy."
+L["Data Manager Character Desc"] = "The character's name in its class color, its faction and its realm. A character is added the first time you log in on it with this addon on, or when you import it."
+L["Data Manager Points Desc"] = "The achievement points this character had the last time you logged in on it."
+L["Data Manager Points Tooltip Desc"] = "Shows this character in the tooltip of the achievement points at the top of the achievement window."
+L["Data Manager Earned By Desc"] = "Shows this character under Earned By in an achievement's tooltip, with the date it earned it."
+L["Data Manager Most Progress Desc"] = "Lets this character count for the Most progress lines in an achievement's tooltip, which show which of your characters is closest to earning it."
+L["Data Manager Ignore Desc"] = "Leaves this character out of all three tooltips and deletes its saved progress. Its earned dates and points stay. Untick it to show the character again; its progress is saved again the next time you log in on it."
+L["Data Manager Export Desc"] = "Shows this character's saved achievements as text, to add with Import a character on another account or PC."
+L["Data Manager Delete Desc"] = "Removes this character and everything saved for it, after asking. It comes back the next time you log in on it. The character you are logged in with cannot be deleted."
+L["Data Manager Import Desc"] = "Adds a character from the text of an export. A character already in the list is replaced only after you say yes."
+L["Help Data Manager Intro"] = "Every character you play with this addon on is listed here, with what was saved for it the last time you logged in on it. The check boxes choose where a character shows; Export and Import move a character to another account or PC. Click the achievement points at the top of the achievement window to open this page."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -515,7 +532,6 @@ L["Hallow's End"] = true
 L["Hard"] = true
 L["Has Reward"] = true
 L["Header"] = true
-L["Header tooltip"] = true
 L["Heart of Azeroth"] = true
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = true

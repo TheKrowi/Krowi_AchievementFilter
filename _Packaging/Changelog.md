@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 ## 107.2
 ### Changed
 - Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category, Summary and world map tooltips say how many of each
+- The Data Manager is now a section of the options window, under Achievement window, and clicking the achievement points still opens it; the help pane explains each column
+- Ignoring a character in the Data Manager now deletes only its saved progress; its earned dates and points stay
+- The Data Manager's own window is gone, and with it its Remember position, Reset position and scroll speed settings
+- Krowi_Options library updated to 2.2
+
+### Fixed
+- The Data Manager's list keeps its sort and no longer shows a character after it is deleted
+- The character you are logged in with can no longer be deleted in the Data Manager
 
 ## 107.1 - 2026-12-04
 ### Added

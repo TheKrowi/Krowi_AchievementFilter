@@ -101,8 +101,7 @@ local function ExportCriteria()
 end
 
 local function ExportMissingAchievements()
-    local frame = KrowiAF_TextFrame or CreateFrame("Frame", "KrowiAF_TextFrame", UIParent, "KrowiAF_TextFrame_Template")
-	frame:Init(addon.L["Export Missing Achievements"])
+    local frame = addon.Gui.TextFrame:Get(addon.L["Export Missing Achievements"])
     local numMissingAchievements = 0
     local exportString = "\r\n"
     for _, achievementId in next, addon.Data.AchievementIds do
@@ -174,8 +173,7 @@ local function ExportMissingAchievements()
 end
 
 local function ExportRemovedAchievements()
-    local frame = KrowiAF_TextFrame or CreateFrame("Frame", "KrowiAF_TextFrame", UIParent, "KrowiAF_TextFrame_Template")
-	frame:Init(addon.L["Export Removed Achievements"])
+    local frame = addon.Gui.TextFrame:Get(addon.L["Export Removed Achievements"])
     local numRemovedAchievements = 0
     local exportString = "\r\n"
     for _, achievementId in next, addon.Data.AchievementIds do
@@ -207,16 +205,14 @@ local function PrintMapInfoWithoutReload()
 end
 
 local function ExportTaintDiagnostics()
-    local frame = KrowiAF_TextFrame or CreateFrame("Frame", "KrowiAF_TextFrame", UIParent, "KrowiAF_TextFrame_Template")
-	frame:Init(addon.L["Export Taint Diagnostics"])
+    local frame = addon.Gui.TextFrame:Get(addon.L["Export Taint Diagnostics"])
     local sessions = KrowiAF_DebugTable and KrowiAF_DebugTable.TaintDiagnostics and KrowiAF_DebugTable.TaintDiagnostics.Sessions
     frame.Input:SetText(sessions and TableToString(sessions, 100) or "")
     frame:Show()
 end
 
 local function ExportToCsv()
-    local frame = KrowiAF_TextFrame or CreateFrame("Frame", "KrowiAF_TextFrame", UIParent, "KrowiAF_TextFrame_Template")
-	frame:Init(addon.L["Export to CSV"])
+    local frame = addon.Gui.TextFrame:Get(addon.L["Export to CSV"])
     local exportString = "Id;Name;Description;Obtainable;Completed;Points;Rewards\r\n"
     local data = addon.Data
     local temp = addon.Data.TemporaryObtainable

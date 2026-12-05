@@ -7,6 +7,23 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Character"] = "Personnage"
+L["Points tooltip"] = "Infobulle des points"
+L["Import a character"] = "Importer un personnage"
+L["Card Data Manager"] = "Vos personnages, où chacun s'affiche et ce qui est enregistré pour lui."
+L["Data Manager Note"] = "Survolez une colonne pour voir ce qu'elle fait. Cliquez sur le titre d'une colonne pour trier selon celle-ci."
+L["Data Manager You"] = "vous"
+L["Data Manager Log Detail"] = "Ouvre le journal sous forme de texte que vous pouvez copier."
+L["Data Manager Character Desc"] = "Le nom du personnage dans la couleur de sa classe, sa faction et son royaume. Un personnage est ajouté la première fois que vous vous connectez avec lui alors que cet addon est activé, ou quand vous l'importez."
+L["Data Manager Points Desc"] = "Les points de haut fait de ce personnage lors de votre dernière connexion avec lui."
+L["Data Manager Points Tooltip Desc"] = "Affiche ce personnage dans l'infobulle des points de haut fait, en haut de la fenêtre des hauts faits."
+L["Data Manager Earned By Desc"] = "Affiche ce personnage sous Obtenu par dans l'infobulle d'un haut fait, avec la date à laquelle il l'a obtenu."
+L["Data Manager Most Progress Desc"] = "Fait compter ce personnage pour les lignes Personnage avec le plus de progression dans l'infobulle d'un haut fait, qui indiquent lequel de vos personnages est le plus proche de l'obtenir."
+L["Data Manager Ignore Desc"] = "Retire ce personnage des trois infobulles et supprime sa progression enregistrée. Ses dates d'obtention et ses points restent. Décochez la case pour afficher à nouveau le personnage ; sa progression sera de nouveau enregistrée à votre prochaine connexion avec lui."
+L["Data Manager Export Desc"] = "Affiche les hauts faits enregistrés de ce personnage sous forme de texte, à ajouter avec Importer un personnage sur un autre compte ou PC."
+L["Data Manager Delete Desc"] = "Supprime ce personnage et tout ce qui est enregistré pour lui, après confirmation. Il revient à votre prochaine connexion avec lui. Le personnage avec lequel vous êtes connecté ne peut pas être supprimé."
+L["Data Manager Import Desc"] = "Ajoute un personnage à partir du texte d'un export. Un personnage déjà présent dans la liste n'est remplacé qu'après votre accord."
+L["Help Data Manager Intro"] = "Chaque personnage avec lequel vous jouez avec cet addon activé est listé ici, avec ce qui a été enregistré pour lui lors de votre dernière connexion avec lui. Les cases à cocher choisissent où un personnage s'affiche ; Exporter et Importer déplacent un personnage vers un autre compte ou PC. Cliquez sur les points de haut fait en haut de la fenêtre des hauts faits pour ouvrir cette page."
 L["%c"] = true
 L["%d/%m/%Y %I:%M %p"] = true
 L["%m/%d/%Y %I:%M %p"] = true
@@ -516,7 +533,6 @@ L["Hallow's End"] = "Sansaint"
 L["Hard"] = "Difficile"
 L["Has Reward"] = " Donne une récompense"
 L["Header"] = "En-tête"
-L["Header tooltip"] = "En-tête de l'infobulle"
 L["Heart of Azeroth"] = "Cœur d’Azeroth"
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = "10e anniversaire de Hearthstone"

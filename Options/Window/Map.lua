@@ -40,7 +40,6 @@ addon.Options.Window.Map = {
                 { Path = "Layout.args.Window.args.Movable.args.SwitchMovable" },
                 { Path = "Layout.args.Window.args.Movable.args.AchievementWindowRememberLastPosition", With = "Layout.args.Window.args.Movable.args.AchievementWindowResetPosition" },
                 { Path = "Layout.args.Window.args.Movable.args.CalendarRememberLastPosition", With = "Layout.args.Window.args.Movable.args.CalendarResetPosition" },
-                { Path = "Layout.args.Window.args.Movable.args.DataManagerRememberLastPosition", With = "Layout.args.Window.args.Movable.args.DataManagerResetPosition" },
             } },
             { Header = L["Opening the window"], Entries = {
                 { Path = "General.args.KeyBinding.args.General.args.ResetView.args.ResetViewOnOpen" },
@@ -56,9 +55,6 @@ addon.Options.Window.Map = {
                 { Path = "Layout.args.Header.args.BrowserHistory.args.Track" },
                 { Path = "Layout.args.Header.args.CalendarButton.args.OffsetX", Label = L["Calendar button: horizontal position"] },
                 { Path = "Layout.args.Header.args.CalendarButton.args.OffsetY", Label = L["Calendar button: vertical position"] },
-            } },
-            { Header = L["Data Manager"], Entries = {
-                { Path = "Layout.args.DataManager.args.MouseWheelPanScalar.args.MouseWheelPanScalar" },
             } },
         } },
         { Id = "categories", Name = L["Categories"], Card = L["Card Categories"], Groups = {

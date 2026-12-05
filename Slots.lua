@@ -87,9 +87,10 @@ function slots.RowModifiers.Handle(row)
     return false
 end
 
--- The Data Manager's debug tabs (Gui/DataManager/Frame/FrameMixin.lua): after its Characters tab, each entry by Order:
--- {Name, GetText}, a read-only text read again each time its tab is selected. Without an entry the Data Manager shows the
--- characters alone (docs/work/2026-11-12-event-reminders)
+-- The Data Manager's debug logs (docs/work/2026-11-12-event-reminders), each entry by Order: {Name, GetText}, a read-only
+-- text read again each time it opens. The name keeps "tabs" from the Data Manager's own window; in debug mode on Retail
+-- its section of the options window lists one row per entry, which opens the text in the text window
+-- (docs/work/2026-12-05-data-manager). Without an entry the section shows the characters alone
 slots.DataManagerTabs = {Entries = {}}
 
 function slots.DataManagerTabs.Add(entry)

@@ -6,7 +6,7 @@ description: Round-trips the in-game Map Verifier state (map verdicts, link grou
 # Sync Map Verifier
 
 `raw/MapVerifier.csv` is the **only** copy of the Map Verifier data in the repo. The in-game tool
-(`Gui/DataManager/MapVerifier`, debug mode, Options → General → Map Verifier) edits it; everything
+(`Gui/MapVerifier`, debug mode, Options → General → Map Verifier) edits it; everything
 else reads it: `_zonedata_parser.ps1` (`Get-MapReference`), `_zone_search.ps1`, `_linkgroups_search.ps1`,
 both `raw/Evaluate-Zone*.ps1` evaluators and `raw/Cleanup-ZoneData.ps1`. Retail/PTR only; Classic is not tracked.
 

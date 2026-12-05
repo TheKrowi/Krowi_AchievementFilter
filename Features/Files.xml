@@ -4,4 +4,5 @@
     <Include file="RightClickMenu\Files.xml" />
     <Include file="PopOut\Files.xml" />
     <Include file="EventReminders\Files.xml" />
+    <Include file="DataManager\Files.xml" />
 </Ui>

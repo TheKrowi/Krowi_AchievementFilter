@@ -14,8 +14,8 @@ local help = addon.Tests.Help
 
 -- The sections of plan.md (Track A, step 4), in the order of the window's navigation
 local sectionIds = {"overview", "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips",
-    "rightclick", "popout", "rewards", "guides", "calendar", "maps", "criteria", "events", "eventlist", "keys", "plugins",
-    "profiles", "advanced", "about"}
+    "rightclick", "popout", "rewards", "guides", "calendar", "datamanager", "maps", "criteria", "events", "eventlist", "keys",
+    "plugins", "profiles", "advanced", "about"}
 
 local function Window()
     return addon.Options.Window
@@ -88,8 +88,8 @@ help.Scenarios = {
             end
             return ("entries=%d missing=%s extra=%s"):format(count, Join(missing), Join(extra))
         end,
-        Recorded = "entries=23 missing=none extra=none",
-        Target = "entries=23 missing=none extra=none"},
+        Recorded = "entries=24 missing=none extra=none",
+        Target = "entries=24 missing=none extra=none"},
     {Name = "blocks",
         Observe = function()
             local entries = Entries()

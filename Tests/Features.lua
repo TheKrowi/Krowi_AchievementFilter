@@ -16,7 +16,8 @@ local features = addon.Tests.Features
 -- preview's frame was made at file load and its data kept whatever the profile said; Recorded is now the spec's Target.
 
 -- Name: the feature's folder under Features/ and its key in the registry
--- Switch: its switch's key in the settings store; Frame: a frame it makes; Data: what its data load keeps
+-- Switch: its switch's key in the settings store, none for a feature that is always on (Features.lua, Register): its
+-- checks run in the on state only; Frame: a frame it makes; Data: what its data load keeps
 -- Help: the section id of its help page, or a list of them
 -- Opener: it hosts the achievement menu (Slots.lua, AchievementMenu.SetOpener); RowPart: it adds a part to the rows
 -- (Slots.lua, RowParts); MenuEntry: it adds an entry to the achievement menu (Slots.lua, AchievementMenu); Modifier: a
@@ -37,19 +38,23 @@ features.Known = {
         DataManagerTab = true, Made = function()
             local alerts, own = addon.Gui.EventReminderAlertSystem, addon.EventReminders
             return (alerts and alerts.Holder) ~= nil or (own and own.Listener) ~= nil
-        end}
+        end},
+    -- docs/work/2026-12-05-data-manager: no switch (Krowi, 2026-11-13); it sets the header's points click once the
+    -- achievement window loaded, and its help page has no Show me (the section is what it would show)
+    {Name = "DataManager", AfterAchievementUI = true}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
--- which makes no line for a feature without it
+-- which makes no line for a feature without it (Switch: the checks of a switch, its default, its slot entries and its
+-- help's off line, none for a feature that is always on)
 features.Scenarios = {
-    {Check = "default", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
+    {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
     {Check = "frame", When = "Frame", Recorded = {off = "none", on = "frame"}, Target = {off = "none", on = "frame"}},
     {Check = "data", When = "Data", Recorded = {off = "none", on = "data"}, Target = {off = "none", on = "data"}},
-    {Check = "slots", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
+    {Check = "slots", When = "Switch", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
     -- its help page in the options window: Show me while started; while off no Show me and the off line on top
-    {Check = "help", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
+    {Check = "help", When = "Switch", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
     -- the core opens the achievement menu through the slot only while its host is started
     {Check = "opener", When = "Opener", Recorded = {off = "no opener", on = "opener"}, Target = {off = "no opener", on = "opener"}},
     -- the row's parts, such as the menu button, are made only while their feature is started
@@ -67,8 +72,12 @@ features.Scenarios = {
     {Check = "load", Recorded = {off = "nothing made", on = "nothing made"}, Target = {off = "nothing made", on = "nothing made"}}
 }
 
--- "on" or "off" by the feature's switch in the current profile; on while the profile has none
+-- "on" or "off" by the feature's switch in the current profile; on while the profile has none, and always on for a
+-- feature without a switch
 function features.State(feature)
+    if not feature.Switch then
+        return "on"
+    end
     local value = addon.Settings.IsLoaded() and addon.Settings.Get(feature.Switch) -- the switch's key
     return value == false and "off" or "on"
 end
@@ -309,16 +318,20 @@ local function RunCheck(env, feature, scenario, state)
     }
 end
 
--- env: Global(name) -> value; LoadCalls and HasFeatureFiles(name) headlessly; State(feature) overrides the profile's
+-- env: Global(name) -> value; LoadCalls and HasFeatureFiles(name) headlessly; State(feature) overrides the profile's,
+-- nil leaving the feature out of the run (headlessly: one without a switch in the boot with the switches off)
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
 function features.Run(env, observations)
     local results = {}
     for _, feature in ipairs(features.Known) do
-        local state = env.State and env.State(feature) or features.State(feature)
-        tinsert(observations, ("%s is %s"):format(feature.Name, state))
-        for _, scenario in ipairs(features.Scenarios) do
-            if not scenario.When or feature[scenario.When] then
-                tinsert(results, RunCheck(env, feature, scenario, state))
+        local state = features.State(feature)
+        if env.State then state = env.State(feature) end
+        if state then
+            tinsert(observations, ("%s is %s"):format(feature.Name, state))
+            for _, scenario in ipairs(features.Scenarios) do
+                if not scenario.When or feature[scenario.When] then
+                    tinsert(results, RunCheck(env, feature, scenario, state))
+                end
             end
         end
     end

@@ -1,7 +1,8 @@
 <Ui>
     <Script file="TextFrameMixin.lua"/>
 
-    <Frame name="KrowiAF_TextFrame_Template" mixin="KrowiAF_TextFrameMixin" toplevel="true" parent="UIParent" enableMouse="true" inherits="ButtonFrameTemplate" virtual="true" hidden="true">
+    <!-- DIALOG: it opens from the options window, which is HIGH (Krowi_Options' WindowFrame.lua), and must show over it -->
+    <Frame name="KrowiAF_TextFrame_Template" mixin="KrowiAF_TextFrameMixin" toplevel="true" parent="UIParent" enableMouse="true" inherits="ButtonFrameTemplate" virtual="true" hidden="true" frameStrata="DIALOG">
         <Size x="1024" y="512"/>
         <Anchors>
 			<Anchor point="CENTER" x="0" y="0"/>
