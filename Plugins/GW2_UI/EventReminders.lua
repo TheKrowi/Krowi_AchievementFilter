@@ -88,6 +88,12 @@ local function SkinTimelineButton()
     button:ClearAllPoints()
     button:SetPoint("RIGHT", KrowiAF_AchievementFrameCalendarButton, "LEFT", -4, 0)
     button:SetSize(28, 28)
+    button:GetNormalTexture():SetAlpha(0) -- the ring's art: GW2_UI's calendar icon has none
+    button:GetPushedTexture():SetAlpha(0)
+    button.Trace:Hide()
+    button.Icon:RemoveMaskTexture(button.IconMask)
+    button.Icon:ClearAllPoints()
+    button.Icon:SetAllPoints()
     button.Icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
     button.HasGw2UiSkin = true
 end

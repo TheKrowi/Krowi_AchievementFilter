@@ -85,7 +85,8 @@ local function SkinTimelineButton(skins)
     if not button or button.HasElvUiSkin then
         return
     end
-    skins:HandleButton(button)
+    skins:HandleButton(button) -- clears the ring's art
+    button.Trace:Hide()
     button.Icon:RemoveMaskTexture(button.IconMask)
     button.Icon:SetTexCoord(unpack(engine.TexCoords))
     button.Icon:SetInside()

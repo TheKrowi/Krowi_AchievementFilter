@@ -24,21 +24,46 @@ local function OnLeave(self)
     end
 end
 
+local ring = "Interface/Calendar/UI-Calendar-Button" -- the calendar button's own art (Calendar.lua): its gold ring
+local roundMask = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local traceInset, iconInset = 6, 7 -- inside the ring: a dark circle, then the clock a pixel smaller, so the ring frames it
+
+-- A round texture inside the ring, inset pixels from the button's edges
+local function RoundTexture(button, layer, subLevel, inset)
+    local mask = button:CreateMaskTexture()
+    mask:SetTexture(roundMask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetPoint("TOPLEFT", inset, -inset)
+    mask:SetPoint("BOTTOMRIGHT", -inset, inset)
+    local texture = button:CreateTexture(nil, layer, nil, subLevel)
+    texture:SetPoint("TOPLEFT", inset, -inset)
+    texture:SetPoint("BOTTOMRIGHT", -inset, inset)
+    texture:AddMaskTexture(mask)
+    return texture, mask
+end
+
+local function RingTexture(button, left, right)
+    local texture = button:CreateTexture()
+    texture:SetTexture(ring)
+    texture:SetTexCoord(left, right, 0, 0.78125)
+    texture:SetAllPoints()
+    return texture
+end
+
 function timeline.LoadButton()
     local calendarButton = KrowiAF_AchievementFrameCalendarButton
     if timeline.Button or not calendarButton then
         return
     end
     local button = CreateFrame("Button", nil, AchievementFrame.Header)
-    button:SetSize(30, 30)
-    button:SetPoint("LEFT", calendarButton, "RIGHT", 2, 0)
-    button.IconMask = button:CreateMaskTexture() -- round, as the calendar's art; a skin with square buttons removes it
-    button.IconMask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    button.IconMask:SetAllPoints()
-    button.Icon = button:CreateTexture(nil, "ARTWORK")
-    button.Icon:SetAllPoints()
+    button:SetSize(40, 40) -- the calendar button's
+    button:SetPoint("LEFT", calendarButton, "RIGHT", 0, 0)
+    button:SetNormalTexture(RingTexture(button, 0, 0.390625))
+    button:SetPushedTexture(RingTexture(button, 0.5, 0.890625))
+    -- the clock over the calendar's page, traced by a dark circle; a skin with square buttons hides both rounds
+    button.Trace = RoundTexture(button, "OVERLAY", 1, traceInset)
+    button.Trace:SetColorTexture(0, 0, 0, 0.85)
+    button.Icon, button.IconMask = RoundTexture(button, "OVERLAY", 2, iconInset)
     button.Icon:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_01")
-    button.Icon:AddMaskTexture(button.IconMask)
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight") -- the calendar button's
     highlight:SetBlendMode("ADD")

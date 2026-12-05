@@ -114,7 +114,13 @@ local function SkinTimelineButton()
         return
     end
     skin.Button(button)
+    button:GetNormalTexture():SetAlpha(0) -- the ring's art; the skin's square button replaces it
+    button:GetPushedTexture():SetAlpha(0)
+    button.Trace:Hide()
     button.Icon:RemoveMaskTexture(button.IconMask)
+    button.Icon:ClearAllPoints()
+    button.Icon:SetPoint("TOPLEFT", 2, -2)
+    button.Icon:SetPoint("BOTTOMRIGHT", -2, 2)
     button.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     button:SetSize(22, 22)
     button.HasEllesmereUiSkin = true
