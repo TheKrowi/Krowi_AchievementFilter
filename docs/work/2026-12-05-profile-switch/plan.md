@@ -1,5 +1,5 @@
 # Plan: a settings-profile switch applies the window's settings
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: accepted (in-game suites green on Retail and Mists 2026-12-06; waits for Krowi's look, then the merge)
 
 ## The settings that follow at once (D1 A, D2 A+B)
 
@@ -77,9 +77,11 @@ On a whole-addon boot (`options-env.lua`) with Blizzard's achievement window loa
 ## Follow-ups
 
 Owed in game before the merge (the client was not available to this session). To be run together with the other WoW sessions' owed runs, in one client window (Krowi, 2026-12-05: "schedule tests together with other wow sessions"); listed in the group's shared notes.
-- Check after: 2026-12-06 | Done when 6 | the before-run on this branch's base (`main`, from the main checkout): `Run-GameTests.ps1 options, special, popups, navigation` on Retail, green; `Read-GameErrors.ps1`
-- Check after: 2026-12-06 | Done when 6 | this branch on Retail: `Deploy.ps1 -WhatIf`, deploy, `Run-GameTests.ps1 options, special, popups, navigation`, `Read-GameTests.ps1`, `Read-GameErrors.ps1` no new row
-- Check after: 2026-12-06 | Done when 6 | this branch on Mists: the same with `-Client Classic`; then `-Quit`
+- **Done 2026-12-06 00:33**, the before-run on `main` (f35c4534), Retail 12.1.7: options 43 passed, special 27, popups 13, navigation 10, 0 failed; no new BugGrabber row (the two `failure to load: missing` warnings are from 2026-12-05 15:29, before the batch).
+- **Done 2026-12-06 00:36**, this branch (8e3a7f71) on Retail: the same counts, 0 failed, no new error row. `main` then moved (#467 merged), so `origin/main` was merged in (6e165a5d; the changelog's two Fixed lines kept) and the headless `settings, options, tooltip, menu` ran green on both clients.
+- **Done 2026-12-06 00:40**, the merged branch on Mists 5.5.4: options 43 passed, special 27, popups 13, navigation 11, 0 failed; 0 BugGrabber rows for the addon.
+- **Done 2026-12-06 00:42**, the merged branch on Retail again: options 43, special 27, popups 13, navigation 10, 0 failed; no new error row. Both clients quit; `main` (3c714ace) deployed back to Retail and Mists, 612 files unchanged on each.
+- The in-game suites skip the profile switch itself (`options/profile-rows-act`, `popups/profile-switch`: headless only), so Krowi's look below is the only in-game check of the fix's behaviour.
 - Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail (morning, not a gate for the suites): a switch to a profile with another width, Movable off, the minimap icon off and Remember Position off; the window follows without a reload and stays where it is; then the merge
 
 Overnight slot: 2 in the shared batch queue (the parent's order, 2026-12-06: the filters branch's migration 3 goes last), started by the required-for session's "slot 2 go". Before the first deploy: merge `origin/main` into this branch and push. Before each client start: `Send-GameInput.ps1 -State` shows Krowi idle 5 minutes or more and no full-screen program; an unknown idle time stops the slot and is recorded here. After the slot: the client quit, `main`'s build deployed back from the main checkout, the queue row marked done, and "slot 3 go" to the event reminder schedules session (`local_02e79d06-4eca-4fd5-868f-854bb9326558`, which asked for it on 2026-12-06), the parent session copied.
