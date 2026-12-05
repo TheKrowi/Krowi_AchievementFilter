@@ -4,9 +4,7 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 
 ## From the Data Manager split (2026-12-05, docs/work/2026-12-05-data-manager)
 
-Three minor findings of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there.
-- **The Points column stays as drawn** while the Data Manager section is open: an achievement earned meanwhile shows only once the section is drawn again (another section and back, or a search). The old window refreshed on the earn. The section registers no event (`Features/DataManager/Options.lua`); a refresh would be a background job with its `Check-Repo.jobs` line.
-- **The Delete question still advises Ignore** "if you don't want to see this character" (`L["Are you sure you want to delete character?"]`, `Localization/enUS.lua:99`, and its translations). Ignore never took a character out of the list; under decision 2C it deletes only the progress. A new text needs every locale file in the same change.
+One minor finding of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there. Krowi dropped its other two (2026-12-05): the Delete question's advice to tick Ignore is right, since Ignore keeps a character out for good where a deleted one comes back at its next login; and the Points column not refreshing while the section is open happens too rarely to be worth a background job.
 - **Two comments in `Features/EventReminders/Data/EventObserver.lua` (246, 302) name the deleted `Gui/DataManager/Frame/FrameMixin.lua`**; the log now opens from the section's debug rows in the core text window (`Gui/TextFrame/`). Left to the Event reminder schedules work, which edits that file.
 
 ## From the deep dive (2026-12-04)
