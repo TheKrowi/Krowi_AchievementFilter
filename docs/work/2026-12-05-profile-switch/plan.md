@@ -77,6 +77,9 @@ On a whole-addon boot (`options-env.lua`) with Blizzard's achievement window loa
 ## Follow-ups
 
 Owed in game before the merge (the client was not available to this session). To be run together with the other WoW sessions' owed runs, in one client window (Krowi, 2026-12-05: "schedule tests together with other wow sessions"); listed in the group's shared notes.
-- Check after: 2026-12-06 | Done when 6 | the before-run on this branch's base (`main`): `Run-GameTests.ps1 options, special, popups` on Retail, green
-- Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail: a switch to a profile with another width, Movable off and the minimap icon off; the window follows without a reload
-- Check after: 2026-12-06 | Done when 6 | `Run-GameTests.ps1 options, special, popups` on Retail and Mists on this branch, green; `Read-GameErrors.ps1` no new row; then the merge
+- Check after: 2026-12-06 | Done when 6 | the before-run on this branch's base (`main`, from the main checkout): `Run-GameTests.ps1 options, special, popups, navigation` on Retail, green; `Read-GameErrors.ps1`
+- Check after: 2026-12-06 | Done when 6 | this branch on Retail: `Deploy.ps1 -WhatIf`, deploy, `Run-GameTests.ps1 options, special, popups, navigation`, `Read-GameTests.ps1`, `Read-GameErrors.ps1` no new row
+- Check after: 2026-12-06 | Done when 6 | this branch on Mists: the same with `-Client Classic`; then `-Quit`
+- Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail (morning, not a gate for the suites): a switch to a profile with another width, Movable off, the minimap icon off and Remember Position off; the window follows without a reload and stays where it is; then the merge
+
+Overnight slot: 3 in the shared batch queue, after the parent session's "slot 3 go".
