@@ -1,6 +1,7 @@
 local _, addon = ...
 addon.EventReminders.Timeline = {}
 local timeline = addon.EventReminders.Timeline
+local L = addon.L
 
 -- The event timeline (docs/work/2026-12-05-event-timeline): the hours ahead of every recurring event whose times KAF
 -- knows, one lane per event, and the calendar's holidays on or near, in a window of its own. The lanes read what the
@@ -23,11 +24,34 @@ local frameWidth, frameHeight, minFrameWidth, maxFrameWidth = 1618, 883, 820, 24
 local chrome = 60 + 6 + axisHeight + 6 + 30 -- the window's height around the rows: title, axis, legend
 
 local kinds = {
-    Active = {Color = {1, 0.78, 0.25}, Text = {0.12, 0.08, 0}, Height = 18, Legend = "KAF's schedule"},
-    Scheduler = {Color = {0.96, 0.52, 0.26}, Text = {0.14, 0.05, 0}, Height = 18, Legend = "Blizzard's scheduler"},
-    Holiday = {Color = {0.42, 0.8, 0.46}, Text = {0.03, 0.12, 0.04}, Height = 18, Legend = "The calendar's holidays"},
+    Active = {Color = {1, 0.78, 0.25}, Text = {0.12, 0.08, 0}, Height = 18, Legend = L["Timeline Legend Schedule"]},
+    Scheduler = {Color = {0.96, 0.52, 0.26}, Text = {0.14, 0.05, 0}, Height = 18, Legend = L["Timeline Legend Scheduler"]},
+    Holiday = {Color = {0.42, 0.8, 0.46}, Text = {0.03, 0.12, 0.04}, Height = 18, Legend = L["Timeline Legend Holidays"]},
 }
 local legendOrder = {"Holiday", "Active", "Scheduler"} -- Mists shows the first alone: it has no schedules
+
+-- [[ Times as the player reads them: the realm's hours and minutes, and the day and month names from the game's own
+-- translated lists, since Lua's date("%a %b") writes English on every client ]] --
+
+local function Clock(t)
+    return date("%H:%M", t)
+end
+
+local function Weekday(t)
+    return CALENDAR_WEEKDAY_NAMES[tonumber(date("%w", t)) + 1] -- Sunday first, as %w counts
+end
+
+local function DayMonth(t)
+    return L["Timeline Day Month"]:K_ReplaceVars({day = tonumber(date("%d", t)), month = CALENDAR_FULLDATE_MONTH_NAMES[tonumber(date("%m", t))]})
+end
+
+local function WeekdayDay(t)
+    return L["Timeline Weekday Day"]:K_ReplaceVars({weekday = Weekday(t), day = tonumber(date("%d", t))})
+end
+
+local function FullDate(t)
+    return L["Timeline Weekday Date Time"]:K_ReplaceVars({weekday = Weekday(t), date = DayMonth(t), time = Clock(t)})
+end
 
 local function Event(id)
     local events = addon.Data.Events
@@ -82,7 +106,7 @@ local function FromScheduler(ids)
                 add(s, e, "Scheduler", label, id)
             end) or known
         end
-        return known, "Waiting for Blizzard's event scheduler"
+        return known, L["Timeline Waiting For Scheduler"]
     end
 end
 
@@ -341,13 +365,13 @@ local function AddAchievementLines(lane, event)
         return
     end
     if earnedCount == totalCount then
-        GameTooltip:AddLine("All " .. totalCount .. " achievements earned", 0.4, 1, 0.4)
+        GameTooltip:AddLine(L["Timeline All Earned"]:K_ReplaceVars({count = totalCount}), 0.4, 1, 0.4)
         return
     end
     wipe(listNames)
     wipe(listTracked)
     WalkAll(categories, ListVisit)
-    GameTooltip:AddLine(earnedCount .. " of " .. totalCount .. " achievements earned; still to earn:", 1, 0.82, 0)
+    GameTooltip:AddLine(L["Timeline Still To Earn"]:K_ReplaceVars({earned = earnedCount, total = totalCount}), 1, 0.82, 0)
     local shown = 0
     for _, name in ipairs(listTracked) do
         if shown < listMax then
@@ -363,7 +387,7 @@ local function AddAchievementLines(lane, event)
     end
     local left = totalCount - earnedCount
     if left > shown then
-        GameTooltip:AddLine("    +" .. (left - shown) .. " more", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine("    " .. L["Timeline More"]:K_ReplaceVars({count = left - shown}), 0.6, 0.6, 0.6)
     end
 end
 
@@ -372,6 +396,7 @@ end
 local showUntracked = false -- the Show untracked button
 local hideCompleted = false -- the Hide completed button
 local editMode = false -- the Edit button: untracked events shown, and a click tracks or untracks
+local anyOnOffer = false -- whether any lane is on offer, tracked or not: the empty window says which it is
 
 local function ShowingUntracked()
     return showUntracked or editMode
@@ -381,10 +406,12 @@ end
 -- of the lanes on offer are off. A holiday lane is on offer (Present) only while its holiday is on or near.
 local function UpdateTracking()
     local changed, untracked = false, 0
+    anyOnOffer = false
     playerFaction = KrowiAF.Enum.Faction[UnitFactionGroup("player")]
     ReadTrackedAchievements()
     for _, lane in ipairs(lanes) do
         local present = lane.Present ~= false
+        anyOnOffer = anyOnOffer or present
         local any = #lane.Entries == 0
         for _, entry in ipairs(lane.Entries) do
             entry.On = IsTracked(entry)
@@ -500,7 +527,7 @@ local function OpenMenu(lane)
         menuBuilder:CreateTitle(menu, lane.Title)
         local single = #lane.Entries == 1
         for _, entry in ipairs(lane.Entries) do
-            menuBuilder:CreateCustomCheckbox(menu, single and "Track" or EntryLabel(entry),
+            menuBuilder:CreateCustomCheckbox(menu, single and L["Timeline Track"] or EntryLabel(entry),
                 function()
                     return IsTracked(entry)
                 end,
@@ -511,8 +538,8 @@ local function OpenMenu(lane)
         end
         if not single then
             menuBuilder:CreateDivider(menu)
-            menuBuilder:CreateButton(menu, "Track all", function() SetAll(lane, true) end):SetResponse(MenuResponse.Refresh)
-            menuBuilder:CreateButton(menu, "Track none", function() SetAll(lane, false) end):SetResponse(MenuResponse.Refresh)
+            menuBuilder:CreateButton(menu, L["Timeline Track All"], function() SetAll(lane, true) end):SetResponse(MenuResponse.Refresh)
+            menuBuilder:CreateButton(menu, L["Timeline Track None"], function() SetAll(lane, false) end):SetResponse(MenuResponse.Refresh)
         end
     end)
 end
@@ -540,18 +567,18 @@ local function AddHints(lane, id)
     if editMode then
         local entry = id and lane.EntryOf[id]
         if entry then
-            GameTooltip:AddLine(entry.On and "Click: stop tracking it" or "Click: track it", 0.1, 1, 0.1)
+            GameTooltip:AddLine(entry.On and L["Timeline Click Stop Tracking"] or L["Timeline Click Track"], 0.1, 1, 0.1)
         elseif #lane.Entries > 0 then
-            GameTooltip:AddLine("Click: track or stop tracking all of them", 0.1, 1, 0.1)
+            GameTooltip:AddLine(L["Timeline Click Toggle Lane"], 0.1, 1, 0.1)
         end
     else
         local event = ClickEvent(lane, id)
         if event and event.Category then
-            GameTooltip:AddLine("Click: open its achievements", 0.1, 1, 0.1)
+            GameTooltip:AddLine(L["Timeline Click Open"], 0.1, 1, 0.1)
         end
     end
     if #lane.Entries > 0 then
-        GameTooltip:AddLine("Right-click: choose what to track", 0.1, 1, 0.1)
+        GameTooltip:AddLine(L["Timeline Right Click"], 0.1, 1, 0.1)
     end
 end
 
@@ -582,24 +609,24 @@ local function BarOnEnter(self)
         GameTooltip:AddLine(self.Label, 1, 1, 1)
     end
     if date("%Y%m%d", self.Start) == date("%Y%m%d", self.End) then
-        GameTooltip:AddLine(date("%a %H:%M", self.Start) .. " - " .. date("%H:%M", self.End), 1, 1, 1)
+        GameTooltip:AddLine(Weekday(self.Start) .. " " .. Clock(self.Start) .. " - " .. Clock(self.End), 1, 1, 1)
     else -- a holiday, or a window past midnight: the end's day too
-        GameTooltip:AddLine(date("%a %d %b %H:%M", self.Start) .. " - " .. date("%a %d %b %H:%M", self.End), 1, 1, 1)
+        GameTooltip:AddLine(FullDate(self.Start) .. " - " .. FullDate(self.End), 1, 1, 1)
     end
     local now = GetServerTime()
     if self.Start > now then
-        GameTooltip:AddLine("Starts in " .. SecondsToTime(self.Start - now, true), 0.55, 1, 0.55)
+        GameTooltip:AddLine(L["Timeline Starts In"]:K_ReplaceVars({time = SecondsToTime(self.Start - now, true)}), 0.55, 1, 0.55)
     elseif self.End > now then
-        GameTooltip:AddLine("Ends in " .. SecondsToTime(self.End - now, true), 1, 0.65, 0.4)
+        GameTooltip:AddLine(L["Timeline Ends In"]:K_ReplaceVars({time = SecondsToTime(self.End - now, true)}), 1, 0.65, 0.4)
     else
-        GameTooltip:AddLine("Ended", 0.6, 0.6, 0.6)
+        GameTooltip:AddLine(L["Timeline Ended"], 0.6, 0.6, 0.6)
     end
     local legend = kinds[self.Kind].Legend
     if legend then
         GameTooltip:AddLine(legend, 0.6, 0.6, 0.6, true)
     end
     if not self.On then
-        GameTooltip:AddLine("Not tracked", 1, 0.45, 0.45)
+        GameTooltip:AddLine(L["Timeline Not Tracked"], 1, 0.45, 0.45)
     end
     AddAchievementLines(self.Lane, self.EventId and self.Lane.EventOf[self.EventId])
     AddHints(self.Lane, self.EventId)
@@ -746,7 +773,7 @@ local function DrawGrid(nowX)
             local label = NextLabel()
             label:ClearAllPoints()
             label:SetPoint("BOTTOM", axis, "BOTTOMLEFT", x - labelWidth, 5)
-            label:SetText(midnight and date("%a %d", t) or date("%H:%M", t))
+            label:SetText(midnight and WeekdayDay(t) or Clock(t))
             if midnight then
                 label:SetTextColor(1, 1, 1)
             else
@@ -760,7 +787,11 @@ end
 
 local function WeekText(now)
     local untilReset = C_DateAndTime.GetSecondsUntilWeeklyReset()
-    return untilReset and ("Weekly reset " .. date("%a %H:%M", math.floor((now + untilReset + 30) / 60) * 60)) or "" -- to the nearest minute: the game counts a second short
+    if not untilReset then
+        return ""
+    end
+    local reset = math.floor((now + untilReset + 30) / 60) * 60 -- to the nearest minute: the game counts a second short
+    return L["Timeline Weekly Reset"]:K_ReplaceVars({when = Weekday(reset) .. " " .. Clock(reset)})
 end
 
 -- [[ The line under each lane's name: the occurrence going on, else the next start, within a week ]] --
@@ -776,15 +807,21 @@ local function NoteNext(s, e, _, label, id)
     end
 end
 
+-- A time as far ahead as it is: the clock today, the weekday within the week, the date beyond
 local function When(t, now)
     local ahead = t - now
-    return date(ahead > 6 * day and "%d %b %H:%M" or ahead > 20 * hour and "%a %H:%M" or "%H:%M", t)
+    if ahead > 6 * day then
+        return DayMonth(t) .. " " .. Clock(t)
+    elseif ahead > 20 * hour then
+        return Weekday(t) .. " " .. Clock(t)
+    end
+    return Clock(t)
 end
 
 local function ShowNext(lane, now)
     local line = lane.Row.Next
     if not lane.Tracked then
-        line:SetText("Not tracked")
+        line:SetText(L["Timeline Not Tracked"])
         line:SetTextColor(1, 0.45, 0.45)
         return
     end
@@ -795,10 +832,13 @@ local function ShowNext(lane, now)
     if not nextStart then
         line:SetText("")
     elseif nextStart <= now then
-        line:SetText((nextLabel and nextLabel .. " until " or "On now until ") .. When(nextEnd, now))
+        local when = When(nextEnd, now)
+        line:SetText(nextLabel and L["Timeline Until"]:K_ReplaceVars({name = nextLabel, when = when})
+            or L["Timeline On Now Until"]:K_ReplaceVars({when = when}))
         line:SetTextColor(0.5, 1, 0.5)
     else
-        line:SetText((nextLabel and nextLabel .. " at " or "Next at ") .. When(nextStart, now) .. ", in " .. SecondsToTime(nextStart - now, true, false, 2))
+        local vars = {name = nextLabel, when = When(nextStart, now), duration = SecondsToTime(nextStart - now, true, false, 2)}
+        line:SetText((nextLabel and L["Timeline At"] or L["Timeline Next At"]):K_ReplaceVars(vars))
         line:SetTextColor(0.72, 0.72, 0.72)
     end
 end
@@ -833,9 +873,9 @@ local function HitOnEnter(self)
         GameTooltip:AddLine(nextLine:GetText(), r, g, b)
     end
     if #lane.Entries == 0 then
-        GameTooltip:AddLine("KAF has no reminder for this event yet", 0.6, 0.6, 0.6, true)
+        GameTooltip:AddLine(L["Timeline No Reminder"], 0.6, 0.6, 0.6, true)
     elseif not lane.Tracked then
-        GameTooltip:AddLine("Not tracked", 1, 0.45, 0.45)
+        GameTooltip:AddLine(L["Timeline Not Tracked"], 1, 0.45, 0.45)
     end
     AddAchievementLines(lane, nil)
     AddHints(lane, nil)
@@ -936,7 +976,7 @@ local function HeaderOnEnter(self)
     self.Glow:Show()
     GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
     GameTooltip:SetText(self.Text:GetText(), 1, 0.82, 0)
-    GameTooltip:AddLine("Click: track or stop tracking every event under it", 0.1, 1, 0.1)
+    GameTooltip:AddLine(L["Timeline Click Toggle Expansion"], 0.1, 1, 0.1)
     GameTooltip:Show()
 end
 
@@ -966,7 +1006,7 @@ local function Header(expansion)
         header.Text = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         header.Text:SetPoint("LEFT", 8, 0)
         if expansion == holidayKey then
-            header.Text:SetText(addon.L["Holidays"])
+            header.Text:SetText(L["Holidays"])
         else
             header.Text:SetText(_G["EXPANSION_NAME" .. expansion] or "")
         end
@@ -1228,9 +1268,9 @@ function Draw() -- the local declared with the window's state
             end
             row.Mark:SetShown(lane.TrackedAchievements > 0)
             if not known then
-                row.Note:SetText(note or "Not known for this region")
+                row.Note:SetText(note or L["Timeline Not Known"])
             elseif lane.Bars == 0 then
-                row.Note:SetText(note or "Nothing in these hours")
+                row.Note:SetText(note or L["Timeline Nothing In View"])
             else
                 row.Note:SetText("")
             end
@@ -1238,20 +1278,21 @@ function Draw() -- the local declared with the window's state
     end
     current = nil
     if showUntracked then
-        untrackedButton:SetText("Hide untracked")
+        untrackedButton:SetText(L["Timeline Hide Untracked"])
     else
-        untrackedButton:SetText(untracked > 0 and ("Show untracked (" .. untracked .. ")") or "Show untracked")
+        untrackedButton:SetText(untracked > 0 and L["Timeline Show Untracked Count"]:K_ReplaceVars({count = untracked}) or L["Timeline Show Untracked"])
     end
     untrackedButton:SetEnabled(not editMode and (showUntracked or untracked > 0)) -- edit mode shows them anyway
-    completedButton:SetText(hideCompleted and "Show completed" or "Hide completed")
-    editButton:SetText(editMode and "Done" or "Edit")
+    completedButton:SetText(hideCompleted and L["Timeline Show Completed"] or L["Timeline Hide Completed"])
+    editButton:SetText(editMode and L["Timeline Done"] or L["Timeline Edit"])
     if editMode then
-        hintText:SetText("Edit mode: click an event, a lane's name or an expansion to track or stop tracking it")
+        hintText:SetText(L["Timeline Edit Hint"])
         hintText:SetTextColor(1, 0.82, 0)
     else
-        hintText:SetText("Click: achievements   Right-click: tracking   Mouse wheel: ahead   Corner: resize")
+        hintText:SetText(L["Timeline Hint"])
         hintText:SetTextColor(0.5, 0.5, 0.5)
     end
+    emptyText:SetText(anyOnOffer and L["Timeline Nothing To Show"] or L["Timeline Nothing Coming"])
     if inView then
         local x = Snap(X(now))
         nowLine:SetWidth(2 * pixel)
@@ -1260,7 +1301,7 @@ function Draw() -- the local declared with the window's state
         nowLine:SetPoint("BOTTOM", lanesArea, "BOTTOMLEFT", x, 0)
         nowLabel:ClearAllPoints()
         nowLabel:SetPoint("BOTTOMLEFT", axis, "BOTTOMLEFT", x - labelWidth + 4, 5)
-        nowLabel:SetText("Now " .. date("%H:%M", now))
+        nowLabel:SetText(L["Timeline Now At"]:K_ReplaceVars({time = Clock(now)}))
         shade:SetPoint("BOTTOMRIGHT", lanesArea, "BOTTOMLEFT", x, 0)
     end
     nowLine:SetShown(inView)
@@ -1325,7 +1366,7 @@ local function Make()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    frame:SetTitle("Event Timeline")
+    frame:SetTitle(L["Event Timeline"])
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_PocketWatch_01")
     frame:Hide()
 
@@ -1368,7 +1409,7 @@ local function Make()
         offset = 0
         Draw()
     end)
-    nowButton:SetText("Now")
+    nowButton:SetText(L["Timeline Now"])
 
     body = CreateFrame("Frame", nil, frame.Inset)
     body:SetPoint("TOPLEFT", 8, -6)
@@ -1390,8 +1431,7 @@ local function Make()
     lanesArea:SetScript("OnMouseWheel", Wheel)
     emptyText = body:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     emptyText:SetPoint("TOP", lanesArea, "TOP", 0, -40)
-    emptyText:SetText("Nothing to show. Edit or Show untracked brings the untracked events back to pick from.")
-    emptyText:Hide()
+    emptyText:Hide() -- its text set by Draw
 
     -- the resize grip; the window's own OnSizeChanged first, which the grip's Init wraps
     frame:SetScript("OnSizeChanged", function(_, _, height)
