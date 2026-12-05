@@ -109,12 +109,33 @@ function filters:ResetFilters()
     end
 end
 
--- Every tab's filters on the current filter profile's; the search toggles follow that profile too, so the search
--- results are made again (docs/work/2026-11-25-settings-store, requirement 8)
+-- The filter tables waiting for a recount of their categories at their next draw. Kept here, not as a field on the
+-- tables, which are the saved filter profile's: a field there was saved (docs/work/2026-12-05-filters-suite, migration
+-- 3 drops the old ones). Weak keys: a table of a profile switched away from goes with it
+local waitingForRecount = setmetatable({}, {__mode = "k"})
+
+function filters.MarkRecount(filterTable)
+    waitingForRecount[filterTable] = true
+end
+
+-- Whether the table waited for a recount; it no longer does
+function filters.TakeRecount(filterTable)
+    local waiting = waitingForRecount[filterTable] == true
+    waitingForRecount[filterTable] = nil
+    return waiting
+end
+
+function filters.WaitsForRecount(filterTable)
+    return waitingForRecount[filterTable] == true
+end
+
+-- Every tab's filters on the current filter profile's, each counted again at its next draw; the search toggles follow
+-- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8)
 function filters:RefreshFilters()
     local profile = addon.Settings.GetObject("filters")
     for t, _ in next, addon.Tabs do
         addon.Tabs[t].Filters = profile.Tabs[t]
+        filters.MarkRecount(profile.Tabs[t])
     end
     addon.SearchOptions.Changed = true
 end
@@ -310,9 +331,14 @@ function filters:AutoValidate(achievement, ignoreFilters, ignoreCollapseSeries)
     return self.Validate(self:GetFilters(), achievement, ignoreFilters, ignoreCollapseSeries)
 end
 
+-- The Watch List's filters while it ignores them: the all-tabs filters seen through a table that only adds Ignore, so
+-- the flag is never written into the saved profile (docs/work/2026-12-05-filters-suite)
+local watchListIgnoring = setmetatable({Ignore = true}, {__index = function(_, key)
+    return addon.Settings.GetObject("filters")[key]
+end})
+
 function filters:GetFilters(category)
     local profile = addon.Settings.GetObject("filters")
-    profile.Ignore = nil
 
     if addon.Gui.SelectedTab == nil then
         local categoriesTree = category:GetTree()
@@ -339,7 +365,9 @@ function filters:GetFilters(category)
 	elseif category.IsSelectedZone then
 		return profile.SelectedZone
 	elseif category.IsWatchList then
-        profile.Ignore = addon.Settings.Get("categories.watchList.ignoreFilters")
+        if addon.Settings.Get("categories.watchList.ignoreFilters") then
+            return watchListIgnoring
+        end
         return profile
     elseif category.IsTracking then
         return profile.TrackingAchievements

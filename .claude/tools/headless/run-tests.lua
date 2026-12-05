@@ -3582,11 +3582,11 @@ local settingsScenarios = {
     {Name = "runner-quiet", Recorded = "errors=0 log=yes debug=on", Target = "errors=0 log=yes debug=on"},
     -- the logout save: a value set back to its default is not saved, a filter changed is saved as its difference only
     {Name = "sparse-save", Recorded = "compact=absent filters={MergeSmallCategories=false}", Target = "compact=absent filters={MergeSmallCategories=false}"},
-    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 2 (with
+    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 3 (with
     -- clearing on since plan step 12: a new install has nothing to migrate, so it is current at once)
     {Name = "first-install-boot",
-        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}',
-        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}'},
+        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}',
+        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}'},
     -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
     -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua) and every options value of the old file (settings-baseline-<client>.lua)
@@ -3621,17 +3621,17 @@ local settingsScenarios = {
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
-    {Name = "migrate-fixture", Recorded = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        Target = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        RecordedClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        TargetClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
+    {Name = "migrate-fixture", Recorded = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        Target = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        RecordedClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        TargetClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
     -- a second load changes nothing; with clearing off every load builds the same store again and keeps the old tables
     {Name = "migrate-twice", Recorded = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept",
         Target = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept"},
     -- two planted dropped values: nothing cleared, Version 0, the failing records kept, the new store in use; the same
     -- version waits; a new one moves the failed values again, keeps the one the player set since, and clears on a pass
-    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone",
-        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone"},
+    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone",
+        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone"},
     -- the retry after a failed check keeps what the player changed since inside a live table (the code review's probe,
     -- 2026-11-27): the move drops the minimap position, a sort place and a filter; the player then drags the icon,
     -- swaps the sort and changes the filter, and logs out; the fix release's retry leaves all three as the player set them
@@ -3651,9 +3651,9 @@ local settingsScenarios = {
     {Name = "legion-assaults",
         Recorded = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)",
         Target = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)"},
-    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 2 (both migrations)
-    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}",
-        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}"},
+    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 3 (every migration)
+    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}",
+        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}"},
     -- the DataIntegrityManager's other steps, in place: a character's missing name and realm from its GUID, the dead
     -- keys and the old alert copy out, on Retail the account-wide achievements out of the character records, and its
     -- marks (Build, Version, Fixes, Verifications) only with the clear
@@ -3667,8 +3667,15 @@ local settingsScenarios = {
     -- a store at Version 1, again on its result (nothing changes), and on the old file right after migration 1 moved
     -- the two old values in
     {Name = "drop-data-manager-window",
-        Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
-        Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
+        Recorded = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0",
+        Target = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0"},
+    -- Migration 3 (docs/work/2026-12-05-filters-suite): the filters' working flags Refresh and Ignore leave every filter
+    -- profile (the all-tabs filters, the three special categories', each tab's) while every real filter stays (a table
+    -- left empty stays too: the logout save writes the profile's difference again); on a store
+    -- at Version 2 with two profiles, again on its result (nothing changes), and on a profile without filters
+    {Name = "drop-filter-flags",
+        Recorded = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3",
+        Target = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3"},
 }
 
 suites.settings = function(c)
@@ -4312,6 +4319,49 @@ suites.settings = function(c)
             local p = old.Settings.Options.Profiles
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
+        end,
+        ["drop-filter-flags"] = function()
+            -- how many Refresh and Ignore flags a filter profile still holds
+            local function Left(f)
+                local left = 0
+                if type(f) ~= "table" then return left end
+                if f.Ignore ~= nil then left = left + 1 end
+                if f.Refresh ~= nil then left = left + 1 end
+                for _, name in ipairs({ "CurrentZone", "SelectedZone", "TrackingAchievements" }) do
+                    if type(f[name]) == "table" and f[name].Refresh ~= nil then left = left + 1 end
+                end
+                for _, tab in next, f.Tabs or {} do
+                    if tab.Refresh ~= nil then left = left + 1 end
+                end
+                return left
+            end
+            local function Logged(s)
+                for _, line in ipairs(s.Migrations.Log) do
+                    if line:find("^migration 3") then return "yes" end
+                end
+                return "no"
+            end
+            local function Store(profiles)
+                return { Version = 2, Account = {}, Options = { ProfileOf = {}, Profiles = {} },
+                    Filters = { ProfileOf = {}, Profiles = profiles } }
+            end
+            local s = Runner(true)
+            local sv = { Settings = Store({
+                Default = { filters = { EarnedBy = "CharacterOnly", Ignore = true, Refresh = true,
+                    Faction = { Horde = true }, CurrentZone = { Refresh = true }, TrackingAchievements = { Refresh = true },
+                    Tabs = { Achievements = { Refresh = true, CollapseSeries = false }, Events = { Refresh = true } } } },
+                Second = { filters = { Ignore = false, Tabs = { PvP = { Refresh = true } } } } }) }
+            local result = s.Migrations.Run(sv, Context())
+            local profiles = sv.Settings.Filters.Profiles
+            local store = ("%s version=%s left=%d kept=%s logged=%s"):format(result, tostring(sv.Settings.Version),
+                Left(profiles.Default.filters) + Left(profiles.Second.filters), Keys(profiles.Default.filters), Logged(s))
+            local before = Compact(sv)
+            local again = s.Migrations.Run(sv, Context())
+            local twice = ("%s unchanged=%s"):format(again, Compact(sv) == before and "yes" or "no")
+            local s2 = Runner(true)
+            local bare = { Settings = Store({ Default = {}, Other = { filters = "not a table" } }) }
+            local result2 = s2.Migrations.Run(bare, Context())
+            return ("store: %s / again: %s / no filters: %s version=%s"):format(store, twice, result2, tostring(bare.Settings.Version))
         end,
     }
     local results = {}

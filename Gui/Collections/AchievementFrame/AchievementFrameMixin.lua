@@ -72,8 +72,7 @@ function KrowiAF_Collections_CategoriesFrameMixin:Update(achievementFrame, categ
         return
     end
 
-    if filters.Refresh then
-		filters.Refresh = nil
+    if addon.Filters.TakeRecount(filters) then
 		getAchNums = true
 	end
 

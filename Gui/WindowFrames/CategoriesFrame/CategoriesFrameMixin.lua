@@ -117,8 +117,7 @@ function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 	end
 
 	local filters = selectedTab.Filters
-	if filters.Refresh then
-		filters.Refresh = nil
+	if addon.Filters.TakeRecount(filters) then
 		getAchNums = true
 	end
 

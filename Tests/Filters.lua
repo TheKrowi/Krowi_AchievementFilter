@@ -58,7 +58,7 @@ filtersSuite.Scenarios = {
     -- row 50, D1: after the Watch List asked for its filters with Ignore filters on and every tab was marked for a
     -- recount: what the saved filter profile holds, and whether the Watch List still ignores the filters
     {Name = "saved-flags",
-        Recorded = "profile Ignore yes, Refresh on all tabs, watch list ignores yes",
+        Recorded = "profile Ignore no, Refresh on no tab, watch list ignores yes",
         Target = "profile Ignore no, Refresh on no tab, watch list ignores yes"},
 }
 
@@ -122,7 +122,7 @@ end
 
 -- Whether a tab's filters wait for a recount at their next draw
 local function WaitsForRecount(filters)
-    return filters.Refresh == true
+    return addon.Filters.WaitsForRecount(filters)
 end
 
 local function TabsLabel(count, total)
@@ -487,13 +487,13 @@ end
 -- Every tab marked to recount at its next draw, so a step leaves no stale count behind
 local function MarkEveryTab()
     for _, tab in next, addon.Tabs do
-        tab.Filters.Refresh = true
+        addon.Filters.MarkRecount(tab.Filters)
     end
 end
 
 local function ClearEveryTab()
     for _, tab in next, addon.Tabs do
-        tab.Filters.Refresh = nil
+        addon.Filters.TakeRecount(tab.Filters)
     end
 end
 

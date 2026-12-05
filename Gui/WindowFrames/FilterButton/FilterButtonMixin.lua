@@ -72,15 +72,15 @@ do -- Logic
             return
         end
         if addon.Gui.SelectedTab and filters ~= addon.Gui.SelectedTab.Filters then
-            filters.Refresh = true
+            addon.Filters.MarkRecount(filters)
         end
         if filters ~= addon.Settings.GetObject("filters") then
             return
         end
         for t, _ in next, addon.Tabs do
             addon.Util.WriteNestedKeys(addon.Tabs[t].Filters, keys, addon.Util.ReadNestedKeys(filters, keys))
-            if refresh ~= nil then
-                addon.Tabs[t].Filters.Refresh = refresh
+            if refresh then
+                addon.Filters.MarkRecount(addon.Tabs[t].Filters)
             end
         end
     end
@@ -124,7 +124,7 @@ do -- Radio
         self:SetSelected(filters, keys, value, checkTabs)
         if keys[1] == "EarnedBy" then
             for t, _ in next, addon.Tabs do
-                addon.Tabs[t].Filters.Refresh = true
+                addon.Filters.MarkRecount(addon.Tabs[t].Filters)
             end
             self:UpdateAchievementFrame()
             return
