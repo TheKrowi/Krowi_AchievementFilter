@@ -26,6 +26,25 @@ function specialCategories.LoadExcludedAchievements()
     LoadAchievements(KrowiAF_SavedData.ExcludedAchievements, addon.ExcludeAchievement)
 end
 
+-- Filled once, at the end of the login load, with the achievements obtainable now
+function specialCategories.LoadTimeLimitedAchievements()
+    for i = #data.AchievementIds, 1, -1 do
+        local achievement = data.Achievements[data.AchievementIds[i]]
+        if achievement then
+            local state = data.TemporaryObtainable:GetObtainableState(achievement)
+            if state == "Current" then
+                for _, category in next, specialCategories.TimeLimited do
+                    category:AddAchievement(achievement)
+                end
+            end
+        end
+    end
+
+    for _, category in next, specialCategories.TimeLimited do
+        category:GetAchievementNumbers()
+    end
+end
+
 local specialCategoriesMatrix = { -- Order of this list is important
     {
         CategoryType = "Summary",
@@ -143,21 +162,7 @@ local specialCategoriesMatrix = { -- Order of this list is important
         CategoryType = "TimeLimited",
         Text = addon.L["Time Limited"],
         LoadData = function()
-            for i = #data.AchievementIds, 1, -1 do
-                local achievement = data.Achievements[data.AchievementIds[i]]
-                if achievement then
-                    local state = data.TemporaryObtainable:GetObtainableState(achievement)
-                    if state == "Current" then
-                        for _, category in next, specialCategories.TimeLimited do
-                            category:AddAchievement(achievement)
-                        end
-                    end
-                end
-            end
-
-            for _, category in next, specialCategories.TimeLimited do
-                category:GetAchievementNumbers()
-            end
+            specialCategories.LoadTimeLimitedAchievements()
         end,
         ParentCategoryType = "Summary",
     },
