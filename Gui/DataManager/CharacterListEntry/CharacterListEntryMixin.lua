@@ -45,7 +45,7 @@ function KrowiAF_CharacterListEntryExportCharacterMixin:OnClick()
     local dataManager = addon.Gui.DataManager
     local encoded = dataManager.EncodeCharacter(dataManager.GatherCharacter(character.Guid))
 
-    local frame = addon.Gui.DataManager:GetTextFrame(addon.L["Export"] .. " " .. character.Name .. " - " .. character.Realm)
+    local frame = addon.Gui.TextFrame:Get(addon.L["Export"] .. " " .. character.Name .. " - " .. character.Realm)
     frame.Input:SetText(encoded)
     frame:Show()
 end

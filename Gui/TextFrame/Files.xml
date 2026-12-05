@@ -1,0 +1,4 @@
+<Ui>
+    <Script file="TextFrame.lua"/>
+    <Include file="TextFrame.xml"/>
+</Ui>

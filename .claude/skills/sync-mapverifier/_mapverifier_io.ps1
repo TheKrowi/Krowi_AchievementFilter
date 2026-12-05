@@ -5,7 +5,7 @@
 #   header  id,name,mapType,parentMapID,verdict,expansion,link,parentOverride,nameOverride,comment
 #   one row per map id, ascending, CRLF line endings, no final newline, UTF-8 without BOM,
 #   a field is quoted only when it contains , " CR or LF (double quotes doubled) — identical to the
-#   in-game export (Gui/DataManager/MapVerifier/MapVerifierMixin.lua).
+#   in-game export (Gui/MapVerifier/MapVerifierMixin.lua).
 # Game-derived columns (name, mapType, parentMapID) are informational; the in-game import ignores them.
 
 $MapVerifierColumns = @('id', 'name', 'mapType', 'parentMapID', 'verdict', 'expansion', 'link', 'parentOverride', 'nameOverride', 'comment')

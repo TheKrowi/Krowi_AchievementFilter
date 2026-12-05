@@ -906,7 +906,7 @@ local function InstallHooks()
     hooksecurefunc(KrowiAF_CategoriesFrameMixin, "Update", RefreshScrollBar)
     hooksecurefunc(KrowiAF_AchievementsFrameLightMixin, "Update", RefreshScrollBar)
 
-    hooksecurefunc(addon.Gui.DataManager, "GetTextFrame", SkinTextFrame)
+    hooksecurefunc(addon.Gui.TextFrame, "Get", SkinTextFrame)
 
     for _, part in ipairs(parts) do
         if part.Install then part.Install(GetSkin) end

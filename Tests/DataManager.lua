@@ -37,7 +37,7 @@ local function TextBox()
     if KrowiAF_TextFrame and KrowiAF_TextFrame:IsShown() then
         return nil
     end
-    return addon.Gui.DataManager:GetTextFrame("Data Manager test")
+    return addon.Gui.TextFrame:Get("Data Manager test")
 end
 
 local observe = {}

@@ -60,7 +60,7 @@ local function Import(input)
 end
 
 function KrowiAF_DataManagerFrameImportMixin:OnClick()
-	textFrame = addon.Gui.DataManager:GetTextFrame(addon.L["Import"], addon.L["Import"], Import)
+	textFrame = addon.Gui.TextFrame:Get(addon.L["Import"], addon.L["Import"], Import)
     textFrame.Input:SetText("")
 	textFrame:Show()
 end
@@ -99,7 +99,7 @@ local function CreateTabs(self)
 	PanelTemplates_SetNumTabs(self, #self.Tabs)
 
 	-- Read-only: any change to the text, typed or an Enter, is undone; putting it back changes it to what it is, which stops
-	self.Log = addon.Gui.DataManager.NewTextBox(self, self.Inset, function(log)
+	self.Log = addon.Gui.TextFrame.NewTextBox(self, self.Inset, function(log)
 		if self.LogText and log:GetText() ~= self.LogText then
 			log:SetText(self.LogText)
 		end

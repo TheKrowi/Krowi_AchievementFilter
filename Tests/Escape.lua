@@ -342,7 +342,7 @@ function gameEnv.Show(key)
     elseif key == "Options" then
         addon.Options.Open() -- the window is built on its first open, which registers it for Escape
     elseif key == "Text" then
-        addon.Gui.DataManager:GetTextFrame("Escape test"):Show()
+        addon.Gui.TextFrame:Get("Escape test"):Show()
     elseif key == "MapVerifier" then
         addon.Gui.MapVerifier.Open()
     elseif key == "Tooltip" then

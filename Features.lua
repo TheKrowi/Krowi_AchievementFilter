@@ -11,7 +11,8 @@ local features = addon.Features
 --   the core's slots (Slots.lua); OnNotStarted lets a feature that stays off drop what its public API queued while the
 --   files loaded; AfterDataLoad runs once the login data load filled addon.Data.Achievements, only for a started feature
 --   (DataLoaded); AfterAchievementUI runs once Blizzard's achievement window has loaded, only for a started feature
---   (AchievementUILoaded, docs/work/2026-11-12-event-reminders).
+--   (AchievementUILoaded, docs/work/2026-11-12-event-reminders). A feature without Switch is always on: it always starts,
+--   has no switch row and nothing greys out, and the matrix leaves it alone (Data Manager, docs/work/2026-12-05-data-manager).
 -- - AddOptions(name, {Rows, Defaults, Section, Sections, Beside, Into, Late}): its settings, whether it is on or off.
 --   AddOptions only records them; BuildOptions builds every feature's at ADDON_LOADED, after every file loaded (the data
 --   files included) and before the options load, in registration order: Defaults into the profile defaults, Rows() and
@@ -65,13 +66,14 @@ local function Read(tbl, path)
     return tbl
 end
 
--- The switch as saved in the current profile; on before the settings load
+-- The switch as saved in the current profile; on before the settings load, and always for a feature without a switch
 local function IsOn(record)
-    return not addon.Settings.IsLoaded() or addon.Settings.Get(record.Switch) ~= false
+    return record.Switch == nil or not addon.Settings.IsLoaded() or addon.Settings.Get(record.Switch) ~= false
 end
 
 function features.Register(def)
-    assert(type(def.Name) == "string" and type(def.Switch) == "string", "a feature registers with a Name and a Switch")
+    assert(type(def.Name) == "string", "a feature registers with a Name")
+    assert(def.Switch == nil or type(def.Switch) == "string", "feature " .. def.Name .. "'s Switch is a settings key")
     local record = Get(def.Name)
     assert(not record.Registered, "feature " .. def.Name .. " is already registered")
     for key, value in next, def do
@@ -79,7 +81,9 @@ function features.Register(def)
     end
     record.Registered = true
     tinsert(order, record)
-    addon.Settings.Declare(record.Switch, {Type = "boolean", Default = true})
+    if record.Switch then
+        addon.Settings.Declare(record.Switch, {Type = "boolean", Default = true})
+    end
     return record
 end
 
@@ -148,19 +152,21 @@ local function BuildFeatureOptions(record)
     end
     local path = features.Path(name)
     local args = {
-        Enabled = {
-            order = 1, type = "toggle", width = "full",
-            name = addon.L["Enable"],
-            desc = addon.L["Feature Switch Desc"]:K_ReplaceVars({feature = record.Title}):KAF_AddDefaultValueText(record.Switch):K_AddReloadRequired(),
-            get = function() return IsOn(record) end,
-            set = function(_, value) addon.Settings.Set(record.Switch, value) end
-        },
         Settings = {
             order = 2, type = "group", inline = true, name = "",
             disabled = function() return not IsOn(record) end,
             args = def.Rows and def.Rows() or {}
         }
     }
+    if record.Switch then
+        args.Enabled = {
+            order = 1, type = "toggle", width = "full",
+            name = addon.L["Enable"],
+            desc = addon.L["Feature Switch Desc"]:K_ReplaceVars({feature = record.Title}):KAF_AddDefaultValueText(record.Switch):K_AddReloadRequired(),
+            get = function() return IsOn(record) end,
+            set = function(_, value) addon.Settings.Set(record.Switch, value) end
+        }
+    end
     for key, row in next, def.Beside and def.Beside() or {} do
         assert(not args[key], "feature " .. name .. " puts a row beside its switch at " .. key .. ", which is taken")
         args[key] = row
@@ -210,20 +216,23 @@ local function BuildFeatureOptions(record)
     end
     if def.Sections then
         local sections = def.Sections()
-        local first = sections[1] and sections[1].Groups and sections[1].Groups[1]
-        assert(first and first.Entries, "feature " .. name .. "'s first section starts with a group of entries, where its switch goes")
-        tinsert(first.Entries, 1, {Path = path .. ".args.Enabled"})
+        if record.Switch then
+            local first = sections[1] and sections[1].Groups and sections[1].Groups[1]
+            assert(first and first.Entries, "feature " .. name .. "'s first section starts with a group of entries, where its switch goes")
+            tinsert(first.Entries, 1, {Path = path .. ".args.Enabled"})
+        end
         for _, section in ipairs(sections) do
             AddSection(section)
         end
         return
     end
     local section = def.Section
+    local entries = {{Group = path .. ".args.Settings", Pairs = section.Pairs}}
+    if record.Switch then
+        tinsert(entries, 1, {Path = path .. ".args.Enabled"})
+    end
     section.Groups = {
-        {Header = section.Header or record.Title, Entries = {
-            {Path = path .. ".args.Enabled"},
-            {Group = path .. ".args.Settings", Pairs = section.Pairs}
-        }}
+        {Header = section.Header or record.Title, Entries = entries}
     }
     section.Header, section.Pairs = nil, nil
     AddSection(section)
@@ -391,11 +400,15 @@ function features.List()
     return list
 end
 
--- The switch as saved in the current profile, and setting it (takes effect after a reload); for /kaftest matrix
+-- The switch as saved in the current profile, and setting it (takes effect after a reload); for /kaftest matrix. A
+-- feature without a switch is always on and setting it does nothing.
 function features.GetSwitch(name)
     return IsOn(Get(name))
 end
 
 function features.SetSwitch(name, value)
-    addon.Settings.Set(Get(name).Switch, value and true or false)
+    local switch = Get(name).Switch
+    if switch then
+        addon.Settings.Set(switch, value and true or false)
+    end
 end

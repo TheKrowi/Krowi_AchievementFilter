@@ -21,7 +21,7 @@ function KrowiAF_TextFrameMixin:OnLoad()
     ButtonFrameTemplate_HideAttic(self)
     ButtonFrameTemplate_HidePortrait(self)
 
-    self.Input = addon.Gui.DataManager.NewTextBox(self, self.Inset)
+    self.Input = addon.Gui.TextFrame.NewTextBox(self, self.Inset)
 end
 
 function KrowiAF_TextFrameMixin:OnShow()

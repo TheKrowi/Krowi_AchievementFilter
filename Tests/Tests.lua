@@ -351,7 +351,13 @@ local function MatrixSuites()
 end
 
 local function MatrixSteps()
-    local list = addon.Features.List()
+    -- A feature without a switch is always on: no step turns it off or runs it alone
+    local list = {}
+    for _, feature in ipairs(addon.Features.List()) do
+        if feature.Switch then
+            tinsert(list, feature)
+        end
+    end
     local steps = {}
     local function Step(name, on, skipIdleMinute)
         local switches = {}

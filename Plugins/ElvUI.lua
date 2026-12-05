@@ -506,7 +506,7 @@ local function SkinDataManager()
 end
 
 local function SkinTextFrame()
-    hooksecurefunc(addon.Gui.DataManager, "GetTextFrame", function(...)
+    hooksecurefunc(addon.Gui.TextFrame, "Get", function(...)
         if KrowiAF_TextFrame.IsSkinned then
             return
         end
@@ -520,7 +520,7 @@ local function SkinTextFrame()
         frame.Input:SetTemplate("Transparent") -- the box's border, as ElvUI's Ace3 skin restyled the AceGUI box it replaced
         skins:HandleTrimScrollBar(frame.Input.ScrollBar)
         skins:HandleButton(frame.Button1)
-        frame.IsSkinned = true -- once: every Export, Import and debug export calls GetTextFrame
+        frame.IsSkinned = true -- once: every Export, Import and debug export calls Get
     end)
 end
 
