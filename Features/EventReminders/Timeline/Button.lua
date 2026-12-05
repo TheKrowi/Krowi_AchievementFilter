@@ -2,10 +2,12 @@ local _, addon = ...
 local timeline = addon.EventReminders.Timeline
 local L = addon.L
 
--- The event timeline's button on the achievement window's header, beside KAF's calendar button
--- (Gui/AchievementCalendar/Calendar.lua; docs/work/2026-12-05-event-timeline), made as that one is: a child of
--- AchievementFrame.Header, with no field set on Blizzard's frame and no hook. Anchored to the calendar button, it follows
--- that button's offset settings and needs none of its own. The skins place and dress it in their Event Reminders parts
+-- The event timeline's button on the achievement window's header (docs/work/2026-12-05-event-timeline), made as KAF's
+-- calendar button is (Gui/AchievementCalendar/Calendar.lua): a child of AchievementFrame.Header, with no field set on
+-- Blizzard's frame and no hook. On Retail it sits beside the calendar button, anchored to it, so it follows that button's
+-- offset settings and needs none of its own. Classic's header holds KAF's search box right of the calendar button, in
+-- Blizzard's dropdown inset (Gui/WindowFrames/Search/Search.lua), so there it sits right of the search box, at the
+-- header's right end (Krowi, 2026-12-05). The skins place and dress it in their Event Reminders parts
 -- (Plugins/<Plugin>/EventReminders.lua), which hook LoadButton. Made by the feature's AfterAchievementUI
 -- (EventReminders.lua), once.
 
@@ -56,7 +58,12 @@ function timeline.LoadButton()
     end
     local button = CreateFrame("Button", nil, AchievementFrame.Header)
     button:SetSize(40, 40) -- the calendar button's
-    button:SetPoint("LEFT", calendarButton, "RIGHT", 0, 0)
+    local searchBox = not addon.Util.IsModern and KrowiAF_SearchBoxFrame
+    if searchBox then
+        button:SetPoint("LEFT", searchBox, "RIGHT", 2, 0)
+    else
+        button:SetPoint("LEFT", calendarButton, "RIGHT", 0, 0)
+    end
     button:SetNormalTexture(RingTexture(button, 0, 0.390625))
     button:SetPushedTexture(RingTexture(button, 0.5, 0.890625))
     -- the clock over the calendar's page, traced by a dark circle; a skin with square buttons hides both rounds

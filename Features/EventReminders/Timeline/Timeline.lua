@@ -1257,6 +1257,7 @@ function Draw() -- the local declared with the window's state
     barCount = 0
     local inView = now >= viewStart and now < viewStart + span
     DrawGrid(inView and X(now) or nil)
+    local noteX = inView and math.max(labelWidth + 8, X(now) + 8) or labelWidth + 8 -- an empty lane's note right of the now line, not under it
     for _, lane in ipairs(lanes) do
         if lane.Shown then
             lane.Bars = 0
@@ -1283,6 +1284,8 @@ function Draw() -- the local declared with the window's state
                 row.Count:SetTextColor(0.85, 0.85, 0.85)
             end
             row.Mark:SetShown(lane.TrackedAchievements > 0)
+            row.Note:ClearAllPoints()
+            row.Note:SetPoint("LEFT", noteX, 0)
             if not known then
                 row.Note:SetText(note or L["Timeline Not Known"])
             elseif lane.Bars == 0 then
