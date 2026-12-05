@@ -418,6 +418,87 @@ local function CheckAreaPoiArgs(mapId, areaPoiId)
     end
 end
 
+-- Blizzard's calendar as Data/EventData.lua reads and moves it, for the calendar stories of the events and special suites
+-- (docs/work/2026-12-05-calendar-month-jump). The calendar shows whichever month C_Calendar has selected, which
+-- SetAbsMonth and SetMonth move (wow-ui-source Blizzard_Calendar.lua: CalendarFrame_Update reads GetMonthInfo). Today is a
+-- fixed day with one holiday on it, HolidayId, going on from yesterday to tomorrow. CalendarFrame exists once
+-- Blizzard_Calendar loads (SetLoaded; false, not nil, so no env answers it with a stub), and its Show selects today's
+-- month as CalendarFrame_OnShow does. With Secret on, every event's calendarType is a string only the model's
+-- canaccessvalue rejects, as on a restricted map (Tests/README.md: a secret keeps its type). C_Timer.After waits for
+-- RunTimers. Install puts the model into the env, Remove puts back what was there; Fresh runs Data/EventData.lua again
+-- through loadEventData, so a story starts with no cache and no refusal.
+local function ModelCalendar(env, addon, loadEventData)
+    local today = { year = 2027, month = 1, monthDay = 15, weekday = 6, hour = 12, minute = 0 }
+    local now = os.time({ year = today.year, month = today.month, day = today.monthDay, hour = today.hour, min = today.minute })
+    local secret = "a secret calendarType"
+    local model = { HolidayId = 141, Secret = false }
+    local selected, timers, saved
+    local frame = { shown = false }
+    function frame:IsShown() return self.shown end
+    local function Select(month, year) selected = { month = month, year = year } end
+    local function CalendarTime(t)
+        local d = os.date("*t", t)
+        return { year = d.year, month = d.month, monthDay = d.day, hour = d.hour, minute = d.min }
+    end
+    local function NumDayEvents(offset, monthDay)
+        local onToday = offset == 0 and selected.year == today.year and selected.month == today.month and monthDay == today.monthDay
+        return onToday and 1 or 0
+    end
+    local envNames = { "C_Calendar", "C_DateAndTime", "C_Timer", "CalendarFrame", "canaccessvalue", "GetServerTime", "KrowiAF_GetUtcOffsetSeconds" }
+    function model.Install()
+        saved = { env = {}, EventData = rawget(addon, "EventData"), GetSecondsSince = rawget(addon, "GetSecondsSince") }
+        for _, name in ipairs(envNames) do saved.env[name] = rawget(env, name) end
+        rawset(env, "C_Calendar", {
+            SetAbsMonth = function(month, year) Select(month, year) end,
+            SetMonth = function(offset)
+                local m = selected.month - 1 + offset
+                Select(m % 12 + 1, selected.year + math.floor(m / 12))
+            end,
+            GetMonthInfo = function() return { month = selected.month, year = selected.year } end,
+            GetNumDayEvents = NumDayEvents,
+            GetDayEvent = function(offset, monthDay, index)
+                if index ~= 1 or NumDayEvents(offset, monthDay) == 0 then return nil end
+                return { eventID = model.HolidayId, calendarType = model.Secret and secret or "HOLIDAY", title = "a holiday going on",
+                    startTime = CalendarTime(now - 86400), endTime = CalendarTime(now + 86400) }
+            end,
+        })
+        rawset(env, "C_DateAndTime", {
+            GetCurrentCalendarTime = function() return { year = today.year, month = today.month, monthDay = today.monthDay, weekday = today.weekday, hour = today.hour, minute = today.minute } end,
+            GetServerTimeLocal = function() return now end,
+        })
+        rawset(env, "C_Timer", { After = function(_, func) timers[#timers + 1] = func end })
+        rawset(env, "canaccessvalue", function(value) return value ~= secret end)
+        rawset(env, "GetServerTime", function() return now end)
+        addon.GetSecondsSince = function(t) -- Globals.lua's
+            return os.time({ year = t.year, month = t.month, day = t.monthDay, hour = t.hour, min = t.minute })
+        end
+    end
+    function model.Remove()
+        for _, name in ipairs(envNames) do rawset(env, name, saved.env[name]) end
+        addon.EventData, addon.GetSecondsSince = saved.EventData, saved.GetSecondsSince
+    end
+    function model.Fresh()
+        timers, model.Secret, frame.shown = {}, false, false
+        Select(today.month, today.year)
+        model.SetLoaded(true)
+        loadEventData()
+    end
+    function model.SetLoaded(on) rawset(env, "CalendarFrame", on and frame or false) end
+    function model.Show() -- the player opens the calendar
+        frame.shown = true
+        Select(today.month, today.year)
+    end
+    function model.Hide() frame.shown = false end
+    function model.Page(offset) env.C_Calendar.SetMonth(offset) end -- the calendar's arrows (CalendarFrame_OffsetMonth)
+    function model.MonthOffset() return (selected.year - today.year) * 12 + selected.month - today.month end
+    function model.RunTimers()
+        local due = timers
+        timers = {}
+        for _, func in ipairs(due) do func() end
+    end
+    return model
+end
+
 -------------------------------------------------------------------------------------------------
 -- Suites: each takes a built client and returns results, the scenario file and observations
 -------------------------------------------------------------------------------------------------
@@ -557,6 +638,34 @@ suites.special = function(c)
     function headless.SetExcludedShown(on) -- Options/Layout.lua's ShowExcludedCategory
         addon.Settings.Set("categories.excluded.show", on)
         if on then addon.SpecialCategories.LoadExcludedAchievements() else addon.ResetExcludedCategories() end
+    end
+    -- Time Limited's calendar stories: Blizzard's calendar with Data/EventData.lua run again for each, and a fake achievement
+    -- of the calendar's holiday. Its obtainable state follows Data/TemporaryObtainable.lua's rule for a holiday (no cached
+    -- occurrence reads as Past, docs/obtainability.md) in place of the real file, which needs the whole data load
+    headless.Calendar = ModelCalendar(env, addon, function() c.loadAddonFile("Data/EventData.lua") end)
+    local holidays = {}
+    addon.Data.TemporaryObtainable = { GetObtainableState = function(_, achievement)
+        local holidayId = holidays[achievement]
+        if holidayId then
+            return addon.EventData.GetNextEventOccurance(holidayId) and "Current" or "Past"
+        end
+    end }
+    function headless.AddHolidayAchievement(id, holidayId)
+        local achievement = addon.Objects.Achievement:New(id)
+        holidays[achievement] = holidayId
+        addon.Data.Achievements[id] = achievement
+        table.insert(addon.Data.AchievementIds, id)
+        return achievement
+    end
+    function headless.RemoveHolidayAchievement(achievement)
+        for _, category in ipairs(addon.SpecialCategories.TimeLimited) do
+            category:RemoveAchievement(achievement)
+        end
+        holidays[achievement] = nil
+        addon.Data.Achievements[achievement.Id] = nil
+        for i = #addon.Data.AchievementIds, 1, -1 do
+            if addon.Data.AchievementIds[i] == achievement.Id then table.remove(addon.Data.AchievementIds, i) end
+        end
     end
     return special.Run(headless), "Tests/SpecialCategories.lua", {}
 end
@@ -1639,6 +1748,12 @@ suites.events = function(c)
     function headless.Region() return env.GetCurrentRegion() end
     function headless.PoiName(id) return poiNames[id] end
     function headless.SetPoi(id, mapId, secondsLeft) pois[id] = mapId and { MapId = mapId, SecondsLeft = secondsLeft } or nil end
+    -- Blizzard's calendar for the CalendarMonth stories, each on Data/EventData.lua run again
+    headless.Calendar = ModelCalendar(env, addon, function()
+        local chunk = assert(loadstring(readFile(root .. "/Data/EventData.lua"), "@Data/EventData.lua"))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+    end)
     function headless.Restore()
         addon.EventReminders.EventScheduler.Reset()
         addon.EventReminders.EventScheduler.EnsureData()
