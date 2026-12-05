@@ -9,8 +9,8 @@ local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventRemi
 -- the order the game showed, each lasting 1800 s plus a few seconds, and one occurrence listed twice under its key, as
 -- the game lists every Aqir Invasion. In game the fixture replaces the scheduler cache for the run and the real data
 -- is read again after it; headlessly (.claude/tools/headless/run-tests.lua) the same fixture comes from a model of the
--- scheduler, on the real data load. The soup's scenarios read Community Feast: Next (4729) and Active (4731) at fixed
--- UTC times, with the widget absent, as anywhere outside the Azure Span. They read the player's region, so in game they
+-- scheduler, on the real data load. The soup's scenarios read Community Feast: Active (4731) at fixed UTC times, with
+-- the widget absent, as anywhere outside the Azure Span (its Next row is gone: no lead-up phases, Krowi, 2026-12-05). They read the player's region, so in game they
 -- SKIP outside Europe; the schedule of the other regions is checked directly on its own function.
 -- Kind:
 --   Surge: GetWorldEventDetails of Event at T0 + At; "no event" when no event is registered for the POI, "not active",
@@ -76,10 +76,6 @@ events.Scenarios = {
         Recorded = "none", Target = "none"},
     {Name = "curse-surge-duplicate-key", Kind = "Duplicates", Poi = 8939, RetailOnly = true,
         Recorded = "2", Target = "2"},
-    {Name = "soup-next-eu", Kind = "Soup", Event = 4729, At = soupAt, RetailOnly = true, -- 30 minutes before a cooking
-        Recorded = "not shown", Target = "not shown"},
-    {Name = "soup-next-soon-eu", Kind = "Soup", Event = 4729, At = soupAt + 1200, RetailOnly = true, -- 10 minutes before
-        Recorded = "ends in 600", Target = "ends in 600"},
     {Name = "soup-active-eu", Kind = "Soup", Event = 4731, At = soupAt + 1800 + 300, RetailOnly = true,
         Recorded = "ends in 600", Target = "ends in 600"},
     {Name = "soup-between-eu", Kind = "Soup", Event = 4731, At = soupAt, RetailOnly = true,
@@ -657,7 +653,7 @@ local function ForceToggles()
             saved.World[poi] = settings.GetEntry("eventReminders.worldEvents", poi)
             settings.SetEntry("eventReminders.worldEvents", poi, true)
         end
-        for _, id in ipairs({4729, 4731}) do
+        for _, id in ipairs({4731}) do
             saved.Widget[id] = settings.GetEntry("eventReminders.widgetEvents", id)
             settings.SetEntry("eventReminders.widgetEvents", id, true)
         end

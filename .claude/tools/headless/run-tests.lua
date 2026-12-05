@@ -1623,7 +1623,7 @@ suites.memory = function(c)
     AddEvent(worldEvents, enabledWorld, 7459, "Researchers Under Fire: Titan Lockdown")
     AddEvent(worldEvents, enabledWorld, 7553, "Dreamsurges: Thaldraszus")
     AddEvent(worldEvents, enabledWorld, 9001, "a world event on the POI's own timer")
-    AddEvent(widgetEvents, enabledWidget, 4729, "Community Feast")
+    AddEvent(widgetEvents, enabledWidget, 4731, "Community Feast")
     worldEvents[8938] = { Id = 8938, Name = "Curse Surges", Source = 1 } -- from the event scheduler model above; Event:New makes a row's false map nil
     enabledWorld[8938] = true
     addon.Data = { Events = { [1] = calendarEvents, [2] = widgetEvents, [3] = worldEvents } }
@@ -3512,14 +3512,21 @@ end
 -- None of it runs in game: saved-keys-unchanged sets every option, and a script the game cuts short between a set and its
 -- put-back ("script ran too long", Retail, 2026-11-25, on a 7 MB saved file) leaves a player's setting changed. In game,
 -- Compare-SavedSettings.ps1 checks a player's files instead, touching nothing.
+-- The event timeline spike (spike/2026-12-05-event-timeline) took six Retail toggles out with their events, the
+-- lead-up phases: Siege on Dragonbane Keep's Gathering (7267), the soup's Next (4729), Superbloom's Next (5157), the
+-- Archives' Next and Soon (5584, 5585) and Time Rift's Next (4992). The frozen old files still hold them, so the Retail
+-- counts below miss them: 12 values in the two profiles, 6 options, 6 map defaults.
 local settingsScenarios = {
     -- the old file (fixtures/settings-baseline-<client>.lua, write-settings-fixture.lua): the values each option reads in
     -- the profiles Default and Second, and the filter and search values, against those it was written with
-    {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=0",
-        Target = "default=0 second=0 filters=0 search=0 missing=0"},
+    {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=12",
+        Target = "default=0 second=0 filters=0 search=0 missing=12",
+        RecordedClassic = "default=0 second=0 filters=0 search=0 missing=0",
+        TargetClassic = "default=0 second=0 filters=0 search=0 missing=0"},
     -- the next login on what the logout save wrote, with the migrations done (Version 2): every option, filter, search
     -- toggle and sort list still reads as the old build read it, and nothing migrates again
-    {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
+    {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=12 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=12 sort=3,2,4,5,1 migrated-again=no",
+        RecordedClassic = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", TargetClassic = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
     -- the two profile systems on the settings store (docs/work/2026-11-25-settings-store, requirements 6-8): an options
     -- profile switch moves the options and fires the change events of the values that differ, keeps the filter profile and
     -- the account values; a filter profile switch re-points every tab's filters, makes the search results stale (the
@@ -3547,25 +3554,28 @@ local settingsScenarios = {
     -- for every option of the old code, the keys this build's row writes in KrowiAF_Settings when set are the keys the
     -- rename table gives its old paths: a row and a rename that disagree (two swapped keys) fail here, before the game.
     -- Until the rows name keys (plan step 7) no option writes KrowiAF_Settings. The Data Manager window's two options went
-    -- with it (docs/work/2026-12-05-data-manager): retired, not missing.
-    {Name = "renames-by-option", Recorded = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
-        Target = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
+    -- with it (docs/work/2026-12-05-data-manager): retired, not missing. The six lead-up toggles went with their events
+    -- (docs/work/2026-12-05-event-timeline): missing on Retail.
+    {Name = "renames-by-option", Recorded = "options=359 match=351 differ=0 none=0 missing=6 retired=2",
+        Target = "options=359 match=351 differ=0 none=0 missing=6 retired=2",
         RecordedClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2",
         TargetClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2"},
     -- every declaration's default equals the old default at its old path (requirement 5), by the rename table, on a
     -- whole-addon boot (the store not loaded yet, so a read gives the declared default): every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua: values, map entries, objects), the filters and search objects; no old
     -- default undeclared and no declared value without an old default; the two of the Data Manager's old window are retired
-    -- (docs/work/2026-12-05-data-manager)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
+    -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone
+    -- (docs/work/2026-12-05-event-timeline)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=0 filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=0 filters=same search=same",
         RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
         TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
-    -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager)
-    {Name = "rows-round-trip", Recorded = "options=357 back=357 differ=0", Target = "options=357 back=357 differ=0",
+    -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
+    -- lead-up toggles went (docs/work/2026-12-05-event-timeline)
+    {Name = "rows-round-trip", Recorded = "options=351 back=351 differ=0", Target = "options=351 back=351 differ=0",
         RecordedClassic = "options=253 back=253 differ=0", TargetClassic = "options=253 back=253 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.

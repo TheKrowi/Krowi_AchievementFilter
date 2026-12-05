@@ -61,32 +61,24 @@ schedules.Scenarios = {
     -- Siege on Dragonbane Keep: every two hours, EU on even hours, the others on odd ones
     {Name = "siege-active-eu", Kind = "Window", Event = 7104, At = hour + 100, Region = "EU", RetailOnly = true,
         Recorded = "ends in 3500", Target = "ends in 3500"},
-    {Name = "siege-gathering-eu", Kind = "Window", Event = 7267, At = hour - 1000, Region = "EU", RetailOnly = true,
-        Recorded = "ends in 1000", Target = "ends in 1000"},
-    {Name = "siege-gathering-us", Kind = "Window", Event = 7267, At = hour + 100, Region = "US", RetailOnly = true,
+    {Name = "siege-active-us", Kind = "Window", Event = 7104, At = hour + 3600 + 100, Region = "US", RetailOnly = true,
         Recorded = "ends in 3500", Target = "ends in 3500"},
+    {Name = "siege-between-us", Kind = "Window", Event = 7104, At = hour + 100, Region = "US", RetailOnly = true, -- the hour of gathering, no longer reminded of (Krowi, 2026-12-05)
+        Recorded = "not shown", Target = "not shown"},
     -- GetCurrentRegion() 4, Taiwan, which no family names: the families with one start everywhere, or one outside EU, show
-    {Name = "siege-gathering-tw", Kind = "Window", Event = 7267, At = hour + 100, Region = "TW", RetailOnly = true,
+    {Name = "siege-active-tw", Kind = "Window", Event = 7104, At = hour + 3600 + 100, Region = "TW", RetailOnly = true,
         Recorded = "ends in 3500", Target = "ends in 3500"},
     {Name = "time-rift-tw", Kind = "Window", Widget = true, Event = 4987, At = hour + 100, Region = "TW", RetailOnly = true,
         Recorded = "ends in 800", Target = "ends in 800"},
-    -- Time Rift: every hour at :00; Next in the 5 minutes before, Active up to 15 minutes
-    {Name = "time-rift-next", Kind = "Window", Widget = true, Event = 4992, At = hour - 200, Region = "EU", RetailOnly = true,
-        Recorded = "ends in 200", Target = "ends in 200"},
+    -- Time Rift: every hour at :00, Active up to 15 minutes
     {Name = "time-rift-active", Kind = "Window", Widget = true, Event = 4987, At = hour + 100, Region = "EU", RetailOnly = true,
         Recorded = "ends in 800", Target = "ends in 800"},
     {Name = "time-rift-between", Kind = "Window", Widget = true, Event = 4987, At = hour + 1000, Region = "EU", RetailOnly = true,
         Recorded = "not shown", Target = "not shown"},
-    -- Superbloom: every hour at :00; Next in the 15 minutes before, Active up to 20 minutes
-    {Name = "superbloom-next", Kind = "Window", Widget = true, Event = 5157, At = hour - 600, Region = "EU", RetailOnly = true,
-        Recorded = "ends in 600", Target = "ends in 600"},
+    -- Superbloom: every hour at :00, Active up to 22 minutes
     {Name = "superbloom-active", Kind = "Window", Widget = true, Event = 5323, At = hour + 100, Region = "EU", RetailOnly = true, -- up to 22 minutes
         Recorded = "ends in 1220", Target = "ends in 1220"},
-    -- The Big Dig (Azerothian Archives): every hour at :30; Next, then Soon in the last 5 minutes, Active up to 15 minutes
-    {Name = "big-dig-next", Kind = "Window", Widget = true, Event = 5584, At = hour + 1800 - 600, Region = "EU", RetailOnly = true,
-        Recorded = "ends in 300", Target = "ends in 300"},
-    {Name = "big-dig-soon", Kind = "Window", Widget = true, Event = 5585, At = hour + 1800 - 100, Region = "EU", RetailOnly = true,
-        Recorded = "ends in 100", Target = "ends in 100"},
+    -- The Big Dig (Azerothian Archives): every hour at :30, Active up to 15 minutes
     {Name = "big-dig-active", Kind = "Window", Widget = true, Event = 5592, At = hour + 1800 + 100, Region = "EU", RetailOnly = true,
         Recorded = "ends in 800", Target = "ends in 800"},
     -- Legion Assaults: 6 hours every 14.5 hours, one reminder without the zone (confirmed in game on 2026-10-21: the

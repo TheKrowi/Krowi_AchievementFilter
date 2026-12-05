@@ -279,6 +279,21 @@ function eventReminderAlertSystem:HideAlerts()
     end
 end
 
+-- While the event timeline is open (Timeline/Timeline.lua) the pop-ups stay out of its way, since it shows the same
+-- events (Krowi, 2026-12-05): the ones showing go, and new ones wait in the holder's queue until it closes. Pop-ups that
+-- follow another addon in AlertFrame only go; the game's own container is never told to wait.
+function eventReminderAlertSystem:HoldBack(hold)
+    if not self.Holder then
+        return
+    end
+    self.Holder:SetAlertsEnabled(not hold, "KrowiAF_EventTimeline") -- first, so a pop-up hidden below lets no queued one in
+    if hold then
+        for _, frame in self:EnumerateAlerts() do -- a list taken first, since hiding releases a frame from its pool
+            frame:Hide()
+        end
+    end
+end
+
 -- Placeholder reminders on copies of the player's enabled events, so the real ones keep their details, and only while
 -- one more can show, so none waits, also not while the game holds its alerts back (issue #364). worldFirst: the event
 -- list's Show me starts with the world events, the reminders' with the calendar ones. Returns how many it showed.

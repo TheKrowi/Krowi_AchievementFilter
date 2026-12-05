@@ -70,6 +70,7 @@ local function Start()
     end
     addon.Gui.EventReminderSideButtonSystem:Load()
     addon.Slots.DataManagerTabs.Add(eventReminders.EventObserver.DataManagerTab)
+    eventReminders.Timeline.Load() -- a spike: /kaftimeline on Retail (Timeline/Timeline.lua)
 end
 
 -- The side buttons on the achievement window, once it exists; Load left them unloaded when it was their anchor

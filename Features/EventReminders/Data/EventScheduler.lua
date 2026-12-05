@@ -40,6 +40,8 @@ local lastAttempt
 local inSchedulerCall -- an addon call into C_EventScheduler is running
 local stopped -- EVENT_SCHEDULER_UPDATE fired inside such a call, so the scheduler is left alone for the session
 local testing -- the events suite has its fixture in the cache; nothing refills it until Reset
+local others = {} -- [areaPoiID] = {Starts, Ends}: the scheduled events KAF has no row for, kept only once the event timeline asked (KeepOthers)
+local keepOthers
 
 -- The frame that hears the scheduler's update and the end of combat, made the first time it is needed, so loading the
 -- file makes nothing (docs/work/2026-11-12-event-reminders)
@@ -70,8 +72,7 @@ local function Watched()
 end
 
 -- Keeps the occurrences sorted by start: they arrive nearly sorted, so this moves almost nothing
-local function Insert(areaPoiId, startTime, endTime)
-    local s, e = starts[areaPoiId], ends[areaPoiId]
+local function Insert(s, e, startTime, endTime)
     local i = #s + 1
     while i > 1 and s[i - 1] > startTime do
         s[i], e[i] = s[i - 1], e[i - 1]
@@ -93,13 +94,27 @@ function eventScheduler.Fill(scheduledEvents)
         wipe(ends[areaPoiId])
         cursors[areaPoiId] = 1
     end
+    for _, other in next, others do
+        wipe(other.Starts)
+        wipe(other.Ends)
+    end
     local kept = 0
     for _, info in ipairs(scheduledEvents) do
         local areaPoiId = info.areaPoiID
-        if watching[areaPoiId] and not seenKeys[info.eventKey] then
-            seenKeys[info.eventKey] = true
-            Insert(areaPoiId, info.startTime, info.endTime)
-            kept = kept + 1
+        if not seenKeys[info.eventKey] then
+            if watching[areaPoiId] then
+                seenKeys[info.eventKey] = true
+                Insert(starts[areaPoiId], ends[areaPoiId], info.startTime, info.endTime)
+                kept = kept + 1
+            elseif keepOthers then
+                seenKeys[info.eventKey] = true
+                local other = others[areaPoiId]
+                if not other then
+                    other = {Starts = {}, Ends = {}}
+                    others[areaPoiId] = other
+                end
+                Insert(other.Starts, other.Ends, info.startTime, info.endTime)
+            end
         end
     end
     return kept
@@ -260,6 +275,53 @@ function eventScheduler.GetName(areaPoiId)
     return name
 end
 
+-- Every kept occurrence of the event that overlaps from to to, in order, as callback(start, end); false when nothing is
+-- kept for it yet. For the event timeline (Features/EventReminders/Timeline/Timeline.lua); it reads only what the
+-- reminders already asked the scheduler for.
+function eventScheduler.ForEachOccurrence(areaPoiId, from, to, callback)
+    local s, e = starts[areaPoiId], ends[areaPoiId]
+    if not s and others[areaPoiId] then
+        s, e = others[areaPoiId].Starts, others[areaPoiId].Ends
+    end
+    if not s or not s[1] then
+        return false
+    end
+    for i = 1, #s do
+        if s[i] >= to then
+            break
+        end
+        if e[i] > from then
+            callback(s[i], e[i])
+        end
+    end
+    return true
+end
+
+-- For the event timeline: from now on a read keeps the scheduled events KAF has no row for as well; while none is kept
+-- yet, one read is asked for now, under the reminders' own guards (no combat, no world map)
+function eventScheduler.KeepOthers()
+    keepOthers = true
+    if not Watched() or not source.Available() or stopped then
+        return
+    end
+    Listener():RegisterEvent("EVENT_SCHEDULER_UPDATE")
+    if not next(others) then
+        lastAttempt = nil -- the reminders' last read kept none of them
+    end
+    if not source.InCombat() then
+        Refill(source.Now())
+    end
+end
+
+-- Each kept scheduled event KAF has no row for, as callback(areaPoiID)
+function eventScheduler.ForEachOther(callback)
+    for areaPoiId, other in next, others do
+        if other.Starts[1] then
+            callback(areaPoiId)
+        end
+    end
+end
+
 function eventScheduler.CountOccurrences(areaPoiId)
     return starts[areaPoiId] and #starts[areaPoiId] or 0
 end
@@ -279,6 +341,10 @@ function eventScheduler.Reset()
         wipe(starts[areaPoiId])
         wipe(ends[areaPoiId])
         cursors[areaPoiId] = 1
+    end
+    for _, other in next, others do
+        wipe(other.Starts)
+        wipe(other.Ends)
     end
     wipe(unlisted)
     pendingSince, lastAttempt, testing = nil, nil, nil

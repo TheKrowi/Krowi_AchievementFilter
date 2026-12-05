@@ -11,6 +11,7 @@
     <Script file="AlertSystem.lua" />
     <Include file="SideButton\SideButton.xml" />
     <Script file="SideButtonSystem.lua" />
+    <Script file="Timeline\Timeline.lua" />
     <Include file="Menu\Files.xml" />
     <Script file="EventOptions.lua" />
     <Script file="Options.lua" />

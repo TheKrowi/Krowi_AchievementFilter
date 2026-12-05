@@ -5515,9 +5515,9 @@ ACH 16404 | patch=10.0.0
 ACH 16405 | patch=10.0.0
 ACH 16406 | patch=10.0.0
 ACH 16409 | patch=10.0.0
-ACH 16410 | patch=10.0.0 | events=World 7104,7267
-ACH 16411 | patch=10.0.0 | events=World 7104,7267
-ACH 16412 | patch=10.0.0 | events=World 7104,7267
+ACH 16410 | patch=10.0.0 | events=World 7104
+ACH 16411 | patch=10.0.0 | events=World 7104
+ACH 16412 | patch=10.0.0 | events=World 7104
 ACH 16419 | patch=10.0.0
 ACH 16423 | patch=10.0.0 | reward=Toy
 ACH 16424 | patch=10.0.0
@@ -5533,8 +5533,8 @@ ACH 16438 | patch=10.0.0
 ACH 16440 | patch=10.0.0
 ACH 16441 | patch=10.0.0
 ACH 16442 | patch=10.0.0
-ACH 16443 | patch=10.0.0 | reward=Title | events=Widget 4729,4731
-ACH 16444 | patch=10.0.0 | reward=Transmog | events=Widget 4729,4731
+ACH 16443 | patch=10.0.0 | reward=Title | events=Widget 4731
+ACH 16444 | patch=10.0.0 | reward=Transmog | events=Widget 4731
 ACH 16445 | patch=10.0.0
 ACH 16446 | patch=10.0.0 | reward=Title
 ACH 16447 | patch=10.0.0
@@ -5999,7 +5999,7 @@ ACH 18384 | patch=10.1.5 | reward=Pet | preview=PetSpeciesId 3555
 ACH 18471 | patch=10.1.5
 ACH 18539 | patch=10.1.5
 ACH 18542 | patch=10.1.0 | obtainable=[From PvE Season 10 .. Until PvE Season 10]
-ACH 18554 | patch=10.1.5 | reward=Toy | events=Widget 4987,4992
+ACH 18554 | patch=10.1.5 | reward=Toy | events=Widget 4987
 ACH 18556 | patch=10.1.5
 ACH 18557 | patch=10.1.5
 ACH 18558 | patch=10.1.5
@@ -6016,15 +6016,15 @@ ACH 18574 | patch=10.1.5 | obtainable=[From Event 1400 .. Until Event 1400] | ev
 ACH 18579 | patch=10.1.7 | obtainable=[From Event 372 .. Until Event 372] | events=Calendar 372
 ACH 18589 | patch=10.1.5
 ACH 18612 | patch=10.1.5
-ACH 18615 | patch=10.1.5 | events=Widget 4987,4992
+ACH 18615 | patch=10.1.5 | events=Widget 4987
 ACH 18616 | patch=10.1.5
-ACH 18635 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18636 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18637 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18638 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18639 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18640 | patch=10.1.5 | events=Widget 4987,4992
-ACH 18641 | patch=10.1.5 | events=Widget 4987,4992
+ACH 18635 | patch=10.1.5 | events=Widget 4987
+ACH 18636 | patch=10.1.5 | events=Widget 4987
+ACH 18637 | patch=10.1.5 | events=Widget 4987
+ACH 18638 | patch=10.1.5 | events=Widget 4987
+ACH 18639 | patch=10.1.5 | events=Widget 4987
+ACH 18640 | patch=10.1.5 | events=Widget 4987
+ACH 18641 | patch=10.1.5 | events=Widget 4987
 ACH 18642 | patch=10.1.5 | reward=Title | events=Calendar 1396,1398,1399
 ACH 18643 | patch=10.1.5 | reward=Transmog | events=Calendar 1396,1398,1399
 ACH 18644 | patch=10.1.5 | reward=Pet | preview=PetSpeciesId 4263 | events=Calendar 1396,1398,1399
@@ -6281,10 +6281,10 @@ ACH 19304 | patch=10.2.0 | reward=Title,Toy | pvp | obtainable=[From PvP Season 
 ACH 19306 | patch=10.2.0
 ACH 19307 | patch=10.2.0
 ACH 19309 | patch=10.2.0
-ACH 19310 | patch=10.2.0 | events=Widget 5157,5323
-ACH 19312 | patch=10.2.0 | events=Widget 5157,5323
-ACH 19313 | patch=10.2.0 | events=Widget 5157,5323
-ACH 19315 | patch=10.2.0 | events=Widget 5157,5323
+ACH 19310 | patch=10.2.0 | events=Widget 5323
+ACH 19312 | patch=10.2.0 | events=Widget 5323
+ACH 19313 | patch=10.2.0 | events=Widget 5323
+ACH 19315 | patch=10.2.0 | events=Widget 5323
 ACH 19316 | patch=10.2.0
 ACH 19317 | patch=10.2.0 | reward=Transmog
 ACH 19318 | patch=10.2.0 | reward=Title
@@ -6355,7 +6355,7 @@ ACH 19479 | patch=10.2.6 | reward=Mount | preview=MountId 1669
 ACH 19481 | patch=10.2.6 | reward=Mount | preview=MountId 1474
 ACH 19482 | patch=10.2.6 | reward=Mount | preview=MountId 1633
 ACH 19483 | patch=10.2.6 | reward=Mount | preview=MountId 1651
-ACH 19485 | patch=10.2.6 | reward=Mount | preview=MountId 1618 | events=Widget 4987,4992
+ACH 19485 | patch=10.2.6 | reward=Mount | preview=MountId 1618 | events=Widget 4987
 ACH 19486 | patch=10.2.6 | reward=Mount | preview=MountId 1614
 ACH 19489 | patch=11.0.0
 ACH 19490 | patch=10.2.6 | reward=Mount,Title,Transmog | pvp | obtainable=[From PvP Season 37 .. Until PvP Season 37] | preview=MountId 1822
@@ -6396,7 +6396,7 @@ ACH 19681 | patch=10.2.5 | obtainable=[From Event 1429 .. Until Event 1429] | ev
 ACH 19682 | patch=10.2.5 | obtainable=[From Event 1429 .. Until Event 1429] | events=Calendar 1429
 ACH 19683 | patch=10.2.5 | obtainable=[From Event 1429 .. Until Event 1429] | events=Calendar 1429
 ACH 19684 | patch=10.2.5 | obtainable=[From Event 1429 .. Until Event 1429] | events=Calendar 1429
-ACH 19685 | patch=10.2.5 | events=Widget 5584,5585,5592
+ACH 19685 | patch=10.2.5 | events=Widget 5592
 ACH 19704 | patch=11.0.0
 ACH 19716 | patch=11.0.0
 ACH 19719 | patch=10.2.5 | reward=HousingDecor | preview=HousingDecorId 857
@@ -6409,14 +6409,14 @@ ACH 19781 | patch=10.2.6 | reward=Title | obtainable=[From PvE Season 12 .. Unti
 ACH 19782 | patch=10.2.6 | reward=Mount | obtainable=[From PvE Season 12 .. Until PvE Season 12] | preview=MountId 2055
 ACH 19783 | patch=10.2.6 | obtainable=[From PvE Season 12 .. Until PvE Season 12]
 ACH 19785 | patch=10.2.6 | reward=Title | obtainable=[From PvE Season 12 .. Until PvE Season 12]
-ACH 19786 | patch=10.2.5 | events=Widget 5584,5585,5592
-ACH 19787 | patch=10.2.5 | events=Widget 5584,5585,5592
-ACH 19788 | patch=10.2.5 | events=Widget 5584,5585,5592
-ACH 19789 | patch=10.2.5 | events=Widget 5584,5585,5592
-ACH 19790 | patch=10.2.5 | reward=Title | events=Widget 5584,5585,5592
-ACH 19791 | patch=10.2.5 | events=Widget 5584,5585,5592
-ACH 19792 | patch=10.2.5 | reward=Pet | preview=PetSpeciesId 4411 | events=Widget 5584,5585,5592
-ACH 19793 | patch=10.2.5 | reward=Pet | preview=PetSpeciesId 4412 | events=Widget 5584,5585,5592
+ACH 19786 | patch=10.2.5 | events=Widget 5592
+ACH 19787 | patch=10.2.5 | events=Widget 5592
+ACH 19788 | patch=10.2.5 | events=Widget 5592
+ACH 19789 | patch=10.2.5 | events=Widget 5592
+ACH 19790 | patch=10.2.5 | reward=Title | events=Widget 5592
+ACH 19791 | patch=10.2.5 | events=Widget 5592
+ACH 19792 | patch=10.2.5 | reward=Pet | preview=PetSpeciesId 4411 | events=Widget 5592
+ACH 19793 | patch=10.2.5 | reward=Pet | preview=PetSpeciesId 4412 | events=Widget 5592
 ACH 19866 | patch=10.2.5 | events=Calendar 1462
 ACH 19871 | patch=10.2.7 | obtainable=[From Event 1514 .. Until Event 1514] | events=Calendar 1514,1515,1516,1525
 ACH 19872 | patch=10.2.7 | reward=Toy | obtainable=[From Event 1514 .. Until Event 1514] | events=Calendar 1514,1515,1516,1525
