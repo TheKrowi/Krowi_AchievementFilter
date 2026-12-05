@@ -618,14 +618,15 @@ function describe.Resets()
     timeline.ApplySettingsForTest() -- what the window's first open reads
     local movedFrame = State().Frame
     local _, _, _, movedX, movedY = movedFrame:GetPoint(1)
-    local moved = movedFrame:GetWidth() == 1000 and movedX == 200 and movedY == -300
+    -- rounded: the game snaps a frame to whole screen pixels, so at a UI scale such as 0.65 a width of 1000 reads 1000.4
+    local moved = Round(movedFrame:GetWidth()) == 1000 and Round(movedX) == 200 and Round(movedY) == -300
     timeline.ResetPosition()
     timeline.ResetSize()
     local frame = State().Frame
     local point, relativeTo, relativePoint, x, y = frame:GetPoint(1)
-    local placeBack = point == "TOP" and relativeTo == UIParent and relativePoint == "TOP" and x == defaults.X and y == defaults.Y
+    local placeBack = point == "TOP" and relativeTo == UIParent and relativePoint == "TOP" and Round(x) == defaults.X and Round(y) == defaults.Y
         and settings.Get("eventReminders.timeline.offsetX") == defaults.X and settings.Get("eventReminders.timeline.offsetY") == defaults.Y
-    local sizeBack = frame:GetWidth() == defaults.Width and settings.Get("eventReminders.timeline.width") == defaults.Width
+    local sizeBack = Round(frame:GetWidth()) == defaults.Width and settings.Get("eventReminders.timeline.width") == defaults.Width
         and settings.Get("eventReminders.timeline.height") == defaults.Height
     return ("moved and sized: %s; Reset Position: %s; Reset Size: %s"):format(moved and "yes" or "no", placeBack and "the default place" or "elsewhere",
         sizeBack and "the default size" or "another size")
