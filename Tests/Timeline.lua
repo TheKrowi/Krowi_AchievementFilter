@@ -674,24 +674,18 @@ local function RunScenario(env, scenario, observations)
     }
 end
 
--- The player's own state, read before the run: the window's six settings, the toggles of every lane's events, whether
--- the window shows
+-- The player's own state, read before the run: the window's six settings, whether it shows, and the toggle of every
+-- event the client has, not only of the lanes shown now: a holiday can be on or near only at the scenarios' time, and
+-- Prepare turns its lane's toggle on too
 local function Snapshot()
     local saved = {Settings = {}, Entries = {}}
     for _, key in ipairs(windowKeys) do
         saved.Settings[key] = addon.Settings.Get(key)
     end
-    local timeline = addon.EventReminders.Timeline
-    saved.Shown = timeline.IsShown()
-    if not State() then
-        timeline.Open() -- the window and its lanes, so their toggles can be read
-        timeline.Toggle()
-    end
-    for _, lane in ipairs(State().Lanes) do
-        for _, entry in ipairs(lane.Entries) do
-            for _, event in ipairs(entry.Events) do
-                tinsert(saved.Entries, {TrackKey(event), event.Id, addon.Settings.GetEntry(TrackKey(event), event.Id)})
-            end
+    saved.Shown = addon.EventReminders.Timeline.IsShown()
+    for _, eventType in next, KrowiAF.Enum.EventType do
+        for id, event in next, addon.Data.Events[eventType] or {} do
+            tinsert(saved.Entries, {TrackKey(event), id, addon.Settings.GetEntry(TrackKey(event), id)})
         end
     end
     return saved
@@ -1053,6 +1047,10 @@ local function Finish()
     banner:Hide()
     live.StepName = "restore"
     local restored, restoreError = pcall(function()
+        local state = State()
+        if state and state.EditMode then -- edit-click's; an open window keeps it until its next open
+            Click(state.EditButton, "OnClick")
+        end
         Restore(live.Saved)
         if AchievementWindowShown() ~= live.AchievementShown then
             ToggleAchievementWindow()
@@ -1065,6 +1063,7 @@ local function Finish()
     if not checked then
         Add("FAIL", "test error: " .. tostring(err))
     end
+    tinsert(live.Observations, "the run opened and closed the achievement window from addon code: /reload before entering combat")
     local finish, results, observations = live.Finish, live.Results, live.Observations
     live = nil
     finish(results, observations)

@@ -41,8 +41,9 @@ local game = {
 }
 local source = game
 
--- [[ Times as the player reads them: the realm's hours and minutes, and the day and month names from the game's own
--- translated lists, since Lua's date("%a %b") writes English on every client ]] --
+-- [[ Times as the player reads them: the hours and minutes of the player's own clock (date(), as the reminders' times),
+-- and the day and month names from the game's own translated lists, since Lua's date("%a %b") writes English on every
+-- client ]] --
 
 local function Clock(t)
     return date("%H:%M", t)
@@ -766,7 +767,11 @@ local function DrawGrid(nowX)
         labels[i]:Hide()
     end
     lineCount, labelCount = 0, 0
-    local t = math.ceil(viewStart / hour) * hour
+    -- the first whole hour of the player's clock: whole UTC hours fall at :30 in a half-hour time zone
+    local t = viewStart - tonumber(date("%M", viewStart)) * 60 - tonumber(date("%S", viewStart))
+    if t < viewStart then
+        t = t + hour
+    end
     while t < viewStart + span do
         local x = Snap(X(t))
         local hourOfDay = tonumber(date("%H", t))
@@ -1106,13 +1111,17 @@ local function Layout()
     emptyText:SetShown(index == 0)
 end
 
--- A lane per name group (the part before a colon) of the scheduled events KAF has no row for, after the Curse Surges
+-- A lane per name group (the part before a colon) of the scheduled events KAF has no row for, after the Curse Surges; on
+-- offer (Present) only while the scheduler lists one of its events, so an event whose season ended leaves no lane behind
 local schedulerLanes = {} -- [group] = lane
 local schedulerLaneCount = 0
 
 local function SyncSchedulerLanes()
     local scheduler = addon.EventReminders.EventScheduler
     local added = false
+    for _, lane in next, schedulerLanes do
+        lane.Present = false
+    end
     scheduler.ForEachOther(function(areaPoiId)
         local name = scheduler.GetName(areaPoiId)
         if not name then
@@ -1140,6 +1149,7 @@ local function SyncSchedulerLanes()
             lane.Has[areaPoiId] = true
             tinsert(lane.Ids, areaPoiId)
         end
+        lane.Present = true
     end)
     if added then
         Layout()
