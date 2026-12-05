@@ -2,13 +2,14 @@ local _, addon = ...
 addon.EventReminders.Timeline = {}
 local timeline = addon.EventReminders.Timeline
 
--- A spike from the 2026-12-05 event schedule analysis (no brief): the hours ahead of every recurring event KAF knows,
--- one lane per event, in a window of its own that /kaftimeline opens on Retail. The lanes read what the reminders use
--- (KAF's fixed schedules, Blizzard's event scheduler, the soup's computed times) and, on EU only, what the watcher saw
--- there for the families no schedule covers yet. A click on a bar or a lane's name does what a side button's does; a
--- right click sets which of the lane's events are tracked, the reminders' own per-event toggles, and the untracked ones
--- are left out until Show untracked. Its texts stay English until the design is settled. Nothing is made until the
--- window first opens; while it is shown it redraws every 30 s, and never while it is hidden.
+-- The event timeline (docs/work/2026-12-05-event-timeline): the hours ahead of every recurring event whose times KAF
+-- knows, one lane per event, and the calendar's holidays on or near, in a window of its own. The lanes read what the
+-- reminders use: KAF's fixed schedules, Blizzard's event scheduler, the soup's computed times, the core's calendar cache.
+-- A family whose times only the watcher learns (Theater Troupe, Dreamsurges, ...) has no lane until its times are known
+-- (Krowi, 2026-12-05). Mists has the holidays alone: KAF has no world events there. A click on a bar or a lane's name
+-- does what a side button's does; a right click sets which of the lane's events are tracked, the reminders' own
+-- per-event toggles, and the untracked ones are left out until Show untracked or Edit. Nothing is made until the window
+-- first opens; while it is shown it redraws every 30 s, and never while it is hidden.
 
 local hour, day, week = 3600, 86400, 604800
 local span = day -- the time the lanes show
@@ -20,16 +21,13 @@ local compactLaneHeight = 24 -- a row of one line, the name's, when the window's
 local laneHeight = defaultLaneHeight -- set by Layout from the window's height
 local frameWidth, frameHeight, minFrameWidth, maxFrameWidth = 1618, 883, 820, 2400 -- the default: the talent window's size and place (PlayerSpellsFrame)
 local chrome = 60 + 6 + axisHeight + 6 + 30 -- the window's height around the rows: title, axis, legend
-local euWeek0 = 1792555200 -- EU's weekly reset of Wednesday 2026-10-21, 04:00 UTC: week 0 of the watcher's sightings
-local eu = 3 -- GetCurrentRegion()
 
 local kinds = {
     Active = {Color = {1, 0.78, 0.25}, Text = {0.12, 0.08, 0}, Height = 18, Legend = "KAF's schedule"},
     Scheduler = {Color = {0.96, 0.52, 0.26}, Text = {0.14, 0.05, 0}, Height = 18, Legend = "Blizzard's scheduler"},
-    Seen = {Color = {0.33, 0.62, 0.98}, Text = {1, 1, 1}, Height = 18, Legend = "Seen on EU only"},
     Holiday = {Color = {0.42, 0.8, 0.46}, Text = {0.03, 0.12, 0.04}, Height = 18, Legend = "The calendar's holidays"},
 }
-local legendOrder = {"Holiday", "Active", "Scheduler", "Seen"}
+local legendOrder = {"Holiday", "Active", "Scheduler"} -- Mists shows the first alone: it has no schedules
 
 local function Event(id)
     local events = addon.Data.Events
@@ -74,34 +72,6 @@ local function FromSchedule(ids)
     end
 end
 
--- What the watcher saw on EU: a start every interval from anchor, the window from first to last relative to it; label(start,
--- cycle) returns its name and event id, or false where the cycle has none
-local function SeenOnEu(anchor, interval, first, last, label)
-    return function(from, to, add)
-        if GetCurrentRegion() ~= eu then
-            return false, "Only seen on EU so far"
-        end
-        local k = math.floor((from - last - anchor) / interval)
-        while true do
-            local c = anchor + k * interval
-            if c + first >= to then
-                break
-            end
-            if c + last > from then
-                local text, id
-                if label then
-                    text, id = label(c, k)
-                end
-                if text ~= false then
-                    add(c + first, c + last, "Seen", text, id)
-                end
-            end
-            k = k + 1
-        end
-        return true
-    end
-end
-
 local function FromScheduler(ids)
     return function(from, to, add)
         local scheduler = addon.EventReminders.EventScheduler
@@ -133,62 +103,27 @@ local function Feast(from, to, add)
     return true
 end
 
-local showIds = {[0] = 7943, 8078, 8076, 8079, 8077} -- the Next rows by hour mod 5, as seen on EU: The Wanderer, Forget Me Not, The Cruelty of Dornic, The Thraegar's Descent, The Rivals
-local covenantIds = {6991, 6989, 6990, 6992, 6989, 6991, 6992, 6990} -- by half-week from euWeek0, as seen on EU: Wednesdays Kyrian, Venthyr, Necrolord, Night Fae; Saturdays two weeks ahead
-local dreamsurgeIds = {[0] = 7553, 7556, 7555, 7554} -- by week mod 4 on EU: Thaldraszus, Waking Shores, Ohn'ahran Plains, Azure Span
-local fyrakkIds = {[0] = 7471, 7433} -- by week mod 2 on EU: Ohn'ahran Plains, Azure Span
-
--- A label for SeenOnEu from a list of event ids: the event's name and id
-local function Named(id)
-    return NamePart(id, 2), id
+-- Retail's lanes under a header per expansion (Expansion: the EXPANSION_NAME<n> number), newest expansion first and,
+-- within one, the newest event first: the reverse of the order KAF's Events tab adds them in (CategoryData_Events.lua;
+-- for Dragonflight 10.2.5, 10.2, 10.1.5, then 10.0). Only events whose times KAF knows have one (Krowi, 2026-12-05):
+-- Theater Troupe, Dreamsurges, Researchers Under Fire, Fyrakk Assaults, Primal Storms, Grand Hunts and the covenant and
+-- N'Zoth assaults get theirs when their times are confirmed. Blizzard's scheduled events that KAF has no row for get
+-- lanes of their own after the Curse Surges once the scheduler lists them (SyncSchedulerLanes), the holidays theirs on
+-- top (SyncHolidayLanes).
+local function RetailLanes()
+    return {
+        {Expansion = 11, NameId = 8936, IconId = 8936, SchedulerAnchor = true, Collect = FromScheduler({8936, 8937, 8938, 8939, 8940})},
+        {Expansion = 9, NameId = 5592, IconId = 5592, Collect = FromSchedule({{5592, "Active"}})}, -- 10.2.5
+        {Expansion = 9, NameId = 5323, IconId = 5323, Collect = FromSchedule({{5323, "Active"}})}, -- 10.2
+        {Expansion = 9, NameId = 4987, IconId = 4987, Collect = FromSchedule({{4987, "Active"}})}, -- 10.1.5
+        {Expansion = 9, NameId = 4731, IconId = 4731, Collect = Feast}, -- 10.0
+        {Expansion = 9, NameId = 7104, IconId = 7104, Collect = FromSchedule({{7104, "Active"}})}, -- 10.0
+        {Expansion = 7, NameId = 5964, IconId = 5964, Collect = FromSchedule({{5964, "Active", 2}, {5973, "Active", 2}, {5896, "Active", 2}, {5969, "Active", 2}, {5966, "Active", 2}, {5970, "Active", 2}})},
+        {Expansion = 6, NameId = 5175, IconId = 5175, Collect = FromSchedule({{5175, "Active"}})},
+    }
 end
 
-local covenantSchedule = FromSchedule({{6991, "Active", 2}, {6990, "Active", 2}, {6992, "Active", 2}, {6989, "Active", 2}})
-local covenantSeen = SeenOnEu(euWeek0, week / 2, 0, week / 2, function(_, k) return Named(covenantIds[k % 8 + 1]) end)
-local researchersSeen = SeenOnEu(1800, hour, 0, 1500, function(c)
-    if math.floor((c - euWeek0) / week) % 2 ~= 0 then
-        return false
-    end
-    return Named(7461)
-end)
-
-local function NotLearned(note)
-    return function()
-        return false, note
-    end
-end
-
--- The lanes under a header per expansion (Expansion: the EXPANSION_NAME<n> number), newest expansion first and, within
--- one, the newest event first: the reverse of the order KAF's Events tab adds them in (CategoryData_Events.lua; for
--- Dragonflight 10.2.5, 10.2, 10.1.5, 10.1, 10.0.7, then 10.0). Blizzard's scheduled events that KAF has no row for get
--- lanes of their own after the Curse Surges once the scheduler lists them (SyncSchedulerLanes).
-local lanes = {
-    {Expansion = 11, NameId = 8936, IconId = 8936, SchedulerAnchor = true, Collect = FromScheduler({8936, 8937, 8938, 8939, 8940})},
-    {Expansion = 10, NameId = 7943, IconId = 7943, Collect = SeenOnEu(0, hour, 0, 600, function(c) return Named(showIds[math.floor(c / hour) % 5]) end)},
-    {Expansion = 9, NameId = 5592, IconId = 5592, Collect = FromSchedule({{5592, "Active"}})}, -- 10.2.5
-    {Expansion = 9, NameId = 5323, IconId = 5323, Collect = FromSchedule({{5323, "Active"}})}, -- 10.2
-    {Expansion = 9, NameId = 7553, IconId = 7553, Collect = SeenOnEu(euWeek0, week, 0, week, function(_, k) return Named(dreamsurgeIds[k % 4]) end)}, -- 10.2
-    {Expansion = 9, NameId = 4987, IconId = 4987, Collect = FromSchedule({{4987, "Active"}})}, -- 10.1.5
-    {Expansion = 9, NameId = 7461, IconId = 7461, Collect = function(from, to, add) -- 10.1
-        local known, note = researchersSeen(from, to, add)
-        return known, known and "Zaqali Ruin Investigation week: its hourly time is not learned" or note
-    end},
-    {Expansion = 9, NameId = 7471, IconId = 7471, Collect = SeenOnEu(euWeek0, week, 0, week, function(_, k) return Named(fyrakkIds[k % 2]) end)}, -- 10.0.7
-    -- the storms' kind and zone at a time are not learned, so their bars belong to the lane: tracked while any storm is
-    {Expansion = 9, Name = "Primal Storms", IconId = 7221, Groups = {7221, 7222, 7223, 7224}, EntryPerGroup = true, Collect = SeenOnEu(3600, 3 * hour, 0, 2 * hour)}, -- 10.0
-    {Expansion = 9, NameId = 4731, IconId = 4731, Collect = Feast}, -- 10.0
-    {Expansion = 9, NameId = 7342, IconId = 7342, Collect = NotLearned("Times not learned yet: one sighting on EU")}, -- 10.0
-    {Expansion = 9, NameId = 7104, IconId = 7104, Collect = FromSchedule({{7104, "Active"}})}, -- 10.0
-    {Expansion = 8, NameId = 6991, IconId = 6991, Collect = function(from, to, add)
-        if GetCurrentRegion() == eu then
-            return covenantSeen(from, to, add)
-        end
-        return covenantSchedule(from, to, add), "Needs Chains of Domination chapter 2, or not learned for this region"
-    end},
-    {Expansion = 7, NameId = 6486, IconId = 6486, Collect = NotLearned("Order not learned yet: the watcher has never seen one")}, -- 8.3
-    {Expansion = 7, NameId = 5964, IconId = 5964, Collect = FromSchedule({{5964, "Active", 2}, {5973, "Active", 2}, {5896, "Active", 2}, {5969, "Active", 2}, {5966, "Active", 2}, {5970, "Active", 2}})},
-    {Expansion = 6, NameId = 5175, IconId = 5175, Collect = FromSchedule({{5175, "Active"}})},
-}
+local lanes = {} -- top to bottom: Retail's from RetailLanes when the window is made, the holidays' and the scheduler's as they come
 
 -- [[ Tracking: the per-event toggles of the options' Reminder events section, which a side button's Stop tracking clears
 -- too; one setting, so the reminders, the side buttons and this window agree. A lane's entries are the toggles of its
@@ -266,38 +201,23 @@ local function MakeEntries(lane)
         CollectCategories(lane)
         return
     end
-    local groups = {}
-    for _, id in ipairs(lane.Groups or {lane.NameId}) do
-        local event = Event(id)
-        if event then
-            groups[GroupOf(event)] = true
-        end
-    end
+    local named = lane.NameId and Event(lane.NameId)
+    local group = named and GroupOf(named)
     local found = {}
-    for _, eventType in ipairs({KrowiAF.Enum.EventType.World, KrowiAF.Enum.EventType.Widget}) do
-        for _, event in next, addon.Data.Events[eventType] do
-            if groups[GroupOf(event)] then
-                tinsert(found, event)
+    if group then
+        for _, eventType in ipairs({KrowiAF.Enum.EventType.World, KrowiAF.Enum.EventType.Widget}) do
+            for _, event in next, addon.Data.Events[eventType] do
+                if GroupOf(event) == group then
+                    tinsert(found, event)
+                end
             end
         end
     end
     table.sort(found, function(a, b) return a.Id < b.Id end)
-    local byGroup = {}
     for _, event in ipairs(found) do
         if not lane.EntryOf[event.Id] then
-            local entry
-            if lane.EntryPerGroup then
-                local group = GroupOf(event)
-                entry = byGroup[group]
-                if not entry then
-                    entry = {Events = {}, Label = group}
-                    byGroup[group] = entry
-                    tinsert(lane.Entries, entry)
-                end
-            else
-                entry = {Events = {}}
-                tinsert(lane.Entries, entry)
-            end
+            local entry = {Events = {}}
+            tinsert(lane.Entries, entry)
             Claim(lane, entry, event)
         end
     end
@@ -306,9 +226,6 @@ end
 
 -- The name a toggle shows: the game's for a scheduler event, as the options show it, else the part after the group's
 local function EntryLabel(entry)
-    if entry.Label then
-        return entry.Label
-    end
     local event = entry.Events[1]
     if event.Source == KrowiAF.Enum.EventSource.Scheduler then
         local name = addon.EventReminders.EventScheduler.GetName(event.Id)
@@ -327,9 +244,23 @@ local playerFaction -- KrowiAF.Enum.Faction's value for the player, read once pe
 local seen = {} -- the achievements a walk met, wiped per walk
 local trackedAchievements = {} -- [achievement id] = true, read once per redraw
 
+-- The mark of a tracked achievement: the map pin of Retail's tracker; Classic has no Waypoint-MapPin atlas, so its Track
+-- check box's tick (Blizzard_AchievementUI's AchievementCheckButtonTemplate)
+local markIcon = addon.Util.IsModern and "|A:Waypoint-MapPin-Tracked:14:14|a" or "|TInterface\\Buttons\\UI-CheckBox-Check:14:14|t"
+
+local function SetMark(texture)
+    if addon.Util.IsModern then
+        texture:SetAtlas("Waypoint-MapPin-Tracked")
+    else
+        texture:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+    end
+end
+
 local function ReadTrackedAchievements()
     wipe(trackedAchievements)
-    for _, id in ipairs(C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)) do
+    -- Classic's own list first: its Blizzard code calls C_ContentTracking too, for appearances (TrackingSlots.lua)
+    local ids = GetTrackedAchievements and {GetTrackedAchievements()} or C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)
+    for _, id in ipairs(ids) do
         trackedAchievements[id] = true
     end
 end
@@ -420,7 +351,7 @@ local function AddAchievementLines(lane, event)
     local shown = 0
     for _, name in ipairs(listTracked) do
         if shown < listMax then
-            GameTooltip:AddLine("|A:Waypoint-MapPin-Tracked:14:14|a " .. name, 1, 1, 1)
+            GameTooltip:AddLine(markIcon .. " " .. name, 1, 1, 1)
             shown = shown + 1
         end
     end
@@ -472,7 +403,7 @@ local function UpdateTracking()
     return changed, untracked
 end
 
--- A bar's tracking: its event's, or the lane's for a bar without one (the storms)
+-- A bar's tracking: its event's, or the lane's for a bar KAF has no toggle for (a scheduled event KAF has no row for)
 local function BarTracked(lane, id)
     local entry = id and lane.EntryOf[id]
     if entry then
@@ -829,11 +760,7 @@ end
 
 local function WeekText(now)
     local untilReset = C_DateAndTime.GetSecondsUntilWeeklyReset()
-    local reset = untilReset and ("Weekly reset " .. date("%a %H:%M", math.floor((now + untilReset + 30) / 60) * 60)) or "" -- to the nearest minute: the game counts a second short
-    if GetCurrentRegion() ~= eu then
-        return reset .. ".   The blue lanes are only known on EU so far."
-    end
-    return reset
+    return untilReset and ("Weekly reset " .. date("%a %H:%M", math.floor((now + untilReset + 30) / 60) * 60)) or "" -- to the nearest minute: the game counts a second short
 end
 
 -- [[ The line under each lane's name: the occurrence going on, else the next start, within a week ]] --
@@ -954,7 +881,7 @@ local function MakeLane(lane)
     row.Mark = row:CreateTexture(nil, "OVERLAY")
     row.Mark:SetSize(14, 14)
     row.Mark:SetPoint("RIGHT", row.Count, "LEFT", -2, 0)
-    row.Mark:SetAtlas("Waypoint-MapPin-Tracked")
+    SetMark(row.Mark)
     row.Mark:Hide()
     row.Name = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     row.Name:SetPoint("BOTTOMLEFT", row, "LEFT", 38, 1)
@@ -1220,7 +1147,9 @@ end
 
 local function SyncHolidayLanes(now)
     if CalendarFrame and CalendarFrame:IsShown() then
-        return -- the cache could be built again, which moves the month the player looks at; the lanes stay as they are
+        -- the core's cache waits while Blizzard's calendar is open, so as not to move its month (Data/EventData.lua,
+        -- docs/work/2026-12-05-calendar-month-jump); the lanes stay as they are instead of going while it waits
+        return
     end
     local ahead = addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * day
     local added = false
@@ -1361,8 +1290,8 @@ end
 
 local function MakeLegend()
     local x = 14
-    for _, key in ipairs(legendOrder) do
-        local style = kinds[key]
+    for i = 1, addon.Util.IsMainline and #legendOrder or 1 do
+        local style = kinds[legendOrder[i]]
         local swatch = frame:CreateTexture(nil, "OVERLAY")
         swatch:SetSize(14, style.Height == 8 and 6 or 10)
         swatch:SetPoint("LEFT", frame, "BOTTOMLEFT", x, 15)
@@ -1479,6 +1408,9 @@ local function Make()
     frame.ResizeButton:SetFrameLevel(frame:GetFrameLevel() + 600) -- above the border's own levels
     frame.ResizeButton:Init(frame, minFrameWidth, FrameHeight(minLaneHeight), maxFrameWidth, FrameHeight(maxLaneHeight))
 
+    if addon.Util.IsMainline then
+        lanes = RetailLanes()
+    end
     for _, lane in ipairs(lanes) do
         MakeLane(lane)
     end
@@ -1499,8 +1431,10 @@ local function Make()
 
     frame:SetScript("OnShow", function()
         addon.Gui.EventReminderAlertSystem:HoldBack(true) -- the pop-ups wait while the timeline shows the same events
-        addon.EventReminders.EventScheduler.EnsureData()
-        addon.EventReminders.EventScheduler.KeepOthers() -- Blizzard's scheduled events KAF has no row for, for lanes of their own
+        if addon.Util.IsMainline then -- Blizzard's event scheduler is Retail's
+            addon.EventReminders.EventScheduler.EnsureData()
+            addon.EventReminders.EventScheduler.KeepOthers() -- Blizzard's scheduled events KAF has no row for, for lanes of their own
+        end
         Render()
         ticker = C_Timer.NewTicker(30, Render)
     end)
@@ -1522,11 +1456,8 @@ function timeline.Toggle()
     frame:SetShown(not frame:IsShown())
 end
 
--- At the feature's start, Retail only: the slash command, which makes the window when it first opens
+-- At the feature's start: the slash command, which makes the window when it first opens
 function timeline.Load()
-    if not addon.Util.IsMainline then
-        return
-    end
     SLASH_KAFTIMELINE1 = "/kaftimeline"
     SlashCmdList.KAFTIMELINE = timeline.Toggle
 end
