@@ -1,6 +1,6 @@
 # Brief: The Data Manager becomes a feature, redesigned, and no box in it deletes data without the player knowing
 Asked by Krowi (maintainer), 2026-12-05. Source: the deep dive's work item 1 ([docs/backlog.md](../../backlog.md), "Ask before wiping data", its Data Manager part), rows 35 and 39 of [docs/codebase-analysis.md](../../codebase-analysis.md), and the 106 split (Data Manager is step 9 on the [split page](https://claude.ai/artifact/3K1pLezZFEFh4gcXkuVWKt)).
-Status: signed (Krowi, 2026-12-05)
+Status: done (signed by Krowi 2026-12-05; merged through [#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462); the CurseForge export and deletion after the merge are recorded on that PR)
 
 ## What you want and why
 The Data Manager was an afterthought: a window, opened by clicking the achievement points in the window's header, where a player manages the characters the addon has seen and what each one shows in the tooltips. Krowi wants it split out as a feature now, its data-loss trap fixed, and redone: a window that resizes, that is easier to understand, with an explanation of what each column does, and if possible no separate window at all but a section of the options window.

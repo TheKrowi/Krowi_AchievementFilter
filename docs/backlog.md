@@ -2,6 +2,13 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the Data Manager split (2026-12-05, docs/work/2026-12-05-data-manager)
+
+Three minor findings of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there.
+- **The Points column stays as drawn** while the Data Manager section is open: an achievement earned meanwhile shows only once the section is drawn again (another section and back, or a search). The old window refreshed on the earn. The section registers no event (`Features/DataManager/Options.lua`); a refresh would be a background job with its `Check-Repo.jobs` line.
+- **The Delete question still advises Ignore** "if you don't want to see this character" (`L["Are you sure you want to delete character?"]`, `Localization/enUS.lua:99`, and its translations). Ignore never took a character out of the list; under decision 2C it deletes only the progress. A new text needs every locale file in the same change.
+- **Two comments in `Features/EventReminders/Data/EventObserver.lua` (246, 302) name the deleted `Gui/DataManager/Frame/FrameMixin.lua`**; the log now opens from the section's debug rows in the core text window (`Gui/TextFrame/`). Left to the Event reminder schedules work, which edits that file.
+
 ## From the deep dive (2026-12-04)
 
 The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`. Six work items cover the player-visible ones, in this order (Krowi chose to record them first, 2026-12-04):
@@ -38,7 +45,7 @@ Krowi split the move off Ace3 into work items, unused libraries first, then AceG
 
 ## From leaving AceGUI (2026-11-25, docs/work/2026-11-25-leave-acegui)
 
-Two weaknesses of the Data Manager's character import, older than this work (its code review). The import moved unchanged into `addon.Gui.DataManager.ImportCharacter` (`Gui/DataManager/DataManager.lua`).
+Two weaknesses of the Data Manager's character import, older than this work (its code review). The import moved unchanged into `addon.Gui.DataManager.ImportCharacter` (`Gui/DataManager/DataManager.lua`), and since docs/work/2026-12-05-data-manager is `addon.DataManager.ImportCharacter` (`Features/DataManager/Transfer.lua`).
 - **Done** in docs/work/2026-12-04-data-manager-import: the import now checks an export's shape before it writes anything (`IsCharacterExport`, `Gui/DataManager/DataManager.lua`), refuses the logged-in character and asks before replacing one in the list. The first two items below are kept as the record of what was asked.
 - **A string that decodes but is no character export throws a Lua error** and can leave the saved data half written. `ImportCharacter` checks only that decoding, decompressing and deserializing worked, then reads `data.Guid`, `data.Completed` and `data.NotCompleted`. The guard: return false unless `data` is a table with a string `Guid`, a table `Character` and tables `Completed` and `NotCompleted`.
 - **An import replaces a character that is already in the list without asking.** It overwrites `CharacterList[guid]`, and `SetNotEarnedBy` resets that character's progress before writing the export's (`Data/SavedData/AchievementData.lua:71-84`), so an older export of an existing character, the logged-in one included, rolls its progress back. The guard: refuse the logged-in character, and ask before replacing one in the list.
