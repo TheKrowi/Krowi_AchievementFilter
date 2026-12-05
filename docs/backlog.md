@@ -5,7 +5,10 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 ## From the deep dive (2026-12-04)
 
 The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`. Six work items cover the player-visible ones, in this order (Krowi chose to record them first, 2026-12-04):
-1. **Ask before wiping data** (row 35): Ignore, Copy From, Reset Profile, Clear all, Include all. Reset, Clear all and Include all need a Krowi_Options change first.
+1. **Ask before wiping data** (row 35), in three parts (Krowi, 2026-12-05):
+   - **Krowi_Options:** Copy From and Reset Profile, on both Profiles pages. Krowi sees the profile actions as the library's; whether the library only lets an `execute` row ask, or takes over the Profiles page that `Options/Window/Source.lua` (`ProfileOptions`) builds on the settings store today, is still open. Reset is an `execute` row, which cannot ask yet; Copy From is a `select` row, which can already ask through `Confirm`, as Delete a Profile does. The library part is done in `Krowi_Libraries\Krowi_Options`, with its own work folder there.
+   - **The core:** Clear all (Categories > Watch List) and Include all (Categories > Excluded), as one change. Both are `execute` rows, so it waits for the Krowi_Options part's release.
+   - **The Data Manager split:** Ignore (a character's row), done inside that split, not on its own. The split has not started on 2026-12-05 (`Features/` holds four features, `Gui/DataManager/` is still core); Data Manager is eighth in the order on the [split research page](https://claude.ai/artifact/3K1pLezZFEFh4gcXkuVWKt).
 2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first.
 3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51).
 4. **Error isolation** (rows 41, 42, 43).
