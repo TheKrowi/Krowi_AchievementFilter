@@ -793,7 +793,7 @@ local function Sections()
                 { Group = settings .. "General.args.Style" },
             } },
             { Header = L["Event Timeline"], Entries = {
-                { Group = settings .. "Timeline.args.Window", Buttons = { Open = L["Timeline Open"], ResetPosition = L["Reset"], ResetSize = L["Reset"] } },
+                { Group = settings .. "Timeline.args.Window", Buttons = { Open = L["Timeline Open"], ResetPosition = L["Timeline Reset"], ResetSize = L["Timeline Reset"] } },
             } },
             { Header = L["Time display"], Entries = {
                 { Group = settings .. "General.args.TimeDisplay" },

@@ -107,6 +107,17 @@ local function Inherited(chain, field)
     return nil
 end
 
+-- AceConfig's confirm: the question the window asks before the option runs or takes a value (Krowi_Options' Confirm),
+-- from the node's confirm function, called as AceConfig calls it, or else its confirmText or its name
+-- (docs/work/2026-12-05-ask-before-wiping: Clear all, Include all). NewOption gives it only to an option whose node has a
+-- confirm: the library asks whenever an option has a Confirm, a dropdown too (RowMixins.lua), so it is no method of
+-- every option.
+local function Confirm(self, value)
+    local confirm = self.Node.confirm
+    if type(confirm) == "function" then return confirm(self.Info, value) end
+    return self.Node.confirmText or self:GetLabel()
+end
+
 function source.NewOption(path, node, chain, keys, entry)
     entry = entry or {}
     local option = setmetatable({
@@ -128,6 +139,7 @@ function source.NewOption(path, node, chain, keys, entry)
         option.Indent = option.Indent or 1
     end
     option.ShowIfPath = entry.ShowIf
+    if node.confirm then option.Confirm = Confirm end
     return option
 end
 
@@ -275,58 +287,6 @@ function source.NewKeyOption(label, slots)
     return option
 end
 
--- --- profiles, on the settings store's two profile systems (docs/work/2026-11-25-settings-store) ------------------
-local Custom = setmetatable({}, { __index = Option })
-Custom.__index = Custom
-
-function Custom:GetLabel() return self.Label end
-function Custom:GetDescription() return self.Desc or "" end
-function Custom:GetNeedsReload() return self.NeedsReload == true end
-function Custom:GetButtonText() return self.Button or self.Label end
-function Custom:Get() return self.GetFunc and self.GetFunc() end
-function Custom:Set(value) if self.SetFunc then self.SetFunc(value) end end
-function Custom:CanSet() return self.SetFunc ~= nil end
-function Custom:IsHidden() return false end
-function Custom:IsDisabled() return self.DisabledFunc and self.DisabledFunc() or false end
-function Custom:GetValues() return self.ValuesFunc and self.ValuesFunc() or {} end
-function Custom:GetDefault() return false end
-function Custom:IsChanged() return false end
-function Custom:Reset() end
-
-local function ProfileOptions(database)
-    local system = database == "Filters" and "filters" or "options"
-    local settings = addon.Settings
-    local L = addon.L
-    local function Profiles(excludeCurrent)
-        local list = {}
-        local current = settings.CurrentProfile(system)
-        for _, name in ipairs(settings.Profiles(system)) do
-            if not (excludeCurrent and name == current) then list[#list + 1] = { name, name } end
-        end
-        table.sort(list, function(a, b) return a[1] < b[1] end)
-        return list
-    end
-    local function New(fields)
-        fields.Id = "profiles." .. database .. "." .. fields.Key
-        -- Every options profile action lights the reload bar: one can turn features on or off, which takes a reload
-        -- (Features.lua, docs/work/2026-11-08-feature-split-poc); the filters' profiles hold no switch
-        fields.NeedsReload = database ~= "Filters"
-        return setmetatable(fields, Custom)
-    end
-    return {
-        New{ Key = "current", Type = "select", Label = L["Current profile"], GetFunc = function() return settings.CurrentProfile(system) end,
-            SetFunc = function(name) settings.SetProfile(system, name) end, ValuesFunc = function() return Profiles(false) end },
-        New{ Key = "new", Type = "input", Label = L["New profile"], GetFunc = function() return "" end,
-            SetFunc = function(name) if name and name ~= "" then settings.SetProfile(system, name) end end },
-        New{ Key = "copy", Type = "select", Label = L["Copy From"], Placeholder = L["Choose a profile"], GetFunc = function() return nil end,
-            SetFunc = function(name) settings.CopyProfile(system, name) end, ValuesFunc = function() return Profiles(true) end },
-        New{ Key = "delete", Type = "select", Label = L["Delete a Profile"], Placeholder = L["Choose a profile"], GetFunc = function() return nil end,
-            SetFunc = function(name) settings.DeleteProfile(system, name) end, ValuesFunc = function() return Profiles(true) end,
-            Confirm = function(_, name) return L["Delete a Profile"] .. ": " .. name .. "?" end }, -- AceDBOptions asked too
-        New{ Key = "reset", Type = "execute", Label = L["Reset Profile"], Button = L["Reset"], SetFunc = function() settings.ResetProfile(system) end },
-    }
-end
-
 -- --- options by path, built once per session -------------------------------------------------------------------
 local byPath = {}
 function source.OptionAt(path, entry)
@@ -343,7 +303,7 @@ end
 
 -- --- expanding map entries into elements -------------------------------------------------------------------------
 -- Elements: { Kind = "Header"|"SubHeading"|"Note", Text } | { Kind = "Option", Option, With } | { Kind = "Sub", Text, Members }
--- | { Kind = "Grid", Columns, Rows } | { Kind = "TabList", Items } | { Kind = "Profiles", Database }
+-- | { Kind = "Grid", Columns, Rows } | { Kind = "TabList", Items }, and what an Elements group makes (the profile sets' Profiles)
 local skippedKeys = { SelectAll = true, DeselectAll = true }
 
 local function Leaves(groupPath, header)
@@ -512,10 +472,6 @@ local function AddGroup(elements, group, notesAdded)
         elements[#elements + 1] = Grid(group)
     elseif group.Kind == "TabList" then
         elements[#elements + 1] = TabList(group)
-    elseif group.Kind == "Profiles" then
-        for _, option in ipairs(ProfileOptions(group.Database)) do
-            elements[#elements + 1] = { Kind = "Option", Option = option }
-        end
     else
         local before = #elements
         for _, entry in ipairs(group.Entries) do

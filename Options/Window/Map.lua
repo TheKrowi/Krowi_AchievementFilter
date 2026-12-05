@@ -196,8 +196,9 @@ addon.Options.Window.Map = {
             { Kind = "EachChild", Group = "Plugins" },
         } },
         { Id = "profiles", Name = addon.Util.L["Profiles"], Card = L["Card Profiles"], CardIcon = "Interface\\Icons\\INV_Misc_Book_09", Groups = {
-            { Header = L["Settings profile"], Kind = "Profiles", Database = "Options" },
-            { Header = L["Filters profile"], Kind = "Profiles", Database = "Filters" },
+            -- Krowi_Options' Profiles element, one per set (Options/Profiles.lua; docs/work/2026-12-05-ask-before-wiping)
+            { Header = L["Settings profile"], Kind = "Elements", Elements = function() return addon.Options.Profiles.Elements("Options") end },
+            { Header = L["Filters profile"], Kind = "Elements", Elements = function() return addon.Options.Profiles.Elements("Filters") end },
         } },
         { Id = "advanced", Name = L["Advanced"], Card = L["Card Advanced"], CardIcon = "Interface\\Icons\\INV_Misc_Wrench_01", Groups = {
             { Header = L["Debug"], Entries = {
