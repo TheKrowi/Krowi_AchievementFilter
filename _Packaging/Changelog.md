@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - The character you are logged in with can no longer be deleted in the Data Manager
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
+- Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in
 - Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
 
 ## 107.1 - 2026-12-04

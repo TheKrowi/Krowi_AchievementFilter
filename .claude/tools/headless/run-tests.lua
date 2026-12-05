@@ -3211,6 +3211,19 @@ local loaderScenarios = {
     -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
     -- and whether the categories list still holds the tab before's categories
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
+    -- "Required for" (docs/work/2026-12-05-required-for): achievement 1, a criterion of achievement 2, asked for the
+    -- achievements it is required for. Before the fix, asked while the login's cache walk ran, it was stored empty and
+    -- stayed so until /reload ("during=0 after=0", row 40 of docs/codebase-analysis.md, found in the 2026-12-04 deep
+    -- dive; reproduced headlessly, no client was available on 2026-12-05). It now reads only a finished walk's list
+    {Name = "required-for-during-walk", Recorded = "during=0 after=1", Target = "during=0 after=1"},
+    -- asked before the login starts the walk: whether the question started it ("walk=started after=0" before the fix),
+    -- and the answer once the walk is done
+    {Name = "required-for-before-walk", Recorded = "walk=not started after=1", Target = "walk=not started after=1"},
+    -- asked while the Data Manager walks again (Ignore unticked for the logged-in character), the login's walk done:
+    -- "during=0 after=0" before the fix; it now reads the walk that finished before
+    {Name = "required-for-during-rebuild", Recorded = "during=1 after=1", Target = "during=1 after=1"},
+    -- asked only after the walk: right before the fix too
+    {Name = "required-for-after-walk", Recorded = "after=1", Target = "after=1"},
 }
 
 suites.loader = function(c)
@@ -3270,8 +3283,89 @@ suites.loader = function(c)
         end
         return table.concat(parts, " ")
     end
+    -- The achievement cache's walk (Data/AchievementCache.lua) over two achievements, 1 a criterion (type 8) of 2, and
+    -- GetRequiredForIds (Objects/Achievement.lua) on the real load state. Every achievement runs over the walk's time
+    -- budget, so it yields after each one and its helper frame's OnUpdate resumes it, as each frame does in the game;
+    -- the login's walk triggers the load state at its end the way Data/Data.lua does
+    local function RequiredForWalk()
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local clock, frames = 0, {}
+        env.UnitGUID = function() return "Player-1-00000001" end
+        env.C_CVar = { GetCVar = function() return nil end }
+        env.GetFrameRate = function() return 60 end
+        env.debugprofilestop = function() clock = clock + 1000 return clock end
+        env.CallErrorHandler = function(err) return err end
+        env.GetAchievementNumCriteria = function(id) return id == 2 and 1 or 0 end
+        env.GetAchievementCriteriaInfo = function(id) if id == 2 then return "Achievement 1", 8, false, 0, 1, "", 0, 1 end end
+        local createFrame = env.CreateFrame
+        env.CreateFrame = function(...) local frame = createFrame(...) frames[#frames + 1] = frame return frame end
+        addon.GetAchievementInfoTable = function(id)
+            if id == 1 or id == 2 then return { Id = id, Exists = true, Flags = { IsAccountWide = true } } end
+            return { Flags = {} } -- an id the game does not know
+        end
+        addon.Data = { Achievements = {}, AchievementIds = { 1, 2 }, SortAchievementIds = function() end,
+            AddAchievementIfNil = function(id) return false, addon.Data.Achievements[id] end,
+            SavedData = { CharacterData = { Upsert = function() return {} end }, AchievementData = { IgnoreAchievement = function() return false end } } }
+        addon.Objects = {}
+        client.loadAddonFile("Data/LoadState.lua")
+        client.loadAddonFile("Data/AchievementCache.lua")
+        client.loadAddonFile("Objects/Achievement.lua")
+        local helper = frames[1]
+        local w = {}
+        function w.Started() return helper:GetScript("OnUpdate") ~= nil end
+        function w.StartLogin() addon.BuildCacheAsync(function() addon.LoadState.TriggerOnCacheBuilt() end) end
+        function w.StartRebuild() addon.ResetCache() addon.BuildCacheAsync(function() end) end -- the Data Manager's (Features/DataManager/Characters.lua)
+        function w.Finish()
+            local steps = 0
+            while w.Started() do
+                helper:GetScript("OnUpdate")(helper)
+                steps = steps + 1
+                assert(steps < 100000, "the walk does not end")
+            end
+        end
+        function w.Ask() -- a new achievement object each time, as one hovered for the first time
+            local achievement = addon.Objects.Achievement:New(1)
+            addon.Data.Achievements[1] = achievement
+            return #achievement:GetRequiredForIds(), achievement
+        end
+        return w
+    end
 
     local reads = {
+        ["required-for-during-walk"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            assert(w.Started(), "the walk ended in its first slice")
+            local during, achievement = w.Ask()
+            w.Finish()
+            return ("during=%d after=%d"):format(during, #achievement:GetRequiredForIds())
+        end,
+        ["required-for-before-walk"] = function()
+            local w = RequiredForWalk()
+            local _, achievement = w.Ask()
+            local started = w.Started()
+            w.Finish()
+            w.StartLogin()
+            w.Finish()
+            return ("walk=%s after=%d"):format(started and "started" or "not started", #achievement:GetRequiredForIds())
+        end,
+        ["required-for-during-rebuild"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            w.Finish()
+            w.StartRebuild()
+            assert(w.Started(), "the rebuild ended in its first slice")
+            local during, achievement = w.Ask()
+            w.Finish()
+            return ("during=%d after=%d"):format(during, #achievement:GetRequiredForIds())
+        end,
+        ["required-for-after-walk"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            w.Finish()
+            return ("after=%d"):format((w.Ask()))
+        end,
         ["task-error-later-groups"] = function()
             local r = Runner(true)
             r.Load(r.Groups())
