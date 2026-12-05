@@ -26,7 +26,17 @@ The agent's working file. No gate unless a layer adds one.
 - 2026-12-05: brief signed by Krowi. Scenarios committed first (ed5b8de3): headless `loader` on Retail and Classic, 17 passed with the three `required-for-*` targets open (`during=0 after=0`, `walk=started after=0`, `during=0 after=0`), the control met.
 - 2026-12-05: fix (c3b1ffe8). Run once with the old `Recorded`: the three FAIL with their targets met; then `Recorded` = `Target`. `loader` 17 passed, 0 failed, 0 open on Retail and Classic; `tooltip` (4 Retail, 2 Classic) and `menu` (8 and 8) green; `Check-Repo.ps1 -ChangedOnly` 0 errors, 0 warnings.
 - 2026-12-05: `/code-review` (high): one text finding fixed (the changelog line names the right-click too); two older findings recorded, not fixed here: a walk that errors leaves a partial list (added to row 41), and an earn duplicates criteria (row 59). `krowi:taint-reviewer` not run: no GUI, hook, event or protected-API code changed.
-- Waiting for: the owed in-game checks (below), in the joint batch. The PR is open and not merged.
+- 2026-12-06, slot 1 of the joint overnight batch (Krowi asleep; each client started after `-State` read 340 s and 1013 s idle): the owed in-game checks below, all green. The base build is `main` at f35c4534 (the PR's base, `origin/main`): this branch with `Data/AchievementCache.lua` and `Objects/Achievement.lua` at f35c4534, the only shipped files the branch changes.
+  - **Check 2, the hover during the load**, done by a scratch addon outside the repo (`KafProbe`, removed after): armed for one login or `/reload`, it opens the window on 1676 (Loremaster of Eastern Kingdoms, a criterion of The Loremaster) as soon as the load allows, shows the row's tooltip through `ShowTooltip` (what a hover calls) and reads whether "Required for" is in it; 60 s later it asks again, then asks 1678 (Loremaster of Kalimdor) for the first time as the control.
+    | Client | Build | First ask | 60 s later | Control 1678 |
+    |---|---|---|---|---|
+    | Retail 12.1.7 | base | 2.3 s: absent | absent (the bug) | shown |
+    | Retail 12.1.7 | branch | 2.2 s: absent | **shown** | shown |
+    | Mists 5.5.4 | base | 0.8 s: absent | absent (the bug) | shown |
+    | Mists 5.5.4 | branch | 0.9 s: absent | **shown** | shown |
+  - **Check 1, the before-run on the base build** (Retail): `tooltip` 4 passed, `menu` 8 passed, 0 failed, 0 differences from the headless run.
+  - **Check 3, this branch**: Retail `tooltip` 4 and `menu` 8 passed, Mists `tooltip` 2 and `menu` 8 passed, 0 failed, 0 differences; `Read-GameErrors.ps1 -Hours 1 -All` 0 errors on both clients (Retail's two older KAF rows are from 2026-12-05 15:29, a session without the addon).
+  - Both clients quit; Retail and Mists AddOns left holding f35c4534's build. Mists held another session's build before (the event timeline files), replaced by this run.
 
 ## Risks
 - **A headless suite stubbing the cache or the load state** (`run-tests.lua` 1630, 1735, 1800, 4446) reaching `GetRequiredForIds` without `addon.GetBuiltCriteriaCache`: no suite calls `GetRequiredForIds` today (grep); the `loader` scenarios load the real files.
@@ -45,4 +55,4 @@ No game client was available on 2026-12-05. These run in the joint in-game batch
 3. This branch, Retail then Mists: `Run-GameTests.ps1 tooltip, menu`, no FAIL; `Read-GameErrors.ps1`, no new row.
 
 ## Follow-ups
-Check after: 2026-12-06 | Done when 6 | the joint in-game batch has run the three owed checks above on Retail and Mists; then the PR merges
+Proven 2026-12-06: Done when 6 | the joint in-game batch ran the three owed checks above on Retail and Mists, all green (Progress); then the PR merges
