@@ -323,28 +323,31 @@ OnChange(function()
     end
 end, "window.movable")
 
--- Remember Position turned off puts the window back in its place, and loads Blizzard's window for that when it is not
--- loaded yet, as the row always did: the place is kept account-wide and read when the window loads
--- (KrowiAF_SavedData.RememberLastPosition, Gui/Gui.lua SetFrameToLastPosition)
-OnChange(function()
-    if addon.Settings.Get("window.rememberPosition.achievementWindow") then
-        return
-    end
+-- Remember Position stays with its row, not the change event (Krowi, 2026-12-06): a settings-profile switch leaves the
+-- window where it is. Turning it off resets the place, which is kept account-wide (KrowiAF_SavedData.RememberLastPosition,
+-- Gui/Gui.lua SetFrameToLastPosition), so a switch would move it for every character and profile, and the reset loads
+-- Blizzard's window when it is not loaded yet. Only the player's own click on the row does that.
+local function RememberPositionSet(key, value)
+    if addon.Settings.Get(key) == value then return false end
+    addon.Settings.Set(key, value)
+    if value then return false end
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
-    AchievementFrame:ResetPosition()
-end, "window.rememberPosition.achievementWindow")
+    return true
+end
 
-OnChange(function()
-    if addon.Settings.Get("window.rememberPosition.calendar") then
-        return
+local function AchievementWindowRememberPositionSet(_, value)
+    if RememberPositionSet("window.rememberPosition.achievementWindow", value) then
+        AchievementFrame:ResetPosition()
     end
-    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+end
+
+local function CalendarRememberPositionSet(_, value)
+    if RememberPositionSet("window.rememberPosition.calendar", value) then
+        KrowiAF_AchievementCalendarFrame:ResetPosition()
     end
-    KrowiAF_AchievementCalendarFrame:ResetPosition()
-end, "window.rememberPosition.calendar")
+end
 
 OnChange(function()
     if addon.Gui.SelectedTab then
@@ -525,6 +528,7 @@ local windowOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
                     name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Achievement Window"]),
                     desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Achievement Window"]):KAF_AddDefaultValueText("window.rememberPosition.achievementWindow"),
+                    set = AchievementWindowRememberPositionSet
                 }),
                 AchievementWindowResetPosition = {
                     order = OrderPP(), type = "execute", width = AdjustedWidth(),
@@ -541,6 +545,7 @@ local windowOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
                     name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Achievement Calendar"]),
                     desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Achievement Calendar"]):KAF_AddDefaultValueText("window.rememberPosition.calendar"),
+                    set = CalendarRememberPositionSet
                 }),
                 CalendarResetPosition = {
                     order = OrderPP(), type = "execute", width = AdjustedWidth(),

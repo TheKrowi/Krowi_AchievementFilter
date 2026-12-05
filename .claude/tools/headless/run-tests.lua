@@ -3619,17 +3619,19 @@ local settingsScenarios = {
         Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
         Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
     -- A settings-profile action and the achievement window (docs/work/2026-12-05-profile-switch), on a whole-addon boot
-    -- with the window's frames as recorders: of the 31 settings whose row does frame work, how many a switch, a Copy From
-    -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw)
-    {Name = "profile-switch-window", Recorded = "switch=31/31 copy=31/31 reset=31/31", Target = "switch=31/31 copy=31/31 reset=31/31"},
+    -- with the window's frames as recorders: of the 29 settings whose row does frame work, how many a switch, a Copy From
+    -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw);
+    -- and Remember Position turned off by those actions leaves the window where it is (Krowi, 2026-12-06): only its row
+    -- resets the account-wide place
+    {Name = "profile-switch-window", Recorded = "switch=29/29 copy=29/29 reset=29/29 position-resets=0", Target = "switch=29/29 copy=29/29 reset=29/29 position-resets=0"},
     -- a switch between two profiles that hold the same values: no frame work beyond the profile's own refreshes, so
     -- nothing recentres or redraws for nothing
     {Name = "profile-switch-same", Recorded = "extra=0", Target = "extra=0"},
-    -- each of the 31 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
-    -- /reload): no error; Remember Position turned off loads the window to put it back in its place, as its row does; and
-    -- a new profile's first weekday: the game's while Blizzard_Calendar is loaded, else the -1 of its default until the
-    -- next login, since a profile action never loads Blizzard_Calendar (calendar-loads)
-    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=4 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=4 weekday=-1/1 calendar-loads=0"},
+    -- each of the 29 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
+    -- /reload): no error and no load of the window; and a new profile's first weekday: the game's while Blizzard_Calendar
+    -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
+    -- (calendar-loads)
+    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
 }
 
 suites.settings = function(c)
@@ -3769,15 +3771,13 @@ suites.settings = function(c)
         return base .. key .. "." .. check.Join(rest)
     end
     -- The profile switch and the achievement window (docs/work/2026-12-05-profile-switch): every setting whose row does
-    -- frame work, with a value other than its default and the name of that work. Off: the work runs only when the
-    -- setting is turned off (Remember Position puts the window back in its place), so it is measured going back to its
-    -- default. The first weekday is measured by what the calendar draws with, since a new profile's -1 is replaced.
+    -- frame work and follows a profile action, with a value other than its default and the name of that work. Remember
+    -- Position is not one: its reset stays with its row (Krowi, 2026-12-06; profile-switch-window's position-resets).
+    -- The first weekday is measured by what the calendar draws with, since a new profile's -1 is replaced.
     local function WindowKeys(addon)
         local enum = addon.Enum
         return {
             { "window.movable", false, "movable" },
-            { "window.rememberPosition.achievementWindow", true, "reset-window", Off = true },
-            { "window.rememberPosition.calendar", true, "reset-calendar", Off = true },
             { "window.categoriesFrameWidthOffset", 100, "width" },
             { "window.achievementsFrameWidthOffset", 100, "width" },
             { "window.achievementFrameHeightOffset", 300, "height" },
@@ -4436,17 +4436,14 @@ suites.settings = function(c)
             for i, entry in ipairs(keys) do
                 local name = "Key" .. i
                 Visit(name, entry) -- holds the other value
-                local from, to = "Base", name
-                if entry.Off then from, to = name, "Base" end
-                s.SetProfile("options", from)
-                if Applied(entry, rig.Measure(function() s.SetProfile("options", to) end), baseline.switch) then
+                s.SetProfile("options", "Base")
+                if Applied(entry, rig.Measure(function() s.SetProfile("options", name) end), baseline.switch) then
                     applied.switch = applied.switch + 1
                 end
-                -- Copy From into Scratch, which first holds what the switch started from
+                -- Copy From into Scratch, which first holds the defaults
                 s.SetProfile("options", "Scratch")
                 s.ResetProfile("options")
-                if entry.Off then s.Set(entry[1], entry[2]) end
-                if Applied(entry, rig.Measure(function() s.CopyProfile("options", to) end), baseline.copy) then
+                if Applied(entry, rig.Measure(function() s.CopyProfile("options", name) end), baseline.copy) then
                     applied.copy = applied.copy + 1
                 end
                 -- Reset Profile on Scratch holding the other value: back to the default
@@ -4455,7 +4452,27 @@ suites.settings = function(c)
                     applied.reset = applied.reset + 1
                 end
             end
-            return ("switch=%d/%d copy=%d/%d reset=%d/%d"):format(applied.switch, #keys, applied.copy, #keys, applied.reset, #keys)
+            -- Remember Position turned off by a profile action leaves the window where it is (Krowi, 2026-12-06): only
+            -- its row resets the account-wide place. Each action goes from both on to both off.
+            local positionKeys = { "window.rememberPosition.achievementWindow", "window.rememberPosition.calendar" }
+            local function BothOn()
+                for _, key in ipairs(positionKeys) do s.Set(key, true) end
+            end
+            local resets = 0
+            local function CountResets(fn)
+                local counts = rig.Measure(fn)
+                resets = resets + (counts["reset-window"] or 0) + (counts["reset-calendar"] or 0)
+            end
+            s.SetProfile("options", "PositionOn")
+            BothOn()
+            CountResets(function() s.SetProfile("options", "Base") end)
+            s.SetProfile("options", "Scratch")
+            BothOn()
+            CountResets(function() s.CopyProfile("options", "Base") end)
+            BothOn()
+            CountResets(function() s.ResetProfile("options") end)
+            return ("switch=%d/%d copy=%d/%d reset=%d/%d position-resets=%d"):format(applied.switch, #keys, applied.copy, #keys,
+                applied.reset, #keys, resets)
         end,
         ["profile-switch-same"] = function()
             local ctx = Boot()

@@ -1,5 +1,5 @@
 # Plan: a settings-profile switch applies the window's settings
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: accepted
 
 ## The settings that follow at once (D1 A, D2 A+B)
 
@@ -8,8 +8,6 @@ Each gets a listener on `addon.Settings.OnChange` doing the frame work its row's
 | Key | Frame work (from the setter) | Group |
 |---|---|---|
 | `window.movable` | `addon.MakeWindowMovable` / `MakeWindowStatic` | 17 |
-| `window.rememberPosition.achievementWindow` | turned off: `AchievementFrame:ResetPosition()` | 17 |
-| `window.rememberPosition.calendar` | turned off: `KrowiAF_AchievementCalendarFrame:ResetPosition()` | 17 |
 | `window.categoriesFrameWidthOffset` | `addon.Gui:SetAchievementFrameWidth()` | 17 |
 | `window.achievementsFrameWidthOffset` | the same, and the summary's `Update` when it shows | 17 |
 | `window.achievementFrameHeightOffset` | `SetMaxNumberOfSearchPreviews`, `addon.Gui:SetAchievementFrameHeight()` | 17 |
@@ -25,7 +23,7 @@ Each gets a listener on `addon.Settings.OnChange` doing the frame work its row's
 | `summary.numAchievements` | `KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()` | B |
 | `calendar.firstWeekDay` | `KrowiAF_AchievementCalendarFrame:Update()` | B |
 
-31 keys. Left as they are: the date and time format (`StartTimeAndEndTimeCustomSet`: only saves), the rows `RefreshOptions` already applies without a guard (header, tabs and tab spacing, the special categories and their sub-category rows, Character Specific through the Watch List redraw, search previews, the micro button's tab), and rows that only save.
+29 keys. Remember Position (the achievement window's and the calendar's) stays on its row's own set, which resets the place when the player turns it off: a profile action leaves the window where it is (Krowi, 2026-12-06; see the departures). Left as they are: the date and time format (`StartTimeAndEndTimeCustomSet`: only saves), the rows `RefreshOptions` already applies without a guard (header, tabs and tab spacing, the special categories and their sub-category rows, Character Specific through the Watch List redraw, search previews, the micro button's tab), and rows that only save.
 
 **Found while listing:** `calendar.firstWeekDay` defaults to -1 and `layout.PostLoad` (`Options/Layout.lua:15-24`) replaces it with the game's first weekday at login. A new or reset profile has -1 until the reload, so the calendar draws its weeks from the wrong day. A settings-profile action runs the same normalisation, as the reload would (decided by the session: it is part of "the window shows the new profile as a reload would").
 
@@ -35,11 +33,12 @@ Each gets a listener on `addon.Settings.OnChange` doing the frame work its row's
 - **The settings proof reads a profile without a first weekday as the game's** (`SameByOption` in `run-tests.lua`): the old build left the fixture's `Second` profile at -1 after a switch, which a login would have replaced; a switch now does that. The exception takes exactly `CALENDAR_FIRST_WEEKDAY`, not any weekday (code review).
 - **The rig's `Measure` stops counting after its call**: calls between two measurements had landed in the last measured table (the reset baseline), which made 13 keys look unapplied on reset. The corrected rig was run against the code before the fix (a copy of the worktree with `Options/` from the `test:` commit): `Recorded` holds there on both clients.
 - **A profile action never loads Blizzard_Calendar** (taint review, important): `FixFirstWeekDay(mayLoad)` loads it only at login (`PostLoad`); `RefreshOptions` sets the game's first weekday only while Blizzard_Calendar is loaded, else the new profile keeps -1 until the next login. The before-load scenario reads it both ways and counts calendar loads (`weekday=-1/1 calendar-loads=0`; on the code before the fix it read -1 either way).
+- **Remember Position left the listeners** (taint review finding, Krowi's answer A, 2026-12-06): as a listener, a switch to a profile with it off reset the account-wide remembered place for every character and profile, and loaded Blizzard's achievement window during the switch when it was not open. Its two rows have their old set back (reset only on the player's click); `profile-switch-window` counts the resets a switch, copy and reset cause with both turned off (`position-resets=0`; the listener build read 6), and `profile-switch-before-load` now reads `loads=0`.
 - **The world map buttons library's button list** is made in the rig (its first `Add` makes it in game), since `SetPoints` now runs on a switch where `worldMap.showIcon` differs.
 
 ## Files that change
 
-- `Options/Layout.lua`: the frame work of the 29 Layout keys out of their setters into listeners registered with `OnChange`; their rows on the plain set; `RefreshOptions` loses the 17 guarded setter calls, keeps the rest, and gives a new or reset profile the game's first weekday (`FixFirstWeekDay`, shared with `PostLoad`).
+- `Options/Layout.lua`: the frame work of the 27 Layout keys out of their setters into listeners registered with `OnChange`; their rows on the plain set; `RefreshOptions` loses the 17 guarded setter calls, keeps the rest, and gives a new or reset profile the game's first weekday (`FixFirstWeekDay`, shared with `PostLoad`).
 - `Options/General.lua`: the same for `minimap.showIcon` and `worldMap.showIcon`; `RefreshOptions` keeps the micro button.
 - `.claude/tools/headless/run-tests.lua`: the `settings` suite's new scenarios.
 - `_Packaging/Changelog.md`: a 107.2 line under Fixed.
@@ -56,11 +55,11 @@ Each gets a listener on `addon.Settings.OnChange` doing the frame work its row's
 ## The scenarios (`settings` suite, headless only)
 
 On a whole-addon boot (`options-env.lua`) with Blizzard's achievement window loaded (`C_AddOns.IsAddOnLoaded` true for it) and the window's frames replaced by recorders: each listed key's frame work counts a call. For each key, a profile holding only that key at another value:
-- **`profile-switch-window`**: switch to it, Copy From it, Reset it; a key counts as applied when its frame work ran more often than on a switch between two profiles that differ in nothing (`RefreshOptions`' own calls, the baseline). The two Remember Position keys switch the other way (their work runs only when turned off). Line: `switch=N/31 copy=N/31 reset=N/31`.
+- **`profile-switch-window`**: switch to it, Copy From it, Reset it; a key counts as applied when its frame work ran more often than on a switch between two profiles that differ in nothing (`RefreshOptions`' own calls, the baseline). Then Remember Position, both on, turned off by a switch, a copy and a reset: no reset of the window's place. Line: `switch=N/29 copy=N/29 reset=N/29 position-resets=N`.
 - **`profile-switch-same`**: a switch between two profiles that both hold every key's other value: no frame work beyond the baseline (`extra=0`), so nothing recentres.
-- **`profile-switch-before-load`**: the window not loaded, each key differing alone: the switch, its way back, a copy and a reset raise nothing (`errors=0`); Remember Position turned off loads the window to reset its place, as its row does (`loads=4`: two keys, the way back and the reset); and a new profile's first weekday is a weekday, not -1 (`weekday=1`).
+- **`profile-switch-before-load`**: the window not loaded, each key differing alone: the switch, its way back, a copy and a reset raise nothing (`errors=0`) and load nothing (`loads=0`); and a new profile's first weekday is a weekday, not -1 (`weekday=1`).
 
-**Recorded today (2026-12-05, both clients):** `switch=0/31 copy=0/31 reset=0/31`, `extra=0`, `errors=0 loads=0 weekday=-1`. Committed before the fix.
+**Recorded today (2026-12-05, both clients):** `switch=0/31 copy=0/31 reset=0/31`, `extra=0`, `errors=0 loads=0 weekday=-1`. Committed before the fix (the 31 then held Remember Position).
 
 ## Risks
 
@@ -75,9 +74,9 @@ On a whole-addon boot (`options-env.lua`) with Blizzard's achievement window loa
 - `lua.exe run-tests.lua "$PWD" settings` (and `options`, `popups`, `special`, `store`) with `-client Retail` and `-client Classic`: no FAIL; the four new lines at `Target`.
 - `Check-Repo.ps1`: clean.
 
-## Owed in game (the client was not available to this session)
+## Follow-ups
 
-To be run together with the other WoW sessions' owed runs, in one client window (Krowi, 2026-12-05: "schedule tests together with other wow sessions"); listed in the group's shared notes.
+Owed in game before the merge (the client was not available to this session). To be run together with the other WoW sessions' owed runs, in one client window (Krowi, 2026-12-05: "schedule tests together with other wow sessions"); listed in the group's shared notes.
 - Check after: 2026-12-06 | Done when 6 | the before-run on this branch's base (`main`): `Run-GameTests.ps1 options, special, popups` on Retail, green
 - Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail: a switch to a profile with another width, Movable off and the minimap icon off; the window follows without a reload
 - Check after: 2026-12-06 | Done when 6 | `Run-GameTests.ps1 options, special, popups` on Retail and Mists on this branch, green; `Read-GameErrors.ps1` no new row; then the merge
