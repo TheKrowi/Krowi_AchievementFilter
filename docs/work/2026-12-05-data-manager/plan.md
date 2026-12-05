@@ -47,6 +47,9 @@ The agent's working file. No gate unless a layer adds one.
 - 2026-12-05 11:24: step 1, the before-run, green on Retail on this branch (core changes included): `datamanager` 3 passed, 0 failed (export-roundtrip, import-roundtrip, log-read-only), 0 differences from headless, `Read-GameErrors.ps1` 0 new rows. Run-GameTests closed the client at the end, counting it as kit-started.
 - 2026-12-05: Krowi_Options' profiles change merged first (TheKrowi/Krowi_Options#19); the table branch is rebased onto it (be69256), Kinds and RowMixins at its minor 2, RowFrames raised to 2, one undated `## 2.2` entry; the table's button runs through its `RunExecute`.
 
+- 2026-12-05: the section built (bb668174), translated (73016f65). Look gate on Retail, four rounds: cramped beside the help pane → Krowi's wide view in Krowi_Options (1618 px, the talent frame's width); then the lit row and column, a line under the titles, a "you" tag; then the column following the mouse and the titles in the option rows' font. Krowi: "Approved" (2026-12-05). The library's table step passed in game (23 passed); its wide-view step is not run yet.
+- Left: the old window, its settings rows and skins out; the transfer functions into the feature; the suites (`Tests/DataManager.lua` log-read-only on the text window, `Tests/Escape.lua`, `Tests/Options.lua`, `Tests/Features.lua` with a switchless row, `run-tests.lua`); changelog and docs; headless suites, `/kaftest matrix` and the touched suites on Retail and Mists, `/kotest all` on Retail and Mists; reviews; both PRs; the 2.2 release (gated); the CurseForge exports.
+
 ## Risks
 - **The registry without a switch** reaches the matrix, the options suite and the features suite: step 3 runs all three before anything else moves.
 - **The options window's signature and search** with many character rows: `GetElements` runs on every keystroke of a search, so the table's elements are built from the saved list without API calls.
