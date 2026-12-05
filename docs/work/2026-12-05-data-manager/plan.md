@@ -1,0 +1,63 @@
+# Plan: The Data Manager becomes a feature, redesigned, and no box in it deletes data without the player knowing
+Brief: [brief.md](brief.md). Status: accepted
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+**Krowi_Options** (`Krowi_Libraries\Krowi_Options`, branch `feature/2026-12-05-table-kind`, its own work folder `docs/work/2026-12-05-table-kind`): the `Table` kind (`Kinds.lua`, `RowFrames.lua`, `RowMixins.lua`), its tests, `CLAUDE.md`, the changelog. KAF points `Libs/Krowi_Options` at that branch to build against it.
+
+**KAF core**
+- `Features.lua`: `Register` without `Switch` (no assert, no `Declare`, `IsOn` true, no switch row and no greyed group, `SetSwitch` a no-op, `List` gives `Switch = nil`). `Tests/Tests.lua` (the matrix skips a switchless feature), `Tests/Options.lua` (`FeatureSectionsLine`), `Tests/Features.lua` (`Known` with a switchless row), `run-tests.lua:2879`.
+- `Gui/TextFrame/` (new, core): `TextFrame.xml`, `TextFrameMixin.lua` moved from `Gui/DataManager/TextFrame/`, and `addon.Gui.TextFrame` with `Get(...)` and `NewTextBox` moved from `Gui/DataManager/DataManager.lua:10-66`. Callers: `Options/General.lua:104, 177, 210, 218`, `MapVerifierMixin.lua`, `Plugins/ElvUI.lua:509`, `Plugins/EllesmereUI.lua:909`, `Tests/Escape.lua:345`, `Tests/DataManager.lua`.
+- `Gui/MapVerifier/` (moved from `Gui/DataManager/MapVerifier/`, still core); `.claude/skills/sync-mapverifier/SKILL.md:9`, `_mapverifier_io.ps1:8`.
+- `Options/Window/Source.lua`: a group `Kind = "Elements"` whose `Elements()` returns the window's elements as they are (`AddGroup`, `:494-508`).
+- Out: `Gui/Gui.lua:108`, `Gui/MovableFrames.lua:25, 50, 69`, the header's `OnClick` (`AchievementFrameHeader.lua:136-138`), `Options/Layout.lua:320-329, 592-601, 652-668, 1528-1545, 1561, 1575, 1594`, `Options/Window/Map.lua:43, 60-62`, `Settings/Declarations.lua:46, 110`, `Settings/Renames.lua:65, 191`, `Plugins/ElvUI.lua:454-507` and `:626, 690`, `Plugins/EllesmereUI.lua:674-700` and `:852`, `.luarc.json:122`, `Gui/Files*.xml` (the folder include; the text window and Map Verifier included instead).
+- `Settings/Migrations.lua`: the second migration (step 7 below).
+
+**The feature, `Features/DataManager/`**
+- `DataManager.lua`: registration (no switch), `Start` (nothing to make; the header click is set in `AfterAchievementUI`), `AfterAchievementUI` (the click on `KrowiAF_AchievementFrameHeaderButton` opens the options window at `datamanager`).
+- `Characters.lua`: the non-frame module: the list from `KrowiAF_SavedData.CharacterList`, its sort (a column and a direction, flipped only by a title click), the three tooltip flags, Ignore (2C: `ClearNotCompletedForCharacter` only, points and earned dates kept), Delete (the character and its data; never the logged-in one), and `GatherCharacter`, `EncodeCharacter`, `ImportCharacter` moved from `Gui/DataManager/DataManager.lua:68-197`.
+- `Options.lua`: `AddOptions` with `Sections`: the `datamanager` section (NavGroup `window`, Order after Calendar's 120), its groups: the `Table` (an `Elements` group built from `Characters.lua`), Import beside the heading (an execute), and in debug mode on Retail one row per `Slots.DataManagerTabs` entry that opens the text window read-only.
+- `Help.lua`: the help page (`AddHelp`, Id `datamanager`), and each column's help text.
+- `Files.xml`; `Features/Files.xml` gains it.
+
+**Tests and tooling**
+- `Tests/DataManager.lua`: the four scenarios of Done when 1 (headless model in `run-tests.lua`), `export-roundtrip`, `import-roundtrip` and `log-read-only` on the moved module and the core text window.
+- `Tests/Escape.lua` (the Data Manager rows go; the text window stays), `Tests/Options.lua` (`position-rows`, fingerprint, `overview-cards`, `feature-sections`, the empty-headings check), `Tests/Help.lua` (`sections` gains `datamanager`), `Tests/Features.lua` (`tab` reads the slot's owner as before), `run-tests.lua` (escape fakes `:438-439`, navigation stub `:725`, the `import` suite's file path `:4149`).
+- `.claude/release-gate.ps1:45, 47` (suite file unchanged); `Tests/README.md`.
+
+**Texts and docs**: the locale files (new column help, card, help page; the missing translations of the old strings), `_Packaging/Changelog.md`, `docs/architecture.md:64, 70, 87`, `.claude/rules/features.md:11`, `OPTIONS.md`.
+
+## Order of work
+1. **Before-run:** deploy, `Run-GameTests.ps1 datamanager` on Retail (asked of Krowi first). Green before step 5.
+2. **Krowi_Options `Table` kind**, on its branch, with its own plan; headless green. `Libs/Krowi_Options` here points at it.
+3. **Core, behaviour unchanged** (one commit): switchless registration, the core text window, Map Verifier's folder, the list's logic moved out of the frame mixins into `Gui/DataManager/Characters.lua` (still core, used by today's window). Suites: `features`, `escape`, `options`, `import`, `datamanager` (headless where they run); lint clean.
+4. **Test first** (one commit): the four scenarios in `Tests/DataManager.lua` and their headless model, run against step 3's unchanged logic, `Recorded` = today's behaviour, shown open against `Target`.
+5. **The feature** (one commit per part): the folder with `Characters.lua` moved into it; the options section with the table and Import; the help page; the header click; the debug log rows; then the old window, its settings rows, skins and includes removed. The fixes: Ignore 2C, no Delete on the logged-in character, the sort kept across refreshes, the list read fresh on every draw. `Recorded` set to `Target`.
+6. **Texts** in all 11 languages (`feature-texts`), including the old strings' gaps.
+7. **The migration**: the settings runner holds migration 1 only (`Settings/Migrations.lua:199-255`, `Version` 0 or 1). The second migration drops `window.rememberPosition.dataManager` and `dataManager.mouseWheelPanScalar` from every profile and `KrowiAF_SavedData.RememberLastPosition.DataManager`, runs once, and raises `Version` to 2; the `settings` suite gets its scenario.
+8. **Look gate:** deploy to Retail, Krowi checks the section in game.
+9. Suites the change reaches, `/kaftest matrix` on Retail and Mists, memory after login, `Read-GameErrors.ps1`; `krowi:taint-reviewer` and `/code-review`.
+10. Krowi_Options PR merged and 2.2 released (gated); `Libs/Krowi_Options` to the 2.2 tag; changelog; PR here, merged.
+11. CurseForge export of the new texts; the retired ones' deletion asked.
+
+## Risks
+- **The registry without a switch** reaches the matrix, the options suite and the features suite: step 3 runs all three before anything else moves.
+- **The options window's signature and search** with many character rows: `GetElements` runs on every keystroke of a search, so the table's elements are built from the saved list without API calls.
+- **Load order:** the feature's section must exist at `BuildOptions` (`Krowi_AchievementFilter.lua:30`), and the header button exists only after Blizzard's window loads: the click goes in `AfterAchievementUI`.
+- **Skins:** ElvUI and EllesmereUI skin the text window by hooking a getter whose name changes; both hooks move in step 3, in the same commit as the getter.
+- **Pairing:** KAF's branch builds against an unreleased library; step 10 moves it to the release tag before the merge.
+- **The migration runner** is hard-wired to one migration; step 7 changes it with a scenario first.
+
+## Proof
+- Done when 1: `lua.exe .claude\tools\headless\run-tests.lua "$PWD" datamanager` shows the four scenarios open after step 4 and met after step 5.
+- Done when 2: `Run-GameTests.ps1 datamanager` green before step 5 (step 1).
+- Done when 3: `Check-Repo.ps1` (the `feature-boundary` rule), headless `features`.
+- Done when 4 to 6: headless `options`, `escape`, `help`, `features`, `datamanager`; in game `Run-GameTests.ps1 datamanager, options, escape, help` on Retail and Mists; Krowi's look (step 8).
+- Done when 7: `Check-Repo.ps1` 0 errors.
+- Done when 8: `Run-GameTests.ps1 -Matrix` on Retail and Mists, `Read-GameErrors.ps1`, memory after login with the window closed.
+- Done when 9: the review outputs, findings fixed or listed in the PR.
+- Done when 10: the Krowi_Options release's tag, `git submodule status` here.
+
+## Follow-ups
+None yet.
