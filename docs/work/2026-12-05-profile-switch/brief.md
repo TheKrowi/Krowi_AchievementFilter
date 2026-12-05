@@ -1,6 +1,6 @@
 # Brief: a settings-profile switch applies the window's settings
 Asked by Krowi (maintainer), 2026-12-05. Source: the 2026-12-04 deep dive's ranked finding 7 ([artifact](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)); [docs/backlog.md](../../backlog.md), "From the deep dive" item 3 and "A profile switch leaves most layout settings unapplied until a reload"; row 51 of [docs/codebase-analysis.md](../../codebase-analysis.md).
-Status: draft
+Status: signed (Krowi, 2026-12-05)
 
 ## What you want and why
 
@@ -89,8 +89,8 @@ No release: 107.2 ships through `krowi:release` on your go.
 
 ## Needs you
 
-1. D1, then D2 if A.
-2. Your signature. It covers this worktree and branch, its commits and its push, and opening the PR (not merging it).
+1. D1, then D2 if A (answered: A, then A+B).
+2. Your signature (given 2026-12-05). It covers this worktree and branch, its commits and its push, and opening the PR (not merging it).
 3. Later, when the client is free: the owed in-game runs and your look on Retail, then the merge.
 
 ## Out of scope
