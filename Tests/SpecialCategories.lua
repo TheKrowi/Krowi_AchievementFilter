@@ -111,12 +111,15 @@ special.Scenarios = {
 -- restricted place, then PLAYER_ENTERING_WORLD on leaving. normal-login: the calendar closed and readable. Headless only,
 -- on the runner's models of Blizzard's calendar and of the fake's obtainable state (env.Calendar,
 -- env.AddHolidayAchievement); SKIP in game, where test code never opens Blizzard's calendar (its OnShow would run tainted)
--- and the game's C_Calendar cannot be swapped for a model.
+-- and the game's C_Calendar cannot be swapped for a model. Until 2026-12-05 the fill built the cache with the calendar
+-- open (which moved it to today's month: the events suite's CalendarMonth scenarios), "at login 2 of 2, later 2 of 2", and
+-- a fill that met secret values never got the holiday back before a reload, "at login 0 of 2, later 0 of 2"; now Time
+-- Limited adds it once the cache builds, as Krowi asked on 2026-12-05 ("catch edge").
 special.TimeLimitedScenarios = {
     {Name = "time-limited-calendar-open-at-login", Story = "calendar-open-at-login",
-        Recorded = "at login 2 of 2, later 2 of 2", Target = "at login 0 of 2, later 2 of 2"},
+        Recorded = "at login 0 of 2, later 2 of 2", Target = "at login 0 of 2, later 2 of 2"},
     {Name = "time-limited-restricted-at-login", Story = "restricted-at-login",
-        Recorded = "at login 0 of 2, later 0 of 2", Target = "at login 0 of 2, later 2 of 2"},
+        Recorded = "at login 0 of 2, later 2 of 2", Target = "at login 0 of 2, later 2 of 2"},
     {Name = "time-limited-normal-login", Story = "normal-login",
         Recorded = "at login 2 of 2, later 2 of 2", Target = "at login 2 of 2, later 2 of 2"}
 }

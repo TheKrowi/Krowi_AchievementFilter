@@ -27,6 +27,7 @@ function KrowiAF_GetUtcOffsetSeconds()
 end
 
 local calendarEventsCache, calendarEventsCacheDeferred
+local waitingForCalendarEventsCache = {} -- ContinueOnCalendarEventsCacheBuilt's functions, until a build succeeds
 local function CacheDayEvent(monthDay, index)
     local event = C_Calendar.GetDayEvent(0, monthDay, index)
     if not event then
@@ -82,6 +83,13 @@ function eventData.BuildCalendarEventsCache()
         return
     end
 
+    -- Blizzard's calendar shows whichever month C_Calendar has selected (CalendarFrame_Update reads GetMonthInfo), and the
+    -- walk below ends on today's month, so it waits while the player has the calendar open, as the event reminders do;
+    -- the cache stays nil and the next read after the calendar closes builds it (docs/work/2026-12-05-calendar-month-jump)
+    if CalendarFrame and CalendarFrame:IsShown() then
+        return
+    end
+
     calendarEventsCache = {}
 
     local currentDate = C_DateAndTime.GetCurrentCalendarTime()
@@ -102,11 +110,35 @@ function eventData.BuildCalendarEventsCache()
     if calendarEventsCacheDeferred then
         calendarEventsCache = nil
         addon.Diagnostics.Debug("Calendar events cache deferred, C_Calendar.GetDayEvent returned secret values")
+        return
+    end
+
+    if #waitingForCalendarEventsCache > 0 then
+        local waiting = waitingForCalendarEventsCache
+        waitingForCalendarEventsCache = {}
+        for i = 1, #waiting do
+            xpcall(waiting[i], CallErrorHandler)
+        end
     end
 end
 
 function eventData.ClearCalendarEventsCacheDeferral()
     calendarEventsCacheDeferred = nil
+end
+
+function eventData.IsCalendarEventsCacheBuilt()
+    return calendarEventsCache ~= nil
+end
+
+-- In the style of addon.LoadState (Blizzard's EventUtil): runs func at once when the cache is built, else once at the
+-- next build that succeeds, after Blizzard's calendar closes or after leaving a restricted map. Each waiting function
+-- runs protected, so one that errors costs only itself
+function eventData.ContinueOnCalendarEventsCacheBuilt(func)
+    if calendarEventsCache then
+        xpcall(func, CallErrorHandler)
+        return
+    end
+    tinsert(waitingForCalendarEventsCache, func)
 end
 
 function eventData.GetNextEventOccurance(eventId)

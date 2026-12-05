@@ -26,11 +26,11 @@ function specialCategories.LoadExcludedAchievements()
     LoadAchievements(KrowiAF_SavedData.ExcludedAchievements, addon.ExcludeAchievement)
 end
 
--- Filled once, at the end of the login load, with the achievements obtainable now
-function specialCategories.LoadTimeLimitedAchievements()
+-- listed: achievements already in Time Limited, which every tab's category holds alike
+local function AddTimeLimitedAchievements(listed)
     for i = #data.AchievementIds, 1, -1 do
         local achievement = data.Achievements[data.AchievementIds[i]]
-        if achievement then
+        if achievement and not (listed and listed[achievement]) then
             local state = data.TemporaryObtainable:GetObtainableState(achievement)
             if state == "Current" then
                 for _, category in next, specialCategories.TimeLimited do
@@ -43,6 +43,38 @@ function specialCategories.LoadTimeLimitedAchievements()
     for _, category in next, specialCategories.TimeLimited do
         category:GetAchievementNumbers()
     end
+end
+
+-- A holiday with no cached occurrence reads as Past (docs/obtainability.md), so a fill made while the holiday cache could
+-- not be built (Blizzard's calendar open, or its values secret on a restricted map) left the holidays going on out. Once
+-- the cache builds, they are added; nothing is removed, since a missing cache never made an achievement read Current
+-- (docs/work/2026-12-05-calendar-month-jump)
+local function AddLateTimeLimitedAchievements()
+    local listed = {}
+    local first = specialCategories.TimeLimited[1]
+    if first and first.Achievements then
+        for _, achievement in next, first.Achievements do
+            listed[achievement] = true
+        end
+    end
+    AddTimeLimitedAchievements(listed)
+    for _, category in next, specialCategories.TimeLimited do
+        category:MarkCountsDirty()
+    end
+    if AchievementFrame then -- the window's frames exist; a hidden window updates on its next show
+        addon.Gui:RefreshView()
+    end
+end
+
+-- Filled once, at the end of the login load, with the achievements obtainable now
+function specialCategories.LoadTimeLimitedAchievements()
+    AddTimeLimitedAchievements()
+    if addon.EventData.IsCalendarEventsCacheBuilt() then
+        return
+    end
+    addon.EventData.ContinueOnCalendarEventsCacheBuilt(function()
+        C_Timer.After(0, AddLateTimeLimitedAchievements) -- the build can come from inside a row draw
+    end)
 end
 
 local specialCategoriesMatrix = { -- Order of this list is important

@@ -53,7 +53,10 @@ local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventRemi
 --     values, as after a login inside a restricted place; the player opens the calendar and pages two months on;
 --     PLAYER_ENTERING_WORLD on leaving clears the refusal; a read (a row, a tooltip, the reminders' tick).
 --     closed-after-restriction: the same with a read while the calendar is open, then the calendar closes and a read.
---     not-loaded: Blizzard's calendar not loaded yet, a read (docs/work/2026-12-05-calendar-month-jump).
+--     not-loaded: Blizzard's calendar not loaded yet, a read. Until 2026-12-05 a read rebuilt the cache with the calendar
+--     open, which walked the months and left the calendar on today's ("month +0, holiday found" for
+--     open-after-restriction); the cache now waits until the calendar closes, as Krowi chose on 2026-12-05
+--     (docs/work/2026-12-05-calendar-month-jump).
 -- Until 2026-10-21 no Curse Surge event existed, nothing kept scheduler data, and the soup was only shown while its
 -- widget was there, in its zone (the Recorded values of the before-run, verified in game on Retail 12.1.5). The code
 -- review of 2026-10-21 found what the scheduler stories record, and Krowi chose that the soup's Next shows only in the
@@ -126,7 +129,7 @@ events.Scenarios = {
     {Name = "poi-seconds-left", Kind = "PoiSeconds", SecondsLeft = 600, RetailOnly = true,
         Recorded = "ends in 600", Target = "ends in 600"},
     {Name = "calendar-open-after-restriction", Kind = "CalendarMonth", Story = "open-after-restriction",
-        Recorded = "month +0, holiday found", Target = "month +2, holiday not found"},
+        Recorded = "month +2, holiday not found", Target = "month +2, holiday not found"},
     {Name = "calendar-closed-after-restriction", Kind = "CalendarMonth", Story = "closed-after-restriction",
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
     {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
