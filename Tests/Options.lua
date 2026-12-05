@@ -190,6 +190,115 @@ local function OverviewLine()
     return ("links=%d cards=%d rows=%d pictures=%d icons=%d lines=%d"):format(n.links, n.cards, n.rows, n.pictures, n.icons, n.lines)
 end
 
+-- The buttons that wipe what a player built up (docs/work/2026-12-05-ask-before-wiping): which question Clear all asks
+-- with Character Specific on and off, which Include all asks, and which of the window's options ask at all (the last
+-- part of their ids). Character Specific is set inside the settings store's WithDefaults, whose writes are thrown away.
+local clearAllPath = "Layout.args.AdjustableCategories.args.WatchList.args.ClearAll"
+local includeAllPath = "Layout.args.AdjustableCategories.args.Excluded.args.IncludeAll"
+
+local function WipeQuestionsLine()
+    local source, settings = addon.Options.Window.Source, addon.Settings
+    local clear, include = source.OptionAt(clearAllPath), source.OptionAt(includeAllPath)
+    if not (clear and include) then return nil, "Clear all or Include all is not in the window" end
+    local function Which(option, characterSpecific)
+        if not option.Confirm then return "none" end
+        local _, text = settings.WithDefaults(function()
+            settings.Set("categories.watchList.characterSpecific", characterSpecific)
+            return option:Confirm()
+        end)
+        local L, watchList = addon.L, addon.L["Watch List"]
+        local phrases = {
+            character = L["Clear all Question Character"]:K_ReplaceVars(watchList),
+            account = L["Clear all Question Account"]:K_ReplaceVars(watchList),
+            include = L["Include all Question"],
+        }
+        for name, phrase in next, phrases do
+            if text == phrase then return name end
+        end
+        return text and ("other (%s)"):format(tostring(text)) or "nothing"
+    end
+    local asking = {}
+    for _, item in ipairs(Model().Options()) do
+        if item.Option.Confirm then asking[#asking + 1] = tostring(item.Option.Id):match("([^.]+)$") end
+    end
+    table.sort(asking)
+    return ("clear-all=%s/%s include-all=%s asking=%s"):format(Which(clear, true), Which(clear, false), Which(include, false), table.concat(asking, ","))
+end
+
+-- The Profiles section's rows, as the library draws them from the section's elements: a header, or a row's key (the
+-- last part of its id, which must be profiles.<set>.<key>), ? when it asks first, ! when it lights the reload bar.
+-- Read through the library's Flatten, an internal KAF's tests read knowingly (lib.Internal or lib).
+local function ProfileRowsLine()
+    local source = addon.Options.Window.Source
+    local section = source.Section("profiles")
+    if not section then return nil, "no Profiles section" end
+    local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+    local flatten = (lib.Internal or lib).Flatten
+    local out = {}
+    for _, row in ipairs(flatten(source.Elements(section))) do
+        if row.Kind == "Header" then
+            out[#out + 1] = "Header"
+        elseif row.Option then
+            local option = row.Option
+            local key = tostring(option.Id):match("^profiles%.%a+%.(%a+)$") or ("id:" .. tostring(option.Id))
+            out[#out + 1] = key .. (option.Confirm and "?" or "") .. (option:GetNeedsReload() and "!" or "")
+        else
+            out[#out + 1] = tostring(row.Kind)
+        end
+    end
+    return table.concat(out, " ")
+end
+
+-- The Profiles section's rows used as a player uses them, on throwaway profiles: New profile makes one, Copy From copies
+-- another into it, Reset Profile empties it, Current profile switches back, Delete a Profile removes both; for the
+-- settings set and, shorter, the filters set. A row's Set is what its Yes runs. Headless only: in game it would switch
+-- the player's own profiles.
+local function ProfileCallsLine()
+    if not addon.Tests.NewInstall then return nil, "headless only: makes, switches and deletes profiles" end
+    local source, settings = addon.Options.Window.Source, addon.Settings
+    local lib = KROWI_LIBMAN:GetLibrary("Krowi_Options_2")
+    local rows = { Options = {}, Filters = {} }
+    for _, row in ipairs((lib.Internal or lib).Flatten(source.Elements(source.Section("profiles")))) do
+        local set, key = tostring(row.Option and row.Option.Id):match("^profiles%.(%a+)%.(%a+)$")
+        if set and rows[set] then rows[set][key] = row.Option end
+    end
+    local o, f = rows.Options, rows.Filters
+    for _, key in ipairs({ "current", "new", "copy", "delete", "reset" }) do
+        if not (o[key] and f[key]) then return nil, "the " .. key .. " rows are not both drawn" end
+    end
+    local key, a, b = "categories.watchList.showSubCategories", "KrowiAF_Tests_ProfileA", "KrowiAF_Tests_ProfileB"
+    local original, seen = settings.CurrentProfile("options"), {}
+    o.new:Set(a)
+    seen.new = settings.CurrentProfile("options") == a
+    settings.Set(key, true)
+    o.new:Set(b)
+    o.copy:Set(a)
+    seen.copy = settings.CurrentProfile("options") == b and settings.Get(key) == true
+    o.reset:Set()
+    seen.reset = settings.Get(key) == false
+    o.current:Set(original)
+    seen.switch = settings.CurrentProfile("options") == original
+    o.delete:Set(a)
+    o.delete:Set(b)
+    local left = {}
+    for _, name in ipairs(settings.Profiles("options")) do left[name] = true end
+    seen.delete = not left[a] and not left[b]
+    local filters = settings.CurrentProfile("filters")
+    f.new:Set(a)
+    local made = settings.CurrentProfile("filters") == a
+    f.reset:Set()
+    f.current:Set(filters)
+    f.delete:Set(a)
+    left = {}
+    for _, name in ipairs(settings.Profiles("filters")) do left[name] = true end
+    seen.filters = made and settings.CurrentProfile("filters") == filters and not left[a]
+    local out = {}
+    for _, step in ipairs({ "new", "copy", "reset", "switch", "delete", "filters" }) do
+        out[#out + 1] = ("%s=%s"):format(step, seen[step] and "ok" or "wrong")
+    end
+    return table.concat(out, " ")
+end
+
 -- Observe: a function returning the line's value, or nil and the reason it could not run
 options.Scenarios = {
     {Name = "settings-entry",
@@ -475,6 +584,22 @@ options.Scenarios = {
         Observe = FeatureSectionsLine,
         Recorded = "sections=4 switch-first=4 greyed-when-off=4",
         Target = "sections=4 switch-first=4 greyed-when-off=4"},
+    -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
+    -- (docs/work/2026-12-05-ask-before-wiping); today only the two Delete a Profile rows ask
+    {Name = "wipe-questions",
+        Observe = WipeQuestionsLine,
+        Recorded = "clear-all=none/none include-all=none asking=delete,delete",
+        Target = "clear-all=character/account include-all=include asking=ClearAll,IncludeAll"},
+    -- The Profiles page is Krowi_Options' Profiles element (2.2), one per set: the same ids, the reload bar for the
+    -- settings set only, and Copy From and Reset Profile asking first as Delete a Profile does
+    {Name = "profiles-element",
+        Observe = ProfileRowsLine,
+        Recorded = "Header current! new! copy! delete?! reset! Header current new copy delete? reset",
+        Target = "Header current! new! copy?! delete?! reset?! Header current new copy? delete? reset?"},
+    {Name = "profile-rows-act",
+        Observe = ProfileCallsLine,
+        Recorded = "new=ok copy=ok reset=ok switch=ok delete=ok filters=ok",
+        Target = "new=ok copy=ok reset=ok switch=ok delete=ok filters=ok"},
 }
 
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
