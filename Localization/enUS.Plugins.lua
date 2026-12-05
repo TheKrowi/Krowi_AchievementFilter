@@ -46,9 +46,6 @@ L["ElvUI Skin Alert Frames Desc"] = [=[Applies the ElvUI skin to the Alert Frame
 L["ElvUI Skin Calendar"] = "Skin Calendar"
 L["ElvUI Skin Calendar Desc"] = [=[Applies the ElvUI skin to the Calendar.
 -> Blizzard + Calendar Frame]=]
-L["ElvUI Skin Data Manager"] = "Skin Data Manager"
-L["ElvUI Skin Data Manager Desc"] = [=[Applies the ElvUI skin to the Data Manager Window.
--> Blizzard + Achievements]=]
 L["ElvUI Skin Misc Frames"] = "Skin Misc Frames"
 L["ElvUI Skin Misc Frames Desc"] = [=[Applies the ElvUI skin to the Filter Menu, Right Click Menu and Popup Dialog.
 -> Blizzard + Misc Frames]=]

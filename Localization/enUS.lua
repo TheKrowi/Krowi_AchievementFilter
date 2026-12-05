@@ -532,7 +532,6 @@ L["Hallow's End"] = true
 L["Hard"] = true
 L["Has Reward"] = true
 L["Header"] = true
-L["Header tooltip"] = true
 L["Heart of Azeroth"] = true
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = true

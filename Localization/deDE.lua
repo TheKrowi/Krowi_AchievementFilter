@@ -529,7 +529,6 @@ L["Hallow's End"] = "Schlotternächte"
 L["Hard"] = "Schwer"
 L["Has Reward"] = "Belohnung verfügbar"
 L["Header"] = true
-L["Header tooltip"] = "Überschrift Tooltip"
 L["Heart of Azeroth"] = "Herz von Azeroth"
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = "10-jähriges Jubiläum von Hearthstone"

@@ -47,9 +47,6 @@ L["ElvUI Skin Alert Frames Desc"] = [=[将ElvUI外观应用到警报框架。
 L["ElvUI Skin Calendar"] = "美化日历"
 L["ElvUI Skin Calendar Desc"] = [=[将ElvUI外观应用到日历。
 -> 暴雪 + 日历框架]=]
-L["ElvUI Skin Data Manager"] = "美化数据管理"
-L["ElvUI Skin Data Manager Desc"] = [=[将ElvUI外观应用到数据管理界面。
--> 暴雪 + 成就]=]
 L["ElvUI Skin Misc Frames"] = "美化杂项框架"
 L["ElvUI Skin Misc Frames Desc"] = [=[将ElvUI外观应用到过滤器菜单、右键菜单和弹窗。
 -> 暴雪 + 其他]=]

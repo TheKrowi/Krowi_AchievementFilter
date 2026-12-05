@@ -533,7 +533,6 @@ L["Hallow's End"] = "Sansaint"
 L["Hard"] = "Difficile"
 L["Has Reward"] = " Donne une récompense"
 L["Header"] = "En-tête"
-L["Header tooltip"] = "En-tête de l'infobulle"
 L["Heart of Azeroth"] = "Cœur d’Azeroth"
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = "10e anniversaire de Hearthstone"

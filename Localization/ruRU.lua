@@ -487,7 +487,6 @@ L["Hallow's End"] = "Тыквовин"
 L["Hard"] = "Сложно"
 L["Has Reward"] = "Имеет награду"
 L["Header"] = "Заголовок"
-L["Header tooltip"] = "Подсказка Заголовка"
 L["Heart of Azeroth"] = "Сердце Азерот"
 L["Hearthstone"] = true
 L["Hearthstone's 10th Anniversary"] = "Hearthstone 10я Годовщина"
