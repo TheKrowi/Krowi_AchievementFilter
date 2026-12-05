@@ -258,11 +258,12 @@ options.Scenarios = {
         -- position, the scroll speed group and its slider (414 / 310 before, 723de62c / 83fced41;
         -- docs/work/2026-12-05-data-manager). The event timeline took the six lead-up toggles out on Retail (Siege
         -- Gathering, the soup's Next, Superbloom's Next, the Archives' Next and Soon, Time Rift's Next; 410 / abe6431f
-        -- before; docs/work/2026-12-05-event-timeline)
-        Recorded = "options=404 hash=90adfd23",
-        Target = "options=404 hash=90adfd23",
-        RecordedClassic = "options=306 hash=208614ab",
-        TargetClassic = "options=306 hash=208614ab"},
+        -- before) and added the timeline's three buttons on both clients, Open Event Timeline, Reset Position and Reset Size
+        -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline)
+        Recorded = "options=407 hash=4503992d",
+        Target = "options=407 hash=4503992d",
+        RecordedClassic = "options=309 hash=d4fa7d4c",
+        TargetClassic = "options=309 hash=d4fa7d4c"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

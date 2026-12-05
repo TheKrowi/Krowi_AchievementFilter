@@ -10,6 +10,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 L["Event Timeline"] = "事件時間軸"
 L["Open Event Timeline"] = "開啟事件時間軸"
 L["Open Event Timeline Desc"] = "開啟一個視窗，顯示你追蹤的每個事件接下來的時段以及行事曆節日。"
+L["Timeline Open"] = "開啟"
 L["Timeline Reset Position"] = "重置位置"
 L["Timeline Reset Position Desc"] = "將事件時間軸放回預設位置。"
 L["Timeline Reset Size"] = "重置大小"

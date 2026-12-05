@@ -10,6 +10,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 L["Event Timeline"] = "Cronologia degli eventi"
 L["Open Event Timeline"] = "Apri la cronologia degli eventi"
 L["Open Event Timeline Desc"] = "Apre una finestra con le prossime ore di ogni evento che segui e le festività del calendario."
+L["Timeline Open"] = "Apri"
 L["Timeline Reset Position"] = "Ripristina posizione"
 L["Timeline Reset Position Desc"] = "Riporta la cronologia degli eventi al suo posto predefinito."
 L["Timeline Reset Size"] = "Ripristina dimensioni"

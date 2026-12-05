@@ -10,6 +10,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 L["Event Timeline"] = "이벤트 타임라인"
 L["Open Event Timeline"] = "이벤트 타임라인 열기"
 L["Open Event Timeline Desc"] = "추적 중인 모든 이벤트의 다가오는 시간과 달력의 축제를 보여주는 창을 엽니다."
+L["Timeline Open"] = "열기"
 L["Timeline Reset Position"] = "위치 초기화"
 L["Timeline Reset Position Desc"] = "이벤트 타임라인을 기본 위치로 되돌립니다."
 L["Timeline Reset Size"] = "크기 초기화"

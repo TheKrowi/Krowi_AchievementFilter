@@ -104,6 +104,22 @@ local function SkinSideButtons()
     end
 end
 
+-- [[ The event timeline's button ]]
+-- Timeline/Button.lua: beside the calendar button, which this skin makes a flat 22-pixel button where it stands, so this
+-- one takes the same skin and size and stays at its right
+local function SkinTimelineButton()
+    local skin = GetSkin and GetSkin()
+    local button = addon.EventReminders.Timeline.Button
+    if not (skin and button) or button.HasEllesmereUiSkin then
+        return
+    end
+    skin.Button(button)
+    button.Icon:RemoveMaskTexture(button.IconMask)
+    button.Icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    button:SetSize(22, 22)
+    button.HasEllesmereUiSkin = true
+end
+
 compatibility.AddPart({
     Install = function(getSkin)
         if not addon.Features.IsStarted("EventReminders") then
@@ -112,5 +128,7 @@ compatibility.AddPart({
         GetSkin = getSkin
         hooksecurefunc(addon.Gui.EventReminderAlertSystem, "SetUpAlert", SkinAlertFrameTemplate)
         hooksecurefunc(addon.Gui.EventReminderSideButtonSystem, "Refresh", SkinSideButtons)
+        hooksecurefunc(addon.EventReminders.Timeline, "LoadButton", SkinTimelineButton)
+        SkinTimelineButton() -- made already when the achievement window loaded first
     end
 })

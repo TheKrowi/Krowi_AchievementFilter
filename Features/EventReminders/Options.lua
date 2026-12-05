@@ -725,13 +725,47 @@ local function Rows()
         }
     }
 
+    -- The event timeline's window (Timeline/Timeline.lua): open it, and put its place or size back
+    local timeline = addon.EventReminders.Timeline
+    local timelineOptions = {
+        order = OrderPP(), type = "group",
+        name = L["Event Timeline"],
+        args = {
+            Window = {
+                order = OrderPP(), type = "group", inline = true,
+                name = L["Event Timeline"],
+                args = {
+                    Open = {
+                        order = OrderPP(), type = "execute", width = AdjustedWidth(),
+                        name = L["Open Event Timeline"],
+                        desc = L["Open Event Timeline Desc"],
+                        func = timeline.Open
+                    },
+                    ResetPosition = {
+                        order = OrderPP(), type = "execute", width = AdjustedWidth(),
+                        name = L["Timeline Reset Position"],
+                        desc = L["Timeline Reset Position Desc"],
+                        func = timeline.ResetPosition
+                    },
+                    ResetSize = {
+                        order = OrderPP(), type = "execute", width = AdjustedWidth(),
+                        name = L["Timeline Reset Size"],
+                        desc = L["Timeline Reset Size Desc"],
+                        func = timeline.ResetSize
+                    }
+                }
+            }
+        }
+    }
+
     return {
         General = generalOptions,
         PopUps = popUpsOptions,
         ChatMessages = chatMessagesOptions,
         CalendarEvents = calendarEventsOptions,
         WorldEvents = worldOptions,
-        DateTimeFormat = dateTimeFormatOptions
+        DateTimeFormat = dateTimeFormatOptions,
+        Timeline = timelineOptions
     }
 end
 
@@ -757,6 +791,9 @@ local function Sections()
         { Id = "events", Name = L["Event reminders"], Card = L["Card Events"], NavGroup = "world", Order = 30, Groups = {
             { Header = L["Reminders"], Entries = {
                 { Group = settings .. "General.args.Style" },
+            } },
+            { Header = L["Event Timeline"], Entries = {
+                { Group = settings .. "Timeline.args.Window", Buttons = { Open = L["Timeline Open"], ResetPosition = L["Reset"], ResetSize = L["Reset"] } },
             } },
             { Header = L["Time display"], Entries = {
                 { Group = settings .. "General.args.TimeDisplay" },

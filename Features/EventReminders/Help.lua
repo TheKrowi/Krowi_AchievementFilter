@@ -35,7 +35,8 @@ addon.Features.AddHelp("EventReminders", {
         blocks.Text(Intro),
         blocks.Term(L["Help Shared Click"], L["Help Events Click"]),
         blocks.Term(L["Help Shared Right Click"], L["Help Events Right Click"]),
-        blocks.Term(L["Help Events Time Term"], L["Help Events Time {compactReminders}"]:K_ReplaceVars({compactReminders = L["Compact Reminders"]}))
+        blocks.Term(L["Help Events Time Term"], L["Help Events Time {compactReminders}"]:K_ReplaceVars({compactReminders = L["Compact Reminders"]})),
+        blocks.Term(L["Event Timeline"], L["Help Events Timeline"])
     ),
     Scene = function(ready)
         return ShowPlaceholders(ready, false)
