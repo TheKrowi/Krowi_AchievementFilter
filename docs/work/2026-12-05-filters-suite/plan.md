@@ -1,0 +1,54 @@
+# Plan: a filters suite, then the filter and search bugs
+Brief: [brief.md](brief.md). Status: accepted
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+- `Tests/Filters.lua` (new): the scenarios, shared by `/kaftest filters` and the headless runner; its in-game environment (Ready on the cache build, the achievement window loaded for the radio steps).
+- `Tests/Files.xml`: `Filters.lua` registered.
+- `.claude/tools/headless/run-tests.lua`: `suites.filters` on a whole-addon load of its own (`options-env.lua` `New`), with the game's `GetAchievementInfo`, `GetAchievementNumCriteria` and `GetAchievementCriteriaInfo` modelled for the real ids; the header's suite list.
+- `Tests/README.md`: the suite's row. `.claude/release-gate.ps1`: `filters` in the suite list (harness, signed).
+- `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua`: the seam `KrowiAF_SearchBoxFrameMixin.GetResults` (suite commit); `IsExcluded`; the criteria query without the prefix; results sorted by name then id; "Only search filtered" on the all-tabs filters when there is no category or tab.
+- `Filters.lua`: one Earned By completion function, used by `Validate`, the counts and the Completion sort; the collapse flag in a local; `Ignore` out of the saved profile (D1 B).
+- `Globals.lua`: `GetAchievementNumbers` counts with that completion.
+- `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua`: an Earned By pick recounts every tab and redraws; a radio never writes `Refresh = false`; `Refresh` out of the saved profile (D1 B).
+- The other readers and writers of `Refresh` (D1 B): `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua`, `Data/Data.lua`, `Gui/Gui.lua`.
+- `Settings/Migrations.lua`: migration 3 deletes `Refresh` and `Ignore` from every saved filter profile; its scenarios in the `settings` suite (`run-tests.lua`).
+- `_Packaging/Changelog.md` (107.2, Fixed), `docs/backlog.md` (item 2), `docs/codebase-analysis.md` (rows 36, 37, 38, 50, 56).
+
+## Order of work
+1. The suite (one commit): every bug scenario `Recorded` with today's behaviour; headless `filters` green on Retail and Classic with the bug scenarios open. This commit is the in-game before-run's build.
+2. Fix: search's `IsExcluded` (row 36).
+3. Fix: Earned By's completion in the counts and the Completion sort, the recount on an Earned By pick, and a radio no longer writing `Refresh = false` (rows 37, 50, D2 B).
+4. Fix: Search Criteria's query and the results' order (row 38).
+5. Fix: `Validate`'s collapse flag (row 50).
+6. Fix: "Only search filtered" without a category or tab (row 50).
+7. Fix: `Refresh` and `Ignore` out of the saved profile, migration 3 (D1 B, row 50).
+8. Docs: changelog, backlog, analysis rows.
+9. Checks: the suites below, `Check-Repo.ps1`, `krowi:taint-reviewer`, `/code-review`; findings fixed or listed.
+10. Push, open the PR, do not merge.
+
+## Risks
+- **A scenario that changes the player's settings in game** (Earned By, the search toggles, the Watch List's Ignore filters): each step sets them through one helper that puts every one back in a `pcall`'s aftermath, also on an error.
+- **The search's order scenario on a hash order:** with few matches a random order can come out sorted by chance; the queries match thousands headlessly, and in game a step with fewer than two matches skips with its reason.
+- **The criteria cache in game:** a criteria search builds it once over every achievement, as a player's first criteria search does; the cost is the player's own.
+- **Changing what `Validate` returns:** `Api/`, plugins and `Tests/Plugins.lua` call it; its signature and return codes stay.
+- **Migration 3 next to other work:** checked 2026-12-05, neither peer branch touches `Settings/Migrations.lua` or `Settings/Store.lua`; recheck before the PR.
+
+## Proof
+- Done when 1-5: `lua.exe .claude\tools\headless\run-tests.lua "$PWD" filters` on both clients: every scenario PASS; after the fixes every target met.
+- Done when 6: the same for `progress`, `earned`, `special`, `navigation`, `plugins`, `settings`; `Check-Repo.ps1 -ChangedOnly` 0 errors.
+- Done when 7-8: the review agents' reports; the PR link.
+
+## In-game runs, owed (the client is not available to this session)
+Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW sessions' runs, not in a client start of their own. The batch plan is in the shared notes folder of this group of sessions (`in-game-runs.md`); one client at a time, and each client has one AddOns folder, so the branches deploy one after the other within a client start.
+- **Before-run, Retail:** deploy the suite commit (step 1) and `Run-GameTests.ps1 filters`; no FAIL, every difference from headless explained. The affected suites' before-run (`progress, earned, special, navigation, plugins`) runs on `main`'s build and can share the other sessions' `main` run.
+- **After the fixes, Retail then Mists:** deploy the branch, `Run-GameTests.ps1 filters, progress, earned, special, navigation, plugins`; `Read-GameTests.ps1`; `Read-GameErrors.ps1` no new or bumped row.
+- **Settings check:** `.claude/tools/Compare-SavedSettings.ps1` on Krowi's real files after the first login on the branch (migration 3 ran).
+- The PR merges only after these.
+
+## Progress
+- 2026-12-05: brief signed (b65efa53).
+
+## Follow-ups
+None after the merge: every in-game check runs before it.

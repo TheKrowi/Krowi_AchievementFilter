@@ -58,7 +58,10 @@
 --         whole-addon boots through options-env.lua, one with each feature off and one with it on, and whether a
 --         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
 --         while they load), store (Settings/Store.lua on its own through settings-store.lua,
---         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save)
+--         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
+--         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
+--         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
+--         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -1917,6 +1920,54 @@ suites.progress = function(c)
     function headless.StatusBarTooltip() return bar end
     function headless.Teardown() string.K_ReplaceVars = hostReplaceVars end
     return addon.Tests.Progress.Run(headless), "Tests/Progress.lua", {}
+end
+
+-- The filter rules, the sorts and the search (docs/work/2026-12-05-filters-suite): a whole-addon load of its own
+-- (options-env.lua New), so the settings the scenarios set and put back reach no other suite. The game's achievement
+-- info for the real ids is modelled: each has the name "Achievement <id>" and one criterion "Criterion <id>/1", none is
+-- earned or part of a chain. A load error is a FAIL line of its own.
+suites.filters = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local ctx = optionsEnv.New(root, c.client)
+    local env, addon = ctx.env, ctx.addon
+    local results = {}
+    for _, err in ipairs(ctx.Errors) do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "filters/load: FAIL " .. err }
+    end
+    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    env.GetAchievementInfo = function(id)
+        if addon.Data.Achievements[id] then
+            return id, "Achievement " .. id, 10, false, nil, nil, nil, "Description " .. id, 0, 134400, "", false, false, "", false
+        end
+    end
+    env.GetAchievementNumCriteria = function(id) return addon.Data.Achievements[id] and 1 or 0 end
+    env.GetAchievementCriteriaInfo = function(id, index) return "Criterion " .. id .. "/" .. index end
+    env.GetPreviousAchievement = function() return nil end
+    -- the custom criteria read the game's quantities, which the model does not have: their achievements get the
+    -- modelled criterion too
+    for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
+    env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
+    addon.Tests = { Suites = {}, Ready = {} }
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local headless = {}
+    function headless.IsRetail() return c.isRetail end
+    function headless.Setup()
+        if not addon.Data.BuildVersions["040003"] then return false, "build version 040003 is not registered" end
+        return true
+    end
+    function headless.Teardown() end
+    for _, result in ipairs(addon.Tests.Filters.Run(headless)) do results[#results + 1] = result end
+    return results, "Tests/Filters.lua", {}
 end
 
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the

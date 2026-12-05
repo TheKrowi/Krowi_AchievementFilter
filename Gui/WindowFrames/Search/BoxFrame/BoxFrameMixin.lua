@@ -224,6 +224,9 @@ local function GetSearchResults(text)
     return results
 end
 
+-- The results for a query without a frame, for the filters suite (Tests/Filters.lua); not a method, it takes no self
+KrowiAF_SearchBoxFrameMixin.GetResults = GetSearchResults
+
 local function ShowSearchPreviewResults(self)
 	local results = self.Results
 	local numResults = #results
