@@ -14,36 +14,45 @@ The spike built it on Retail as `/kaftimeline`, and Krowi approved each round in
 - **Pop-ups** stay out of the way while the window is open, since it shows the same events ("Hide the pop-ups while the timeline is open. It shows the same events anyway.", Krowi, 2026-12-05); queued ones come once it closes.
 - **The reminders stop reminding of lead-up phases** ("Siege on Dragonbane Keep, drop the gathering phase, drop from the entire system. same for Community Feast prep and eating. superbloom's next, azerotian archives next and soon. timerifts next", Krowi, 2026-12-05): the six rows Siege on Dragonbane Keep: Gathering, Community Feast: Next, Superbloom: Next, Azerothian Archives: Next and Soon and Time Rift: Next are gone from the data, the reminders and the options. The soup's eating never had a row of its own; only the cooking (Community Feast: Active) stays.
 
-The outcome: Retail players open the window from the places Decision 1 names, see their events' coming hours and achievement progress in their own language, pick what they track there, and find the window as they left it after a reload (Decision 2).
+Where the spike's times come from: KAF's fixed schedules, Blizzard's event scheduler, the soup's schedule, the calendar, and, for six families whose order KAF does not know yet, times seen on one EU account (Decision 2).
+
+The outcome: Retail players open the window from the places Decision 1 names, see their events' coming hours and achievement progress in their own language, pick what they track there, and find the window as they left it after a reload (Decision 3).
 
 ## Done when
 1. **The spike on `main`:** commit `4470c041` brought onto this branch, its conflicts with `main` resolved (the test files only: `Tests/Events.lua`, `Tests/Options.lua`, `.claude/tools/headless/run-tests.lua`), and the holiday band working with `main`'s calendar guard (`docs/work/2026-12-05-calendar-month-jump`). Evidence: the commits, and Done when 6.
-2. **A `timeline` suite**, headless on Retail (`Tests/Timeline.lua`, its model in `.claude/tools/headless/run-tests.lua`), on the real data load and fixtures for the schedules, the scheduler, the soup and the calendar: the lanes and their order per expansion; one lane's bars from each source (a fixed schedule, the scheduler, the soup, a holiday, an event KAF has no row for); tracking (untracking one event of a group hides only its bars; Edit on a bar, a lane and an expansion; a second click puts it back); Show untracked and Hide completed; the achievement count of a lane; two lines or one at a given height; the remembered settings of Decision 2 read back. Each scenario passes. Evidence: `run-tests.lua timeline` output.
-3. **The new data functions** have scenarios in their own suites: `EventSchedules.ForEachWindow` in `schedules`, `EventScheduler.ForEachOccurrence` and `KeepOthers` in `events`, the pop-ups held back and let go in `popups`. Evidence: the suites' output.
-4. **The same in game on Retail:** a `/kaftest timeline` step set that opens the window the way Decision 1 says, checks the lanes against the headless run, clicks Edit and Show untracked through the kit's clicks, takes a screenshot per step and puts every setting back. `Run-GameTests.ps1 timeline` has no FAIL and no unexplained difference from headless. Evidence: `Read-GameTests.ps1` output and the screenshots.
-5. **Every text in every language:** each text the window, its menus, its tooltips and its entry points show is an `addon.L` key, translated in all 11 `Localization/<locale>.lua` files in this change, never English left in a language. Evidence: the `feature-texts` lint rule passes and `Check-Repo.ps1` finds no literal player-facing string in `Features/EventReminders/Timeline/`.
-6. **Nothing else moves:** the suites the change can affect pass headless on both clients with their other lines unchanged: `events`, `schedules`, `options` (its counts and hash re-recorded for the six rows gone and the new entry points, each change named in its comment), `popups`, `features`, `memory`, `settings`; `load-data.lua Both` 0 problems, and the data snapshots changed only by the six rows gone. Evidence: the runs' output in `plan.md`.
+2. **A `timeline` suite**, headless on Retail (`Tests/Timeline.lua`, its model in `.claude/tools/headless/run-tests.lua`), on the real data load and fixtures for the schedules, the scheduler, the soup and the calendar: the lanes and their order per expansion; one lane's bars from each source (a fixed schedule, the scheduler, the soup, a holiday, an event KAF has no row for, and the six families of Decision 2 as decided); tracking (untracking one event of a group hides only its bars; Edit on a bar, a lane and an expansion; a second click puts it back); Show untracked and Hide completed; the achievement count of a lane; two lines or one at a given height; the remembered settings of Decision 3 read back. Each scenario passes. Evidence: `run-tests.lua timeline` output.
+3. **The new data functions** have scenarios in their own suites: `EventSchedules.ForEachWindow` in `schedules`, `EventScheduler.ForEachOccurrence` and `KeepOthers` in `events`, the pop-ups held back and let go in `popups`, the scheduler's wider read after the window was opened once and closed in `memory`. Evidence: the suites' output.
+4. **The same in game on Retail:** a `/kaftest timeline` step set that opens the window the way Decision 1 says, checks the lanes against the headless run, clicks Edit and Show untracked through the kit's clicks, takes a screenshot per step and puts every setting back. The Holidays band's scenarios SKIP in game, with the reason: test code cannot put a fixture calendar in place of the game's (and never opens Blizzard's calendar). `Run-GameTests.ps1 timeline` has no FAIL and no unexplained difference from headless. Evidence: `Read-GameTests.ps1` output and the screenshots.
+5. **Every text in every language:** each text the window, its menus, its tooltips and its entry points show is an `addon.L` key, translated in all 11 `Localization/<locale>.lua` files in this change, never English left in a language. Today the spike has 31 calls with an English literal (`SetText`, `AddLine`, menu titles and buttons), plus the legend and the lanes' notes. Day and month names come from the game's own translated names (`CALENDAR_WEEKDAY_NAMES`, `CALENDAR_FULLDATE_MONTH_NAMES`), since Lua's `date("%a %b")` writes English on every client. Evidence: the `feature-texts` lint rule passes; a grep of `Features/EventReminders/Timeline/` for an English literal in those calls, in the legend and note tables, and for `%a` or `%b` in a `date(` format finds none.
+6. **Nothing else moves:** the suites the change can affect pass headless on both clients with their other lines unchanged: `events`, `schedules`, `options` (its counts and hash re-recorded for the six rows gone and the new entry points, each change named in its comment), `popups`, `features`, `memory`, `settings`, `help`; `load-data.lua Both` 0 problems, and the data snapshots changed only by the six rows gone. Evidence: the runs' output in `plan.md`.
 7. **The feature's proofs** (`.claude/rules/features.md`): the `features` suite headless, the boundary rule, a `/kaftest matrix` run on Retail and Mists (`Run-GameTests.ps1 -Matrix`), and the addon's memory after login with Event Reminders off and on. Evidence: the runs.
-8. **In game, Retail and Mists:** `Run-GameTests.ps1 events, schedules, options, popups, features` with no FAIL, and `Read-GameErrors.ps1` with no new or bumped row after the `/reload`, on each. On Mists the timeline's entry points are absent (Decision 3). Evidence: the runs' output.
+8. **In game, Retail and Mists:** `Run-GameTests.ps1 events, schedules, options, popups, features` with no FAIL, and `Read-GameErrors.ps1` with no new or bumped row after the `/reload`, on each. On Mists the timeline's entry points are absent (Decision 4). Evidence: the runs' output.
 9. `Check-Repo.ps1` 0 errors; `/code-review` and `krowi:taint-reviewer` on the diff, findings fixed or listed in the PR.
 10. Changelog lines under 107.2 (the newest unreleased version): the window under `### Added`, the lead-up phases under `### Changed`.
 11. **After the merge:** the new phrases exported to CurseForge with all their translations (`krowi:localization`, standing permission), its lines reading "CurseForge now has every enUS phrase" and "has them all". Done before the work closes.
 
 ## Decisions
 **1. Where do players open the timeline?**
-- **A. (Recommended) From what reminder players already use, and nothing on Blizzard's frames.** An "Event Timeline" entry in the right-click menu of every pop-up and side button, a button "Open Event Timeline" on the Event Reminders options page, and `/kaftimeline`. Cost: one menu section and one options button, both inside the feature.
-- **B. A, plus a small button on the achievement window** (by the Events tab or the search box). Players who never right-click a reminder find it too. Cost: a new frame on Blizzard's `AchievementFrame`, a taint review of its own, and a look at how the skin plugins (ElvUI and others) dress it.
-- **C. A, plus the minimap icon** (a shift-click, and a line in its tooltip). Cost: a new core slot for the icon's actions, since the core never names a feature (`feature-boundary`).
+- **A. (Recommended) From the reminders, and nothing on Blizzard's frames.** An "Event Timeline" entry in the right-click menu of every pop-up and side button, a button "Open Event Timeline" on the Event Reminders options page, and `/kaftimeline`. While no pop-up or side button shows, only the options button and the slash command open it. Cost: one menu section and one options button, both inside the feature.
+- **B. A, plus a small button on the achievement window** (by the Events tab or the search box), there at any time. Cost: a new frame on Blizzard's `AchievementFrame`, a taint review of its own, and a look at how the skin plugins (ElvUI and others) dress it.
+- **C. A, plus the minimap icon** (a shift-click, and a line in its tooltip), there at any time. Cost: a new core slot for the icon's actions, since the core never names a feature (`feature-boundary`).
 
 Without a decision the window can be opened only by its slash command, which few players find. Recommendation A: it reaches the timeline from the reminders it belongs to and touches no Blizzard frame; B or C can follow if players ask how to open it.
 
-**2. What does the timeline remember after a reload?**
+**2. What do the six lanes whose times KAF does not know for sure show?** Theater Troupe, Dreamsurges, Researchers Under Fire, Fyrakk Assaults and Primal Storms have no schedule in KAF: the reminders read the map for them and the watcher only learns (`.claude/rules/events.md`). The spike drew them from what one EU account saw in six weeks (blue "Seen on EU only" bars), some rotation slots seen once. The covenant assaults have a shipped order, which that EU account saw right only about half the time.
+- **A. (Recommended) Only what the game shows.** In every region these five lanes show a bar while the reminders see the event on the map, until its end, and "Next time not known yet" otherwise. The covenant lane follows the reminders' shipped order everywhere, so the window and the pop-ups always agree, both wrong on EU where the order is wrong until the learning work fixes it. Cost: the blue bars go, and a little code that reads the event the reminders hold.
+- **B. As in the spike.** EU players see bars ahead from the times seen on that one account; every other region sees those five lanes empty with "Only seen on EU so far". On EU the covenant lane follows the seen order, so the window and the pop-ups name different covenants. Cost: patterns no other region confirms, shipped outside KAF's schedules and the watcher, so a wrong one stays wrong until a release.
+- **C. No lanes for them** until the learning work ships. Cost: the window leaves out six events players may track.
+
+Without a decision B ships, with times you said nothing proves for other regions ("We have data on EU now but nothing proves other regions are the same", 2026-12-05). Recommendation A: it shows nothing KAF does not know, and the learning work (its own brief) fills these lanes ahead once it confirms an order.
+
+**3. What does the timeline remember after a reload?**
 - **A. (Recommended) Its place and size, Show untracked and Hide completed;** Edit always starts off, since it is for a short pick. Per profile, like every KAF setting. Cost: four settings in the settings store, new keys with defaults, so no migration.
 - **B. Nothing,** as in the spike: every open starts at the default place and size, untracked hidden and completed shown.
 
 Without a decision the spike's behaviour (B) ships. Recommendation A: a player who resized the window or hid their completed events expects to find it so.
 
-**3. Which clients get it?**
+**4. Which clients get it?**
 - **A. (Recommended) Retail only.** Mists players see no change: no menu entry, no button, no slash command. KAF has none of the world events on Mists, so the window would show only the Holidays band.
 - **B. Retail and Mists,** where Mists shows the Holidays band and its achievement counts alone. Cost: the Classic layout checked and the timeline suite run on Mists, for little a Mists player gains.
 
@@ -57,8 +66,8 @@ Without a decision the spike's Retail-only guard ships (A). Recommendation A. Fo
 
 **Decided by the session:**
 - **Where it lives:** inside the Event Reminders feature (`Features/EventReminders/Timeline/`), which owns the events, their tracking and the side buttons it reuses; no switch of its own. It makes nothing until it is first opened (the window, its ticker and the scheduler's wider read start then), so a player who never opens it pays nothing.
+- **Help:** one block on the Event Reminders help page saying what the window shows and where to open it, in all 11 languages; no Show me scene.
 - **Saved toggles of the six lead-up rows** stay in players' saved files, unread; a migration to delete them would gain nothing and adds a one-way step.
-- **The texts:** the window's lane names come from the event data's own `addon.L` names, so the new keys are the window's chrome: buttons, the legend, hints, tooltip lines, the empty text, the entry points (about 40).
 - **The holiday band with `main`'s calendar guard:** the core cache now waits while Blizzard's calendar is open; the band reads the cache and shows a holiday once it is there, and the spike's own check of `CalendarFrame` goes if the core's covers it.
 - **The before-run** (playbook, GUI behaviour): `Run-GameTests.ps1 events, options, popups` on Retail with `main`'s build, green before the spike comes in, so a later FAIL is the change's.
 - **The Data Manager split's hand-over** (`docs/backlog.md`, "From the Data Manager split", bullet 3): two comments in `Features/EventReminders/Data/EventObserver.lua` (lines 246 and 302) still name the deleted `Gui/DataManager/Frame/FrameMixin.lua`; fixed here, since this work owns the feature, and the bullet removed.
@@ -67,53 +76,53 @@ Without a decision the spike's Retail-only guard ships (A). Recommendation A. Fo
 1. The brief signed; commit.
 2. The before-run on Retail with `main`'s build.
 3. The spike commit brought in, conflicts resolved, the options suite's numbers re-recorded; commit.
-4. The build: texts into `addon.L` in 11 languages, Decision 1's entry points, Decision 2's settings, the suites of Done when 2-4, the EventObserver comments, the changelog lines; commits by step.
-5. **Gate: Krowi's look in Retail** (`WowAddons.md`, look first): deploy, open the window from each entry point, and Krowi checks it before any full run.
+4. The build: texts into `addon.L` in 11 languages and the game's day and month names, the decided entry points, lanes and settings, the help block, the suites of Done when 2-4, the EventObserver comments, `docs/architecture.md`'s file map, the changelog lines; commits by step.
+5. **Gate: Krowi's look in Retail** (`WowAddons.md`, look first): deploy, open the window from each entry point; Krowi checks it, with one event achievement tracked so the lane's mark shows, before any full run.
 6. The full runs of Done when 6-8, Retail then Mists, one client at a time.
 7. `/code-review` and `krowi:taint-reviewer`; fixes.
 8. Push the branch, PR against `main` linking this folder and listing the decisions taken without asking; merge with a merge commit.
-9. The CurseForge export (Done when 11); back to `main`; this worktree and branch removed, the spike branch deleted locally (it was never pushed).
+9. The CurseForge export (Done when 11); back to `main`; this worktree and branch removed. The spike's worktree and branch stay until this session ends (it started there): a `Check after:` line in `plan.md` has the next session remove them (`Remove-Worktree.ps1 spike-2026-12-05-event-timeline -DeleteBranch`; the branch was never pushed).
 
 The release is not part of this work: it goes through `krowi:release` on Krowi's go.
 
 ## Undo
 - Steps 1-4 and 7: commits on the branch; dropped with the branch before the merge.
 - Steps 2, 5, 6: the next deploy of `main` puts the old build back in each client.
-- Step 8: `git revert -m 1 <merge commit>` on `main`. The four new settings stay unread in saved files; the six lead-up rows come back with the revert.
+- Step 8: `git revert -m 1 <merge commit>` on `main`. The new settings stay unread in saved files; the six lead-up rows come back with the revert.
 - Step 9: the exported phrases stay on CurseForge unused until a later sync removes them (`Sync-Localization.ps1 -Delete`, which asks Krowi).
 
 ## Areas of concern
 - Data leaving the machine: the branch and PR on GitHub; the new phrases on CurseForge (standing permission).
 - Money: none.
-- Live devices: the local game clients, Krowi's account; the kit starts and drives them, asking first when Krowi used the PC in the last 5 minutes.
+- Live devices: the local game clients, Krowi's account; the kit starts and drives them, and asks first when Krowi used the PC in the last 5 minutes or plays in the client.
 - Anything irreversible: none; the CurseForge phrases can be removed (Undo).
-- Taint and secret values: the window is the addon's own frame, its tooltips `GameTooltip` hidden only when it owns it, its menus Krowi_Menu's; it reads `C_EventScheduler` only under the reminders' guards (no combat, no world map), the calendar only through the core cache, `C_ContentTracking.GetTrackedIDs` and `GetAchievementInfo`. Decision 1 A touches no Blizzard frame; B would add one (its own review). The pop-ups' hold-back tells only KAF's own alert container to wait. `krowi:taint-reviewer` runs on the diff.
+- Taint and secret values: the window is the addon's own frame, its tooltips `GameTooltip` hidden only when it owns it, its menus Krowi_Menu's; it reads `C_EventScheduler` only under the reminders' guards (no combat, no world map), the calendar only through the core cache, the map's events only through what the reminders already read (Decision 2 A), `C_ContentTracking.GetTrackedIDs` and `GetAchievementInfo`. Decision 1 A touches no Blizzard frame; B would add one (its own review). The pop-ups' hold-back tells only KAF's own alert container to wait. `krowi:taint-reviewer` runs on the diff.
 - Every client the TOCs claim: Retail gets the window; Mists keeps everything else and loses none of its rows (the six were Retail data); Forever does not load KAF yet.
 - Blizzard API changes: none.
-- Other addons, plugins and skins: the window is KAF's own; the skin plugins do not dress it (no plugin part in this work); with B, the achievement window's button would need one.
-- Saved variables and migrations: four new settings with defaults (Decision 2 A), no migration; the six lead-up toggles stay unread.
-- Every locale: about 40 new phrases, each in all 11 languages in this change.
+- Other addons, plugins and skins: the window is KAF's own; the skin plugins do not dress it (no plugin part in this work); with Decision 1 B, the achievement window's button would need one.
+- Saved variables and migrations: four new settings with defaults (Decision 3 A), no migration; the six lead-up toggles stay unread.
+- Every locale: the window's, the entry points' and the help block's phrases, each in all 11 languages in this change; the day and month names are the game's.
 - Embedded libraries: none changed.
 - Data snapshots and the headless pipeline: `Achievements.Retail.txt` and `Registries.Retail.txt` change by the six rows; the model grows fixtures for the timeline suite.
-- Background jobs that allocate: the window's ticker runs only while it shows (`Check-Repo.jobs`); after the first open the scheduler's read also keeps the events KAF has no row for, in tables reused on each read; the `memory` suite gets a scenario for that read with the window opened once and closed (Done when 6).
-- Player-facing text: the window's texts, the entry points, the changelog lines (`REVIEW.md`, Texts).
+- Background jobs that allocate: the window's ticker runs only while it shows (`Check-Repo.jobs`); after the first open the scheduler's read also keeps the events KAF has no row for, in tables reused on each read, measured by the `memory` scenario of Done when 3.
+- Player-facing text: the window's texts, the entry points, the help block, the changelog lines (`REVIEW.md`, Texts).
 
 ### Rules nothing enforces
 - Only the suites the change can affect run (Done when 6-8 name them).
 - The before-run comes before the spike comes in.
 - Krowi's look before the full runs and the merge.
 - The style of the new texts and changelog lines (`REVIEW.md`).
-- A client start asks Krowi first when `Send-GameInput.ps1 -State` shows input in the last 5 minutes.
+- A client start asks Krowi first when `Send-GameInput.ps1 -State` shows input in the last 5 minutes; a run in a client Krowi plays in waits for Krowi's OK.
 
 ## Needs you
-- The signature, with Decisions 1-3 answered.
-- Your look in Retail at step 5: the entry points, the remembered settings, the texts.
-- A client start only if `Send-GameInput.ps1 -State` shows you used the PC in the last 5 minutes.
+- The signature, with Decisions 1-4 answered.
+- Your look in Retail at step 5: the entry points, the remembered settings, the texts, a tracked achievement's mark.
+- A client start only if `Send-GameInput.ps1 -State` shows you used the PC in the last 5 minutes, and any run while you play in the client (the before-run included): I ask first.
 
-The signature covers: the branch `feature/2026-12-05-event-timeline` in its worktree; the spike commit brought onto it; the files under `Features/EventReminders/`, `DataAddons/Retail/10_Dragonflight/EventData.lua` and `EventSchedules.lua`, `Localization/*.lua` (above and below the `AUTOGENTOKEN` marker for the new phrases), `Tests/`, `.claude/tools/headless/`, `.claude/tools/Check-Repo.jobs`, `docs/how-to/add-event.md`, `docs/backlog.md`, `_Packaging/Changelog.md` and this folder; the headless suites; deploys to Retail and Mists and the in-game runs; pushing the branch, the PR and its merge; the CurseForge export.
+The signature covers: the branch `feature/2026-12-05-event-timeline` in its worktree; the spike commit brought onto it; the files under `Features/EventReminders/`, `DataAddons/Retail/10_Dragonflight/EventData.lua` and `EventSchedules.lua`, `Localization/*.lua` (above and below the `AUTOGENTOKEN` marker for the new phrases), `Tests/`, `.claude/tools/headless/`, `.claude/tools/Check-Repo.jobs`, `docs/how-to/add-event.md`, `docs/architecture.md`, `docs/backlog.md`, `_Packaging/Changelog.md` and this folder; the headless suites; deploys to Retail and Mists and the in-game runs; pushing the branch, the PR and its merge; the CurseForge export.
 
 ## Out of scope
 - Folding an expansion's lanes to its header: offered during the spike, not taken; to `docs/backlog.md`.
-- Learning event times and rotations in game, the hard-coded rotations and the covenant assault order: their own brief (the self-learning design waits for Krowi).
+- Learning event times and rotations in game, hard-coding the rotations seen on EU, and fixing the covenant assault order: their own brief (the self-learning design waits for Krowi).
 - A skin plugin part for the window.
-- The timeline on Mists (Decision 3 B) and on Forever.
+- The timeline on Mists (Decision 4 B) and on Forever.
