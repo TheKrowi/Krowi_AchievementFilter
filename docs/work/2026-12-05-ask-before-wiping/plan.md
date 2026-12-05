@@ -1,5 +1,5 @@
 # Plan: Clear all, Include all and the Profiles page ask before they wipe
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 The agent's working file. No gate unless a layer adds one.
 
@@ -31,7 +31,8 @@ The agent's working file. No gate unless a layer adds one.
 - 2026-12-05: before-run on `main` (267fdd54) in Retail 12.1.7: `options` 38 passed, 0 failed, 1 skipped (y-on-new-install, headless only).
 - 2026-12-05: look gate on Retail ([screenshots](https://claude.ai/artifact/FCP4JvNpd9pogY25xAvhbB)): Clear all and Reset Profile ask in the header bar, No changes nothing, search still finds Copy From. Krowi: "looks ok".
 - 2026-12-05: `options` in game on this branch: Retail 12.1.7 43 passed, 0 failed, 2 skipped; Mists 5.5.4 43 passed, 0 failed, 2 skipped (y-on-new-install and profile-rows-act, both headless only). `live-wipe-asks` passed all three cases on both; no Lua error from the addon (BugGrabber).
-- Left: the PR and its merge, the CurseForge export and the seven phrases' deletion (asked).
+- 2026-12-05: [#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465) merged ([9c74aaa0](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/9c74aaa0d410f5c1028f88fab600f9037d2a7733)). CurseForge export from `main`: "CurseForge now has every enUS phrase of enUS.lua (3 added, 0 changed)", and "CurseForge has them all" for each of the 10 languages. The seven retired phrases deleted on CurseForge on Krowi's OK ("7 deleted"); the report after it shows nothing on CurseForge only.
+- Nothing left: every Done when is proven, no follow-up.
 
 ## Risks
 - **Every dropdown asking:** a `Confirm` on the option class would reach every select (`RowMixins.lua:404, 466`). `NewOption` sets it per instance, only from a node's `confirm`; the `wipe-questions` scenario also counts how many options have a `Confirm` (two expected).

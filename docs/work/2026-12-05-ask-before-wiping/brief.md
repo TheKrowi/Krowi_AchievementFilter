@@ -1,6 +1,6 @@
 # Brief: Clear all, Include all and the Profiles page ask before they wipe
 Asked by Krowi (maintainer), 2026-12-05. Source: the deep dive's work item 1 ([docs/backlog.md](../../backlog.md), "Ask before wiping data", its core part), row 35 of [docs/codebase-analysis.md](../../codebase-analysis.md); it waited for Krowi_Options 2.2 ([release](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2), [TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19)), which KAF embeds since [ea6c6d1d](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/ea6c6d1d).
-Status: signed (Krowi, 2026-12-05)
+Status: done (2026-12-05, [#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465))
 
 ## What you want and why
 
@@ -93,8 +93,8 @@ No release: 107.2 ships through `krowi:release` on your go, as always.
 
 1. D1 (answered).
 2. Your signature (given 2026-12-05). It covers this worktree and branch, its commits and pushes, deploying to Retail and Mists, starting and quitting those clients through the kit (asking first when you used the PC in the last 5 minutes), the pull request and its merge, and the CurseForge export.
-3. The look on Retail, before the Mists run.
-4. Your OK to delete the seven retired phrases on CurseForge.
+3. The look on Retail, before the Mists run (given 2026-12-05: "looks ok").
+4. Your OK to delete the seven retired phrases on CurseForge (given 2026-12-05: "Yes, delete").
 
 ## Out of scope
 
