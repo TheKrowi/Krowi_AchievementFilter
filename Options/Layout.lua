@@ -397,10 +397,10 @@ OnChange(function()
     KrowiAF_AchievementFrameCalendarButton:SetPoint("LEFT", AchievementFrame.Header.PointBorder, "RIGHT", addon.Settings.Get("window.calendarButton.offsetX"), addon.Settings.Get("window.calendarButton.offsetY"))
 end, "window.calendarButton.offsetX", "window.calendarButton.offsetY")
 
--- A scroll speed onto its list's scroll box and bar; Frame() gives the list, or nil while it does not exist
-local function OnWheelChange(key, Frame)
+-- A scroll speed onto its list's scroll box and bar; frameOf() gives the list, or nil while it does not exist
+local function OnWheelChange(key, frameOf)
     OnChange(function()
-        local frame = Frame()
+        local frame = frameOf()
         if not frame then
             return
         end

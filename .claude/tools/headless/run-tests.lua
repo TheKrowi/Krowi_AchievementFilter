@@ -3681,7 +3681,7 @@ suites.settings = function(c)
                     -- retired
                 elseif not option then
                     missing = missing + 1
-                elseif id == firstWeekDayOption and value == -1 and type(option:Get()) == "number" and option:Get() >= 1 and option:Get() <= 7 then
+                elseif id == firstWeekDayOption and value == -1 and option:Get() == ctx.env.CALENDAR_FIRST_WEEKDAY then
                     -- a profile without a first weekday: the old build read -1 after a switch, a login gave it the game's;
                     -- a switch now does what the login did (docs/work/2026-12-05-profile-switch)
                 elseif option:Get() ~= value then

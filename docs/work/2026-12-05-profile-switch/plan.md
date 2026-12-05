@@ -27,11 +27,18 @@ Each gets a listener on `addon.Settings.OnChange` doing the frame work its row's
 
 31 keys. Left as they are: the date and time format (`StartTimeAndEndTimeCustomSet`: only saves), the rows `RefreshOptions` already applies without a guard (header, tabs and tab spacing, the special categories and their sub-category rows, Character Specific through the Watch List redraw, search previews, the micro button's tab), and rows that only save.
 
-**Found while listing:** `calendar.firstWeekDay` defaults to -1 and `layout.PostLoad` (`Options/Layout.lua:15-24`) replaces it with the game's first weekday at login. A new or reset profile has -1 until the reload, so the calendar draws its weeks from the wrong day. The listener runs the same normalisation, as the reload would (decided by the session: it is part of "the window shows the new profile as a reload would").
+**Found while listing:** `calendar.firstWeekDay` defaults to -1 and `layout.PostLoad` (`Options/Layout.lua:15-24`) replaces it with the game's first weekday at login. A new or reset profile has -1 until the reload, so the calendar draws its weeks from the wrong day. A settings-profile action runs the same normalisation, as the reload would (decided by the session: it is part of "the window shows the new profile as a reload would").
+
+## Departures from this plan while building
+
+- **The weekday's normalisation runs in `RefreshOptions`, not in its change listener.** In the listener it also ran on the Defaults button, which writes the declared -1 on purpose: the `options` suite's `defaults-restore-acedb` and `changed-line` failed (the value came back as 1). `RefreshOptions` runs only after a settings-profile action, and calls it before its early return, so a switch before the window loads gets it too.
+- **The settings proof reads a profile without a first weekday as the game's** (`SameByOption` in `run-tests.lua`): the old build left the fixture's `Second` profile at -1 after a switch, which a login would have replaced; a switch now does that. The exception takes exactly `CALENDAR_FIRST_WEEKDAY`, not any weekday (code review).
+- **The rig's `Measure` stops counting after its call**: calls between two measurements had landed in the last measured table (the reset baseline), which made 13 keys look unapplied on reset. The corrected rig was run against the code before the fix (a copy of the worktree with `Options/` from the `test:` commit): `Recorded` holds there on both clients.
+- **The world map buttons library's button list** is made in the rig (its first `Add` makes it in game), since `SetPoints` now runs on a switch where `worldMap.showIcon` differs.
 
 ## Files that change
 
-- `Options/Layout.lua`: the frame work of the 29 Layout keys out of their setters into `Apply` functions registered with `OnChange`; their rows on the plain set; `RefreshOptions` loses the 17 guarded setter calls and keeps the rest.
+- `Options/Layout.lua`: the frame work of the 29 Layout keys out of their setters into listeners registered with `OnChange`; their rows on the plain set; `RefreshOptions` loses the 17 guarded setter calls, keeps the rest, and gives a new or reset profile the game's first weekday (`FixFirstWeekDay`, shared with `PostLoad`).
 - `Options/General.lua`: the same for `minimap.showIcon` and `worldMap.showIcon`; `RefreshOptions` keeps the micro button.
 - `.claude/tools/headless/run-tests.lua`: the `settings` suite's new scenarios.
 - `_Packaging/Changelog.md`: a 107.2 line under Fixed.
