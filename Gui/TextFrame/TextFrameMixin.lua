@@ -21,7 +21,13 @@ function KrowiAF_TextFrameMixin:OnLoad()
     ButtonFrameTemplate_HideAttic(self)
     ButtonFrameTemplate_HidePortrait(self)
 
-    self.Input = addon.Gui.TextFrame.NewTextBox(self, self.Inset)
+    -- Read-only while ReadOnlyText is set (addon.Gui.TextFrame:ShowReadOnly): any change to the text, typed or an Enter,
+    -- is undone; putting it back changes it to what it is, which stops
+    self.Input = addon.Gui.TextFrame.NewTextBox(self, self.Inset, function(input)
+        if self.ReadOnlyText and input:GetText() ~= self.ReadOnlyText then
+            input:SetText(self.ReadOnlyText)
+        end
+    end)
 end
 
 function KrowiAF_TextFrameMixin:OnShow()
@@ -29,6 +35,7 @@ function KrowiAF_TextFrameMixin:OnShow()
 end
 
 function KrowiAF_TextFrameMixin:Init(title, newButton1Text, newButton1OnClickFunc)
+    self.ReadOnlyText = nil
     if addon.Util.IsClassicWithAchievements then
 		self.TitleText:SetText(title)
 	else

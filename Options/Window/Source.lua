@@ -496,6 +496,16 @@ local function AddGroup(elements, group, notesAdded)
         EachChild(elements, group.Group)
         return
     end
+    -- Elements the section's code makes itself (Krowi_Options' kinds, a Table among them), under the group's heading
+    -- when it has one; with no element, no heading either (the Data Manager, docs/work/2026-12-05-data-manager)
+    if group.Kind == "Elements" then
+        local made = group.Elements() or {}
+        if #made == 0 then return end
+        if group.Header then elements[#elements + 1] = { Kind = "Header", Text = group.Header } end
+        if group.Note then elements[#elements + 1] = { Kind = "Note", Text = group.Note } end
+        for _, element in ipairs(made) do elements[#elements + 1] = element end
+        return
+    end
     elements[#elements + 1] = { Kind = "Header", Text = group.Header }
     if group.Note then elements[#elements + 1] = { Kind = "Note", Text = group.Note } end
     if group.Kind == "Grid" then

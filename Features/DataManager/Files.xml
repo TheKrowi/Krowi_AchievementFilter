@@ -1,0 +1,7 @@
+<Ui>
+    <Script file="DataManager.lua"/>
+    <Script file="Characters.lua"/>
+    <Script file="Transfer.lua"/>
+    <Script file="Options.lua"/>
+    <Script file="Help.lua"/>
+</Ui>

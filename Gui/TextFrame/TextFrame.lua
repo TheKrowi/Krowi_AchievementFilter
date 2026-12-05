@@ -14,6 +14,16 @@ function textFrame:Get(title, buttonText, onClick)
 	return frame
 end
 
+-- The window showing text that can be selected and copied but not changed: any change, typed or an Enter, is undone
+-- (the Data Manager's log, which its own tab showed until the Data Manager became a section of the options window)
+function textFrame:ShowReadOnly(title, text)
+	local frame = self:Get(title)
+	frame.ReadOnlyText = text
+	frame.Input:SetText(text)
+	frame:Show()
+	return frame
+end
+
 -- [[ The text boxes ]] --
 -- The multi-line boxes, the text window's and the Data Manager's log: the game's scrolling text box and its minimal
 -- scroll bar, linked as Blizzard links them (MailFrame.lua's MailEditBox), inside AceGUI's black backdrop and grey border,

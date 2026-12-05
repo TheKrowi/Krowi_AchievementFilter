@@ -456,10 +456,11 @@ options.Scenarios = {
     -- picture or, without one, a game icon, and a line on what it covers; Achievement guides has no picture on Mists
     {Name = "overview-cards",
         Observe = OverviewLine,
-        Recorded = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22",
-        Target = "links=0 cards=22 rows=9 pictures=15 icons=7 lines=22",
-        TargetClassic = "links=0 cards=22 rows=9 pictures=14 icons=8 lines=22"},
+        -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
+        Recorded = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23",
+        Target = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23",
+        TargetClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back

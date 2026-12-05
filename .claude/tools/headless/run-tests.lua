@@ -4206,18 +4206,18 @@ suites.import = function(c)
     return results, ".claude/tools/headless/run-tests.lua", {}
 end
 
--- The Data Manager's characters (docs/work/2026-12-05-data-manager, addon.DataManager.Characters): headless only, each
+-- The Data Manager's characters (docs/work/2026-12-05-data-manager, Features/DataManager/Characters.lua): headless only, each
 -- scenario on a client of its own with the saved-data modules and the sort comparer, three characters in the list and an
--- alt with an earned date and progress. Test first: Recorded is today's behaviour, Target the brief's.
+-- alt with an earned date and progress. Recorded first held the window's behaviour (commit 81a3d890), now the fixed one.
 local charactersScenarios = {
     -- Ignore ticked on an alt (row 35, decision 2C): what stays of its earned dates, its progress and its points
-    {Name = "ignore-wipes", Recorded = "earned=deleted progress=deleted points=0", Target = "earned=kept progress=deleted points=500"},
+    {Name = "ignore-wipes", Recorded = "earned=kept progress=deleted points=500", Target = "earned=kept progress=deleted points=500"},
     -- a click on the Delete column's title, then a character deleted (row 39): how many the list still shows
-    {Name = "list-after-delete", Recorded = "listed=3", Target = "listed=2"},
+    {Name = "list-after-delete", Recorded = "listed=2", Target = "listed=2"},
     -- a click on the Name column's title, then two refreshes (row 39): the order after each
-    {Name = "sort-kept", Recorded = "Twink,Main,Alt/Alt,Main,Twink/Twink,Main,Alt", Target = "Alt,Main,Twink/Alt,Main,Twink/Alt,Main,Twink"},
+    {Name = "sort-kept", Recorded = "Alt,Main,Twink/Alt,Main,Twink/Alt,Main,Twink", Target = "Alt,Main,Twink/Alt,Main,Twink/Alt,Main,Twink"},
     -- the logged-in character's row: whether it offers Delete, after which the header's points error until a login
-    {Name = "delete-own-character", Recorded = "delete offered", Target = "no delete"},
+    {Name = "delete-own-character", Recorded = "no delete", Target = "no delete"},
 }
 
 suites.characters = function(c)
@@ -4240,7 +4240,8 @@ suites.characters = function(c)
         client.loadAddonFile("Objects/CompareFunc.lua")
         client.loadAddonFile("Data/SavedData/AchievementData.lua")
         client.loadAddonFile("Data/SavedData/CharacterData.lua")
-        client.loadAddonFile("Gui/DataManager/Characters.lua")
+        addon.DataManager = {}
+        client.loadAddonFile("Features/DataManager/Characters.lua")
         return addon.DataManager.Characters, env
     end
     local function Names(list)

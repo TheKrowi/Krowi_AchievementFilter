@@ -1,6 +1,5 @@
 <Ui>
     <Script file="DataManager.lua" />
-    <Script file="Characters.lua" />
 
     <Include file="CharacterListEntry\CharacterListEntry.xml"/>
     <Include file="CharacterListFrame\CharacterListFrame.xml"/>
