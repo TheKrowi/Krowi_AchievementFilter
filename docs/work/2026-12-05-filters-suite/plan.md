@@ -49,6 +49,11 @@ Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW s
 
 ## Progress
 - 2026-12-05: brief signed (b65efa53).
+- 2026-12-05: the suite (8f208998, the before-run's build): 13 scenarios, 10 targets open, green headlessly on Retail and Classic.
+- 2026-12-05: fixes, each flipping its scenarios: 5d0f1cd2 (row 36), 5938bfc5 (row 37, D2, the radio's `Refresh = false`), 6c8e005e (row 38), aa1109b3 (`Validate`'s collapse flag), 1df1501b (uncategorised search), c632fdfe (D1 B: the register, the Watch List view, migration 3 with `drop-filter-flags`; the `settings` suite's five version labels now read 3). Docs in 7d55d44c.
+- 2026-12-05: **decided by the session, beyond the brief:** `RefreshFilters` marks every tab for a recount on a filters profile switch, since the new tables' counts are not the old ones'. It has no effect in the window today: its tab buttons keep the old profile's tables (found by the code review, now row 59 of `docs/codebase-analysis.md`, left to the profile-switch work).
+- 2026-12-05: headless green on Retail and Classic: `filters` 13/0 (0 open), `settings` 23/0, `store`, `progress`, `earned`, `special`, `navigation`, `plugins`, `options`, `features`. `Check-Repo.ps1 -ChangedOnly` 0 errors.
+- 2026-12-05: `/code-review` (high): four findings. The search sort now reuses the name a name match already holds; the recount on a profile switch recorded above; the stale tab buttons pre-date this work (row 59); `IsEarned`'s settings lookup per call left as it is (foreground only, row 55's count path).
 
 ## Follow-ups
 None after the merge: every in-game check runs before it.

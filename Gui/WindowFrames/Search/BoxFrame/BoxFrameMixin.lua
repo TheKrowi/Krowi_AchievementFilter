@@ -171,11 +171,15 @@ local function DistinctTable(tbl)
 	return res
 end
 
--- By the game's name, equal names by id (docs/work/2026-12-05-filters-suite)
+-- By the game's name, equal names by id (docs/work/2026-12-05-filters-suite); a name match already holds its name
+-- (SearchAchievement), so the game is asked only for the criteria matches'
 local function SortByName(results)
 	local names = {}
 	for _, achievement in next, results do
-		local _, name = GetAchievementInfo(achievement.Id)
+		local name = achievement.Name
+		if not name then
+			name = select(2, GetAchievementInfo(achievement.Id))
+		end
 		names[achievement] = name or ""
 	end
 	table.sort(results, function(a, b)
