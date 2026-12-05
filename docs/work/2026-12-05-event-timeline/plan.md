@@ -1,0 +1,61 @@
+# Plan: The Event Timeline, a window with the coming hours of every event and holiday
+Brief: [brief.md](brief.md). Status: building
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+- `Features/EventReminders/Timeline/Timeline.lua` (from the spike): its texts to `addon.L`, the game's day and month names, the lanes Decision 2 leaves out and the "Seen" kind removed, Mists' Holidays-only lanes and Classic's tracked-achievement read, the remembered place, size and toggles with their resets, `Open`/`Toggle`/`ResetPosition`/`ResetSize` for the entry points. Split into more files under `Timeline/` if it reads better (each listed in `Features/EventReminders/Files.xml`, in load order).
+- `Features/EventReminders/Timeline/Button.lua` (new): the achievement window's button beside the calendar button, made at the registry's `AfterAchievementUI` part.
+- `Features/EventReminders/Menu/OpenTimeline.lua` (new) and `Menu/Files.xml`: the "Event Timeline" entry of the pop-ups' and side buttons' menu.
+- `Features/EventReminders/Options.lua`: Open Event Timeline, Reset Position and Reset Size.
+- `Features/EventReminders/EventReminders.lua`: the timeline's start (slash command, the icon's slot, the button part), the settings' defaults where the feature declares its own.
+- `Features/EventReminders/Help.lua`: the help block.
+- `Features/EventReminders/Data/EventObserver.lua`: the two comments naming the deleted Data Manager file.
+- `Features/EventReminders/AlertFrame/AlertFrameMixin.lua`, `AlertSystem.lua`, `Data/CustomWidgetEventTimers.lua`, `Data/EventScheduler.lua`, `Data/EventSchedules.lua`, `Files.xml`: from the spike.
+- `DataAddons/Retail/10_Dragonflight/EventData.lua`, `EventSchedules.lua`: from the spike (the six lead-up rows).
+- `Slots.lua`, `Icon.lua`: the minimap icon's actions slot; shift-click and the tooltip line.
+- `Plugins/ElvUI/EventReminders.lua`, `Plugins/GW2_UI/EventReminders.lua`, `Plugins/EllesmereUI/EventReminders.lua`: the button's place and skin.
+- `Localization/<locale>.lua`, 11 files: the new phrases below the `AUTOGENTOKEN` marker.
+- `Tests/Timeline.lua` (new), `Tests/Files.xml`, `Tests/README.md`; `Tests/Events.lua`, `Schedules.lua`, `PopUps.lua`, `Memory.lua`, `Options.lua`, `Features.lua`, `Help.lua` as their lines move.
+- `.claude/tools/headless/run-tests.lua` (`suites.timeline` and the models), `.claude/tools/headless/snapshots/*.Retail.txt`, `.claude/tools/headless/options-env.lua` if the whole-addon env needs a stub, `.claude/tools/Check-Repo.jobs`.
+- `docs/architecture.md` (file map, the new slot), `docs/backlog.md` (the Data Manager hand-over bullet removed, folding expansions added), `docs/how-to/add-event.md` (spike), `_Packaging/Changelog.md`.
+
+## Order of work
+1. **Before-run** on Retail with `main`'s build: `Deploy.ps1 -WhatIf`, deploy, `Run-GameTests.ps1 events, options, popups`; Krowi's OK first while Krowi plays in the client.
+2. **The spike in:** cherry-pick `4470c041`, resolve the test files against `main`, re-record the `options` suite's count and hash; headless `events`, `schedules`, `options`, `popups`, `features`, `memory`, `settings`, `help` on both clients, `load-data.lua Both`, `Check-Repo.ps1 -ChangedOnly`. Commit.
+3. **Lanes:** Decision 2's eight lanes and the "Seen" kind out; main's calendar guard read (drop the spike's own `CalendarFrame` check if the core's covers the band); Mists builds only the Holidays band, Classic's menus and tracked list, the mark's atlas checked. Commit.
+4. **Texts:** every chrome text an `addon.L` key, enUS and the 10 translations; day and month names from `CALENDAR_WEEKDAY_NAMES` / `CALENDAR_FULLDATE_MONTH_NAMES`. Commit.
+5. **Settings:** place, size, Show untracked, Hide completed in the settings store; Reset Position and Reset Size. Commit.
+6. **Entry points:** the menu entry, the options buttons, the slash command, the icon slot, the achievement window's button and its three skin parts; the help block. Commits by entry point.
+7. **Suites:** `timeline` (headless both clients, in game with its steps), the data functions' scenarios (`schedules`, `events`, `popups`, `memory`). Commit.
+8. **Docs and changelog:** architecture, backlog, the EventObserver comments, the changelog lines. Commit.
+9. **Look gate:** deploy to Retail, Krowi's look (each entry point, the button plain and skinned, a tracked achievement's mark); then Mists.
+10. **Full runs** (Done when 6-8), Retail then Mists; `/code-review`, `krowi:taint-reviewer`; fixes.
+11. **Ship:** push, PR, merge; `krowi:localization` export; back to `main`; this worktree removed.
+
+## Risks
+- **The spike's base is 37 commits old:** the test files conflict (`run-tests.lua` changed by 391 lines on `main`). Step 2 runs every affected suite before anything new goes in.
+- **Mists:** `addon.Data.Events` may hold no World or Widget table there, Krowi_Menu's Classic builder differs, `C_ContentTracking` reads no achievements on Classic, the mark's atlas may be missing, the header of Classic's achievement window lays out differently. Step 3 guards the data, step 9 shows the rest to Krowi, the suite runs on Classic.
+- **Taint:** the button is a child of `AchievementFrame.Header` (as the calendar button); the window's tooltips and menus. `krowi:taint-reviewer` at step 10; GameTooltip hidden only through `IsOwned`.
+- **Translations:** 10 languages written here; CurseForge translators can correct them after the export. The `feature-texts` rule proves presence, not quality.
+- **Memory:** `KeepOthers` keeps more scheduler rows after the first open; the `memory` scenario measures it.
+- **Load order:** a split of `Timeline.lua` must keep each file after what it uses (`Files.xml`).
+- **The feature boundary:** `Icon.lua` reads a slot and names no feature; `feature-boundary` lints it.
+
+## Proof
+- Done when 1: `git log` shows the cherry-pick; Done when 6's runs.
+- Done when 2: `lua.exe .claude\tools\headless\run-tests.lua "$PWD" timeline` (and `-client Classic` as the runner takes it): every scenario passes.
+- Done when 3: `run-tests.lua` with `schedules`, `events`, `popups`, `memory`: the new scenarios pass.
+- Done when 4: `Run-GameTests.ps1 timeline` and `-Client Classic`; `Read-GameTests.ps1`: no FAIL, holiday scenarios SKIP with their reason, screenshots per step.
+- Done when 5: `Check-Repo.ps1` (`feature-texts` clean); a grep of `Features/EventReminders/Timeline/` for `(SetText|AddLine|CreateTitle|CreateButton|CreateCustomCheckbox|AddDoubleLine)\([^)]*"[A-Z]`, for English values in the legend and note tables, and for `%a`/`%b` in `date(` formats: none.
+- Done when 6: the headless suites listed in the brief on both clients, `load-data.lua Both` 0 problems, the snapshot diff only the six rows.
+- Done when 7: `run-tests.lua features`, `Check-Repo.ps1` (`feature-boundary`), `Run-GameTests.ps1 -Matrix` on Retail and Mists, the memory after login with Event Reminders off and on.
+- Done when 8: `Run-GameTests.ps1 events, schedules, options, popups, features` on Retail and Mists; `Read-GameErrors.ps1` no new or bumped row.
+- Done when 9: `Check-Repo.ps1` 0 errors; the review findings in the PR.
+- Done when 10: the changelog diff.
+- Done when 11: `Sync-Localization.ps1 -Export` output with the two lines.
+
+## Follow-ups
+- Check after: 2026-12-06 | Rollout 9 | the spike's worktree and branch removed: `Remove-Worktree.ps1 spike-2026-12-05-event-timeline -DeleteBranch` from the main checkout, run by the next session (this one started in that worktree)
+
+## Results
