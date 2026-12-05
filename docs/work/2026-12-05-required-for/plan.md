@@ -22,6 +22,12 @@ The agent's working file. No gate unless a layer adds one.
 4. `Check-Repo.ps1 -ChangedOnly`, headless `loader` on both clients; `/code-review`.
 5. Push, open the PR; **not merged** until the owed in-game checks pass.
 
+## Progress
+- 2026-12-05: brief signed by Krowi. Scenarios committed first (ed5b8de3): headless `loader` on Retail and Classic, 17 passed with the three `required-for-*` targets open (`during=0 after=0`, `walk=started after=0`, `during=0 after=0`), the control met.
+- 2026-12-05: fix (c3b1ffe8). Run once with the old `Recorded`: the three FAIL with their targets met; then `Recorded` = `Target`. `loader` 17 passed, 0 failed, 0 open on Retail and Classic; `tooltip` (4 Retail, 2 Classic) and `menu` (8 and 8) green; `Check-Repo.ps1 -ChangedOnly` 0 errors, 0 warnings.
+- 2026-12-05: `/code-review` (high): one text finding fixed (the changelog line names the right-click too); two older findings recorded, not fixed here: a walk that errors leaves a partial list (added to row 41), and an earn duplicates criteria (row 59). `krowi:taint-reviewer` not run: no GUI, hook, event or protected-API code changed.
+- Waiting for: the owed in-game checks (below), in the joint batch. The PR is open and not merged.
+
 ## Risks
 - **A headless suite stubbing the cache or the load state** (`run-tests.lua` 1630, 1735, 1800, 4446) reaching `GetRequiredForIds` without `addon.GetBuiltCriteriaCache`: no suite calls `GetRequiredForIds` today (grep); the `loader` scenarios load the real files.
 - **The shared empty list written to by a caller:** both callers (`Gui/AchievementTooltip/RequiredFor.lua`, `Features/RightClickMenu/RequiredFor.lua`) only read `#` and iterate.
