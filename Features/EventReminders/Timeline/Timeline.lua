@@ -21,6 +21,9 @@ local defaultLaneHeight, minLaneHeight, maxLaneHeight = 36, 36, 52 -- the rows s
 local compactLaneHeight = 24 -- a row of one line, the name's, when the window's height cannot give every lane shown minLaneHeight
 local laneHeight = defaultLaneHeight -- set by Layout from the window's height
 local frameWidth, frameHeight, minFrameWidth, maxFrameWidth = 1618, 883, 820, 2400 -- the default: the talent window's size and place (PlayerSpellsFrame)
+local frameX, frameY = 0, -41 -- the default place: the window's top centre against the screen's
+-- The defaults of the settings that remember the window (Options.lua declares them)
+timeline.Defaults = {Width = frameWidth, Height = frameHeight, MinWidth = minFrameWidth, MaxWidth = maxFrameWidth, X = frameX, Y = frameY}
 local chrome = 60 + 6 + axisHeight + 6 + 30 -- the window's height around the rows: title, axis, legend
 
 local kinds = {
@@ -393,9 +396,9 @@ end
 
 -- [[ What each lane shows, judged once per redraw ]] --
 
-local showUntracked = false -- the Show untracked button
-local hideCompleted = false -- the Hide completed button
-local editMode = false -- the Edit button: untracked events shown, and a click tracks or untracks
+local showUntracked = false -- the Show untracked button, remembered (eventReminders.timeline.showUntracked)
+local hideCompleted = false -- the Hide completed button, remembered (eventReminders.timeline.hideCompleted)
+local editMode = false -- the Edit button: untracked events shown, and a click tracks or untracks; off at every open
 local anyOnOffer = false -- whether any lane is on offer, tracked or not: the empty window says which it is
 
 local function ShowingUntracked()
@@ -458,7 +461,7 @@ local tones = {1, 0.78, 0.9, 0.68, 0.84, 0.74} -- one shade per label within a l
 local Render, Draw
 local menuBuilder -- made at the first right-click
 local holidayKey = "Holidays" -- the holiday lanes' Expansion: their header is the first
-local preferredHeight = frameHeight -- the height the player last dragged the window to; lanes coming back restore it
+local preferredHeight = frameHeight -- the height the player last dragged the window to, remembered; lanes coming back restore it
 
 local function Wheel(_, delta)
     offset = math.min(math.max(offset - delta * hour, 0), maxOffset)
@@ -1227,6 +1230,11 @@ end
 
 local untrackedCount = 0
 
+-- A top bar button as wide as its text, which is longer in some languages
+local function FitButton(button, minWidth)
+    button:SetWidth(math.max(minWidth, button:GetTextWidth() + 24))
+end
+
 function Draw() -- the local declared with the window's state
     local now = GetServerTime()
     renderNow = now
@@ -1285,6 +1293,9 @@ function Draw() -- the local declared with the window's state
     untrackedButton:SetEnabled(not editMode and (showUntracked or untracked > 0)) -- edit mode shows them anyway
     completedButton:SetText(hideCompleted and L["Timeline Show Completed"] or L["Timeline Hide Completed"])
     editButton:SetText(editMode and L["Timeline Done"] or L["Timeline Edit"])
+    FitButton(untrackedButton, 160)
+    FitButton(completedButton, 124)
+    FitButton(editButton, 80)
     if editMode then
         hintText:SetText(L["Timeline Edit Hint"])
         hintText:SetTextColor(1, 0.82, 0)
@@ -1353,11 +1364,44 @@ local function Relayout() -- once per frame while the window is being resized
     Draw()
 end
 
+-- [[ Where the window is and how big: remembered per profile (Options.lua declares the settings), its place as its top
+-- centre against the screen's, so the default stays centred whatever the screen's width ]] --
+
+local function Round(v)
+    return math.floor(v + 0.5)
+end
+
+local function PlaceFrame()
+    frame:ClearAllPoints()
+    frame:SetPoint("TOP", UIParent, "TOP", addon.Settings.Get("eventReminders.timeline.offsetX"), addon.Settings.Get("eventReminders.timeline.offsetY"))
+end
+
+-- After a move or a resize: the place the player left it at, and the width and the height they dragged to; anchored
+-- again by its top centre, which keeps it where it is
+local function SaveFrame()
+    local left, top, width = frame:GetLeft(), frame:GetTop(), frame:GetWidth()
+    if not left or not top then
+        return
+    end
+    addon.Settings.Set("eventReminders.timeline.offsetX", Round(left + width / 2 - UIParent:GetWidth() / 2))
+    addon.Settings.Set("eventReminders.timeline.offsetY", Round(top - UIParent:GetHeight()))
+    addon.Settings.Set("eventReminders.timeline.width", Round(width))
+    addon.Settings.Set("eventReminders.timeline.height", Round(preferredHeight))
+    PlaceFrame()
+end
+
+local function OnDragStop()
+    frame:StopMovingOrSizing()
+    frame:SetUserPlaced(false) -- the settings remember it, per profile, not the game's layout cache
+    SaveFrame()
+end
+
 local function Make()
     frame = CreateFrame("Frame", "KrowiAF_EventTimeline", UIParent, "ButtonFrameTemplate")
-    frame:SetSize(frameWidth, frameHeight)
+    preferredHeight = addon.Settings.Get("eventReminders.timeline.height")
+    frame:SetSize(addon.Settings.Get("eventReminders.timeline.width"), preferredHeight)
     frame:SetResizable(true)
-    frame:SetPoint("TOP", 0, -41)
+    PlaceFrame()
     frame:SetFrameStrata("HIGH")
     frame:SetToplevel(true)
     frame:SetClampedToScreen(true)
@@ -1365,15 +1409,15 @@ local function Make()
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
-    frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+    frame:SetScript("OnDragStop", OnDragStop)
     frame:SetTitle(L["Event Timeline"])
     frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_PocketWatch_01")
     frame:Hide()
 
     weekText = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    weekText:SetPoint("TOPLEFT", 66, -38)
-    weekText:SetPoint("TOPRIGHT", -480, -38)
+    weekText:SetPoint("TOPLEFT", 66, -38) -- its right end up to the top bar's buttons, once they are made
     weekText:SetJustifyH("LEFT")
+    weekText:SetWordWrap(false)
 
     -- the top bar's buttons, right to left; the template's OnLeave hides GameTooltip whoever owns it (the Data Manager's
     -- tabs), so none of them keeps it
@@ -1399,10 +1443,12 @@ local function Make()
     end)
     untrackedButton = TopButton(160, editButton, function()
         showUntracked = not showUntracked
+        addon.Settings.Set("eventReminders.timeline.showUntracked", showUntracked)
         Render()
     end)
     completedButton = TopButton(124, untrackedButton, function()
         hideCompleted = not hideCompleted
+        addon.Settings.Set("eventReminders.timeline.hideCompleted", hideCompleted)
         Render()
     end)
     nowButton = TopButton(72, completedButton, function()
@@ -1410,6 +1456,8 @@ local function Make()
         Draw()
     end)
     nowButton:SetText(L["Timeline Now"])
+    FitButton(nowButton, 72)
+    weekText:SetPoint("RIGHT", nowButton, "LEFT", -8, 0) -- the Now button's place, shown or not
 
     body = CreateFrame("Frame", nil, frame.Inset)
     body:SetPoint("TOPLEFT", 8, -6)
@@ -1447,6 +1495,7 @@ local function Make()
     frame.ResizeButton:SetPoint("BOTTOMRIGHT", -4, 4)
     frame.ResizeButton:SetFrameLevel(frame:GetFrameLevel() + 600) -- above the border's own levels
     frame.ResizeButton:Init(frame, minFrameWidth, FrameHeight(minLaneHeight), maxFrameWidth, FrameHeight(maxLaneHeight))
+    frame.ResizeButton:HookScript("OnMouseUp", SaveFrame) -- after the grip's own, which ends the sizing
 
     if addon.Util.IsMainline then
         lanes = RetailLanes()
@@ -1470,6 +1519,14 @@ local function Make()
     MakeLegend()
 
     frame:SetScript("OnShow", function()
+        showUntracked = addon.Settings.Get("eventReminders.timeline.showUntracked")
+        hideCompleted = addon.Settings.Get("eventReminders.timeline.hideCompleted")
+        if editMode then -- Edit is for a short pick: every open starts without it
+            editMode = false
+            for _, lane in ipairs(lanes) do
+                PlaceHit(lane.Row)
+            end
+        end
         addon.Gui.EventReminderAlertSystem:HoldBack(true) -- the pop-ups wait while the timeline shows the same events
         if addon.Util.IsMainline then -- Blizzard's event scheduler is Retail's
             addon.EventReminders.EventScheduler.EnsureData()
@@ -1494,6 +1551,41 @@ function timeline.Toggle()
         Make()
     end
     frame:SetShown(not frame:IsShown())
+end
+
+-- The entry points' open: shown, and in front when it was already
+function timeline.Open()
+    if not frame then
+        Make()
+    end
+    frame:Show()
+    frame:Raise()
+end
+
+function timeline.IsShown()
+    return frame ~= nil and frame:IsShown()
+end
+
+-- The options' resets: at once while the window is made, else at its first open, which reads the settings
+function timeline.ResetPosition()
+    addon.Settings.Reset("eventReminders.timeline.offsetX")
+    addon.Settings.Reset("eventReminders.timeline.offsetY")
+    if frame then
+        PlaceFrame()
+    end
+end
+
+function timeline.ResetSize()
+    addon.Settings.Reset("eventReminders.timeline.width")
+    addon.Settings.Reset("eventReminders.timeline.height")
+    if frame then
+        preferredHeight = addon.Settings.Get("eventReminders.timeline.height")
+        frame:SetWidth(addon.Settings.Get("eventReminders.timeline.width"))
+        Layout()
+        if frame:IsShown() then
+            Draw()
+        end
+    end
 end
 
 -- At the feature's start: the slash command, which makes the window when it first opens

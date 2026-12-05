@@ -12,6 +12,7 @@ local AdjustedWidth = addon.InjectOptions.AdjustedWidth
 local path = addon.Features.Path("EventReminders")
 local settings = path .. ".args.Settings.args."
 local enum = addon.EventReminders.Enum -- the numbers its dropdowns save, by name (EventReminders.lua)
+local timelineDefaults = addon.EventReminders.Timeline.Defaults -- the timeline window's default place and size
 
 -- Its defaults, merged into the profile defaults by the registry (Features.lua BuildOptions); the switch's own default
 -- is the registry's
@@ -65,6 +66,13 @@ local defaults = {
     ["eventReminders.timeDisplay.line2"] = enum.TimeDisplayLine2.TimeLeft,
     ["eventReminders.upcomingCalendarEvents.days"] = {Type = "number", Default = 14, Min = 1, Max = 60, Step = 1},
     ["eventReminders.upcomingCalendarEvents.enabled"] = true,
+    -- the event timeline's window (Timeline/Timeline.lua): its place, size and two toggles, remembered per profile
+    ["eventReminders.timeline.offsetX"] = {Type = "number", Default = timelineDefaults.X, Min = -4000, Max = 4000, Step = 1},
+    ["eventReminders.timeline.offsetY"] = {Type = "number", Default = timelineDefaults.Y, Min = -4000, Max = 0, Step = 1},
+    ["eventReminders.timeline.width"] = {Type = "number", Default = timelineDefaults.Width, Min = timelineDefaults.MinWidth, Max = timelineDefaults.MaxWidth, Step = 1},
+    ["eventReminders.timeline.height"] = {Type = "number", Default = timelineDefaults.Height, Min = 100, Max = 4000, Step = 1},
+    ["eventReminders.timeline.showUntracked"] = false,
+    ["eventReminders.timeline.hideCompleted"] = false,
     ["eventReminders.calendarEvents"] = { Kind = "map" },
     ["eventReminders.worldEvents"] = { Kind = "map" },
     ["eventReminders.widgetEvents"] = { Kind = "map" },
