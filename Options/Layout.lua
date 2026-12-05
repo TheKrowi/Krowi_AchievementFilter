@@ -12,20 +12,25 @@ function layout.RegisterOptionsTable()
     options.Registry.Register(addon.Metadata.Prefix .. "_Layout", options.OptionsTable.args.Layout)
 end
 
--- The profile's first weekday, when it holds none (the declared -1), set to the game's; true when it was
-local function FixFirstWeekDay()
+-- The profile's first weekday, when it holds none (the declared -1), set to the game's. Blizzard_Calendar's localization
+-- sets the game's (CALENDAR_FIRST_WEEKDAY per language); mayLoad: load it for that when it is not loaded, which only the
+-- login does. A settings-profile action never loads it (the taint review of docs/work/2026-12-05-profile-switch: loading
+-- it from addon code mid-session takes the load from Blizzard's own path) and leaves -1 for the next login instead.
+local function FixFirstWeekDay(mayLoad)
     if addon.Settings.Get("calendar.firstWeekDay") >= 1 and addon.Settings.Get("calendar.firstWeekDay") <= 7 then
-        return false
+        return
     end
     if not C_AddOns.IsAddOnLoaded("Blizzard_Calendar") then -- This is to make sure we get the 1st day of the week correct
+        if not mayLoad then
+            return
+        end
         C_AddOns.LoadAddOn("Blizzard_Calendar") -- breaks Blizzard_Calendar
     end
     addon.Settings.Set("calendar.firstWeekDay", CALENDAR_FIRST_WEEKDAY)
-    return true
 end
 
 function layout.PostLoad()
-    FixFirstWeekDay()
+    FixFirstWeekDay(true)
 
     options.SetMaxNumberOfSearchPreviews()
 end
@@ -494,8 +499,8 @@ OnChange(function()
 end, "summary.numAchievements")
 
 -- The calendar's first weekday. A profile that never had one holds the declared -1, which a login replaces with the
--- game's (layout.PostLoad) and a settings-profile switch, copy or reset too (RefreshOptions), both through
--- FixFirstWeekDay, whose write comes back here
+-- game's (layout.PostLoad) and a settings-profile switch, copy or reset too while Blizzard_Calendar is loaded
+-- (RefreshOptions), both through FixFirstWeekDay, whose write comes back here
 OnChange(function()
     if KrowiAF_AchievementCalendarFrame then
         KrowiAF_AchievementCalendarFrame:Update()
@@ -1395,8 +1400,8 @@ options.OptionsTable.args["Layout"] = {
 -- (size, Movable, the scroll speeds, the icons, ...) have already followed through the store's change events, only
 -- where the new profile differs (docs/work/2026-12-05-profile-switch).
 function RefreshOptions()
-    -- A new or reset profile has no first weekday yet: the game's, as a login gives it
-    FixFirstWeekDay()
+    -- A new or reset profile has no first weekday yet: the game's, as a login gives it, when Blizzard_Calendar is loaded
+    FixFirstWeekDay(false)
     -- Before Blizzard_AchievementUI loads, the window's frames do not exist yet (switching profiles from the options
     -- window right after a /reload); each one reads the profile when it is built, so only the options table follows now
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then

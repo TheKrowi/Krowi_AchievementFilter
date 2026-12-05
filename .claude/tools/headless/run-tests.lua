@@ -3627,8 +3627,9 @@ local settingsScenarios = {
     {Name = "profile-switch-same", Recorded = "extra=0", Target = "extra=0"},
     -- each of the 31 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
     -- /reload): no error; Remember Position turned off loads the window to put it back in its place, as its row does; and
-    -- a new profile's first weekday is a weekday, as a login makes it, not the -1 of its default
-    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=4 weekday=1", Target = "errors=0 loads=4 weekday=1"},
+    -- a new profile's first weekday: the game's while Blizzard_Calendar is loaded, else the -1 of its default until the
+    -- next login, since a profile action never loads Blizzard_Calendar (calendar-loads)
+    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=4 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=4 weekday=-1/1 calendar-loads=0"},
 }
 
 suites.settings = function(c)
@@ -3851,15 +3852,22 @@ suites.settings = function(c)
             for _, name in ipairs(frameNames) do rawset(env, name, false) end
             addon.Gui.SelectedTab = nil
         end
+        -- Blizzard_Calendar, whose localization gives the game's first weekday: loaded or not as a scenario says
+        -- (rig.CalendarLoaded); a load from the addon counts in rig.CalendarLoads
+        rig.CalendarLoaded, rig.CalendarLoads = true, 0
         local isLoaded = env.C_AddOns.IsAddOnLoaded
         rawset(env.C_AddOns, "IsAddOnLoaded", function(name)
             if name == "Blizzard_AchievementUI" then return loaded end
+            if name == "Blizzard_Calendar" then return rig.CalendarLoaded end
             return isLoaded(name)
         end)
         rawset(env.C_AddOns, "LoadAddOn", function(name)
             if name == "Blizzard_AchievementUI" and not loaded then
                 rig.Loads = rig.Loads + 1
                 rig.Load()
+            elseif name == "Blizzard_Calendar" and not rig.CalendarLoaded then
+                rig.CalendarLoads = rig.CalendarLoads + 1
+                rig.CalendarLoaded = true
             end
         end)
         env.IsAddOnLoaded = env.C_AddOns.IsAddOnLoaded
@@ -4497,11 +4505,17 @@ suites.settings = function(c)
                 end
                 s.SetProfile("options", "Default")
             end
-            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad)
+            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad): with
+            -- Blizzard_Calendar not loaded, then loaded; a profile action never loads it
             rig.Unload()
+            rig.CalendarLoaded = false
             s.SetProfile("options", "NewProfile")
-            local weekday = s.Get("calendar.firstWeekDay")
-            return ("errors=%d loads=%d weekday=%s%s"):format(errors, rig.Loads, tostring(weekday), first and (" first=" .. first) or "")
+            local unloaded = s.Get("calendar.firstWeekDay")
+            rig.CalendarLoaded = true
+            s.SetProfile("options", "NewProfile2")
+            local weekday = ("%s/%s"):format(tostring(unloaded), tostring(s.Get("calendar.firstWeekDay")))
+            return ("errors=%d loads=%d weekday=%s calendar-loads=%d%s"):format(errors, rig.Loads, weekday, rig.CalendarLoads,
+                first and (" first=" .. first) or "")
         end,
     }
     local results = {}
