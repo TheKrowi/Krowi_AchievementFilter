@@ -41,6 +41,11 @@ The agent's working file. No gate unless a layer adds one.
 10. Krowi_Options PR merged and 2.2 released (gated); `Libs/Krowi_Options` to the 2.2 tag; changelog; PR here, merged.
 11. CurseForge export of the new texts; the retired ones' deletion asked.
 
+## Progress
+- 2026-12-05: Krowi_Options `Table` kind committed on `feature/2026-12-05-table-kind` (950ea77), its headless suites green (192 checks, `Table.lua` T1-T10); its in-game step and `/kotest all` wait for the game.
+- 2026-12-05: step 3 committed (f628cb9e): switchless registration, the core text window, Map Verifier in `Gui/MapVerifier/`. Step 4 committed (81a3d890): `Gui/DataManager/Characters.lua` holds today's list logic and the headless `characters` suite records it, four scenarios open. Departure from step 3's wording: the old window keeps its own copy of the logic instead of calling the module, since the window goes in step 5; the module copies its code line for line.
+- Step 1 (the before-run) is deployed to Retail and waits for the game window to be in front; step 5 starts after it.
+
 ## Risks
 - **The registry without a switch** reaches the matrix, the options suite and the features suite: step 3 runs all three before anything else moves.
 - **The options window's signature and search** with many character rows: `GetElements` runs on every keystroke of a search, so the table's elements are built from the saved list without API calls.
