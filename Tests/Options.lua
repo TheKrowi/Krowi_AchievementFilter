@@ -162,7 +162,10 @@ local function FeatureSectionsLine()
 end
 
 -- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
--- cards take, and what fills each card's picture area and line
+-- cards take, and what fills each card's picture area and line. The rows are counted three to a row, as the game's page
+-- draws them (lib.Internal.CardColumns), whatever width the window has now: since Krowi_Options 2.2 the wide view, the
+-- default, takes five (lib.Internal.CardsPerRow), which the library's own WideView suite and test addon check, and a
+-- count of the live width would differ between views and from the headless run
 local function OverviewLine()
     local window = addon.Options.Window
     local groups = {}
