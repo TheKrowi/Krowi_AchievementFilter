@@ -4206,6 +4206,89 @@ suites.import = function(c)
     return results, ".claude/tools/headless/run-tests.lua", {}
 end
 
+-- The Data Manager's characters (docs/work/2026-12-05-data-manager, addon.DataManager.Characters): headless only, each
+-- scenario on a client of its own with the saved-data modules and the sort comparer, three characters in the list and an
+-- alt with an earned date and progress. Test first: Recorded is today's behaviour, Target the brief's.
+local charactersScenarios = {
+    -- Ignore ticked on an alt (row 35, decision 2C): what stays of its earned dates, its progress and its points
+    {Name = "ignore-wipes", Recorded = "earned=deleted progress=deleted points=0", Target = "earned=kept progress=deleted points=500"},
+    -- a click on the Delete column's title, then a character deleted (row 39): how many the list still shows
+    {Name = "list-after-delete", Recorded = "listed=3", Target = "listed=2"},
+    -- a click on the Name column's title, then two refreshes (row 39): the order after each
+    {Name = "sort-kept", Recorded = "Twink,Main,Alt/Alt,Main,Twink/Twink,Main,Alt", Target = "Alt,Main,Twink/Alt,Main,Twink/Alt,Main,Twink"},
+    -- the logged-in character's row: whether it offers Delete, after which the header's points error until a login
+    {Name = "delete-own-character", Recorded = "delete offered", Target = "no delete"},
+}
+
+suites.characters = function(c)
+    local playerGuid, altGuid, twinkGuid = "Player-1-0000MAIN", "Player-1-0000ALT1", "Player-1-0000TWNK"
+    local function Characters()
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        env.UnitGUID = function() return playerGuid end
+        env.KrowiAF_SavedData = { CharacterList = {
+            [playerGuid] = { Name = "Main", Realm = "Test", Class = "PALADIN", Faction = 1, Points = 900 },
+            [altGuid] = { Name = "Alt", Realm = "Test", Class = "MAGE", Faction = 1, Points = 500 },
+            [twinkGuid] = { Name = "Twink", Realm = "Test", Class = "ROGUE", Faction = 2, Points = 100 },
+        } }
+        env.KrowiAF_Achievements = { Completed = { [100] = { FirstCompletedOn = 1, EarnedBy = { [altGuid] = 1767225600 } } },
+            NotCompleted = { [200] = { [altGuid] = { 3 } } }, LastCompleted = {} }
+        addon.Objects = {}
+        addon.Gui = {}
+        addon.Data = { SavedData = {} }
+        addon.ResetCache, addon.BuildCacheAsync = function() end, function() end
+        client.loadAddonFile("Objects/CompareFunc.lua")
+        client.loadAddonFile("Data/SavedData/AchievementData.lua")
+        client.loadAddonFile("Data/SavedData/CharacterData.lua")
+        client.loadAddonFile("Gui/DataManager/Characters.lua")
+        return addon.DataManager.Characters, env
+    end
+    local function Names(list)
+        local names = {}
+        for i, character in ipairs(list or {}) do names[i] = character.Name end
+        return table.concat(names, ",")
+    end
+
+    local reads = {
+        ["ignore-wipes"] = function()
+            local characters, env = Characters()
+            characters.SetIgnored(altGuid, true)
+            local earned = env.KrowiAF_Achievements.Completed[100].EarnedBy[altGuid]
+            local progress = env.KrowiAF_Achievements.NotCompleted[200][altGuid]
+            return ("earned=%s progress=%s points=%s"):format(earned and "kept" or "deleted", progress and "kept" or "deleted",
+                tostring(env.KrowiAF_SavedData.CharacterList[altGuid].Points))
+        end,
+        ["list-after-delete"] = function()
+            local characters = Characters()
+            characters.Sorted()
+            characters.Sorted("DeleteCharacter")
+            characters.Delete(twinkGuid)
+            return ("listed=%d"):format(#(characters.Sorted() or {}))
+        end,
+        ["sort-kept"] = function()
+            local characters = Characters()
+            local first = Names(characters.Sorted("Name"))
+            local second = Names(characters.Sorted())
+            local third = Names(characters.Sorted())
+            return ("%s/%s/%s"):format(first, second, third)
+        end,
+        ["delete-own-character"] = function()
+            local characters = Characters()
+            return characters.CanDelete(playerGuid) and "delete offered" or "no delete"
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(charactersScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("characters/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
 suites.store = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
     local store = assert(loadfile(scriptDir .. "/settings-store.lua"))()
