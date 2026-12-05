@@ -8,11 +8,13 @@ A player switches the settings profile on the options window's Profiles page (or
 - **Follows at once:** the header (centred or not), the tabs (order, visibility, spacing), the Watch List, Tracking and Excluded categories, the micro button's tab, everything the window reads each time it draws (compact rows, tooltips, colours).
 - **Stays on the old profile:** whether the window can be moved, its width and height (the categories and achievements offsets, the height offset), the calendar button's place, the five mouse wheel speeds (search, summary, categories, achievements, calendar), the category indentation, the small-category merge threshold, and whether the minimap icon and the world map icon show.
 
-On Retail and on Mists alike. The wanted outcome: after a switch, copy or reset the window shows the new profile, or the player knows it waits for the reload (D1).
+- **Follows only at the window's next redraw** (a category click, a scroll, reopening): the faction, warband and temporarily obtainable icons and header colours, the guide options, the browsing-history arrows, the summary's number of achievements, the calendar's first weekday.
+
+On Retail and on Mists alike. The wanted outcome (D1, D2): after a switch, copy or reset the window shows the new profile at once, all of it; the reload bar still lights, for the feature switches.
 
 ## Done when
 
-1. **A scenario records the bug, then the fix.** In the headless `settings` suite, on a whole-addon boot with the achievement window loaded: after a settings-profile switch to a profile whose window values differ, which of the window's settings were applied to the frames; the same after Copy From and Reset Profile; and a switch before Blizzard's achievement window loads, which must not error. `Recorded` today: none of the 17 applied; `Target`: each applied once, only where the value differs. Committed before the fix; after it `Recorded` equals `Target`. On Retail and Classic.
+1. **A scenario records the bug, then the fix.** In the headless `settings` suite, on a whole-addon boot with the achievement window loaded: after a settings-profile switch to a profile whose window values differ, which of the window's settings were applied to the frames; the same after Copy From and Reset Profile; and a switch before Blizzard's achievement window loads, which must not error. `Recorded` today: none of the 17 applied, and the later-redraw rows not redrawn; `Target`: each applied once, only where the value differs. Committed before the fix; after it `Recorded` equals `Target`. On Retail and Classic.
 2. **The suites the change can reach are green headlessly on both clients:** `settings`, `options`, `popups`, `special`, `store`. `Check-Repo.ps1` clean.
 3. **`krowi:taint-reviewer` and `/code-review`** ran on the diff; findings fixed or listed in the PR.
 4. **The docs follow:** a 107.2 changelog line, the backlog's entry and item 3 marked, row 51 of `docs/codebase-analysis.md`.
@@ -34,13 +36,14 @@ On Retail and on Mists alike. The wanted outcome: after a switch, copy or reset 
 - Without a decision the window keeps half-following, which looks like a bug to a player who does not reload.
 - **Precedent:** on 2026-11-12 you chose "reload prompt only" for the event reminders' pop-ups and side buttons after a profile action ([event-reminders spec](../2026-11-12-event-reminders/spec.md), requirement 13), and the feature split kept the core's partial live refresh "until the PR that moves its owner" ([feature-split spec](../2026-11-08-feature-split-poc/spec.md)). Under A the core window follows at once and the reminders keep waiting for the reload. A pure "reload only" for the core cannot make the window consistent: most settings are read when the window draws, so those follow anyway.
 - Recommendation A: it is the only option where the window shows one profile, and the store already has the events for it.
-- Answer: *(open)*
+- Also weighed in chat: **C**, a forced reload on every settings-profile action (Switch asking first), consistent and small but closing the options window behind a loading screen each time; and **D**, everything live with the reload bar lit only when a feature switch or a "Requires a reload" setting differs, plus the event reminders live again.
+- **Answer: A** (Krowi, 2026-12-05), over C and D.
 
 **D2. (only with A) Which settings follow at once?**
 - **A (recommended): the 17 that `RefreshOptions` already tries and fails to apply** (the list under *What you want*). Cost: those 17 only.
 - **B: also the rows whose set redraws something but which `RefreshOptions` never calls:** the browsing-history arrows, the faction, temporarily obtainable and warband icons and header colours, the guide options, the summary's number of achievements, the calendar's first weekday. Today these show the new profile at the window's next redraw (a category change, a scroll, reopening). Cost: about 12 more settings to rework and test.
 - Recommendation A: it fixes what is broken; B changes when something redraws, not whether it is right.
-- Answer: *(open)*
+- **Answer: A and B** (Krowi, 2026-12-05, "A+B"): every row of the Layout and General pages whose set does more than save follows at once. The exact list (from `Options/Layout.lua` and `Options/General.lua`, each row with a `set` of its own) is in `plan.md`; about 15 beyond the 17.
 
 **Decided by the session** (with A):
 - **The window listens to the store's change events** (`addon.Settings.OnChange`), one listener per setting, which does the frame work the setter did; the row keeps the plain set of `addon.Settings.Row`. So a click on the row and a profile action take the same path, and only what differs is applied. The other way, letting `RefreshOptions` apply every frame unconditionally, would recentre the window and the calendar on every switch where Remember Position is off (`Layout.lua:305-325` call `ResetPosition`), even when nothing changed. `Settings/Store.lua` does not change.
@@ -95,4 +98,6 @@ No release: 107.2 ships through `krowi:release` on your go.
 - The reload bar lighting only when a profile's feature switches differ (it would need Krowi_Options to change).
 - The event reminders' pop-ups and side buttons (your 2026-11-12 decision: reload only).
 - The filters profile, which already follows at once (`Filters.lua:124`).
+- The features' own options (`Features/*/Options.lua`): a feature is switched on or off by the reload; its settings are a work item of their own if they half-follow too.
+- Rows that only save and are read when drawn (tooltips, compact, points format): they already follow.
 - The other row 51 items (the migration runner, the failure record's stack, removed fields in an object's difference, `Load` trusting the saved shape).
