@@ -39,7 +39,7 @@ filtersSuite.Scenarios = {
     -- and with "@" (a query of the criterion's first letter)
     {Name = "search-order", Recorded = "with criteria yes, at yes", Target = "with criteria yes, at yes"},
     -- row 50: Only search filtered on, the achievement's category taken away for the step: a search for its name
-    {Name = "search-uncategorised", Recorded = "error", Target = "ok"},
+    {Name = "search-uncategorised", Recorded = "ok", Target = "ok"},
     -- row 37: total and earned of three fakes (one earned by this character, one by another, one by nobody) under
     -- Earned By Account, Character only, and Character only through the Watch List's Ignore filters
     {Name = "counts-earned-by",

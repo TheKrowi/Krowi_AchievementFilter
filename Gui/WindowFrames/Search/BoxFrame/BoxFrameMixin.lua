@@ -116,10 +116,13 @@ local function SearchAchievement(text, achievement, results, excludeExcluded, ex
 				local category
 				if addon.Settings.GetObject("filters").MergeSmallCategories then
 					category = achievement:GetMergedCategory() -- This way we get the parent category
-				else
-					category = achievement.Category
 				end
-				local filters = addon.Tabs[category:GetTree()[1].TabName].Filters
+				category = category or achievement.Category
+				-- its tab's filters; an achievement in no category, or under a tree without a tab, meets the all-tabs
+				-- filters (docs/work/2026-12-05-filters-suite)
+				local tree = category and category:GetTree()
+				local tab = tree and addon.Tabs[tree[1].TabName]
+				local filters = tab and tab.Filters or addon.Settings.GetObject("filters")
 				value = addon.Filters.Validate(filters, achievement)
 			end
 			if value > 0 then
