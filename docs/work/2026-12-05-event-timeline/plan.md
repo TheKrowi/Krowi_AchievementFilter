@@ -1,5 +1,5 @@
 # Plan: The Event Timeline, a window with the coming hours of every event and holiday
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: accepted
 
 The agent's working file. No gate unless a layer adds one.
 
