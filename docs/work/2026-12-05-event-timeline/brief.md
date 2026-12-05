@@ -66,6 +66,8 @@ Answered by Krowi, 2026-12-05: **A, with resets** ("Place, size, reset place, re
 
 Without a decision the spike's Retail-only guard ships (A). Recommendation A. Forever does not load KAF yet.
 
+Answered by Krowi, 2026-12-05: **A** ("A"). The options page's timeline buttons and the minimap icon's line are Retail only too.
+
 **Answered during the spike by Krowi, 2026-12-05** (recorded, not asked again):
 - The six lead-up rows go from the whole system (quoted above).
 - The pop-ups wait while the window is open (quoted above).
