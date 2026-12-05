@@ -146,6 +146,8 @@ end
 
 -- [[ Validation ]] --
 local achievementInfoCache
+local noIgnoreFilters = {} -- read only
+local ignoreChain -- whether the current Validate call skips Collapse Chain (rule 11)
 local validations = {
     {   -- 1
         Validate = function(_filters, achievement, ignoreFilters) return not _filters.Completion.Completed and achievementInfoCache.IsCompleted; end
@@ -232,7 +234,7 @@ local validations = {
     },
     {   -- 11
         Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.CollapseSeries and ignoreFilters.CollapsedChainFilter ~= true then
+            if _filters.CollapseSeries and not ignoreChain then
                 local _, nextCompleted = addon.GetNextAchievement(achievement)
                 if nextCompleted then
                     return true
@@ -290,8 +292,9 @@ function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSe
     end
     achievementInfoCache = addon.GetAchievementInfoTable(achievement.Id)
     achievementInfoCache.IsCompleted = filters.IsEarned(achievementInfoCache.IsCompleted, achievementInfoCache.WasEarnedByMe)
-    ignoreFilters = ignoreFilters or {}
-    ignoreFilters.CollapsedChainFilter = ignoreFilters.CollapsedChainFilter or ignoreCollapseSeries
+    ignoreFilters = ignoreFilters or noIgnoreFilters
+    -- for this call only: the caller's table (a category's IgnoreFilters) is never written
+    ignoreChain = ignoreFilters.CollapsedChainFilter == true or ignoreCollapseSeries == true
     if _filters.Completion.AlwaysShowCompleted and achievementInfoCache.IsCompleted then
         return 4 -- Special filter that overwrites the rest
     end

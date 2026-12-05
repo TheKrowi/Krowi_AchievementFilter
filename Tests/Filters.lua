@@ -54,7 +54,7 @@ filtersSuite.Scenarios = {
     {Name = "sort-pick-keeps-recount", Recorded = "tabs to recount all", Target = "tabs to recount all"},
     -- row 50: a category that ignores the faction filter: Collapse Chain on a chain's second step whose first is not
     -- earned, before and after the category's counts ran with that table
-    {Name = "ignore-filters-kept", Recorded = "before -11, after 1", Target = "before -11, after -11"},
+    {Name = "ignore-filters-kept", Recorded = "before -11, after -11", Target = "before -11, after -11"},
     -- row 50, D1: after the Watch List asked for its filters with Ignore filters on and every tab was marked for a
     -- recount: what the saved filter profile holds, and whether the Watch List still ignores the filters
     {Name = "saved-flags",
