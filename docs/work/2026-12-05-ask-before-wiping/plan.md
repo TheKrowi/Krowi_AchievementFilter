@@ -28,7 +28,10 @@ The agent's working file. No gate unless a layer adds one.
 - 2026-12-05: step 2 committed (a5571e6b), both scenarios open headlessly on Retail and Classic.
 - 2026-12-05: **departure from the order:** the change (step 3, 035f6613) was built before the before-run, because the Retail client was in use by the session "Event reminder schedules" (Krowi looking at its build). The before-run runs on `main`'s unchanged code from the main checkout once the client is free, which gives the same baseline. Texts went into the same commit as the change; docs in aea59997.
 - 2026-12-05: headless `options` 32/0 and `help` 6/0 on Retail and Classic; `Check-Repo.ps1 -ChangedOnly` clean. `krowi:taint-reviewer`: no hazard. `/code-review` (high): three minor findings fixed (this record, cleanup in `profile-rows-act`, a note on the Reset count); two older translation gaps listed in the PR and `docs/codebase-analysis.md` (zhCN/zhTW call Include all "Clear all"; Clear all and Include all untranslated in esES, esMX, itIT, ptBR).
-- Left: the before-run, the look on Retail, `options` in game on Retail and Mists, the PR and its merge, the CurseForge export and the seven phrases' deletion (asked).
+- 2026-12-05: before-run on `main` (267fdd54) in Retail 12.1.7: `options` 38 passed, 0 failed, 1 skipped (y-on-new-install, headless only).
+- 2026-12-05: look gate on Retail ([screenshots](https://claude.ai/artifact/FCP4JvNpd9pogY25xAvhbB)): Clear all and Reset Profile ask in the header bar, No changes nothing, search still finds Copy From. Krowi: "looks ok".
+- 2026-12-05: `options` in game on this branch: Retail 12.1.7 43 passed, 0 failed, 2 skipped; Mists 5.5.4 43 passed, 0 failed, 2 skipped (y-on-new-install and profile-rows-act, both headless only). `live-wipe-asks` passed all three cases on both; no Lua error from the addon (BugGrabber).
+- Left: the PR and its merge, the CurseForge export and the seven phrases' deletion (asked).
 
 ## Risks
 - **Every dropdown asking:** a `Confirm` on the option class would reach every select (`RowMixins.lua:404, 466`). `NewOption` sets it per instance, only from a node's `confirm`; the `wipe-questions` scenario also counts how many options have a `Confirm` (two expected).
