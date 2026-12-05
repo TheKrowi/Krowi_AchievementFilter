@@ -1,6 +1,6 @@
 # Brief: Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 Asked by Krowi (maintainer), through the session that ran a `krowi:taint-reviewer` pass on the event timeline spike (`spike/2026-12-05-event-timeline`, not part of this work). Source: that review's finding, 2026-12-05.
-Status: draft
+Status: signed (Krowi, 2026-12-05)
 
 ## What you want and why
 A player who logs in or reloads inside a restricted place (a dungeon, raid or battleground under its encounter, Mythic+ or PvP restriction, or a map where chat is restricted), opens Blizzard's calendar there and pages to another month, sees the calendar jump back to the current month a moment after leaving. The addon did it: it rebuilds its holiday cache then, which pages Blizzard's calendar through 13 months and leaves it on today's. Retail and Mists alike. Not a taint problem, low severity, never reported by a player, but the addon should never move the calendar a player is looking at.
