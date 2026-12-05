@@ -125,12 +125,10 @@ local factionAtlas = {
 -- A saved entry can lack its class, faction, points or name (an import of an older export): each shows as unknown
 local function CharacterCell(character)
     local color = character.Class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[character.Class]
-    local sub = character.Realm or ""
-    if character.Guid == UnitGUID("player") then
-        sub = sub .. "  " .. L["Data Manager You"]
-    end
     return {
-        Text = character.Name or UNKNOWN, Sub = sub, Color = color and { color.r, color.g, color.b } or nil,
+        Text = character.Name or UNKNOWN, Sub = character.Realm, Color = color and { color.r, color.g, color.b } or nil,
+        -- the logged-in character's row, in a small gold frame (Krowi at the look gate, 2026-12-05)
+        Tag = character.Guid == UnitGUID("player") and L["Data Manager You"] or nil,
         Atlas = factionAtlas[character.Faction] or "worldquest-questmarker-questionmark", IconSize = 16,
     }
 end
