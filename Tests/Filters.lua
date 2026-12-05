@@ -32,7 +32,7 @@ filtersSuite.Scenarios = {
     -- the real achievement found by its name, by "#" and its id, and by "@" and its first criterion's text
     {Name = "search-matches", Recorded = "name yes, id yes, criteria yes", Target = "name yes, id yes, criteria yes"},
     -- row 36: the same three searches with the achievement excluded and Exclude Excluded achievements on
-    {Name = "search-excluded", Recorded = "name yes, id yes, criteria yes", Target = "name no, id no, criteria no"},
+    {Name = "search-excluded", Recorded = "name no, id no, criteria no", Target = "name no, id no, criteria no"},
     -- row 38: Search Criteria on, the query "~" followed by the criterion's text: the "~" is no prefix, so nothing has it
     {Name = "search-criteria-query", Recorded = "found yes", Target = "found no"},
     -- row 38: whether the results come sorted by name, with Search Criteria on (a query of the name's first letter)

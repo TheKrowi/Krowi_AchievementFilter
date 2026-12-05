@@ -110,7 +110,7 @@ local function SearchAchievement(text, achievement, results, excludeExcluded, ex
 			or (addon.Settings.GetObject("search").SearchNames and string.find(name:lower(), text, 1, true))
 			or (addon.Settings.GetObject("search").SearchDescriptions and string.find(description:lower(), text, 1, true))
 			or (addon.Settings.GetObject("search").SearchRewards and string.find(rewardText:lower(), text, 1, true)) then
-		if not (excludeExcluded and achievement.Excluded) and not (excludeTracking and achievement.IsTracking) then
+		if not (excludeExcluded and achievement.IsExcluded) and not (excludeTracking and achievement.IsTracking) then
 			local value = 1
 			if addon.Settings.Get("searchBox.onlySearchFiltered") then
 				local category
@@ -146,7 +146,7 @@ local function SearchAchievementIds(text, numAchievementIds, results, excludeExc
 	for i = 1, numAchievementIds do
 		achievement = addon.Data.Achievements[addon.Data.AchievementIds[i]]
 		if string.find(tostring(achievement.Id):lower(), string.sub(text, 2), 1, true) then
-			if not (excludeExcluded and achievement.Excluded) and not (excludeTracking and achievement.IsTracking) then
+			if not (excludeExcluded and achievement.IsExcluded) and not (excludeTracking and achievement.IsTracking) then
 				if achievement.DoesNotExist == nil or (showPlaceholders and achievement.DoesNotExist) then
 					tinsert(results, achievement)
 				end
@@ -189,7 +189,7 @@ local function SearchCriteria(text, numAchievementIds, results, excludeExcluded,
 	for _, criteria in next, criteriaCache do
 		achievement, criteriaString = criteria.Achievement, criteria.CriteriaString
 		if string.find(criteriaString:lower(), string.sub(text, 2), 1, true) then
-			if not (excludeExcluded and achievement.Excluded) and not (excludeTracking and achievement.IsTracking) then
+			if not (excludeExcluded and achievement.IsExcluded) and not (excludeTracking and achievement.IsTracking) then
 				tinsert(results, achievement)
 			end
 		end
