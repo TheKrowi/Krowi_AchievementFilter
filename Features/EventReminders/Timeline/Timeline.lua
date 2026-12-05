@@ -33,6 +33,14 @@ local kinds = {
 }
 local legendOrder = {"Holiday", "Active", "Scheduler"} -- Mists shows the first alone: it has no schedules
 
+-- What the window reads from the game. The timeline suite swaps in a model of it (Tests/Timeline.lua, UseSourceForTest),
+-- so the lanes draw the same hours in game as headlessly
+local game = {
+    Now = function() return GetServerTime() end,
+    Region = function() return GetCurrentRegion() end,
+}
+local source = game
+
 -- [[ Times as the player reads them: the realm's hours and minutes, and the day and month names from the game's own
 -- translated lists, since Lua's date("%a %b") writes English on every client ]] --
 
@@ -114,7 +122,7 @@ local function FromScheduler(ids)
 end
 
 local function Feast(from, to, add)
-    local offset, interval, length = addon.EventReminders.CustomWidgetEventTimers.FeastSchedule(GetCurrentRegion())
+    local offset, interval, length = addon.EventReminders.CustomWidgetEventTimers.FeastSchedule(source.Region())
     if not offset then
         return false
     end
@@ -616,7 +624,7 @@ local function BarOnEnter(self)
     else -- a holiday, or a window past midnight: the end's day too
         GameTooltip:AddLine(FullDate(self.Start) .. " - " .. FullDate(self.End), 1, 1, 1)
     end
-    local now = GetServerTime()
+    local now = source.Now()
     if self.Start > now then
         GameTooltip:AddLine(L["Timeline Starts In"]:K_ReplaceVars({time = SecondsToTime(self.Start - now, true)}), 0.55, 1, 0.55)
     elseif self.End > now then
@@ -1236,7 +1244,7 @@ local function FitButton(button, minWidth)
 end
 
 function Draw() -- the local declared with the window's state
-    local now = GetServerTime()
+    local now = source.Now()
     renderNow = now
     pixel = PixelUtil.GetPixelToUIUnitFactor() / lanesArea:GetEffectiveScale()
     local untracked = untrackedCount
@@ -1323,7 +1331,7 @@ function Draw() -- the local declared with the window's state
 end
 
 function Render() -- the local declared with the window's state
-    local now = GetServerTime()
+    local now = source.Now()
     renderNow = now
     SyncSchedulerLanes()
     SyncHolidayLanes(now)
@@ -1592,4 +1600,60 @@ end
 function timeline.Load()
     SLASH_KAFTIMELINE1 = "/kaftimeline"
     SlashCmdList.KAFTIMELINE = timeline.Toggle
+end
+
+-- [[ For the suites ]] --
+
+-- The timeline suite (Tests/Timeline.lua): a model of the clock and the region in place of the game's; nil for the game
+-- again
+function timeline.UseSourceForTest(model)
+    source = model or game
+end
+
+-- What the window holds, for the suite to read and to drive through its frames' own scripts, as the player's clicks do;
+-- nil until the window is made. A snapshot: read it again after each change.
+function timeline.ReadForTest()
+    if not frame then
+        return
+    end
+    return {Frame = frame, Lanes = lanes, Bars = bars, BarCount = barCount, Headers = headers, EditButton = editButton,
+        UntrackedButton = untrackedButton, CompletedButton = completedButton, EditMode = editMode, Render = Render,
+        FrameHeight = FrameHeight}
+end
+
+-- The rows laid out for a window height, as a drag of the grip to it leaves them, without saving it; nil for the
+-- remembered height again
+function timeline.SetHeightForTest(height)
+    preferredHeight = height or addon.Settings.Get("eventReminders.timeline.height")
+    Layout()
+    Draw()
+end
+
+-- Place, size and the two toggles read from the settings again, as the window's first open reads them: the suite puts
+-- the player's own back
+function timeline.ApplySettingsForTest()
+    PlaceFrame()
+    frame:SetWidth(addon.Settings.Get("eventReminders.timeline.width"))
+    showUntracked = addon.Settings.Get("eventReminders.timeline.showUntracked")
+    hideCompleted = addon.Settings.Get("eventReminders.timeline.hideCompleted")
+    timeline.SetHeightForTest(nil)
+    if frame:IsShown() then
+        Render()
+    end
+end
+
+-- The lanes of the holidays and of the scheduled events KAF has no row for dropped, so the next Render makes them again
+-- from what the game lists, not what a fixture listed
+function timeline.DropLanesForTest()
+    for i = #lanes, 1, -1 do
+        local lane = lanes[i]
+        if lane.Holiday or schedulerLanes[lane.Name or ""] == lane then
+            lane.Row:Hide()
+            tremove(lanes, i)
+        end
+    end
+    wipe(schedulerLanes)
+    wipe(holidayLanes)
+    schedulerLaneCount = 0
+    Layout()
 end

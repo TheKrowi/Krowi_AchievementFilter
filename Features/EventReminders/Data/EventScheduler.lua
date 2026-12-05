@@ -297,6 +297,16 @@ function eventScheduler.ForEachOccurrence(areaPoiId, from, to, callback)
     return true
 end
 
+-- Whether any scheduled event KAF has no row for has times kept
+local function AnyOtherKept()
+    for _, other in next, others do
+        if other.Starts[1] then
+            return true
+        end
+    end
+    return false
+end
+
 -- For the event timeline: from now on a read keeps the scheduled events KAF has no row for as well; while none is kept
 -- yet, one read is asked for now, under the reminders' own guards (no combat, no world map)
 function eventScheduler.KeepOthers()
@@ -305,7 +315,7 @@ function eventScheduler.KeepOthers()
         return
     end
     Listener():RegisterEvent("EVENT_SCHEDULER_UPDATE")
-    if not next(others) then
+    if not AnyOtherKept() then
         lastAttempt = nil -- the reminders' last read kept none of them
     end
     if not source.InCombat() then
@@ -354,17 +364,18 @@ function eventScheduler.Reset()
 end
 
 -- The events suite's scheduler stories: a model of the game in place of the game, nil for the game again. Either way the
--- cache starts empty and unasked; the game's stopped is kept aside while a model runs.
-local gameStopped
+-- cache starts empty and unasked; the game's stopped, and whether the event timeline asked to keep the other events,
+-- are kept aside while a model runs.
+local gameStopped, gameKeepOthers
 function eventScheduler.UseSourceForTest(model)
     if source == game then
-        gameStopped = stopped
+        gameStopped, gameKeepOthers = stopped, keepOthers
     end
     source = model or game
     if source == game then
-        stopped = gameStopped
+        stopped, keepOthers = gameStopped, gameKeepOthers
     else
-        stopped = nil
+        stopped, keepOthers = nil, nil
     end
     wipe(names)
     eventScheduler.Reset()

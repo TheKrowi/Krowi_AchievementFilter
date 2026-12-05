@@ -54,6 +54,13 @@ memory.Scenarios = {
     -- The watcher that learns the older events' starts from their POIs (Features/EventReminders/Data/EventObserver.lua): a run in which no POI
     -- appeared or went
     {Name = "observer-run", Kind = "PerMinute", Job = "ObserverRun", RetailOnly = true,
+        Recorded = "none", Target = "none"},
+    -- Once the event timeline opened and closed (docs/work/2026-12-05-event-timeline), the scheduler's reads also keep the
+    -- scheduled events KAF has no row for (KeepOthers), in tables each read reuses: the refresh stays as it was, and reads
+    -- keep nothing more; last, since the timeline's open asks that for the rest of the session
+    {Name = "event-refresh-after-timeline", Kind = "PerMinute", Job = "EventRefreshAfterTimeline", RetailOnly = true,
+        Recorded = "none", Target = "none"},
+    {Name = "scheduler-read-kept-after-timeline", Kind = "Kept", Job = "SchedulerReadAfterTimeline", Minutes = 5, RetailOnly = true,
         Recorded = "none", Target = "none"}
 }
 -- RetailOnly: left out on Classic, whose event data has calendar events only (the world and widget events are
@@ -233,9 +240,34 @@ local function EventRemindersOff()
     return not (addon.Features.IsStarted("EventReminders") and addon.Settings.Get("eventReminders.enabled"))
 end
 
+-- The event timeline opened and closed, as the player does it, unless it shows already; its open asks the scheduler to
+-- keep the events KAF has no row for
+local function TimelineOpenedOnce()
+    local timeline = addon.EventReminders.Timeline
+    if not timeline.IsShown() then
+        timeline.Open()
+        timeline.Toggle()
+    end
+end
+
 function gameEnv.Jobs(name)
-    if (name == "SchedulerUpdate" or name == "ObserverRun") and EventRemindersOff() then
+    if (name == "SchedulerUpdate" or name == "ObserverRun" or name == "EventRefreshAfterTimeline" or name == "SchedulerReadAfterTimeline")
+        and EventRemindersOff() then
         return nil, "event reminders are off"
+    end
+    if name == "EventRefreshAfterTimeline" then
+        TimelineOpenedOnce()
+        if AskedPoisOnMap() > 0 then
+            return nil, "world event POIs the refresh asks for are on their maps here; that cost is event-refresh-poi-on-map"
+        elseif ActiveWidgetTimerReads() then
+            return nil, "a widget-timed event is active here; that cost is event-refresh-widget-active"
+        end
+        return {Call = memory.RefreshEvents, PerMinute = refreshesPerMinute, Note = EventRemindersNote()}
+    end
+    if name == "SchedulerReadAfterTimeline" then
+        TimelineOpenedOnce()
+        return {Call = addon.EventReminders.EventScheduler.ReadForTest, PerMinute = 1,
+            Note = "a read when the kept times run low, at most one in 300 s; counted as one a minute"}
     end
     if name == "SchedulerUpdate" then
         return {Call = addon.EventReminders.EventScheduler.OnSchedulerUpdate, PerMinute = refreshesPerMinute}

@@ -104,6 +104,10 @@ events.Scenarios = {
         Recorded = "calls 0", Target = "calls 0"},
     {Name = "scheduler-name-arrives", Kind = "Scheduler", Story = "NameArrives", RetailOnly = true,
         Recorded = "before: none; after: game", Target = "before: none; after: game"},
+    {Name = "scheduler-for-each-occurrence", Kind = "Scheduler", Story = "ForEachOccurrence", RetailOnly = true,
+        Recorded = "8938: kept, 10 in a day, the first -100..1728; an event KAF has no row for: nothing kept", Target = "8938: kept, 10 in a day, the first -100..1728; an event KAF has no row for: nothing kept"},
+    {Name = "scheduler-keep-others", Kind = "Scheduler", Story = "KeepOthers", RetailOnly = true,
+        Recorded = "before: others none; asked: reads 1, others 99001, 10 in a day; asked again: reads 0", Target = "before: others none; asked: reads 1, others 99001, 10 in a day; asked again: reads 0"},
     {Name = "upcoming-date-default-format", Kind = "DateLine", Reminder = "upcoming", Format = "%d/%m/%Y %R", Names = false,
         Recorded = "start", Target = "start"},
     {Name = "upcoming-date-names", Kind = "DateLine", Reminder = "upcoming", Format = "%A %d %B %Y", Names = true,
@@ -362,6 +366,41 @@ function stories.NameArrives(model, scheduler)
     model.Names[8938] = "Curse Surge: The Broodmother's Nest"
     local after = scheduler.GetName(8938)
     return ("before: %s; after: %s"):format(before and "game" or "none", after and "game" or "none")
+end
+
+-- The event timeline's reads (docs/work/2026-12-05-event-timeline): every kept occurrence of a day, and nothing for an
+-- event the scheduler keeps no times for
+function stories.ForEachOccurrence(model, scheduler)
+    scheduler.EnsureData()
+    local count, first = 0, nil
+    local kept = scheduler.ForEachOccurrence(8938, model.Now, model.Now + 86400, function(s, e)
+        count = count + 1
+        first = first or ("%d..%d"):format(s - model.Now, e - model.Now)
+    end)
+    local other = scheduler.ForEachOccurrence(99001, model.Now, model.Now + 86400, function() end)
+    return ("8938: %s, %d in a day, the first %s; an event KAF has no row for: %s"):format(kept and "kept" or "nothing kept", count,
+        tostring(first), other and "kept" or "nothing kept")
+end
+
+-- The timeline asks the scheduler to keep the events KAF has no row for: one read for them, then none when it asks again
+-- (a second open of the window)
+function stories.KeepOthers(model, scheduler)
+    model.Listed[99001] = true
+    scheduler.EnsureData()
+    local function Others()
+        local ids = {}
+        scheduler.ForEachOther(function(id) tinsert(ids, tostring(id)) end)
+        return #ids > 0 and table.concat(ids, ",") or "none"
+    end
+    local before, reads = Others(), model.Reads
+    scheduler.KeepOthers()
+    local first = model.Reads - reads
+    local count = 0
+    scheduler.ForEachOccurrence(99001, model.Now, model.Now + 86400, function() count = count + 1 end)
+    reads = model.Reads
+    scheduler.KeepOthers()
+    return ("before: others %s; asked: reads %d, others %s, %d in a day; asked again: reads %d"):format(before, first, Others(), count,
+        model.Reads - reads)
 end
 
 -- The story runs on a model; then the game is the source again, and the fixture back in the cache for the next scenario

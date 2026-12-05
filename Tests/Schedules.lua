@@ -18,6 +18,7 @@ local schedules = addon.Tests.Schedules
 --     the one toggle left is on, and how many of the other three ids remain
 --   MergeCase: the solution in the case Case: run again after the player changed the toggle, on a profile holding
 --     AceDB's copied defaults, or on a first install
+--   Windows: every window ForEachWindow gives for Event from At to At + Span in Region, as the event timeline reads them
 --   EventRows: how many world and widget event rows the client has, and whether it has calendar rows (the event data
 --     loaded); Classic, which has no world or widget events, runs only this one
 -- Until 2026-10-21 these families came from their POIs (read live, so a scenario SKIPs in game while its family's POI
@@ -138,6 +139,14 @@ schedules.Scenarios = {
     -- then what was seen, newest first
     {Name = "log-text", Kind = "Learn", Story = "LogText", RetailOnly = true,
         Recorded = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen", Target = "Faction Assaults: learned, cycle start 2027-01-20 17:00, the same as the addon's schedule / Grand Hunts: watched only, 1 seen"},
+    -- Every window of a span, for the event timeline (docs/work/2026-12-05-event-timeline): a day of Sieges, a week of
+    -- one Faction Assault zone, which comes round every sixth cycle, and a family the character has not unlocked
+    {Name = "windows-siege-day", Kind = "Windows", Event = 7104, At = hour + 100, Span = 86400, Region = "EU", RetailOnly = true,
+        Recorded = "13 windows: -100..3500, 7100..10700", Target = "13 windows: -100..3500, 7100..10700"},
+    {Name = "windows-faction-zone-week", Kind = "Windows", Event = 5973, At = factionT0 + 100, Span = week, Region = "EU", RetailOnly = true,
+        Recorded = "2 windows: 68300..93500, 478700..503900", Target = "2 windows: 68300..93500, 478700..503900"},
+    {Name = "windows-covenant-locked", Kind = "Windows", Event = 6991, At = mawReset + 1000, Span = week, Region = "EU", Locked = true, RetailOnly = true,
+        Recorded = "none", Target = "none"},
     -- Classic's events are calendar events only (DataAddons/Shared/*/EventData.lua), read only
     {Name = "classic-no-world-events", Kind = "EventRows", ClassicOnly = true,
         Recorded = "world 0, widget 0, calendar rows present", Target = "world 0, widget 0, calendar rows present"}
@@ -232,6 +241,21 @@ local function DescribeWindow(scenario)
         local details, missing = ReadEvent(scenario.Event, scenario.Widget, scenario.At)
         return missing or Describe(details, scenario.At)
     end)
+end
+
+-- Every window ForEachWindow gives for the event from At to At + Span, for the event timeline: "<n> windows: <start>..<end>"
+-- for the first two, in seconds from At, or "none"
+local function DescribeWindows(scenario)
+    return WithClock(regions[scenario.Region], scenario.At, function()
+        local windows = {}
+        addon.EventReminders.EventSchedules.ForEachWindow(scenario.Event, scenario.At, scenario.At + scenario.Span, function(s, e)
+            tinsert(windows, ("%d..%d"):format(s - scenario.At, e - scenario.At))
+        end)
+        if #windows == 0 then
+            return "none"
+        end
+        return ("%d windows: %s"):format(#windows, table.concat(windows, ", ", 1, math.min(2, #windows)))
+    end, scenario.Locked)
 end
 
 local function DescribeFamily(scenario)
@@ -532,6 +556,8 @@ local function RunScenario(env, scenario)
         if not blocked then
             got = scenario.Kind == "Window" and DescribeWindow(scenario) or DescribeFamily(scenario)
         end
+    elseif scenario.Kind == "Windows" then
+        got = DescribeWindows(scenario)
     elseif scenario.Kind == "PoiState" then
         if not env.SetPoiState(scenario.Pois, scenario.Widgets, scenario.PoiMaps) then
             blocked = "the game cannot set POIs and widgets; checked in the event's zone instead"

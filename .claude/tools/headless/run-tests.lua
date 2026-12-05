@@ -1578,6 +1578,8 @@ suites.memory = function(c)
             for n = 0, 28 do
                 local start = now - 100 + n * 9000
                 list[#list + 1] = { areaPoiID = 8938, eventID = 45, eventKey = "model" .. n, startTime = start, endTime = start + 1828, duration = 1800 }
+                -- a scheduled event KAF has no row for, which reads keep once the event timeline asked (KeepOthers)
+                list[#list + 1] = { areaPoiID = 99001, eventID = 99, eventKey = "other" .. n, startTime = start + 3600, endTime = start + 5400, duration = 1800 }
             end
             return list
         end,
@@ -1671,6 +1673,14 @@ suites.memory = function(c)
             SetState("widget-active")
             local event = worldEvents[7459]
             return { Call = function() addon.EventReminders.EventData.GetWorldEventDetails(event) end, PerMinute = 60 }
+        elseif name == "EventRefreshAfterTimeline" or name == "SchedulerReadAfterTimeline" then
+            -- what the event timeline's open asks of the scheduler (the window itself is not loaded here)
+            addon.EventReminders.EventScheduler.KeepOthers()
+            if name == "EventRefreshAfterTimeline" then
+                SetState("refresh")
+                return { Call = suite.RefreshEvents, PerMinute = 60 }
+            end
+            return { Call = addon.EventReminders.EventScheduler.ReadForTest, PerMinute = 1 }
         end
         return nil, "no job " .. tostring(name)
     end
@@ -3022,6 +3032,196 @@ suites.features = function(c)
         for _, r in ipairs(addon.Tests.Features.Run(runEnv, observations)) do results[#results + 1] = r end
     end
     return results, "Tests/Features.lua", observations
+end
+
+-- The event timeline (Tests/Timeline.lua, docs/work/2026-12-05-event-timeline): the whole addon booted the way the game
+-- loads it (options-env.lua's New), once with Event reminders on and once off, on the real data load and settings
+-- store. The window (Features/EventReminders/Timeline/Timeline.lua and Button.lua) is made on frames that keep what it
+-- sets (text, size, points, shown, scripts, the window's place against a 1600 by 1200 screen); a method the model lacks
+-- raises. Models in place of the game: the tooltip, the pixel scale, the weekly reset, the tracked achievements (none),
+-- the achievement window's header with KAF's calendar button, and the core's calendar cache, which answers only for the
+-- holiday a scenario puts on (SetHoliday). The side buttons' refresh and the pop-ups' hold are left out (the popups suite
+-- covers the hold). The achievements of Siege on Dragonbane Keep's categories read as earned, so a lane is complete.
+-- The scheduler's names come from the suite's model (options-env.lua stubs them out for the options), so its file runs
+-- again. The off boot runs entry-points-off alone; the on boot every other scenario.
+local function TimelineFrameModel(env)
+    local Frame = {}
+    local mt = { __index = Frame }
+    local ui
+    local function New(kind, name, parent, template)
+        local f = setmetatable({ _kind = kind, _name = name, _parent = parent, _scripts = {}, _points = {}, _shown = true, _w = 0, _h = 0 }, mt)
+        if template == "ButtonFrameTemplate" then
+            f.Inset = New("Frame", nil, f)
+            f.CloseButton = New("Button", nil, f)
+        end
+        return f
+    end
+    local noop = function() end
+    for _, method in ipairs({ "SetResizable", "SetFrameStrata", "SetToplevel", "SetClampedToScreen", "SetMovable", "EnableMouse",
+        "RegisterForDrag", "SetTitle", "SetPortraitToAsset", "SetJustifyH", "SetWordWrap", "SetShadowOffset", "SetAllPoints",
+        "EnableMouseWheel", "SetColorTexture", "SetTexture", "SetTexCoord", "SetAtlas", "SetDesaturated", "SetAlpha",
+        "RegisterForClicks", "SetResizeBounds", "StartMoving", "StopMovingOrSizing", "SetHighlightTexture", "SetNormalTexture",
+        "SetPushedTexture", "AddMaskTexture", "RemoveMaskTexture", "SetBlendMode", "SetUserPlaced", "Raise", "RegisterEvent", "UnregisterEvent" }) do
+        Frame[method] = noop
+    end
+    function Frame:SetSize(w, h) self._w, self._h = w, h end
+    function Frame:SetWidth(w) self._w = w end
+    function Frame:SetHeight(h) self._h = h end
+    function Frame:GetWidth() return self._w end
+    function Frame:GetHeight() return self._h end
+    function Frame:SetFrameLevel(level) self._level = level end
+    function Frame:GetFrameLevel() return self._level or 1 end
+    function Frame:GetEffectiveScale() return 1 end
+    function Frame:ClearAllPoints() self._points = {} end
+    function Frame:SetPoint(point, relativeTo, relativePoint, x, y)
+        if type(relativeTo) == "number" then relativeTo, relativePoint, x, y = self._parent, point, relativeTo, relativePoint end
+        table.insert(self._points, { point, relativeTo or self._parent, relativePoint or point, x or 0, y or 0 })
+    end
+    function Frame:GetPoint(index)
+        local p = self._points[index or 1]
+        if p then return p[1], p[2], p[3], p[4], p[5] end
+    end
+    -- The window's place: its top centre against the screen's top centre, as Timeline.lua anchors it
+    function Frame:GetLeft()
+        local p = self._points[1]
+        if p and p[1] == "TOP" and p[2] == ui and p[3] == "TOP" then return ui._w / 2 + p[4] - self._w / 2 end
+    end
+    function Frame:GetTop()
+        local p = self._points[1]
+        if p and p[1] == "TOP" and p[2] == ui and p[3] == "TOP" then return ui._h + p[5] end
+    end
+    function Frame:SetScript(kind, fn) self._scripts[kind] = fn end
+    function Frame:GetScript(kind) return self._scripts[kind] end
+    function Frame:HookScript(kind, fn)
+        local old = self._scripts[kind]
+        self._scripts[kind] = function(...) if old then old(...) end fn(...) end
+    end
+    function Frame:SetText(text) self._text = text end
+    function Frame:GetText() return self._text end
+    function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
+    function Frame:GetTextColor() local c = self._color or { 1, 1, 1 } return c[1], c[2], c[3], 1 end
+    function Frame:GetStringWidth() return #(tostring(self._text or "")) * 6 end
+    function Frame:GetTextWidth() return #(tostring(self._text or "")) * 7 end
+    function Frame:CreateFontString() return New("FontString", nil, self) end
+    function Frame:CreateTexture() return New("Texture", nil, self) end
+    function Frame:CreateMaskTexture() return New("MaskTexture", nil, self) end
+    function Frame:IsShown() return self._shown end
+    function Frame:Show()
+        local was = self._shown
+        self._shown = true
+        if not was and self._scripts.OnShow then self._scripts.OnShow(self) end
+    end
+    function Frame:Hide()
+        local was = self._shown
+        self._shown = false
+        if was and self._scripts.OnHide then self._scripts.OnHide(self) end
+    end
+    function Frame:SetShown(shown) if shown then self:Show() else self:Hide() end end
+    function Frame:SetEnabled(enabled) self._disabled = not enabled end
+    function Frame:IsEnabled() return not self._disabled end
+    function Frame:Init() end -- PanelResizeButtonMixin's; its limits are fields the window sets
+    ui = New("Frame", "UIParent")
+    ui._w, ui._h = 1600, 1200
+    env.UIParent = ui
+    env.CreateFrame = function(kind, name, parent, template)
+        local f = New(kind, name, parent, template)
+        if type(name) == "string" then rawset(env, name, f) end
+        return f
+    end
+    return New
+end
+
+suites.timeline = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local oldPathOf = {}
+    for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
+    local results, observations = {}, {}
+    for _, state in ipairs({ "on", "off" }) do
+        -- the switch at its old path in the boot's profile, which the migration moves to its key (as the features suite)
+        local profile, tbl, segments = {}, nil, {}
+        for segment in assert(oldPathOf["eventReminders.enabled"], "no old path for eventReminders.enabled"):gmatch("[^%.]+") do segments[#segments + 1] = segment end
+        tbl = profile
+        for depth = 1, #segments - 1 do
+            tbl[segments[depth]] = tbl[segments[depth]] or {}
+            tbl = tbl[segments[depth]]
+        end
+        tbl[segments[#segments]] = state == "on"
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile })
+        for _, err in ipairs(ctx.Errors) do
+            results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/load-error: FAIL %s"):format(state, err) }
+        end
+        local env, addon = ctx.env, ctx.addon
+        local New = TimelineFrameModel(env)
+        local owner
+        env.GameTooltip = {
+            SetOwner = function(_, frame) owner = frame end, IsOwned = function(_, frame) return owner == frame end,
+            SetText = function() end, AddLine = function() end, Show = function() end, Hide = function() owner = nil end,
+        }
+        env.PixelUtil = { GetPixelToUIUnitFactor = function() return 1 end }
+        env.C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 417500 end }
+        env.SecondsToTime = function(seconds) return tostring(seconds) .. " s" end
+        env.C_AreaPoiInfo = { GetAreaPOIInfo = function() return nil end }
+        env.MenuResponse = { Refresh = 2 }
+        env.C_ContentTracking = { GetTrackedIDs = function() return {} end }
+        rawset(env.Enum, "ContentTrackingType", { Achievement = 2 })
+        rawset(env, "GetTrackedAchievements", c.isRetail and false or function() end)
+        local calendarButton = New("Button", "KrowiAF_AchievementFrameCalendarButton")
+        rawset(env, "KrowiAF_AchievementFrameCalendarButton", calendarButton)
+        local achievementFrame = New("Frame", "AchievementFrame")
+        achievementFrame.Header = New("Frame", nil, achievementFrame)
+        rawset(env, "AchievementFrame", achievementFrame)
+        -- the scheduler's own names, which options-env.lua stubbed out
+        local chunk = assert(loadstring(readFile(root .. "/Features/EventReminders/Data/EventScheduler.lua"), "@Features/EventReminders/Data/EventScheduler.lua"))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+        -- the login load done: the boot runs its tasks but not the load's end, which marks the special categories made
+        addon.LoadState.AreSpecialCategoriesLoaded = function() return true end
+        if addon.Gui.EventReminderSideButtonSystem then addon.Gui.EventReminderSideButtonSystem.Refresh = function() end end
+        if addon.Gui.EventReminderAlertSystem then addon.Gui.EventReminderAlertSystem.HoldBack = function() end end
+        -- the core's calendar cache: only the holiday a scenario puts on
+        local holiday, holidayId
+        for id in next, addon.Data.Events[env.KrowiAF.Enum.EventType.Calendar] do
+            if not holidayId or id < holidayId then holidayId = id end
+        end
+        addon.EventData.GetNextEventOccurance = function(id)
+            if holiday and id == holidayId then return holiday end
+        end
+        -- Siege on Dragonbane Keep's achievements earned
+        local earned = {}
+        local siege = c.isRetail and addon.Data.Events[env.KrowiAF.Enum.EventType.World][7104]
+        local function Earn(category)
+            for _, achievement in next, category.Achievements or {} do earned[achievement.Id] = true end
+            for _, child in next, category.Children or {} do Earn(child) end
+        end
+        if siege and siege.Category then Earn(siege.Category) end
+        env.GetAchievementInfo = function(id) return id, "Achievement " .. tostring(id), 10, earned[id] == true end
+        if state == "on" and addon.Features.IsStarted("EventReminders") then
+            addon.EventReminders.Timeline.LoadButton() -- the feature's AfterAchievementUI, which ran before the header existed
+        end
+        addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
+        for _, rel in ipairs({ "Tests/Events.lua", "Tests/Timeline.lua" }) do
+            local testChunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+            setfenv(testChunk, env)
+            testChunk("Krowi_AchievementFilter", addon)
+        end
+        local runEnv = {
+            IsRetail = function() return c.isRetail end,
+            SetHoliday = function(startTime, endTime)
+                holiday = startTime and { StartTime = startTime, EndTime = endTime } or nil
+                return holidayId
+            end,
+        }
+        local ok, got = pcall(addon.Tests.Timeline.Run, runEnv, observations)
+        if not ok then
+            results[#results + 1] = { Name = state .. "/run-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/run-error: FAIL %s"):format(state, tostring(got)) }
+        else
+            for _, r in ipairs(got) do
+                if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
+            end
+        end
+    end
+    return results, "Tests/Timeline.lua", observations
 end
 
 -- The in-game runner itself, headless only (docs/work/2026-11-08-test-run-history): Tests/Tests.lua in an environment of
