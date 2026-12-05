@@ -82,4 +82,4 @@ Owed in game before the merge (the client was not available to this session). To
 - Check after: 2026-12-06 | Done when 6 | this branch on Mists: the same with `-Client Classic`; then `-Quit`
 - Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail (morning, not a gate for the suites): a switch to a profile with another width, Movable off, the minimap icon off and Remember Position off; the window follows without a reload and stays where it is; then the merge
 
-Overnight slot: 3 in the shared batch queue, after the parent session's "slot 3 go".
+Overnight slot: 3 in the shared batch queue, started by the filters session's "slot 3 go". Before the first deploy: merge `origin/main` into this branch and push. Before each client start: `Send-GameInput.ps1 -State` shows Krowi idle 5 minutes or more and no full-screen program; an unknown idle time stops the slot and is recorded here. After the slot: the client quit, `main`'s build deployed back from the main checkout, the queue row marked done, and "slot 4 go" to the event reminder schedules session if it asked for a slot, the parent session copied.
