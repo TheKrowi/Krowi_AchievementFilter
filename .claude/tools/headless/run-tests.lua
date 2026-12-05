@@ -3621,14 +3621,14 @@ local settingsScenarios = {
     -- A settings-profile action and the achievement window (docs/work/2026-12-05-profile-switch), on a whole-addon boot
     -- with the window's frames as recorders: of the 31 settings whose row does frame work, how many a switch, a Copy From
     -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw)
-    {Name = "profile-switch-window", Recorded = "switch=0/31 copy=0/31 reset=0/31", Target = "switch=31/31 copy=31/31 reset=31/31"},
+    {Name = "profile-switch-window", Recorded = "switch=31/31 copy=31/31 reset=31/31", Target = "switch=31/31 copy=31/31 reset=31/31"},
     -- a switch between two profiles that hold the same values: no frame work beyond the profile's own refreshes, so
     -- nothing recentres or redraws for nothing
     {Name = "profile-switch-same", Recorded = "extra=0", Target = "extra=0"},
     -- each of the 31 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
     -- /reload): no error; Remember Position turned off loads the window to put it back in its place, as its row does; and
     -- a new profile's first weekday is a weekday, as a login makes it, not the -1 of its default
-    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1", Target = "errors=0 loads=4 weekday=1"},
+    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=4 weekday=1", Target = "errors=0 loads=4 weekday=1"},
 }
 
 suites.settings = function(c)
@@ -3668,6 +3668,7 @@ suites.settings = function(c)
     }
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
+    local firstWeekDayOption = "Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"
     local function SameByOption(values, ctx)
         local byId = {}
         for _, item in ipairs(ctx.addon.Options.Window.Model.Options()) do byId[item.Option.Id] = item.Option end
@@ -3680,6 +3681,9 @@ suites.settings = function(c)
                     -- retired
                 elseif not option then
                     missing = missing + 1
+                elseif id == firstWeekDayOption and value == -1 and type(option:Get()) == "number" and option:Get() >= 1 and option:Get() <= 7 then
+                    -- a profile without a first weekday: the old build read -1 after a switch, a login gave it the game's;
+                    -- a switch now does what the login did (docs/work/2026-12-05-profile-switch)
                 elseif option:Get() ~= value then
                     wrong = wrong + 1
                 end
@@ -3865,6 +3869,9 @@ suites.settings = function(c)
         gui.ShowHideTabs = Noop
         gui.AchievementFrameHeader = { AnchorHeader = Noop }
         gui.WorldMapButton = { Refresh = Counter("worldmap") }
+        -- the library's button list, which its first Add makes (the button's Load, not run here)
+        local worldMapButtons = env.LibStub("Krowi_WorldMapButtons-1.4")
+        worldMapButtons.Buttons = worldMapButtons.Buttons or {}
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
         addon.ChangeAchievementMicroButtonOnClick = Noop
@@ -3873,9 +3880,11 @@ suites.settings = function(c)
         addon.Data.SavedData.AchievementData.LoadWatchedAchievements = Noop
         -- The calls fn made, by work, and what the calendar drew with
         function rig.Measure(fn)
-            rig.Counts, rig.Drawn = {}, nil
+            local counts = {}
+            rig.Counts, rig.Drawn = counts, nil
             fn()
-            return rig.Counts
+            rig.Counts = {} -- what runs between two measures counts nowhere
+            return counts
         end
         rig.Load()
         return rig
@@ -4473,6 +4482,7 @@ suites.settings = function(c)
             -- each setting alone, from a switch right after a /reload: the window not loaded yet
             for i, entry in ipairs(keys) do
                 local name = "Key" .. i
+                rig.Load() -- the setup runs with the window there, so only the actions below can load it
                 s.SetProfile("options", name)
                 s.Set(entry[1], entry[2])
                 s.SetProfile("options", "Default")
