@@ -670,6 +670,38 @@ addon.Tests.Ready.filters = function()
     return true
 end
 
-addon.Tests.Suites.filters = function()
-    return filtersSuite.Run(gameEnv), {}
+-- In game the scenarios run one per frame, so no script holds them all: a script the game cuts short ("script ran too
+-- long") between a step's set and its put-back would leave the player's setting changed. The criteria cache, which
+-- the first criteria search builds over every achievement, is built first in a frame of its own, with no setting
+-- changed
+local function RunInFrames(env, done)
+    local results = {}
+    local isRetail = env.IsRetail()
+    local ready, reason = env.Setup()
+    local index = 0
+    local function Next()
+        index = index + 1
+        local scenario = filtersSuite.Scenarios[index]
+        if not scenario then
+            if ready then
+                env.Teardown()
+            end
+            done(results, {})
+            return
+        end
+        tinsert(results, RunScenario(env, scenario, isRetail, ready, reason))
+        C_Timer.After(0, Next)
+    end
+    C_Timer.After(0, function()
+        local pick = ready and Pick()
+        if pick then
+            pcall(Search, "@" .. pick.Criterion)
+        end
+        C_Timer.After(0, Next)
+    end)
+end
+
+addon.Tests.Async.filters = true
+addon.Tests.Suites.filters = function(done)
+    RunInFrames(gameEnv, done)
 end

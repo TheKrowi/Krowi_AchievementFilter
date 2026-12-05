@@ -1955,7 +1955,7 @@ suites.filters = function(c)
     -- modelled criterion too
     for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
     env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
-    addon.Tests = { Suites = {}, Ready = {} }
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
     local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
