@@ -1,9 +1,9 @@
 local _, addon = ...
 
 -- The Data Manager's text boxes (docs/work/2026-11-25-leave-acegui), game only: what a player copies out of them and
--- pastes into them arrives whole, and the log tab can't be edited. Each check goes through the same functions as the
--- buttons (Gui/DataManager/DataManager.lua: GatherCharacter, EncodeCharacter, ImportCharacter), so it checks the text a
--- player gets. The import writes saved data, so it imports only a made-up character and puts back every entry it
+-- pastes into them arrives whole, and a log can't be edited. Each check goes through the same functions as the section's
+-- buttons (Features/DataManager/Transfer.lua: GatherCharacter, EncodeCharacter, ImportCharacter; the log rows'
+-- addon.Gui.TextFrame:ShowReadOnly), so it checks the text a player gets. The import writes saved data, so it imports only a made-up character and puts back every entry it
 -- touched, also when a check fails.
 
 local dataManager = {}
@@ -15,8 +15,9 @@ dataManager.Scenarios = {
     -- A made-up character with one earned and one unearned achievement, encoded, set into the box, read back and imported:
     -- whether the character list and the achievement data then hold it, then all of it removed again
     {Name = "import-roundtrip", Recorded = "imported=yes list=yes earned=yes progress=yes", Target = "imported=yes list=yes earned=yes progress=yes"},
-    -- Retail with a log tab: a letter and an Enter put into the log's box are each taken out again (Enter was kept until
-    -- the code review of docs/work/2026-11-25-leave-acegui)
+    -- Retail with a log in the slot: a letter and an Enter put into the log's box are each taken out again (Enter was kept
+    -- until the code review of docs/work/2026-11-25-leave-acegui); since the Data Manager became a section of the options
+    -- window (docs/work/2026-12-05-data-manager) the log opens read-only in the text window
     {Name = "log-read-only", Recorded = "letter=kept enter=kept", Target = "letter=kept enter=kept", RetailOnly = true},
 }
 
@@ -47,7 +48,7 @@ function observe.ExportRoundtrip(observations)
     if not frame then
         return nil, textWindowOpen
     end
-    local text = addon.Gui.DataManager.EncodeCharacter(addon.Gui.DataManager.GatherCharacter(UnitGUID("player")))
+    local text = addon.DataManager.EncodeCharacter(addon.DataManager.GatherCharacter(UnitGUID("player")))
     frame:Show()
     frame.Input:SetText(text)
     local got = frame.Input:GetText()
@@ -94,7 +95,7 @@ function observe.ImportRoundtrip(observations)
     local own = KrowiAF_SavedData.CharacterList[UnitGUID("player")]
     local character = DeepCopy(own) or {}
     character.Guid, character.Name, character.Realm, character.Ignore = testGuid, "KAF Test", "Test", nil
-    local text = addon.Gui.DataManager.EncodeCharacter({
+    local text = addon.DataManager.EncodeCharacter({
         Guid = testGuid,
         Character = character,
         Completed = { { Id = earnedId, Date = time() } },
@@ -102,7 +103,7 @@ function observe.ImportRoundtrip(observations)
     })
     frame:Show()
     frame.Input:SetText(text)
-    local ok, imported = pcall(addon.Gui.DataManager.ImportCharacter, frame.Input:GetText())
+    local ok, imported = pcall(addon.DataManager.ImportCharacter, frame.Input:GetText())
     frame.Input:SetText("")
     frame:Hide()
 
@@ -128,38 +129,34 @@ end
 -- 2026-11-25), so each check reads the log a moment later
 local settle = 0.2
 
+-- The first log in the slot (Slots.lua, DataManagerTabs), opened as its row in the section opens it
 function observe.LogReadOnly(observations, report)
-    -- The Data Manager is made with Blizzard's achievement window (Gui/Gui.lua), which loads on demand: loaded here as
-    -- the escape suite loads it (Tests/Escape.lua, Show)
-    if not KrowiAF_DataManagerFrame and not AchievementFrame then
-        AchievementFrame_LoadUI()
-    end
-    local frame = KrowiAF_DataManagerFrame
-    if not (frame and frame.Log and frame.Tabs) then
-        report(nil, "no log tab: Retail with a feature that adds one (Event reminders), in debug mode")
+    local entry = addon.Slots.DataManagerTabs.Entries[1]
+    if not entry then
+        report(nil, "no log: Retail with a feature that adds one (Event reminders)")
         return
     end
-    local wasShown = frame:IsShown()
-    local tab = PanelTemplates_GetSelectedTab(frame) or 1
-    frame:Show()
-    frame:SelectTab(2)
-    local before = frame.LogText or ""
+    if KrowiAF_TextFrame and KrowiAF_TextFrame:IsShown() then
+        report(nil, textWindowOpen)
+        return
+    end
+    local before = entry.GetText() or ""
+    local frame = addon.Gui.TextFrame:ShowReadOnly(entry.Name, before)
     local function Finish(letter, enter)
-        frame:SelectTab(tab)
-        frame:SetShown(wasShown)
-        tinsert(observations, ("log-read-only: %d characters in the log"):format(#before))
+        frame:Hide()
+        tinsert(observations, ("log-read-only: %s, %d characters in the log"):format(tostring(entry.Name), #before))
         report(("letter=%s enter=%s"):format(letter and "kept" or "changed", enter and "kept" or "changed"))
     end
     -- A letter put in at the cursor, then Enter as the box's template handles it (ScrollingEditBoxMixin: Enter inserts a
     -- new line through Insert); each must leave the log as it was (a real key press agreed, Retail, 2026-11-25)
-    local editBox = frame.Log:GetEditBox()
+    local editBox = frame.Input:GetEditBox()
     editBox:SetCursorPosition(0)
     editBox:Insert("x")
     C_Timer.After(settle, function()
-        local letter = frame.Log:GetText() == before
-        frame.Log.Box:Insert("\n")
+        local letter = frame.Input:GetText() == before
+        frame.Input.Box:Insert("\n")
         C_Timer.After(settle, function()
-            Finish(letter, frame.Log:GetText() == before)
+            Finish(letter, frame.Input:GetText() == before)
         end)
     end)
 end

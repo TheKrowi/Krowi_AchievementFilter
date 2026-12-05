@@ -436,7 +436,7 @@ suites.escape = function(c)
     rawset(env, "KROWI_LIBMAN", libMan)
     local frames = {}
     for key, name in pairs({ Tooltip = "KrowiAF_FloatingAchievementTooltip", Options = optionsWindowName, Text = "KrowiAF_TextFrame", MapVerifier = "KrowiAF_MapVerifierFrame",
-        DataManager = "KrowiAF_DataManagerFrame", Calendar = "KrowiAF_AchievementCalendarFrame", Achievements = "AchievementFrame", GameMenu = "GameMenuFrame" }) do
+        Calendar = "KrowiAF_AchievementCalendarFrame", Achievements = "AchievementFrame", GameMenu = "GameMenuFrame" }) do
         frames[key] = env.CreateFrame("Frame", name, env.UIParent)
     end
     frames.CalendarSide = env.CreateFrame("Frame", nil, frames.Calendar)
@@ -722,7 +722,7 @@ suites.navigation = function(c)
         table.insert(gui.SubFrames, frame)
         return frame
     end
-    for _, key in ipairs({ "AchievementFrameHeader", "AchievementsObjectives", "EventReminderSideButtonSystem", "Calendar", "DataManager" }) do
+    for _, key in ipairs({ "AchievementFrameHeader", "AchievementsObjectives", "EventReminderSideButtonSystem", "Calendar" }) do
         gui[key] = { Load = noop }
     end
     gui.CategoriesFrame = { Load = function() FakeSubFrame("KrowiAF_CategoriesFrame").SetRightPoint = noop end }
@@ -2875,14 +2875,16 @@ suites.features = function(c)
         for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
         local profile = {}
         for _, feature in ipairs(known) do
-            local segments = {}
-            for segment in assert(oldPathOf[feature.Switch], "no old path for " .. feature.Switch):gmatch("[^%.]+") do segments[#segments + 1] = segment end
-            local tbl = profile
-            for depth = 1, #segments - 1 do
-                tbl[segments[depth]] = tbl[segments[depth]] or {}
-                tbl = tbl[segments[depth]]
+            if feature.Switch then -- a feature without one is always on
+                local segments = {}
+                for segment in assert(oldPathOf[feature.Switch], "no old path for " .. feature.Switch):gmatch("[^%.]+") do segments[#segments + 1] = segment end
+                local tbl = profile
+                for depth = 1, #segments - 1 do
+                    tbl[segments[depth]] = tbl[segments[depth]] or {}
+                    tbl = tbl[segments[depth]]
+                end
+                tbl[segments[#segments]] = state == "on"
             end
-            tbl[segments[#segments]] = state == "on"
         end
         local loadCalls = {}
         local ctx = optionsEnv.New(root, c.client, { Profile = profile, XmlFrames = true,
@@ -2899,7 +2901,8 @@ suites.features = function(c)
             Global = function(name) return rawget(env, name) end,
             LoadCalls = loadCalls,
             HasFeatureFiles = HasFeatureFiles,
-            State = function() return state end
+            -- a feature without a switch is on in both boots: checked once, in the boot with the switches on
+            State = function(feature) return (feature.Switch or state == "on") and state or nil end
         }
         for _, r in ipairs(addon.Tests.Features.Run(runEnv, observations)) do results[#results + 1] = r end
     end
@@ -3428,24 +3431,27 @@ local settingsScenarios = {
         TargetClassic = "option-paths=271 defaults=263 fixture=435 no-row=0 shared=0"},
     -- for every option of the old code, the keys this build's row writes in KrowiAF_Settings when set are the keys the
     -- rename table gives its old paths: a row and a rename that disagree (two swapped keys) fail here, before the game.
-    -- Until the rows name keys (plan step 7) no option writes KrowiAF_Settings.
-    {Name = "renames-by-option", Recorded = "options=359 match=359 differ=0 none=0 missing=0",
-        Target = "options=359 match=359 differ=0 none=0 missing=0",
-        RecordedClassic = "options=255 match=255 differ=0 none=0 missing=0",
-        TargetClassic = "options=255 match=255 differ=0 none=0 missing=0"},
+    -- Until the rows name keys (plan step 7) no option writes KrowiAF_Settings. The Data Manager window's two options went
+    -- with it (docs/work/2026-12-05-data-manager): retired, not missing.
+    {Name = "renames-by-option", Recorded = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
+        Target = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
+        RecordedClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2",
+        TargetClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2"},
     -- every declaration's default equals the old default at its old path (requirement 5), by the rename table, on a
     -- whole-addon boot (the store not loaded yet, so a read gives the declared default): every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua: values, map entries, objects), the filters and search objects; no old
-    -- default undeclared and no declared value without an old default
-    {Name = "defaults-unchanged", Recorded = "values=183 map-entries=220 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
-        Target = "values=183 map-entries=220 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
-        RecordedClassic = "values=183 map-entries=69 object-fields=11 differ=0 missing=0 new=0 filters=same search=same",
-        TargetClassic = "values=183 map-entries=69 object-fields=11 differ=0 missing=0 new=0 filters=same search=same"},
+    -- default undeclared and no declared value without an old default; the two of the Data Manager's old window are retired
+    -- (docs/work/2026-12-05-data-manager)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
-    -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7)
-    {Name = "rows-round-trip", Recorded = "options=359 back=359 differ=0", Target = "options=359 back=359 differ=0",
-        RecordedClassic = "options=255 back=255 differ=0", TargetClassic = "options=255 back=255 differ=0"},
+    -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
+    -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager)
+    {Name = "rows-round-trip", Recorded = "options=357 back=357 differ=0", Target = "options=357 back=357 differ=0",
+        RecordedClassic = "options=253 back=253 differ=0", TargetClassic = "options=253 back=253 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
@@ -3768,10 +3774,12 @@ suites.settings = function(c)
                 local id, list = line:match("^(.-) => (.*)$")
                 written[id] = list
             end
-            local count, match, differ, none, missing = 0, 0, 0, 0, 0
+            local count, match, differ, none, missing, retired = 0, 0, 0, 0, 0, 0
             for id, paths in next, frozen do
                 count = count + 1
-                if not present[id] then
+                if retiredOptions[id] then
+                    retired = retired + 1
+                elseif not present[id] then
                     missing = missing + 1
                 else
                     local expected, unique = {}, {}
@@ -3793,15 +3801,17 @@ suites.settings = function(c)
                     end
                 end
             end
-            return ("options=%d match=%d differ=%d none=%d missing=%d"):format(count, match, differ, none, missing)
+            return ("options=%d match=%d differ=%d none=%d missing=%d retired=%d"):format(count, match, differ, none, missing, retired)
         end,
         ["defaults-unchanged"] = function()
             local ctx = Boot()
             local settings = ctx.addon.Settings
             local check = storeHelper.Runner(root).Check
             local old = assert(loadfile(scriptDir .. "/fixtures/settings-old-defaults-" .. c.client .. ".lua"))()
-            local counts = { value = 0, map = 0, object = 0 }
+            local counts = { value = 0, map = 0, object = 0, retired = 0 }
             local differ, missing, seenValue = {}, {}, {}
+            -- the old defaults of the Data Manager's old window, whose declarations went with it (retiredOptions above)
+            local retiredPaths = { ["DataManager.MouseWheelPanScalar"] = true, ["Window.RememberLastPosition.DataManager"] = true }
             local function Leaves(t, prefix)
                 for k, v in next, t do
                     local segments = { unpack(prefix) }
@@ -3814,6 +3824,8 @@ suites.settings = function(c)
                         local declaration = key and settings.Declaration(key)
                         if path == "Categories.Excluded.CharacterSpecific" then
                             -- an unused default (renames.md, Not carried over)
+                        elseif retiredPaths[path] then
+                            counts.retired = counts.retired + 1
                         elseif not declaration then
                             missing[#missing + 1] = path
                         else
@@ -3848,8 +3860,8 @@ suites.settings = function(c)
             table.sort(missing)
             table.sort(new)
             local function List(t) return #t == 0 and "0" or (#t .. " (" .. table.concat(t, ", ", 1, math.min(3, #t)) .. ")") end
-            return ("values=%d map-entries=%d object-fields=%d differ=%s missing=%s new=%s filters=%s search=%s"):format(
-                counts.value, counts.map, counts.object, List(differ), List(missing), List(new),
+            return ("values=%d map-entries=%d object-fields=%d differ=%s missing=%s retired=%d new=%s filters=%s search=%s"):format(
+                counts.value, counts.map, counts.object, List(differ), List(missing), counts.retired, List(new),
                 Same(settings.Declaration("filters").Default, old.Filters.profile) and "same" or "differ",
                 Same(settings.Declaration("search").Default, old.SearchOptions.profile) and "same" or "differ")
         end,
@@ -4188,7 +4200,7 @@ local storeScenarios = {
         Target = "touched=account:a.debug=true,options:Default:m.events=true,options:Default:o.x=true,options:Second:*=true,profileOf:options:Tester - Realm=true"},
 }
 
--- The Data Manager's import (docs/work/2026-12-04-data-manager-import, Gui/DataManager/DataManager.lua ImportCharacter):
+-- The Data Manager's import (docs/work/2026-12-04-data-manager-import, Features/DataManager/Transfer.lua ImportCharacter):
 -- headless only, each scenario on a client of its own with the real LibSerialize and LibDeflate, the saved-data module
 -- (Data/SavedData/AchievementData.lua) and the game's achievement info modelled (nothing earned by the importing
 -- character, nothing account-wide). Each line: what the import answered and what it wrote. The game's suite
@@ -4215,6 +4227,7 @@ suites.import = function(c)
         env.KrowiAF_Achievements = { Completed = {}, NotCompleted = {} }
         addon.Settings = { Get = function() return false end }
         addon.Gui = {}
+        addon.DataManager = {}
         addon.Data = { SavedData = {} }
         addon.GetAchievementInfoTable = function(id)
             return { Id = id, WasEarnedByMe = false, Flags = { IsAccountWide = false }, DateTime = { Year = 26, Month = 1, Day = 1 } }
@@ -4224,8 +4237,8 @@ suites.import = function(c)
         client.loadAddonFile("Libs/LibDeflate/LibDeflate.lua")
         client.loadAddonFile("Libs/LibSerialize/LibSerialize.lua")
         client.loadAddonFile("Data/SavedData/AchievementData.lua")
-        client.loadAddonFile("Gui/DataManager/DataManager.lua")
-        local dataManager = addon.Gui.DataManager
+        client.loadAddonFile("Features/DataManager/Transfer.lua")
+        local dataManager = addon.DataManager
         local r = { env = env }
         function r.Encode(data) return dataManager.EncodeCharacter(data) end
         function r.Export(guid, name, earned)
@@ -4313,6 +4326,7 @@ suites.characters = function(c)
             NotCompleted = { [200] = { [altGuid] = { 3 } } }, LastCompleted = {} }
         addon.Objects = {}
         addon.Gui = {}
+        addon.DataManager = {}
         addon.Data = { SavedData = {} }
         addon.ResetCache, addon.BuildCacheAsync = function() end, function() end
         client.loadAddonFile("Objects/CompareFunc.lua")

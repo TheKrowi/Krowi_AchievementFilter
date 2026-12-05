@@ -317,17 +317,6 @@ local function MovableCalendarRememberLastPositionSet(_, value)
     end
 end
 
-local function MovableDataManagerRememberLastPositionSet(_, value)
-    if addon.Settings.Get("window.rememberPosition.dataManager") == value then return; end
-    addon.Settings.Set("window.rememberPosition.dataManager", value)
-    if not addon.Settings.Get("window.rememberPosition.dataManager") then
-        if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-            C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-        end
-        KrowiAF_DataManagerFrame:ResetPosition()
-    end
-end
-
 local function OffsetsCategoriesFrameWidthSet(_, value)
     if addon.Settings.Get("window.categoriesFrameWidthOffset") == value then return; end
     addon.Settings.Set("window.categoriesFrameWidthOffset", value)
@@ -589,17 +578,6 @@ local function SetCalendarMouseWheelPanScalar(_, value)
     end
 end
 
-local function SetDataManagerMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("dataManager.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("dataManager.mouseWheelPanScalar", value)
-    if KrowiAF_DataManagerFrame.CharacterList.ScrollBox then
-        KrowiAF_DataManagerFrame.CharacterList.ScrollBox.wheelPanScalar = value
-    end
-    if KrowiAF_DataManagerFrame.CharacterList.ScrollBar then
-        KrowiAF_DataManagerFrame.CharacterList.ScrollBar.wheelPanScalar = value
-    end
-end
-
 local windowOptions = {
     order = OrderPP(), type = "group",
     name = addon.L["Window"],
@@ -647,23 +625,6 @@ local windowOptions = {
                             C_AddOns.LoadAddOn("Blizzard_AchievementUI")
                         end
                         KrowiAF_AchievementCalendarFrame:ResetPosition()
-                    end
-                },
-                DataManagerRememberLastPosition = addon.Settings.Row("window.rememberPosition.dataManager", {
-                    order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
-                    name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Data Manager"]),
-                    desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Data Manager"]):KAF_AddDefaultValueText("window.rememberPosition.dataManager"),
-                    set = MovableDataManagerRememberLastPositionSet
-                }),
-                DataManagerResetPosition = {
-                    order = OrderPP(), type = "execute", width = AdjustedWidth(),
-                    name = addon.L["Reset position"],
-                    desc = addon.L["Reset position Desc"]:K_ReplaceVars(addon.L["Data Manager"]),
-                    func = function()
-                        if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-                            C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-                        end
-                        KrowiAF_DataManagerFrame:ResetPosition()
                     end
                 }
             }
@@ -1525,25 +1486,6 @@ local criteriaOptions = {
     }
 }
 
-local dataManagerOptions = {
-    order = OrderPP(), type = "group",
-    name = addon.L["Data Manager"],
-    args = {
-        MouseWheelPanScalar = {
-            order = OrderPP(), type = "group", inline = true,
-            name = addon.L["Mouse Wheel Scroll Speed"],
-            args = {
-                MouseWheelPanScalar = addon.Settings.Row("dataManager.mouseWheelPanScalar", {
-                    order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
-                    name = addon.L["Mouse Wheel Scroll Speed"],
-                    desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Characters"]):KAF_AddDefaultValueText("dataManager.mouseWheelPanScalar"),
-                    set = SetDataManagerMouseWheelPanScalar
-                })
-            }
-        }
-    }
-}
-
 options.OptionsTable.args["Layout"] = {
     type = "group", childGroups = "tab",
     name = addon.L["Layout"],
@@ -1557,8 +1499,7 @@ options.OptionsTable.args["Layout"] = {
         AdjustableCategories = adjustableCategoriesOptions,
         Achievements = achievementsOptions,
         Calendar = calendarOptions,
-        Criteria = criteriaOptions,
-        DataManager = dataManagerOptions
+        Criteria = criteriaOptions
     }
 }
 
@@ -1572,7 +1513,6 @@ function RefreshOptions()
     MovableSwitchMovableSet(_, addon.Settings.Get("window.movable"))
     MovableAchievementWindowRememberLastPositionSet(_, addon.Settings.Get("window.rememberPosition.achievementWindow"))
     MovableCalendarRememberLastPositionSet(_, addon.Settings.Get("window.rememberPosition.calendar"))
-    MovableDataManagerRememberLastPositionSet(_, addon.Settings.Get("window.rememberPosition.dataManager"))
     OffsetsCategoriesFrameWidthSet(_, addon.Settings.Get("window.categoriesFrameWidthOffset"))
     OffsetsAchievementsFrameWidthSet(_, addon.Settings.Get("window.achievementsFrameWidthOffset"))
     OffsetsAchievementFrameHeightSet(_, addon.Settings.Get("window.achievementFrameHeightOffset"))
@@ -1591,5 +1531,4 @@ function RefreshOptions()
     SetAchievementsMouseWheelPanScalar(_, addon.Settings.Get("achievements.mouseWheelPanScalar"))
     StartTimeAndEndTimeCustomSet(_, addon.Settings.Get("tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime"))
     SetCalendarMouseWheelPanScalar(_, addon.Settings.Get("calendar.mouseWheelPanScalar"))
-    SetDataManagerMouseWheelPanScalar(_, addon.Settings.Get("dataManager.mouseWheelPanScalar"))
 end

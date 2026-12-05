@@ -133,9 +133,6 @@ local function CreateTooltip()
     frame:SetScript("OnLeave", function()
         Krowi_Tooltip:Hide()
     end)
-    frame:SetScript("OnClick", function()
-        KrowiAF_DataManagerFrame:Show()
-    end)
 end
 
 function header:AnchorHeader()

@@ -41,14 +41,14 @@ local escape = addon.Tests.Escape
 -- what justifies the emulation.
 
 -- Order of the keys is the order frames are listed in the results
-escape.FrameKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "DataManager", "CalendarSide", "Calendar", "RewardPreview", "Achievements", "GameMenu"}
+escape.FrameKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Achievements", "GameMenu"}
 
 -- Frames whose OnLoad calls addon.Gui:RegisterFrameForClosing (Gui/FramesForClosing.lua; Achievements
 -- is registered in Gui.lua, LoadWithBlizzard_AchievementUI, the side panels such as the reward
 -- preview in Gui/SidePanels.lua, RegisterSidePanel, and the options window and its enlarged picture in
 -- Options/Window/Window.lua, OnCreated, before its first Show). The headless runner does not load the
 -- mixins, so it registers these itself; keep this in step with the code.
-escape.RegisteredKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "DataManager", "CalendarSide", "Calendar", "RewardPreview", "Achievements"}
+escape.RegisteredKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Achievements"}
 
 -- Shown: frames to show, in that order. Branch: popup | menu | dropdown. Presses: Escape presses.
 -- CloseFirst: frames hidden through their own Hide (the close button) before Escape is pressed.
@@ -64,10 +64,11 @@ escape.Scenarios = {
     {Name = "calendar-side", Shown = {"Achievements", "Calendar", "CalendarSide"}, Recorded = {"Calendar", "Achievements"}, Target = {"Calendar", "Achievements"}},
     {Name = "tooltip-over-achievements", Shown = {"Achievements", "Tooltip"}, Recorded = {"Achievements"}, Target = {"Achievements"}},
     {Name = "tooltip-alone", Shown = {"Tooltip"}, Recorded = {}, Target = {}},
-    {Name = "data-manager-over-achievements", Shown = {"Achievements", "DataManager"}, Recorded = {"Achievements"}, Target = {"Achievements"}},
-    {Name = "text-over-data-manager", Shown = {"DataManager", "Text"}, Recorded = {"DataManager"}, Target = {"DataManager"}},
-    {Name = "text-over-data-manager-twice", Shown = {"DataManager", "Text"}, Presses = 2, Recorded = {}, Target = {}},
-    {Name = "text-over-data-manager-thrice", Shown = {"DataManager", "Text"}, Presses = 3, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
+    -- The text window over the options window, where the Data Manager's section opens it for an export or import; until
+    -- the Data Manager became that section (docs/work/2026-12-05-data-manager) these ran over the Data Manager's own window
+    {Name = "text-over-options", Shown = {"Options", "Text"}, Recorded = {"Options"}, Target = {"Options"}},
+    {Name = "text-over-options-twice", Shown = {"Options", "Text"}, Presses = 2, Recorded = {}, Target = {}},
+    {Name = "text-over-options-thrice", Shown = {"Options", "Text"}, Presses = 3, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
     {Name = "map-verifier-over-achievements", Shown = {"Achievements", "MapVerifier"}, Recorded = {"Achievements"}, Target = {"Achievements"}}, -- before 101.0 the Map Verifier never closed: the old hook's frame list did not know it
     {Name = "map-verifier-alone", Shown = {"MapVerifier"}, Recorded = {}, Target = {}},
     {Name = "popup-over-achievements", Shown = {"Achievements"}, Branch = "popup", Recorded = {"Achievements"}, Target = {"Achievements"}}, -- before 101.0 the old hook hid a frame although the popup had consumed the press
@@ -75,11 +76,12 @@ escape.Scenarios = {
     {Name = "popup-over-calendar", Shown = {"Achievements", "Calendar"}, Branch = "popup", Recorded = {"Achievements", "Calendar"}, Target = {"Achievements", "Calendar"}},
     {Name = "menu-over-achievements", Shown = {"Achievements"}, Branch = "menu", Recorded = {"Achievements"}, Target = {"Achievements"}},
     {Name = "menu-over-achievements-thrice", Shown = {"Achievements"}, Branch = "menu", Presses = 3, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
-    {Name = "menu-over-data-manager", Shown = {"DataManager"}, Branch = "menu", Recorded = {"DataManager"}, Target = {"DataManager"}},
-    {Name = "dropdown-over-data-manager", Shown = {"DataManager"}, Branch = "dropdown", Recorded = {}, Target = {}}, -- Blizzard closes a legacy dropdown without consuming Escape (CloseMenus returns nothing), so the frame under it closes in the same press on both clients
+    -- A menu and a dropdown over a registered window of the addon's own: the Map Verifier, since the Data Manager's window went
+    {Name = "menu-over-map-verifier", Shown = {"MapVerifier"}, Branch = "menu", Recorded = {"MapVerifier"}, Target = {"MapVerifier"}},
+    {Name = "dropdown-over-map-verifier", Shown = {"MapVerifier"}, Branch = "dropdown", Recorded = {}, Target = {}}, -- Blizzard closes a legacy dropdown without consuming Escape (CloseMenus returns nothing), so the frame under it closes in the same press on both clients
     {Name = "nothing", Shown = {}, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
-    {Name = "closed-with-button", Shown = {"DataManager"}, CloseFirst = {"DataManager"}, Recorded = {"GameMenu"}, Target = {"GameMenu"}}, -- before 101.0 the proxy stayed shown after the close button, so the next Escape was eaten
-    {Name = "closed-with-button-over-achievements", Shown = {"Achievements", "DataManager"}, CloseFirst = {"DataManager"}, Recorded = {}, Target = {}},
+    {Name = "closed-with-button", Shown = {"MapVerifier"}, CloseFirst = {"MapVerifier"}, Recorded = {"GameMenu"}, Target = {"GameMenu"}}, -- before 101.0 the proxy stayed shown after the close button, so the next Escape was eaten
+    {Name = "closed-with-button-over-achievements", Shown = {"Achievements", "MapVerifier"}, CloseFirst = {"MapVerifier"}, Recorded = {}, Target = {}},
     -- The reward preview pinned next to a row (docs/work/2026-10-13-reward-preview-escape). It closes with its window
     -- (Features/RewardPreview/Window.lua). Before 103.0 it never registered for Escape, so one press closed the window and
     -- the preview went with it (seen in game on Classic 5.5.4 on 2026-10-13); now it closes on its own first, like the
@@ -262,7 +264,6 @@ local getters = {
     OptionsPicture = function() local window = OptionsWindow() return window and window.Lightbox end,
     Text = function() return KrowiAF_TextFrame end,
     MapVerifier = function() return KrowiAF_MapVerifierFrame end,
-    DataManager = function() return KrowiAF_DataManagerFrame end,
     CalendarSide = function() return KrowiAF_AchievementCalendarFrame and KrowiAF_AchievementCalendarFrame.SideFrame end,
     Calendar = function() return KrowiAF_AchievementCalendarFrame end,
     Achievements = function() return AchievementFrame end,

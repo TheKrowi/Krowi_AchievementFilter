@@ -15,7 +15,7 @@ function textFrame:Get(title, buttonText, onClick)
 end
 
 -- The window showing text that can be selected and copied but not changed: any change, typed or an Enter, is undone
--- (the Data Manager's log, which its own tab showed until the Data Manager became a section of the options window)
+-- (the Data Manager's logs, which its own window showed on a tab until it became a section of the options window)
 function textFrame:ShowReadOnly(title, text)
 	local frame = self:Get(title)
 	frame.ReadOnlyText = text
@@ -25,10 +25,11 @@ function textFrame:ShowReadOnly(title, text)
 end
 
 -- [[ The text boxes ]] --
--- The multi-line boxes, the text window's and the Data Manager's log: the game's scrolling text box and its minimal
--- scroll bar, linked as Blizzard links them (MailFrame.lua's MailEditBox), inside AceGUI's black backdrop and grey border,
--- which replaced AceGUI's MultiLineEditBox (docs/work/2026-11-25-leave-acegui; Krowi chose the border, without which the
--- text ran to the window's inset). The frame answers SetText and GetText, as the AceGUI widget did, and GetEditBox.
+-- The text window's multi-line box (and the Data Manager window's log until that window went): the game's scrolling
+-- text box and its minimal scroll bar, linked as Blizzard links them (MailFrame.lua's MailEditBox), inside AceGUI's
+-- black backdrop and grey border, which replaced AceGUI's MultiLineEditBox (docs/work/2026-11-25-leave-acegui; Krowi
+-- chose the border, without which the text ran to the window's inset). The frame answers SetText and GetText, as the
+-- AceGUI widget did, and GetEditBox.
 local backdrop = {
 	bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],
 	edgeFile = [[Interface\Tooltips\UI-Tooltip-Border]], edgeSize = 16,

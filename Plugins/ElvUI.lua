@@ -451,60 +451,6 @@ local function ReskinBlizzard()
     AchievementFrameFilterDropdown:Size(AchievementFrameFilterDropdown:GetWidth(), AchievementFrameFilterDropdown:GetHeight() - 1)
 end
 
--- [[ DataManager ]]
-local function SkinDataManager()
-    KrowiAF_DataManagerFrame:StripTextures()
-    KrowiAF_DataManagerFrame.Inset:StripTextures()
-    KrowiAF_DataManagerFrame.CloseButton:Point("TOPRIGHT", 0, 2)
-    skins:HandleFrame(KrowiAF_DataManagerFrame, true, nil, -5, 0, -1, 0)
-
-    skins:HandleTrimScrollBar(KrowiAF_DataManagerFrame.CharacterList.ScrollBar)
-
-	local columnDisplay = KrowiAF_DataManagerFrame.CharacterList.ColumnDisplay
-	columnDisplay:StripTextures()
-    for i = 1, columnDisplay:GetNumChildren() do
-        local child = select(i, columnDisplay:GetChildren())
-        child:StripTextures()
-        child:SetTemplate("Transparent")
-    end
-
-    hooksecurefunc(KrowiAF_DataManagerFrame.CharacterList.ScrollBox, "Update", function()
-        for _, button in next, {KrowiAF_DataManagerFrame.CharacterList.ScrollBox.ScrollTarget:GetChildren()} do
-            if button and not button.IsSkinned then
-                skins:HandleCheckBox(button.HeaderTooltip)
-                button.HeaderTooltip:Size(25, 25)
-                button.HeaderTooltip:ClearAllPoints()
-                button.HeaderTooltip:Point("LEFT", button.Points, "RIGHT", 19, 0)
-                skins:HandleCheckBox(button.EarnedByAchievementTooltip)
-                button.EarnedByAchievementTooltip:Size(25, 25)
-                button.EarnedByAchievementTooltip:ClearAllPoints()
-                button.EarnedByAchievementTooltip:Point("LEFT", button.HeaderTooltip, "RIGHT", 74, 0)
-
-                skins:HandleCheckBox(button.MostProgressAchievementTooltip)
-                button.MostProgressAchievementTooltip:Size(25, 25)
-                button.MostProgressAchievementTooltip:ClearAllPoints()
-                button.MostProgressAchievementTooltip:Point("LEFT", button.EarnedByAchievementTooltip, "RIGHT", 74, 0)
-
-                skins:HandleCheckBox(button.IgnoreCharacter)
-                button.IgnoreCharacter:Size(25, 25)
-                button.IgnoreCharacter:ClearAllPoints()
-                button.IgnoreCharacter:Point("LEFT", button.MostProgressAchievementTooltip, "RIGHT", 73, 0)
-                button.IsSkinned = true
-            end
-        end
-    end)
-
-    skins:HandleButton(KrowiAF_DataManagerFrame.Import)
-
-    -- The log tab's box (Retail, with a feature that adds a tab): ElvUI's template replaces its border, as ElvUI's Ace3
-    -- skin restyled the AceGUI box it replaced (docs/work/2026-11-25-leave-acegui)
-    local log = KrowiAF_DataManagerFrame.Log
-    if log then
-        log:SetTemplate("Transparent")
-        skins:HandleTrimScrollBar(log.ScrollBar)
-    end
-end
-
 local function SkinTextFrame()
     hooksecurefunc(addon.Gui.TextFrame, "Get", function(...)
         if KrowiAF_TextFrame.IsSkinned then
@@ -623,7 +569,6 @@ local function SkinAll()
         SkinSearchResultsFrame()
         SkinHeader()
         ReskinBlizzard()
-        SkinDataManager()
         SkinTextFrame()
         SkinCalendarButton()
     end
@@ -687,7 +632,6 @@ function elv:InjectOptions()
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "SkinAlertFrames", AddInfo("Skin Alert Frames", function() return doSkin.AlertFrames; end))
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "SkinCalendar", AddInfo("Skin Calendar", function() return doSkin.Calendar; end))
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "RemoveParchment", AddInfo("Remove Parchment", function() return doSkin.NoParchment; end))
-    KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "SkinDataManager", AddInfo("Skin Data Manager", function() return doSkin.Achievements; end))
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "SkinAce3", AddInfo("Skin Ace3", function() return doSkin.Options; end))
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "FixWorldMapButton", AddInfo("Fix World Map Button", function() return doSkin.SmallerWorldMap; end))
 end

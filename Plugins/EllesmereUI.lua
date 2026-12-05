@@ -671,36 +671,6 @@ local function ReskinBlizzard()
     AchievementFrameFilterDropdown:SetSize(AchievementFrameFilterDropdown:GetWidth(), AchievementFrameFilterDropdown:GetHeight() - 1)
 end
 
--- [[ DataManager ]]
-local function SkinDataManager()
-    if not (skin and KrowiAF_DataManagerFrame) then
-        return
-    end
-
-    local frame = KrowiAF_DataManagerFrame
-    skin.Shell(frame)
-    skin.Inset(frame.Inset)
-    skin.CloseButton(frame.CloseButton)
-    frame.CloseButton:SetPoint("TOPRIGHT", 0, 2)
-
-    SkinScrollBar(frame.CharacterList.ScrollBar)
-    skin.SortHeaderBar(frame.CharacterList.ColumnDisplay)
-
-    if frame.CharacterList.ScrollBox and frame.CharacterList.ScrollBox.ForEachFrame then
-        frame.CharacterList.ScrollBox:ForEachFrame(function(button)
-            skin.Checkbox(button.HeaderTooltip)
-            skin.Checkbox(button.EarnedByAchievementTooltip)
-            skin.Checkbox(button.MostProgressAchievementTooltip)
-            skin.Checkbox(button.IgnoreCharacter)
-        end)
-    end
-
-    skin.Button(frame.Import)
-    if frame.Log then -- the log tab's box (docs/work/2026-11-25-leave-acegui)
-        SkinScrollBar(frame.Log.ScrollBar)
-    end
-end
-
 -- [[ TextFrame (lazily created on first use) ]]
 local function SkinTextFrame()
     if not (skin and KrowiAF_TextFrame) or KrowiAF_TextFrame.KAF_EUISkinned then
@@ -849,7 +819,6 @@ local function ApplyVisuals()
     end
     SkinHeader()
     ReskinBlizzard()
-    SkinDataManager()
     SkinCalendarButton()
     SkinCalendarFrame()
     SkinCalendarSideFrame()

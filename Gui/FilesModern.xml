@@ -14,7 +14,6 @@
     <Include file="Guide\Guide.xml"/>
     <Include file="AchievementCalendar\Files.xml"/>
     <Include file="TextFrame\Files.xml"/>
-    <Include file="DataManager\Files.xml"/>
     <Include file="MapVerifier\MapVerifier.xml"/>
     <Include file="BrowsingHistory\BrowsingHistory.xml"/>
 </Ui>
