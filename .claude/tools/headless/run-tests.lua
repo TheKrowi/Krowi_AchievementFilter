@@ -3618,6 +3618,17 @@ local settingsScenarios = {
     {Name = "drop-data-manager-window",
         Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
         Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
+    -- A settings-profile action and the achievement window (docs/work/2026-12-05-profile-switch), on a whole-addon boot
+    -- with the window's frames as recorders: of the 31 settings whose row does frame work, how many a switch, a Copy From
+    -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw)
+    {Name = "profile-switch-window", Recorded = "switch=0/31 copy=0/31 reset=0/31", Target = "switch=31/31 copy=31/31 reset=31/31"},
+    -- a switch between two profiles that hold the same values: no frame work beyond the profile's own refreshes, so
+    -- nothing recentres or redraws for nothing
+    {Name = "profile-switch-same", Recorded = "extra=0", Target = "extra=0"},
+    -- each of the 31 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
+    -- /reload): no error; Remember Position turned off loads the window to put it back in its place, as its row does; and
+    -- a new profile's first weekday is a weekday, as a login makes it, not the -1 of its default
+    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1", Target = "errors=0 loads=4 weekday=1"},
 }
 
 suites.settings = function(c)
@@ -3751,6 +3762,123 @@ suites.settings = function(c)
         local base = account and "KrowiAF_Settings.Account." or "KrowiAF_Settings.Options.Profiles.*."
         if kind == "value" then return base .. key end
         return base .. key .. "." .. check.Join(rest)
+    end
+    -- The profile switch and the achievement window (docs/work/2026-12-05-profile-switch): every setting whose row does
+    -- frame work, with a value other than its default and the name of that work. Off: the work runs only when the
+    -- setting is turned off (Remember Position puts the window back in its place), so it is measured going back to its
+    -- default. The first weekday is measured by what the calendar draws with, since a new profile's -1 is replaced.
+    local function WindowKeys(addon)
+        local enum = addon.Enum
+        return {
+            { "window.movable", false, "movable" },
+            { "window.rememberPosition.achievementWindow", true, "reset-window", Off = true },
+            { "window.rememberPosition.calendar", true, "reset-calendar", Off = true },
+            { "window.categoriesFrameWidthOffset", 100, "width" },
+            { "window.achievementsFrameWidthOffset", 100, "width" },
+            { "window.achievementFrameHeightOffset", 300, "height" },
+            { "window.calendarButton.offsetX", 5, "calendar-button" },
+            { "window.calendarButton.offsetY", 5, "calendar-button" },
+            { "searchBox.mouseWheelPanScalar", 9, "wheel-search" },
+            { "summary.mouseWheelPanScalar", 9, "wheel-summary" },
+            { "categories.mouseWheelPanScalar", 9, "wheel-categories" },
+            { "achievements.mouseWheelPanScalar", 9, "wheel-achievements" },
+            { "calendar.mouseWheelPanScalar", 9, "wheel-calendar" },
+            { "categories.indentation", 20, "indentation" },
+            { "categories.mergeSmallThreshold", 20, "categories-update" },
+            { "minimap.showIcon", true, "minimap" },
+            { "worldMap.showIcon", false, "worldmap" },
+            { "window.trackBrowsingHistory", false, "history" },
+            { "achievements.showAllianceFactionIcon", true, "redraw" },
+            { "achievements.showHordeFactionIcon", true, "redraw" },
+            { "achievements.factionIconAlpha", 0.5, "redraw" },
+            { "achievements.showTemporarilyObtainableIcon", false, "redraw" },
+            { "achievements.temporarilyObtainableHeaderColors", false, "redraw" },
+            { "achievements.showWarbandIcon", false, "redraw" },
+            { "achievements.warbandHeaderColor", false, "redraw" },
+            { "guides.icon", false, "redraw" },
+            { "guides.expandedRow", true, "redraw" },
+            { "guides.actionStyle", enum.GuideActionStyle.Links, "redraw" },
+            { "guides.waypointProvider", enum.GuideWaypointProvider.MapPin, "redraw" },
+            { "summary.numAchievements", 10, "summary-next" },
+            { "calendar.firstWeekDay", 3, "weekday" },
+        }
+    end
+    -- The window's frames as recorders on a whole-addon boot: each frame work counts a call by its name. Loaded:
+    -- Blizzard's achievement window and the addon's frames on it exist (C_AddOns says it is loaded); Unload: they do not
+    -- (false, since the env answers an unknown global with a stub), until something loads Blizzard_AchievementUI, which
+    -- makes them, as its ADDON_LOADED does in game. What the profile's other refreshes call (the tabs, the header, the
+    -- special categories, the micro button) does nothing here.
+    local function WindowRig(ctx)
+        local env, addon = ctx.env, ctx.addon
+        local s = addon.Settings
+        local rig = { Counts = {}, Loads = 0 }
+        local loaded = false
+        local function Count(work) rig.Counts[work] = (rig.Counts[work] or 0) + 1 end
+        local function Counter(work) return function() Count(work) end end
+        local function Noop() end
+        local function Scroll(work, t)
+            t = t or {}
+            t.ScrollBox = setmetatable({}, { __newindex = function(_, k) if k == "wheelPanScalar" then Count(work) end end })
+            t.ScrollBar = {}
+            return t
+        end
+        local frameNames = { "AchievementFrame", "KrowiAF_AchievementCalendarFrame", "KrowiAF_AchievementFrameCalendarButton",
+            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame",
+            "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton" }
+        function rig.Load()
+            loaded = true
+            rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
+            rawset(env, "KrowiAF_AchievementCalendarFrame", { ResetPosition = Counter("reset-calendar"),
+                Update = function() rig.Drawn = s.Get("calendar.firstWeekDay"); Count("weekday") end,
+                SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
+            rawset(env, "KrowiAF_AchievementFrameCalendarButton", { SetPoint = Counter("calendar-button") })
+            rawset(env, "KrowiAF_SearchBoxFrame", { ResultsFrame = Scroll("wheel-search") })
+            rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop,
+                UpdateAchievementsOnNextShow = Counter("summary-next") })
+            rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") },
+                Update = Counter("categories-update") }))
+            rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements", { ForceUpdate = Counter("redraw") }))
+            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", { Show = Counter("history"), Hide = Counter("history") })
+            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", { Show = Noop, Hide = Noop })
+            addon.Gui.SelectedTab = { SelectedCategory = {} }
+        end
+        function rig.Unload()
+            loaded = false
+            for _, name in ipairs(frameNames) do rawset(env, name, false) end
+            addon.Gui.SelectedTab = nil
+        end
+        local isLoaded = env.C_AddOns.IsAddOnLoaded
+        rawset(env.C_AddOns, "IsAddOnLoaded", function(name)
+            if name == "Blizzard_AchievementUI" then return loaded end
+            return isLoaded(name)
+        end)
+        rawset(env.C_AddOns, "LoadAddOn", function(name)
+            if name == "Blizzard_AchievementUI" and not loaded then
+                rig.Loads = rig.Loads + 1
+                rig.Load()
+            end
+        end)
+        env.IsAddOnLoaded = env.C_AddOns.IsAddOnLoaded
+        local gui = addon.Gui
+        gui.SetAchievementFrameWidth = Counter("width")
+        gui.SetAchievementFrameHeight = Counter("height")
+        gui.ShowHideTabs = Noop
+        gui.AchievementFrameHeader = { AnchorHeader = Noop }
+        gui.WorldMapButton = { Refresh = Counter("worldmap") }
+        addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
+        addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
+        addon.ChangeAchievementMicroButtonOnClick = Noop
+        addon.ResetWatchListCategories, addon.ResetTrackingAchievementsCategories, addon.ResetExcludedCategories = Noop, Noop, Noop
+        addon.SpecialCategories.LoadExcludedAchievements, addon.SpecialCategories.LoadTrackingAchievements = Noop, Noop
+        addon.Data.SavedData.AchievementData.LoadWatchedAchievements = Noop
+        -- The calls fn made, by work, and what the calendar drew with
+        function rig.Measure(fn)
+            rig.Counts, rig.Drawn = {}, nil
+            fn()
+            return rig.Counts
+        end
+        rig.Load()
+        return rig
     end
     local reads = {
         ["old-file-same-values"] = function()
@@ -4261,6 +4389,109 @@ suites.settings = function(c)
             local p = old.Settings.Options.Profiles
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
+        end,
+        ["profile-switch-window"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            -- every profile is visited once before measuring, so what a first visit writes (the first weekday) is in place
+            local function Visit(name, entry)
+                s.SetProfile("options", name)
+                if entry then s.Set(entry[1], entry[2]) end
+            end
+            Visit("Base")
+            Visit("Base2")
+            Visit("Scratch")
+            -- what a profile action calls when nothing differs: the profile's own refreshes
+            local baseline = {}
+            baseline.switch = rig.Measure(function() s.SetProfile("options", "Base") end)
+            baseline.copy = rig.Measure(function() s.CopyProfile("options", "Base2") end)
+            baseline.reset = rig.Measure(function() s.ResetProfile("options") end)
+            local function Applied(entry, counts, base)
+                if entry[3] == "weekday" then
+                    local drawn = rig.Drawn
+                    return drawn ~= nil and drawn == s.Get(entry[1]) and drawn >= 1 and drawn <= 7
+                end
+                return (counts[entry[3]] or 0) > (base[entry[3]] or 0)
+            end
+            local applied = { switch = 0, copy = 0, reset = 0 }
+            for i, entry in ipairs(keys) do
+                local name = "Key" .. i
+                Visit(name, entry) -- holds the other value
+                local from, to = "Base", name
+                if entry.Off then from, to = name, "Base" end
+                s.SetProfile("options", from)
+                if Applied(entry, rig.Measure(function() s.SetProfile("options", to) end), baseline.switch) then
+                    applied.switch = applied.switch + 1
+                end
+                -- Copy From into Scratch, which first holds what the switch started from
+                s.SetProfile("options", "Scratch")
+                s.ResetProfile("options")
+                if entry.Off then s.Set(entry[1], entry[2]) end
+                if Applied(entry, rig.Measure(function() s.CopyProfile("options", to) end), baseline.copy) then
+                    applied.copy = applied.copy + 1
+                end
+                -- Reset Profile on Scratch holding the other value: back to the default
+                s.Set(entry[1], entry[2])
+                if Applied(entry, rig.Measure(function() s.ResetProfile("options") end), baseline.reset) then
+                    applied.reset = applied.reset + 1
+                end
+            end
+            return ("switch=%d/%d copy=%d/%d reset=%d/%d"):format(applied.switch, #keys, applied.copy, #keys, applied.reset, #keys)
+        end,
+        ["profile-switch-same"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            s.SetProfile("options", "Base")
+            s.SetProfile("options", "Base2")
+            local baseline = rig.Measure(function() s.SetProfile("options", "Base") end)
+            for _, name in ipairs({ "AllA", "AllB" }) do
+                s.SetProfile("options", name)
+                for _, entry in ipairs(keys) do s.Set(entry[1], entry[2]) end
+            end
+            local counts = rig.Measure(function() s.SetProfile("options", "AllA") end)
+            local extra = 0
+            for work, n in next, counts do extra = extra + math.max(0, n - (baseline[work] or 0)) end
+            return ("extra=%d"):format(extra)
+        end,
+        ["profile-switch-before-load"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            local errors, first = 0, nil
+            local function Try(fn)
+                local ok, err = pcall(fn)
+                if not ok then
+                    errors = errors + 1
+                    first = first or tostring(err)
+                end
+            end
+            -- each setting alone, from a switch right after a /reload: the window not loaded yet
+            for i, entry in ipairs(keys) do
+                local name = "Key" .. i
+                s.SetProfile("options", name)
+                s.Set(entry[1], entry[2])
+                s.SetProfile("options", "Default")
+                for _, action in ipairs({
+                    function() s.SetProfile("options", name) end,
+                    function() s.SetProfile("options", "Default") end,
+                    function() s.SetProfile("options", "Scratch"); s.CopyProfile("options", name) end,
+                    function() s.ResetProfile("options") end,
+                }) do
+                    rig.Unload()
+                    Try(action)
+                end
+                s.SetProfile("options", "Default")
+            end
+            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad)
+            rig.Unload()
+            s.SetProfile("options", "NewProfile")
+            local weekday = s.Get("calendar.firstWeekDay")
+            return ("errors=%d loads=%d weekday=%s%s"):format(errors, rig.Loads, tostring(weekday), first and (" first=" .. first) or "")
         end,
     }
     local results = {}
