@@ -156,19 +156,35 @@ local function SearchAchievementIds(text, numAchievementIds, results, excludeExc
 	return results
 end
 
+-- Each achievement once, in the order first found
 local function DistinctTable(tbl)
-	local hash = {}
-	for _,v in ipairs(tbl) do
-		hash[v] = true
-	end
-
-	local res = {}
-	for k,_ in pairs(hash) do
-		res[#res+1] = k
+	local seen, res = {}, {}
+	for _, v in ipairs(tbl) do
+		if not seen[v] then
+			seen[v] = true
+			res[#res + 1] = v
+		end
 	end
 	return res
 end
 
+-- By the game's name, equal names by id (docs/work/2026-12-05-filters-suite)
+local function SortByName(results)
+	local names = {}
+	for _, achievement in next, results do
+		local _, name = GetAchievementInfo(achievement.Id)
+		names[achievement] = name or ""
+	end
+	table.sort(results, function(a, b)
+		if names[a] == names[b] then
+			return a.Id < b.Id
+		end
+		return names[a] < names[b]
+	end)
+	return results
+end
+
+-- text: the query without the "@" prefix
 local criteriaCache
 local function SearchCriteria(text, numAchievementIds, results, excludeExcluded, excludeTracking)
 	local achievement
@@ -188,7 +204,7 @@ local function SearchCriteria(text, numAchievementIds, results, excludeExcluded,
 	local criteriaString
 	for _, criteria in next, criteriaCache do
 		achievement, criteriaString = criteria.Achievement, criteria.CriteriaString
-		if string.find(criteriaString:lower(), string.sub(text, 2), 1, true) then
+		if string.find(criteriaString:lower(), text, 1, true) then
 			if not (excludeExcluded and achievement.IsExcluded) and not (excludeTracking and achievement.IsTracking) then
 				tinsert(results, achievement)
 			end
@@ -209,16 +225,13 @@ local function GetSearchResults(text)
 	if string.match(text, "^#") then
 		results = SearchAchievementIds(text, numAchievementIds, results, excludeExcluded, excludeTracking, showPlaceholders)
 	elseif string.match(text, "^@") then
-		results = SearchCriteria(text, numAchievementIds, results, excludeExcluded, excludeTracking)
+		results = SortByName(SearchCriteria(string.sub(text, 2), numAchievementIds, results, excludeExcluded, excludeTracking))
 	else
 		results = SearchAchievements(text, numAchievementIds, results, excludeExcluded, excludeTracking)
 		if addon.Settings.GetObject("search").SearchCriteria then
 			results = SearchCriteria(text, numAchievementIds, results, excludeExcluded, excludeTracking)
-		else
-			table.sort(results, function(a, b)
-				return a.Name < b.Name
-			end)
 		end
+		results = SortByName(results)
 	end
 
     return results

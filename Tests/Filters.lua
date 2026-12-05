@@ -34,10 +34,10 @@ filtersSuite.Scenarios = {
     -- row 36: the same three searches with the achievement excluded and Exclude Excluded achievements on
     {Name = "search-excluded", Recorded = "name no, id no, criteria no", Target = "name no, id no, criteria no"},
     -- row 38: Search Criteria on, the query "~" followed by the criterion's text: the "~" is no prefix, so nothing has it
-    {Name = "search-criteria-query", Recorded = "found yes", Target = "found no"},
+    {Name = "search-criteria-query", Recorded = "found no", Target = "found no"},
     -- row 38: whether the results come sorted by name, with Search Criteria on (a query of the name's first letter)
     -- and with "@" (a query of the criterion's first letter)
-    {Name = "search-order", Recorded = "with criteria no, at no", Target = "with criteria yes, at yes"},
+    {Name = "search-order", Recorded = "with criteria yes, at yes", Target = "with criteria yes, at yes"},
     -- row 50: Only search filtered on, the achievement's category taken away for the step: a search for its name
     {Name = "search-uncategorised", Recorded = "error", Target = "ok"},
     -- row 37: total and earned of three fakes (one earned by this character, one by another, one by nobody) under
