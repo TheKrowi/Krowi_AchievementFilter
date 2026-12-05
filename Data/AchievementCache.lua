@@ -101,8 +101,18 @@ local co, coMaxDuration, coStart, coStarted, coFinished
 local coOnFinish, coOnDelay = {}, {}
 local maxGapSize = 20000 -- Biggest gap is 19320 in 11.0.5 as of 2024-11-10
 
+-- The criteria list of the last walk that finished; while the Data Manager walks again it stays the one before
+-- (docs/work/2026-12-05-required-for)
+local builtCriteriaCache
+
+-- Nil until the first walk has finished
+function addon.GetBuiltCriteriaCache()
+    return builtCriteriaCache
+end
+
 local function FinishCache()
     buildCacheHelper:SetScript("OnUpdate", nil)
+    builtCriteriaCache = criteriaCache
     coFinished = true
     coStarted = nil
     addon.Diagnostics.Trace("Cache: Finished loading data")

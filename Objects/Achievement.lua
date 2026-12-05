@@ -43,13 +43,18 @@ function achievement:GetMergedCategory()
     end
 end
 
+-- What GetRequiredForIds gives before the first cache walk has finished; never stored on an achievement, never written to
+local noRequiredForIds = {}
+
+-- Read from the last finished cache walk only: an answer made during a walk would be stored empty until /reload
+-- (docs/work/2026-12-05-required-for)
 function achievement:GetRequiredForIds()
-    local criteriaCache = {}
-    addon.BuildCacheAsync(function(_criteriaCache)
-        criteriaCache = _criteriaCache
-    end)
     if self.RequiredForIds then -- Return cached list
         return self.RequiredForIds
+    end
+    local criteriaCache = addon.LoadState.IsCacheBuilt() and addon.GetBuiltCriteriaCache()
+    if not criteriaCache then
+        return noRequiredForIds
     end
     self.RequiredForIds = {}
 	for _, criteria in next, criteriaCache do

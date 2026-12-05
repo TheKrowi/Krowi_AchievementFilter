@@ -3212,14 +3212,16 @@ local loaderScenarios = {
     -- and whether the categories list still holds the tab before's categories
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
     -- "Required for" (docs/work/2026-12-05-required-for): achievement 1, a criterion of achievement 2, asked for the
-    -- achievements it is required for. Asked while the login's cache walk runs, it was stored empty and stayed so until
-    -- /reload (row 40 of docs/codebase-analysis.md, found in the 2026-12-04 deep dive; headless only, no client was
-    -- available on 2026-12-05)
-    {Name = "required-for-during-walk", Recorded = "during=0 after=0", Target = "during=0 after=1"},
-    -- asked before the login starts the walk: whether the question started it, and the answer once the walk is done
-    {Name = "required-for-before-walk", Recorded = "walk=started after=0", Target = "walk=not started after=1"},
-    -- asked while the Data Manager walks again (Ignore unticked for the logged-in character), the login's walk done
-    {Name = "required-for-during-rebuild", Recorded = "during=0 after=0", Target = "during=1 after=1"},
+    -- achievements it is required for. Before the fix, asked while the login's cache walk ran, it was stored empty and
+    -- stayed so until /reload ("during=0 after=0", row 40 of docs/codebase-analysis.md, found in the 2026-12-04 deep
+    -- dive; reproduced headlessly, no client was available on 2026-12-05). It now reads only a finished walk's list
+    {Name = "required-for-during-walk", Recorded = "during=0 after=1", Target = "during=0 after=1"},
+    -- asked before the login starts the walk: whether the question started it ("walk=started after=0" before the fix),
+    -- and the answer once the walk is done
+    {Name = "required-for-before-walk", Recorded = "walk=not started after=1", Target = "walk=not started after=1"},
+    -- asked while the Data Manager walks again (Ignore unticked for the logged-in character), the login's walk done:
+    -- "during=0 after=0" before the fix; it now reads the walk that finished before
+    {Name = "required-for-during-rebuild", Recorded = "during=1 after=1", Target = "during=1 after=1"},
     -- asked only after the walk: right before the fix too
     {Name = "required-for-after-walk", Recorded = "after=1", Target = "after=1"},
 }
