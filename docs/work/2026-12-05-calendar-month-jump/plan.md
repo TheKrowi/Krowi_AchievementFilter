@@ -1,5 +1,5 @@
 # Plan: Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Data/EventData.lua`:
@@ -44,6 +44,12 @@ Brief: [brief.md](brief.md). Status: accepted
 - Mutation: the guard moved after `calendarEventsCache = {}` fails `calendar-closed-after-restriction` ("month +2, holiday not found") and `time-limited-calendar-open-at-login` ("later 0 of 2").
 - Baseline diff, both clients: `events` and `special` differ only by their new lines; `memory`, `schedules`, `options`, `help`, `popups`, `features`, `settings` identical (also after the closed `CalendarFrame` in `options-env.lua`); `earned`, `loader`, `progress`, `obtainable` green; `load-data.lua Both` 0 problems; `Check-Repo.ps1 -ChangedOnly` 0 errors, 0 warnings.
 - `/code-review`: one nit. The late fill's refresh is guarded by `AchievementFrame` rather than the addon's own frames. Kept: phase 2 builds them in the same `ADDON_LOADED` dispatch that creates `AchievementFrame` (or at `PLAYER_LOGIN`), always before the late fill, which comes after the login load.
+- In game, 2026-12-05, `Run-GameTests.ps1 events, obtainable, special` on this branch's deploy:
+  - Retail 12.1.7: `events` 28 passed, 5 skipped; `obtainable` 9 passed; `special` 27 passed, 3 skipped.
+  - Mists 5.5.4: `events` 11 passed, 3 skipped; `obtainable` 9 passed; `special` 27 passed, 3 skipped.
+  - Both: 0 failed. The only differences from headless are the six new scenarios' SKIPs, plus Retail's two older POI SKIPs.
+  - `Read-GameErrors.ps1`: no addon error from these runs. Retail's two "failure to load: missing" rows are from 15:29, before this deploy, when another checkout's files were being replaced.
+  - The deploys replaced the event timeline spike's build on Retail (`Features\EventReminders\Timeline\Timeline.lua` and older Data Manager files deleted). On Mists they removed `Libs\Krowi_Options\Krowi_Options.toc` and `LICENSE` left by a library deploy.
 - `krowi:taint-reviewer`: none found (the guard only reads `CalendarFrame`; the waiters are the addon's own, protected and only run after a successful build; the late fill writes only the addon's own categories; `RefreshView` from the timer reaches no state its existing callers in `Data/SpecialCategoryAchievements.lua` do not). Its optional tidy-up, refreshing only while the window is shown as `Data/Data.lua:155` does, is not taken: with the window hidden, `ForceUpdate` marks the list for its next show (`updateOnNextShow`), without which a selected Time Limited would show its cached list from before the fill.
 
 ## Follow-ups
