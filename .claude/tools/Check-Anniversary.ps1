@@ -12,7 +12,7 @@
     - the holiday's id in the WoW's Anniversary event row (DataAddons/Retail/06_WarlordsOfDaenor/EventData.lua),
       commented "-- WoW's Nth Anniversary (<year>)";
     - the achievement in a Retail AchievementData.lua, commented "-- WoW's Nth Anniversary";
-    - the achievement in Events > WoW's Anniversary (DataAddons/Retail/CategoryData_Events.lua), with the same comment.
+    - the achievement in Events > WoW's Anniversary (DataAddons/Shared/CategoryData_Events.lua), with the same comment.
 
 .PARAMETER Date
     The day to judge, default today: -Date 2027-10-15 shows what the 23rd will ask for.
@@ -43,10 +43,10 @@ if (-not $achievementIds.Count) {
     $missing += "its achievement in a Retail AchievementData.lua (add-achievement-data)"
 }
 # The category must list the same achievement, not only a line with its name
-$categoryFile = Join-Path $repo 'DataAddons\Retail\CategoryData_Events.lua'
+$categoryFile = Join-Path $repo 'DataAddons\Shared\CategoryData_Events.lua'
 $categoryIds = @(Select-String -LiteralPath $categoryFile -Pattern "^\s*(\d+),\s*--\s*$escaped\s*$" | ForEach-Object { $_.Matches[0].Groups[1].Value })
 if (-not ($categoryIds | Where-Object { $_ -in $achievementIds })) {
-    $missing += "its achievement$(if ($achievementIds.Count) { " ($($achievementIds -join ', '))" }) in Events > WoW's Anniversary (DataAddons/Retail/CategoryData_Events.lua)"
+    $missing += "its achievement$(if ($achievementIds.Count) { " ($($achievementIds -join ', '))" }) in Events > WoW's Anniversary (DataAddons/Shared/CategoryData_Events.lua)"
 }
 
 if ($missing.Count -eq 0) {

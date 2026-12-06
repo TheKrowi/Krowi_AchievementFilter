@@ -11,7 +11,7 @@ Use this guide when WoW adds a new seasonal or world event that has associated a
 - **Event definitions** (the event object with an ID, name, and type) live in the expansion-specific `EventData.lua` under `DataAddons/Retail/<expansion>/`.
 - **Event timing** (when the event starts and ends each year) lives in `Features/EventReminders/Data/CustomWorldEventTimers.lua` or `Data/EventData.lua`.
 - **Achievements** for the event are added to `AchievementData.lua` and `CategoryData.lua` like any other achievements, but with `{"Event", <eventId>}` as a temporary-availability marker.
-- **Event categories** in the Events tab are registered in `DataAddons/Retail/CategoryData_Events.lua`.
+- **Event categories** in the Events tab are registered in `DataAddons/Shared/CategoryData_Events.lua`, one tree for both clients; an event Classic does not have shows nothing there, because its ids are not registered on Classic.
 
 ---
 
@@ -112,7 +112,7 @@ In `DataAddons/Retail/<expansion>/AchievementData.lua`, tag achievements as even
 
 ## 5. Register the Event Category in `CategoryData_Events.lua`
 
-Open `DataAddons/Retail/CategoryData_Events.lua` and add the event category following the existing structure:
+Open `DataAddons/Shared/CategoryData_Events.lua` and add the event category following the existing structure:
 
 ```lua
 { -- My Event Name
