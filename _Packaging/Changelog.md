@@ -14,8 +14,13 @@ All notable changes to this project will be documented in this file.
 - Krowi_Options library updated to 2.2
 - Clear all on the Watch List and Include all on Excluded now ask first
 - Copy From and Reset Profile now ask first, as Delete a Profile does
+- The Watch List and Excluded options are now translated in Spanish, Italian, Portuguese and Korean
 
 ### Fixed
+- Include all on Excluded no longer reads "Clear all" in Chinese
+- The Wowhead link in the right-click menu opens the Mists of Pandaria Classic page on Mists
+- Achievements with meta criteria or progress bars on Blizzard's own Achievements tab no longer show extra empty space below them on Mists
+- Switching tabs in the Character or Friends window no longer resizes the achievement window on Titan Reforged
 - The Data Manager's list keeps its sort and no longer shows a character after it is deleted
 - The character you are logged in with can no longer be deleted in the Data Manager
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
