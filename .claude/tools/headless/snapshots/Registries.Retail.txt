@@ -245,11 +245,11 @@ EVENT World 8076 | category=1676 | icon=134927 | map=2248
 EVENT World 8077 | category=1676 | icon=134927 | map=2248
 EVENT World 8078 | category=1676 | icon=134927 | map=2248
 EVENT World 8079 | category=1676 | icon=134927 | map=2248
-EVENT World 8936 | category=2571 | icon=5764921 Source=1
-EVENT World 8937 | category=2571 | icon=5764921 Source=1
-EVENT World 8938 | category=2571 | icon=5764921 Source=1
-EVENT World 8939 | category=2571 | icon=5764921 Source=1
-EVENT World 8940 | category=2571 | icon=5764921 Source=1
+EVENT World 8936 | category=2571 | icon=5764921 Place={MapId=2512,X=26.7,Y=64.8} Source=1
+EVENT World 8937 | category=2571 | icon=5764921 Place={MapId=2512,X=67.6,Y=77.8} Source=1
+EVENT World 8938 | category=2571 | icon=5764921 Place={MapId=2512,X=45.2,Y=28.6} Source=1
+EVENT World 8939 | category=2571 | icon=5764921 Place={MapId=2512,X=71.2,Y=31.3} Source=1
+EVENT World 8940 | category=2571 | icon=5764921 Place={MapId=2512,X=46.9,Y=62.2} Source=1
 
 == Event schedules ==
 # KrowiAF.EventSchedules (Data/EventSchedules.lua): the cycle, the window per event relative to a cycle's start,

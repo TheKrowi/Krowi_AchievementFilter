@@ -38,6 +38,7 @@ L["Timeline Click Toggle Lane"] = "Clique: acompanhar ou parar de acompanhar tod
 L["Timeline Click Toggle Expansion"] = "Clique: acompanhar ou parar de acompanhar cada evento abaixo"
 L["Timeline Click Open"] = "Clique: abrir suas conquistas"
 L["Timeline Right Click"] = "Clique direito: escolher o que acompanhar"
+L["Timeline Shift Click Pin"] = "Shift-clique: {action}"
 L["Timeline Starts In"] = "Começa em {time}"
 L["Timeline Ends In"] = "Termina em {time}"
 L["Timeline Ended"] = "Encerrado"
