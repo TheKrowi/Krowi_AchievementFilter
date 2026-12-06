@@ -1,6 +1,6 @@
 # Brief: a key binding for the Event Timeline
 Asked by Krowi (maintainer), 2026-12-06. Source: idea, after the Event Timeline shipped to `main` ([#470](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/470)).
-Status: signed (Krowi, 2026-12-06: "Sign")
+Status: done (2026-12-06; signed by Krowi, 2026-12-06: "Sign")
 
 ## What you want and why
 Players open the Event Timeline with a button, a menu, the minimap icon or `/kaftimeline`, but cannot put it on a key. A key binding opens and closes it from anywhere, on Retail and Mists, set in Blizzard's Key Bindings window or in KAF's own options, as the Current Zone binding is.

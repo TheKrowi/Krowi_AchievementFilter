@@ -1,5 +1,5 @@
 # Plan: a key binding for the Event Timeline
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features.lua`: `AddBinding`, `KrowiAF_RunBinding`, the bindings' names set in `BuildOptions`.
@@ -30,3 +30,4 @@ None: the full in-game suites run at the release gate (brief, Decisions).
 
 ## Results
 - **Steps 1-2** (2026-12-06): headless on Retail and Classic: features 65 / 0 / 0 (`binding`: off "named, does nothing", on "named, runs"), options 32 / 0 / 0 (fingerprint 408 / `983bca08`, Classic 310 / `8160c9e7`: one row, a label and two keys), help 6 / 0 / 0, settings 23 / 0 / 0, events 33 and 14 / 0 / 0. `Check-Repo.ps1 -ChangedOnly` 0 errors, 0 warnings, `feature-boundary` included. "Event Timeline" is an existing phrase in all 11 languages; no new text. `krowi:taint-reviewer`: no taint, no secret values; the press only shows or hides KAF's own window (`SetShown`), the key rows use the existing `SetKeyBinding`.
+- **Step 3** (2026-12-06, Retail 12.1.7, this branch deployed): a key bound in KAF's Keybindings, Custom; Krowi: "works". Done when 1 and 2 met.
