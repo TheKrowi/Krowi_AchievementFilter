@@ -1,5 +1,5 @@
 # Plan: every phrase translated in every language, and the wrong translations found and fixed
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 
@@ -236,6 +236,15 @@ Kept:
 - zhTW and zhCN: review page [Chinese translations: review](https://claude.ai/artifact/QfrsXz3iPR1TtNug9q4ijd) (2026-12-06).
 - **All languages** (Krowi, 2026-12-06, on the Chinese page): "just go ahead, i have no way to verify, same for all languages". So D3's per-language approval no longer gates a merge. Each language still gets the blind back-translation and the session's check of every flag, and its findings are recorded here; no review page is published after the Chinese one. Done when 3 is met by this answer.
 
+## Results
+
+- Merged: [#483](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/483) zhTW, [#484](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/484) ptBR, [#486](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/486) esES, [#487](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/487) esMX, [#488](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/488) itIT, [#489](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/489) koKR, [#490](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/490) deDE, frFR, ruRU and the rule.
+- Done when 1: the `locale-complete` rule finds 0 missing lines on `main`; its test passes.
+- Done when 2: the audit findings above, each fixed or recorded as fine.
+- Done when 3: Krowi's answer above.
+- Done when 4: `Check-Repo.ps1` clean on each PR, with the post-edit Lua 5.1 check.
+- Done when 5: each language's export printed "CurseForge has them all", and enUS had nothing to add. The report from `main` after the last export shows nothing to send in any language. The itIT export also sent two texts of the Transmog Sets fix, merged to `main` in the meantime, with all their translations (its own standing export).
+
 ## Follow-ups
 
-None yet.
+None.
