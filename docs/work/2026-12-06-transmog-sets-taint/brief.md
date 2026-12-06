@@ -1,6 +1,6 @@
 # Brief: The right-click menu's Transmog Sets entry stops tainting the game
 Asked by Krowi (maintainer), through the rebuild plan's overnight run, 2026-12-06. Source: the deep dive's work item 6 ([docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md), item 6, "The Transmog Sets taint"), row 44 of [docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md); the deep dive is the Claude Doc [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe).
-Status: signed (Krowi, 2026-12-06)
+Status: done (Krowi signed 2026-12-06; Done when 5 on Mists and 8 are follow-ups in `plan.md`)
 
 ## What you want and why
 Right-clicking an achievement that rewards or needs a transmog set shows a **Transmog Sets** submenu with one entry per set the character can wear. Clicking an entry opens Blizzard's Collections journal on the Sets tab at that set. It does so from the addon's own code, and on the way Blizzard's journal writes a CVar, so every `CVAR_UPDATE` handler in the game (Blizzard's and every addon's) runs tainted for the rest of the session, and the journal itself (Toy Box buttons included) is shown and laid out tainted. Nobody has reported an error from it yet; the risk is the usual one: an "action blocked" or a broken Blizzard panel later in the session that no one connects to this click.

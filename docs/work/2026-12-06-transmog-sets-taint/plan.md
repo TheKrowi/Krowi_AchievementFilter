@@ -1,5 +1,5 @@
 # Plan: The right-click menu's Transmog Sets entry stops tainting the game
-Brief: [brief.md](brief.md). Status: accepted (covered by the signature)
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/RightClickMenu/TransmogSets.lua`: the section gets a name on the feature's table (`addon.Gui.RightClickMenu.TransmogSets`) and two fields the menu suite can swap: `OpenJournal(setId)` (today's code: BetterWardrobe's window through its plugin when that serves it, else `Blizzard_Collections` and `WardrobeCollectionFrame:OpenTransmogLink`) and `Print(text)` (`DEFAULT_CHAT_FRAME:AddMessage`). The click reads `rightClickMenu.transmogSets.openJournal`: on, `OpenJournal`; off, `Print` of `KAF_InjectAddonName` plus the set's link, `|cffff80ff` as Blizzard colours `transmogset` links (`Blizzard_UIPanels_Game/Mainline/ItemRef.lua:66`), built with `LinkUtil.FormatLink(LinkTypes.TransmogSet, "[" .. text .. "]", setId)` (`Blizzard_SharedXML/LinkUtil.lua:69`, both trees).
@@ -39,6 +39,7 @@ Brief: [brief.md](brief.md). Status: accepted (covered by the signature)
 - Done when 7: the reviewers' output, listed in the PR.
 
 ## Follow-ups
+Check after: 2026-12-13 | Done when 5 | the `menu` and `options` suites green on Mists in the next release gate's run (Krowi, 2026-12-06: "mists run before release gate")
 Check after: 2026-12-20 | Done when 8 | Krowi clicks a printed set link inside a dungeon or raid with the setting off; Read-GameErrors.ps1 shows no new row
 
 ## Log

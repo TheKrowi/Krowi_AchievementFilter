@@ -24,11 +24,11 @@ Done:
 2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, 50, 56's filter part): [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/) ([#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468)).
 3. **The small window bugs**, two of three: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)).
 4. **Three client fixes** (rows 46, 47, 48, with 58): [docs/work/2026-12-06-client-fixes](work/2026-12-06-client-fixes/). The Watch List and Excluded options are translated in esES, esMX, itIT, ptBR and koKR; the full translation sweep of those locales is a work item of its own.
+5. **The Transmog Sets taint** (row 44): [docs/work/2026-12-06-transmog-sets-taint](work/2026-12-06-transmog-sets-taint/) ([#485](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/485)); its Mists runs go with the next release gate (Krowi, 2026-12-06). Its review left row 61.
 
 Open, each in its own work folder on its branch until it merges:
 - **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
 - **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-error-isolation/brief.md), done through [#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476); its in-game runs go with the next release gate (Krowi, 2026-12-06).
-- **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
 - **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.
 
 Not taken up: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The other rows wait for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stay as they are.
