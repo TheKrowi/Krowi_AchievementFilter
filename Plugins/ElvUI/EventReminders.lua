@@ -78,6 +78,24 @@ local function SkinSideButtons()
     end
 end
 
+-- The event timeline's button (Timeline/Button.lua): ElvUI moves the calendar button beside the search box and makes it
+-- a 22-pixel button, so this one goes to its left, as small and with ElvUI's border
+local function SkinTimelineButton(skins)
+    local button = addon.EventReminders.Timeline.Button
+    if not button or button.HasElvUiSkin then
+        return
+    end
+    skins:HandleButton(button) -- clears the ring's art
+    button.Trace:Hide()
+    button.Icon:RemoveMaskTexture(button.IconMask)
+    button.Icon:SetTexCoord(unpack(engine.TexCoords))
+    button.Icon:SetInside()
+    button:ClearAllPoints()
+    button:Point("RIGHT", KrowiAF_AchievementFrameCalendarButton, "LEFT", -4, 0)
+    button:Size(22, 22)
+    button.HasElvUiSkin = true
+end
+
 KrowiAF.PluginsApi.Plugins.ElvUI.AddPart({
     Install = function(context)
         if not addon.Features.IsStarted("EventReminders") then
@@ -93,5 +111,10 @@ KrowiAF.PluginsApi.Plugins.ElvUI.AddPart({
                 SkinSideButtons()
             end
         end)
+        if doSkin.Achievements then
+            local skins = context.Skins
+            hooksecurefunc(addon.EventReminders.Timeline, "LoadButton", function() SkinTimelineButton(skins) end)
+            SkinTimelineButton(skins) -- made already when the achievement window loaded first
+        end
     end
 })

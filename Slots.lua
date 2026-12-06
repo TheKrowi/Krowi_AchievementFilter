@@ -97,6 +97,31 @@ function slots.DataManagerTabs.Add(entry)
     return Add(slots.DataManagerTabs.Entries, entry)
 end
 
+-- The minimap icon's modifier clicks (Icon.lua, which the addon compartment's button shares; docs/work/2026-12-05-event-
+-- timeline), each entry by Order: {Modifier, Label, Run}. A left click with Modifier held ("Shift", "Ctrl" or "Alt") runs
+-- Run instead of opening the achievement window, and the icon's tooltip names it: the modifier, the click, then Label.
+slots.IconClicks = {Entries = {}}
+
+function slots.IconClicks.Add(entry)
+    return Add(slots.IconClicks.Entries, entry)
+end
+
+local modifierHeld = { -- looked up at the click, not at load
+    Shift = function() return IsShiftKeyDown() end,
+    Ctrl = function() return IsControlKeyDown() end,
+    Alt = function() return IsAltKeyDown() end,
+}
+
+-- The entry whose modifier is held now, or nil
+function slots.IconClicks.Find()
+    for _, entry in ipairs(slots.IconClicks.Entries) do
+        local held = modifierHeld[entry.Modifier]
+        if held and held() then
+            return entry
+        end
+    end
+end
+
 -- The achievement's right-click menu. Its host, the feature that draws it, sets the opener from its Start and merges
 -- Entries by Order with its own sections when it opens; an entry is a section, CheckAdd(achievement) and
 -- Add(menu, achievement, menuBuilder, caller), and closes the menu through menuBuilder:Close(). The core opens the menu

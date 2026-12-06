@@ -2,10 +2,9 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
-## From the Data Manager split (2026-12-05, docs/work/2026-12-05-data-manager)
+## From the event timeline (2026-12-05, docs/work/2026-12-05-event-timeline)
 
-One minor finding of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there. Krowi dropped its other two (2026-12-05): the Delete question's advice to tick Ignore is right, since Ignore keeps a character out for good where a deleted one comes back at its next login; and the Points column not refreshing while the section is open happens too rarely to be worth a background job.
-- **Two comments in `Features/EventReminders/Data/EventObserver.lua` (246, 302) name the deleted `Gui/DataManager/Frame/FrameMixin.lua`**; the log now opens from the section's debug rows in the core text window (`Gui/TextFrame/`). Left to the Event reminder schedules work, which edits that file.
+- **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
 
 ## From the deep dive (2026-12-04)
 
