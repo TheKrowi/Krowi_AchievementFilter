@@ -24,6 +24,7 @@ Brief: [brief.md](brief.md). Status: done
 - Done when 3, 4: set at the gate.
 
 ## Follow-ups
+- Check after: 2026-12-07 | Done when 4 | the phrase "Timeline Rewards Claimed" deleted from CurseForge with its 10 translations, approved by Krowi on 2026-12-06 ("Delete it"): from the main checkout once pulled, `Sync-Localization.ps1 -Export -Delete 'Timeline Rewards Claimed' -Namespace 'Base Namespace'`; until then the import holds back the base namespace. The session that removed the phrase works in a worktree and could not pull the main checkout (12 commits behind)
 - Check after: 2026-12-13 | Done when 3 | Krowi's look, on The Coiled Isle with the timeline open, at a surge whose boss another group defeats: its bar cut where the window saw it and the rest faded, before the next release
 
 ## Results
