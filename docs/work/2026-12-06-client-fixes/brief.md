@@ -1,6 +1,6 @@
 # Brief: three one-line client fixes, and the Watch List and Excluded options in every language
 Asked by Krowi (maintainer), 2026-12-04, through the deep dive's work item 5 ([docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md), "Three one-line client fixes"); row 58 added on 2026-12-06 by the rebuild-plan session. Source: rows [46](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L703), [47](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L704), [48](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L705) and [58](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L715) of `docs/codebase-analysis.md`; the deep dive ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)); row 58 from the code review of [docs/work/2026-12-05-ask-before-wiping](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-05-ask-before-wiping).
-Status: signed (Krowi, 2026-12-06)
+Status: done
 
 ## What you want and why
 
