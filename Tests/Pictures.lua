@@ -17,6 +17,9 @@ local pictureExpansion = addon.L["Mists of Pandaria"] -- the category list's: th
 local pollEvery = 0.25
 local keepRuns = 5
 
+-- taken at load, as Gui/AchievementCalendar/Frame/FrameMixin.lua does: calendar:Load() clears addon.Gui.Calendar
+local monthCursor = addon.Gui.Calendar.MonthCursor
+
 local live -- the run in progress
 local runToken = 0 -- bumped by every stop, so a stopped run's timers do nothing
 local banner, backdrop, backdropColor, mask, centre, pictureMenu
@@ -710,7 +713,7 @@ steps = {
             -- last month, a whole month of achievements (Krowi, 2026-11-01); Restore puts back the month it showed
             local calendar = KrowiAF_AchievementCalendarFrame
             if calendar:IsShown() and calendar.PrevMonthButton:IsEnabled() then
-                local shown = addon.Gui.Calendar.MonthCursor.GetMonthInfo()
+                local shown = monthCursor.GetMonthInfo()
                 live.CalendarMonth = {shown.month, shown.year}
                 calendar.PrevMonthButton:Click()
             end
@@ -901,7 +904,7 @@ local function Restore()
         -- the month before the run turned it back: with Lock month on, the calendar's next open keeps the month it had
         -- (Gui/AchievementCalendar/Frame/FrameMixin.lua OnShow)
         if live.CalendarMonth then
-            addon.Gui.Calendar.MonthCursor.SetAbsMonth(unpack(live.CalendarMonth))
+            monthCursor.SetAbsMonth(unpack(live.CalendarMonth))
             KrowiAF_AchievementCalendarFrame:Update()
         end
     end
