@@ -294,15 +294,63 @@ local function RunSecond(sv)
     return true
 end
 
+-- Migration 3 (docs/work/2026-12-05-filters-suite): Refresh (a tab waits for a recount) and Ignore (the Watch List
+-- ignores the filters) were working flags written on the live filter tables, so the logout save kept them in the filter
+-- profiles: Refresh on the all-tabs filters, the three special categories' and each tab's, Ignore on the all-tabs
+-- filters. They live outside the saved tables now (Filters.lua); the old ones go from every filter profile. Safe to run
+-- twice.
+local specialFilterTables = { "CurrentZone", "SelectedZone", "TrackingAchievements" }
+
+local function DropFilterFlags(sv)
+    local dropped = 0
+    local function Drop(t, key)
+        if type(t) == "table" and t[key] ~= nil then
+            t[key] = nil
+            dropped = dropped + 1
+        end
+    end
+    local section = sv.Settings.Filters
+    local profiles = type(section) == "table" and section.Profiles
+    if type(profiles) ~= "table" then return dropped end
+    for _, profile in next, profiles do
+        local f = type(profile) == "table" and profile.filters
+        if type(f) == "table" then
+            Drop(f, "Ignore")
+            Drop(f, "Refresh")
+            for _, name in ipairs(specialFilterTables) do Drop(f[name], "Refresh") end
+            if type(f.Tabs) == "table" then
+                for _, tab in next, f.Tabs do Drop(tab, "Refresh") end
+            end
+        end
+    end
+    return dropped
+end
+
+-- Whether it ran; on an error Version stays 2 and it runs again at the next load
+local function RunThird(sv)
+    local ok, result = xpcall(function() return DropFilterFlags(sv) end, Traceback)
+    if not ok then
+        Log("migration 3: error: " .. tostring(result))
+        return false
+    end
+    sv.Settings.Version = 3
+    Log(("migration 3: the filters' working flags dropped (%d)"):format(result))
+    return true
+end
+
 -- sv: the saved variables by short name (Settings, Options, Filters, SearchOptions, SavedData, Achievements), changed
 -- in place; the caller assigns them back. context: Character ("<name> - <realm>"), AddonVersion, IsMainline and
 -- IsAccountWide(id). Returns what happened: "current", "migrated", "failed", "error" or "waiting" (a failure of
 -- migration 1 under this addon version, retried after the next update). Migration 2 runs once migration 1 left
--- Version 1, in the same load or a later one; "migrated" then, also when migration 1 was current.
+-- Version 1, in the same load or a later one, and migration 3 once Version is 2; "migrated" then, also when migration 1
+-- was current.
 function migrations.Run(sv, context)
     local result = RunFirst(sv, context)
     local settings = type(sv.Settings) == "table" and sv.Settings or nil
     if (result == "current" or result == "migrated") and settings and settings.Version == 1 and RunSecond(sv) then
+        result = "migrated"
+    end
+    if (result == "current" or result == "migrated") and settings and settings.Version == 2 and RunThird(sv) then
         result = "migrated"
     end
     return result

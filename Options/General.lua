@@ -27,22 +27,24 @@ function general.OnProfileChanged()
     RefreshOptions()
 end
 
-local function MinimapShowMinimapIconSet(_, value)
-    if addon.Settings.Get("minimap.showIcon") == value then return; end
-    addon.Settings.Set("minimap.showIcon", value)
+-- The two icons follow their settings on the store's change event, whoever changed the value: the row, which only writes
+-- it, or a settings-profile switch, copy or reset where the new profile differs (docs/work/2026-12-05-profile-switch)
+addon.Settings.OnChange("minimap.showIcon", function()
     if addon.Settings.Get("minimap.showIcon") then
         addon.Icon:Show()
     else
         addon.Icon:Hide()
     end
-end
+end)
 
-local function WorldMapShowWorldMapIconSet(_, value)
-    if addon.Settings.Get("worldMap.showIcon") == value then return; end
-    addon.Settings.Set("worldMap.showIcon", value)
-    addon.Gui.WorldMapButton:Refresh()
+addon.Settings.OnChange("worldMap.showIcon", function()
+    local button = addon.Gui.WorldMapButton
+    if not button.Refresh then -- the button is made at the addon's load (Gui/WorldMapButton/WorldMapButton.lua, Load)
+        return
+    end
+    button:Refresh()
     LibStub("Krowi_WorldMapButtons-1.4").SetPoints()
-end
+end)
 
 local function MicroButtonSetKeybindFunc()
     local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
@@ -287,8 +289,7 @@ local iconOptions = {
                 ShowMinimapIcon = addon.Settings.Row("minimap.showIcon", {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(),
                     name = addon.Util.L["Show minimap icon"],
-                    desc = addon.Util.L["Show minimap icon Desc"]:KAF_AddDefaultValueText("minimap.showIcon"),
-                    set = MinimapShowMinimapIconSet
+                    desc = addon.Util.L["Show minimap icon Desc"]:KAF_AddDefaultValueText("minimap.showIcon")
                 })
             }
         },
@@ -299,8 +300,7 @@ local iconOptions = {
                 ShowWorldMapIcon = addon.Settings.Row("worldMap.showIcon", {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(),
                     name = addon.L["Show world map icon"],
-                    desc = addon.L["Show world map icon Desc"]:KAF_AddDefaultValueText("worldMap.showIcon"),
-                    set = WorldMapShowWorldMapIconSet
+                    desc = addon.L["Show world map icon Desc"]:KAF_AddDefaultValueText("worldMap.showIcon")
                 }),
                 -- Blank1 = {order = OrderPP(), type = "description", width = AdjustedWidth(1.5), name = ""},
                 AddAddonNameToWorldMapIcon = addon.Settings.Row("worldMap.addAddonName", {
@@ -563,8 +563,7 @@ options.OptionsTable.args["General"] = {
     }
 }
 
+-- After a settings-profile switch, copy or reset; the two icons have followed through their change events above
 function RefreshOptions()
-    MinimapShowMinimapIconSet(nil, addon.Settings.Get("minimap.showIcon"))
-    WorldMapShowWorldMapIconSet(nil, addon.Settings.Get("worldMap.showIcon"))
     addon.ChangeAchievementMicroButtonOnClick()
 end

@@ -2,7 +2,11 @@
 All notable changes to this project will be documented in this file.
 
 ## 107.2
+### Added
+- Event Timeline, a window with the coming hours of every repeating event whose times the addon knows and the holidays on or near, with their achievements; open it with the clock button at the top of the achievement window, a side button's right-click menu, the options, Shift + Left click on the minimap icon, /kaftimeline or a key binding
+
 ### Changed
+- Event reminders no longer remind you before the Community Feast, Time Rifts, the Superbloom, the Big Dig and Siege on Dragonbane Keep start; the Event Timeline shows when they come
 - Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category, Summary and world map tooltips say how many of each
 - The Data Manager is now a section of the options window, under Achievement window, and clicking the achievement points still opens it; the help pane explains each column
 - Ignoring a character in the Data Manager now deletes only its saved progress; its earned dates and points stay
@@ -21,6 +25,15 @@ All notable changes to this project will be documented in this file.
 - The character you are logged in with can no longer be deleted in the Data Manager
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
+- Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in
+- Search leaves excluded achievements out again while Exclude Excluded achievements is on
+- With Earned By set to Character only, the category bars, the Summary and the world map button count only what this character earned, and Sort By Completion follows it
+- Changing Earned By now updates the category bars and the Summary right away
+- With Search Criteria on, a search matches the whole text typed, and the results come sorted by name
+- With Only search filtered achievements on, a search no longer gives an error for an achievement that is in no category
+- Collapse Chain works again in categories that ignore the faction filter
+- Picking a Sort By no longer leaves other tabs' category bars with old numbers
+- Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
 
 ## 107.1 - 2026-12-04
 ### Added

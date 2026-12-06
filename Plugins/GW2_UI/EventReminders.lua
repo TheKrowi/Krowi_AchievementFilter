@@ -78,6 +78,26 @@ local function SkinSideButtons()
     end
 end
 
+-- The event timeline's button (Timeline/Button.lua): GW2_UI moves the calendar button beside the close button as a
+-- 32-pixel icon, so this one goes to its left, the same size, the icon trimmed as GW2_UI's icons are
+local function SkinTimelineButton()
+    local button = addon.EventReminders.Timeline.Button
+    if not button or button.HasGw2UiSkin then
+        return
+    end
+    button:ClearAllPoints()
+    button:SetPoint("RIGHT", KrowiAF_AchievementFrameCalendarButton, "LEFT", -4, 0)
+    button:SetSize(28, 28)
+    button:GetNormalTexture():SetAlpha(0) -- the ring's art: GW2_UI's calendar icon has none
+    button:GetPushedTexture():SetAlpha(0)
+    button.Trace:Hide()
+    button.Icon:RemoveMaskTexture(button.IconMask)
+    button.Icon:ClearAllPoints()
+    button.Icon:SetAllPoints()
+    button.Icon:SetTexCoord(0.1, 0.9, 0.1, 0.9)
+    button.HasGw2UiSkin = true
+end
+
 KrowiAF.PluginsApi.Plugins.GW2_UI.AddPart({
     Install = function(context)
         if not addon.Features.IsStarted("EventReminders") then
@@ -94,5 +114,9 @@ KrowiAF.PluginsApi.Plugins.GW2_UI.AddPart({
                 SkinSideButtons()
             end
         end)
+        if doSkin.Achievements then
+            hooksecurefunc(addon.EventReminders.Timeline, "LoadButton", SkinTimelineButton)
+            SkinTimelineButton() -- made already when the achievement window loaded first
+        end
     end
 })

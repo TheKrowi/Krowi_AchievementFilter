@@ -458,7 +458,7 @@ end
 
 function gui:RefreshView()
     for t, _ in next, addon.Tabs do
-        addon.Tabs[t].Filters.Refresh = true
+        addon.Filters.MarkRecount(addon.Tabs[t].Filters)
     end
     KrowiAF_CategoriesFrame:Update()
     KrowiAF_AchievementsFrame:ForceUpdate()
