@@ -21,7 +21,7 @@ Done:
 
 Open, each in its own work folder on its branch until it merges:
 - **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
-- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-error-isolation/docs/work/2026-12-06-error-isolation/brief.md), signed 2026-12-06; built, its in-game runs owed before the merge.
+- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-error-isolation/brief.md), done through [#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476); its in-game runs go with the next release gate (Krowi, 2026-12-06).
 - **Three client fixes** (rows 46, 47, 48, with 58): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md), unsigned.
 - **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
 - **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.

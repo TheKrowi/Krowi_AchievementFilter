@@ -1,5 +1,5 @@
 # Plan: one error costs only itself
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done (merged through [#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476); Done when 10 at the next release gate)
 
 The agent's working file. No gate unless a layer adds one.
 
@@ -32,6 +32,7 @@ The agent's working file. No gate unless a layer adds one.
 - Row 43 (5cfdb841): `transmog-error`, `defaults-reset-error`, `computed-default-error`, `scheduler-call-error` added, recorded against HEAD's four files, then met on the fix. The options suite's Defaults pass then reported a headless-only raise (the world map library's `SetPoints` with no button list, `Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:41`), which the old `pcall` hid: `options-env.lua` now gives the library the list it has in game. `options` 32, `help` 6, `events`, `tooltip`, `memory`, `features`, `timeline` green on both clients.
 - `isolation` 13/13 met on Retail and Classic.
 - Reviews: `/code-review` (high) found 8. Fixed in 4d04e1b6: the cache report names the failing id, a Defaults row whose reset raises still checks its reload, the transmog section guards an owner without an achievement, the scheduler comment, two changelog lines reworded. Listed in the PR, not fixed here: a failed start runs no `OnNotStarted` cleanup (Reward preview's queue stays), and `CopyPrevTooltipLines` compares a table to `""` (both pre-existing). `krowi:taint-reviewer`: no taint or secret-value finding.
+- 2026-12-06: Krowi: "merge now, postpone tests to release gate". Done when 10's in-game runs move to the release gate (`.claude/rules/release.md`: every suite and the `/kaftest matrix` on Retail and Mists since `Features/` last changed), so the PR merges on the headless proof. Departure from the playbook's in-game check before the merge, on Krowi's word.
 - The branch was rebased onto `main` after its brief commits were pushed; the classifier refused the force push, so the old remote brief commits were merged back in (a3693792, same tree).
 
 ## Risks
@@ -46,5 +47,5 @@ The agent's working file. No gate unless a layer adds one.
 - Done when 10: the joint in-game batch (owed).
 
 ## Follow-ups
-Check after: the joint in-game batch | Done when 10 | before-run on main, then the branch, Retail then Mists; `/kaftest matrix`; memory with features off and on
+Check after: the next release gate | Done when 10 | `Run-GameTests.ps1` every required suite and `-Matrix` on Retail and Mists, memory with features off and on, no new `Read-GameErrors.ps1` row; watch the options suite's Defaults pass for setter errors the old pcall hid
 Check after: the merge | Done when 12 | CurseForge export of `Feature Failed Help`
