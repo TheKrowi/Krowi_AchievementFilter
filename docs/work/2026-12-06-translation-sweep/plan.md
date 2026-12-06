@@ -91,6 +91,28 @@ Per language, in D1's order: zhTW (this branch, merged with the brief), ptBR, es
 - zhTW `Revelations` left English: no source in the game's tables;
 - zhTW `Coiled Nightmares` 盤蛇夢魘, built from the Coiled Isle 盤蛇島 and 夢魘 as the game writes Nightmare Mode.
 
+### ptBR (2026-12-06)
+
+**New lines:**
+- 297 base (`Export to CSV Desc` left out, backlog), 52 Plugins, and 23 WrathClassic (the 22 raid names from the game's journal, and `Not Completed`).
+- Drafted by two subagents from enUS, reading `ptBR.lua` for its words.
+- Blind back-translation of all 349 new lines, then a judge: no findings.
+- Official names from the game's tables (journalinstance, uimap, areatable, holidaynames, achievement titles, area POIs) for 13 name keys, among them `Broken Throne` Trono Partido, `Winds of Mysterious Fortune` Ventos da Fortuna Misteriosa and `Nightfall` Ocaso. Names with no source found stay English, as the brief says.
+
+**Audit:** 917 existing lines back-translated blind; 12 flags.
+
+Fixed:
+- `Achievement Window` read "Achievements Tab".
+- `Are you sure you want to delete character?` lost `{character}`, `{ignore}` and two sentences.
+- `Calendar Events` read "calendar of events".
+- `Paste to Chat` read "copy".
+- `Realm First!` read "Primeirão!"; it is now the game's "Primeiro do Reino!".
+- `Skyriding Races` lost "Races".
+
+Kept: `Card Tooltips` sequências, `Compact Reminders Desc`, `Timeline Click Open`, `Timeline Open`, `Void Assaults`; and `for achievement`, which is dead.
+
+Existing name lines that differ from the game are kept, being the translator's style: Tyrhold, Stables, Love is in the Air (capitals), Slagmire, Hour of Twilight (capitals), The Tomb of Sargeras.
+
 **Other languages, found here and fixed in their own PR:**
 - deDE: every WrathClassic dungeon name ends in a space.
 - frFR: `The Eye` reads "Donjon de la Tempête" (Tempest Keep).
