@@ -42,7 +42,6 @@ L["Timeline Click Open"] = "Щелчок: открыть его достижен
 L["Timeline Right Click"] = "Правый щелчок: выбрать, что отслеживать"
 L["Timeline Shift Click Pin"] = "Shift-щелчок: {action}"
 L["Timeline Ended Early"] = "Завершено: босс побеждён (замечено в {time})"
-L["Timeline Rewards Claimed"] = "Выполнено: вы получили награды"
 L["Timeline May Be Over"] = "Может закончиться раньше, когда босс побеждён; это видно только в зоне {zone}"
 L["Timeline Starts In"] = "Начнётся через {time}"
 L["Timeline Ends In"] = "Закончится через {time}"

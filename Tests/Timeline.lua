@@ -111,10 +111,13 @@ timelineTests.Scenarios = {
     -- shows (8938, or 8936, the next); the bars of 8938 lit, faded or checked; the name's Shift click pins. Before the
     -- change every step gave "line 8938, 8938 lit, pin 8938". A boss missing on one check, as on arriving before the
     -- island's vignettes are in, ended the surge for the session until docs/work/2026-12-06-curse-surge-early-end's
-    -- follow-up: now it takes two checks 30 s apart (Krowi, 2026-12-06)
+    -- follow-up: now it takes two checks 30 s apart (Krowi, 2026-12-06). A surge with its rewards claimed was over and
+    -- checked ("claimed: line 8936, 8938 checked, pin 8936") until the probe showed the game sets that flag on every
+    -- running occurrence of a surge whose reward the player already has; Krowi: what counts is whether the occurrence is
+    -- still on, so the flag says nothing now
     {Name = "early-end", Kind = "EarlyEnd", RetailOnly = true,
-        Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938",
-        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938"},
+        Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8938, 8938 lit, pin 8938; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938",
+        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8938, 8938 lit, pin 8938; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
