@@ -34,6 +34,7 @@ local source = game
 local watched -- [areaPoiID] = true for each scheduler event, gathered once the data load has made them
 local starts, ends, cursors, names = {}, {}, {}, {} -- [areaPoiID]: occurrences sorted by start, the first one not ended yet at the last lookup, the game's name
 local seenKeys = {} -- eventKey = true: the game lists some occurrences twice under one key
+local claimed = {} -- [areaPoiID] = {[start] = true}: the occurrences whose rewards the player claimed, as the last read said (IsClaimed)
 local unlisted = {} -- [areaPoiID] = true when the last read left it short: the game does not list it that far, so its lookups ask for nothing
 local pendingSince -- when the addon asked for data; its answer is read on EVENT_SCHEDULER_UPDATE until requestEvery has passed
 local lastAttempt
@@ -65,7 +66,7 @@ local function Watched()
     for id, event in next, addon.Data.Events[KrowiAF.Enum.EventType.World] do
         if event.Source == KrowiAF.Enum.EventSource.Scheduler then
             watched[id] = true
-            starts[id], ends[id], cursors[id] = {}, {}, 1
+            starts[id], ends[id], cursors[id], claimed[id] = {}, {}, 1, {}
         end
     end
     return watched
@@ -92,6 +93,7 @@ function eventScheduler.Fill(scheduledEvents)
     for areaPoiId in next, watching do
         wipe(starts[areaPoiId])
         wipe(ends[areaPoiId])
+        wipe(claimed[areaPoiId])
         cursors[areaPoiId] = 1
     end
     for _, other in next, others do
@@ -105,6 +107,9 @@ function eventScheduler.Fill(scheduledEvents)
             if watching[areaPoiId] then
                 seenKeys[info.eventKey] = true
                 Insert(starts[areaPoiId], ends[areaPoiId], info.startTime, info.endTime)
+                if info.rewardsClaimed then -- set once the player defeated the surge's boss (docs/work/2026-12-06-curse-surge-early-end)
+                    claimed[areaPoiId][info.startTime] = true
+                end
                 kept = kept + 1
             elseif keepOthers then
                 seenKeys[info.eventKey] = true
@@ -303,6 +308,13 @@ function eventScheduler.ForEachOccurrence(areaPoiId, from, to, callback)
     return true
 end
 
+-- Whether the player claimed the rewards of the event's occurrence that starts at start, as the scheduler's last read
+-- said; the event timeline counts such a surge as over (docs/work/2026-12-06-curse-surge-early-end)
+function eventScheduler.IsClaimed(areaPoiId, start)
+    local byStart = claimed[areaPoiId]
+    return byStart ~= nil and byStart[start] == true
+end
+
 -- Whether any scheduled event KAF has no row for has times kept
 local function AnyOtherKept()
     for _, other in next, others do
@@ -356,6 +368,7 @@ function eventScheduler.Reset()
     for areaPoiId in next, watched or {} do
         wipe(starts[areaPoiId])
         wipe(ends[areaPoiId])
+        wipe(claimed[areaPoiId])
         cursors[areaPoiId] = 1
     end
     for _, other in next, others do

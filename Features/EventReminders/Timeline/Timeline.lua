@@ -39,6 +39,54 @@ local game = {
     Now = function() return GetServerTime() end,
     Region = function() return GetCurrentRegion() end,
     ShiftDown = function() return IsShiftKeyDown() end, -- a left click's Shift: the map pin
+    -- Whether the player stands on mapId or a map under it: a surge's boss shows only there
+    OnMap = function(mapId)
+        local map = C_Map.GetBestMapForUnit("player")
+        while map do
+            if issecretvalue and issecretvalue(map) then -- probed before any comparison: a secret map is not this one
+                return false
+            end
+            if map == 0 then
+                return false
+            end
+            if map == mapId then
+                return true
+            end
+            local info = C_Map.GetMapInfo(map)
+            map = info and info.parentMapID
+        end
+        return false
+    end,
+    -- Whether a vignette of one of these ids is known; one whose id is secret counts as up, so nothing ends on a guess
+    BossUp = function(vignetteIds)
+        local guids = C_VignetteInfo.GetVignettes()
+        if not guids then
+            return true
+        end
+        for _, guid in ipairs(guids) do
+            if issecretvalue and issecretvalue(guid) then -- probed before use: GetVignetteInfo takes no secret from addon code
+                return true
+            end
+            local info = C_VignetteInfo.GetVignetteInfo(guid)
+            if info and canaccesstable and not canaccesstable(info) then
+                return true
+            end
+            local id = info and info.vignetteID
+            if issecretvalue and issecretvalue(id) then -- probed before the comparisons below
+                return true
+            end
+            for _, wanted in ipairs(vignetteIds) do
+                if id == wanted then
+                    return true
+                end
+            end
+        end
+        return false
+    end,
+    MapName = function(mapId)
+        local info = C_Map.GetMapInfo(mapId)
+        return info and info.name
+    end,
 }
 local source = game
 
@@ -257,6 +305,7 @@ local function MakeEntries(lane)
             tinsert(lane.Entries, entry)
             Claim(lane, entry, event)
         end
+        lane.Bosses = lane.Bosses or (event.Place ~= nil and event.Place.BossVignettes ~= nil) -- the Curse Surges: CheckEnded watches them
     end
     CollectCategories(lane)
 end
@@ -461,6 +510,54 @@ local function ClickEvent(lane, id)
     return (id and lane.EventOf[id]) or lane.Lead
 end
 
+-- [[ Surges over before their scheduled end (docs/work/2026-12-06-curse-surge-early-end): the scheduler gives a Curse
+-- Surge 30 minutes, but it is over once its boss is defeated. On The Coiled Isle the boss's vignette is there while it
+-- lives and gone after (Krowi, 2026-12-06: shown from anywhere on the island); from 5 minutes after the start, past the
+-- start countdown of about 3, a surge going on without it is over, remembered for the session. Anywhere, a surge whose
+-- rewards the player claimed is over too. Read only while the window draws: no background job. ]] --
+
+local startMargin = 300
+local endedAt = {} -- [eventId] = {[start] = when the window saw its boss gone}
+
+-- "Ended" with when it was seen, "Claimed", or nil while the occurrence counts as going on
+local function Over(id, s)
+    if not id then
+        return nil
+    end
+    local byStart = endedAt[id]
+    local at = byStart and byStart[s]
+    if at then
+        return "Ended", at
+    end
+    if addon.EventReminders.EventScheduler.IsClaimed(id, s) then
+        return "Claimed"
+    end
+end
+
+local checkNow, checking
+local function CheckOccurrence(s, e, _, _, id)
+    local event = id and checking.EventOf[id]
+    local place = event and event.Place
+    if not (place and place.BossVignettes) or s + startMargin > checkNow or e <= checkNow or Over(id, s) then
+        return
+    end
+    if source.OnMap(place.MapId) and not source.BossUp(place.BossVignettes) then
+        endedAt[id] = endedAt[id] or {}
+        endedAt[id][s] = checkNow
+    end
+end
+
+local function CheckEnded(lanesToCheck, now)
+    checkNow = now
+    for _, lane in ipairs(lanesToCheck) do
+        if lane.Shown and lane.Bosses then
+            checking = lane
+            lane.Collect(now, now + 1, CheckOccurrence)
+        end
+    end
+    checking = nil
+end
+
 -- [[ The window ]] --
 
 local frame, body, axis, lanesArea, overlay, nowLine, nowLabel, shade, weekText, emptyText, hintText
@@ -583,12 +680,14 @@ local function ClickPoint(lane, id, bar)
     if bar then
         return PinPoint(id and lane.EventOf[id], bar.Start, bar.End)
     end
-    -- what the row's second line names: the one going on, else the next to start (Krowi, 2026-12-06)
+    -- what the row's second line names: the one going on, else the next to start (Krowi, 2026-12-06); one over early is
+    -- skipped, as the line skips it
     local now = source.Now()
     local nextEvent, nextStart, nextEnd
     lane.Collect(now, now + span, function(s, e, _, _, eventId)
         local event = eventId and lane.EventOf[eventId]
-        if e > now and event and event.Place and (not nextStart or s < nextStart) and (BarTracked(lane, eventId) or ShowingUntracked()) then
+        if e > now and event and event.Place and (not nextStart or s < nextStart) and (BarTracked(lane, eventId) or ShowingUntracked())
+            and not Over(eventId, s) then
             nextEvent, nextStart, nextEnd = event, s, e
         end
     end)
@@ -698,10 +797,19 @@ local function BarOnEnter(self)
         GameTooltip:AddLine(FullDate(self.Start) .. " - " .. FullDate(self.End), 1, 1, 1)
     end
     local now = source.Now()
-    if self.Start > now then
+    local place = self.EventId and self.Lane.EventOf[self.EventId] and self.Lane.EventOf[self.EventId].Place
+    if self.Over == "Ended" then
+        GameTooltip:AddLine(L["Timeline Ended Early"]:K_ReplaceVars({time = Clock(self.OverAt)}), 0.6, 0.6, 0.6)
+    elseif self.Over == "Claimed" then
+        GameTooltip:AddLine(L["Timeline Rewards Claimed"], 0.4, 1, 0.4)
+    elseif self.Start > now then
         GameTooltip:AddLine(L["Timeline Starts In"]:K_ReplaceVars({time = SecondsToTime(self.Start - now, true)}), 0.55, 1, 0.55)
     elseif self.End > now then
         GameTooltip:AddLine(L["Timeline Ends In"]:K_ReplaceVars({time = SecondsToTime(self.End - now, true)}), 1, 0.65, 0.4)
+        -- away from the surge's island nothing says whether its boss is down
+        if place and place.BossVignettes and not source.OnMap(place.MapId) then
+            GameTooltip:AddLine(L["Timeline May Be Over"]:K_ReplaceVars({zone = source.MapName(place.MapId) or tostring(place.MapId)}), 1, 0.82, 0, true)
+        end
     else
         GameTooltip:AddLine(L["Timeline Ended"], 0.6, 0.6, 0.6)
     end
@@ -750,13 +858,10 @@ local function NextBar()
     return bar
 end
 
-local function Add(s, e, kind, label, id)
-    local from, to = math.max(s, viewStart), math.min(e, viewStart + span)
+-- One bar of the occurrence s to e, drawn from partFrom to partTo; faded: the part of a surge after KAF saw it over
+local function DrawPart(s, e, kind, label, id, on, partFrom, partTo, faded, over, overAt)
+    local from, to = math.max(partFrom, viewStart), math.min(partTo, viewStart + span)
     if to <= from then
-        return
-    end
-    local on = BarTracked(current, id)
-    if not on and not ShowingUntracked() then
         return
     end
     local style = kinds[kind]
@@ -778,20 +883,24 @@ local function Add(s, e, kind, label, id)
     local r, g, b = unpack(style.Color)
     r, g, b = r * tone, g * tone, b * tone
     local alpha = style.Alpha or 1
-    if not on then -- an untracked event, while Show untracked is on: dark and see-through
+    if not on or faded then -- an untracked event while Show untracked is on, or a surge over early: dark and see-through
         r, g, b, alpha = r * 0.45, g * 0.45, b * 0.45, 0.55
     end
     bar.Fill:SetColorTexture(r, g, b, alpha)
     bar.Edge:SetColorTexture(r * 0.55, g * 0.55, b * 0.55, alpha)
     -- a bar going on now starts its label right of the now line, out of the past's shade
     local textLeft = 4
-    if s < renderNow and e > renderNow and X(renderNow) > x1 then
+    if partFrom < renderNow and partTo > renderNow and X(renderNow) > x1 then
         textLeft = X(renderNow) - x1 + 4
+    end
+    local text = label
+    if over == "Claimed" and label then
+        text = "|A:common-icon-checkmark:12:12|a " .. label -- the player claimed its rewards
     end
     bar.Text:ClearAllPoints()
     bar.Text:SetPoint("LEFT", textLeft, 0)
     bar.Text:SetPoint("RIGHT", -2, 0)
-    bar.Text:SetText(style.Text and label or "")
+    bar.Text:SetText(style.Text and not (faded and over == "Ended") and text or "") -- the faded rest of a surge over early carries no label
     if style.Text then
         if on then
             bar.Text:SetTextColor(unpack(style.Text))
@@ -804,8 +913,25 @@ local function Add(s, e, kind, label, id)
     end
     bar.LaneName, bar.Label, bar.Start, bar.End, bar.Kind = current.Title, label, s, e, kind
     bar.Lane, bar.EventId, bar.On = current, id, on
+    bar.Faded, bar.Over, bar.OverAt = faded, over, overAt
     bar:Show()
     current.Bars = current.Bars + 1
+end
+
+-- A lane's occurrence s to e: one bar, or for a surge KAF saw over early, a bar to that moment and the rest faded
+local function Add(s, e, kind, label, id)
+    local on = BarTracked(current, id)
+    if not on and not ShowingUntracked() then
+        return
+    end
+    local over, overAt = Over(id, s)
+    if over == "Ended" then
+        local cut = math.min(math.max(overAt, s), e)
+        DrawPart(s, e, kind, label, id, on, s, cut, false, over, overAt)
+        DrawPart(s, e, kind, label, id, on, cut, e, true, over, overAt)
+    else
+        DrawPart(s, e, kind, label, id, on, s, e, false, over, overAt)
+    end
 end
 
 local function NextLine()
@@ -887,7 +1013,7 @@ end
 local nextStart, nextEnd, nextLabel
 
 local function NoteNext(s, e, _, label, id)
-    if e <= renderNow or not BarTracked(current, id) then
+    if e <= renderNow or not BarTracked(current, id) or Over(id, s) then -- one over early: the next instead
         return
     end
     if not nextStart or s < nextStart then
@@ -1425,6 +1551,7 @@ function Render() -- the local declared with the window's state
     if laneChanged then
         Layout()
     end
+    CheckEnded(lanes, now)
     for _, lane in ipairs(lanes) do
         if lane.Shown then
             ShowNext(lane, now)
@@ -1691,6 +1818,11 @@ end
 
 -- The timeline suite (Tests/Timeline.lua): a model of the clock and the region in place of the game's; nil for the game
 -- again
+-- The timeline suite's early end scenario: forgets the surges seen over this session
+function timeline.ClearEndedForTest()
+    wipe(endedAt)
+end
+
 function timeline.UseSourceForTest(model)
     source = model or game
 end

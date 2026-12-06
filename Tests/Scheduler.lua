@@ -14,6 +14,8 @@ local _, addon = ...
 -- suite after a /reload, never after /kaftest worldmap, which opens the map, and /reload after it, since a tainted
 -- manager stays tainted. A reminder set on one event in the Events tab beforehand (right-click, Set
 -- Reminder) makes Blizzard's handler go past its early return, so the field check means more.
+-- Its first lines say where the player stands and what the Curse Surges' map markers show there, for a surge that ends
+-- before its scheduled 30 minutes (docs/work/2026-12-06-curse-surge-early-end).
 
 local waitSeconds = 10
 local managerFields = {"timer", "warnings", "blockRefresh"}
@@ -155,7 +157,80 @@ local function StopListening()
     probeFrame:UnregisterAllEvents()
 end
 
+-- Where the player stands and what the five Curse Surges' map markers say there: whether one is over before its scheduled
+-- end, and whether that shows away from The Coiled Isle (docs/work/2026-12-06-curse-surge-early-end). Each read in pcall
+-- and reported as text only, so a secret value under a map restriction is never compared.
+local coiledIsle, curseSurges = 2512, {8936, 8937, 8938, 8939, 8940}
+
+local function ObserveSurges(observations)
+    local mapId = C_Map.GetBestMapForUnit("player")
+    local info = mapId and C_Map.GetMapInfo(mapId)
+    tinsert(observations, ("at %s the player is on map %s %q"):format(TimeText(GetServerTime()), tostring(mapId), tostring(info and info.name)))
+    local onMap = {}
+    local ok, ids = pcall(C_AreaPoiInfo.GetAreaPOIForMap, coiledIsle)
+    if ok and type(ids) == "table" then
+        for _, id in ipairs(ids) do
+            onMap[id] = true
+        end
+    end
+    tinsert(observations, ("  GetAreaPOIForMap(%d): %s"):format(coiledIsle, ok and type(ids) == "table" and (#ids .. " ids") or "unreadable"))
+    -- every marker on the island and its child maps, and every vignette the client knows, by id and name: which of them
+    -- is the surge the player sees on the map, and whether it goes at the boss's defeat
+    local maps = {coiledIsle}
+    local childrenOk, children = pcall(C_Map.GetMapChildrenInfo, coiledIsle, nil, true)
+    if childrenOk and type(children) == "table" then
+        for _, child in ipairs(children) do
+            tinsert(maps, child.mapID)
+        end
+    end
+    for _, map in ipairs(maps) do
+        local listOk, list = pcall(C_AreaPoiInfo.GetAreaPOIForMap, map)
+        for _, id in ipairs(listOk and type(list) == "table" and list or {}) do
+            local poiOk, poi = pcall(C_AreaPoiInfo.GetAreaPOIInfo, map, id)
+            local name = poiOk and poi and poi.name
+            if name and issecretvalue and issecretvalue(name) then
+                name = "(secret)"
+            end
+            tinsert(observations, ("  map %s area poi %s %q, seconds left %s"):format(tostring(map), tostring(id), tostring(name),
+                tostring((select(2, pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id))))))
+        end
+    end
+    -- the area's task quests (a surge shows in the objective tracker with its start countdown)
+    local questsOk, quests = pcall(C_TaskQuest.GetQuestsOnMap, coiledIsle)
+    for _, quest in ipairs(questsOk and type(quests) == "table" and quests or {}) do
+        local id = quest.questID or quest.questId
+        local titleOk, title = pcall(C_TaskQuest.GetQuestInfoByQuestID, id)
+        local logOk, inLog = pcall(C_QuestLog.IsOnQuest, id)
+        local activeOk, active = pcall(C_TaskQuest.IsActive, id)
+        tinsert(observations, ("  task quest %s %q, on quest %s, active %s, in area %s"):format(tostring(id), tostring(titleOk and title or nil),
+            tostring(logOk and inLog), tostring(activeOk and active), tostring(quest.inProgress)))
+    end
+    local vignettesOk, guids = pcall(C_VignetteInfo.GetVignettes)
+    for _, guid in ipairs(vignettesOk and type(guids) == "table" and guids or {}) do
+        local infoOk, vignette = pcall(C_VignetteInfo.GetVignetteInfo, guid)
+        if infoOk and vignette then
+            local name, id = vignette.name, vignette.vignetteID
+            if issecretvalue and (issecretvalue(name) or issecretvalue(id)) then
+                name, id = "(secret)", "(secret)"
+            end
+            local posOk, where = pcall(function() -- a secret position errors here, not in the run
+                local pos = C_VignetteInfo.GetVignettePosition(guid, coiledIsle)
+                return pos and ("%.1f,%.1f"):format(pos.x * 100, pos.y * 100) or "not on the island's map"
+            end)
+            where = posOk and where or "unreadable"
+            tinsert(observations, ("  vignette %s %q at %s"):format(tostring(id), tostring(name), where))
+        end
+    end
+    for _, id in ipairs(curseSurges) do
+        local infoOk, poi = pcall(C_AreaPoiInfo.GetAreaPOIInfo, coiledIsle, id)
+        local leftOk, left = pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id)
+        tinsert(observations, ("  surge %d: on the map's list %s, marker %s, seconds left %s"):format(id, tostring(onMap[id] == true),
+            not infoOk and "unreadable" or poi == nil and "none" or "shown", not leftOk and "unreadable" or tostring(left)))
+    end
+end
+
 local function ObserveFirstReads(observations)
+    ObserveSurges(observations)
     tinsert(observations, ("can show events %s, has data %s, has saved reminders %s, active continent %q"):format(tostring(C_EventScheduler.CanShowEvents()),
         tostring(C_EventScheduler.HasData()), tostring(C_EventScheduler.HasSavedReminders()), tostring((C_EventScheduler.GetActiveContinentName()))))
     ObserveManager(observations, "before")
