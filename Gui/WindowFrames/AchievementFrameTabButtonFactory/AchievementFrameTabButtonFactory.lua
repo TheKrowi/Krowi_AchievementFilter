@@ -69,7 +69,10 @@ function achievementFrameTabButtonFactory:GetNew(index, text, framesToShow, cate
             onClick = Comparison_OnClick
         end)
         if addon.Util.IsWrathClassic then
-            hooksecurefunc("PanelTemplates_SetTab", function(_, clickedTabId) -- Issue #1: Broken
+            hooksecurefunc("PanelTemplates_SetTab", function(frame, clickedTabId) -- Issue #1: Broken
+                if frame ~= AchievementFrame then -- every tabbed window calls it (docs/work/2026-12-06-client-fixes)
+                    return
+                end
                 self:AchievementFrame_UpdateTabs(clickedTabId)
             end)
         else

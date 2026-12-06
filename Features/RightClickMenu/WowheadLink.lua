@@ -35,6 +35,8 @@ function section:Add(menu, achievement, menuBuilder)
 		expansion = "wotlk/"
 	elseif addon.Util.IsCataClassic then
 		expansion = "cata/"
+	elseif addon.Util.IsMistsClassic then
+		expansion = "mop-classic/"
 	end
 
 	local externalLink = "https://" .. locale .. "wowhead.com/" .. expansion .. "achievement=" .. achievement.Id .. relatedTab

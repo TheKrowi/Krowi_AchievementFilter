@@ -10,12 +10,14 @@ local slots = addon.Slots
 -- not split into a feature yet may add its entry when its file loads; it has no owner.
 
 local owned = {}
+local listOf = {} -- [entry] = the list an owned entry went into, for Drop
 
 local function Add(list, entry)
     entry.Owner = addon.Features and addon.Features.Starting
     if entry.Owner then
         owned[entry.Owner] = owned[entry.Owner] or {}
         tinsert(owned[entry.Owner], entry)
+        listOf[entry] = list
     end
     tinsert(list, entry)
     table.sort(list, function(a, b) return (a.Order or 0) < (b.Order or 0) end)
@@ -27,11 +29,51 @@ function slots.Owned(name)
     return owned[name] or {}
 end
 
+local dataFields -- the achievement data fields' handlers, below
+
+-- Takes every entry a feature added out of its slot again: the registry calls it for a feature whose Start failed, so a
+-- feature that counts as not started holds no entry, as one that is off (docs/work/2026-12-06-error-isolation)
+function slots.Drop(name)
+    for _, entry in ipairs(owned[name] or {}) do
+        local list = listOf[entry]
+        for i = #list, 1, -1 do
+            if list[i] == entry then
+                tremove(list, i)
+            end
+        end
+        listOf[entry] = nil
+        if entry.Field and dataFields[entry.Field] == entry then
+            dataFields[entry.Field] = nil
+        end
+        if entry.Opener and slots.AchievementMenu.Opener == entry.Opener then
+            slots.AchievementMenu.Opener = nil
+        end
+    end
+    owned[name] = nil
+end
+
+-- The core's calls into the entries run protected: an entry that raises is reported every time, since its error can
+-- depend on one achievement's data, and kept; the others still run (docs/work/2026-12-06-error-isolation). The call
+-- and its arguments go through file-level variables, so nothing is allocated per call: the row icons run on every row
+-- draw while scrolling.
+local callFn, callA, callB, callC, callResult
+local function RunCall()
+    callResult = callFn(callA, callB, callC)
+end
+
+local function ProtectedCall(fn, a, b, c)
+    callFn, callA, callB, callC, callResult = fn, a, b, c, nil
+    xpcall(RunCall, CallErrorHandler)
+    local result = callResult
+    callFn, callA, callB, callC, callResult = nil, nil, nil, nil, nil
+    return result
+end
+
 -- Achievement data fields: the builder (Api/AchievementDataBuilder.lua) writes fields the core does not process itself
 -- (the reward ids); KrowiAF.AddAchievementData hands each to the handler added for it, handler(achievementId, value),
 -- and drops it when none was
 slots.AchievementData = {}
-local dataFields = {}
+dataFields = {}
 
 function slots.AchievementData.AddField(field, handler)
     local entry = Add({}, {Field = field, Handler = handler})
@@ -55,6 +97,12 @@ function slots.RowIcons.Add(entry)
     return Add(slots.RowIcons.Entries, entry)
 end
 
+function slots.RowIcons.Set(row, achievement, getIcon)
+    for _, entry in ipairs(slots.RowIcons.Entries) do
+        ProtectedCall(entry.Set, row, achievement, getIcon)
+    end
+end
+
 -- Row parts: what a feature adds to an achievement row of the list when the row is made, each by Order:
 -- OnLoad(row), from the row's OnLoad (Gui/WindowFrames/AchievementButton/AchievementButton.lua)
 slots.RowParts = {Entries = {}}
@@ -65,7 +113,7 @@ end
 
 function slots.RowParts.Load(row)
     for _, entry in ipairs(slots.RowParts.Entries) do
-        entry.OnLoad(row)
+        ProtectedCall(entry.OnLoad, row)
     end
 end
 
@@ -80,7 +128,7 @@ end
 
 function slots.RowModifiers.Handle(row)
     for _, entry in ipairs(slots.RowModifiers.Entries) do
-        if entry.Handle(row) then
+        if ProtectedCall(entry.Handle, row) then
             return true
         end
     end

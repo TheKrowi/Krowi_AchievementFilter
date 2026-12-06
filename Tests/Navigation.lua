@@ -246,6 +246,88 @@ local function RunHookScenario(env, scenario, setupProblem)
     }
 end
 
+-- What the addon leaves of Blizzard's achievement window outside its own tabs (docs/work/2026-12-06-client-fixes, rows 46
+-- and 47 of docs/codebase-analysis.md).
+-- Measure "meta-row": Blizzard's ACHIEVEMENTBUTTON_METAROWHEIGHT after the window loaded, its value and whether it is
+-- still Blizzard's ("secure") or was written by the addon ("tainted"). Blizzard sets 28 on Retail
+-- (Mainline/Blizzard_AchievementUI.lua:1098) and 14 on Mists (Classic/Blizzard_AchievementUI_Shared.lua:348), where it
+-- places metas at a literal 28 and counts two rows per pair (Cata/Blizzard_AchievementUI.lua:1370-1378), so the addon's
+-- 28 doubled the height of Blizzard's objectives on Mists; on Retail it wrote 28 onto itself, which only tainted it.
+-- Measure "other-frame": a tab switch of a frame that is not the achievement window, PanelTemplates_SetTab on a frame of
+-- the suite's own without tab buttons; "showhide=<n>" counts the runs of addon.Gui:ShowHideTabs (Gui/BlizzardOverrides.lua
+-- hooks PanelTemplates_SetTab on Mists), "updates=<n>" those of the tab factory's AchievementFrame_UpdateTabs (it hooks
+-- PanelTemplates_SetTab on Titan Reforged only). Every tabbed window calls that function (36 files on the Mists branch).
+-- Measure "titan": the factory's Titan hook with the window on one of the addon's tabs, after such a switch: "kept" when the
+-- addon's selected tab stayed, "cleared" when the switch reset the window to Blizzard's size and cleared it. There is no
+-- Titan client here: headlessly the hook is installed with the Wrath flag set for the scenario; the game SKIPs it off Titan.
+-- Before the fix (headlessly on 2026-12-06): "28 tainted" on both clients, "showhide=1 updates=0" on Mists and "cleared";
+-- the addon's meta rows now keep 28 in a file local of their own, and both hooks return unless the frame is AchievementFrame
+navigation.WindowScenarios = {
+    {Name = "meta-row-height", Measure = "meta-row", Recorded = "28 secure", Target = "28 secure", RecordedClassic = "14 secure", TargetClassic = "14 secure"},
+    {Name = "other-frame-tab-switch", Measure = "other-frame", Recorded = "showhide=0 updates=0", Target = "showhide=0 updates=0"},
+    {Name = "other-frame-tab-switch-titan", Measure = "titan", Recorded = "kept", Target = "kept"}
+}
+
+-- Both methods are replaced on the addon's own tables and put back before the counts are read or an error raised
+local function CountOtherFrameTabSwitch(env)
+    local gui = addon.Gui
+    local factory = gui.AchievementFrameTabButtonFactory
+    local showHide, update = gui.ShowHideTabs, factory.AchievementFrame_UpdateTabs
+    local showHides, updates = 0, 0
+    gui.ShowHideTabs = function(...)
+        showHides = showHides + 1
+        return showHide(...)
+    end
+    factory.AchievementFrame_UpdateTabs = function(...)
+        updates = updates + 1
+        return update(...)
+    end
+    local ok, problem = pcall(env.SetTabOnOtherFrame)
+    gui.ShowHideTabs, factory.AchievementFrame_UpdateTabs = showHide, update
+    if not ok then
+        error(problem, 0)
+    end
+    return ("showhide=%d updates=%d"):format(showHides, updates)
+end
+
+-- env: MetaRowHeight() -> value, secure; SetTabOnOtherFrame(); TitanTabSwitch() -> "kept" or "cleared", or nil, reason
+local function RunWindowScenario(env, scenario, isRetail, setupProblem)
+    local recorded = (not isRetail and scenario.RecordedClassic) or scenario.Recorded
+    local target = (not isRetail and scenario.TargetClassic) or scenario.Target
+    local blocked = setupProblem
+    local got
+    if not blocked then
+        if scenario.Measure == "meta-row" then
+            local value, secure = env.MetaRowHeight()
+            got = ("%s %s"):format(tostring(value), secure and "secure" or "tainted")
+        elseif scenario.Measure == "other-frame" then
+            got = CountOtherFrameTabSwitch(env)
+        else
+            local result, reason = env.TitanTabSwitch()
+            if result then
+                got = result
+            else
+                blocked = reason
+            end
+        end
+    end
+
+    local status, targetMet, tail
+    if blocked then
+        status, tail = "SKIP", blocked
+    else
+        status = got == recorded and "PASS" or "FAIL"
+        targetMet = got == target
+        tail = ("got=[%s] target=[%s] %s"):format(got, target, targetMet and "met" or "open")
+    end
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        Line = ("navigation/%s: %s recorded=[%s] %s"):format(scenario.Name, status, recorded, tail)
+    }
+end
+
 function navigation.Run(env)
     local results = {}
     local isRetail = env.IsRetail()
@@ -259,6 +341,9 @@ function navigation.Run(env)
     end
     for _, scenario in ipairs(navigation.HookScenarios) do
         tinsert(results, RunHookScenario(env, scenario, setupProblem))
+    end
+    for _, scenario in ipairs(navigation.WindowScenarios) do -- last: headlessly the Titan scenario leaves its hook behind
+        tinsert(results, RunWindowScenario(env, scenario, isRetail, setupProblem))
     end
     if ready then
         env.Teardown()
@@ -384,6 +469,36 @@ function gameEnv.HistoryTooltipLine()
         return false, problem
     end
     return true, line, id
+end
+
+function gameEnv.MetaRowHeight()
+    return ACHIEVEMENTBUTTON_METAROWHEIGHT, issecurevariable("ACHIEVEMENTBUTTON_METAROWHEIGHT")
+end
+
+-- A frame of the suite's own, made on the first run and reused: with no tab buttons Blizzard's PanelTemplates_UpdateTabs
+-- walks none, so the call changes nothing of Blizzard's; only the hooks on it run, other addons' too, so it has a name for
+-- a hook that reads one (taint review, 2026-12-06)
+local otherFrame
+function gameEnv.SetTabOnOtherFrame()
+    if not otherFrame then
+        otherFrame = CreateFrame("Frame", "KrowiAF_TestTabFrame")
+        otherFrame.numTabs = 0
+    end
+    PanelTemplates_SetTab(otherFrame, 1)
+end
+
+function gameEnv.TitanTabSwitch()
+    if not addon.Util.IsWrathClassic then
+        return nil, "the factory hooks PanelTemplates_SetTab on Titan Reforged only; proven headlessly"
+    end
+    local selected = addon.Gui.SelectedTab
+    if not selected or not AchievementFrame:IsShown() then
+        return nil, "open the achievement window on one of the addon's tabs first"
+    end
+    gameEnv.SetTabOnOtherFrame()
+    local kept = addon.Gui.SelectedTab == selected
+    selected:Select() -- puts the window back on its tab, also after a switch that cleared it
+    return kept and "kept" or "cleared"
 end
 
 function gameEnv.Teardown()
