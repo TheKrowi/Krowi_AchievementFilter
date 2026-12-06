@@ -195,6 +195,16 @@ local function ObserveSurges(observations)
                 tostring((select(2, pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id))))))
         end
     end
+    -- the area's task quests (a surge shows in the objective tracker with its start countdown)
+    local questsOk, quests = pcall(C_TaskQuest.GetQuestsOnMap, coiledIsle)
+    for _, quest in ipairs(questsOk and type(quests) == "table" and quests or {}) do
+        local id = quest.questID or quest.questId
+        local titleOk, title = pcall(C_TaskQuest.GetQuestInfoByQuestID, id)
+        local logOk, inLog = pcall(C_QuestLog.IsOnQuest, id)
+        local activeOk, active = pcall(C_TaskQuest.IsActive, id)
+        tinsert(observations, ("  task quest %s %q, on quest %s, active %s, in area %s"):format(tostring(id), tostring(titleOk and title or nil),
+            tostring(logOk and inLog), tostring(activeOk and active), tostring(quest.inProgress)))
+    end
     local vignettesOk, guids = pcall(C_VignetteInfo.GetVignettes)
     for _, guid in ipairs(vignettesOk and type(guids) == "table" and guids or {}) do
         local infoOk, vignette = pcall(C_VignetteInfo.GetVignetteInfo, guid)
