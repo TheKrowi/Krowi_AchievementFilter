@@ -1710,9 +1710,6 @@ suites.menu = function(c)
             end
         end
     }
-    if not string.KAF_InjectAddonName then
-        string.KAF_InjectAddonName = function(s) return s end
-    end
     local defaults
     addon.Features = { AddOptions = function(_, options) defaults = options.Defaults end }
     addon.InjectOptions = { AdjustedWidth = function() end }
@@ -1738,13 +1735,18 @@ suites.menu = function(c)
     function headless.Click(kind)
         clicked, frameWritten, collectionsLoaded, env.WardrobeCollectionFrame = nil, false, false, nil
         betterWardrobeLoaded = kind == "betterwardrobe"
-        settingValues["rightClickMenu.transmogSets.openJournal"] = kind == "link" and false or nil
-        plugins.BetterWardrobe:Load() -- at the addon's ADDON_LOADED (PluginsApi:LoadPlugins), before Blizzard_Collections loads
+        if kind == "link" then settingValues["rightClickMenu.transmogSets.openJournal"] = false end
+        if type(plugins.BetterWardrobe.Load) == "function" then -- at the addon's ADDON_LOADED (PluginsApi:LoadPlugins),
+            plugins.BetterWardrobe:Load()                       -- before Blizzard_Collections loads
+        end
         local root = { Entries = {} }
         transmogSection:Add(root, transmogAchievement, builder)
         local entry = root.Submenu and root.Submenu.Entries[1]
         if not entry then return nil, "the Transmog Sets submenu got no entry" end
+        local inject = rawget(string, "KAF_InjectAddonName") -- Krowi_Util's string method, not loaded here
+        string.KAF_InjectAddonName = inject or function(s) return (s:gsub("{addonName}", "Krowi's Achievement Filter")) end
         local ok, problem = pcall(entry.Func)
+        string.KAF_InjectAddonName = inject
         settingValues["rightClickMenu.transmogSets.openJournal"] = nil
         if not ok then error(problem, 0) end
         local got = clicked or "nothing"

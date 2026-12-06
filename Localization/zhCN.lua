@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Feature Failed Help"] = "{feature}功能无法启动。请报告此问题，并附上BugSack中的Lua错误。"
+L["Open Collections Journal"] = "打开收藏"
+L["Open Collections Journal Desc"] = "点击套装时在暴雪的收藏界面中打开它。如果使用后出现错误，请关闭此项：套装的链接将显示在聊天框中，点击该链接即可打开套装而不会出错。"
 L["Clear all Question Character"] = "要将所有成就移出此角色的{watchList}列表吗？"
 L["Clear all Question Account"] = "要将所有成就移出账号通用的{watchList}列表吗？"
 L["Include all Question"] = "要取消隐藏所有已隐藏的成就吗？"

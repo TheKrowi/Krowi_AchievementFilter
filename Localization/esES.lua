@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Feature Failed Help"] = "La función {feature} no pudo iniciarse. Por favor, infórmalo junto con los errores de Lua de BugSack."
+L["Open Collections Journal"] = "Abrir Colecciones"
+L["Open Collections Journal Desc"] = "Abre el conjunto en la ventana de Colecciones de Blizzard al hacer clic en él. Desactívalo si aparecen errores después de usarlo: el enlace del conjunto se muestra entonces en el chat, y al hacer clic en ese enlace se abre el conjunto sin ellos."
 L["Clear all Question Character"] = "¿Quitar todos los logros de la {watchList} de este personaje?"
 L["Clear all Question Account"] = "¿Quitar todos los logros de la {watchList} de toda la cuenta?"
 L["Include all Question"] = "¿Volver a incluir todos los logros excluidos?"

@@ -1,25 +1,23 @@
 local _, addon = ...
 local bwr = {}
 KrowiAF.PluginsApi:RegisterPlugin("BetterWardrobe", bwr)
-KrowiAF.PluginsApi:RegisterEvent("ADDON_LOADED")
 
 local function IsLoaded()
     return C_AddOns.IsAddOnLoaded("BetterWardrobe")
 end
 
-local function ReplaceOpenTransmogLink()
-    WardrobeCollectionFrame.OpenTransmogLink = function(_, link)
-        BetterWardrobeCollectionFrame:OpenTransmogLink(link)
-        BetterWardrobeCollectionFrame:OpenTransmogLink(link)
+-- BetterWardrobe breaks the way to a set in Blizzard's wardrobe, so the right-click menu's Transmog Sets entry opens
+-- BetterWardrobe's own window through this; true when it did. The plugin used to replace
+-- WardrobeCollectionFrame.OpenTransmogLink instead, a field on a Blizzard frame, which on Mists also ran inside
+-- Blizzard's own transmog link handler, tainted (docs/work/2026-12-06-transmog-sets-taint). Called twice, as that
+-- replacement always did.
+function bwr.OpenTransmogLink(link)
+    if not (IsLoaded() and BetterWardrobeCollectionFrame) then
+        return false
     end
-end
-
-function bwr:OnEvent(event, arg1, arg2)
-    if not IsLoaded() or event ~= "ADDON_LOADED" or arg1 ~= "Blizzard_Collections" then
-        return
-    end
-
-    ReplaceOpenTransmogLink()
+    BetterWardrobeCollectionFrame:OpenTransmogLink(link)
+    BetterWardrobeCollectionFrame:OpenTransmogLink(link)
+    return true
 end
 
 function bwr:InjectOptions()
@@ -31,13 +29,4 @@ function bwr:InjectOptions()
             return IsLoaded()
         end
     )
-end
-
-function bwr:Load()
-    if not IsLoaded() then
-        return
-    end
-    if WardrobeCollectionFrame then
-        ReplaceOpenTransmogLink()
-    end
 end

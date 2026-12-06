@@ -380,7 +380,8 @@ options.Scenarios = {
         -- before) and added the timeline's three buttons on both clients, Open Event Timeline, Reset Position and Reset Size
         -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline). Its key binding added one row,
         -- a label and two keys, to Keybindings, Custom (407 / 4503992d and 309 / d4fa7d4c before;
-        -- docs/work/2026-12-06-timeline-keybinding)
+        -- docs/work/2026-12-06-timeline-keybinding). The right-click menu's Open Collections Journal row and its Transmog
+        -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint)
         Recorded = "options=408 hash=983bca08",
         Target = "options=408 hash=983bca08",
         RecordedClassic = "options=310 hash=8160c9e7",

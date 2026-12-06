@@ -86,16 +86,17 @@ menu.Scenarios = {
     -- gets mop-classic/
     {Name = "wowhead-link", Id = 6, Wowhead = true,
         Recorded = "retail", Target = "retail", RecordedClassic = "mop-classic", TargetClassic = "mop-classic"},
-    -- Before the fix every click opened Blizzard's journal, also with no way to avoid it, and the BetterWardrobe plugin
-    -- reached BetterWardrobe's window by writing WardrobeCollectionFrame.OpenTransmogLink (read from the source and the
-    -- headless model on 2026-12-06; in game a click that opens the journal is never made from test code, so these
-    -- SKIP there until the section offers the fields the in-game click swaps)
+    -- Before the fix every click opened Blizzard's journal, also with no way to avoid it ("journal" for the link
+    -- scenario), and the BetterWardrobe plugin reached BetterWardrobe's window by writing
+    -- WardrobeCollectionFrame.OpenTransmogLink ("betterwardrobe blizzard-frame-written"); read from the source and the
+    -- headless model on 2026-12-06, since in game a click that opens the journal is never made from test code. The
+    -- setting now prints the link when off, and the plugin hands the click to BetterWardrobe's window without the write
     {Name = "transmog-set-click-link", Click = "link",
-        Recorded = "journal", Target = "link"},
+        Recorded = "link", Target = "link"},
     {Name = "transmog-set-click-journal", Click = "journal",
         Recorded = "journal", Target = "journal"},
     {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
-        Recorded = "betterwardrobe blizzard-frame-written", Target = "betterwardrobe"}
+        Recorded = "betterwardrobe", Target = "betterwardrobe"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -498,7 +499,11 @@ function gameEnv.Click(kind)
     section.Print = function(text)
         got = type(text) == "string" and text:find("|Htransmogset:%d+|h") and "link" or "print"
     end
-    addon.Settings.Set(openJournalKey, kind == "link" and false or nil) -- off, or back to its default
+    if kind == "link" then
+        addon.Settings.Set(openJournalKey, false)
+    else
+        addon.Settings.Reset(openJournalKey) -- its default
+    end
     local ok, problem = pcall(entry.Func)
     section.OpenJournal, section.Print = openJournal, print
     addon.Settings.Set(openJournalKey, saved)
