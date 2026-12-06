@@ -174,6 +174,43 @@ local function ObserveSurges(observations)
         end
     end
     tinsert(observations, ("  GetAreaPOIForMap(%d): %s"):format(coiledIsle, ok and type(ids) == "table" and (#ids .. " ids") or "unreadable"))
+    -- every marker on the island and its child maps, and every vignette the client knows, by id and name: which of them
+    -- is the surge the player sees on the map, and whether it goes at the boss's defeat
+    local maps = {coiledIsle}
+    local childrenOk, children = pcall(C_Map.GetMapChildrenInfo, coiledIsle, nil, true)
+    if childrenOk and type(children) == "table" then
+        for _, child in ipairs(children) do
+            tinsert(maps, child.mapID)
+        end
+    end
+    for _, map in ipairs(maps) do
+        local listOk, list = pcall(C_AreaPoiInfo.GetAreaPOIForMap, map)
+        for _, id in ipairs(listOk and type(list) == "table" and list or {}) do
+            local poiOk, poi = pcall(C_AreaPoiInfo.GetAreaPOIInfo, map, id)
+            local name = poiOk and poi and poi.name
+            if name and issecretvalue and issecretvalue(name) then
+                name = "(secret)"
+            end
+            tinsert(observations, ("  map %s area poi %s %q, seconds left %s"):format(tostring(map), tostring(id), tostring(name),
+                tostring((select(2, pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id))))))
+        end
+    end
+    local vignettesOk, guids = pcall(C_VignetteInfo.GetVignettes)
+    for _, guid in ipairs(vignettesOk and type(guids) == "table" and guids or {}) do
+        local infoOk, vignette = pcall(C_VignetteInfo.GetVignetteInfo, guid)
+        if infoOk and vignette then
+            local name, id = vignette.name, vignette.vignetteID
+            if issecretvalue and (issecretvalue(name) or issecretvalue(id)) then
+                name, id = "(secret)", "(secret)"
+            end
+            local posOk, where = pcall(function() -- a secret position errors here, not in the run
+                local pos = C_VignetteInfo.GetVignettePosition(guid, coiledIsle)
+                return pos and ("%.1f,%.1f"):format(pos.x * 100, pos.y * 100) or "not on the island's map"
+            end)
+            where = posOk and where or "unreadable"
+            tinsert(observations, ("  vignette %s %q at %s"):format(tostring(id), tostring(name), where))
+        end
+    end
     for _, id in ipairs(curseSurges) do
         local infoOk, poi = pcall(C_AreaPoiInfo.GetAreaPOIInfo, coiledIsle, id)
         local leftOk, left = pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id)
