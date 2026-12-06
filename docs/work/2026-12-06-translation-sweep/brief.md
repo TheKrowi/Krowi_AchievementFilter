@@ -1,6 +1,6 @@
 # Brief: every phrase translated in every language, and the wrong translations found and fixed
 Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
-Status: signed (Krowi, 2026-12-06: "D1A, D2A, D3A, D4A, signed")
+Status: done (2026-12-06; signed by Krowi, 2026-12-06: "D1A, D2A, D3A, D4A, signed")
 
 ## What you want and why
 
