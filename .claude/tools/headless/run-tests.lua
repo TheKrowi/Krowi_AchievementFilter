@@ -2232,9 +2232,14 @@ suites.filters = function(c)
         end
         return result
     end }
+    -- the names and descriptions made once and kept, as the game's interned strings, so a scenario that counts garbage
+    -- counts the addon's own (count-garbage, sort-garbage)
+    local names, descriptions = {}, {}
     env.GetAchievementInfo = function(id)
         if addon.Data.Achievements[id] then
-            return id, "Achievement " .. id, 10, false, nil, nil, nil, "Description " .. id, 0, 134400, "", false, false, "", false
+            names[id] = names[id] or ("Achievement " .. id)
+            descriptions[id] = descriptions[id] or ("Description " .. id)
+            return id, names[id], 10, false, nil, nil, nil, descriptions[id], 0, 134400, "", false, false, "", false
         end
     end
     env.GetAchievementNumCriteria = function(id) return addon.Data.Achievements[id] and 1 or 0 end
@@ -5646,6 +5651,179 @@ suites.import = function(c)
         local targetMet = got == scenario.Target
         results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
             Line = ("import/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- The login cache walk (Data/AchievementCache.lua) with the real saved-data modules, headless only
+-- (docs/work/2026-12-06-foreground-cost): one walk over a model of the game's answers for 11 ids, then the 20,000-id gap
+-- past the highest. walk-saved-data records everything the walk writes (earned dates, earned by, progress, points, the
+-- criteria list, DoesNotExist, Uncategorized, Tracking), so a change in how the walk reads the game must leave it as it
+-- is; earn-saved-data the same for an earn after the walk. walk-garbage: the bytes the walk allocates per id, with the
+-- collector stopped, under 16 ("yes") or not; before the fix each id built an info table, a date table, a flags object
+-- and, for an id the game does not know, two placeholder strings.
+local walkScenarios = {
+    {Name = "walk-saved-data",
+        Recorded = "completed 1:2024-01-02 account, 2:2025-03-04 me, 3:2025-05-06 -; notCompleted 3:{} 4:{3,true} 9:{} 10:{false}; points 15; criteria 2<10; doesNotExist 8; uncategorized 9; tracking 5",
+        Target = "completed 1:2024-01-02 account, 2:2025-03-04 me, 3:2025-05-06 -; notCompleted 3:{} 4:{3,true} 9:{} 10:{false}; points 15; criteria 2<10; doesNotExist 8; uncategorized 9; tracking 5"},
+    {Name = "earn-saved-data", Recorded = "4:2025-07-08 me; points 25", Target = "4:2025-07-08 me; points 25"},
+    {Name = "walk-garbage", Recorded = "under 16 bytes an id no", Target = "under 16 bytes an id yes"},
+}
+
+suites.walk = function(c)
+    local guid = "Player-1-0000PLAY"
+    -- id: points, completed, date {year - 2000, month, day}, flags, wasEarnedByMe, isGuild, isStatistic, criteria
+    -- {completed, quantity, reqQuantity, type, assetId}. 8 is in the data but unknown to the game; 9 is known but not in
+    -- the data
+    local game = {
+        [1] = {Points = 10, Completed = true, Date = {24, 1, 2}, Flags = 0x00020000, Me = true},
+        [2] = {Points = 5, Completed = true, Date = {25, 3, 4}, Flags = 0, Me = true},
+        [3] = {Points = 10, Completed = true, Date = {25, 5, 6}, Flags = 0},
+        [4] = {Points = 10, Flags = 0, Criteria = {{false, 3, 10}, {true, 1, 1}}},
+        [5] = {Points = 0, Flags = 0x00100000},
+        [6] = {Points = 0, Flags = 0, Statistic = true},
+        [7] = {Points = 10, Completed = true, Date = {25, 1, 1}, Flags = 0, Guild = true},
+        [9] = {Points = 10, Flags = 0},
+        [10] = {Points = 10, Flags = 0, Criteria = {{false, 0, 1, 8, 2}}},
+        [11] = {Points = 10, Flags = 0x00020000, Criteria = {{false, 1, 5}}},
+    }
+    local function Walk()
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        env.UnitGUID = function() return guid end
+        env.UnitFullName = function() return "Me", "Realm" end
+        env.UnitClass = function() return "Warrior", "WARRIOR", 1 end
+        env.UnitFactionGroup = function() return "Horde" end
+        env.KrowiAF = { Enum = { Faction = { Horde = 2, Alliance = 1 } } }
+        env.C_CVar = { GetCVar = function() return nil end }
+        env.GetFrameRate = function() return 60 end
+        env.debugprofilestop = function() return 0 end -- never past the frame budget: the walk runs in one go
+        env.debugstack = function() return "stack" end
+        env.CallErrorHandler = function(err) error(err, 0) end
+        env.date, env.time = os.date, os.time
+        env.SlashCmdList = {}
+        env.bit = { band = function(a, b)
+            local result, place = 0, 1
+            while a > 0 and b > 0 do
+                if a % 2 == 1 and b % 2 == 1 then result = result + place end
+                a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+            end
+            return result
+        end }
+        env.ACHIEVEMENT_FLAGS_ACCOUNT, env.EVALUATION_TREE_FLAG_PROGRESS_BAR = 0x00020000, 0x00000001
+        env.GetAchievementInfo = function(id)
+            local g = game[id]
+            if not g then return nil end
+            local date = g.Date or {}
+            return id, "Name " .. id, g.Points, g.Completed or false, date[2], date[3], date[1], "Description " .. id, g.Flags,
+                134400, "", g.Guild or false, g.Me or false, g.Me and "Me" or "", g.Statistic or false
+        end
+        env.GetAchievementNumCriteria = function(id) return game[id] and game[id].Criteria and #game[id].Criteria or 0 end
+        env.GetAchievementCriteriaInfo = function(id, index)
+            local criterion = game[id].Criteria[index]
+            return "Criterion " .. id .. "/" .. index, criterion[4] or 0, criterion[1], criterion[2], criterion[3], "", 0, criterion[5] or 0
+        end
+        env.KrowiAF_SavedData = { CharacterList = {} }
+        env.KrowiAF_Achievements = { Completed = {}, NotCompleted = {}, LastCompleted = {}, Watched = {} }
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Enum = { Modifier = { None = 1, Alt = 2, Ctrl = 3, Shift = 4, RightAlt = 5, RightCtrl = 6, RightShift = 7, LeftAlt = 8, LeftCtrl = 9, LeftShift = 10 } }
+        addon.Diagnostics = { Trace = function() end, Debug = function() end }
+        addon.Settings = { Get = function() return true end }
+        addon.Tabs = {}
+        local function NewAchievement(id) return { Id = id, MarkCountsDirty = function() end } end
+        local achievements, ids = {}, {}
+        for _, id in ipairs({ 1, 2, 3, 4, 5, 6, 7, 8, 10, 11 }) do achievements[id] = NewAchievement(id) ids[#ids + 1] = id end
+        addon.Data = {
+            Achievements = achievements, AchievementIds = ids,
+            SortAchievementIds = function() table.sort(ids) end,
+            AddAchievementIfNil = function(id)
+                if achievements[id] then return false, achievements[id] end
+                achievements[id] = NewAchievement(id)
+                ids[#ids + 1] = id
+                return true, achievements[id]
+            end,
+            SavedData = {},
+        }
+        addon.Objects = {}
+        local flagsFile = io.open(root .. "/Objects/Flags.lua", "r")
+        if flagsFile then flagsFile:close() client.loadAddonFile("Objects/Flags.lua") end -- gone with the fix
+        client.loadAddonFile("Globals.lua")
+        client.loadAddonFile("Data/SavedData/CharacterData.lua")
+        client.loadAddonFile("Data/SavedData/AchievementData.lua")
+        client.loadAddonFile("Data/AchievementCache.lua")
+        local r = { env = env, addon = addon }
+        function r.Run()
+            local criteria
+            addon.BuildCacheAsync(function(list) criteria = list end)
+            return criteria
+        end
+        function r.Dump(criteria)
+            local saved = env.KrowiAF_Achievements
+            local function Day(epoch) return os.date("%Y-%m-%d", epoch) end
+            local function Keys(t) local k = {} for key in pairs(t) do k[#k + 1] = key end table.sort(k) return k end
+            local completed = {}
+            for _, id in ipairs(Keys(saved.Completed)) do
+                local record = saved.Completed[id]
+                local by = record.EarnedBy == nil and "account" or (record.EarnedBy[guid] and "me" or "-")
+                completed[#completed + 1] = ("%d:%s %s"):format(id, Day(record.FirstCompletedOn), by)
+            end
+            local notCompleted = {}
+            for _, id in ipairs(Keys(saved.NotCompleted)) do
+                local progress = saved.NotCompleted[id][guid] or {}
+                local values = {}
+                for i = 1, #progress do values[i] = tostring(progress[i]) end
+                notCompleted[#notCompleted + 1] = ("%d:{%s}"):format(id, table.concat(values, ","))
+            end
+            local links = {}
+            for _, link in ipairs(criteria or {}) do links[#links + 1] = link.AchievementId .. "<" .. link.RequiredForId end
+            local function Marked(field)
+                local marked = {}
+                for _, id in ipairs(Keys(achievements)) do if achievements[id][field] then marked[#marked + 1] = id end end
+                return table.concat(marked, ",")
+            end
+            return ("completed %s; notCompleted %s; points %d; criteria %s; doesNotExist %s; uncategorized %s; tracking %s"):format(
+                table.concat(completed, ", "), table.concat(notCompleted, " "), env.KrowiAF_SavedData.CharacterList[guid].Points,
+                table.concat(links, ","), Marked("DoesNotExist"), Marked("Uncategorized"), Marked("IsTracking"))
+        end
+        return r
+    end
+
+    local reads = {
+        ["walk-saved-data"] = function()
+            local r = Walk()
+            return r.Dump(r.Run())
+        end,
+        ["earn-saved-data"] = function()
+            local r = Walk()
+            r.Run()
+            game[4].Completed, game[4].Date, game[4].Me = true, {25, 7, 8}, true
+            r.addon.OnAchievementEarned(4)
+            game[4].Completed, game[4].Date, game[4].Me = nil, nil, nil
+            local record = r.env.KrowiAF_Achievements.Completed[4]
+            local by = record and record.EarnedBy and record.EarnedBy[guid] and "me" or "-"
+            return ("4:%s %s; points %d"):format(record and os.date("%Y-%m-%d", record.FirstCompletedOn) or "none", by,
+                r.env.KrowiAF_SavedData.CharacterList[guid].Points)
+        end,
+        ["walk-garbage"] = function()
+            local r = Walk()
+            collectgarbage("collect")
+            collectgarbage("stop")
+            local before = collectgarbage("count")
+            r.Run()
+            local after = collectgarbage("count")
+            collectgarbage("restart")
+            local walked = 11 + 20000
+            return ("under 16 bytes an id %s"):format((after - before) * 1024 / walked < 16 and "yes" or "no")
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(walkScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("walk/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
     end
     return results, ".claude/tools/headless/run-tests.lua", {}
 end
