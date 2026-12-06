@@ -45,4 +45,4 @@ Results, 2026-12-06:
 - **Retail, in game:** deployed and in the world, and the debug chat shows the data load finished. Not driven further: KrowiGameInput is disabled on Krowi (Frostmane), so the kit refused every command, `/reload` and `-Quit` included. The headless check proves Retail's tree is unchanged; its error log waits for the follow-up below.
 
 ## Follow-ups
-- Check after: 2026-12-07 | Done when 5 | `Read-GameErrors.ps1` (Retail) after the next Retail `/reload` on a build with this merge shows no row from the files this item moved
+- Check after: 2026-12-07 | Done when 5 | `Read-GameErrors.ps1` (Retail) after the next Retail `/reload` on a build with this merge shows no row from the files this item moved | proven 2026-12-06: `main` at c113661d deployed to Retail and reloaded; `Read-GameErrors.ps1` shows 0 rows for the addon. The Events, PvP and Specials tabs show as before, and Ta's Pet Collection is absent on Retail.
