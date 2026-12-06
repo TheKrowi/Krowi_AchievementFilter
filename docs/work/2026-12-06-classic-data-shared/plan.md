@@ -39,5 +39,10 @@ Brief: [brief.md](brief.md). Status: accepted
 - `snapshot-categories.lua "$PWD" Both -check` reports Retail matching. Classic's diff is reviewed: after step 2 only `CAT` lines; after step 3, plus 81 `ACH` lines and nothing removed.
 - In game: no new BugGrabber row on Retail or Mists, and screenshots of the three tabs.
 
+Results, 2026-12-06:
+- **Headless:** load-data Both reports 0 problems, and snapshot-data and snapshot-categories report 0 mismatches. Retail's category snapshot is unchanged. Classic's diff adds 81 `ACH` lines and removes none. `data-verifier` is clean. `Check-Repo.ps1` (whole tree) reports 0 errors.
+- **Mists (5.5.4), in game:** PvP > Battlegrounds lists Deepwind Gorge, Silvershard Mines and Temple of Kotmogu. Strand of the Ancients keeps its Classic name. Specials ends with Ta's Pet Collection. Events shows WoW's Anniversary with id 1173. No empty category shows. `Read-GameErrors.ps1 -Client Classic` after a `/reload` shows 0 rows. This answers the code review's question about a nil category name (16544) on Mists: no error.
+- **Retail, in game:** deployed and in the world, and the debug chat shows the data load finished. Not driven further: KrowiGameInput is disabled on Krowi (Frostmane), so the kit refused every command, `/reload` and `-Quit` included. The headless check proves Retail's tree is unchanged; its error log waits for the follow-up below.
+
 ## Follow-ups
-None.
+- Check after: 2026-12-07 | Done when 5 | `Read-GameErrors.ps1` (Retail) after the next Retail `/reload` on a build with this merge shows no row from the files this item moved
