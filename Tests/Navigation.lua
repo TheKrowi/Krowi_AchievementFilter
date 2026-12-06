@@ -260,10 +260,12 @@ end
 -- Measure "titan": the factory's Titan hook with the window on one of the addon's tabs, after such a switch: "kept" when the
 -- addon's selected tab stayed, "cleared" when the switch reset the window to Blizzard's size and cleared it. There is no
 -- Titan client here: headlessly the hook is installed with the Wrath flag set for the scenario; the game SKIPs it off Titan.
+-- Before the fix (headlessly on 2026-12-06): "28 tainted" on both clients, "showhide=1 updates=0" on Mists and "cleared";
+-- the addon's meta rows now keep 28 in a file local of their own, and both hooks return unless the frame is AchievementFrame
 navigation.WindowScenarios = {
-    {Name = "meta-row-height", Measure = "meta-row", Recorded = "28 tainted", Target = "28 secure", RecordedClassic = "28 tainted", TargetClassic = "14 secure"},
-    {Name = "other-frame-tab-switch", Measure = "other-frame", Recorded = "showhide=0 updates=0", Target = "showhide=0 updates=0", RecordedClassic = "showhide=1 updates=0", TargetClassic = "showhide=0 updates=0"},
-    {Name = "other-frame-tab-switch-titan", Measure = "titan", Recorded = "cleared", Target = "kept"}
+    {Name = "meta-row-height", Measure = "meta-row", Recorded = "28 secure", Target = "28 secure", RecordedClassic = "14 secure", TargetClassic = "14 secure"},
+    {Name = "other-frame-tab-switch", Measure = "other-frame", Recorded = "showhide=0 updates=0", Target = "showhide=0 updates=0"},
+    {Name = "other-frame-tab-switch-titan", Measure = "titan", Recorded = "kept", Target = "kept"}
 }
 
 -- Both methods are replaced on the addon's own tables and put back before the counts are read or an error raised

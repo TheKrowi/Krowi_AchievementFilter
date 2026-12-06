@@ -70,9 +70,10 @@ menu.Scenarios = {
         Recorded = "picture", Target = "picture"},
     -- The Wowhead entry's link (docs/work/2026-12-06-client-fixes, row 48 of docs/codebase-analysis.md): WowheadLink.lua
     -- gave Titan wotlk/ and a Cata client cata/, and Mists nothing, so Mists opened Retail's page; Wowhead serves Mists
-    -- Classic at /mop-classic/ (fetched 2026-12-06)
+    -- Classic at /mop-classic/ (fetched 2026-12-06). Before the fix "retail" on Mists (headlessly on 2026-12-06); Mists now
+    -- gets mop-classic/
     {Name = "wowhead-link", Id = 6, Wowhead = true,
-        Recorded = "retail", Target = "retail", RecordedClassic = "retail", TargetClassic = "mop-classic"}
+        Recorded = "retail", Target = "retail", RecordedClassic = "mop-classic", TargetClassic = "mop-classic"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it

@@ -170,6 +170,12 @@ L["Category shown temporarily"] = "Esta categoria foi selecionada ao clicar no l
 L["Caverns Criss-Cross"] = "Zigue-zague de Cavernas"
 L["Chains of Domination"] = "Correntes da Dominação"
 L["Changes need a reload."] = "As alterações exigem recarregar a interface."
+L["Character Specific"] = "Por personagem"
+L["Character Specific Desc"] = [=[A {watchList} sempre tem um registro da conta inteira com as conquistas observadas em todos os personagens. Quando desativado, esse registro é usado.
+
+Ao ativar por personagem, todos os personagens que usam o mesmo perfil passam para esse modo.
+
+Ao desativar, a {watchList} da conta volta a ser usada e a {watchList} do personagem é removida.]=]
 L["Characters"] = "Personagens"
 L["Chat Active Login Desc"] = "Escreve uma linha no chat para cada evento em andamento ao entrar."
 L["Chat Active Reload Desc"] = "Escreve uma linha no chat para cada evento em andamento ao recarregar."
@@ -183,6 +189,7 @@ L["Chat Upcoming Start Desc"] = "Escreve uma linha no chat quando um feriado pas
 L["Children's Week"] = "Semana das Crianças"
 L["Choose one of {count} rewards"] = "Escolha uma de {count} recompensas"
 L["Clear all"] = "Limpar tudo"
+L["Clear all Desc"] = "Remove todas as conquistas da lista de observação."
 L["Click here to view in achievement window"] = "Clique aqui para ver na janela de conquistas"
 L["Click here to view in achievements"] = "Clique aqui para ver nas conquistas"
 L["Click Modifier"] = "Modificador de clique"
@@ -211,6 +218,8 @@ L["Community Feast: Soon"] = "Banquete da Comunidade: Em Breve"
 L["Community Feast: Starting Soon"] = "Banquete da Comunidade: Começando em Breve"
 L["Compact Reminders"] = "Lembretes compactos"
 L["Compact Reminders Desc"] = "Mostra lembretes menores com uma só linha de tempo."
+L["Copy Account Wide to Character"] = "Copiar da conta para o personagem"
+L["Copy Account Wide to Character Desc"] = "Copia a {watchList} da conta (as conquistas observadas por qualquer personagem) para a {watchList} deste personagem. A partir de agora este personagem terá a própria {watchList}."
 L["Covenant"] = "Pacto"
 L["Covenant Assaults"] = "Ataques do Pacto"
 L["Covenant assaults"] = "ataques do Pacto"
@@ -309,6 +318,7 @@ L["Event reminders"] = "Lembretes de Eventos"
 L["Events"] = "Eventos"
 L["Every alert"] = "Todos os alertas"
 L["Exclude"] = "Excluir"
+L["Excluded"] = "Excluídas"
 L["Expansions"] = "Expansões"
 L["Exploration"] = "Exploração"
 L["Eye of the Storm"] = "Olho da Tormenta"
@@ -545,6 +555,7 @@ L["Icons"] = "Ícones"
 L["ID"] = true
 L["Ignore"] = "Ignorar"
 L["Ignore Filters"] = "Ignorar filtros"
+L["Ignore Filters Desc"] = "Ignora todos os filtros e mostra todas as conquistas em {category}."
 L["Import"] = "Importar"
 L["Import not an export"] = "Isto não é uma exportação de personagem do {addonName}."
 L["Import own character"] = "Este é o personagem com que você está conectado. O {addonName} mantém as conquistas dele atualizadas sozinho."
@@ -553,6 +564,8 @@ L["In"] = "Em"
 L["In instances"] = "Em instâncias"
 L["In Instances Desc"] = "Também os mostra enquanto você está numa instância."
 L["Include"] = "Incluir"
+L["Include all"] = "Incluir todas"
+L["Include all Desc"] = "Inclui todas as conquistas excluídas."
 L["Invasions"] = "Invasões"
 L["Invert Reward Preview Vertical Rotation Desc"] = "Inclina o modelo no sentido oposto quando você o arrasta para cima ou para baixo."
 L["Invert Up and Down When Turning"] = "Inverter cima e baixo ao girar"
@@ -740,6 +753,12 @@ L["Settings profile"] = "Perfil das configurações"
 L["Shadowlands (pre-patch)"] = "Shadowlands (pré-patch)"
 L["Show"] = "Mostrar"
 L["Show criteria if"] = "Mostrar critérios se"
+L["Show Excluded Category"] = "Mostrar categoria de excluídas"
+L["Show Excluded Category Desc"] = [=[Mostra ou oculta a categoria {excluded}.
+
+Quando marcado, a categoria só aparece quando há conquistas excluídas e os filtros definidos permitem mostrá-las.
+
+Quando desmarcado, a categoria fica sempre oculta, e os filtros também.]=]
 L["Show Guide Icon"] = "Mostrar ícone"
 L["Show Guide Icon Desc"] = "Mostra um ícone em uma conquista com guia. Clicar nele abre o guia em um painel ao lado da conquista, com um botão para cada ponto de referência."
 L["Show Guide in Expanded Achievement"] = "Mostrar na conquista selecionada"
@@ -761,6 +780,10 @@ L["Show Reward Preview on Mouseover Desc"] = "Abre a prévia quando o mouse est�
 L["Show Rewards"] = "Mostrar Recompensas"
 L["Show Samples"] = "Mostrar exemplos"
 L["Show Samples Desc"] = "Mostra janelas pop-up de exemplo onde as reais aparecem. Passe o mouse sobre uma ou clique com o botão direito para fechá-la."
+L["Show Sub Categories"] = "Mostrar subcategorias"
+L["Show Sub Categories Desc"] = [=[Mostra ou oculta as subcategorias.
+
+Quando marcado, as conquistas ficam nas subcategorias originais em vez de todas juntas na única categoria {category}.]=]
 L["Shown in the tooltip"] = "Mostrado na dica"
 L["Side Buttons Beside"] = "Botões laterais ao lado de"
 L["Side Buttons Beside Desc"] = "Escolhe a janela ao lado da qual ficam os botões laterais."
@@ -803,6 +826,7 @@ L["Superbloom"] = "Superflorada"
 L["Superbloom: Active"] = "Superflorada: Ativo"
 L["Superbloom: Next"] = "Superflorada: Próximo"
 L["Tab strip"] = "Barra de abas"
+L["Tabs"] = "Abas"
 L["Tabs and their order"] = "Abas e sua ordem"
 L["Tailoring"] = "Alfaiataria"
 L["Talebound"] = "Preso às Histórias"

@@ -869,8 +869,8 @@ suites.navigation = function(c)
     addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
     gui:LoadWithBlizzard_AchievementUI()
     -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
-    -- hooks the model has no function for are only recorded (env.hooksecurefunc)
-    NewBlizzardFrame("AchievementFrameFilterDropdown", achievementFrame)
+    -- hooks the model has no function for are only recorded (env.hooksecurefunc); the filter dropdown they hook is
+    -- Gui.lua's alias of the client's own
     -- the saved tab list Api/TabDataApi.lua starts at load (:167), which the replaced AchievementFrame_SetTabs walks
     rawset(env, "KrowiAF_SavedData", { Tabs = {}, TabKeys = {} })
     addon.OverwriteFunctions()

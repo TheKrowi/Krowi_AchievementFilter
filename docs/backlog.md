@@ -17,7 +17,7 @@ The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://cl
 2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first.
 3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51).
 4. **Error isolation** (rows 41, 42, 43).
-5. **Three one-line client fixes** (rows 46, 47, 48).
+5. **Three one-line client fixes** (rows 46, 47, 48). **Done** in [docs/work/2026-12-06-client-fixes](work/2026-12-06-client-fixes/), with row 58: Blizzard's own objectives on Mists keep Blizzard's row height, both tab hooks look only at the achievement window, Mists gets Wowhead's `mop-classic/`, and the Watch List and Excluded options are translated in esES, esMX, itIT, ptBR and koKR. A full translation sweep of those locales waits for Krowi's go as a work item of its own.
 6. **The Transmog Sets taint** (row 44): it needs a choice of how to show the set.
 
 After those: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The rest waits for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stays. If six is too many, items 1 and 2 carry most of what players would notice.
