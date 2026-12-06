@@ -5,7 +5,7 @@
 **Author:** GitHub Copilot (Claude Sonnet 4.6)  
 **For:** Ongoing quality tracking. Safe to paste into a fresh chat as context.
 
-**Status (2026-12-04):** the prose below is the April 2026 report and is partly out of date; the priority table at the end carries the current status of every item. Rows 35 to 57 come from the deep dive of 2026-12-04 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)): eight review agents read `main` at e40aceb0, and every row was confirmed by reading the code; none was reproduced in game, so an effect marked inferred is reasoned, not seen.
+**Status (2026-12-04):** the prose below is the April 2026 report and is partly out of date; the priority table at the end carries the current status of every item. Rows 35 to 57 come from the deep dive of 2026-12-04 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)): eight review agents read `main` at e40aceb0, and every row was confirmed by reading the code; none was reproduced in game, so an effect marked inferred is reasoned, not seen. Krowi signed the deep dive off on 2026-12-06; where its open rows stand is in `docs/backlog.md`, "From the deep dive".
 
 ---
 
