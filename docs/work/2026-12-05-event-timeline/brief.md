@@ -1,6 +1,6 @@
 # Brief: The Event Timeline, a window with the coming hours of every event and holiday
 Asked by Krowi (maintainer). Source: idea; built as a spike on `spike/2026-12-05-event-timeline` (commit `4470c041`, no brief: "as we're still in analysis phase no brief is needed", Krowi, 2026-12-05), then "Write the brief" (Krowi, 2026-12-05).
-Status: signed (Krowi, 2026-12-05: "Sign")
+Status: done (2026-12-06; signed by Krowi, 2026-12-05: "Sign")
 
 ## What you want and why
 Today a player learns about an event only when it starts or is about to: a pop-up or a side button. To plan an evening they have to know or look up when each event comes next. Krowi saw the 24-hour timeline of the event table page and wanted it in game ("I love this view. I want something like this ingame", 2026-12-05).
