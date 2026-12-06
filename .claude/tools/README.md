@@ -62,6 +62,7 @@ The kit carries Lua 5.1.5 (`$kit\tools\lua51\lua.exe`, `luac.exe`), the exact in
 | `files-xml` | every `.lua` is registered in the `.toc` or a `Files.xml` chain, and every registered file exists; a file whose registration is commented out in an XML is treated as intentionally disabled |
 | `section-order` | a right-click menu sub-section registers with `GetLastSection().Sections`, so in its `Files.xml` it loads directly after its parent section (one with a `Sections` table) or after its sibling sub-sections; anything in between becomes the "last section" and the sub-section fails to load (always on) |
 | `dup-id` | an achievement id is registered once per client (Shared counts for both) |
+| `client-copy` | no file path under both `DataAddons/Retail/` and `DataAddons/Classic/` (`Files.xml` aside) unless `Check-Repo.clientcopies` lists it with a reason, never a byte-identical pair, and no achievement both clients register from their own files with the same snapshot record: what both share lives in `DataAddons/Shared/` (docs/work/2026-12-06-classic-data-shared) |
 | `saved-variables` | every saved variable the code initialises is declared in the `.toc` |
 | `lua-syntax` | every `.lua` parses under Lua 5.1 |
 | `globals` | no assignment to an undeclared global (from `luac -l`); the deliberate FrameXML overrides and API polyfills are allowlisted per file in `Check-Repo.globals` |
@@ -94,7 +95,7 @@ The kit carries Lua 5.1.5 (`$kit\tools\lua51\lua.exe`, `luac.exe`), the exact in
 | `category-node-shape` | no V1 category node starts with a boolean (`{ name, true, ... }`, never `{ true, name, ... }`) |
 | `category-snapshot` | the category tree each client builds matches the baseline in `headless/snapshots/` |
 | `data-snapshot` | the achievements, zone placements and registries each client builds match their baselines in `headless/snapshots/` |
-| `data-load` | the headless data pipeline (below) |
+| `data-load` | the headless data pipeline (below), including two checks across the clients: `client-placement` (an achievement both clients register that the addon's tree places on one client and on none of its categories on the other) and `client-own-category` (a client's own category file listing an id that client does not register) |
 | `unit-tests` | the headless test suites behave as their scenarios' `Recorded` fields say |
 | `changelog` | a reminder when addon code changed without a `_Packaging/Changelog.md` line |
 | `kit` | a warning when Krowi_ClaudeKit is missing, naming the rules that need its Lua and did not run |
