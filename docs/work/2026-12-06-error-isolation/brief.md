@@ -123,7 +123,7 @@ Without a decision: the six sites keep hiding.
 
 **Recommendation: 1.** The handler is for the addon's own mistakes. A Blizzard API that fails, or a check that is allowed to fail, should not fill BugSack. Row 43's own advice reads the same ("the error handler, or `Diagnostics.Debug` at least").
 
-**Answer:** _(open)_
+**Answer:** 1 (Krowi, 2026-12-06: "D3A").
 
 ### Decided by the session
 
