@@ -2,4 +2,6 @@
     <Script file="CategoryData.lua" />
     <Script file="AchievementData.lua" />
     <Script file="ZoneData.lua" />
+    <Script file="PetBattleLinkData.lua" />
+    <Script file="TooltipData.lua" />
 </Ui>
