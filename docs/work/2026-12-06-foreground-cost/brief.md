@@ -22,13 +22,15 @@ The search rows are worst cases: in the model every name matches, so they includ
 
 In game only one figure exists, from before the filter fixes: a whole-tab recount took 164 ms for 10,343 rows on Retail ([toast work](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-10-25-toast-script-too-long/plan.md), 2026-10-25), about 16 µs a row. By that rate a toggle on Expansions is about 135 ms on Retail (8 frames at 60 fps) and about 40 ms on Mists. These are estimates; the before-run (Rollout 2) measures them.
 
-**Where the garbage comes from.** With the same run patched in the scratch script so that each distinct flags value has one shared flags object (no code changed):
+**Where the calls and the garbage come from.** Of the Expansions recount's 16,216 calls on Retail, 8,543 are `Filters.Validate`'s fetch (one per listing) and 7,673 the count's second fetch of every listing that passes the filters (`Globals.lua:72`); nothing else asks. The same run with the two halves of the fix patched into the scratch script, each alone and both (no repo code changed):
 
-| Path | Today | With one flags object per value |
-|---|---|---|
-| Expansions recount, Retail | 11.9 MB | 0.6 MB |
-| Sort 500 by Completion / Points | 1.9 / 1.7 MB | 0 / 0 |
-| Search keystroke | 0.7 to 1.3 MB | unchanged (lower-cased names and descriptions) |
+| Path, Retail | Today | One flags object per value | Validate's info table not built | Both |
+|---|---|---|---|---|
+| Expansions recount | 11.9 MB | 8.4 MB | 4.2 MB | 0.6 MB |
+| Sort 500 by Completion / Points | 1.9 / 1.7 MB | 0 / 0 | unchanged | 0 / 0 |
+| Search keystroke | 0.7 to 1.3 MB | unchanged | unchanged | unchanged (lower-cased names and descriptions) |
+
+On Mists both together take the Expansions recount from 3.6 MB to 0.3 MB.
 
 ## Root cause
 - `addon.GetAchievementInfo` builds a new flags object on every call (`Globals.lua:110`, `Objects/Flags.lua:13`), so every caller pays for one whether it reads the flags or not. Nothing writes to a flags object after it is made: its three fields are read only (`Data/AchievementCache.lua:72, 92`, `Data/SavedData/AchievementData.lua:61-81`).
@@ -39,7 +41,7 @@ In game only one figure exists, from before the filter fixes: a whole-tab recoun
 
 ## Decisions
 **1. Fix now, or keep it for the rebuild?**
-- **(a) Fix now, the smallest fix (recommended).** One shared flags object per flags value, and one fetch per listing in the count path. What a player notices: on Retail, a filter click on Expansions makes about 0.6 MB of garbage instead of 12 MB and half the game calls, so the window should stall noticeably less; the in-game before and after runs say how much. Every other caller of `addon.GetAchievementInfo` gets cheaper as well: a sort by Completion or Points makes no garbage, and so do the earn refresh and the world map button's counts. On Mists, the same change at about 30 % of Retail's work, where today's stall is short. Nothing looks different. Cost: three files of shared code, one PR, and about 45 minutes of client time (before and after, on Retail and Mists).
+- **(a) Fix now, the smallest fix (recommended).** One shared flags object per flags value, and one fetch per listing in the count path. What a player notices: on Retail, a filter click on Expansions asks the game half as often (8,543 calls instead of 16,216) and makes about 0.6 MB of the addon's own garbage instead of 12 MB (headless), so the window should stall noticeably less; the in-game before and after runs say how much. Every other caller of `addon.GetAchievementInfo` gets cheaper as well: a sort by Completion or Points makes no garbage, and so do the earn refresh and the world map button's counts. On Mists, the same change at about 30 % of Retail's work, where today's stall is short. Nothing looks different. Cost: three files of shared code, one PR, and about 45 minutes of client time (before and after, on Retail and Mists).
 - **(b) Keep it for the rebuild.** Nothing changes for players until then. The rebuild plan starts with the window shell and keeps the data layer "from today"; no phase lists the count path, and the plan ends between late summer and autumn 2027.
 - Recommendation: (a). The fix sits in code the rebuild keeps, so it is not thrown away, and it is small.
 
@@ -55,8 +57,8 @@ In game only one figure exists, from before the filter fixes: a whole-tab recoun
 - **The obtainable state is left as it is.** It is read once per counted listing and up to three times more by the Current, Past and Future filters, uncached (deep dive, row draw). The in-game runs time it on its own, so if the toggle still stalls after this fix, the next brief has the number.
 
 ## Done when
-1. The `filters` suite's new scenarios pass headless on Retail and Classic: the Expansions recount asks the game once per listing (Retail 16,216 calls today) and makes under 1 MB of garbage (11.9 MB today); a sort by Completion or Points on 500 rows makes under 50 KB (1.9 and 1.7 MB today); two achievements with the same flags share one flags object. Evidence: `run-tests.lua "$PWD" filters` on both clients, `Recorded` equal to `Target`.
-2. In game, Retail then Mists, before (on `main`) and after (on the branch): the milliseconds and garbage of a filter toggle on Expansions, of the obtainable states it reads, of a sort by Completion and by Points on the biggest category, and of one search keystroke, written in `plan.md`. The toggle's garbage is under 1 MB and its time is lower than before on both clients. Evidence: `Run-GameTests.ps1 filters`, `Read-GameTests.ps1`.
+1. The `filters` suite's new scenarios pass headless on Retail and Classic, stated per listing or per row so a data patch does not move them: the Expansions recount asks the game once per listing (about 1.9 times today) and makes under 0.1 KB of the addon's own garbage per listing (about 1.4 KB today); a sort by Completion or Points makes no flags object (about 3.8 KB per row today); two achievements with the same flags share one flags object. Evidence: `run-tests.lua "$PWD" filters` on both clients, `Recorded` equal to `Target`.
+2. In game, Retail then Mists, before (on `main`) and after (on the branch): the milliseconds and garbage of a filter toggle on Expansions, of the obtainable states it reads, of a sort by Completion and by Points on the biggest category, and of one search keystroke, written in `plan.md`. The toggle's garbage and time are lower than before on both clients (in game the game's own strings and other addons add garbage too, so the absolute limits are headless only). Evidence: `Run-GameTests.ps1 filters`, `Read-GameTests.ps1`.
 3. The suites the change reaches pass headless on both clients and in game on Retail and Mists: `filters`, `earned`, `progress`, `special`, `worldmap`, `navigation`, `memory`; `Read-GameErrors.ps1` shows no new or bumped row.
 4. `Check-Repo.ps1 -ChangedOnly` 0 errors; `/code-review` and `krowi:taint-reviewer` findings fixed or listed in the PR; a changelog line under `### Changed`.
 
