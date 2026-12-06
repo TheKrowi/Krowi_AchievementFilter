@@ -57,7 +57,7 @@ What a player sees once this is done:
 - **B: write the global on Classic only**, as the allowlist comment says. You notice nothing on Retail (the taint goes away there); on Mists and Titan Blizzard's tab keeps its doubled height. Cost: one line.
 - Without a decision: Blizzard's tab on Mists keeps the doubled height and Retail keeps the tainted global.
 - Recommendation A: KAF's own rows need 28 on every client and nothing else of KAF reads the global, so writing it only ever changes Blizzard's layout.
-- **Answer:** (open)
+- **Answer:** A (Krowi, 2026-12-06).
 
 **D2. Row 47: what do the two `PanelTemplates_SetTab` hooks do for windows other than the achievement window?** (hooks on a Blizzard function)
 - **A (recommended): both return at once unless the frame is `AchievementFrame`.** You notice on Titan: tab switches in other windows no longer touch the achievement window (inferred); on Mists nothing visible, and no tab work on other windows' tab switches. Cost: one guard in each hook; the hook at `Gui/BlizzardOverrides.lua:191` becomes a small function instead of the bare `AchievementFrame_SetTabs`.
