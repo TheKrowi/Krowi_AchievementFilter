@@ -1,5 +1,5 @@
 # Plan: a filters suite, then the filter and search bugs
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 The agent's working file. No gate unless a layer adds one.
 
@@ -48,6 +48,14 @@ Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW s
 - **Settings check:** `.claude/tools/Compare-SavedSettings.ps1` on Krowi's real files after the first login on the branch (migration 3 ran).
 - The PR merges only after these.
 
+**Outcome, 2026-12-06 (overnight batch, slot 4, Krowi's go; every line green):**
+- Before-run on `main` 3c714ace, Retail 12.1.7: `progress` 6/0, `earned` 13/0, `special` 27/0 (3 skipped), `navigation` 10/0 (1 skipped), `plugins` 0/0 (2 skipped: no Zygor on the kit's character).
+  - The first attempt was cut at the end of `special` by a "script ran too long" in `main`'s own recount (`Options/Layout.lua` Show Sub Categories set → `GetAchievementNumbers`, row 55), inside the suite's teardown after it had put everything back. The saved Watch List, excluded achievements and sub-category settings showed nothing left changed. `special` and `navigation` were run again: green.
+- Before-run build (`8f208998` + the cherry-picked `a8f2486e`, throwaway worktree), Retail: `filters` 13/0, 10 open, 0 differences from headless, no new error.
+- Branch head `0bca02f9` (`main` with #467 merged in), Retail 12.1.7: `filters` 13/0, 0 open, 0 differences; `progress` 6/0, `earned` 13/0, `special` 27/0 (3 skipped), `navigation` 10/0 (1 skipped), `plugins` skipped as above. No new or bumped BugGrabber row, and no "script ran too long" from `Tests/Filters.lua`.
+- Branch head, Mists 5.5.4: `filters` 13/0, 0 open; `progress` 6/0, `earned` 13/0, `special` 27/0 (3 skipped: the calendar model, headless only), `navigation` 11/0, `plugins` 1/0. 0 BugGrabber rows.
+- Settings, per client: a snapshot with the client closed, then the first login on the branch. Retail and Mists: `KrowiAF_Settings.Version` went from 2 to 3 on the account the kit logged in with, and every saved `Refresh`/`Ignore` went from the filter profiles (several before, 0 after). `Compare-SavedSettings.ps1` showed the files the same, and every option, filter profile and search profile the same (`-Options -Live` against the snapshot), on all five Retail accounts and the Mists account.
+
 ## Progress
 - 2026-12-05: brief signed (b65efa53).
 - 2026-12-05: the suite (8f208998, the before-run's build): 13 scenarios, 10 targets open, green headlessly on Retail and Classic.
@@ -58,5 +66,8 @@ Krowi, 2026-12-05: the in-game tests are scheduled together with the other WoW s
 - 2026-12-05: PR [#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468) opened, not merged: it waits for the batched in-game runs. Then, on review of the risks: in game the suite runs one scenario a frame, the criteria cache first (a script cut short between a set and its put-back); `Check-Repo.ps1` on the whole tree and the `loader` suite added to the proof.
 - 2026-12-05: `krowi:taint-reviewer`: no hazard; every write lands on addon state, the Blizzard calls are reads, and the suite's `AchievementFrame_LoadUI()` is the call `progress`, `earned`, `escape` and `navigation` already make.
 
+- 2026-12-06: `main` (#467) merged into the branch (0bca02f9): the changelog takes both lines, and the tab-buttons row becomes row 60 behind `main`'s row 59. Headless green on both clients (`filters`, `settings`, `store`, `loader`, `progress`, `earned`, `special`, `navigation`, `plugins`, `tooltip`, `menu`, `options`, `features`).
+- 2026-12-06: the owed in-game runs are green on Retail and Mists (above). PR merged on that evidence.
+
 ## Follow-ups
-None after the merge: every in-game check runs before it.
+None. A note for Krowi's own files: a version-2 build (`main` before this merge, an older branch) that runs after a version-3 login may save the Watch List's Ignore flag into a filter profile again, and migration 3 does not run twice. That can only happen on a dev machine before the release.
