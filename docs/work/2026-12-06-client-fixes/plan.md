@@ -1,5 +1,5 @@
 # Plan: three one-line client fixes, and the Watch List and Excluded options in every language
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 
@@ -49,6 +49,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - Steps 1 to 4 done: scenarios first (c7c6c7c7), the fixes and the 77 lines (72365fd1); headless `navigation`, `menu`, `options`, `special`, `features`, `tooltip` green on Retail and Classic, also after merging `main` (de0012c3); `Check-Repo.ps1` clean.
 - Reviews: `krowi:taint-reviewer` found nothing (its one optional point, a named test frame, taken in 61407baa); `/code-review` four findings, none blocking: `en.wowhead.com/mop-classic/` answers 301 to Wowhead's Mists page (checked 2026-12-06), a skin's meta row height and the koKR category name left as signed, the Titan changelog line kept since the brief records it as inferred.
 - **Steps 5 to 7 left to the release gate** (Krowi, 2026-12-06: "merge now, postpone tests for release gate"): no before-run, no screenshot of Blizzard's tab on Mists, no look, no in-game run of this branch. The gate runs every suite on Retail and Mists (`.claude/rules/release.md`), `navigation` and `menu` included.
+- Merged through [#477](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/477) (6d7e97d4). The CurseForge export from `main` sent 16 translations each to esES, esMX and itIT, 14 to ptBR, 11 to koKR and 2 each to zhCN and zhTW; "CurseForge has them all" for each, and enUS had no phrase to add.
 
 ## Follow-ups
 
