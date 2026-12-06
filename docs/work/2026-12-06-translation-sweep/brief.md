@@ -1,10 +1,10 @@
 # Brief: every phrase translated in every language, and the wrong translations found and fixed
-Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
+Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/5d278985/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
 Status: draft
 
 ## What you want and why
 
-Players in five languages see a mix of their language and English. The base locale files miss these phrases on `main` today (2026-12-06, [d45a2538](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/d45a2538)), and these are left once [client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md) merges with its 77 lines:
+Players in five languages see a mix of their language and English. The base locale files miss these phrases on `main` today (2026-12-06, [d45a2538](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/d45a2538)), and these are left once [client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/5d278985/docs/work/2026-12-06-client-fixes/brief.md) merges with its 77 lines:
 
 | Language (file) | Has of enUS's 1298 | Missing today | Missing after client-fixes |
 |---|---|---|---|
@@ -35,7 +35,7 @@ The outcome you want: a player in any of the ten languages sees no English the a
 ### Who has been translating
 CurseForge already has every enUS phrase. `Sync-Localization.ps1`'s report on 2026-12-06 shows `to add (0)` in all three namespaces and nothing to take in any language. So the gaps are not waiting for an export: no translator has filled them. The history says the same:
 - esES had 94 translations on 2026-10-24 and has 595 today. The 501 since were written by sessions ([45cab09a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/45cab09a), [2f05b104](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/2f05b104), [7fd81c5a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/7fd81c5a) and later), mostly under the `feature-texts` rule.
-- The three CurseForge imports since then ([b0bce23c](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/b0bce23c), 2026-10-31; [f4e90670](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/f4e90670), 2026-11-09; [1feb9f98](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/1feb9f98), 2026-12-04) re-sorted lines in these files and added no phrase.
+- The four CurseForge imports since then ([b0bce23c](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/b0bce23c), 2026-10-31; [f4e90670](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/f4e90670) and [f4d0db5e](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/f4d0db5e), 2026-11-09; [1feb9f98](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/1feb9f98), 2026-12-04) re-sorted lines in these files and added no phrase. The import before them ([6fcd11ba](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/6fcd11ba), 2026-10-14) left esES at 93.
 
 ### What the missing phrases are
 The missing phrases of one language, by the code that reads them. Counted on `main`, by the first folder whose files quote the key:
@@ -51,7 +51,7 @@ The missing phrases of one language, by the code that reads them. Counted on `ma
 
 ## Done when
 
-1. **Every enUS phrase in scope (D1) has a line in every language**, below each file's `AUTOGENTOKEN` marker. Keys nothing reads are the exception: they are listed in [docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md) for removal, not translated. Shown by:
+1. **Every enUS phrase in scope (D1) has a line in every language**, below each file's `AUTOGENTOKEN` marker. Keys nothing reads are the exception: they are listed in [docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md) for removal, not translated, and the count and the rule below skip them through a list in [.claude/tools/Check-Repo.ignore](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/.claude/tools/Check-Repo.ignore), each with its reason, until they are removed. Shown by:
    - the count (method below) printing 0 missing per language and namespace in scope;
    - a `Check-Repo` rule, `locale-complete`, added in the last PR: it fails when an enUS key in scope has no line in some language. Its test shows it fails on a fixture with one line removed and passes on `main`.
 2. **Every audit finding (D4) is fixed, or recorded as fine with the reason**, in `plan.md`. Each changed line is shown on its language's review page (D3) with what was wrong. Shown by: the list in `plan.md` and the diff.
@@ -66,20 +66,23 @@ No in-game check: a client running in English never runs another language's file
 ## Decisions
 
 **D1. Scope and order: what goes in, and in what pieces?**
-- **A (recommended): one PR per language, all its gaps and its audit fixes together.** Each PR covers the base file, Plugins and WrathClassic's `Completed` and `Not Completed`, but not WrathClassic's 62 dungeon names, which the game supplies outside Titan. Order:
+- **A (recommended): one PR per language, all its gaps and its audit fixes together.** Each PR covers the base file, Plugins and WrathClassic's `Completed` and `Not Completed`, but not WrathClassic's 62 dungeon names (see the last point of this decision). Order:
   1. zhTW (31 lines) with zhCN's audit, small enough to prove the route;
   2. ptBR (345 + 54);
-  3. esES (687 + 57), then esMX. esMX starts from esES and uses its own words where it already does today: it differs from esES in 103 phrases (agregar for añadir, mouse for ratón);
-  4. itIT (687 + 57);
-  5. koKR (538 + 47);
-  6. a last PR with deDE's, frFR's and ruRU's audit, their 5 Plugins phrases (and zhTW's), and the `locale-complete` rule.
+  3. esES (687 + 57);
+  4. esMX (687 + 57), from esES with its own words where it already has them: it differs from esES in 103 phrases today (agregar for añadir, mouse for ratón);
+  5. itIT (687 + 57);
+  6. koKR (538 + 47);
+  7. a last PR with deDE's, frFR's and ruRU's audit, their 5 Plugins phrases, and the `locale-complete` rule.
+
+  zhTW's PR also carries its 5 Plugins phrases.
 
   You notice: after each release, one more language reads fully in its own words; the others are unchanged until their turn. Cost: seven PRs, and your look at one language page at a time (D3). Each key changes once per PR, so no translation is exported twice before an import. That second export is what turns into a CurseForge conflict (`krowi:localization`, Gotchas).
 - **B: one PR per area across all languages** (the options pages first, then category and event names, then the rest). You notice: the options window reads fully in all five languages at once, while the category tree stays mixed until a later PR. Cost: each review page holds five languages, and the same key is touched again by the audit's PR, which needs an import between them (asks you).
 - **C: one PR for everything.** You notice: every language complete in one release. Cost: one review of about 3,250 new lines and the audit at once, and nothing ships until all of it is done.
 - Without a decision: the gaps stay as the table shows.
-- Recommendation A: a player gets a whole language at once, you judge one language at a time, and a language's PR touches only its own files, so the PRs never conflict.
-- Decided by the session: the 62 dungeon names stay out, since only Titan shows them and Chinese is complete there. Keys nothing reads are not translated and go to `docs/backlog.md` (Out of scope).
+- Recommendation A: a player gets a whole language at once, you judge one language at a time, and a language's PR touches only its own files. Other work items add lines at the same place in every locale file, so each PR merges `main` in before its own merge.
+- Decided by the session: the 62 dungeon names stay out. The code reads them only when the game's journal gives no name: on Titan, where Chinese is complete. On Mists the game should give the name; that is an assumption, checked in Rollout step 1, and a name the Mists journal lacks joins the work. Keys nothing reads are not translated and go to `docs/backlog.md` (Out of scope).
 
 **D2. Who writes the texts?**
 - **A (recommended): the session, then the CurseForge export after each merge.** Translators on CurseForge can still correct any line, and the next import takes their change (a text changed only on CurseForge is taken). You notice: the five languages are complete within this work item. Cost: tokens, and a text that may read less naturally than a native speaker's.
@@ -100,6 +103,7 @@ No in-game check: a client running in English never runs another language's file
 - **C: no review by you.** The session's checks and the blind back-translation decide, and CurseForge's translators and players' reports catch the rest. You notice: nothing until a report. Cost: nothing for you; a wrong text can ship.
 - Without a decision: the PRs wait for a review nobody defined.
 - Recommendation A: a back-translation catches meaning errors such as the Chinese "Clear all" without you reading a language, and your attention goes where the session is unsure. For a language you read yourself, say so: its page then shows every line.
+- Decided by the session: **Blizzard's own names are taken from the game, never translated.** Many of the 255 esES keys under category, event and zone names (203 koKR, 85 ptBR, 19 zhTW) are names the game already translates: zones (`Azsuna`), dungeons (`Brackenhide Hollow`), events (`Community Feast`). A back-translation cannot tell an invented name from the official one, since both come back as the same English. So Rollout step 1 splits those keys into Blizzard names and the addon's own texts, and finds the official source per language: wow.tools.local in that language through a parameterised lookup script under `.claude/`, if the local game data holds it, else the game's localized pages on Wowhead. A name with no official source found stays English and is listed on the review page.
 
 **D4. How deep does the audit of the existing translations go?**
 - **A (recommended): the mechanical checks on all ten languages, plus a blind back-translation of every existing line in all ten** (about 10,500 lines, the namespaces included). It finds wrong placeholders, untranslated and outdated lines, and meaning errors like the Chinese one, in translators' lines and sessions' alike. Cost: the largest part of this work's tokens (`Measure-Sessions.ps1` reports it per PR), and more lines on each review page.
@@ -111,7 +115,12 @@ No in-game check: a client running in English never runs another language's file
 
 ## Rollout
 
-1. **After client-fixes has merged** (both change the same locale files; its PR is not open yet): pull `main`, recount with the method above, and write `plan.md` with the counts. Sort the keys with no quoted use into those built at run time (translated) and those nothing reads (listed in `docs/backlog.md`).
+1. **After client-fixes has merged** (both change the same locale files; its PR is not open yet): pull `main`, recount with the method above, and write `plan.md` with the counts. Then three sorts:
+   - the keys with no quoted use: those built at run time are translated, those nothing reads are listed in `docs/backlog.md` and `Check-Repo.ignore`;
+   - the name keys: Blizzard's names, with their official source per language (D3), against the addon's own texts;
+   - the 62 dungeon names: whether the Mists journal gives each name (D1).
+
+   The scratch scripts behind this brief's counts are not kept in the repo; the method under Done when is enough to rebuild them, and the `locale-complete` rule takes the count over in the last PR.
 2. **Per language, in D1's order, one branch each** (`feature/2026-12-06-translation-sweep-<lang>`, off `main`; this brief's branch merges with the first):
    1. the glossary;
    2. the mechanical audit;
@@ -121,7 +130,7 @@ No in-game check: a client running in English never runs another language's file
    6. your approval;
    7. `Check-Repo.ps1`;
    8. the PR, with a changelog line under `### Changed`, for example "Portuguese (Brazil) translation complete";
-   9. the merge;
+   9. the review passes of [REVIEW.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/REVIEW.md) (`/code-review`), findings fixed or listed in the PR; `main` merged in; the merge;
    10. the export (`Sync-Localization.ps1 -Export` from the updated `main`).
 3. **The last PR:** deDE's, frFR's and ruRU's audit fixes, the 5 Plugins phrases in deDE, frFR and zhTW, and the `locale-complete` rule with its test (`Check-Repo.ps1`, its fixtures, `.claude/tools/README.md`). This is harness work; its plan goes into `plan.md` before it is built, covered by the signature.
 4. Back to `main`, remove the worktrees and branches, and close the work.
@@ -134,7 +143,7 @@ No in-game check: a client running in English never runs another language's file
 
 ## Areas of concern
 
-- **Data leaving the machine:** each language's export to CurseForge after its merge (public translations; covered by the signature, since the standing permission names new and changed strings, not translations of old ones). The back-translation subagents run in this session and send nothing outside. The review pages are private Artifacts until you share one.
+- **Data leaving the machine:** each language's export to CurseForge after its merge (public translations; covered by the signature, since the standing permission names new and changed strings, not translations of old ones). The back-translation subagents run in this session and send nothing outside; looking up an official name on Wowhead sends only the name's page request. The review pages are private Artifacts until you share one.
 - **Money:** none.
 - **Live devices:** none. No client is started.
 - **Anything irreversible:** an export cannot be taken back through the sync (Undo).
