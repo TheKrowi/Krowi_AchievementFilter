@@ -2,6 +2,10 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
+
+- **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
+
 ## From the event timeline (2026-12-05, docs/work/2026-12-05-event-timeline)
 
 - **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
