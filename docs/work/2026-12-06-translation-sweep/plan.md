@@ -144,6 +144,29 @@ Existing name lines that differ from the game are kept, being the translator's s
 - 50 official names from the game's tables, for example `Noblegarden` Festa di Nobiluova, `Dreamsurge` Sovronirico, `Stormsong Valley` Valle dei Sacraonda.
 - Two of the tables' hits were wrong and keep the draft: `Stables`, whose areatable row is untranslated in itIT, and `Shipyard`, which matched a subzone named "Porto".
 
+### koKR (2026-12-06)
+
+**New lines:**
+- 436 base, 46 Plugins, and 23 WrathClassic (the 22 raid names from the game's journal, and `Not Completed`).
+- Drafted by four subagents from enUS and `koKR.lua`'s own words.
+- Blind back-translation of all 482 new lines, then a judge: 4 flags, none an error. `Pandaren` 판다렌 and the placeholder filter use the file's word 예시; the browsing history uses the file's 검색 기록.
+- 30 official names from the game's tables, for example `Grand Hunts` 사냥의 제전, `Kalimdor Cup` 칼림도어 우승컵, `Thaldraszus` 탈드라서스. `Stables` and `Shipyard` keep the draft, since their areatable rows are untranslated.
+
+**Audit:** 785 existing lines back-translated blind; 19 flags.
+
+Fixed, and their new text back-translated blind:
+- `Achievement is excluded` and `Achievement is watched` read as commands ("exclude this achievement", "add this achievement to {watchList}") in a tooltip that states a fact.
+- `Always show realm Desc` said "always show characters on other servers".
+- `Compact Achievements Desc` said the window shrinks to 2/3.
+- `Make windows movable Desc` lost the calendar and the Data Manager.
+- The three offset descriptions were outdated: they said "does not apply to other addons" and lost `{addonName}`.
+- WrathClassic `Dire Maul` read 높은 망치; it is now the game's 혈투의 전장. Azjol-Nerub is now 아졸네룹.
+
+Kept:
+- Dead keys: `Aki the Chosen`, `Community Feast: Ready`.
+- Fitting: `Achievement points earned by`, `Achievement was Not Earned by Me`, `Criteria of`, `Guide Travel`.
+- Back-translator misreadings: the date format guide, `Timeline Nothing In View`, `Timeline Nothing To Show`, and the timeline's 표시 ("show").
+
 ### Audit findings of esMX and itIT existing lines (2026-12-06; fixed in their PRs)
 
 - esMX: `Battle` "Duelo" (fixed in the esMX PR); `Dragon Isle Drake Cosmetics` kept (a back-translator misreading).
