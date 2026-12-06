@@ -67,6 +67,8 @@ One wording catch with A: for Show Excluded Category turned **off**, "Your chang
 
 Without a decision the error stays. Recommendation A: it is the line watch and exclude already print in the same situation.
 
+**Krowi, 2026-12-06: "A, line for all five"** (Show Excluded Category turned off included).
+
 Decided by the session:
 - **The guard's moment** is `AreSpecialCategoriesLoaded`, the same one 2026-12-04's guards ask. The trees are filled later, at `IsCacheBuilt`, so Done when 4 checks that a rebuild in between shows nothing twice. If it does, the guard moves to `IsCacheBuilt` for the rebuilds, and the plan records why.
 - **A profile switch in the gap prints nothing.** It would print three lines for one click, and the end of the load builds the new profile's trees anyway. Only a player's own toggle prints decision 3's line. The guards go in `DrawSubCategories` and `ShowExcludedCategory`, and the line comes from the setters.
@@ -105,7 +107,7 @@ Revert the merge commit. Nothing is saved differently: no migration, no new save
 - Run only the suites the change can affect (`docs/sdlc-playbook.md`).
 
 ## Needs you
-- Decision 3 (1 and 2 answered), then the signature.
+- The signature (decisions 1 to 3 answered).
 - After that, only the release (107.2 or later), as always.
 
 The signature covers:
