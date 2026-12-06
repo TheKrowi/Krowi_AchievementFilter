@@ -476,11 +476,12 @@ function gameEnv.MetaRowHeight()
 end
 
 -- A frame of the suite's own, made on the first run and reused: with no tab buttons Blizzard's PanelTemplates_UpdateTabs
--- walks none, so the call changes nothing of Blizzard's; only the hooks on it run
+-- walks none, so the call changes nothing of Blizzard's; only the hooks on it run, other addons' too, so it has a name for
+-- a hook that reads one (taint review, 2026-12-06)
 local otherFrame
 function gameEnv.SetTabOnOtherFrame()
     if not otherFrame then
-        otherFrame = CreateFrame("Frame")
+        otherFrame = CreateFrame("Frame", "KrowiAF_TestTabFrame")
         otherFrame.numTabs = 0
     end
     PanelTemplates_SetTab(otherFrame, 1)
