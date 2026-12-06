@@ -523,12 +523,15 @@ function describe.Pins(state)
         return ("%s %d %s,%s %s"):format(point.PoiId and ("poi " .. point.PoiId) or "pin", point.MapId, tostring(point.X), tostring(point.Y), tostring(point.Title))
     end
     local parts = {}
-    local surges, siege = LaneOf(state, 8936), LaneOf(state, 7104)
-    local bars = surges and BarsOf(state, surges) or {}
-    local siegeBar = siege and BarsOf(state, siege)[1]
-    if not (bars[2] and siegeBar) then
-        tinsert(parts, "no bars to click")
-    else
+    -- in pcall, so the stand-ins go even when a step errors: left in place, a real Shift click would pin nothing
+    local ok, err = pcall(function()
+        local surges, siege = LaneOf(state, 8936), LaneOf(state, 7104)
+        local bars = surges and BarsOf(state, surges) or {}
+        local siegeBar = siege and BarsOf(state, siege)[1]
+        if not (bars[2] and siegeBar) then
+            tinsert(parts, "no bars to click")
+            return
+        end
         tinsert(parts, "going on: " .. Pinned(bars[1], "OnMouseUp"))
         tinsert(parts, "to come: " .. Pinned(bars[2], "OnMouseUp"))
         tinsert(parts, "lane: " .. Pinned(surges.Row.Hit, "OnClick"))
@@ -538,9 +541,12 @@ function describe.Pins(state)
         local second = Pinned(surges.Row.Hit, "OnClick") -- and back
         tinsert(parts, "edit mode: " .. (first == second and first or first .. ", " .. second))
         Click(State().EditButton, "OnClick")
-    end
+    end)
     shiftDown = false
     waypoint.GetCurrentActions = getActions
+    if not ok then
+        tinsert(parts, "error " .. tostring(err))
+    end
     return table.concat(parts, "; ")
 end
 
