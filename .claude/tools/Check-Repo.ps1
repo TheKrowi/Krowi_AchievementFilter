@@ -38,6 +38,9 @@
                                  read, as L["..."] or as a quoted enUS key in a file with an L[variable] lookup,
                                  has a line in every language
                                  (Localization/<lang>[.<Namespace>].lua or Shared.lua); "= true" counts; always tree-wide
+      locale-complete  [Error]   every enUS text of a namespace has a line in each language's file of that namespace,
+                                 except the keys Check-Repo.locale-skip lists (LocaleComplete.ps1, its fixtures
+                                 Test-LocaleComplete.ps1); "= true" counts; always tree-wide
       event-clock      [Error]   the event reminder and obtainability files (Features/EventReminders/, Data/Event*.lua,
                                  Data/TemporaryObtainable.lua) never call time(): they
                                  judge times by the realm's clock, GetServerTime(), which the sources use
@@ -713,6 +716,17 @@ if ($localeKeys.ContainsKey('enUS')) {
     }
 }
 Write-Timing 'feature-texts'
+
+# --- locale-complete: every enUS text has a line in every language ------------------------------------------------
+# Krowi, 2026-12-06 (docs/work/2026-12-06-translation-sweep): after the sweep every language has every phrase, so a new
+# or renamed text that skips a language fails here, not only a feature's. The rule is in LocaleComplete.ps1, so its
+# fixtures can run it (Test-LocaleComplete.ps1); keys nothing reads, and WrathClassic's dungeon names the game gives
+# outside Titan, are in Check-Repo.locale-skip. Always tree-wide: a removed line breaks a text nobody touched.
+. (Join-Path $PSScriptRoot 'LocaleComplete.ps1')
+foreach ($f in @(Get-LocaleCompleteFindings (Join-Path $root 'Localization') (Join-Path $PSScriptRoot 'Check-Repo.locale-skip') 'Localization')) {
+    Add-Finding 'locale-complete' 'Error' $f.Path $f.Line $f.Message
+}
+Write-Timing 'locale-complete'
 
 # --- options-templates: the options window draws Blizzard's Settings look without Blizzard's Settings code --------
 # Blizzard's category list keeps its selection in one file-level variable that every SettingsCategoryListTemplate

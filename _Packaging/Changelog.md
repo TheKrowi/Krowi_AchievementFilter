@@ -25,6 +25,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Include all on Excluded no longer reads "Clear all" in Chinese
+- German, French and Russian texts that said something else now read right, such as Paste to Chat, the Warband header color and the week ranges of a season
+- Old raid and dungeon names on Classic go by the game's own names in German and Russian, without a trailing space in German
 - Several Chinese option texts say what the option does again, such as the calendar button's horizontal and vertical position in Traditional Chinese, which were swapped
 - The Wowhead link in the right-click menu opens the Mists of Pandaria Classic page on Mists
 - Achievements with meta criteria or progress bars on Blizzard's own Achievements tab no longer show extra empty space below them on Mists

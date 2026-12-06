@@ -5,6 +5,15 @@ if not L then return end
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-05-26 20-54-05 ]] --
+L["EllesmereUI"] = true
+L["EllesmereUI Desc"] = [=[Jede der unten aufgeführten Optionen wird von EllesmereUI gesteuert und dient nur zur Information.
+
+Um diese zu ändern, gehe zu Spielmenü -> EllesmereUI -> Blizz UI Enhanced -> Blizzard Window Skins -> Third-Party Addons und schalte die gewünschte Option um.
+]=]
+L["EllesmereUI Skin Achievements"] = "Skin Achievements"
+L["EllesmereUI Skin Achievements Desc"] = [=[Wendet den EllesmereUI-Skin auf das Erfolgsfenster an.
+-> Blizz UI Enhanced -> Blizzard Window Skins -> Third-Party Addons]=]
+L["Tab Spacing Overwrite Desc"] = "Die Abstandseinstellung ist nicht aktiv, wenn {addon} aktiviert ist. Alle Reiter stehen 1 Pixel auseinander, passend zum restlichen {addon}-Skin."
 L["AchievementsTabFixes"] = "\"Erfolge\" Tab Korrekturen"
 L["AchievementsTabFixes Desc"] = "Dieses Plugin bietet einige Korrekturen für den Tab \"Erfolge\", die unten umgeschaltet werden können."
 L["Add To Right Click Menu"] = "Zum Rechtsklick-Menü hinzufügen "
@@ -52,6 +61,8 @@ L["Instance Achievement Tracker"] = true
 L["Instance Achievement Tracker Desc"] = "Dieses Plugin ermöglicht das Hinzufügen eines zusätzlichen Rechtsklick-Menüpunkts für {iat}."
 L["RenameExplorationDragonIslesCategory"] = "Umbenennen von Erkundung -> Kategorie Dracheninseln in Dragonflight"
 L["RenameExplorationDragonIslesCategory Desc"] = "Umbenennen von Erkundung -> Kategorie Dracheninseln in Dragonflight"
-L["Unsupported GW2_UI Desc"] = "Die derzeitige Version '{Version}' von GW 2 UI wird nicht unterstützt."
+L["Unsupported GW2_UI Desc"] = "Die derzeitige Version '{version}' von GW 2 UI wird nicht unterstützt."
 L["Zygor Guides Viewer"] = "Zygor Guides"
-L["Zygor Guides Viewer Desc"] = "Dieses Plugin fügt der Registerkarte \"Blizzard Achievements\" wieder die Lupen (Verlinkung zum Zygor Guides Addon) hinzu. Es gibt keine Optionen."
+L["Zygor Guides Viewer Desc"] = [=[Dieses Plugin fügt Erfolgen, für die es Guides gibt, ein Lupensymbol hinzu, in den neuen Reitern von {kaf} und denen von Plugins Dritter.
+
+Es gibt keine weiteren Optionen.]=]

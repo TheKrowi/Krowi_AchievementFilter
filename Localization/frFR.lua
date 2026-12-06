@@ -159,7 +159,7 @@ L["Aqir"] = true
 L["Aqir Invasions"] = "Invasions aqir"
 L["Arathi Basin"] = "Bassin Arathi"
 L["Archive Ambit"] = "Domaine des Archives"
-L["Are you sure you want to delete character?"] = "Êtes-vous sûr de vouloir supprimer le personnage ?"
+L["Are you sure you want to delete character?"] = "Êtes-vous sûr de vouloir supprimer {character} ? Ce personnage sera ajouté à nouveau si vous vous connectez avec lui. Si vous ne voulez plus voir ce personnage, cochez l'option {ignore}."
 L["Argent Tournament"] = "Tournoi d'Argent"
 L["Around the game"] = "Ailleurs dans le jeu"
 L["Ashran"] = "A’shran"
@@ -187,7 +187,7 @@ L["Awakened Raids"] = "Raids Éveillés"
 L["Awakening the Machine"] = "Réveiller la Machine"
 L["Azerothian Archives"] = "Archives d'Azeroth"
 L["Azsuna"] = true
-L["Azure Span"] = "Assaut de Fyrakka : Travée d'Azur"
+L["Azure Span"] = "Travée d'Azur"
 L["Azure Span: Next"] = "Travée d'Azur : Prochaine"
 L["Battle"] = "Bataille"
 L["Battle for Gilneas"] = "Bataille de Gilnéas"
@@ -198,7 +198,7 @@ L["Blizzard's tabs"] = "Onglets de Blizzard"
 L["BlizzCon"] = true
 L["Bosses"] = "Boss"
 L["Bound Silver"] = "Argent lié"
-L["Brackenhide Hollow"] = "Tempête élémentaire : Creux des Fougerobes"
+L["Brackenhide Hollow"] = "Creux des Fougerobes"
 L["Brawler's Guild"] = "Les bastonneurs"
 L["Breaknecking Races"] = "Courses effrénées"
 L["Brewfest"] = "Fête des Brasseurs"
@@ -299,7 +299,7 @@ L["Close On Earn Delay Desc"] = "Secondes d'attente avant de fermer une fenêtre
 L["Close On Earn Desc"] = "Ferme une fenêtre flottante quand vous obtenez son haut fait."
 L["Close Popout"] = "Fermer la fenêtre flottante"
 L["Close When Earned"] = "Fermer une fois obtenu"
-L["Cobalt Assembly"] = "Tempête élémentaire : L'assemblé du Cobalt"
+L["Cobalt Assembly"] = "L'assemblée du Cobalt"
 L["Coiled Nightmares"] = "Cauchemars annelés"
 L["Coldheart Interstitia"] = "Interstice Cœur-Algide"
 L["Collapse Chain"] = "Masquer les suites de Hauts-faits"
@@ -413,7 +413,7 @@ L["Dragon Glyphs"] = "Dracoglyphes"
 L["Dragon Isle Drake Cosmetics"] = "Drake des îles aux Dragons (cosmétique)"
 L["Dragon Isles"] = "Îles aux Dragons"
 L["Dragon Racing"] = "Course à dos de dragon"
-L["Dragonbane Keep"] = "Tempête élémentaire : Fléau-des-Dragons"
+L["Dragonbane Keep"] = "Fléau-des-Dragons"
 L["Dragonblight"] = "Désolation des dragons"
 L["Dragonflight (pre-patch)"] = "Dragonflight (pré-patch)"
 L["Dragonriding"] = "Vol à dos de dragon"
@@ -448,7 +448,7 @@ L["Enable trace info Desc"] = "Activer ou désactiver les informations de suivi"
 L["Enchanting"] = "Enchantement"
 L["End Time"] = "Heure de fin"
 L["Engineering"] = "Ingénierie"
-L["Error Tabs Order"] = "Erreur dans l'ordre des onglets."
+L["Error Tabs Order"] = "L'onglet {statistics} de {blizzard} ne peut pas être placé devant {guild}."
 L["Escalation"] = "Embrasement"
 L["Eternity's End"] = "La fin de l'éternité"
 L["Event Reminders"] = "Rappels d'événements"
@@ -741,7 +741,7 @@ L["ID"] = true
 L["Ignore"] = "Ignorer"
 L["Ignore Filters"] = "Ignorer les filtres"
 L["Ignore Filters Desc"] = "Ignorer tous les filtres et afficher tous les hauts faits dans la catégorie {category}"
-L["Imbu"] = "Tempête élémentaire : Imbou"
+L["Imbu"] = "Imbou"
 L["Import"] = "Importer"
 L["Import not an export"] = "Ceci n'est pas un export de personnage de {addonName}."
 L["Import own character"] = "C'est le personnage avec lequel vous êtes connecté. {addonName} tient ses hauts faits à jour de lui-même."
@@ -862,7 +862,7 @@ L["No characters found"] = "Aucun personnage trouvé•e"
 L["No data found"] = "Aucune donnée trouvée"
 L["No time data available"] = "Aucune donnée de temps disponible"
 L["Noblegarden"] = "Jardin des nobles"
-L["Nokhudon Hold"] = "Tempête élémentaire : Bastion Nokhudon"
+L["Nokhudon Hold"] = "Bastion Nokhudon"
 L["None"] = "Aucun"
 L["No-No"] = true
 L["Northrend Cup"] = "Coupe de Norfendre"
@@ -896,9 +896,9 @@ L["N'Zoth Assaults"] = "Assauts de N'Zoth"
 L["Objectives"] = "Objectifs"
 L["Objectives progress"] = "Progression des objectifs"
 L["Offsets"] = "Décalages"
-L["Ohn'ahran Plains"] = "Assaut de Fyrakka : Ohn'ahran"
+L["Ohn'ahran Plains"] = "Ohn'ahran"
 L["Ohn'ahran Plains: Next"] = "Plaines d'Ohn'ahran : Prochaine"
-L["Ohn'iri Springs"] = "Tempête élémentaire : Sources des Ohn'irs"
+L["Ohn'iri Springs"] = "Sources des Ohn'irs"
 L["Omnium Folio"] = "feuillet de l'Omnium"
 L["On Event Start"] = "Au démarrage de l'événement"
 L["On Login"] = "À la connexion"
@@ -970,7 +970,7 @@ L["Preview on Mouseover"] = "Aperçu au survol"
 L["Preview Reward"] = "Aperçu de récompense"
 L["Prey"] = "Traque"
 L["Primal Storms"] = "Tempêtes primordiales"
-L["Primalist Tomorrow"] = "Tempête élémentaire : L’avenir des Primalistes"
+L["Primalist Tomorrow"] = "L’avenir des Primalistes"
 L["Print map info"] = "Afficher les infos de la carte"
 L["Print map info Desc"] = "Afficher l’identifiant de la carte dans le chat"
 L["Print map info w/o reload"] = "Afficher les infos de la carte sans rechargement"
@@ -1015,7 +1015,7 @@ L["Reset position"] = "Réinitialiser la position"
 L["Reset position Desc"] = "Réinitialiser la {frame} à sa position par défaut."
 L["Reset view"] = "Réinitialiser la vue"
 L["Reset view on open"] = "Réinitialiser la vue à l'ouverture"
-L["Reset view on open Desc"] = "à l'ouverture, ferme toutes les catégories ouvertes et sélectionnez la première catégorie."
+L["Reset view on open Desc"] = "Ferme toutes les catégories et sélectionne le résumé."
 L["Resize Button on Mouseover"] = "Bouton de redimensionnement au survol"
 L["Return to Karazhan"] = "Retour à Karazhan"
 L["Return to the Forbidden Reach"] = "Retour aux confins Interdits"
@@ -1041,7 +1041,7 @@ L["River Rapids Route"] = "Descente des rapides"
 L["Ruby Lifeshrine Loop"] = "Boucle du sanctuaire de l’Essence rubis"
 L["Rydyr"] = true
 L["Sandstorms"] = "Tempêtes de sable"
-L["Scalecracker Keep"] = "Tempête élémentaire : Donjon Craquécaille"
+L["Scalecracker Keep"] = "Donjon Craquécaille"
 L["Screenshot Mode"] = "Mode capture d'écran"
 L["Screenshot Mode Desc"] = [=[Ajoute un fond noir sur tout l'écran de jeu. Seules les fenêtres nouvellement ouvertes seront visibles. Utile si vous voulez prendre des captures d'écran de vos hauts faits.
 
@@ -1104,7 +1104,7 @@ L["Show Date Completed Time"] = "Afficher l'heure de la date du Haut-fait"
 L["Show Date Completed Time Desc"] = [=[Afficher l'heure (heures, minutes et secondes) à laquelle le Haut-fait a été accomplie.
 Avertissement : Blizzard ne fourni pas cette information, donc seules les Haut-fait nouvellement obtenues auront ces données. Perdre vos fichiers, le dossier de "Saved Variables" ou le dossier WTF, réinitialisera cette information à l'heure par défaut de midi, 12h00:00. ]=]
 L["Show Excluded Category"] = "Afficher la catégorie masquée"
-L["Show Excluded Category Desc"] = [=[Afficher ou masquer la catégorie {exclus}.
+L["Show Excluded Category Desc"] = [=[Afficher ou masquer la catégorie {excluded}.
 
 Si la case est cochée, cette catégorie ne s'affichera que s'il y a effectivement des Hauts-faits exclues et que les filtres définis permettent de les afficher.
 
@@ -1127,7 +1127,7 @@ L["Show Icon on Achievements"] = "Afficher l'icône sur les hauts faits"
 L["Show Icon on Achievements Desc"] = "Affiche / masque une icône sur les hauts faits dont la récompense peut être prévisualisée. {previewReward} dans le menu du clic droit fonctionne toujours."
 L["Show Menu Button"] = "Afficher le bouton du menu"
 L["Show Menu Button Desc"] = "Affiche ou masque sur chaque haut fait un bouton qui ouvre son menu clic droit."
-L["Show Not Obtainable"] = "afficher {non disponible}"
+L["Show Not Obtainable"] = "Afficher {notObtainable}"
 L["Show Not Obtainable Desc"] = "Affiche ou masque les hauts faits {notObtainable} sur la barre de progression, en orange ceux que vous pourrez obtenir plus tard et en rouge ceux que vous ne pouvez plus obtenir."
 L["Show Objectives progress"] = "Afficher {objectivesProgress}"
 L["Show Objectives progress Desc"] = [=[Affiche ou masque {objectivesProgress}.
@@ -1140,9 +1140,9 @@ Si cette option est activée, le haut fait de l'autre faction sera affiché dans
 L["Show Other Faction Warband as Completed"] = "Afficher les haut faits de bataillons de l’autre faction comme terminées"
 L["Show Other Faction Warband as Completed Desc"] = [=[Certaines réussites sont spécifiques à une faction et liées au bataillon. Ces réussites peuvent apparaître comme accomplies sur un personnage d’une faction, mais non accomplies sur un personnage de l’autre faction.}
 
-{Lorsque cette option est cochée, les réussites liées au bataillon apparaîtront comme accomplies sur un personnage de l’autre faction si ce personnage a accompli la réussite dans l’autre faction.}
+Lorsque cette option est cochée, les réussites liées au bataillon apparaîtront comme accomplies sur un personnage de l’autre faction si ce personnage a accompli la réussite dans l’autre faction.}
 
-{Un exemple est la nécessité de {hordeIntro} et {allianceIntro} pour {warStories}, où {hordeIntro} n’apparaît comme accompli que sur les personnages de la Horde et {allianceIntro} uniquement sur ceux de l’Alliance.]=]
+Un exemple est la nécessité de {hordeIntro} et {allianceIntro} pour {warStories}, où {hordeIntro} n’apparaît comme accompli que sur les personnages de la Horde et {allianceIntro} uniquement sur ceux de l’Alliance.]=]
 L["Show Part of a chain"] = "Afficher {partOfAChain}"
 L["Show Part of a chain Desc"] = [=[Afficher / masquer {partOfAChain}.
 
@@ -1170,7 +1170,7 @@ Cela ne s'applique qu'aux réalisations {temporarilyObtainable} en raison d'év�
 L["Show Sub Categories"] = "Afficher les sous-catégories"
 L["Show Sub Categories Desc"] = [=[Afficher ou masquer les sous-catégories.
 
-Si cette option est activée, les hauts faits seront placés dans leurs sous-catégories d'origine au lieu d'être regroupés dans la seule catégorie {Catégorie}.]=]
+Si cette option est activée, les hauts faits seront placés dans leurs sous-catégories d'origine au lieu d'être regroupés dans la seule catégorie {category}.]=]
 L["Show Temporarily obtainable"] = "Afficher {temporarilyObtainable}"
 L["Show Temporarily obtainable Desc"] = [=[Affiche ou masque {temporarilyObtainable}.
 Lorsque l'option est coché et que le Haut-fait est {temporarilyObtainable}, cette information sera visible dans l'infobulle.]=]
@@ -1196,7 +1196,7 @@ L["Skitterer Xi'a"] = "Glisseur Xi'a"
 L["Skoldus Hall"] = "Salle de Skoldus"
 L["Skyriding Races"] = "Course de Vol dynamique"
 L["Skyrocketing Races"] = "Courses à réaction"
-L["Slagmire"] = "Tempête élémentaire : Slagmire"
+L["Slagmire"] = "Slagmire"
 L["Slayer's Rise"] = "Colline Meurtrière"
 L["Snap Distance"] = "Distance d'ancrage"
 L["Snap Distance Desc"] = "La distance, en pixels, à laquelle une fenêtre flottante déplacée doit approcher une autre avant de s'y accrocher."
@@ -1329,7 +1329,7 @@ L["Turn On or Off"] = "Activer ou désactiver"
 L["Tutorial"] = "Tutoriel"
 L["Tutorial Desc"] = "Ouvrir le tutoriel à l'ouverture"
 L["Twin Peaks"] = "Pics-Jumeaux"
-L["Tyrhold"] = "Tempête élémentaire : Bastion de Tyr"
+L["Tyrhold"] = "Bastion de Tyr"
 L["Uktulut Coaster"] = "Circuit d'Uktulut"
 L["Uncategorized"] = "Sans catégorie"
 L["Uncheck a tab to hide it. The arrows move it in the tab strip."] = "Décochez un onglet pour le masquer. Les flèches le déplacent dans la barre d'onglets."
