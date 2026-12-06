@@ -109,10 +109,12 @@ timelineTests.Scenarios = {
     -- island with its boss up, then gone, then the island left; away from the island without having seen it; its rewards
     -- claimed; and on the island 200 s after its start, inside the start countdown's margin. The line names the surge it
     -- shows (8938, or 8936, the next); the bars of 8938 lit, faded or checked; the name's Shift click pins. Before the
-    -- change every step gave "line 8938, 8938 lit, pin 8938"
+    -- change every step gave "line 8938, 8938 lit, pin 8938". A boss missing on one check, as on arriving before the
+    -- island's vignettes are in, ended the surge for the session until docs/work/2026-12-06-curse-surge-early-end's
+    -- follow-up: now it takes two checks 30 s apart (Krowi, 2026-12-06)
     {Name = "early-end", Kind = "EarlyEnd", RetailOnly = true,
-        Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938",
-        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938"},
+        Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938",
+        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
@@ -611,6 +613,8 @@ function describe.EarlyEnd()
         ClearEnded()
         Look("boss up")
         bossUp = false
+        Look("boss gone, first check")
+        clockOffset = 430
         Look("boss gone")
         onIsland, bossUp = false, true
         Look("left the island")
@@ -628,6 +632,14 @@ function describe.EarlyEnd()
         scheduler.EnsureData()
         clockOffset, onIsland, bossUp = 100, true, false
         Look("within 5 min")
+        -- a boss missing once (the island's vignettes not yet in after arriving), then there: no end
+        ClearEnded()
+        clockOffset, onIsland, bossUp = 400, true, false
+        Look("missing once")
+        clockOffset, bossUp = 410, true
+        Look("back")
+        clockOffset, bossUp = 440, false
+        Look("missing again")
     end)
     clockOffset, onIsland, bossUp, shiftDown = 0, false, true, false
     waypoint.GetCurrentActions = getActions

@@ -513,11 +513,17 @@ end
 -- [[ Surges over before their scheduled end (docs/work/2026-12-06-curse-surge-early-end): the scheduler gives a Curse
 -- Surge 30 minutes, but it is over once its boss is defeated. On The Coiled Isle the boss's vignette is there while it
 -- lives and gone after (Krowi, 2026-12-06: shown from anywhere on the island); from 5 minutes after the start, past the
--- start countdown of about 3, a surge going on without it is over, remembered for the session. Anywhere, a surge whose
+-- start countdown of about 3, a surge going on without it on two checks 30 s apart is over, remembered for the session,
+-- cut where it was first missed. Anywhere, a surge whose
 -- rewards the player claimed is over too. Read only while the window draws: no background job. ]] --
 
 local startMargin = 300
-local endedAt = {} -- [eventId] = {[start] = when the window saw its boss gone}
+-- A boss missing on one check is not enough: arriving on the island, the window can draw before the game has sent the
+-- island's vignettes. It takes a second check at least confirmAfter later with the boss still missing, and the cut
+-- stays at the first (Krowi, 2026-12-06)
+local confirmAfter = 30
+local endedAt = {} -- [eventId] = {[start] = when the window first saw its boss gone, confirmed}
+local missingSince = {} -- [eventId] = {[start] = when the window first saw its boss gone, not yet confirmed}
 
 -- "Ended" with when it was seen, "Claimed", or nil while the occurrence counts as going on
 local function Over(id, s)
@@ -541,9 +547,22 @@ local function CheckOccurrence(s, e, _, _, id)
     if not (place and place.BossVignettes) or s + startMargin > checkNow or e <= checkNow or Over(id, s) then
         return
     end
-    if source.OnMap(place.MapId) and not source.BossUp(place.BossVignettes) then
+    if not source.OnMap(place.MapId) then
+        return
+    end
+    local pending = missingSince[id]
+    local since = pending and pending[s]
+    if source.BossUp(place.BossVignettes) then
+        if since then
+            pending[s] = nil -- seen again: a first check that found it missing came too early
+        end
+    elseif not since then
+        missingSince[id] = pending or {}
+        missingSince[id][s] = checkNow
+    elseif checkNow - since >= confirmAfter then
+        pending[s] = nil
         endedAt[id] = endedAt[id] or {}
-        endedAt[id][s] = checkNow
+        endedAt[id][s] = since
     end
 end
 
@@ -1821,6 +1840,7 @@ end
 -- The timeline suite's early end scenario: forgets the surges seen over this session
 function timeline.ClearEndedForTest()
     wipe(endedAt)
+    wipe(missingSince)
 end
 
 function timeline.UseSourceForTest(model)
