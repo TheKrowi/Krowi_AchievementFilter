@@ -2,6 +2,11 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the translation sweep (2026-12-06, docs/work/2026-12-06-translation-sweep)
+
+- **140 locale keys nothing reads** (139 in the base namespace, `Alert System Overwrite Desc` in Plugins): no code file outside `Localization/` quotes them, and none is built at run time. Most are old event names that the event data now composes from parts (`Community Feast: Active`, `Assault on Azsuna`, `Fated Raids: Castle Nathria (EU)`), and race tracks; also `Tutorial`, `FixTabs`, `Show Date Completed Time` and `for achievement`. The list is in the work folder's `plan.md`. Removing them from enUS deletes them and their translations on CurseForge (`Sync-Localization.ps1 -Export -Delete`, which asks Krowi). Until then the sweep leaves them untranslated, and the `locale-complete` rule skips them.
+- **`Export to CSV Desc` has no English text**: enUS sets it to `true`, so the option's description is its own key in every language. deDE and frFR translated the key ("Als CSV exportieren – Beschreibung"). It needs a real enUS description, then translations.
+
 ## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 
 - **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
@@ -10,23 +15,20 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 
 - **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
 
-## From the deep dive (2026-12-04, signed off 2026-12-06)
+## From the deep dive (2026-12-04, signed off 2026-12-06, every work item done)
 
-The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`; its work items added rows 58 and 59. Krowi signed it off on 2026-12-06: each of its six work items is done or has a brief of its own, and the table's rows carry each finding's status.
+The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`; its work items added rows 58 to 61. Krowi signed it off on 2026-12-06, and all six of its work items are done (Krowi, 2026-12-06); the table's rows carry each finding's status.
 
-Done:
 1. **Ask before wiping data** (row 35): Krowi_Options [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19)), then [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/) ([#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465)) and Ignore in [docs/work/2026-12-05-data-manager](work/2026-12-05-data-manager/).
 2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, 50, 56's filter part): [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/) ([#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468)).
-3. **The small window bugs**, two of three: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)).
-4. **Three client fixes** (rows 46, 47, 48, with 58): [docs/work/2026-12-06-client-fixes](work/2026-12-06-client-fixes/). The Watch List and Excluded options are translated in esES, esMX, itIT, ptBR and koKR; the full translation sweep of those locales is a work item of its own.
+3. **The small window bugs**: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)), and the profile switch in [docs/work/2026-12-05-profile-switch](work/2026-12-05-profile-switch/) ([#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469)).
+4. **Error isolation** (rows 41, 42, 43): [docs/work/2026-12-06-error-isolation](work/2026-12-06-error-isolation/) ([#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476)).
+5. **Three client fixes** (rows 46, 47, 48, with 58): [docs/work/2026-12-06-client-fixes](work/2026-12-06-client-fixes/) ([#477](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/477)); the translation sweep that followed is [docs/work/2026-12-06-translation-sweep](work/2026-12-06-translation-sweep/).
+6. **The Transmog Sets taint** (row 44): [docs/work/2026-12-06-transmog-sets-taint](work/2026-12-06-transmog-sets-taint/) ([#485](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/485)).
 
-Open, each in its own work folder on its branch until it merges:
-- **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
-- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-error-isolation/brief.md), done through [#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476); its in-game runs go with the next release gate (Krowi, 2026-12-06).
-- **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
-- **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.
+Also done on the way: the special categories read before the data load (scope B, below) in [docs/work/2026-12-06-early-categories](work/2026-12-06-early-categories/) ([#478](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/478)).
 
-Not taken up: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The other rows wait for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stay as they are.
+Some in-game runs go with the next release gate (Krowi, 2026-12-06); each work folder's `plan.md` says which. Not taken up: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The other rows wait for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stay as they are.
 
 ## Outside this repo: the setup review's findings for the user settings and the kit (found 2026-11-27, docs/work/2026-11-27-setup-review)
 

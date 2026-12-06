@@ -4,9 +4,11 @@ All notable changes to this project will be documented in this file.
 ## 107.2
 ### Added
 - Event Timeline, a window with the coming hours of every repeating event whose times the addon knows and the holidays on or near, with their achievements; open it with the clock button at the top of the achievement window, a side button's right-click menu, the options, Shift + Left click on the minimap icon, /kaftimeline or a key binding; Shift + Left click on a Curse Surge puts a map pin on its place; a Curse Surge whose boss is down shows as over while you are on The Coiled Isle, and one you did gets a check mark
+- Open Collections Journal setting for the right-click menu's Transmog Sets, to print the set's link in chat instead of opening the window
 
 ### Changed
 - Event reminders no longer remind you before the Community Feast, Time Rifts, the Superbloom, the Big Dig and Siege on Dragonbane Keep start; the Event Timeline shows when they come
+- With BetterWardrobe on Mists, transmog links in chat now work as they do without this addon
 - Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category, Summary and world map tooltips say how many of each
 - The Data Manager is now a section of the options window, under Achievement window, and clicking the achievement points still opens it; the help pane explains each column
 - Ignoring a character in the Data Manager now deletes only its saved progress; its earned dates and points stay
@@ -15,9 +17,17 @@ All notable changes to this project will be documented in this file.
 - Clear all on the Watch List and Include all on Excluded now ask first
 - Copy From and Reset Profile now ask first, as Delete a Profile does
 - The Watch List and Excluded options are now translated in Spanish, Italian, Portuguese and Korean
+- Traditional Chinese is now complete, and old raids and dungeons go by the game's own names in Chinese
+- Brazilian Portuguese is now complete, plugin options and old raid names on Mists included
+- Spanish (Spain) and Spanish (Latin America) are now complete, plugin options and old raid names on Mists included
+- Italian is now complete, plugin options and old raid names on Mists included
+- Korean is now complete, plugin options and old raid names on Mists included
 
 ### Fixed
 - Include all on Excluded no longer reads "Clear all" in Chinese
+- German, French and Russian texts that said something else now read right, such as Paste to Chat, the Warband header color and the week ranges of a season
+- Old raid and dungeon names on Classic go by the game's own names in German and Russian, without a trailing space in German
+- Several Chinese option texts say what the option does again, such as the calendar button's horizontal and vertical position in Traditional Chinese, which were swapped
 - The Wowhead link in the right-click menu opens the Mists of Pandaria Classic page on Mists
 - Achievements with meta criteria or progress bars on Blizzard's own Achievements tab no longer show extra empty space below them on Mists
 - Switching tabs in the Character or Friends window no longer resizes the achievement window on Titan Reforged

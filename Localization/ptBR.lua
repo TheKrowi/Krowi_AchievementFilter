@@ -7,7 +7,363 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["(pre-patch)"] = "(pré-patch)"
+L["Abyss Anglers"] = "Pescadores do Abismo"
+L["Achievement window height offset"] = "Ajuste da altura da janela de conquistas"
+L["Achievements width offset"] = "Ajuste da largura das conquistas"
+L["Add addon name to world map icon Desc"] = "Adiciona '{addonName}' à parte inferior da dica ao passar o mouse sobre o ícone."
+L["Add to / Remove from Watch List"] = "Adicionar à / Remover da Lista de observação"
+L["Always Show Completed"] = "Sempre Mostrar Concluídas"
+L["Always show realm Desc"] = "Mostra sempre o reino do personagem, mesmo que ele esteja no mesmo reino que este personagem."
+L["Ashran"] = "Ashran"
+L["Auto number of summary achievements"] = "Número automático de conquistas no resumo"
+L["Auto number of summary achievements Desc"] = "Ajusta automaticamente o número de conquistas mostradas para que nenhuma barra de rolagem apareça."
+L["Awakened Raids"] = "Raides Despertas"
+L["Broken Throne"] = "Trono Partido"
+L["Calendar button horizontal position Desc"] = "Ajusta a posição horizontal do {calendarButton}."
+L["Calendar button vertical position Desc"] = "Ajusta a posição vertical do {calendarButton}."
+L["Categories width offset"] = "Ajuste da largura das categorias"
+L["Categories width offset Desc"] = [=[Define a largura que será adicionada ou subtraída da largura padrão das categorias.
+
+Este valor pode ser alterado com a janela de conquistas aberta e uma das guias adicionadas por {addonName} selecionada. Isso pode ter um impacto (1) no jogo.
+
+(1) Quedas de FPS e travamentos ao ajustar o valor, NÃO durante o uso normal do addon]=]
+L["Center Header"] = "Centralizar Cabeçalho"
+L["Center header"] = "Centralizar cabeçalho"
+L["Center Header Desc"] = "Centraliza o nome da conquista no botão da conquista."
+L["Center header Desc"] = "Mantém o cabeçalho centralizado na janela de conquistas."
+L["Challenges"] = "Desafios"
+L["Character / Account wide"] = "Personagem / Toda a conta"
+L["Character only"] = "Somente personagem"
+L["Class Halls"] = "Salões de Classe"
+L["Clear search field on Right Click"] = "Limpar campo de busca com Clique Direito"
+L["Clear search field on Right Click Desc"] = "Ativa / desativa a limpeza do campo de busca ao clicar com o botão direito nele."
+L["Coiled Nightmares"] = "Coiled Nightmares"
+L["Collapse Chain"] = "Recolher Sequência"
+L["Compact Achievements"] = "Conquistas Compactas"
+L["Compact Achievements Desc"] = "Mostra as conquistas com 2/3 do tamanho, como as conquistas do resumo."
+L["Completion"] = "Conclusão"
+L["Criteria Behaviour"] = "Comportamento dos Critérios"
+L["Criteria Behaviour Desc"] = [=[Define como um critério com texto longo demais se comporta.
+
+|T:1:8|t- {overflow}: O texto é exibido normalmente e simplesmente transborda. Isso pode sobrepor textos.
+|T:1:8|t- {truncate}: Corta o texto e mostra '…' no final.
+|T:1:8|t- {flexible}: Critérios com textos longos demais são colocados em uma nova linha. Os outros critérios são exibidos em duas colunas.]=]
+L["Criteria is Completed Desc"] = "Mostra os critérios da conquista mesmo que já estejam concluídos."
+L["Cross-Expansion"] = "Entre Expansões"
+L["Current Obtainable"] = "Obtenível Atualmente"
+L["Curse Surges"] = "Curse Surges"
+L["Daggerspine Point"] = "Ponto de Espinhadaga"
+L["Debug Desc"] = "Cada uma das opções abaixo está disponível para fins de depuração e teste. Use por sua conta e risco!"
+L["Dragon Glyphs"] = "Glifos de Dragão"
+L["Dragonriding"] = "Dracoequitação"
+L["Dragonriding Races"] = "Corridas de Dracoequitação"
+L["Dreamsurges"] = "Dreamsurges"
+L["Enable debug info"] = "Ativar informações de depuração"
+L["Enable debug info Desc"] = "Ativa / desativa as informações de depuração."
+L["Enable Tab Priority"] = "Ativar Prioridade de Guias"
+L["Enable Tab Priority Desc"] = "Ativa a função de prioridade de guias."
+L["Enable taint diagnostics"] = "Ativar diagnóstico de taint"
+L["Enable taint diagnostics Desc"] = "Mantém um pequeno registro de diagnóstico, de tamanho limitado, nas Saved Variables para ajudar a encontrar os raros erros Lua de taint que mencionam o nome deste addon. Apenas leitura, não altera nenhum comportamento do jogo."
+L["Enable trace info"] = "Ativar informações de rastreamento"
+L["Enable trace info Desc"] = "Ativa / desativa as informações de rastreamento."
+L["Escalation"] = "Conflito Iminente"
+L["Exclude Excluded achievements"] = "Excluir conquistas Excluídas"
+L["Exclude Excluded achievements Desc"] = "Exclui / inclui as conquistas Excluídas dos / nos resultados da busca."
+L["Export Criteria"] = "Exportar Critérios"
+L["Export Criteria Desc"] = "Exporta os critérios das conquistas para as Saved Variables. Usado para adicionar novo conteúdo."
+L["Export Missing Achievements"] = "Exportar Conquistas Ausentes"
+L["Export Missing Achievements Desc"] = "Exporta as conquistas ausentes. Esta é uma função de depuração e não deve ser usada."
+L["Export Removed Achievements"] = "Exportar Conquistas Removidas"
+L["Export Removed Achievements Desc"] = "Exporta as conquistas removidas. Esta é uma função de depuração e não deve ser usada."
+L["Export Taint Diagnostics"] = "Exportar Diagnóstico de Taint"
+L["Export Taint Diagnostics Desc"] = "Copia o registro de diagnóstico coletado para erros de taint que mencionam o nome deste addon. Compartilhe-o se for solicitado ao relatar esse erro."
+L["Export to CSV"] = "Exportar para CSV"
+L["Faction Icon Transparency"] = "Transparência do Ícone de Facção"
+L["Faction Icon Transparency Desc"] = "Define a transparência do ícone de facção, sendo 0 totalmente transparente e 1 totalmente opaco."
+L["Firestorms"] = "Firestorms"
+L["First day of the week Desc"] = "Define o primeiro dia da semana que o calendário deve usar."
+L["Flexible"] = "Flexível"
+L["Flowing Pandaren Spirit"] = "Espírito Pandaren Fluido"
+L["Force two columns"] = "Forçar duas colunas"
+L["Force two columns Desc"] = "Ativa / desativa o algoritmo que força duas colunas de objetivos da conquista. Quando ativado, se apenas uma coluna de objetivos fosse mostrada porque o texto de um ou mais objetivos é longo demais, uma segunda coluna é forçada com base nas outras configurações."
+L["Force two columns threshold"] = "Limite para forçar duas colunas"
+L["Force two columns threshold Desc"] = "Define o número de critérios que a conquista deve ter antes de forçarmos uma segunda coluna quando normalmente apenas uma seria mostrada."
+L["from the start of"] = "desde o início de"
+L["Future Obtainable"] = "Obtenível no Futuro"
+L["Garrisons Update"] = "Atualização das Guarnições"
+L["Ghosts of K'aresh"] = "Ghosts of K'aresh"
+L["Hard"] = "Difícil"
+L["Header"] = "Cabeçalho"
+L["Heroic World Tier"] = "Heroic World Tier"
+L["Hide Date Completed"] = "Ocultar data de conclusão"
+L["Hide Date Completed Desc"] = "Oculta a data em que a conquista foi concluída."
+L["Hide Not Earned By if current character earned the achievement"] = "Ocultar {notEarnedBy} se o personagem atual obteve a conquista"
+L["Hide Not Earned By if current character earned the achievement Desc"] = "Oculta a seção {notEarnedBy} se o personagem atual obteve a conquista. A seção {earnedBy} continua sendo mostrada normalmente."
+L["HousingDecor"] = "Decoração de Moradia"
+L["Icon Left click"] = "para abrir a janela de conquistas."
+L["Icon Right click"] = "para Opções."
+L["Imbu"] = "Imbu"
+L["Indentation"] = "Recuo"
+L["Indentation Desc"] = "Define o tamanho do recuo das subcategorias."
+L["is"] = "é"
+L["Kafi"] = "Kafi"
+L["Keep current character"] = "Manter personagem atual"
+L["Keep current character Desc"] = "Mantém o personagem atual na lista de personagens da dica, mesmo que ele fosse cortado da lista pelo {maxNumChar}."
+L["KeystoneResilience"] = "Resiliência de Pedra-chave"
+L["Layout"] = "Layout"
+L["Left"] = "Esquerda"
+L["Left click"] = "Clique esquerdo"
+L["Legion Remix"] = "Legion Remix"
+L["Legion: Remix"] = "Legion: Remix"
+L["Leveling"] = "Evolução de Nível"
+L["Lingering Shadows"] = "Sombras duradouras"
+L["Load Tracking Achievements"] = "Carregar Conquistas de Rastreamento"
+L["Load Tracking Achievements Desc"] = "Carrega as conquistas marcadas como conquistas de rastreamento, normalmente invisíveis para o jogador. Isso também permite buscá-las e vê-las na janela de conquistas."
+L["Localizations"] = "Traduções"
+L["Lock month"] = "Travar mês"
+L["Lock month Desc"] = "Mantém o último mês mostrado como o mês a exibir ao abrir o calendário novamente depois de fechado."
+L["Lock month when closed by achievement"] = "Travar mês quando fechado por conquista"
+L["Lock month when closed by achievement Desc"] = "Mantém o último mês mostrado como o mês a exibir ao abrir o calendário novamente depois de fechado ao clicar em uma conquista na lateral."
+L["Lucky Yi"] = "Lucky Yi"
+L["Make windows movable"] = "Tornar janelas móveis"
+L["Make windows movable Desc"] = [=[Torna a janela de conquistas, a visão do calendário e o gerenciador de dados móveis/fixos.
+
+Quando marcado, manter o botão esquerdo do mouse pressionado move a janela de conquistas. Funciona no cabeçalho e nas bordas.]=]
+L["Maximum number of characters Desc"] = "Define o número máximo de personagens a mostrar na dica."
+L["Merge Small Categories"] = "Mesclar Categorias Pequenas"
+L["Merge small categories threshold"] = "Limite para mesclar categorias pequenas"
+L["Merge small categories threshold Desc"] = [=[Categorias com um número de conquistas menor que este número são mescladas à categoria pai.
+
+Somente categorias predefinidas podem ser mescladas (principalmente subcategorias de zonas). Isso pode ter um impacto (1) no jogo.
+
+(1) Quedas de FPS e travamentos ao ajustar o valor, NÃO durante o uso normal do addon]=]
+L["Micro Button"] = "Micromenu"
+L["Minimum characters to search"] = "Mínimo de caracteres para buscar"
+L["Minimum characters to search Desc"] = [=[Define o número de caracteres necessários para começar a buscar conquistas que correspondam à pesquisa.
+Quanto menor o número, maior o impacto (1) no jogo.
+
+(1) Quedas de FPS e travamentos durante a busca]=]
+L["Mouse Wheel Scroll Speed Desc"] = "Define o número de {items} rolados ao clicar nos botões para cima/para baixo da barra de rolagem ou girar a roda do mouse."
+L["Movable"] = "Móvel"
+L["never obtainable"] = "nunca obtenível"
+L["Next from startDate until endDate"] = "Próximo de {startDate} até {endDate}"
+L["Next occurrence unknown"] = "Próxima ocorrência desconhecida"
+L["Nightfall"] = "Ocaso"
+L["Nightmare"] = "Pesadelo"
+L["Nitun"] = "Nitun"
+L["No achievements are available with the current set of filters"] = "Nenhuma conquista disponível com o conjunto atual de filtros"
+L["No data found"] = "Nenhum dado encontrado"
+L["No-No"] = "No-No"
+L["Not Earned By"] = "Não Obtido por"
+L["Not earned by:"] = "Não obtido por:"
+L["Not Obtainable"] = "Não Obtenível"
+L["Not part of set"] = "Não faz parte do conjunto"
+L["not yet on this game version"] = "ainda não nesta versão do jogo"
+L["NotCategorized"] = "Sem Categoria"
+L["Number of Earned By characters"] = "Número de personagens em {earnedBy}"
+L["Number of Earned By characters Desc"] = [=[Define o número de personagens exibidos que obtiveram a conquista.
+
+Definir como 0 desativa esta função.]=]
+L["Number of Most progress characters"] = "Número de personagens com mais progresso"
+L["Number of Most progress characters Desc"] = [=[Define o número de personagens exibidos que têm progresso na conquista.
+
+Definir como 0 desativa esta função.]=]
+L["Number of Not Earned By characters"] = "Número de personagens em {notEarnedBy}"
+L["Number of Not Earned By characters Desc"] = [=[Define o número de personagens exibidos que não obtiveram a conquista.
+
+Definir como 0 desativa esta função.]=]
+L["Number of search previews"] = "Número de prévias da busca"
+L["Number of search previews Desc"] = "Define o número de conquistas mostradas como prévia da lista completa de conquistas encontradas."
+L["Number of summary achievements"] = "Número de conquistas no resumo"
+L["Number of summary achievements Desc"] = "Define o número de conquistas mostradas na visão de resumo de cada guia."
+L["Number of Temporarily obtainable lines Desc"] = "Define o número de linhas mostradas para conquistas {temporarilyObtainable} se houve mais de um momento para obter a conquista."
+L["Objectives progress"] = "Progresso dos objetivos"
+L["Offsets"] = "Deslocamentos"
+L["only obtainable by one player"] = "obtível por apenas um jogador"
+L["Only search filtered achievements"] = "Buscar só conquistas filtradas"
+L["Only search filtered achievements Desc"] = "Busca apenas as conquistas visíveis com os filtros definidos."
+L["Order"] = "Ordem"
+L["Other wings"] = "Outras alas"
+L["Overflow"] = "Transbordar"
+L["Pandaren"] = "Pandaren"
+L["Past Obtainable"] = "Obtível no passado"
+L["Plugins"] = "Plugins"
+L["Primalist Tomorrow"] = "Primalist Tomorrow"
+L["Print map info"] = "Exibir info do mapa"
+L["Print map info Desc"] = "Exibe o ID do mapa no chat"
+L["Print map info w/o reload"] = "Exibir info do mapa sem recarregar"
+L["Print map info w/o reload Desc"] = "Exibe diretamente, sem precisar recarregar"
+L["Rage of the Firelands"] = "Rage of the Firelands"
+L["Rated"] = "Ranqueada"
+L["Rebind Micro Button"] = "Reatribuir Microbotão"
+L["Rebind Micro Button Desc"] = "Faz o microbotão de Conquistas abrir uma aba diferente da padrão."
+L["Recently Added"] = "Adicionadas recentemente"
+L["Remember frame position"] = "Lembrar posição de {frame}"
+L["Remember frame position Desc"] = "Lembra a posição de {frame}. Isso mantém {frame} na última posição conhecida na próxima vez que você entrar."
+L["Remix: Mists of Pandaria"] = "Remix: Mists of Pandaria"
+L["RemixBronze"] = "Bronze do Remix"
+L["RemixInfiniteKnowledge"] = "Conhecimento Infinito do Remix"
+L["Requires"] = "Requer"
+L["Researchers Under Fire"] = "Researchers Under Fire"
+L["Reset Faction Filters"] = "Resetar filtros de facção"
+L["Reset Faction Filters Desc"] = [=[Reseta / mantém os filtros de facção.
+
+Isso significa que, ao entrar, por exemplo, com um personagem da {alliance} e qualquer um dos filtros de facção {neutral}, {alliance} ou {horde} estiver marcado / desmarcado, apenas os filtros de facção {neutral} e {alliance} ficarão marcados e o filtro de facção {horde} ficará desmarcado.
+
+Isso é recomendado quando você alterna muito entre {alliance} e {horde}.]=]
+L["Reset position Desc"] = "Devolve {frame} à posição padrão."
+L["Reset view"] = "Resetar visualização"
+L["Reset view on open"] = "Resetar visualização ao abrir"
+L["Reset view on open Desc"] = "Recolhe todas as categorias e seleciona o resumo."
+L["Return to Karazhan"] = "Retorno a Karazhan"
+L["Return to the Forbidden Reach"] = "Return to the Forbidden Reach"
+L["Revelations"] = "Revelações"
+L["Reverse Sort"] = "Inverter ordenação"
+L["Rewards"] = "Recompensas"
+L["Right"] = "Direita"
+L["Right click"] = "Clique direito"
+L["Rydyr"] = "Rydyr"
+L["Sandstorms"] = "Tempestades de areia"
+L["Scalecracker Keep"] = "Bastilha Quebrescama"
+L["Screenshot Mode"] = "Modo captura de tela"
+L["Screenshot Mode Desc"] = [=[Adiciona um quadro preto acima de tudo. Apenas janelas abertas depois ficam visíveis. Usado para tirar capturas de tela.
+
+É preciso recarregar para remover o quadro preto!]=]
+L["Search Criteria"] = "Buscar critérios"
+L["Search Descriptions"] = "Buscar descrições"
+L["Search field"] = "Campo de busca"
+L["Search Ids"] = "Buscar IDs"
+L["Search preview"] = "Prévia da busca"
+L["Search Rewards"] = "Buscar recompensas"
+L["season from startDate"] = "{season} (a partir de {startDate})"
+L["season from startDate until endDate"] = "{season} ({startDate} - {endDate})"
+L["season until endDate"] = "{season} (até {endDate})"
+L["Seasonal"] = "Sazonal"
+L["Second column threshold"] = "Limite para segunda coluna"
+L["Second column threshold Desc"] = "Conquistas com mais objetivos que este número são mostradas em duas colunas em vez de uma."
+L["Seeds of Renewal"] = "Seeds of Renewal"
+L["Select achievements to see your browsing history"] = "Selecione conquistas para ver seu histórico de navegação"
+L["Set Keybind"] = "Definir atalho"
+L["Set Keybind Desc"] = "Define o atalho da aba selecionada como 'Y'. Isso remove todas as outras ações atribuídas a 'Y'. Outros atalhos podem ser definidos nas {keyBindings} normais."
+L["Shadows of Argus"] = "Shadows of Argus"
+L["Shift"] = "Shift"
+L["Shipyard"] = "Estaleiro"
+L["Show Added in version"] = "Mostrar {addedInVersion}"
+L["Show Added in version Desc"] = [=[Mostra / oculta {addedInVersion}.
+
+Quando marcado, a versão do jogo em que a conquista foi adicionada fica visível na dica.]=]
+L["Show All Results in Category"] = "Mostrar todos os resultados em uma categoria"
+L["Show All Results in Category Desc"] = "Mostra todos os resultados da busca em uma categoria que permanece durante esta sessão."
+L["Show Criteria"] = "Mostrar critérios"
+L["Show Criteria Desc"] = "Mostra os critérios de conquista nas unidades necessárias para uma conquista (por exemplo, /love {criteria} para {achievement})."
+L["Show Criteria If"] = "Mostrar critérios se"
+L["Show current character icons"] = "Mostrar ícones do personagem atual"
+L["Show current character icons Desc"] = [=[Mostra / oculta os ícones do personagem atual.
+
+Quando marcado, um segundo ícone aparece na frente das conquistas de {partOfAChain} e {requiredFor}, indicando o progresso do personagem atual.]=]
+L["Show Faction Faction Icon"] = "Mostrar ícone da facção {faction}"
+L["Show Faction Faction Icon Desc"] = "Mostra o ícone da facção {faction} na conquista se apenas jogadores da {faction} puderem obtê-la."
+L["Show faction icon"] = "Mostrar ícone de facção"
+L["Show faction icon Desc"] = "Mostra um ícone de facção na frente do nome do personagem."
+L["Show Objectives progress"] = "Mostrar {objectivesProgress}"
+L["Show Objectives progress Desc"] = [=[Mostra / oculta {objectivesProgress}.
+
+Quando marcado, {objectivesProgress} da conquista fica visível na dica.]=]
+L["Show Other faction"] = "Mostrar outra facção"
+L["Show Other faction Desc"] = [=[Mostra / oculta {otherFaction}.
+
+Quando marcado e se disponível, a conquista da outra facção fica visível na dica. Isso pode deixar mais claro por que seu novo personagem da Horda tem certas conquistas se antes você só jogou na Aliança.]=]
+L["Show Part of a chain"] = "Mostrar {partOfAChain}"
+L["Show Part of a chain Desc"] = [=[Mostra / oculta {partOfAChain}.
+
+Quando marcado, a cadeia da qual a conquista faz parte fica visível na dica.]=]
+L["Show placeholders filter"] = "Mostrar filtro de espaços reservados"
+L["Show placeholders filter Desc"] = [=[Mostra / oculta o filtro de espaços reservados nos filtros. Ele serve para mostrar conquistas que ainda não estão no jogo.
+
+Pode conter spoilers se ativado!]=]
+L["Show Required for"] = "Mostrar {requiredFor}"
+L["Show Required for Desc"] = [=[Mostra / oculta {requiredFor}.
+
+Quando marcado, a conquista que exige que a conquista selecionada seja concluída fica visível na dica.]=]
+L["Show Rewards Desc"] = [=[Mostra / oculta {rewards}.
+
+Quando marcado, os tipos de recompensa da conquista ficam visíveis na dica.]=]
+L["Show Start Time & End Time"] = "Mostrar {startTime} e {endTime}"
+L["Show Start Time & End Time Desc"] = [=[Mostra / oculta {startTime} e {endTime}.
+
+Quando marcado e a conquista for {temporarilyObtainable}, o início e o fim do período em que a conquista pode ser obtida ficam visíveis na dica.
+
+Isso só vale para conquistas {temporarilyObtainable} por causa de eventos do calendário.]=]
+L["Show Temporarily obtainable"] = "Mostrar {temporarilyObtainable}"
+L["Show Temporarily obtainable Desc"] = [=[Mostra / oculta {temporarilyObtainable}.
+
+Quando marcado e a conquista for {temporarilyObtainable}, essa informação fica visível na dica.]=]
+L["Show Temporarily obtainable Icon"] = "Mostrar ícone de {tempObt}"
+L["Show Temporarily obtainable Icon Desc"] = "Mostra / oculta um ícone extra na conquista quando ela é apenas {tempObt}."
+L["Show Warband Icon"] = "Mostrar ícone de {warband}"
+L["Show Warband Icon Desc"] = "Mostra / oculta um ícone extra na conquista quando ela é uma conquista de {warband}."
+L["Show world map icon"] = "Mostrar ícone no mapa-múndi"
+L["Show world map icon Desc"] = "Mostra / oculta o ícone no mapa-múndi."
+L["Side Window"] = "Janela lateral"
+L["Siege on Dragonbane Keep"] = "Cerco à Bastilha de Ruína Dragônica"
+L["Snowstorms"] = "Nevascas"
+L["Sort priority"] = "Prioridade de ordenação"
+L["Southshore vs. Tarren Mill"] = "Serraria Tarren vs Costa Sul"
+L["Special Categories"] = "Categorias especiais"
+L["Specials"] = "Especiais"
+L["Ta's Pet Collection"] = "Ta's Pet Collection"
+L["Tab"] = "Aba"
+L["tab"] = "aba"
+L["Tab Priority"] = "Prioridade de aba"
+L["Tab Priority Desc"] = "Quando ativado, ao clicar em uma conquista de qualquer lugar para ir até ela, a aba priorizada é usada primeiro para procurar a conquista e a janela abre nessa aba. Se a conquista não estiver nessa aba, as regras padrão se aplicam."
+L["Temporarily obtainable"] = "Obtível temporariamente"
+L["temporarily obtainable"] = "obtível temporariamente"
+L["Temporarily obtainable Header Colors"] = "Cores de cabeçalho de {tempObt}"
+L["Temporarily obtainable Header Colors Desc"] = "Quando ativado, as cores padrão de cabeçalho laranja e azul ganham verde, amarelo e vermelho, indicando respectivamente que a conquista pode ser obtida agora, poderá ser obtida no futuro ou não pode mais ser obtida."
+L["Temporarily Obtainable Text"] = "{isWillBeWas}{neverOnceTempObt}{startText}{startDetail}{endText}{endDetail}"
+L["The Arcantina"] = "The Arcantina"
+L["The Curse of Ula'tek"] = "A Maldição de Ula'tek"
+L["The Entitled"] = "Os Titulados"
+L["The Warning"] = "O Aviso"
+L["This character's class has no transmog set that meet the requirements."] = "A classe deste personagem não tem conjunto de transmogrificação que atenda aos requisitos."
+L["Thundering Pandaren Spirit"] = "Espírito Pandaren Trovejante"
+L["Thunderstorms"] = "Tempestades de raios"
+L["Time Limited"] = "Tempo limitado"
+L["Title"] = "Título"
+L["Toggle"] = "Alternar"
+L["Toggle Tracking"] = "Alternar rastreamento"
+L["Toggle window once opened"] = "Alternar janela depois de aberta"
+L["Toggle window once opened Desc"] = "Na primeira vez que a janela de conquistas é aberta, abre a janela na aba correta e seleciona o resumo. Da segunda vez em diante, seja qual for o atalho usado, abre a última visualização."
+L["Tol Barad"] = "Tol Barad"
+L["Torghast"] = "Torghast"
+L["Track achievement browsing history"] = "Registrar histórico de navegação de conquistas"
+L["Track achievement browsing history Desc"] = [=[Quando ativado, mostra um botão de voltar e avançar no cabeçalho da janela de conquistas.
+
+Isso permite navegar pelo histórico das conquistas selecionadas, assim como seu navegador faz com os sites visitados.]=]
+L["Truncate"] = "Truncar"
+L["Uncategorized"] = "Sem categoria"
+L["up until the start of"] = "até o início de"
+L["Vertical position"] = "Posição vertical"
+L["Warband Header Color"] = "Cores de cabeçalho de {warband}"
+L["Warband Header Color Desc"] = [=[Quando desativado, a cor azul padrão do cabeçalho é substituída pela cor laranja padrão.
+Recomendado ativar {warbandIcon}.
+]=]
+L["WarbandCampsite"] = "Acampamento do Bando de Guerra"
+L["was"] = "era"
+L["week weekNumber of season"] = "semana {weekNumber} de {season}"
+L["weeks firstWeek to lastWeek of season"] = "semanas {firstWeek} a {lastWeek} de {season}"
+L["When achievement completed"] = "Quando a conquista for concluída"
+L["When achievement completed Desc"] = [=[Mostra / oculta {objectivesProgress} quando a conquista for concluída.
+
+Quando marcado, {objectivesProgress} das conquistas fica visível na dica, esteja a conquista concluída ou não.]=]
+L["Whispering Pandaren Spirit"] = "Espírito Pandaren Sussurrante"
+L["will be"] = "será"
+L["Winds of Mysterious Fortune"] = "Ventos da Fortuna Misteriosa"
+L["World Map Button"] = "Botão do mapa-múndi"
 L["Feature Failed Help"] = "A função {feature} não pôde ser iniciada. Por favor, relate isso, com os erros de Lua do BugSack."
+L["Open Collections Journal"] = "Abrir Coleções"
+L["Open Collections Journal Desc"] = "Abre o conjunto na janela de Coleções da Blizzard quando você clica nele. Desative isto se aparecerem erros depois de usá-lo. O link do conjunto é então mostrado no chat, e clicar nele abre o conjunto sem erros."
 L["Clear all Question Character"] = "Remover todas as conquistas da {watchList} deste personagem?"
 L["Clear all Question Account"] = "Remover todas as conquistas da {watchList} de toda a conta?"
 L["Include all Question"] = "Incluir novamente todas as conquistas excluídas?"
@@ -117,7 +473,7 @@ L["Achievement points tooltip"] = "Dica dos pontos de conquista"
 L["Achievement shown temporarily"] = "Esta Conquista está sendo exibida temporariamente porque não corresponde a nenhum dos filtros definidos"
 L["Achievement was Not Earned by Me"] = "Conquista não foi obtida por mim"
 L["Achievement was Not Earned by Me Desc"] = "Mostrar os Critérios da Conquista se ela ainda não foi obtida pelo personagem atual. Isso permite maior controle se você joga com vários personagens."
-L["Achievement Window"] = "Aba de Conquistas"
+L["Achievement Window"] = "Janela de Conquistas"
 L["Achievement window"] = "Janela de Conquistas"
 L["Achievement window height offset Desc"] = "A altura que será adicionada ou removida da altura padrão da janela de conquistas. Esse valor pode ser ajustado enquanto a janela de conquistas estiver aberta e uma das abas adicionadas pelo {addonName} estiver selecionada. Isso pode ter um impacto (1) no jogo. (1) Quedas de FPS e travamentos podem ocorrer ao ajustar o valor, mas NÃO durante o uso normal do addon"
 L["Achievements"] = "Conquistas"
@@ -147,7 +503,7 @@ L["Aqir"] = true
 L["Aqir Invasions"] = "Invasões Aqir"
 L["Arathi Basin"] = "Bacia Arathi"
 L["Archive Ambit"] = "Âmbito do Arquivo"
-L["Are you sure you want to delete character?"] = "Tem certeza que deseja apagar este personagem?"
+L["Are you sure you want to delete character?"] = "Tem certeza que deseja apagar {character}? Este personagem será adicionado de novo se você entrar com ele. Se não quiser ver este personagem, marque a opção {ignore}."
 L["Argent Tournament"] = "Torneio Argênteo"
 L["Around the game"] = "Pelo jogo"
 L["Assault on Azsuna"] = "Ataque a Azsuna"
@@ -195,7 +551,7 @@ L["Calendar"] = "Calendário"
 L["Calendar button"] = "Botão do Calendário"
 L["Calendar button: horizontal position"] = "Botão do Calendário: posição horizontal"
 L["Calendar button: vertical position"] = "Botão do Calendário: posição vertical"
-L["Calendar Events"] = "Calendário de Eventos"
+L["Calendar Events"] = "Eventos do Calendário"
 L["Call of the Crusade"] = "Chamado da Cruzada"
 L["Card About"] = "Versão, links e créditos."
 L["Card Achievements"] = "Conquistas compactas, ícones e cores."
@@ -717,7 +1073,7 @@ L["Other locations"] = "Outras localizações"
 L["Outland Cup"] = "Copa de Terralém"
 L["Overwatch"] = true
 L["Part of a chain"] = "Parte de uma cadeia"
-L["Paste to Chat"] = "Copiar para o Chat"
+L["Paste to Chat"] = "Colar no Chat"
 L["Patch"] = true
 L["Persist Across Sessions Desc"] = "Reabre as janelas destacadas que você tinha abertas após recarregar ou entrar, onde você as deixou."
 L["Pet Battles"] = "Batalhas de Mascotes"
@@ -761,7 +1117,7 @@ L["PvP"] = "Jogador x Jogador"
 L["PvP Season"] = "Temporada JxJ"
 L["Radiant Echoes"] = "Ecos Radiantes"
 L["Realm"] = "Reino"
-L["Realm First!"] = "Primeirão!"
+L["Realm First!"] = "Primeiro do Reino!"
 L["Recruit-a-Friend"] = "Recrute um Amigo"
 L["Red"] = "Vermelho"
 L["Refresh Events"] = "Atualizar Eventos"
@@ -854,7 +1210,7 @@ L["Size"] = "Tamanho"
 L["Skinning"] = "Esfolamento"
 L["Skitterer Xi'a"] = "Rastejante Xi'a"
 L["Skoldus Hall"] = "Salão de Skoldus"
-L["Skyriding Races"] = "Pilotagem Aérea"
+L["Skyriding Races"] = "Corridas de Pilotagem Aérea"
 L["Skyrocketing Races"] = "Corridas Estratosféricas"
 L["Slagmire"] = "Campo de Lava"
 L["Slayer's Rise"] = "Alto do Matador"

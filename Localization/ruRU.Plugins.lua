@@ -15,7 +15,7 @@ L["Better Wardrobe"] = "Лучший гардероб"
 L["Better Wardrobe Desc"] = "Этот плагин исправляет ссылку на гардероб, сломанную {betterWardrobe}. Без альтернатив."
 L["Calendar Button Position Overwrite Desc"] = "Позиция настройки не активна когда {addon} включен."
 L["EllesmereUI"] = true
-L["EllesmereUI Desc"] = "Каждая настройка ниже контролируется EllesmereUI и является наилудшей информацией. Чтобы это изменить зайдите в Game Menu -> EllesmereUI -> Blizz UI Enhanced -> Blizzard Window Skins -> Third-Party Addon и выключите нужную опцию."
+L["EllesmereUI Desc"] = "Каждая настройка ниже контролируется EllesmereUI и носит исключительно информационный характер. Чтобы это изменить зайдите в Game Menu -> EllesmereUI -> Blizz UI Enhanced -> Blizzard Window Skins -> Third-Party Addons и переключите нужную опцию."
 L["EllesmereUI Skin Achievements"] = "Обложка Достижений"
 L["EllesmereUI Skin Achievements Desc"] = "Применяет обложку EllesmereUI  к окну Достижений. -> Blizz UI Enhanced -> Blizzard Window Skins -> Third-Party Addons"
 L["ElvUI"] = true
@@ -59,4 +59,6 @@ L["RenameExplorationDragonIslesCategory Desc"] = "Переименовывать
 L["Tab Spacing Overwrite Desc"] = "Настройки промежутков не активны, когда {addon} включён. Всё вкладки выложены через 1 пиксель в соответствии с остальным оформлением {addon}."
 L["Unsupported GW2_UI Desc"] = "Текущая версия '{version}' GW 2 UI не поддерживаешь."
 L["Zygor Guides Viewer"] = "Просмотр гайдов от Зигора"
-L["Zygor Guides Viewer Desc"] = "Этот плагин добавляет увеличительное стекло во вкладки достижей. Без настроек."
+L["Zygor Guides Viewer Desc"] = [=[Этот плагин добавляет значок лупы к достижениям, для которых есть руководства, в новых вкладках {kaf} и вкладках сторонних плагинов.
+
+Дополнительных настроек нет.]=]

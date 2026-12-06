@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Feature Failed Help"] = "{feature}功能无法启动。请报告此问题，并附上BugSack中的Lua错误。"
+L["Open Collections Journal"] = "打开收藏"
+L["Open Collections Journal Desc"] = "点击套装时在暴雪的收藏界面中打开它。如果使用后出现错误，请关闭此项。套装的链接将改为显示在聊天框中，点击该链接即可打开套装而不会出错。"
 L["Clear all Question Character"] = "要将所有成就移出此角色的{watchList}列表吗？"
 L["Clear all Question Account"] = "要将所有成就移出账号通用的{watchList}列表吗？"
 L["Include all Question"] = "要取消隐藏所有已隐藏的成就吗？"
@@ -114,8 +116,8 @@ L["Achievement is watched"] = "成就{watchList}"
 L["Achievement points earned by"] = "已获得成就点数"
 L["Achievement points tooltip"] = "成就点数提示信息"
 L["Achievement shown temporarily"] = "此成就为临时显示，不匹配当前过滤器设置。"
-L["Achievement was Not Earned by Me"] = "非当前角色获得"
-L["Achievement was Not Earned by Me Desc"] = "非当前角色获得成就时仍显示成就要求。"
+L["Achievement was Not Earned by Me"] = "当前角色未获得"
+L["Achievement was Not Earned by Me Desc"] = "当前角色尚未获得该成就时显示成就要求。玩多个角色时可以更灵活地控制。"
 L["Achievement Window"] = "成就窗口"
 L["Achievement window"] = "成就窗口"
 L["Achievement window height offset"] = "成就窗口高度"
@@ -282,7 +284,7 @@ L["Chat Upcoming Login Desc"] = "登录时为每个即将到来的节日在聊�
 L["Chat Upcoming Reload Desc"] = "重载界面时为每个即将到来的节日在聊天框写一行。"
 L["Chat Upcoming Start Desc"] = "游戏中有节日临近时在聊天框写一行。"
 L["Children's Week"] = "儿童周"
-L["Choose one of {count} rewards"] = "{count}个可预览的奖励"
+L["Choose one of {count} rewards"] = "从{count}个奖励中选择一个"
 L["Class Halls"] = "职业大厅"
 L["Clear all"] = "全部清除"
 L["Clear all Desc"] = "清除所有已关注成就。"
@@ -336,7 +338,7 @@ L["Criteria Behaviour Desc"] = [=[条件文本过长时的处理方式。
 
 |T:1:8|t- {overflow}：文本正常显示，可能会重叠。
 |T:1:8|t- {truncate}：截断过长的文本并在末尾显示“…”。
-|T:1:8|t- {flexible}：文本过长的条件会单独显示一行。]=]
+|T:1:8|t- {flexible}：文本过长的条件会单独显示一行，其他条件分两列显示。]=]
 L["Criteria is Completed"] = "要求已达成"
 L["Criteria is Completed Desc"] = "成就要求已达成时仍然显示。"
 L["Criteria of"] = "条件信息"
@@ -807,7 +809,7 @@ L["Love is in the Air"] = "情人节"
 L["Lucky Yi"] = "幸运的小艺"
 L["Lunar Festival"] = "春节"
 L["Make windows movable"] = "解锁窗口"
-L["Make windows movable Desc"] = [=[解锁/锁定成就窗口和成就日历。
+L["Make windows movable Desc"] = [=[解锁/锁定成就窗口、日历视图和数据管理。
 
 勾选后，按住鼠标左键拖拽窗口标题栏或边缘可以移动窗口。]=]
 L["Mantid"] = "螳螂妖"
@@ -848,7 +850,7 @@ L["Mythic+"] = "史诗钥石"
 L["Nazmir"] = "纳兹米尔"
 L["Necrolord Assault"] = "通灵领主突袭"
 L["Necrolords Assault"] = "通灵领主突袭"
-L["never obtainable"] = "已绝版"
+L["never obtainable"] = "无法获得"
 L["New"] = "新"
 L["News"] = "新闻"
 L["Next"] = "下次"
@@ -976,7 +978,7 @@ L["Primal Storms"] = "原始风暴"
 L["Primalist Tomorrow"] = "拜荒者的未来"
 L["Print map info"] = "显示地图信息"
 L["Print map info Desc"] = "在聊天框显示地图ID。"
-L["Print map info w/o reload"] = "无需重新加载"
+L["Print map info w/o reload"] = "无需重新加载即可输出地图信息"
 L["Print map info w/o reload Desc"] = "无需重新加载，直接显示地图ID。"
 L["Promotions"] = "推广活动"
 L["PvE Season"] = "PvE赛季"
@@ -1056,7 +1058,7 @@ L["Screenshot Mode Desc"] = [=[添加一个置顶的黑色图层，只有打开�
 L["Screenshots"] = "屏幕截图"
 L["Scrolling"] = "滚动"
 L["Search"] = "搜索"
-L["Search Criteria"] = "搜索类别"
+L["Search Criteria"] = "搜索条件"
 L["Search Descriptions"] = "搜索描述"
 L["Search field"] = "搜索框"
 L["Search Ids"] = "搜索ID"
