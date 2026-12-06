@@ -3020,6 +3020,7 @@ ACH Expansions > Mists of Pandaria > Proving Grounds # 8506
 ACH Expansions > Mists of Pandaria > Proving Grounds # 8509
 ACH Expansions > Mists of Pandaria > Proving Grounds # 8697
 CAT Player vs. Player  | id=955 tab=PvP
+CAT Player vs. Player > Training Grounds
 CAT Player vs. Player > Player vs. Player
 ACH Player vs. Player > Player vs. Player # 238
 ACH Player vs. Player > Player vs. Player # 513
@@ -3046,6 +3047,7 @@ ACH Player vs. Player > Player vs. Player # 5540
 ACH Player vs. Player > Player vs. Player # 5539
 ACH Player vs. Player > Player vs. Player # 701
 ACH Player vs. Player > Player vs. Player # 700
+CAT Player vs. Player > Honor
 CAT Player vs. Player > Battlegrounds
 ACH Player vs. Player > Battlegrounds # 229
 ACH Player vs. Player > Battlegrounds # 907
@@ -3137,6 +3139,7 @@ ACH Player vs. Player > Battlegrounds > Arathi Basin # 584
 ACH Player vs. Player > Battlegrounds > Arathi Basin # 1169
 ACH Player vs. Player > Battlegrounds > Arathi Basin # 711
 ACH Player vs. Player > Battlegrounds > Arathi Basin # 710
+CAT Player vs. Player > Battlegrounds > Ashran
 CAT Player vs. Player > Battlegrounds > Battle for Gilneas
 ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5245
 ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5246
@@ -3153,6 +3156,17 @@ ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5256
 ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5257
 ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5262
 ACH Player vs. Player > Battlegrounds > Battle for Gilneas # 5258
+CAT Player vs. Player > Battlegrounds > Deepwind Gorge
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8331
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8332
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8333
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8350
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8351
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8354
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8355
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8359
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8358
+ACH Player vs. Player > Battlegrounds > Deepwind Gorge # 8360
 CAT Player vs. Player > Battlegrounds > Eye of the Storm
 ACH Player vs. Player > Battlegrounds > Eye of the Storm # 208
 ACH Player vs. Player > Battlegrounds > Eye of the Storm # 209
@@ -3187,6 +3201,19 @@ ACH Player vs. Player > Battlegrounds > Isle of Conquest # 3957
 ACH Player vs. Player > Battlegrounds > Isle of Conquest # 3845
 ACH Player vs. Player > Battlegrounds > Isle of Conquest # 3846
 ACH Player vs. Player > Battlegrounds > Isle of Conquest # 4176
+CAT Player vs. Player > Battlegrounds > Seething Shore
+CAT Player vs. Player > Battlegrounds > Silvershard Mines
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 6739
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 6883
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7039
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7049
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7057
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7062
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7099
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7100
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7102
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7103
+ACH Player vs. Player > Battlegrounds > Silvershard Mines # 7106
 CAT Player vs. Player > Battlegrounds > Strand of the Ancients
 ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 1308
 ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 1309
@@ -3205,6 +3232,17 @@ ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 2191
 ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 1757
 ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 2200
 ACH Player vs. Player > Battlegrounds > Strand of the Ancients # 2194
+CAT Player vs. Player > Battlegrounds > Temple of Kotmogu
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6740
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6882
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6947
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6950
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6970
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6973
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6971
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6972
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6980
+ACH Player vs. Player > Battlegrounds > Temple of Kotmogu # 6981
 CAT Player vs. Player > Battlegrounds > Twin Peaks
 ACH Player vs. Player > Battlegrounds > Twin Peaks # 5208
 ACH Player vs. Player > Battlegrounds > Twin Peaks # 5209
@@ -3258,6 +3296,9 @@ ACH Player vs. Player > Battlegrounds > Wintergrasp # 1723
 ACH Player vs. Player > Battlegrounds > Wintergrasp # 1727
 ACH Player vs. Player > Battlegrounds > Wintergrasp # 1751
 ACH Player vs. Player > Battlegrounds > Wintergrasp # 1752
+CAT Player vs. Player > Battlegrounds > Southshore vs. Tarren Mill (Legacy)
+CAT Player vs. Player > Battlegrounds > Deephaul Ravine
+CAT Player vs. Player > Battlegrounds > Slayer's Rise
 CAT Player vs. Player > Arena
 ACH Player vs. Player > Arena # 397
 ACH Player vs. Player > Arena # 398
@@ -3440,6 +3481,40 @@ ACH Player vs. Player > Mists of Pandaria # 8642
 ACH Player vs. Player > Mists of Pandaria # 8641
 ACH Player vs. Player > Mists of Pandaria # 8451
 ACH Player vs. Player > Mists of Pandaria # 8450
+CAT Player vs. Player > Warlords of Draenor
+CAT Player vs. Player > Warlords of Draenor > Season 1
+CAT Player vs. Player > Warlords of Draenor > Season 2
+CAT Player vs. Player > Warlords of Draenor > Season 3
+CAT Player vs. Player > Legion
+CAT Player vs. Player > Legion > Season 1
+CAT Player vs. Player > Legion > Season 2
+CAT Player vs. Player > Legion > Season 3
+CAT Player vs. Player > Legion > Season 4
+CAT Player vs. Player > Legion > Season 5
+CAT Player vs. Player > Legion > Season 6
+CAT Player vs. Player > Legion > Season 7
+CAT Player vs. Player > Battle for Azeroth
+CAT Player vs. Player > Battle for Azeroth > Season 1
+CAT Player vs. Player > Battle for Azeroth > Season 2
+CAT Player vs. Player > Battle for Azeroth > Season 3
+CAT Player vs. Player > Battle for Azeroth > Season 4
+CAT Player vs. Player > Shadowlands
+CAT Player vs. Player > Shadowlands > Season 1
+CAT Player vs. Player > Shadowlands > Season 2
+CAT Player vs. Player > Shadowlands > Season 3
+CAT Player vs. Player > Shadowlands > Season 4
+CAT Player vs. Player > Dragonflight
+CAT Player vs. Player > Dragonflight > Season 1
+CAT Player vs. Player > Dragonflight > Season 2
+CAT Player vs. Player > Dragonflight > Season 3
+CAT Player vs. Player > Dragonflight > Season 4
+CAT Player vs. Player > The War Within
+CAT Player vs. Player > The War Within > Season 1
+CAT Player vs. Player > The War Within > Season 2
+CAT Player vs. Player > The War Within > Season 3
+CAT Player vs. Player > Midnight
+CAT Player vs. Player > Midnight > Season 1
+CAT Player vs. Player > Midnight > Season 2
 CAT Specials  | id=971 tab=Specials
 CAT Specials > The Entitled Player
 CAT Specials > The Entitled Player > Classic
@@ -3467,6 +3542,7 @@ ACH Specials > The Entitled Player > Wrath of the Lich King > Reputation # 2762
 ACH Specials > The Entitled Player > Wrath of the Lich King > Reputation # 2766
 ACH Specials > The Entitled Player > Wrath of the Lich King > Reputation # 2817
 ACH Specials > The Entitled Player > Wrath of the Lich King > Reputation # 2816
+CAT Specials > The Entitled Player > Wrath of the Lich King > Dungeons  | merge
 CAT Specials > The Entitled Player > Wrath of the Lich King > Raids  | merge
 ACH Specials > The Entitled Player > Wrath of the Lich King > Raids # 2051
 ACH Specials > The Entitled Player > Wrath of the Lich King > Raids # 2054
@@ -3491,6 +3567,46 @@ ACH Specials > The Entitled Player > Cataclysm > Raids # 5506
 ACH Specials > The Entitled Player > Cataclysm > Raids # 5803
 ACH Specials > The Entitled Player > Cataclysm > Raids # 6177
 ACH Specials > The Entitled Player > Cataclysm > Raids # 6116
+CAT Specials > The Entitled Player > Mists of Pandaria
+CAT Specials > The Entitled Player > Mists of Pandaria > Exploration  | merge
+ACH Specials > The Entitled Player > Mists of Pandaria > Exploration # 7284
+ACH Specials > The Entitled Player > Mists of Pandaria > Exploration # 7479
+ACH Specials > The Entitled Player > Mists of Pandaria > Exploration # 8121
+CAT Specials > The Entitled Player > Mists of Pandaria > Reputation  | merge
+ACH Specials > The Entitled Player > Mists of Pandaria > Reputation # 6544
+ACH Specials > The Entitled Player > Mists of Pandaria > Reputation # 8023
+CAT Specials > The Entitled Player > Mists of Pandaria > Raids  | merge
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 6926
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 6724
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 6734
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 8067
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 8679
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 8680
+ACH Specials > The Entitled Player > Mists of Pandaria > Raids # 8482
+CAT Specials > The Entitled Player > Mists of Pandaria > Scenarios  | merge
+ACH Specials > The Entitled Player > Mists of Pandaria > Scenarios # 6874
+ACH Specials > The Entitled Player > Mists of Pandaria > Scenarios # 7509
+CAT Specials > The Entitled Player > Warlords of Draenor
+CAT Specials > The Entitled Player > Warlords of Draenor > Exploration  | merge
+CAT Specials > The Entitled Player > Warlords of Draenor > Reputation  | merge
+CAT Specials > The Entitled Player > Warlords of Draenor > Raids  | merge
+CAT Specials > The Entitled Player > Warlords of Draenor > Garrison  | merge
+CAT Specials > The Entitled Player > Legion
+CAT Specials > The Entitled Player > Legion > Quests  | merge
+CAT Specials > The Entitled Player > Legion > Exploration  | merge
+CAT Specials > The Entitled Player > Legion > Reputation  | merge
+CAT Specials > The Entitled Player > Legion > Raids  | merge
+CAT Specials > The Entitled Player > Battle for Azeroth
+CAT Specials > The Entitled Player > Battle for Azeroth > Quests  | merge
+CAT Specials > The Entitled Player > Battle for Azeroth > Exploration  | merge
+CAT Specials > The Entitled Player > Battle for Azeroth > Raids  | merge
+CAT Specials > The Entitled Player > Battle for Azeroth > Heart of Azeroth  | merge
+CAT Specials > The Entitled Player > Battle for Azeroth > Visions of N'Zoth  | merge
+CAT Specials > The Entitled Player > Shadowlands
+CAT Specials > The Entitled Player > Shadowlands > Exploration  | merge
+CAT Specials > The Entitled Player > Shadowlands > Raids  | merge
+CAT Specials > The Entitled Player > Shadowlands > Torghast  | merge
+CAT Specials > The Entitled Player > Shadowlands > Covenant Sanctums  | merge
 CAT Specials > The Entitled Player > Other
 CAT Specials > The Entitled Player > Other > Quests  | merge
 ACH Specials > The Entitled Player > Other > Quests # 978
@@ -3502,6 +3618,13 @@ ACH Specials > The Entitled Player > Other > Reputation # 1015
 ACH Specials > The Entitled Player > Other > Reputation # 6742
 CAT Specials > The Entitled Player > Other > Dungeons  | merge
 ACH Specials > The Entitled Player > Other > Dungeons # 4477
+CAT Specials > The Entitled Player > Other > Pet Battles  | merge
+ACH Specials > The Entitled Player > Other > Pet Battles # 6607
+ACH Specials > The Entitled Player > Other > Pet Battles # 8301
+CAT Specials > The Entitled Player > Other > Brawler's Guild (Legacy)  | merge
+CAT Specials > The Entitled Player > Other > Collections  | merge
+ACH Specials > The Entitled Player > Other > Collections # 6590
+ACH Specials > The Entitled Player > Other > Collections # 8397
 CAT Specials > The Entitled Player > Other > Professions  | merge
 ACH Specials > The Entitled Player > Other > Professions # 1516
 ACH Specials > The Entitled Player > Other > Professions # 7306
@@ -3523,6 +3646,9 @@ CAT Specials > The Entitled Player > Other > Player vs. Player
 CAT Specials > The Entitled Player > Other > Player vs. Player > Honor  | merge
 ACH Specials > The Entitled Player > Other > Player vs. Player > Honor # 870
 ACH Specials > The Entitled Player > Other > Player vs. Player > Honor # 5363
+CAT Specials > The Entitled Player > Other > Player vs. Player > World  | merge
+ACH Specials > The Entitled Player > Other > Player vs. Player > World # 8721
+CAT Specials > The Entitled Player > Other > Player vs. Player > Dueler's Guild  | merge
 CAT Specials > The Entitled Player > Other > Player vs. Player > Battlegrounds  | merge
 ACH Specials > The Entitled Player > Other > Player vs. Player > Battlegrounds # 907
 ACH Specials > The Entitled Player > Other > Player vs. Player > Battlegrounds # 714
@@ -3564,6 +3690,10 @@ ACH Specials > The Entitled Player > Other > Player vs. Player > Rated # 5357
 ACH Specials > The Entitled Player > Other > Player vs. Player > Rated # 5342
 ACH Specials > The Entitled Player > Other > Player vs. Player > Rated # 5343
 ACH Specials > The Entitled Player > Other > Player vs. Player > Rated # 5356
+CAT Specials > Player Title 334
+CAT Specials > Player Title 334 > Collections
+CAT Specials > Player Title 334 > Raids
+CAT Specials > Player Title 334 > Player vs. Player
 CAT Specials > Realm First!
 CAT Specials > Realm First! > Leveling
 CAT Specials > Realm First! > Leveling > Level 80  | merge
@@ -3600,6 +3730,19 @@ ACH Specials > Realm First! > Leveling > Level 85 # 4998
 ACH Specials > Realm First! > Leveling > Level 85 # 5006
 ACH Specials > Realm First! > Leveling > Level 85 # 5003
 ACH Specials > Realm First! > Leveling > Level 85 # 5000
+CAT Specials > Realm First! > Leveling > Level 90  | merge
+ACH Specials > Realm First! > Leveling > Level 90 # 6524
+ACH Specials > Realm First! > Leveling > Level 90 # 6750
+ACH Specials > Realm First! > Leveling > Level 90 # 6744
+ACH Specials > Realm First! > Leveling > Level 90 # 6747
+ACH Specials > Realm First! > Leveling > Level 90 # 6751
+ACH Specials > Realm First! > Leveling > Level 90 # 6745
+ACH Specials > Realm First! > Leveling > Level 90 # 6748
+ACH Specials > Realm First! > Leveling > Level 90 # 6523
+ACH Specials > Realm First! > Leveling > Level 90 # 6749
+ACH Specials > Realm First! > Leveling > Level 90 # 6746
+ACH Specials > Realm First! > Leveling > Level 90 # 6752
+ACH Specials > Realm First! > Leveling > Level 90 # 6743
 CAT Specials > Realm First! > Professions
 CAT Specials > Realm First! > Professions > 450 skill  | merge
 ACH Specials > Realm First! > Professions > 450 skill # 1415
@@ -3633,9 +3776,27 @@ ACH Specials > Realm First! > Professions > 525 skill # 5392
 ACH Specials > Realm First! > Professions > 525 skill # 5389
 ACH Specials > Realm First! > Professions > 525 skill # 5393
 ACH Specials > Realm First! > Professions > 525 skill # 5394
+CAT Specials > Realm First! > Professions > 600 skill  | merge
+ACH Specials > Realm First! > Professions > 600 skill # 6859
+ACH Specials > Realm First! > Professions > 600 skill # 6865
+ACH Specials > Realm First! > Professions > 600 skill # 6873
+ACH Specials > Realm First! > Professions > 600 skill # 6860
+ACH Specials > Realm First! > Professions > 600 skill # 6861
+ACH Specials > Realm First! > Professions > 600 skill # 6862
+ACH Specials > Realm First! > Professions > 600 skill # 6863
+ACH Specials > Realm First! > Professions > 600 skill # 6866
+ACH Specials > Realm First! > Professions > 600 skill # 6868
+ACH Specials > Realm First! > Professions > 600 skill # 6869
+ACH Specials > Realm First! > Professions > 600 skill # 6864
+ACH Specials > Realm First! > Professions > 600 skill # 6870
+ACH Specials > Realm First! > Professions > 600 skill # 6867
+ACH Specials > Realm First! > Professions > 600 skill # 6871
+ACH Specials > Realm First! > Professions > 600 skill # 6872
 CAT Specials > Realm First! > Reputation  | merge
 ACH Specials > Realm First! > Reputation # 1463
 ACH Specials > Realm First! > Reputation # 6829
+CAT Specials > Realm First! > Dungeons  | merge
+ACH Specials > Realm First! > Dungeons # 6433
 CAT Specials > Realm First! > Raids  | merge
 ACH Specials > Realm First! > Raids # 1402
 ACH Specials > Realm First! > Raids # 456
@@ -3666,9 +3827,46 @@ ACH Specials > Promotions > Collector's Edition # 6848
 ACH Specials > Promotions > Collector's Edition # 8913
 ACH Specials > Promotions > Collector's Edition # 8915
 ACH Specials > Promotions > Collector's Edition # 16332
+CAT Specials > Promotions > Diablo
+CAT Specials > Promotions > Diablo > Diablo III  | merge
+ACH Specials > Promotions > Diablo > Diablo III # 7412
+ACH Specials > Promotions > Diablo > Diablo III # 8795
+CAT Specials > Promotions > Diablo > Diablo IV  | merge
+CAT Specials > Promotions > Overwatch  | merge
 CAT Specials > Promotions > StarCraft II  | merge
 ACH Specials > Promotions > StarCraft II # 4824
 ACH Specials > Promotions > StarCraft II # 7842
+CAT Specials > Promotions > Hearthstone
+ACH Specials > Promotions > Hearthstone # 8345
+CAT Specials > Promotions > Hearthstone > 10th Anniversary  | id=1563 merge
+CAT Specials > Promotions > Heroes of the Storm  | merge
+CAT Specials > Promotions > Warcraft III: Reforged  | merge
+CAT Specials > Promotions > Warcraft Rumble  | merge
+CAT Specials > Mythic+
+CAT Specials > Mythic+ > Shadowlands
+CAT Specials > Mythic+ > Shadowlands > Season 1  | merge
+CAT Specials > Mythic+ > Shadowlands > Season 2  | merge
+CAT Specials > Mythic+ > Shadowlands > Season 3  | merge
+CAT Specials > Mythic+ > Shadowlands > Season 4  | merge
+CAT Specials > Mythic+ > Dragonflight
+CAT Specials > Mythic+ > Dragonflight > Season 1  | merge
+CAT Specials > Mythic+ > Dragonflight > Season 2  | merge
+CAT Specials > Mythic+ > Dragonflight > Season 3  | merge
+CAT Specials > Mythic+ > Dragonflight > Season 4  | merge
+CAT Specials > Mythic+ > The War Within
+CAT Specials > Mythic+ > The War Within > Season 1  | merge
+CAT Specials > Mythic+ > The War Within > Season 2  | merge
+CAT Specials > Mythic+ > The War Within > Season 3
+CAT Specials > Mythic+ > The War Within > Season 3 > KeystoneResilience  | merge
+CAT Specials > Mythic+ > Midnight
+CAT Specials > Mythic+ > Midnight > Season 1
+CAT Specials > Mythic+ > Midnight > Season 1 > KeystoneResilience  | merge
+CAT Specials > Mythic+ > Midnight > Season 2
+CAT Specials > Mythic+ > Midnight > Season 2 > KeystoneResilience  | merge
+CAT Specials > CategoryInfoTitle 15625
+CAT Specials > CategoryInfoTitle 15625 > CategoryInfoTitle 15627
+CAT Specials > CategoryInfoTitle 15625 > CategoryInfoTitle 15628
+CAT Specials > CategoryInfoTitle 15625 > Traveling Raven
 CAT Specials > Ta's Pet Collection
 ACH Specials > Ta's Pet Collection # 3478
 CAT Specials > Ta's Pet Collection > Pet Battles
@@ -3713,79 +3911,17 @@ ORPHAN 4832
 ORPHAN 5749
 ORPHAN 6003
 ORPHAN 6322
-ORPHAN 6433
-ORPHAN 6523
-ORPHAN 6524
-ORPHAN 6739
-ORPHAN 6740
 ORPHAN 6741
-ORPHAN 6743
-ORPHAN 6744
-ORPHAN 6745
-ORPHAN 6746
-ORPHAN 6747
-ORPHAN 6748
-ORPHAN 6749
-ORPHAN 6750
-ORPHAN 6751
-ORPHAN 6752
-ORPHAN 6859
-ORPHAN 6860
-ORPHAN 6861
-ORPHAN 6862
-ORPHAN 6863
-ORPHAN 6864
-ORPHAN 6865
-ORPHAN 6866
-ORPHAN 6867
-ORPHAN 6868
-ORPHAN 6869
-ORPHAN 6870
-ORPHAN 6871
-ORPHAN 6872
-ORPHAN 6873
-ORPHAN 6882
-ORPHAN 6883
-ORPHAN 6947
-ORPHAN 6950
-ORPHAN 6970
-ORPHAN 6971
-ORPHAN 6972
-ORPHAN 6973
-ORPHAN 6980
-ORPHAN 6981
-ORPHAN 7039
-ORPHAN 7049
-ORPHAN 7057
-ORPHAN 7062
-ORPHAN 7099
-ORPHAN 7100
-ORPHAN 7102
-ORPHAN 7103
-ORPHAN 7106
-ORPHAN 7412
 ORPHAN 7860
 ORPHAN 7862
 ORPHAN 8213
 ORPHAN 8216
 ORPHAN 8302
 ORPHAN 8304
-ORPHAN 8331
-ORPHAN 8332
-ORPHAN 8333
-ORPHAN 8345
-ORPHAN 8350
-ORPHAN 8351
-ORPHAN 8354
-ORPHAN 8355
-ORPHAN 8358
-ORPHAN 8359
-ORPHAN 8397
 ORPHAN 8678
 ORPHAN 8705
 ORPHAN 8707
 ORPHAN 8794
-ORPHAN 8795
 
 == Placements ==
 # every achievement placed in other than exactly one category; the rest are in exactly one
@@ -3915,41 +4051,58 @@ PLACED 5877 x2
 PLACED 5879 x3
 PLACED 6116 x2
 PLACED 6177 x2
+PLACED 6544 x2
 PLACED 6558 x5
 PLACED 6559 x5
 PLACED 6560 x5
 PLACED 6582 x2
 PLACED 6584 x2
-PLACED 6590 x4
+PLACED 6590 x5
 PLACED 6601 x5
-PLACED 6607 x5
+PLACED 6607 x6
 PLACED 6611 x4
 PLACED 6621 x2
 PLACED 6622 x2
+PLACED 6724 x2
+PLACED 6734 x2
 PLACED 6742 x2
+PLACED 6874 x2
+PLACED 6926 x2
+PLACED 7284 x2
 PLACED 7306 x2
+PLACED 7479 x2
 PLACED 7498 x5
 PLACED 7499 x5
+PLACED 7509 x2
 PLACED 7520 x7
 PLACED 7521 x2
 PLACED 7934 x4
 PLACED 7947 x2
 PLACED 7948 x2
+PLACED 8023 x2
 PLACED 8052 x2
 PLACED 8055 x2
+PLACED 8067 x2
+PLACED 8121 x2
 PLACED 8293 x3
 PLACED 8297 x2
 PLACED 8298 x2
 PLACED 8300 x2
+PLACED 8301 x2
 PLACED 8348 x5
+PLACED 8360 x2
+PLACED 8482 x2
+PLACED 8679 x2
+PLACED 8680 x2
+PLACED 8721 x2
 
 == Summary ==
-categories        758
-  declared id     52
-  auto id         706   (>= 9000, allocated in parse order)
+categories        875
+  declared id     53
+  auto id         822   (>= 9000, allocated in parse order)
 roots             5
 achievements      2752
-  in a category   2659
-  orphaned        93
-placement lines   2922
-  multi-placed    153
+  in a category   2721
+  orphaned        31
+placement lines   3003
+  multi-placed    170

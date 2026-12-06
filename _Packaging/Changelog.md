@@ -24,6 +24,7 @@ All notable changes to this project will be documented in this file.
 - Korean is now complete, plugin options and old raid names on Mists included
 
 ### Fixed
+- On Mists, the PvP and Specials tabs now list the Mists of Pandaria achievements that showed in no category, such as Deepwind Gorge, Silvershard Mines, Temple of Kotmogu and Realm First! Level 90
 - Include all on Excluded no longer reads "Clear all" in Chinese
 - German, French and Russian texts that said something else now read right, such as Paste to Chat, the Warband header color and the week ranges of a season
 - Old raid and dungeon names on Classic go by the game's own names in German and Russian, without a trailing space in German

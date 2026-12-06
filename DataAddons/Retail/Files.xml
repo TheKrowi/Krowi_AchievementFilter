@@ -12,7 +12,5 @@
     <Include file="11_TheWarWithin\Files.xml" />
     <Include file="12_Midnight\Files.xml" />
     <Script file="CategoryData_Achievements.lua" />
-    <Script file="CategoryData_PvP.lua" />
-    <Script file="CategoryData_Specials.lua" />
     <Script file="SeasonData.lua" />
 </Ui>

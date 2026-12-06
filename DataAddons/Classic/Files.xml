@@ -6,7 +6,6 @@
     <Include file="05_MistsOfPandaria\Files.xml" />
     <Script file="ContentTimeline.lua" />
     <Script file="CategoryData_Achievements.lua" />
-    <Script file="CategoryData_PvP.lua" />
     <Script file="CategoryData_Specials.lua" />
     <Script file="SeasonData.lua" />
 </Ui>
