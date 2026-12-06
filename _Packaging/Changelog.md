@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - The character you are logged in with can no longer be deleted in the Data Manager
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
+- Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in
 - Search leaves excluded achievements out again while Exclude Excluded achievements is on
 - With Earned By set to Character only, the category bars, the Summary and the world map button count only what this character earned, and Sort By Completion follows it
 - Changing Earned By now updates the category bars and the Summary right away
