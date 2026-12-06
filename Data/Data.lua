@@ -223,7 +223,7 @@ function data.GetCurrentZoneAchievements()
         return
     end
     local currentZone = addon.SpecialCategories.CurrentZone
-    if #currentZone == 0 then -- no tab shows Current Zone
+    if not currentZone or #currentZone == 0 then -- nil: SpecialCategories:Load raised before it (its own task, the moment is triggered after it anyway)
         return
     end
     if cachedZone == C_Map.GetBestMapForUnit("player") then

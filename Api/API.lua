@@ -142,6 +142,9 @@ function KrowiAF_OpenCurrentZone(collapsed)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end
+    if not addon.SpecialCategories.CurrentZone then -- SpecialCategories:Load raised before it (Data/Data.lua, the end of the load's tasks)
+        return
+    end
 	for i = 1, #addon.SpecialCategories.CurrentZone do
 		if addon.Settings.GetEntry("categories.shownOnTab", "CurrentZone", i) then
 			KrowiAF_SelectCategory(addon.SpecialCategories.CurrentZone[i], collapsed)

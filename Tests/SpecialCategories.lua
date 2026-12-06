@@ -40,8 +40,7 @@ local fakes, fakeCategories
 
 -- Steps: add:<fake> | remove:<fake> (not for tracking) | sub:on|off (Show Sub Categories, rebuilds) |
 -- rebuild (the sub-categories setter with its current value) | reload (ReloadWatchedAchievements, the
--- character-specific path, Watch List only) | show:on|off (Show Excluded Category, Excluded only) | fill (the kind's
--- LoadData without a reset, what the end of the login load runs once the cache is built: Data/Data.lua FinishCacheBuild).
+-- character-specific path, Watch List only) | show:on|off (Show Excluded Category, Excluded only).
 -- Observe: the fake whose placement is recorded, A when omitted.
 special.Scenarios = {
     -- Watch List
@@ -382,8 +381,6 @@ local function RunStep(env, kindName, step)
         env.Rebuild(kindName)
     elseif verb == "reload" then
         addon.Data.SavedData.AchievementData.ReloadWatchedAchievements()
-    elseif verb == "fill" then
-        kind.Fill()
     else
         error("unknown step " .. step)
     end
