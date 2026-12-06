@@ -250,7 +250,8 @@ function model.ResetSection(sectionId)
         resetOption = option
         local ok, changed = false, false
         if Settable(option) then ok, changed = xpcall(ResetOptionIsChanged, CallErrorHandler) end
-        if ok and changed and xpcall(ResetOptionReset, CallErrorHandler) then
+        if ok and changed then
+            xpcall(ResetOptionReset, CallErrorHandler) -- a reset that raised may still have stored the default
             local reloadOk, reload = xpcall(ResetOptionNeedsReload, CallErrorHandler)
             if reloadOk and reload then needsReload = true end
         end

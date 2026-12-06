@@ -28,8 +28,8 @@ All notable changes to this project will be documented in this file.
 - With Only search filtered achievements on, a search no longer gives an error for an achievement that is in no category
 - Collapse Chain works again in categories that ignore the faction filter
 - Picking a Sort By no longer leaves other tabs' category bars with old numbers
-- An error while loading one achievement at login no longer stops the rest: points, Uncategorized, saved progress and Required for stay complete
-- A feature that fails to start no longer leaves parts of itself running, and its help page says it could not start
+- Points, Uncategorized, saved progress and Required for stay complete when one achievement gives an error at login
+- A feature that gives an error at login now stays off completely, and its help page asks you to report it
 - The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
 
 ## 107.1 - 2026-12-04

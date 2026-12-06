@@ -199,7 +199,7 @@ local function AddCriteria()
 
     local achievementId
     local owner = Krowi_Tooltip:GetOwner()
-    if owner then
+    if owner and owner.Achievement then -- a non-KAF owner stops the lookup below (AchievementHasChanged)
         achievementId = owner.Achievement.Id
     end
 

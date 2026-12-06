@@ -127,7 +127,7 @@ local function OnIdError(err)
     numFailedIds = numFailedIds + 1
     if numFailedIds == 1 then
         firstFailedId = walkId
-        CallErrorHandler(err)
+        CallErrorHandler("Cache: achievement " .. tostring(walkId) .. ": " .. tostring(err))
     end
 end
 
