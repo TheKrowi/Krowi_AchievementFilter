@@ -61,7 +61,10 @@
 --         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
 --         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
 --         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
---         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state)
+--         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state),
+--         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
+--         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
+--         event scheduler, each on a client of its own)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static

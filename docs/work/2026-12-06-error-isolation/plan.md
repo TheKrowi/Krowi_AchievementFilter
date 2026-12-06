@@ -1,5 +1,5 @@
 # Plan: one error costs only itself
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: accepted
 
 The agent's working file. No gate unless a layer adds one.
 
@@ -24,6 +24,13 @@ The agent's working file. No gate unless a layer adds one.
 3. Row 43: add scenarios for the Defaults reset and the computed default (and the scheduler where its model allows); fix the four sites. Commit.
 4. Docs commit. `Check-Repo.ps1 -ChangedOnly`; headless `isolation`, `loader`, `features`, `options`, `events`, `tooltip`, `memory` on Retail and Classic; `/code-review`; `krowi:taint-reviewer`.
 5. Push, open the PR; not merged until the owed in-game runs pass.
+
+## Progress
+- 2026-12-06: brief signed by Krowi (D1, D2, D3 all option 1). Rebased on `main` d45a2538, which holds #467 and the event timeline (#470): no conflict; event reminders' `Start` now also loads the timeline and adds an icon click, both before the listener.
+- Row 41 (a5710f83): `cache-error-*` FAIL with the target met on the fix, then `Recorded` = `Target`. `loader` 17, `memory` 10/5 green.
+- Row 42 (82fac447): `row-icon-error` and `row-modifier-error` added; every row-42 scenario run against HEAD's `Slots.lua` and `Features.lua` first, all `PASS` on the old `Recorded`; on the fix all met, `Recorded` = `Target`. Pop Out's `StartLog` moved after its slot entries too. `features` 65/65, `menu`, `options`, `events`, `tooltip`, `memory` green.
+- Row 43 (5cfdb841): `transmog-error`, `defaults-reset-error`, `computed-default-error`, `scheduler-call-error` added, recorded against HEAD's four files, then met on the fix. The options suite's Defaults pass then reported a headless-only raise (the world map library's `SetPoints` with no button list, `Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:41`), which the old `pcall` hid: `options-env.lua` now gives the library the list it has in game. `options` 32, `help` 6, `events`, `tooltip`, `memory`, `features`, `timeline` green on both clients.
+- `isolation` 13/13 met on Retail and Classic.
 
 ## Risks
 - **A yield inside the protected call:** Lua 5.1 cannot yield across `xpcall`. Only the per-id work is protected; the `coroutine.yield()` stays outside.
