@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
 - Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in
 - Search leaves excluded achievements out again while Exclude Excluded achievements is on
+- The back and forward arrows now move with the categories list instead of covering it when Categories width offset is set wider
 - With Earned By set to Character only, the category bars, the Summary and the world map button count only what this character earned, and Sort By Completion follows it
 - Changing Earned By now updates the category bars and the Summary right away
 - With Search Criteria on, a search matches the whole text typed, and the results come sorted by name

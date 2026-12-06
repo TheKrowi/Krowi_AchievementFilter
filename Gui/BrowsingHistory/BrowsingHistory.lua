@@ -95,12 +95,15 @@ function browsingHistory:Load()
         -- Blizzard's Back button sits on the same spot of this strip, so the buttons live in a sub frame of the addon's tabs
         -- and give way to Back on Blizzard's tabs (#325)
         self.Frame = CreateFrame("Frame", nil, AchievementFrame.HeaderDetails)
-        self.Frame:SetAllPoints()
+        -- The strip's left edge follows Blizzard's categories frame, which keeps its width, so the sub frame starts at the
+        -- addon's list instead and moves with Categories width offset (docs/work/2026-12-06-history-arrows-offset)
+        self.Frame:SetPoint("TOPLEFT", KrowiAF_CategoriesFrame, "TOPRIGHT")
+        self.Frame:SetPoint("BOTTOMRIGHT", AchievementFrame.HeaderDetails, "BOTTOMRIGHT")
         self.Frame:Hide() -- Like the other sub frames, shown once one of the addon's tabs is selected
         tinsert(addon.Gui.SubFrames, self.Frame)
         self.PrevAchievementButton = CreateFrame("Button", "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", self.Frame, "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton_Template")
         -- self.PrevAchievementButton:SetPoint("RIGHT", AchievementFrame.Header.PointBorder, "LEFT", 10, -1);
-        self.PrevAchievementButton:SetPoint("LEFT", AchievementFrame.HeaderDetails, "LEFT", 30, 0)
+        self.PrevAchievementButton:SetPoint("LEFT", self.Frame, "LEFT", 3, 0)
         self.NextAchievementButton = CreateFrame("Button", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", self.Frame, "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton_Template")
         self.NextAchievementButton:SetPoint("LEFT", self.PrevAchievementButton, "RIGHT", -5, 0)
         -- self.NextAchievementButton:SetPoint("LEFT", AchievementFrame.Header.PointBorder, "RIGHT", -10, -1);
