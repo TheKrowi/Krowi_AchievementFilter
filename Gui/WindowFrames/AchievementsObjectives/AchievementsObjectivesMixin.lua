@@ -4,12 +4,6 @@ KrowiAF_AchievementsObjectivesOtherAchievementMixin = {}
 
 function KrowiAF_AchievementsObjectivesOtherAchievementMixin:OnEnter()
 	local achievement = addon.Data.Achievements[self.Id]
-	-- if addon.Options.db.profile.Achievements.ShowOtherFactionWarbandAsCompleted then
-	-- 	if self.Completed and not addon.GetAchievementInfoTable(self.Id).IsCompleted and KrowiAF_Achievements.Completed[self.Id] then
-	-- 		local date = date("*t", KrowiAF_Achievements.Completed[self.Id].FirstCompletedOn);
-	-- 		link = link:gsub(":0:0:0:%-1", ":1:" .. date.month .. ":" .. date.day .. ":" .. tostring(date.year - 2000));
-	-- 	end
-	-- end
 	if achievement == nil then
 		return
 	end
@@ -426,11 +420,10 @@ function KrowiAF_AchievementsObjectivesMixin:DisplayCriteria(id)
 	local maxTextCriteriaWidth = 0
 	for i = 1, numCriteria do
 		local criteriaString, criteriaType, completed, quantity, reqQuantity, _, flags, assetID, quantityString = addon.GetAchievementCriteriaInfo(id, i)
-		flags = addon.Objects.Flags:New(flags)
 		if criteriaType == CRITERIA_TYPE_ACHIEVEMENT and assetID then
 			numMetas = numMetas + 1
 			AddMeta(self, numMetas, completed, assetID)
-		elseif flags.IsCriteriaProgressBar then
+		elseif bit.band(flags, EVALUATION_TREE_FLAG_PROGRESS_BAR) == EVALUATION_TREE_FLAG_PROGRESS_BAR then
 			numProgressBars = numProgressBars + 1
 			_, progressBarHeight = AddProgressBar(self, numProgressBars, quantity, reqQuantity, quantityString)
 			totalProgressBarHeight = totalProgressBarHeight + progressBarHeight

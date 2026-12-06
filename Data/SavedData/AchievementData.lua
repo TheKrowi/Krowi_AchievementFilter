@@ -52,40 +52,38 @@ local function SetEarnedByCharacter(characterGuid, achievementId, epoch)
     KrowiAF_Achievements.NotCompleted[achievementId][characterGuid] = nil
 end
 
-function achievementData.SetEarnedBy(characterGuid, achievementInfo)
-    local achievementId = achievementInfo.Id
+-- year: the game's two-digit year (since 2000), as GetAchievementInfo gives it
+function achievementData.SetEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe, year, month, day)
     KrowiAF_Achievements.Completed[achievementId] = KrowiAF_Achievements.Completed[achievementId] or {}
-    local dateTime = achievementInfo.DateTime
-    local epoch = DateTimeToEpoch(dateTime.Year, dateTime.Month, dateTime.Day)
+    local epoch = DateTimeToEpoch(year, month, day)
     SetFirstCompletedOn(achievementId, epoch)
-    if achievementInfo.Flags.IsAccountWide then
+    if isAccountWide then
         return
     end
     KrowiAF_Achievements.Completed[achievementId].EarnedBy = KrowiAF_Achievements.Completed[achievementId].EarnedBy or {}
-    if not achievementInfo.WasEarnedByMe then
+    if not wasEarnedByMe then
         return
     end
     SetEarnedByCharacter(characterGuid, achievementId, epoch)
 end
 
-function achievementData.SetNotEarnedBy(characterGuid, achievementInfo)
-    if achievementInfo.WasEarnedByMe or achievementInfo.Flags.IsAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
+function achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
+    if wasEarnedByMe or isAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
         return
     end
-    local achievementId = achievementInfo.Id
     KrowiAF_Achievements.NotCompleted[achievementId] = KrowiAF_Achievements.NotCompleted[achievementId] or {}
     KrowiAF_Achievements.NotCompleted[achievementId][characterGuid] = {}
 end
 
-function achievementData.SetCriteriaProgress(characterGuid, achievementInfo, criteriaIndex, progressValue)
-    if achievementInfo.WasEarnedByMe or achievementInfo.Flags.IsAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
+function achievementData.SetCriteriaProgress(characterGuid, achievementId, isAccountWide, wasEarnedByMe, criteriaIndex, progressValue)
+    if wasEarnedByMe or isAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
         return
     end
-    KrowiAF_Achievements.NotCompleted[achievementInfo.Id][characterGuid][criteriaIndex] = progressValue
+    KrowiAF_Achievements.NotCompleted[achievementId][characterGuid][criteriaIndex] = progressValue
 end
 
-function achievementData.IgnoreAchievement(achievementInfo)
-    return achievementInfo.Points < 0 or achievementInfo.IsStatistic or achievementInfo.IsGuild or ignoreAchievementIds[achievementInfo.Id]
+function achievementData.IgnoreAchievement(achievementId, points, isGuild, isStatistic)
+    return points < 0 or isStatistic or isGuild or ignoreAchievementIds[achievementId]
 end
 
 function achievementData.IsEarnedByCharacter(characterGuid, achievement)

@@ -111,7 +111,7 @@ local function InShortChain(id, achievement)
         return false
     end
     local flags = select(9, GetAchievementInfo(id))
-    if flags and addon.Objects.Flags:New(flags).IsAccountWide then
+    if flags and bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT then
         return false
     end
     local length, step = 1, id

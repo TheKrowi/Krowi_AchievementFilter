@@ -1,0 +1,6 @@
+# Layers that only renamed or reshaped what the game returns, removed on purpose (CLAUDE.md, Code style, "Call the game
+# directly"; docs/work/2026-12-06-foreground-cost). The dropped-layers rule fails on any of these names in addon code or
+# tests, comments left out. One line per name: the name, a tab or spaces, then what to use instead.
+GetAchievementInfoTable    the game's GetAchievementInfo (the login walk) or addon.GetAchievementInfo, read into locals
+Objects.Flags              bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT, or EVALUATION_TREE_FLAG_PROGRESS_BAR
+Objects.Tab                a plain table, as Api/TabDataApi.lua makes one

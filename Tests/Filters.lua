@@ -60,6 +60,15 @@ filtersSuite.Scenarios = {
     {Name = "saved-flags",
         Recorded = "profile Ignore no, Refresh on no tab, watch list ignores yes",
         Target = "profile Ignore no, Refresh on no tab, watch list ignores yes"},
+    -- What a count and a sort cost (docs/work/2026-12-06-foreground-cost), on the first 300 real achievements with every
+    -- switch open and the obtainable state left out (it reads seasons and the calendar): how often a count asks the
+    -- addon's GetAchievementInfo per listing, and, headless only, the garbage per listing and per sorted row with the
+    -- collector stopped. In game the game's own strings add garbage, so there the bytes and milliseconds go to the
+    -- observations and the garbage lines SKIP
+    {Name = "count-reads-once", Recorded = "once per listing yes", Target = "once per listing yes"},
+    {Name = "count-garbage", Recorded = "under 0.1 KB a listing yes", Target = "under 0.1 KB a listing yes"},
+    {Name = "sort-garbage", Recorded = "under 16 bytes a row: Completion yes, Points yes",
+        Target = "under 16 bytes a row: Completion yes, Points yes"},
 }
 
 -- [[ Helpers ]] --
@@ -165,7 +174,7 @@ local function WithFakes(call)
         local info = fakeInfo[id]
         if info then
             return id, info.Name or ("Fake " .. id), info.Points or 10, info.Completed and true or false, nil, nil, nil,
-                "Fake description", addon.Objects.Flags:New(0), 134400, info.Reward or "", false, info.EarnedByMe and true or false,
+                "Fake description", 0, 134400, info.Reward or "", false, info.EarnedByMe and true or false,
                 "", false, true
         end
         return getInfo(id, ...)
@@ -590,6 +599,117 @@ steps["saved-flags"] = function()
     end)
 end
 
+-- [[ Cost of the count and the sorts ]] --
+
+local costRows = 300
+local observations = {}
+
+-- The first costRows real achievements in id order, none always visible (those return before any read)
+local function RealRows()
+    local rows = {}
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        local achievement = addon.Data.Achievements[id]
+        if achievement and not achievement.AlwaysVisible then
+            tinsert(rows, achievement)
+            if #rows == costRows then
+                break
+            end
+        end
+    end
+    return rows
+end
+
+-- The obtainable state left out for the call: it reads seasons and the calendar, which these lines do not measure
+local function WithoutObtainableState(call)
+    return WithValues({{Object = addon.Data.TemporaryObtainable, Field = "GetObtainableState", Value = function() end}}, call)
+end
+
+local function RunTimes(call, times)
+    for _ = 1, times do
+        call()
+    end
+end
+
+-- Bytes and milliseconds of one call, the collector stopped where the client allows it; a first call is not counted, so
+-- what the call fills once is not in it
+local function Cost(call, times)
+    call()
+    collectgarbage("collect")
+    local stopped = pcall(collectgarbage, "stop")
+    local before, started = collectgarbage("count"), debugprofilestop()
+    local ok, err = pcall(RunTimes, call, times)
+    local elapsed, after = debugprofilestop() - started, collectgarbage("count")
+    if stopped then
+        collectgarbage("restart")
+    end
+    if not ok then
+        error(err, 0)
+    end
+    return (after - before) * 1024 / times, elapsed / times
+end
+
+local function CountRows(rows, filters)
+    for _, achievement in ipairs(rows) do
+        addon.GetAchievementNumbers(filters, achievement, 0, 0, 0, 0)
+    end
+end
+
+steps["count-reads-once"] = function()
+    local rows, filters = RealRows(), OpenFilters()
+    local getInfo, reads = addon.GetAchievementInfo, 0
+    local function Counting(...)
+        reads = reads + 1
+        return getInfo(...)
+    end
+    return WithValues({{Object = addon, Field = "GetAchievementInfo", Value = Counting}}, function()
+        WithoutObtainableState(function() CountRows(rows, filters) end)
+        return "once per listing " .. YesNo(reads == #rows)
+    end)
+end
+
+steps["count-garbage"] = function(env)
+    local rows, filters = RealRows(), OpenFilters()
+    local cost = WithoutObtainableState(function()
+        return {Cost(function() CountRows(rows, filters) end, 1)}
+    end)
+    local bytes, milliseconds = cost[1] / #rows, cost[2] / #rows
+    tinsert(observations, ("count: %.0f bytes and %.4f ms a listing over %d listings"):format(bytes, milliseconds, #rows))
+    if env.InGame then
+        return nil, "the game's own strings add garbage in game; the bytes are in the observations"
+    end
+    return "under 0.1 KB a listing " .. YesNo(bytes < 102.4)
+end
+
+-- Bytes and milliseconds per row of one sort of rows by criteria
+local function SortCost(rows, criteria)
+    local f = OpenFilters()
+    f.SortBy.Criteria = criteria
+    local defaultOrder, list = {}, {}
+    for index, achievement in ipairs(rows) do
+        defaultOrder[achievement] = index
+        list[index] = achievement
+    end
+    local filters = addon.Filters
+    local cost = WithValues({{Object = filters, Field = "GetFilters", Value = function() return f end}}, function()
+        return {Cost(function() filters:Sort(list, defaultOrder) end, 1)}
+    end)
+    return cost[1] / #rows, cost[2] / #rows
+end
+
+steps["sort-garbage"] = function(env)
+    local rows = RealRows()
+    local labels = {}
+    for _, criteria in ipairs({"Completion", "Points"}) do
+        local bytes, milliseconds = SortCost(rows, criteria)
+        tinsert(observations, ("sort by %s: %.0f bytes and %.4f ms a row over %d rows"):format(criteria, bytes, milliseconds, #rows))
+        tinsert(labels, criteria .. " " .. YesNo(bytes < 16))
+    end
+    if env.InGame then
+        return nil, "the game's own strings add garbage in game; the bytes are in the observations"
+    end
+    return "under 16 bytes a row: " .. table.concat(labels, ", ")
+end
+
 -- [[ Run ]] --
 
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
@@ -679,6 +799,7 @@ local function RunInFrames(env, done)
     local isRetail = env.IsRetail()
     local ready, reason = env.Setup()
     local index = 0
+    wipe(observations)
     local function Next()
         index = index + 1
         local scenario = filtersSuite.Scenarios[index]
@@ -686,7 +807,7 @@ local function RunInFrames(env, done)
             if ready then
                 env.Teardown()
             end
-            done(results, {})
+            done(results, observations)
             return
         end
         tinsert(results, RunScenario(env, scenario, isRetail, ready, reason))

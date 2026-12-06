@@ -101,6 +101,17 @@ function M.New(root, client)
     env.tinsert, env.tremove, env.sort = table.insert, table.remove, table.sort
     env.format, env.strupper, env.strlower, env.strlen, env.strsub, env.strfind, env.strmatch, env.gsub, env.strrep = string.format, string.upper, string.lower, string.len, string.sub, string.find, string.match, string.gsub, string.rep
     env.floor, env.ceil, env.abs, env.max, env.min = math.floor, math.ceil, math.abs, math.max, math.min
+    -- the game's bit library (the vendored Lua has none) and the achievement flags from Blizzard_FrameXMLBase's Constants.lua,
+    -- which every client defines
+    env.bit = { band = function(a, b)
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    env.ACHIEVEMENT_FLAGS_ACCOUNT, env.EVALUATION_TREE_FLAG_PROGRESS_BAR = 0x00020000, 0x00000001
     env.wipe = function(t) for k in pairs(t) do t[k] = nil end return t end
     env.strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
     env.strsplit = function(sep, s) local out = {} for piece in (s .. sep):gmatch("(.-)" .. sep:gsub("%p", "%%%0")) do out[#out + 1] = piece end return unpack(out) end

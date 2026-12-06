@@ -26,10 +26,6 @@ function addon.InGuildView()
     return AchievementFrame.Header.Title:GetText() == GUILD_ACHIEVEMENTS_TITLE
 end
 
-function addon.GetActiveCovenant()
-    return C_Covenants.GetActiveCovenantID() + 1 -- 1 offset since Covenant Enum is 1 based (lua) and Covenant Database Table 0 based
-end
-
 function addon.GetAchievementsInZone(mapID, getAll)
     addon.Diagnostics.Trace("addon.GetAchievementsInZone")
 
@@ -67,11 +63,18 @@ function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompA
         return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
     end
     local filters = addon.Filters
-	if filters and filters.Validate(_filters, achievement, ignoreFilters, true) > 0 then -- If set to false we lag the game
+    if not filters then
+        return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
+    end
+    local verdict, earned = filters.Validate(_filters, achievement, ignoreFilters, true) -- If set to false we lag the game
+	if verdict > 0 then
 		numOfAch = numOfAch + 1
-		local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
+        if earned == nil then -- Validate returned before it read the game: the Watch List ignoring its filters
+            local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
+            earned = filters.IsEarned(completed, wasEarnedByMe)
+        end
         local state = achievement:GetObtainableState()
-		if filters.IsEarned(completed, wasEarnedByMe) then -- Earned By, as the rows' filters take it
+		if earned then -- Earned By, as the rows' filters take it
 			numOfCompAch = numOfCompAch + 1
 		-- else
 		-- 	numOfIncompAch = numOfIncompAch + 1;
@@ -100,53 +103,16 @@ function addon.GetAchievmentName(achievementId)
     return name
 end
 
-function addon.GetAchievementInfo(achievementId) -- Returns an additional bool indicating if the achievement is added to the game yet or not
+-- The game's values unchanged, plus a 16th: whether the game knows the id yet. For an id it does not know, a placeholder
+-- name and description and flags 0. The test suites swap this function to fake achievements (Tests/Filters.lua,
+-- Tests/Progress.lua): a seam, so it only forwards the game's values
+function addon.GetAchievementInfo(achievementId)
     local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic = GetAchievementInfo(achievementId)
     if not id then
-        flags = addon.Objects.Flags:New(0)
         return achievementId, " * Placeholder for " .. achievementId .. " * ", 0, false, nil, nil, nil,
-        " * This is the placeholder for " .. achievementId .. " until it's available next patch.", flags, 134400, "", false, false, "", false, false
+        " * This is the placeholder for " .. achievementId .. " until it's available next patch.", 0, 134400, "", false, false, "", false, false
     end
-    flags = addon.Objects.Flags:New(flags)
-    -- if id == 18849 or id == 18850 then
-    --     flags.IsTracking = true;
-    -- end
-    -- if addon.Options.db.profile.Achievements.ShowOtherFactionWarbandAsCompleted then
-	-- 	if flags.IsAccountWide and KrowiAF_Achievements.Completed[achievementId] and KrowiAF_Achievements.Completed[achievementId].FirstCompletedOn then
-	-- 		local date = date("*t", KrowiAF_Achievements.Completed[achievementId].FirstCompletedOn);
-	-- 		completed = true;
-	-- 		month = date.month;
-	-- 		day = date.day;
-	-- 		year = date.year - 2000;
-	-- 		wasEarnedByMe = true;
-	-- 	end
-	-- end
     return id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic, true
-end
-
-function addon.GetAchievementInfoTable(achievementId) -- Returns an additional bool indicating if the achievement is added to the game yet or not
-    local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic, exists = addon.GetAchievementInfo(achievementId)
-    return {
-        Id = id,
-        Name = name,
-        Points = points,
-        IsCompleted = completed,
-        DateTime = {
-            Year = year,
-            Month = month,
-            Day = day
-        },
-        Description = description,
-        Flags = flags,
-        Icon = icon,
-        HasReward = rewardText ~= "",
-        RewardText = rewardText,
-        IsGuild = isGuild,
-        WasEarnedByMe = wasEarnedByMe,
-        EarnedBy = earnedBy,
-        IsStatistic = isStatistic,
-        Exists = exists
-    }
 end
 
 -- Custom criteria used to be applied by overriding the Blizzard globals, which tainted anything
@@ -179,20 +145,10 @@ SlashCmdList["KAFAIT"] = function(msg)
         print("Usage: /kafait <achievementId>")
         return
     end
-    local info = addon.GetAchievementInfoTable(achievementId)
-    if info then
-        for k, v in pairs(info) do
-            if type(v) == "table" then
-                print(k .. ":", "{table}")
-                for tk, tv in pairs(v) do
-                    print("  " .. tk .. ":", tv)
-                end
-            else
-                print(k .. ":", tostring(v))
-            end
-        end
-    else
-        print("No info found for achievementId:", achievementId)
+    local values = {addon.GetAchievementInfo(achievementId)}
+    for i, name in ipairs({"id", "name", "points", "completed", "month", "day", "year", "description", "flags", "icon",
+        "rewardText", "isGuild", "wasEarnedByMe", "earnedBy", "isStatistic", "exists"}) do
+        print(name .. ":", tostring(values[i]))
     end
 end
 

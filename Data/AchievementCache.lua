@@ -1,31 +1,16 @@
 local _, addon = ...
 
+local trackingFlag = 0x00100000 -- the game's flag of a tracking achievement; Blizzard has no constant for it
+
 addon.UncategorizedAchievements = {}
-local function AddToUncategorizedCategories(achievementInfo)
-    local achievementId = achievementInfo.Id
+local function AddToUncategorizedCategories(achievementId)
     addon.Data.Achievements[achievementId].Uncategorized = true
     addon.UncategorizedAchievements[achievementId] = true
 end
 
-local function HandleAchievementExistence(achievementInfo)
-    local achievementId = achievementInfo.Id
-    if achievementInfo.Exists then
-        local wasAdded, achievement = addon.Data.AddAchievementIfNil(achievementId)
-        return true, wasAdded, achievement
-    elseif addon.Data.Achievements[achievementId] then
-        addon.Data.Achievements[achievementId].DoesNotExist = true
-        return
-    else
-        return -- Can this be reached?
-    end
-end
-
 addon.TrackingAchievements = {}
-local function HandleTrackingAchievement(achievementInfo)
-    local achievementId = achievementInfo.Id
-    if not HandleAchievementExistence(achievementInfo) then
-        return
-    end
+local function HandleTrackingAchievement(achievementId)
+    addon.Data.AddAchievementIfNil(achievementId)
     addon.Data.Achievements[achievementId].IsTracking = true
     if not addon.Settings.Get("categories.trackingAchievements.doLoad") then
         return
@@ -33,16 +18,8 @@ local function HandleTrackingAchievement(achievementInfo)
     addon.TrackingAchievements[achievementId] = true
 end
 
-local function HandleCompletedAchievement(characterGuid, achievementInfo)
-    addon.Data.SavedData.AchievementData.SetEarnedBy(characterGuid, achievementInfo)
-    if achievementInfo.WasEarnedByMe then
-        addon.Data.SavedData.CharacterData.AddPoints(characterGuid, achievementInfo.Points)
-    end
-end
-
 local criteriaCache
-local function AddToCriteriaCache(achievementInfo)
-    local achievementId = achievementInfo.Id
+local function AddToCriteriaCache(achievementId)
     local numCriteria = GetAchievementNumCriteria(achievementId)
     if numCriteria <= 0 then
         return 0
@@ -56,44 +33,66 @@ local function AddToCriteriaCache(achievementInfo)
     return numCriteria
 end
 
-local function HandleNotCompletedAchievement(characterGuid, achievementInfo, numCriteria)
-    addon.Data.SavedData.AchievementData.SetNotEarnedBy(characterGuid, achievementInfo)
+local function HandleNotCompletedAchievement(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
+    local achievementData = addon.Data.SavedData.AchievementData
+    achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
     for i = 1, numCriteria do
-        local _, _, criteriaIsCompleted, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementInfo.Id, i)
-        addon.Data.SavedData.AchievementData.SetCriteriaProgress(characterGuid, achievementInfo, i, reqQuantity > 1 and quantity or criteriaIsCompleted)
+        local _, _, criteriaIsCompleted, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementId, i)
+        achievementData.SetCriteriaProgress(characterGuid, achievementId, isAccountWide, wasEarnedByMe, i, reqQuantity > 1 and quantity or criteriaIsCompleted)
     end
 end
 
-local function HandleAchievement(characterGuid, achievementInfo)
-    if not achievementInfo.Id or addon.Data.SavedData.AchievementData.IgnoreAchievement(achievementInfo) then
+-- An id the game knows, with the game's values
+local function HandleAchievement(characterGuid, id, points, completed, month, day, year, flags, isGuild, wasEarnedByMe, isStatistic)
+    local savedData = addon.Data.SavedData
+    if savedData.AchievementData.IgnoreAchievement(id, points, isGuild, isStatistic) then
         return
     end
 
-    if achievementInfo.Flags.IsTracking and achievementInfo.Id ~= 11558 and achievementInfo.Id ~= 11559 then
-        HandleTrackingAchievement(achievementInfo)
+    if bit.band(flags, trackingFlag) == trackingFlag and id ~= 11558 and id ~= 11559 then
+        HandleTrackingAchievement(id)
         return
     end
 
-    local exists, wasAdded, achievement = HandleAchievementExistence(achievementInfo)
-    if not exists then
-        return
-    end
-
+    local wasAdded, achievement = addon.Data.AddAchievementIfNil(id)
     if wasAdded and achievement then
-        AddToUncategorizedCategories(achievement)
+        AddToUncategorizedCategories(id)
     end
 
-    if achievementInfo.IsCompleted then
-        HandleCompletedAchievement(characterGuid, achievementInfo)
+    local isAccountWide = bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
+    if completed then
+        savedData.AchievementData.SetEarnedBy(characterGuid, id, isAccountWide, wasEarnedByMe, year, month, day)
+        if wasEarnedByMe then
+            savedData.CharacterData.AddPoints(characterGuid, points)
+        end
     end
 
-    local numCriteria = AddToCriteriaCache(achievementInfo)
+    local numCriteria = AddToCriteriaCache(id)
 
-    if achievementInfo.WasEarnedByMe or achievementInfo.Flags.IsAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
+    if wasEarnedByMe or isAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
         return
     end
 
-    HandleNotCompletedAchievement(characterGuid, achievementInfo, numCriteria)
+    HandleNotCompletedAchievement(characterGuid, id, isAccountWide, wasEarnedByMe, numCriteria)
+end
+
+-- Whether the game knew the last id ReadAndHandle read; set before the id is handled, so an id whose handling raises
+-- still counts as known
+local readKnown
+
+-- The game's values for id read into locals and handled. An achievement of the data that the game does not know (yet)
+-- is marked DoesNotExist
+local function ReadAndHandle(characterGuid, id)
+    local knownId, _, points, completed, month, day, year, _, flags, _, _, isGuild, wasEarnedByMe, _, isStatistic = GetAchievementInfo(id)
+    readKnown = knownId ~= nil
+    if knownId then
+        HandleAchievement(characterGuid, id, points, completed, month, day, year, flags, isGuild, wasEarnedByMe, isStatistic)
+        return
+    end
+    local achievement = addon.Data.Achievements[id]
+    if achievement and not addon.Data.SavedData.AchievementData.IgnoreAchievement(id, 0, false, false) then
+        achievement.DoesNotExist = true
+    end
 end
 
 local buildCacheHelper = CreateFrame("Frame")
@@ -115,14 +114,12 @@ end
 -- across xpcall, so the walk's yield stays outside. The first failing id goes to the game's error handler with its
 -- stack; the others are counted and the count is printed in debug mode at the walk's end, since a fault that is not one
 -- id's data (a Blizzard API change) would otherwise report tens of thousands of times inside the login.
-local walkGuid, walkId, walkInfo
+local walkGuid, walkId
 local numFailedIds, firstFailedId = 0, nil
 
 local function HandleCurrentId()
-    walkInfo = addon.GetAchievementInfoTable(walkId)
-    HandleAchievement(walkGuid, walkInfo)
+    ReadAndHandle(walkGuid, walkId)
 end
-
 local function OnIdError(err)
     numFailedIds = numFailedIds + 1
     if numFailedIds == 1 then
@@ -178,10 +175,9 @@ end
 local function HandleAchievements(gapSize, i, highestId, characterGuid)
     walkGuid = characterGuid
     while gapSize < maxGapSize or i < highestId do
-        walkId, walkInfo = i, nil
+        walkId, readKnown = i, false
         xpcall(HandleCurrentId, OnIdError)
-        local achievementInfo = walkInfo -- nil when the id's info itself raised: counted as a gap
-        if achievementInfo and achievementInfo.Id and achievementInfo.Exists then
+        if readKnown then -- false also when the id's read itself raised: counted as a gap
             gapSize = 0
         else
             gapSize = gapSize + 1
@@ -274,8 +270,6 @@ function addon.OnAchievementEarned(achievementId)
         return -- Achievement window is not opened yet
     end
 
-    local characterGuid = UnitGUID("player")
-    local achievementInfo = addon.GetAchievementInfoTable(achievementId)
-    HandleAchievement(characterGuid, achievementInfo)
+    ReadAndHandle(UnitGUID("player"), achievementId)
     addon.Data.SavedData.AchievementData.RegisterNewAchievementEarned(achievementId)
 end

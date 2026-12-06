@@ -366,8 +366,8 @@ function migrations.Load()
         AddonVersion = addon.Metadata.Version,
         IsMainline = addon.Util.IsMainline,
         IsAccountWide = function(id)
-            local info = addon.GetAchievementInfoTable(id)
-            return info and info.Flags and info.Flags.IsAccountWide
+            local flags = select(9, addon.GetAchievementInfo(id))
+            return bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
         end,
     }
     local result = migrations.Run(sv, context)
