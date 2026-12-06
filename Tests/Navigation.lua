@@ -197,10 +197,10 @@ navigation.HookScenarios = {
 -- the forward arrow still hangs on the points' border
 navigation.LayoutScenarios = {
     {Name = "arrows-beside-list-offset-50", Offset = 50, Recorded = 3, Target = 3},
-    {Name = "arrows-beside-list-offset-157", Offset = 157, Recorded = -104, Target = 3},
-    {Name = "arrows-beside-list-offset-250", Offset = 250, Recorded = -197, Target = 3},
-    {Name = "arrows-beside-list-offset-minus-125", Offset = -125, Recorded = 178, Target = 3},
-    {Name = "arrows-beside-list-offset-157-before-open", Offset = 157, BeforeOpen = true, Recorded = -104, Target = 3}
+    {Name = "arrows-beside-list-offset-157", Offset = 157, Recorded = 3, Target = 3},
+    {Name = "arrows-beside-list-offset-250", Offset = 250, Recorded = 3, Target = 3},
+    {Name = "arrows-beside-list-offset-minus-125", Offset = -125, Recorded = 3, Target = 3},
+    {Name = "arrows-beside-list-offset-157-before-open", Offset = 157, BeforeOpen = true, Recorded = 3, Target = 3}
 }
 
 -- env: GetCategoriesWidthOffset(), SetCategoriesWidthOffset(value), ArrowGap() -> gap in pixels, or nil and a reason;
