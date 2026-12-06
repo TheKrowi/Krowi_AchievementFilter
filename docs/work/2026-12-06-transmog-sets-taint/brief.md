@@ -1,6 +1,6 @@
 # Brief: The right-click menu's Transmog Sets entry stops tainting the game
 Asked by Krowi (maintainer), through the rebuild plan's overnight run, 2026-12-06. Source: the deep dive's work item 6 ([docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md), item 6, "The Transmog Sets taint"), row 44 of [docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md); the deep dive is the Claude Doc [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe).
-Status: draft
+Status: signed (Krowi, 2026-12-06)
 
 ## What you want and why
 Right-clicking an achievement that rewards or needs a transmog set shows a **Transmog Sets** submenu with one entry per set the character can wear. Clicking an entry opens Blizzard's Collections journal on the Sets tab at that set. It does so from the addon's own code, and on the way Blizzard's journal writes a CVar, so every `CVAR_UPDATE` handler in the game (Blizzard's and every addon's) runs tainted for the rest of the session, and the journal itself (Toy Box buttons included) is shown and laid out tainted. Nobody has reported an error from it yet; the risk is the usual one: an "action blocked" or a broken Blizzard panel later in the session that no one connects to this click.
@@ -56,7 +56,7 @@ What that means:
 - **A. (Recommended) Stop replacing Blizzard's function; the entry opens BetterWardrobe's window itself.**
   - *What you see, Retail:* with BetterWardrobe installed and the setting on, the entry opens BetterWardrobe's window at the set, as today. With the setting off, the printed link opens what the game opens for set links (Blizzard's journal, unless BetterWardrobe takes over set links itself; not checked, it is not installed here). The plugin's line on KAF's plugins page stays.
   - *What you see, Mists:* transmog links clicked in chat open Blizzard's journal, untainted, instead of BetterWardrobe's window (again unless BetterWardrobe handles links itself).
-  - *Cost:* none in texts. The entry calls `BetterWardrobeCollectionFrame:OpenTransmogLink` directly when the plugin is on; that is BetterWardrobe's own frame, an addon's, so the call taints nothing of Blizzard's.
+  - *Cost:* none in texts. The entry calls `BetterWardrobeCollectionFrame:OpenTransmogLink` directly when the plugin is on; that is BetterWardrobe's own frame, an addon's. If BetterWardrobe opens Blizzard's journal from it (it fixes the wardrobe inside that journal), the call taints as the default does for everyone; the setting off avoids it for BetterWardrobe users too (corrected by the session at stage 3, `plan.md`, Risks).
 - **B. Remove the plugin.**
   - *What you see:* its line on the plugins page goes; with the setting on, the entry opens Blizzard's journal even with BetterWardrobe installed. Mists as in A.
   - *Cost:* `L["Better Wardrobe"]` and `L["Better Wardrobe Desc"]` become unused; removing them from CurseForge is `-Delete`, which asks you.
