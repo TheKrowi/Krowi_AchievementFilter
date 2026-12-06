@@ -44,6 +44,12 @@ Brief: [brief.md](brief.md). Status: accepted
 - Done when 7: the review findings fixed or listed in the PR.
 - Done when 8: the diff of the docs.
 
+## Results
+
+- Steps 1 to 4 done: scenarios first (c7c6c7c7), the fixes and the 77 lines (72365fd1); headless `navigation`, `menu`, `options`, `special`, `features`, `tooltip` green on Retail and Classic, also after merging `main` (de0012c3); `Check-Repo.ps1` clean.
+- Reviews: `krowi:taint-reviewer` found nothing (its one optional point, a named test frame, taken in 61407baa); `/code-review` four findings, none blocking: `en.wowhead.com/mop-classic/` answers 301 to Wowhead's Mists page (checked 2026-12-06), a skin's meta row height and the koKR category name left as signed, the Titan changelog line kept since the brief records it as inferred.
+- **Steps 5 to 7 left to the release gate** (Krowi, 2026-12-06: "merge now, postpone tests for release gate"): no before-run, no screenshot of Blizzard's tab on Mists, no look, no in-game run of this branch. The gate runs every suite on Retail and Mists (`.claude/rules/release.md`), `navigation` and `menu` included.
+
 ## Follow-ups
 
-None: every check runs before the merge, the export right after it.
+Check after: 2026-12-13 | Done when 1, 3, 5 | the release gate's in-game run of `navigation` and `menu` on Retail and Mists: `meta-row-height`, `other-frame-tab-switch` and `wowhead-link` PASS, and Blizzard's own Achievements tab on Mists shows an expanded meta achievement without the extra space
