@@ -60,11 +60,47 @@ Per language, in D1's order: zhTW (this branch, merged with the brief), ptBR, es
 
 ## Audit findings
 
-(Filled in per language.)
+### zhCN and zhTW (2026-12-06)
+
+**Method:** every line whose text differs from enUS was back-translated blind: zhCN 1400 and zhTW 1395 lines, in parts of 260, by subagents that saw only the Chinese texts. A second set of subagents then compared each back-translation with enUS and flagged what a player would notice (zhCN 34, zhTW 31). The session read each flag against the Chinese. The changed lines were back-translated blind once more.
+
+**Fixed (objective errors):**
+- Both: `Achievement was Not Earned by Me` and its description said "earned by another character" (the option shows criteria while the current character has not earned it). `Search Criteria` said "search categories". `never obtainable` said "out of print" (已绝版). `Criteria Behaviour Desc` lost "other criteria are shown in two columns". `Make windows movable Desc` lost the Data Manager and named the calendar only.
+- zhCN: `Choose one of {count} rewards` said "{count} previewable rewards". `Print map info w/o reload` said only "no reload needed" (also zhTW).
+- zhTW:
+  - `Calendar button horizontal position Desc` and `... vertical ...` were swapped.
+  - `Load Tracking Achievements Desc` translated its own key ("load achievement tracking description").
+  - `Pop ups for active events` said "starting events".
+  - `GW2_UI Skins Desc` showed `\"` literally inside a long string; it now uses 「」.
+- Dungeon fallback names (WrathClassic) against the game's `journalinstance`, wherever Retail's English name equals ours:
+  - zhTW: 20 names, for example 毒沼 → 深幽泥沼 (The Underbog), 風暴要塞 → 麥克納爾 (The Mechanar), 十字軍試煉 → 勇士試煉 (Trial of the Champion);
+  - zhCN: 3 names, among them 暗影迷宮, which was written in Traditional characters.
+
+**Recorded as fine:**
+- `Add to Watch List` 关注 and `Remove from Watch List` 取消关注 drop `{watchList}`: short and clear.
+- The temporary-obtainability pieces (`during` "- 限定", `from the start of`, `is`, `up until the start of`): the Chinese files build the sentence their own way. The template's extra `{thisAchievement}` is ignored by `FillText` (`Data/TemporaryObtainable.lua:269`), since "This achievement" always comes first.
+- `Show Criteria Desc` renders the example as the tooltip line itself.
+- `Required for` 所属成就 and `Other wings` 其他 are fitting.
+- Back-translator misreadings, not errors: `Alerts placed by another addon Desc` and `N'Zoth (Uldum)`.
+- Dead keys (`Fated Raids: ...`, `Community Feast: Ready`, `Mort'regar`, `Enable Desc`, `for achievement`, `Upper Reaches`, `Gathering`): left, for removal (backlog).
+
+**Kept, shown to Krowi as doubts:**
+- zhTW `War Effort` 應戰準備 (zhCN 军事行动);
+- `World Events` 地图事件 / 地圖事件, which reads "map events";
+- `Timeline Hint` 向后 / 向後 for "ahead" in time;
+- zhTW `Revelations` left English: no source in the game's tables;
+- zhTW `Coiled Nightmares` 盤蛇夢魘, built from the Coiled Isle 盤蛇島 and 夢魘 as the game writes Nightmare Mode.
+
+**Other languages, found here and fixed in their own PR:**
+- deDE: every WrathClassic dungeon name ends in a space.
+- frFR: `The Eye` reads "Donjon de la Tempête" (Tempest Keep).
+- ruRU: `The Eye` reads Крепость Бурь, and `Temple of Ahn'Qiraj` is Ан'Кираж.
+- koKR: `Dire Maul` reads 높은 망치, and Azjol-Nerub is spelled differently from the game.
+- The other WrathClassic differences in frFR and ruRU are typographic: ’ against ', and capitals.
 
 ## Approvals
 
-(Krowi's answer per language.)
+- zhTW and zhCN: review page [Chinese translations: review](https://claude.ai/artifact/QfrsXz3iPR1TtNug9q4ijd) (2026-12-06); waiting for Krowi.
 
 ## Follow-ups
 
