@@ -38,6 +38,7 @@ local legendOrder = {"Holiday", "Active", "Scheduler"} -- Mists shows the first 
 local game = {
     Now = function() return GetServerTime() end,
     Region = function() return GetCurrentRegion() end,
+    ShiftDown = function() return IsShiftKeyDown() end, -- a left click's Shift: the map pin
 }
 local source = game
 
@@ -260,9 +261,8 @@ local function MakeEntries(lane)
     CollectCategories(lane)
 end
 
--- The name a toggle shows: the game's for a scheduler event, as the options show it, else the part after the group's
-local function EntryLabel(entry)
-    local event = entry.Events[1]
+-- An event's own name: the game's for a scheduler event, as the options show it, else the part after the group's
+local function EventLabel(event)
     if event.Source == KrowiAF.Enum.EventSource.Scheduler then
         local name = addon.EventReminders.EventScheduler.GetName(event.Id)
         if name then
@@ -270,6 +270,11 @@ local function EntryLabel(entry)
         end
     end
     return AfterColon(event.Name) or event.Name or tostring(event.Id)
+end
+
+-- The name a toggle shows: its first event's
+local function EntryLabel(entry)
+    return EventLabel(entry.Events[1])
 end
 
 -- [[ Achievements, what KAF adds to a timeline: a lane's are those of its events' categories and their subcategories,
@@ -556,13 +561,77 @@ local function OpenMenu(lane)
     end)
 end
 
--- A click on a bar (id: its event's, if it has one) or a lane's name (id nil)
-local function OnMouseClick(lane, id, button)
+-- [[ Map pins (docs/work/2026-12-06-timeline-map-pins): Shift + Left click on a bar pins its event's place, on a lane's
+-- name the place of the lane's next event to start that has one, tracked or shown; through the guides' waypoint
+-- actions (Gui/Guide/Waypoint.lua), so their option picks the map pin, TomTom or both, and a map pin is never placed in
+-- combat. Only an event going on gets its area POI, which the game then navigates to by its own marker, as Blizzard's
+-- event list does; one still to come has no marker yet, so it gets a map pin at its place ]] --
+
+local function PinPoint(event, s, e)
+    local place = event and event.Place
+    if not place then
+        return nil
+    end
+    local now = source.Now()
+    local goingOn = event.Type == KrowiAF.Enum.EventType.World and s ~= nil and s <= now and e > now
+    return {MapId = place.MapId, X = place.X, Y = place.Y, PoiId = goingOn and event.Id or nil, Title = EventLabel(event)}
+end
+
+-- The point a Shift click on a bar (its start and end) or a lane's name (bar nil) pins, or nil
+local function ClickPoint(lane, id, bar)
+    if bar then
+        return PinPoint(id and lane.EventOf[id], bar.Start, bar.End)
+    end
+    local now = source.Now()
+    local nextEvent, nextStart
+    lane.Collect(now, now + span, function(s, e, _, _, eventId)
+        local event = eventId and lane.EventOf[eventId]
+        if s > now and event and event.Place and (not nextStart or s < nextStart) and (BarTracked(lane, eventId) or ShowingUntracked()) then
+            nextEvent, nextStart = event, s
+        end
+    end)
+    return PinPoint(nextEvent)
+end
+
+local function Pin(lane, id, bar)
+    local point = ClickPoint(lane, id, bar)
+    if not point then
+        return
+    end
+    for _, action in ipairs(addon.Gui.Guide.Waypoint.GetCurrentActions(point)) do
+        if action.Enabled then
+            action.Func()
+        end
+    end
+end
+
+-- The tooltip's lines for the Shift click: what each action does, or why it cannot
+local function AddPinHints(lane, id, bar)
+    local point = ClickPoint(lane, id, bar)
+    if not point then
+        return
+    end
+    for _, action in ipairs(addon.Gui.Guide.Waypoint.GetCurrentActions(point)) do
+        local text = L["Timeline Shift Click Pin"]:K_ReplaceVars({action = action.Text})
+        if action.Enabled then
+            GameTooltip:AddLine(text, 0.1, 1, 0.1)
+        else
+            GameTooltip:AddLine(text, 0.6, 0.6, 0.6)
+        end
+    end
+end
+
+-- A click on a bar (id: its event's, if it has one; bar: the bar) or a lane's name (id and bar nil)
+local function OnMouseClick(lane, id, button, bar)
     if button == "RightButton" then
         OpenMenu(lane)
     elseif button == "LeftButton" then
         if not editMode then
-            OpenEvent(lane, id)
+            if source.ShiftDown() then
+                Pin(lane, id, bar)
+            else
+                OpenEvent(lane, id)
+            end
             return
         end
         local entry = id and lane.EntryOf[id]
@@ -575,7 +644,7 @@ local function OnMouseClick(lane, id, button)
     end
 end
 
-local function AddHints(lane, id)
+local function AddHints(lane, id, bar)
     if editMode then
         local entry = id and lane.EntryOf[id]
         if entry then
@@ -588,6 +657,7 @@ local function AddHints(lane, id)
         if event and event.Category then
             GameTooltip:AddLine(L["Timeline Click Open"], 0.1, 1, 0.1)
         end
+        AddPinHints(lane, id, bar)
     end
     if #lane.Entries > 0 then
         GameTooltip:AddLine(L["Timeline Right Click"], 0.1, 1, 0.1)
@@ -641,12 +711,12 @@ local function BarOnEnter(self)
         GameTooltip:AddLine(L["Timeline Not Tracked"], 1, 0.45, 0.45)
     end
     AddAchievementLines(self.Lane, self.EventId and self.Lane.EventOf[self.EventId])
-    AddHints(self.Lane, self.EventId)
+    AddHints(self.Lane, self.EventId, self)
     GameTooltip:Show()
 end
 
 local function BarOnMouseUp(self, button)
-    OnMouseClick(self.Lane, self.EventId, button)
+    OnMouseClick(self.Lane, self.EventId, button, self)
 end
 
 local function NextBar()

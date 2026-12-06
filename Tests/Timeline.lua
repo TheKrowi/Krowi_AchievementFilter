@@ -33,6 +33,8 @@ local timelineTests = addon.Tests.Timeline
 --   EntryPoints: the ways to the window of Decision 1 with the feature on: the side buttons' menu entry, the options'
 --     three buttons, /kaftimeline, the achievement window's button, the minimap icon's Shift + Left click and its
 --     tooltip line
+--   Pins: Shift + Left click on Curse Surge bars, the lane's name, a lane without places and in edit mode: the point
+--     each would pin, through a stand-in for the guides' waypoint actions (docs/work/2026-12-06-timeline-map-pins)
 --   EntryPointsOff: the same with the feature off (headless: a boot with Event reminders off; SKIP in game while on)
 -- After the scenarios the game runs steps of its own, the /kevutest way (below).
 
@@ -94,6 +96,12 @@ timelineTests.Scenarios = {
         Recorded = "a drag's end saves the place: yes, the width: yes, the height kept", Target = "a drag's end saves the place: yes, the width: yes, the height kept"},
     {Name = "resets", Kind = "Resets",
         Recorded = "moved and sized: yes; Reset Position: the default place; Reset Size: the default size", Target = "moved and sized: yes; Reset Position: the default place; Reset Size: the default size"},
+    -- docs/work/2026-12-06-timeline-map-pins: Shift + Left click on the surge going on (8938) gives its area POI, on one to
+    -- come (8936) and on the lane's name (the next to start, 8936) a map pin at its place; a lane without places (Siege on
+    -- Dragonbane Keep) and edit mode give none
+    {Name = "map-pins", Kind = "Pins", RetailOnly = true,
+        Recorded = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: pin 2512 26.7,64.8 The Looming Mutagenitor; no place: none; edit mode: none",
+        Target = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: pin 2512 26.7,64.8 The Looming Mutagenitor; no place: none; edit mode: none"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
@@ -102,9 +110,11 @@ timelineTests.Scenarios = {
 
 -- [[ The models of the game the window and its sources read ]] --
 
+local shiftDown = false -- the map pins' scenario holds Shift
 local timelineSource = {
     Now = function() return now end,
     Region = function() return europe end,
+    ShiftDown = function() return shiftDown end,
 }
 
 local schedulesSource = {
@@ -488,6 +498,49 @@ function describe.Edit(state, scenario)
         end
     end
     Click(State().EditButton, "OnClick")
+    return table.concat(parts, "; ")
+end
+
+-- Shift + Left click with the guides' waypoint actions replaced by one that records the point it gets
+function describe.Pins(state)
+    local waypoint = addon.Gui.Guide.Waypoint
+    local getActions = waypoint.GetCurrentActions
+    local points = {}
+    waypoint.GetCurrentActions = function(point)
+        return {{Enabled = true, Text = "", Func = function() tinsert(points, point) end}}
+    end
+    shiftDown = true
+    local function Pinned(frame, script)
+        wipe(points)
+        local ok, err = pcall(Click, frame, script, "LeftButton")
+        if not ok then
+            return "error " .. tostring(err)
+        end
+        local point = points[1]
+        if not point then
+            return "none"
+        end
+        return ("%s %d %s,%s %s"):format(point.PoiId and ("poi " .. point.PoiId) or "pin", point.MapId, tostring(point.X), tostring(point.Y), tostring(point.Title))
+    end
+    local parts = {}
+    local surges, siege = LaneOf(state, 8936), LaneOf(state, 7104)
+    local bars = surges and BarsOf(state, surges) or {}
+    local siegeBar = siege and BarsOf(state, siege)[1]
+    if not (bars[2] and siegeBar) then
+        tinsert(parts, "no bars to click")
+    else
+        tinsert(parts, "going on: " .. Pinned(bars[1], "OnMouseUp"))
+        tinsert(parts, "to come: " .. Pinned(bars[2], "OnMouseUp"))
+        tinsert(parts, "lane: " .. Pinned(surges.Row.Hit, "OnClick"))
+        tinsert(parts, "no place: " .. Pinned(siegeBar, "OnMouseUp"))
+        Click(state.EditButton, "OnClick")
+        local first = Pinned(surges.Row.Hit, "OnClick") -- tracks or untracks the lane's every event
+        local second = Pinned(surges.Row.Hit, "OnClick") -- and back
+        tinsert(parts, "edit mode: " .. (first == second and first or first .. ", " .. second))
+        Click(State().EditButton, "OnClick")
+    end
+    shiftDown = false
+    waypoint.GetCurrentActions = getActions
     return table.concat(parts, "; ")
 end
 

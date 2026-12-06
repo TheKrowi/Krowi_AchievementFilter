@@ -37,6 +37,7 @@ L["Timeline Click Toggle Lane"] = "Щелчок: отслеживать все �
 L["Timeline Click Toggle Expansion"] = "Щелчок: отслеживать каждое событие ниже или прекратить отслеживание"
 L["Timeline Click Open"] = "Щелчок: открыть его достижения"
 L["Timeline Right Click"] = "Правый щелчок: выбрать, что отслеживать"
+L["Timeline Shift Click Pin"] = "Shift-щелчок: {action}"
 L["Timeline Starts In"] = "Начнётся через {time}"
 L["Timeline Ends In"] = "Закончится через {time}"
 L["Timeline Ended"] = "Закончилось"

@@ -1,6 +1,6 @@
 # Brief: map pins for Curse Surges from the Event Timeline
 Asked by Krowi (maintainer), 2026-12-06. Source: idea.
-Status: draft
+Status: signed (Krowi, 2026-12-06: "signed")
 
 ## What you want and why
 Curse Surges move around The Coiled Isle: each of the five comes back every 2.5 hours at its own place, and the timeline shows when, but not where. From the timeline a player should put a map pin on a surge, as the achievement guides do: on one surge's bar for that surge, on the lane's name for the next one to start.

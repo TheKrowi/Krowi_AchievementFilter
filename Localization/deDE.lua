@@ -37,6 +37,7 @@ L["Timeline Click Toggle Lane"] = "Klick: alle verfolgen oder Verfolgung beenden
 L["Timeline Click Toggle Expansion"] = "Klick: jedes Ereignis darunter verfolgen oder Verfolgung beenden"
 L["Timeline Click Open"] = "Klick: seine Erfolge öffnen"
 L["Timeline Right Click"] = "Rechtsklick: auswählen, was verfolgt wird"
+L["Timeline Shift Click Pin"] = "Umschalt-Klick: {action}"
 L["Timeline Starts In"] = "Beginnt in {time}"
 L["Timeline Ends In"] = "Endet in {time}"
 L["Timeline Ended"] = "Beendet"
