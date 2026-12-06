@@ -212,29 +212,35 @@ local function RunLayoutScenario(env, scenario, isRetail, setupProblem)
     local got
     if not blocked then
         local original = env.GetCategoriesWidthOffset()
-        env.Reset()
-        if scenario.BeforeOpen then
-            env.SetCategoriesWidthOffset(scenario.Offset)
-        end
-        local selected, reason = env.SelectTab("Addon")
-        if not selected then
-            blocked = "cannot select Addon" .. (reason and (": " .. reason) or "")
-        else
+        -- The player's offset is put back before an error is raised
+        local ok, problem = pcall(function()
+            env.Reset()
+            if scenario.BeforeOpen then
+                env.SetCategoriesWidthOffset(scenario.Offset)
+            end
+            local selected, reason = env.SelectTab("Addon")
+            if not selected then
+                blocked = "cannot select Addon" .. (reason and (": " .. reason) or "")
+                return
+            end
             if not scenario.BeforeOpen then
                 env.SetCategoriesWidthOffset(scenario.Offset)
             end
             if not isRetail then
                 got = env.ArrowsInHeader() and "header" or "elsewhere"
-            else
-                local gap, problem = env.ArrowGap()
-                if gap then
-                    got = math.floor(gap + 0.5)
-                else
-                    blocked = problem
-                end
+                return
             end
-        end
+            local gap, noGap = env.ArrowGap()
+            if gap then
+                got = math.floor(gap + 0.5)
+            else
+                blocked = noGap
+            end
+        end)
         env.SetCategoriesWidthOffset(original)
+        if not ok then
+            error(problem, 0)
+        end
     end
 
     local status, targetMet, tail
