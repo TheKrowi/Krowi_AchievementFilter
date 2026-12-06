@@ -18,7 +18,7 @@ Curse Surges move around The Coiled Isle: each of the five comes back every 2.5 
 - **Where the places come from**: the five places as map coordinates in the event data, as the guides keep theirs, from Krowi (2026-12-06), on map 2512: The Looming Mutagenitor 26.7 64.8, Mlurkkr Massacre 71.2 31.3, The Malformed Leviathan 46.9 62.2, The Broodmother's Nest 45.2 28.6, Siege at the Whispering Marsh 67.6 77.8. Blizzard cannot point at a surge before it starts: its own event list allows a focus only once the surge is on (`EventScheduler.lua`).
 - **The pin's name** (decided by the session): the surge's name as the timeline shows it, which comes from the game in the player's language; not the boss names of Krowi's `/way` lines, which would be English in every language.
 - **Which provider** (decided by the session): the guides' own waypoint option, so a player sets it once for both; its action texts too.
-- **"The next one" on the lane's name** (decided by the session): the next surge to start, since the one going on has its own bar.
+- **"The next one" on the lane's name**: first decided by the session as the next surge to start, since the one going on has its own bar. At the look the row's second line named the surge going on while the click pinned the next; Krowi, 2026-12-06: "name pin what its line shows": the one going on, else the next to start.
 
 ## Rollout
 1. The places in `DataAddons/Retail/12_Midnight/EventData.lua`; the Shift click and its tooltip line through the guides' `Waypoint` (`Gui/Guide/Waypoint.lua`).

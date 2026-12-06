@@ -97,11 +97,12 @@ timelineTests.Scenarios = {
     {Name = "resets", Kind = "Resets",
         Recorded = "moved and sized: yes; Reset Position: the default place; Reset Size: the default size", Target = "moved and sized: yes; Reset Position: the default place; Reset Size: the default size"},
     -- docs/work/2026-12-06-timeline-map-pins: Shift + Left click on the surge going on (8938) gives its area POI, on one to
-    -- come (8936) and on the lane's name (the next to start, 8936) a map pin at its place; a lane without places (Siege on
-    -- Dragonbane Keep) and edit mode give none
+    -- come (8936) a map pin at its place, on the lane's name what its second line names, the one going on; a lane without
+    -- places (Siege on Dragonbane Keep) and edit mode give none. The lane's name gave the next to start (8936) until Krowi's
+    -- look (2026-12-06)
     {Name = "map-pins", Kind = "Pins", RetailOnly = true,
-        Recorded = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: pin 2512 26.7,64.8 The Looming Mutagenitor; no place: none; edit mode: none",
-        Target = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: pin 2512 26.7,64.8 The Looming Mutagenitor; no place: none; edit mode: none"},
+        Recorded = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: poi 8938 2512 45.2,28.6 The Broodmother's Nest; no place: none; edit mode: none",
+        Target = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: poi 8938 2512 45.2,28.6 The Broodmother's Nest; no place: none; edit mode: none"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",

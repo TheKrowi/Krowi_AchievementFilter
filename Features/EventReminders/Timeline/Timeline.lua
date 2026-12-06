@@ -562,7 +562,8 @@ local function OpenMenu(lane)
 end
 
 -- [[ Map pins (docs/work/2026-12-06-timeline-map-pins): Shift + Left click on a bar pins its event's place, on a lane's
--- name the place of the lane's next event to start that has one, tracked or shown; through the guides' waypoint
+-- name the place of the lane's event going on, else of its next to start, of those that have one, tracked or shown,
+-- as the row's second line names it; through the guides' waypoint
 -- actions (Gui/Guide/Waypoint.lua), so their option picks the map pin, TomTom or both, and a map pin is never placed in
 -- combat. Only an event going on gets its area POI, which the game then navigates to by its own marker, as Blizzard's
 -- event list does; one still to come has no marker yet, so it gets a map pin at its place ]] --
@@ -582,15 +583,16 @@ local function ClickPoint(lane, id, bar)
     if bar then
         return PinPoint(id and lane.EventOf[id], bar.Start, bar.End)
     end
+    -- what the row's second line names: the one going on, else the next to start (Krowi, 2026-12-06)
     local now = source.Now()
-    local nextEvent, nextStart
+    local nextEvent, nextStart, nextEnd
     lane.Collect(now, now + span, function(s, e, _, _, eventId)
         local event = eventId and lane.EventOf[eventId]
-        if s > now and event and event.Place and (not nextStart or s < nextStart) and (BarTracked(lane, eventId) or ShowingUntracked()) then
-            nextEvent, nextStart = event, s
+        if e > now and event and event.Place and (not nextStart or s < nextStart) and (BarTracked(lane, eventId) or ShowingUntracked()) then
+            nextEvent, nextStart, nextEnd = event, s, e
         end
     end)
-    return PinPoint(nextEvent)
+    return PinPoint(nextEvent, nextStart, nextEnd)
 end
 
 local function Pin(lane, id, bar)
