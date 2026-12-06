@@ -1,5 +1,5 @@
 # Plan: Classic data that copies Retail's, kept once in Shared
-Brief: [brief.md](brief.md). Status: in progress
+Brief: [brief.md](brief.md). Status: accepted
 
 ## Files that change
 - `DataAddons/Shared/03_WrathOfTheLichKing/TooltipData.lua`, `04_Cataclysm/TooltipData.lua` and `05_MistsOfPandaria/TooltipData.lua`, plus `05_MistsOfPandaria/PetBattleLinkData.lua`: new files, Retail's bytes.
