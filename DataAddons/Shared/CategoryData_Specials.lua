@@ -579,6 +579,8 @@ promotions:Named(addon.L["Collector's Edition"], {
     5377, -- Collector's Edition: Lil' Deathwing
     6849, -- Collector's Edition: Imperial Quilen
     6848, -- Collector's Edition: Lucky Quilen Cub
+    8913, -- Collector's Edition: Dread Raven
+    8915, -- Collector's Edition: Dread Hatchling
     8916, -- Collector's Edition: Dread Raven
     8917, -- Collector's Edition: Dread Hatchling
     10320, -- Collector's Edition: Illidari Felstalker

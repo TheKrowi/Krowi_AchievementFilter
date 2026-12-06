@@ -3,4 +3,5 @@
     <Script file="AchievementData.lua" />
     <Script file="EventData.lua" />
     <Script file="ZoneData.lua" />
+    <Script file="TooltipData.lua" />
 </Ui>

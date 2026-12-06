@@ -136,6 +136,17 @@ Then prove the migration changed nothing either client builds. A move to Shared 
 & "E:\World of Warcraft Addon Development\Krowi_ClaudeKit\tools\lua51\lua.exe" ".claude\tools\headless\snapshot-categories.lua" "$PWD" Both -check
 ```
 
+## Whole files and tab trees
+
+The same rules (each thing in one place, Retail's text and order win, snapshots prove it) apply beyond `AchievementData`. Applied first in `docs/work/2026-12-06-classic-data-shared`.
+
+- **A file that is the same on both clients** (`TooltipData`, `PetBattleLinkData`, ...): `git mv` the Retail copy to `DataAddons/Shared/<EE_Expansion>/` and `git rm` the Classic copy. Then move the `<Script>` line from both client `Files.xml` files to the Shared one. Its table key (for example `KrowiAF.TooltipData.WrathOfTheLichKing`) is unchanged. Confirm first that the files are byte-identical (`Get-FileHash`).
+- **A tab tree** (`CategoryData_Events/PvP/Specials.lua`, now in `DataAddons/Shared/`) is one tree for both clients. To decide what goes where, use what each client **registers**, not what its old file listed:
+  - An id only one client registers stays in the shared tree unguarded. The other client drops it as `UnregisteredAchievement`, and a category left empty is not shown. Put it where that client's order needs it; ids the other client drops do not change that client's order.
+  - An id both clients register that only one client should show cannot sit in the shared tree. Attach it from that client's own file with `KrowiAF.NewInjection(<tab id or :Key>)` and `:Register()`; an injection appends, so it lands last under its target. A name that differs per client uses `addon.Util.IsMainline and ... or ...`, as the Shared expansion files do.
+  - Simulate before editing. Filter Retail's `CategoryTree` snapshot to the ids Classic registers (its `Achievements` snapshot), then diff it against Classic's snapshot with `git diff --no-index`, not `Compare-Object`, which ignores order.
+- **Proof for a tab tree:** `snapshot-categories -check` must report Retail unchanged. Classic's diff may only add lines. Empty `CAT` lines and declared ids are expected; an `ACH` line is a change players see and belongs in the brief. Regenerate Classic's file with `-write`, review the diff and commit it with the data.
+
 ## Shared file prerequisites
 
 If `DataAddons/Shared/EE_ExpansionName/` does not yet exist:

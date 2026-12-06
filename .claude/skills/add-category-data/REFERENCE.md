@@ -146,7 +146,7 @@ A new expansion gets a new helper modelled on `shared.GetMidnightMythicPlus`, wi
 -- DataAddons/Retail/12_Midnight/CategoryData.lua, right after expansion:Dungeons{ ... }
 dungeons:MythicPlus(shared.GetMidnightMythicPlus)
 
--- DataAddons/Retail/CategoryData_Specials.lua
+-- DataAddons/Shared/CategoryData_Specials.lua
 mythic:Insert(shared.GetMidnightMythicPlus(CT.Midnight))
 ```
 

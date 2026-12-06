@@ -15,7 +15,7 @@
 #      achievement's reward can't be classified), NOT a category-placement exemption.
 #      It must NOT be used to auto-skip an ID here (confirmed 2026-08-03: 62872 and
 #      63473 were both tagged ":NotCategorized()" yet still needed real CategoryData
-#      placement, in DataAddons/Retail/CategoryData_PvP.lua's Midnight Season 2 block).
+#      placement, in the PvP tab tree's Midnight Season 2 block).
 #   3. Any remaining missing ID (not in a confirmed out-of-scope category) is a FAIL -
 #      it must be placed somewhere or the skip needs fresh justification to the user
 #      (and, once confirmed, added to $outOfScopeCategoryIds below).
