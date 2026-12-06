@@ -620,13 +620,12 @@ suites.special = function(c)
     addon.TrackingAchievements, addon.UncategorizedAchievements = {}, {} -- Data/AchievementCache.lua's tables
     c.loadAddonFile("Objects/Achievement.lua")
     c.loadAddonFile("Objects/Category.lua")
-    c.loadAddonFile("Objects/Tab.lua")
     c.loadAddonFile("Data/SavedData/AchievementData.lua")
     c.loadAddonFile("Data/SpecialCategories.lua")
     c.loadAddonFile("Data/SpecialCategoryAchievements.lua")
     addon.Tabs, addon.TabsOrder = {}, { "Achievements", "Expansions" }
     for _, name in ipairs(addon.TabsOrder) do
-        local tab = addon.Objects.Tab:New(name, name)
+        local tab = { Name = name, Text = name } -- as Api/TabDataApi.lua makes a tab
         tab.Category = addon.Objects.Category:New(addon.Data.GetNextFreeCategoryId(), name)
         tab.Category:SetTabName(name)
         addon.Data.Categories[tab.Category.Id] = tab.Category

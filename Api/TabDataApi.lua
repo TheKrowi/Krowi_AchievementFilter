@@ -28,7 +28,7 @@ local function GetIndexOrInsertTab(addonName, addonDisplayName, tabName, tabDisp
         end
     end
     if index == nil then
-        tinsert(KrowiAF_SavedData.Tabs, addon.Objects.Tab:NewSavedData(addonName, tabName, bindingName))
+        tinsert(KrowiAF_SavedData.Tabs, {AddonName = addonName, Name = tabName, BindingName = bindingName})
         tinsert(KrowiAF_SavedData.TabKeys, addonDisplayName .. " - " .. tabDisplayName)
         index = #KrowiAF_SavedData.TabKeys
     end
@@ -205,7 +205,7 @@ function KrowiAF.AddTabData(tab)
 
     local _, _, tabName, tabDisplayName, _, _ = unpack(tab)
 
-    addon.Tabs[tabName] = addon.Objects.Tab:New(tabName, tabDisplayName)
+    addon.Tabs[tabName] = {Name = tabName, Text = tabDisplayName}
     tinsert(addon.TabsOrder, tabName)
 
     tab.IsLoaded = true
