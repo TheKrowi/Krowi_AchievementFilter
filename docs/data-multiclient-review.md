@@ -6,12 +6,12 @@ Work item [2026-12-06-classic-data-shared](https://github.com/TheKrowi/Krowi_Ach
 
 ## Summary
 
-- **Achievement entries are fine; whole files and tab trees were not.** Of 2,581 ids registered on both clients, 2,516 come from one Shared entry. The other 65 are registered once per client, and 61 of those differ on purpose. Duplication sits elsewhere: 4 files are byte-identical copies, 3 `BuildVersionData.lua` files are Retail's copy with Classic's patches added, and the three tab trees are Retail's tree with lines removed (the Events tree loses 929 lines, PvP 675, Specials 471). One tab-tree difference reached players: 62 Mists achievements are in none of the addon's own tabs on Mists Classic, where Retail puts them in PvP and Specials. They most likely still show in the Achievements tab, which mirrors Blizzard's tree, so the harm is a missing place, not a missing achievement (§3.3).
+- **Achievement entries are fine; whole files and tab trees were not.** Of 2,581 ids registered on both clients, 2,516 come from one Shared entry. The other 65 are registered once per client; 61 of those differ, most likely on purpose, though nobody has reviewed them (§3.5). Duplication sits elsewhere: 4 files are byte-identical copies, 3 `BuildVersionData.lua` files are Retail's copy with Classic's patches added, and the three tab trees are Retail's tree with lines removed (the Events tree loses 929 lines, PvP 675, Specials 471). One tab-tree difference reached players: 62 Mists achievements are in none of the addon's own tabs on Mists Classic, where Retail puts them in PvP and Specials. They most likely still show in the Achievements tab, which mirrors Blizzard's tree, so the harm is a missing place, not a missing achievement (§3.3).
 - **No check compares the two clients.** The headless load checks each client alone, plus one cross-reference (an id no client registers). Snapshots catch a *change* in a client's output, never a gap that was there when the baseline was written. The 62 have sat in the Classic snapshot's `== Orphans ==` section, whose header calls a non-zero count "normal".
-- **One blind spot in `load-data.lua`:** category references are never traced to their file, so a client's own tab file that lists an id this client does not register passes. Today that is 214 lines in Classic's tab files and 1 in Retail's **(row 18 moves most of them to Shared, where they are by design)**.
+- **One blind spot in `load-data.lua`:** category references are never traced to their file, so a client's own tab file that lists an id this client does not register passes. Today Classic's tab files list 214 such ids and Retail's 1 **(row 18 moves most of them to Shared, where they are by design)**.
 - **Every "client-specific inside Shared" mechanism assumes two clients.** The 8 `addon.Util.IsMainline` branches in Shared category files, `load-data.lua`'s "the other client registers it, so by design", `client-env.lua`'s Retail-or-Classic assert, and `Data/LoadDiagnostics.lua`'s wording all read "not Retail" as "Classic". On Forever each would quietly take the Classic branch.
-- **Forever grew.** The live build has 493 achievement rows, not the beta's 233. 40 are Shared ids, the same 3 with another meaning, and 136 are visible Forever-only achievements in a category tree of Forever's own. The open Forever question is whether it loads Shared at all (§5).
-- **Stage 4 should start with checks, not with the client enum.** Four checks would have caught the 62 and the copies on the day they started (§7). The client family value belongs with Stage 5. Per-entry field scoping (§5.4 of the old review) solves a problem the measurements do not show.
+- **Forever grew.** The live build has 493 achievement rows, not the beta's 233. 40 are Shared ids, the same 3 with another meaning, and 215 are Forever-only achievements outside Statistics, in a category tree of Forever's own. The open Forever question is whether it loads Shared at all (§5).
+- **Stage 4 should start with checks, not with the client enum.** Four checks would have caught the 62 and the copies on the day they started (§7). The client family value belongs with Stage 5. Per-entry field scoping (§5.4 of the old review) waits on a review of the 61 dual pairs; no measured defect needs it yet.
 
 ## 1. How "shared" and "client-specific" are expressed
 
@@ -32,9 +32,9 @@ Lines per tree (Retail / Classic / Shared). "Ids on both" counts achievements re
 
 | Kind | Retail / Classic / Shared | How it is split | Drift measured | Caught by |
 |---|---|---|---|---|
-| Achievement (`AchievementData`) | 6,042 ids / 232 ids / 2,516 ids | Shared with `_S` for expansions 03-05; client files for the rest | 65 dual ids, 61 differ, 4 identical (§3.5) | `dup-id`, `load-data`, `Achievements` snapshot (per client) |
+| Achievement (`AchievementData`) | 6,042 ids / 232 ids / 2,516 ids | Shared with `_S` for expansions 03-05; client files for the rest | 65 dual ids, 61 differ (not reviewed), 4 identical (§3.5) | `dup-id`, `load-data`, `Achievements` snapshot (per client) |
 | Expansion categories (`CategoryData`) | 06-12 / none / 01-05 plus cross-expansion | Shared tree, 8 `IsMainline` branches | 1 placement differs (46 Universal Explorer, Retail only, deliberate) | `category-snapshot`, `category-node-shape` |
-| Tab trees (`CategoryData_Events/PvP/Specials`) | 1,315 + 1,044 + 777 lines / 395 + 466 + 328 / none | one copy per client | Classic lacks 31 PvP and 50 Specials placements (62 ids in no tab); 214 Classic lines list ids Classic lacks (§3.2, §3.4) **(row 18)** | `category-snapshot` on change only |
+| Tab trees (`CategoryData_Events/PvP/Specials`) | 1,315 + 1,044 + 777 lines / 395 + 466 + 328 / none | one copy per client | Classic lacks 31 PvP and 50 Specials placements (62 ids in no tab); Classic's tab files list 214 ids Classic lacks (§3.2, §3.4) **(row 18)** | `category-snapshot` on change only |
 | `CategoryData_Achievements` (Blizzard's tree) | 3 / 3 / none | identical copy | byte-identical, 1 line of data | nothing |
 | Zone (`ZoneData`) | 06-12 / one file (UBRS, decision D15) / 01-05 plus root | Shared, plus a client file keyed `VanillaClassic` | 1,777 ids on both; 10 differ, all deliberate: Retail adds later maps to old achievements, and 2188 sits in Retail's UBRS maps and Classic's Blackrock Spire | `Zones` snapshot, `zone-decisions` |
 | Tooltip (`TooltipData`) | 03-12 / 03-05 / none | one copy per client | Wrath, Cata, Mists files byte-identical (1,196 lines); 36 ids on both, all same **(row 18)** | `Achievements` snapshot `== Tooltips ==`, per client |
@@ -43,7 +43,7 @@ Lines per tree (Retail / Classic / Shared). "Ids on both" counts achievements re
 | Event (`EventData`) | 06-12 / none / 01-04 | Shared | Classic's 13 events identical to Retail's, category ids included | `Registries` snapshot |
 | Build version (`BuildVersionData`) | 03-12 / 03-05 / none | one file per client and expansion | Classic's 03-05 files are Retail's plus Classic's re-release patches (Retail-only lines: 0) | `Registries` snapshot, the load's version asserts |
 | Season (`SeasonData`) | 1 row / 0 rows / none | per client by design: Classic reuses season numbers for other dates | none (by design) | `Registries` snapshot |
-| Content timeline (`ContentTimeline`) | none / 24 entries / none | Classic only: Retail is the reference timeline | none | `load-data` (anchors resolve on Retail), `Registries` snapshot |
+| Content timeline (`ContentTimeline`) | none / 22 entries / none | Classic only: Retail is the reference timeline | none | `load-data` (anchors resolve on Retail), `Registries` snapshot |
 | Tabs (`TabData`) | none / none / 1 file | Shared | none | none needed |
 
 ## 3. Drift, measured
@@ -64,7 +64,7 @@ Lines per tree (Retail / Classic / Shared). "Ids on both" counts achievements re
 | `SeasonData.lua` | 10 | 10 | different by design |
 | `03`, `04`, `05` `AchievementData.lua` | 54, 41, 22 | 150, 65, 100 | different entries; the 65 dual ids are §3.5 |
 
-The brief for row 18 found the tooltip, pet battle link and tab-tree copies. It does not cover the `BuildVersionData.lua` copies or `CategoryData_Achievements.lua`. Neither has drifted yet. If Retail registers one more historical Wrath to Mists patch and Classic's copy does not, a Shared entry keyed on that patch fails on Classic at load.
+The brief for row 18 found the tooltip, pet battle link and tab-tree copies. It does not cover the `BuildVersionData.lua` copies or `CategoryData_Achievements.lua`. Neither has drifted yet. If Retail registers one more historical Wrath to Mists patch and Classic's copy does not, a Shared entry keyed on that patch hits the assert in [Api/BuildVersionDataApi.lua:12](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Api/BuildVersionDataApi.lua#L12) on Classic. The headless load reports that, so this copy is caught; it just has to be kept by hand.
 
 ### 3.2 Tab trees: where an id is placed on one client and not the other
 
@@ -100,9 +100,9 @@ Dropped by design (a Shared file naming the other client's id):
 | Classic | 832 | 1,886 | 962 | 0 |
 | Retail | 94 | 115 | 94 | 0 |
 
-`load-data.lua` reports a dropped reference when no client registers the id, or when a client's *own* file names an id that client lacks. Data with a group source file (zone, tooltip, transmog, pet battle link, custom criteria) is traced to that file. Category data is not: its groups have no source file, so the second check never fires for it. Lines a client's own tab file holds for ids it does not register, all passing unseen today:
+`load-data.lua` reports a dropped reference when no client registers the id, or when a client's *own* file names an id that client lacks. Data with a group source file (zone, tooltip, transmog, pet battle link, custom criteria) is traced to that file. Category data is not: its groups have no source file, so the second check never fires for it. Ids a client's own tab file lists that the client does not register, all passing unseen today:
 
-| File | Lines |
+| File | Ids |
 |---|---|
 | `Classic/CategoryData_Events.lua` | 147 (holiday achievements of later expansions, kept from Retail's tree) |
 | `Classic/CategoryData_Specials.lua` | 45 |
@@ -124,7 +124,12 @@ They do no harm today: each is the other client's id. A mistyped id in a tab fil
 | faction partner | 2 |
 | **none: identical records** | **4: 714, 762, 5533, 5788** |
 
-The 61 that differ have not drifted in the sense of row 18: each difference is a fact about one client. Four are now plain copies (the old review counted 2), which `migrate-to-shared` should move after `data-verifier` checks them in both builds. Nothing flags a dual pair that has become identical.
+**The 61 that differ were not reviewed here.** Most differences look like facts about one client: Retail's housing decor rewards, and `Never` on Classic for achievements Retail still awards. Some could be drift, and nothing compares the pairs, so "no drift reported" proves nothing:
+- 418, 419, 420: a title reward on Classic only.
+- 546: an end before 11.2.0 on Classic only.
+- 611: Retail's obtainability records, none on Classic.
+
+`data-verifier` should judge the 61 against both builds before any of them is called deliberate. Four are now plain copies (the old review counted 2), which `migrate-to-shared` should move after `data-verifier` checks them in both builds. Nothing flags a dual pair that has become identical.
 
 ### 3.6 Zones, events, tooltips, pet battle links
 
@@ -166,9 +171,10 @@ The old §4 measured the beta. `data-verifier` re-measured the live build on 202
 | Of the 2,516 Shared ids, present | 40 | 40 |
 | …of those, with another meaning | 3: 684, 750, 781 | the same 3 |
 | With a Legacy Point reward (`Reward_lang` "Earn 1 Legacy Point.") | 130 | 130 |
-| In none of the 2,516 | 192 (192 + 40 is not 233; not reproduced) | 453: 136 also on Retail (135 Statistics rows, 1 hidden), **317 Forever-only, 136 of them visible achievements** outside Statistics and Do Not Display |
+| In none of the 2,516 | 192 (192 + 40 is not 233; not reproduced) | 453: 136 Statistics rows that Retail has too, and **317 Forever-only** |
+| Forever-only, by top-level category | | Adventure 75, Classes 54, Player vs. Player 38, Tradeskills 36, Dungeons 6, Raids 6 (**215**); Statistics 78; Do Not Display 24 |
 
-Forever has its own category tree: Adventure (15596), Classes (15568), Player vs. Player (15595: Ranks, Reputations, Season Journey), Tradeskills (15586), Raids (15594), Dungeons (15593), Statistics and Do Not Display. None of its 15xxx categories exist on Retail, and 14777, 14778 and 14821 sit elsewhere or under another name. The Achievements tab mirrors whatever tree the client has, so it needs nothing. A Forever data tree holds about 136 visible achievements of its own, 54 class and 36 tradeskill ones among them, in a shape that matches no Expansions node. It is a new tree, not an extension of Shared's `01_Vanilla`.
+Forever has its own category tree: Adventure (15596), Classes (15568), Player vs. Player (15595: Ranks, Reputations, Season Journey), Tradeskills (15586), Raids (15594), Dungeons (15593), Statistics and Do Not Display. None of its 15xxx categories exist on Retail, and 14777, 14778 and 14821 sit elsewhere or under another name. The Achievements tab mirrors whatever tree the client has, so it needs nothing. A Forever data tree holds 215 achievements of its own, 129 of them with a Legacy Point (684 is the 130th), in a shape that matches no Expansions node. It is a new tree, not an extension of Shared's `01_Vanilla`.
 
 ## 6. The next Classic re-release
 
@@ -181,11 +187,11 @@ Stage 4 as written (client family enum, per-entry field scoping) answers a third
 1. **Checks first (one small item, no data change).** Each would have flagged the drift on the day it started:
    - **`client-placement`**, the rule that would have caught the 62: *an id registered on two clients, which one client's own tree places and the other's places nowhere, fails.* Today 62 on Classic, 0 on Retail; 0 after row 18. It compares clients, so it cannot see an id only one client has, which is every Forever-only id.
    - **A declared orphan list**, the rule that scales: *an id registered on a client and in none of the addon's own tabs fails unless a list names it with a reason.* Today 89 on Retail and 93 on Classic, so the first run means reviewing those (mostly arena seasons and faction mount pairs, §3.3). It is what would cover Forever's own achievements.
-   - **Category references traced to their file** in `load-data.lua`, so a client's own tab file listing an id that client lacks is reported as for zones (§3.4). 215 lines today, most gone with row 18.
+   - **Category references traced to their file** in `load-data.lua`, so a client's own tab file listing an id that client lacks is reported as for zones (§3.4). 215 ids today, most gone with row 18.
    - **`client-copy`:** a file path present under more than one client tree must be listed with a reason (season tables, timeline, achievement files with dual ids); a byte-identical pair is never allowed. A dual achievement pair whose records match (4 today) is reported too.
 2. **Finish sharing by kind.** After row 18: the historical patches of the three `BuildVersionData.lua` copies to Shared (Classic keeps only its re-release patches), `CategoryData_Achievements.lua` to Shared, and the 4 identical dual ids through `migrate-to-shared`.
 3. **Client family with Stage 5, not before.** It only matters once a third client loads Shared data. Build it from `Krowi_Util`'s flags (`IsMainline`, `IsForever`, `IsClassicWithAchievements`) and replace the 8 `IsMainline` branches in Shared files with a lookup by family. The major-version test behind `IsClassicWithAchievements` (old review §3) is still Krowi_Util's to fix.
-4. **Drop per-entry field scoping (§5.4) from the plan.** Measured: 61 dual pairs that differ, the same count as in September, each difference a fact about one client, no drift reported between them. Collapsing them into one entry with per-client fields adds API for no fixed defect. Keep the dual entries and let `client-copy` report the ones that become identical. For Forever the open question is existence, not fields (§5).
+4. **Per-entry field scoping (§5.4) is not justified yet.** No defect in the measurements needs it. The harm came from whole files and trees. Krowi's constraint that obtainability is per achievement and client is already met: 32 of the 61 dual pairs differ in obtainability, each pair holding one record per client, and `ContentTimeline` resolves Shared anchors per client. Per-entry scoping would write the same facts in one entry instead of two. First have `data-verifier` review the 61 (§3.5); keep the dual entries meanwhile, and let `client-copy` report the ones that become identical. If the review finds drift between pairs, that is the case for §5.4. For Forever the open question is existence, not fields (§5).
 
 The overlap with the code-layers deep dive ([KAF deep dive: layers between the code and the game](https://claude.ai/artifact/PH1yFz95ATDY86TY7nJiYy), 2026-12-06): its item B rewrites the login walk (`Data/AchievementCache.lua`), the code that marks an id the client lacks as `DoesNotExist`. If Forever loads Shared data, that walk is where the 2,476 absent ids would be dropped or kept, so the two should not be designed apart.
 
@@ -200,7 +206,7 @@ The overlap with the code-layers deep dive ([KAF deep dive: layers between the c
 | Tab placement, orphans (§3.2, §3.3) | `ACH <tab> ... # <id>` and `ORPHAN <id>` lines of `snapshots/CategoryTree.<client>.txt` |
 | Dropped references (§3.4) | `client-env.lua` driven as `load-data.lua` does, counting `addon.Data.LoadDiagnostics.Entries` by kind and registry; lines matched as `^\s*<id>\s*,\s*--` in each client's non-achievement files |
 | Zones, tooltips, pet battle links (§3.6) | `ZONE`, `TIP`, `PETBATTLE` lines of the snapshots, per id on both clients |
-| Forever (§5) | `data-verifier`, 2026-12-06: `Get-WowBuilds.ps1`, `Find-NewAchievements.ps1` (Forever against Retail and against 69913), `add-category-data\_lookup_ids.ps1` and `_lookup_category_names.ps1` |
+| Forever (§5) | `data-verifier`, 2026-12-06: `Get-WowBuilds.ps1`, `Find-NewAchievements.ps1` (Forever against Retail and against 69913), `add-category-data\_lookup_ids.ps1` and `_lookup_category_names.ps1`; the Forever-only split by top-level category recounted from its row dump, walking each row's category to its root |
 | Mechanisms (§1) | `grep` for `addon.Util.Is`, `:Key(`, `NewInjection` under `DataAddons/` |
 
 The scripts are kept with the session notes (`matrix.ps1`, `measure.ps1`, `drops.lua`), outside the repo; each runs on any checkout with `Libs/`.
