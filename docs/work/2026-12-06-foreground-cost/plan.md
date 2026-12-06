@@ -26,6 +26,7 @@ Brief: [brief.md](brief.md), signed by Krowi on 2026-12-06 with the [layers deep
 - Headless after A, B and C: every suite on both clients 0 failed; filters 16 passed, 0 open; walk 3 passed, 0 open (walk-saved-data and earn-saved-data unchanged from today's output).
 - `Check-Repo.ps1` full: 0 errors. The `dropped-layers` rule fails on a planted `addon.GetAchievementInfoTable(1)` and passes its name in a comment.
 - `/code-review` (medium): 3 findings, none blocking (plan.md shape, fixed here; the in-game SKIP by design; a pre-existing IsAccountWide finding, out of scope).
+- `krowi:taint-reviewer`: no findings. Nothing writes a Blizzard global, frame field or `C_` table; no hook added; Blizzard's call paths unchanged; no new operation on a game value (every comparison was on main already). `ACHIEVEMENT_FLAGS_ACCOUNT` and `EVALUATION_TREE_FLAG_PROGRESS_BAR` are defined, with the deleted file's values, on live, ptr, forever, classic (Mists), classic_titan and classic_era.
 - In game: owed (step 4).
 
 ## Follow-ups
