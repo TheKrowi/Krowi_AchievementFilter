@@ -11,7 +11,8 @@
 --              runs as the unit-tests rule); exit 1 when any scenario fails or is skipped
 -- Suites: escape (Gui/FramesForClosing.lua), special (Data/SpecialCategoryAchievements.lua, Data/SpecialCategories.lua,
 --         Data/SavedData/AchievementData.lua: Watch List, Excluded and Tracking membership and the rebuilds the
---         layout options trigger; the option setters themselves live in Options/Layout.lua and only run in game),
+--         layout options trigger; the option setters in Options/Layout.lua run in game, and headlessly only for the
+--         login load's moments, each on a whole-addon boot of its own),
 --         navigation (Gui/Gui.lua's tab sub frames, the search box and Gui/BrowsingHistory/BrowsingHistory.lua: which
 --         navigation buttons each tab of the achievement window shows, issue #325, and whether the back arrow's
 --         tooltip can list an achievement the game does not know; Gui/WindowFrames/AchievementFrameTabButtonFactory/:
@@ -673,7 +674,40 @@ suites.special = function(c)
             if addon.Data.AchievementIds[i] == achievement.Id then table.remove(addon.Data.AchievementIds, i) end
         end
     end
-    return special.Run(headless), "Tests/SpecialCategories.lua", {}
+    local results = special.Run(headless)
+    -- The login load's moments (special.LoadScenarios): each scenario on a whole-addon boot of its own, which stops where
+    -- the login load would start (the load state not triggered, no special categories), with this file loaded into it.
+    -- The frames the setters update are no-ops; the saved variables are the empty ones of a new character
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    for _, scenario in ipairs(special.LoadScenarios) do
+        local ctx = optionsEnv.New(root, c.client)
+        local bootEnv, bootAddon = ctx.env, ctx.addon
+        if #ctx.Errors > 0 then
+            results[#results + 1] = { Name = scenario.Name, Status = "FAIL", TargetMet = false, Line = ("special/%s: FAIL boot error: %s"):format(scenario.Name, tostring(ctx.Errors[1])) }
+        else
+            rawset(bootEnv, "KrowiAF_Achievements", rawget(bootEnv, "KrowiAF_Achievements") or { Watched = {} })
+            rawset(bootEnv, "KrowiAF_SavedData", rawget(bootEnv, "KrowiAF_SavedData") or {})
+            rawset(bootEnv, "KrowiAF_CategoriesFrame", { Update = noop })
+            rawset(bootEnv, "KrowiAF_AchievementsFrame", { ForceUpdate = noop, ScrollBox = { GetScrollPercentage = function() return 0 end, SetScrollPercentage = noop } })
+            rawset(bootEnv, "KrowiAF_SummaryFrame", { UpdateAchievementsOnNextShow = noop })
+            bootAddon.TrackingAchievements = bootAddon.TrackingAchievements or {}
+            bootAddon.Tests = bootAddon.Tests or { Suites = {}, Ready = {}, Async = {} }
+            -- Blizzard_AchievementUI loaded once the scenario opens the window (a profile action refreshes the trees only then)
+            local windowLoaded = false
+            local isLoaded = bootEnv.C_AddOns.IsAddOnLoaded
+            rawset(bootEnv.C_AddOns, "IsAddOnLoaded", function(name)
+                if name == "Blizzard_AchievementUI" then return windowLoaded end
+                return isLoaded(name)
+            end)
+            bootEnv.IsAddOnLoaded = bootEnv.C_AddOns.IsAddOnLoaded
+            local chunk = assert(loadstring(readFile(root .. "/Tests/SpecialCategories.lua"), "@Tests/SpecialCategories.lua"))
+            setfenv(chunk, bootEnv)
+            chunk("Krowi_AchievementFilter", bootAddon)
+            results[#results + 1] = bootAddon.Tests.SpecialCategories.RunLoadScenario(scenario, { OpenWindow = function() windowLoaded = true end })
+        end
+    end
+    return results, "Tests/SpecialCategories.lua", {}
 end
 
 -- Krowi_Tooltip as the tooltip sections and the browsing-history arrows use it: lines, owner, and the

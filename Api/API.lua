@@ -138,7 +138,11 @@ function KrowiAF_OpenCurrentZone(collapsed)
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
 
-    if not addon.SpecialCategories.CurrentZone then -- the login data load has not made the special categories yet (Data/Data.lua)
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-06-early-categories)
+        addon.LoadState.StillLoading(addon.L["Still loading try again"])
+        return
+    end
+    if not addon.SpecialCategories.CurrentZone then -- SpecialCategories:Load raised before it (Data/Data.lua, the end of the load's tasks)
         return
     end
 	for i = 1, #addon.SpecialCategories.CurrentZone do
