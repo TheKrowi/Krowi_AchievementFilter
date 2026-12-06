@@ -65,7 +65,7 @@ What that means:
 
 Recommendation: **A**. It ends the Mists taint, which has nothing to do with the menu, and BetterWardrobe users keep their window from the entry.
 
-Answer: (open)
+Answer (Krowi, 2026-12-06): "Yes, 2A".
 
 **Decided by the session** (the review's verdicts, with the reason):
 - *A preview in Blizzard's dressing room* (`DressUpTransmogSet`): rejected. It is a `ShowUIPanel` from addon code, which taints the panel manager for the session (`UIParentPanelManager.lua:890-904`; the repo already records it in `Tests/Escape.lua:33` and `Tests/WorldMap.lua:29`), and the dressing room's state is then written tainted (`DressUpFrames.lua:346-384`). A preview in a model frame KAF owns would avoid Blizzard's panels; it is a new feature, not this fix (Out of scope).
@@ -113,7 +113,7 @@ Answer: (open)
 - The style of the help text and the changelog line.
 
 ## Needs you
-- **Decision 2**, then the signature.
+- **The signature** (both decisions answered).
 - **The look** in the Retail client (step 6): the setting's page, and a click on the entry with the setting on and with it off, including one click of yours on a printed set link (Done when 4).
 - **One click inside an instance**, at your next dungeon or raid after the merge, with the setting off (Done when 8, a follow-up).
 - **A `-Delete` on CurseForge** of the plugin's two texts, only with 2B, after the merge.
