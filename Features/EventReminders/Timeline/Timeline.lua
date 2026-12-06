@@ -42,7 +42,13 @@ local game = {
     -- Whether the player stands on mapId or a map under it: a surge's boss shows only there
     OnMap = function(mapId)
         local map = C_Map.GetBestMapForUnit("player")
-        while map and map ~= 0 do
+        while map do
+            if issecretvalue and issecretvalue(map) then -- probed before any comparison: a secret map is not this one
+                return false
+            end
+            if map == 0 then
+                return false
+            end
             if map == mapId then
                 return true
             end
@@ -58,9 +64,15 @@ local game = {
             return true
         end
         for _, guid in ipairs(guids) do
+            if issecretvalue and issecretvalue(guid) then -- probed before use: GetVignetteInfo takes no secret from addon code
+                return true
+            end
             local info = C_VignetteInfo.GetVignetteInfo(guid)
+            if info and canaccesstable and not canaccesstable(info) then
+                return true
+            end
             local id = info and info.vignetteID
-            if id ~= nil and issecretvalue and issecretvalue(id) then
+            if issecretvalue and issecretvalue(id) then -- probed before the comparisons below
                 return true
             end
             for _, wanted in ipairs(vignetteIds) do
