@@ -2,10 +2,13 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
-## From the Data Manager split (2026-12-05, docs/work/2026-12-05-data-manager)
+## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 
-One minor finding of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there. Krowi dropped its other two (2026-12-05): the Delete question's advice to tick Ignore is right, since Ignore keeps a character out for good where a deleted one comes back at its next login; and the Points column not refreshing while the section is open happens too rarely to be worth a background job.
-- **Two comments in `Features/EventReminders/Data/EventObserver.lua` (246, 302) name the deleted `Gui/DataManager/Frame/FrameMixin.lua`**; the log now opens from the section's debug rows in the core text window (`Gui/TextFrame/`). Left to the Event reminder schedules work, which edits that file.
+- **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
+
+## From the event timeline (2026-12-05, docs/work/2026-12-05-event-timeline)
+
+- **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
 
 ## From the deep dive (2026-12-04)
 
@@ -14,8 +17,8 @@ The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://cl
    - **Krowi_Options:** **Done**, released in [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19), [work folder](https://github.com/TheKrowi/Krowi_Options/tree/main/docs/work/2026-12-05-profiles)). Krowi chose both (2026-12-05): an `execute` option asks first through `Confirm()`, and a `Profiles` element draws a profile set from six functions the addon passes (List, Current, Switch, Copy, Delete, Reset), asking before Copy From, Delete a Profile and Reset Profile. The settings store stays in KAF; KEVU is out of scope. 2.2 releases once the Data Manager split's table kind has merged too (Krowi, 2026-12-05).
    - **The core, after the 2.2 release, as one change:** the Profiles page on the `Profiles` element (two sets over `addon.Settings`, `ProfileOptions` in `Options/Window/Source.lua` removed, the moved phrases left to the library's locale files), and Clear all (Categories > Watch List) and Include all (Categories > Excluded) asking through `Confirm()`. **Done** in [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/): the questions ride on AceConfig's `confirm`, the seven moved phrases left KAF's locale files.
    - **The Data Manager split:** Ignore (a character's row), done inside that split, not on its own. **Done** in docs/work/2026-12-05-data-manager: the Data Manager is a feature, a section of the options window, and Ignore deletes only the progress (Krowi's decision 2C).
-2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first.
-3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51). The profile switch: **done** in [docs/work/2026-12-05-profile-switch](work/2026-12-05-profile-switch/) (Krowi's D1 A, D2 A+B: the window follows at once, the reload bar stays for the feature switches); merged once its in-game runs pass. Rows 39 and 40 open.
+2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first. **Built** in [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/), all of row 50 included (Krowi's D1, with migration 3) and Sort By Completion following Earned By (D2); its PR waits for the in-game runs.
+3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51). The profile switch: **done** in [docs/work/2026-12-05-profile-switch](work/2026-12-05-profile-switch/) (Krowi's D1 A, D2 A+B: the window follows at once, the reload bar stays for the feature switches); merged once Krowi has looked at it in game. Rows 39 and 40 open.
 4. **Error isolation** (rows 41, 42, 43).
 5. **Three one-line client fixes** (rows 46, 47, 48).
 6. **The Transmog Sets taint** (row 44): it needs a choice of how to show the set.

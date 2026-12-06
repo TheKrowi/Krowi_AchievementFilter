@@ -2,4 +2,5 @@
     <!-- The side buttons' menu, Event reminders' own (docs/work/2026-11-09-right-click-menu, docs/work/2026-11-12-event-reminders) -->
     <Script file="EventReminderMenu.lua" />
     <Script file="StopTracking.lua" />
+    <Script file="OpenTimeline.lua" />
 </Ui>

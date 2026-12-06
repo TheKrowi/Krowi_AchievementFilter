@@ -69,9 +69,9 @@ function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompA
     local filters = addon.Filters
 	if filters and filters.Validate(_filters, achievement, ignoreFilters, true) > 0 then -- If set to false we lag the game
 		numOfAch = numOfAch + 1
-		local _, _, _, completed = addon.GetAchievementInfo(achievement.Id)
+		local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
         local state = achievement:GetObtainableState()
-		if completed then
+		if filters.IsEarned(completed, wasEarnedByMe) then -- Earned By, as the rows' filters take it
 			numOfCompAch = numOfCompAch + 1
 		-- else
 		-- 	numOfIncompAch = numOfIncompAch + 1;

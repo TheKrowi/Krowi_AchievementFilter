@@ -23,4 +23,6 @@
     <Script file="PopUps.lua" />
     <Script file="Features.lua" />
     <Script file="DataManager.lua" />
+    <Script file="Filters.lua" />
+    <Script file="Timeline.lua" />
 </Ui>

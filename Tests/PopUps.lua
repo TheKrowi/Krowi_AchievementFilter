@@ -371,6 +371,46 @@ popUps.Scenarios = {
         end,
         Recorded = "0 showing, 0 waiting",
         Target = "0 showing, 0 waiting"},
+    -- While the event timeline shows, the pop-ups wait (docs/work/2026-12-05-event-timeline, the alert system's
+    -- HoldBack): those showing are hidden, new ones queue, and once it closes the queue shows again, as Blizzard's
+    -- container shows a queue when its alerts are enabled again (AlertFrames.lua SetEnabledFlag)
+    {Name = "timeline-hold",
+        Observe = function()
+            if not System().SubSystem then
+                return nil, "event reminders were off at login"
+            end
+            ClearPopUps()
+            local saved, maxAlerts = SaveDetails(), SetMaxAlerts(2)
+            -- copies of a real event with details of their own, as the placeholders are made, which never queue (issue #364)
+            local function AddCopy()
+                local copy = setmetatable({EventDetails = {Name = "Test", EndTime = GetServerTime() + 7200}}, {__index = RealEvent()})
+                System():AddAlert(copy, 60)
+            end
+            local ok, result = pcall(function()
+                AddCopy()
+                AddCopy()
+                local before = Count()
+                System():HoldBack(true)
+                local held = Count()
+                AddCopy()
+                AddCopy()
+                local addedShown, addedQueued = Count()
+                System():HoldBack(false)
+                local afterShown, afterQueued = Count()
+                return ("showing %d; held: %d showing; two more: %d showing, %d waiting; let go: %d showing, %d waiting"):format(before, held,
+                    addedShown, addedQueued, afterShown, afterQueued)
+            end)
+            System():HoldBack(false)
+            ClearPopUps()
+            RestoreMaxAlerts(maxAlerts)
+            RestoreDetails(saved)
+            if not ok then
+                error(result, 0)
+            end
+            return result
+        end,
+        Recorded = "showing 2; held: 0 showing; two more: 0 showing, 2 waiting; let go: 1 showing, 1 waiting",
+        Target = "showing 2; held: 0 showing; two more: 0 showing, 2 waiting; let go: 1 showing, 1 waiting"},
     {Name = "every-alert-grow-down",
         Observe = function(env)
             if not env.ShowGameToast then

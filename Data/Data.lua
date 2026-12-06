@@ -129,7 +129,7 @@ end
 -- its next draw
 function data.RecountAfterLoad()
     for _, tab in next, addon.Tabs do
-        tab.Filters.Refresh = true
+        addon.Filters.MarkRecount(tab.Filters)
     end
 end
 

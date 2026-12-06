@@ -22,6 +22,7 @@ Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_DISABLED -            
 Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_ENABLED -                    # only after combat refused to hide the map's Show me button; unregistered on its first run
 Features/PopOut/SnapFrameMixin.lua OnUpdate -                                        # only while a popout is dragged
 Features/EventReminders/AlertFrame/AlertFrame.xml OnUpdate -                                 # only while an event pop-up or side button is shown
+Features/EventReminders/Timeline/Timeline.lua NewTicker -                                     # only while the event timeline window is shown; cancelled when it hides
 Gui/AchievementCalendar/Frame/Frame.xml OnUpdate -                                     # only while the achievement calendar is shown
 Krowi_AchievementFilter.lua RegisterEvent:ADDON_LOADED -                               # once per addon that loads
 Krowi_AchievementFilter.lua RegisterEvent:PLAYER_LOGIN -                               # once
