@@ -1,0 +1,41 @@
+# Plan: one error costs only itself
+Brief: [brief.md](brief.md). Status: building
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+- `Data/AchievementCache.lua` (row 41): the per-id work under `xpcall` through file-level variables (`HandleCurrentId`, `OnIdError`); the first error to the handler, the rest counted and printed in debug mode at the walk's end; the finish and delay callbacks each protected the same way.
+- `Features.lua` (row 42): `StartAll` runs each feature's body (switch read, `Start`, data fields) under one `xpcall`, `Starting` cleared on every path; a failed start drops its slot entries (`Slots.Drop`); `WireHelp` protected per feature and shows `Feature Failed Help` for a feature that is on and did not start.
+- `Slots.lua` (row 42): `Slots.Drop(owner)`; `RowParts.Load` and `RowModifiers.Handle` call each entry protected, allocation-free; a `RowIcons.Set` the icon factory calls instead of its own loop.
+- `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua` (row 42): the loop goes through `Slots.RowIcons.Set`.
+- `Features/EventReminders/EventReminders.lua` (decision 1): `Start` registers its listener last.
+- `.claude/rules/features.md` (decision 1): what a `Start` starts last.
+- `Localization/*.lua` (decision 2): `Feature Failed Help` in the 11 base locale files.
+- `Gui/AchievementTooltip/TransmogObjectives.lua` (row 43, row 30): the resume's result checked; an error reported with the coroutine's stack and the event released; an unknown set or source skipped.
+- `Options/Window/Model.lua` (row 43): `ResetSection` reports a row whose check or reset errors; `GetNeedsReload` protected.
+- `Features/EventReminders/Data/EventScheduler.lua` (row 43): `CallScheduler` prints a failed call in debug mode.
+- `Options/Window/Source.lua` (row 43): `ComputeDefault` prints a failed get in debug mode, once per option.
+- `.claude/tools/headless/run-tests.lua`, `Tests/README.md`: the `isolation` suite's further scenarios (row icons, row modifiers, Defaults, computed default, scheduler), `Recorded` set to `Target` with each fix; the runner's header names the suite.
+- `_Packaging/Changelog.md`, `docs/codebase-analysis.md` (rows 30, 41, 42, 43), `docs/backlog.md` (item 4).
+
+## Order of work
+1. Row 41: the scenarios exist (`cache-error-*`); fix, see them FAIL with the target met, set `Recorded`. Commit.
+2. Row 42: add `row-icon-error` and `row-modifier-error` scenarios recording today; fix registry, slots, icon factory, event reminders' order, the rule, the phrase in 11 locales. Commit.
+3. Row 43: add scenarios for the Defaults reset and the computed default (and the scheduler where its model allows); fix the four sites. Commit.
+4. Docs commit. `Check-Repo.ps1 -ChangedOnly`; headless `isolation`, `loader`, `features`, `options`, `events`, `tooltip`, `memory` on Retail and Classic; `/code-review`; `krowi:taint-reviewer`.
+5. Push, open the PR; not merged until the owed in-game runs pass.
+
+## Risks
+- **A yield inside the protected call:** Lua 5.1 cannot yield across `xpcall`. Only the per-id work is protected; the `coroutine.yield()` stays outside.
+- **Allocation on every row draw or walk step:** every protected call goes through file-level variables, never a closure (`memory` suite, `background-jobs` rule).
+- **A feature counted as started with a broken help page:** help is wired in its own protected call after `started` is set.
+- **The features suite's boot** reads `Slots.Owned` per feature: a started feature keeps its entries, only a failed one loses them.
+
+## Proof
+- Done when 1-7: `lua.exe .claude\tools\headless\run-tests.lua <checkout> isolation` on Retail and Classic: every line `PASS ... met`.
+- Done when 8-9: the suites above green, `Check-Repo.ps1 -ChangedOnly` clean, review findings in the PR.
+- Done when 10: the joint in-game batch (owed).
+
+## Follow-ups
+Check after: the joint in-game batch | Done when 10 | before-run on main, then the branch, Retail then Mists; `/kaftest matrix`; memory with features off and on
+Check after: the merge | Done when 12 | CurseForge export of `Feature Failed Help`

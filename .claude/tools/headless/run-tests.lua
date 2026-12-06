@@ -3027,12 +3027,12 @@ end
 -- walk (Data/AchievementCache.lua), the start of the features (Features.lua) and the core's calls into their slot entries
 -- (Slots.lua), and the transmog section of the achievement tooltip (Gui/AchievementTooltip/TransmogObjectives.lua).
 -- Headless only: none of these can be made to fail in game without changing code. Each scenario builds a client of its
--- own. Recorded is the code at f35c4534; Target is the brief's recommended option and follows its signature.
+-- own. Recorded was the code at f35c4534 and is set to Target as each row is fixed; Target is the signed brief's option.
 local isolationScenarios = {
     -- ids 1 to 3, the walk's work for id 2 raises: the ids the walk reached, the error handler's calls, the finish calls
-    {Name = "cache-error-one-id", Recorded = "seen=1,2 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
+    {Name = "cache-error-one-id", Recorded = "seen=1,2,3 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
     -- the same walk with every id raising (a fault that is not one id's data): one report, not one per id
-    {Name = "cache-error-every-id", Recorded = "seen=1 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
+    {Name = "cache-error-every-id", Recorded = "seen=1,2,3 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
     -- features A, B and C; B's Start adds a row part, then raises: whether B counts as started, the entries it still
     -- owns, the row parts in the slot, and whether C started
     {Name = "feature-start-fails-halfway", Recorded = "started=no owned=1 rowparts=1 next=yes", Target = "started=no owned=0 rowparts=0 next=yes"},
@@ -3060,7 +3060,7 @@ suites.isolation = function(c)
         env.debugprofilestop = function() return 0 end
         env.debugstack = function() return "stack" end
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
-        addon.Diagnostics = { Trace = function() end }
+        addon.Diagnostics = { Trace = function() end, Debug = function() end }
         addon.Data = {
             SavedData = {
                 CharacterData = { Upsert = function() return {} end },

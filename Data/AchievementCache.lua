@@ -110,16 +110,51 @@ function addon.GetBuiltCriteriaCache()
     return builtCriteriaCache
 end
 
+-- One error costs only itself (docs/work/2026-12-06-error-isolation): each id's work and each callback runs protected,
+-- the call and its arguments through file-level variables, so the walk allocates nothing per id. Lua 5.1 cannot yield
+-- across xpcall, so the walk's yield stays outside. The first failing id goes to the game's error handler with its
+-- stack; the others are counted and the count is printed in debug mode at the walk's end, since a fault that is not one
+-- id's data (a Blizzard API change) would otherwise report tens of thousands of times inside the login.
+local walkGuid, walkId, walkInfo
+local numFailedIds, firstFailedId = 0, nil
+
+local function HandleCurrentId()
+    walkInfo = addon.GetAchievementInfoTable(walkId)
+    HandleAchievement(walkGuid, walkInfo)
+end
+
+local function OnIdError(err)
+    numFailedIds = numFailedIds + 1
+    if numFailedIds == 1 then
+        firstFailedId = walkId
+        CallErrorHandler(err)
+    end
+end
+
+local currentCallback, currentArg
+local function RunCurrentCallback()
+    currentCallback(currentArg)
+end
+
+local function RunCallback(callback, arg)
+    currentCallback, currentArg = callback, arg
+    xpcall(RunCurrentCallback, CallErrorHandler)
+    currentCallback, currentArg = nil, nil
+end
+
 local function FinishCache()
     buildCacheHelper:SetScript("OnUpdate", nil)
     builtCriteriaCache = criteriaCache
     coFinished = true
     coStarted = nil
     addon.Diagnostics.Trace("Cache: Finished loading data")
+    if numFailedIds > 1 then
+        addon.Diagnostics.Debug("Cache: " .. numFailedIds .. " achievement ids raised an error and were skipped, the first " .. tostring(firstFailedId))
+    end
     local onFinishes = coOnFinish
     coOnFinish, coOnDelay = {}, {}
     for _, onFinish in next, onFinishes do
-        onFinish(criteriaCache)
+        RunCallback(onFinish, criteriaCache)
     end
 end
 
@@ -141,10 +176,12 @@ end
 
 -- local biggestGapSize = 0;
 local function HandleAchievements(gapSize, i, highestId, characterGuid)
+    walkGuid = characterGuid
     while gapSize < maxGapSize or i < highestId do
-        local achievementInfo = addon.GetAchievementInfoTable(i)
-        HandleAchievement(characterGuid, achievementInfo)
-        if achievementInfo.Id and achievementInfo.Exists then
+        walkId, walkInfo = i, nil
+        xpcall(HandleCurrentId, OnIdError)
+        local achievementInfo = walkInfo -- nil when the id's info itself raised: counted as a gap
+        if achievementInfo and achievementInfo.Id and achievementInfo.Exists then
             gapSize = 0
         else
             gapSize = gapSize + 1
@@ -156,7 +193,7 @@ local function HandleAchievements(gapSize, i, highestId, characterGuid)
         if (debugprofilestop() - coStart > coMaxDuration) then
             if #coOnDelay >= 1 then
                 for _, onDelay in next, coOnDelay do
-                    onDelay(highestId + maxGapSize - i)
+                    RunCallback(onDelay, highestId + maxGapSize - i)
                 end
             end
             coroutine.yield()
@@ -181,6 +218,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     end
 
     coStarted = true
+    numFailedIds, firstFailedId = 0, nil
     addon.Diagnostics.Trace("Cache: Start loading data")
     local characterGuid = UnitGUID("player")
     criteriaCache = {}
