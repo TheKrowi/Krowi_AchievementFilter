@@ -7,3 +7,6 @@ SeasonData.lua # each client's own PvP and PvE season dates
 03_WrathOfTheLichKing/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
 04_Cataclysm/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
 05_MistsOfPandaria/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
+03_WrathOfTheLichKing/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load
+04_Cataclysm/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load
+05_MistsOfPandaria/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load

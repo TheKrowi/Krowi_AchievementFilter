@@ -282,6 +282,7 @@ KrowiAF.AchievementData["04_00_03_S"] = {
 	Ach(5506):Title(), -- Defender of a Shattered World
 	Ach(5511), -- It's Always in the Last Place You Look
 	Ach(5518), -- Stood in the Fire
+	Ach(5533):Obtainable("Never"), -- Veteran of the Shifting Sands
 	Ach(5539):IsPvP():Obtainable("From", "PvP Season", 9, "Until", "PvP Season", 18), -- 50,000 Conquest Points
 	Ach(5540):IsPvP():Obtainable("From", "PvP Season", 9, "Until", "PvP Season", 18), -- 25,000 Conquest Points
 	Ach(5541):IsPvP():Obtainable("From", "PvP Season", 9, "Until", "PvP Season", 18), -- 5000 Conquest Points
@@ -315,6 +316,7 @@ KrowiAF.AchievementData["04_01_00_S"] = {
 	Ach(5768), -- Heroic: Zul'Gurub
 	Ach(5769), -- Heroic: Zul'Aman
 	Ach(5779), -- You'll Feel Right as Rain
+	Ach(5788):Obtainable("Never"), -- Agent of the Shen'dralar
 }
 
 KrowiAF.AchievementData["04_02_00_S"] = {

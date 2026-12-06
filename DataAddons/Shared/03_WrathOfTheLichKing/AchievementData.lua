@@ -324,6 +324,7 @@ KrowiAF.AchievementData["03_00_02_S"] = {
 	Ach(708):IsPvP():AutoFactionSplit(faction.Horde, 709), -- Hero of the Frostwolf Clan / Stormpike Guard
 	Ach(710):IsPvP():AutoFactionSplit(faction.Horde, 711), -- The Defiler / Knight of Arathor
 	Ach(712):IsPvP():AutoFactionSplit(faction.Horde, 713), -- Warsong Outrider / Silverwing Sentinel
+	Ach(714):Title():IsPvP():AutoFactionSplit(faction.Horde, 907), -- The Conqueror / Justicar
 	Ach(725), -- Thori'dal, the Stars' Fury
 	Ach(726), -- Mr. Pinchy's Magical Crawdad Box
 	Ach(727):IsPvP(), -- Call in the Cavalry
@@ -338,6 +339,7 @@ KrowiAF.AchievementData["03_00_02_S"] = {
 	Ach(736), -- Explore Mulgore
 	Ach(750), -- Explore Northern Barrens
 	Ach(761), -- Explore Arathi Highlands
+	Ach(762):Title():AutoFactionSplit(faction.Horde, 948), -- Ambassador of the Horde / Alliance
 	Ach(763):AutoFactionSplit(faction.Horde, 764), -- The Burning Crusader
 	Ach(765), -- Explore Badlands
 	Ach(766), -- Explore Blasted Lands

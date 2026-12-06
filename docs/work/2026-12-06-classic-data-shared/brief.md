@@ -1,6 +1,6 @@
 # Brief: Classic data that copies Retail's, kept once in Shared
 Asked by Krowi (maintainer). Source: the deep dive's row 18 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe), Client specifics), Krowi's comment on it: "2,240 lines of Classic data copied from Retail. A tooltip fix made in one copy misses the other client. Medium, after the six, through `migrate-to-shared`." The full finding is row 54 of [docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md).
-Status: signed (Krowi, 2026-12-06)
+Status: done (merged in 8aad2464, [PR #501](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/501); the Retail error log is a follow-up in plan.md)
 
 ## What you want and why
 Classic carries copies of Retail data. A fix made in one copy misses the other client. The aim is to keep each piece once, in `DataAddons/Shared/`, the way the achievement data already is.
