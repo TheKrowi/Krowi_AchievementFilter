@@ -27,3 +27,7 @@ Brief: [brief.md](brief.md). Status: accepted
 None yet.
 
 ## Results
+- **Probe runs** (2026-12-06, Retail 12.1.7, by Krowi). The first three runs (10:27, 10:31, 10:32) ran `main`'s probe without the new lines: a deploy from another checkout had replaced this branch's `Tests/Scheduler.lua` after its deploy; redeployed and checked in the AddOns folder.
+  - Run 1, 10:35:01, on The Coiled Isle (2512), The Broodmother's Nest (8938) scheduled 10:30-11:00, its boss alive: `GetAreaPOISecondsLeft(8938)` 1527 (to the scheduled 11:00:28), the other four nil; `GetAreaPOIInfo(2512, id)` none for all five; `GetAreaPOIForMap(2512)` 1 id, no surge; `GetOngoingEvents` 4 events, none a surge (as in every run: Blizzard's list of events going on never holds the Curse Surges).
+  - Run 3, 10:35:46, in Stormsong Valley (942), the same surge still scheduled: every surge's seconds left nil, no marker, no surge among the 4 going on. Away from the island the game says nothing about a surge.
+  - Run 2, on the island after a boss is defeated: owed.
