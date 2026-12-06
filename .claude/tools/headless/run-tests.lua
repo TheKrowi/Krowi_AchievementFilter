@@ -1650,6 +1650,107 @@ suites.menu = function(c)
         local loaded = pictures[c.client][file] == true
         return loaded, loaded and "in the model's files" or "not in the model's files"
     end
+
+    -- The Transmog Sets entry (docs/work/2026-12-06-transmog-sets-taint): the real Features/RightClickMenu/TransmogSets.lua,
+    -- Options.lua (for the settings' defaults) and Plugins/BetterWardrobe.lua against a model of what a click reaches:
+    -- Blizzard_Collections, which LoadAddOn loads and announces with ADDON_LOADED before it returns, as the game does;
+    -- WardrobeCollectionFrame, whose fields record any write; BetterWardrobe's frame; the chat frame; Blizzard's
+    -- LinkUtil.FormatLink (Blizzard_SharedXML/LinkUtil.lua:69, both trees); a store of the settings
+    local clicked, frameWritten, collectionsLoaded, betterWardrobeLoaded
+    local wardrobeMethods = {}
+    function wardrobeMethods:OpenTransmogLink(link)
+        if link:match("^transmogset:%d+$") then clicked = "journal" end
+    end
+    local function NewWardrobeFrame()
+        return setmetatable({}, {
+            __index = wardrobeMethods,
+            __newindex = function(t, k, v) frameWritten = true; rawset(t, k, v) end
+        })
+    end
+    env.BetterWardrobeCollectionFrame = {
+        OpenTransmogLink = function(_, link)
+            if link:match("^transmogset:%d+$") then clicked = "betterwardrobe" end
+        end
+    }
+    env.DEFAULT_CHAT_FRAME = {
+        AddMessage = function(_, text)
+            clicked = type(text) == "string" and text:find("|Htransmogset:%d+|h") and "link" or "print"
+        end
+    }
+    env.LinkTypes = { TransmogSet = "transmogset" }
+    env.LinkUtil = {
+        FormatLink = function(linkType, text, ...)
+            local link = table.concat({ ("|H%s"):format(linkType), ... }, ":")
+            return text and link .. ("|h%s|h"):format(text) or link .. "|h"
+        end
+    }
+    env.UnitClass = function() return "Death Knight", "DEATHKNIGHT", 6 end
+    env.UnitFactionGroup = function() return "Horde" end
+    env.C_TransmogSets = {
+        GetSetInfo = function(setId)
+            return { setID = setId, name = "Set " .. setId, description = "Mythic", classMask = 4095 }
+        end
+    }
+    local plugins = {}
+    env.KrowiAF.PluginsApi.Plugins = plugins
+    function env.KrowiAF.PluginsApi:RegisterPlugin(name, plugin) plugins[name] = plugin end
+    function env.KrowiAF.PluginsApi:RegisterEvent() end
+    env.C_AddOns = {
+        IsAddOnLoaded = function(name)
+            if name == "Blizzard_Collections" then return collectionsLoaded end
+            if name == "BetterWardrobe" then return betterWardrobeLoaded end
+            return false
+        end,
+        LoadAddOn = function(name)
+            if name ~= "Blizzard_Collections" or collectionsLoaded then return end
+            collectionsLoaded = true
+            env.WardrobeCollectionFrame = NewWardrobeFrame()
+            for _, plugin in pairs(plugins) do
+                if plugin.OnEvent then plugin:OnEvent("ADDON_LOADED", name) end
+            end
+        end
+    }
+    if not string.KAF_InjectAddonName then
+        string.KAF_InjectAddonName = function(s) return s end
+    end
+    local defaults
+    addon.Features = { AddOptions = function(_, options) defaults = options.Defaults end }
+    addon.InjectOptions = { AdjustedWidth = function() end }
+    addon.Gui.RightClickMenu.Enum = { WowheadTab = { None = 0, CriteriaOf = 1, Guides = 2, News = 3, Comments = 4, Screenshots = 5 } }
+    c.loadAddonFile("Features/RightClickMenu/Options.lua")
+    local settingValues = {}
+    addon.Settings = {
+        Get = function(key)
+            local value = settingValues[key]
+            if value == nil then return defaults[key] end
+            return value
+        end,
+        Set = function(key, value) settingValues[key] = value end,
+        Declaration = function(key) return defaults[key] ~= nil and { Default = defaults[key] } or nil end
+    }
+    function builder:CreateSubmenuButton(_, text) return { Text = text, Entries = {} } end
+    function builder:AddChildMenu(menu, child) menu.Submenu = child end
+    local sections = achievementMenu.Sections
+    c.loadAddonFile("Features/RightClickMenu/TransmogSets.lua")
+    local transmogSection = sections[#sections]
+    c.loadAddonFile("Plugins/BetterWardrobe.lua")
+    local transmogAchievement = { Id = 999996, TransmogSetIds = { 2001 } }
+    function headless.Click(kind)
+        clicked, frameWritten, collectionsLoaded, env.WardrobeCollectionFrame = nil, false, false, nil
+        betterWardrobeLoaded = kind == "betterwardrobe"
+        settingValues["rightClickMenu.transmogSets.openJournal"] = kind == "link" and false or nil
+        plugins.BetterWardrobe:Load() -- at the addon's ADDON_LOADED (PluginsApi:LoadPlugins), before Blizzard_Collections loads
+        local root = { Entries = {} }
+        transmogSection:Add(root, transmogAchievement, builder)
+        local entry = root.Submenu and root.Submenu.Entries[1]
+        if not entry then return nil, "the Transmog Sets submenu got no entry" end
+        local ok, problem = pcall(entry.Func)
+        settingValues["rightClickMenu.transmogSets.openJournal"] = nil
+        if not ok then error(problem, 0) end
+        local got = clicked or "nothing"
+        if frameWritten then got = got .. " blizzard-frame-written" end
+        return got, ("clicked %s of a fake achievement with set 2001"):format(entry.Text)
+    end
     return suite.Run(headless, observations), "Tests/Menu.lua", observations
 end
 

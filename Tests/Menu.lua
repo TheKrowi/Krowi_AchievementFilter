@@ -16,6 +16,11 @@ local menu = addon.Tests.Menu
 --   statistic, and AchievementMenu:CreateMenu indexes it.
 -- - Whether the row's menu button draws its pictures (docs/work/2026-11-09-right-click-menu, requirement 17): with
 --   "Show Menu Button" on, Mists rows got the button, which opened the menu, but nothing was drawn.
+-- - What a click on a set in the Transmog Sets submenu does (docs/work/2026-12-06-transmog-sets-taint). It opened
+--   Blizzard's Collections journal from addon code, whose tab change sets a CVar, so every CVAR_UPDATE handler ran
+--   tainted; the setting "Open Collections Journal" keeps that by default and, off, prints the set's link in chat for
+--   the player's own click. KAF's BetterWardrobe plugin replaced WardrobeCollectionFrame.OpenTransmogLink, a field on a
+--   Blizzard frame, to send the click to BetterWardrobe's window.
 -- An entry scenario builds the entry the way the related-achievement sections do (chain, required for, other faction,
 -- first category); a menu scenario builds the whole menu through AchievementMenu:CreateMenu; an open scenario opens it
 -- the way the core's openers do, through Slots.AchievementMenu.Open, with the slot's opener swapped for one that builds
@@ -34,6 +39,13 @@ local menu = addon.Tests.Menu
 -- Picture: load each picture of the row's menu button (RowButtonArt, Features/RightClickMenu/RowButton.lua) and record
 --   whether all of them load; no achievement is involved
 -- Wowhead: read the site path of that achievement's Wowhead link (WowheadPath below)
+-- Click: build the Transmog Sets submenu of an achievement with a set the character can use and click its first entry:
+--   link            with "Open Collections Journal" off
+--   journal         with it at its default
+--   betterwardrobe  with it at its default and BetterWardrobe loaded (headless only: in game it would open its window)
+--   and record what the click did: "link" when it printed the set's transmogset link, "journal" when it asked Blizzard's
+--   journal for the set, "betterwardrobe" when it asked BetterWardrobe's window, followed by " blizzard-frame-written"
+--   when something assigned a field of WardrobeCollectionFrame; "nothing" when it did none of these
 -- Recorded / Target: "error" when building raises; otherwise an entry's "enabled" or "disabled", followed by
 --   " placeholder" when the game does not know the id and the text starts with the placeholder name
 --   addon.GetAchievementInfo gives it, and " missing" when the text ends with "(Missing)"; a menu's title "untitled",
@@ -73,7 +85,17 @@ menu.Scenarios = {
     -- Classic at /mop-classic/ (fetched 2026-12-06). Before the fix "retail" on Mists (headlessly on 2026-12-06); Mists now
     -- gets mop-classic/
     {Name = "wowhead-link", Id = 6, Wowhead = true,
-        Recorded = "retail", Target = "retail", RecordedClassic = "mop-classic", TargetClassic = "mop-classic"}
+        Recorded = "retail", Target = "retail", RecordedClassic = "mop-classic", TargetClassic = "mop-classic"},
+    -- Before the fix every click opened Blizzard's journal, also with no way to avoid it, and the BetterWardrobe plugin
+    -- reached BetterWardrobe's window by writing WardrobeCollectionFrame.OpenTransmogLink (read from the source and the
+    -- headless model on 2026-12-06; in game a click that opens the journal is never made from test code, so these
+    -- SKIP there until the section offers the fields the in-game click swaps)
+    {Name = "transmog-set-click-link", Click = "link",
+        Recorded = "journal", Target = "link"},
+    {Name = "transmog-set-click-journal", Click = "journal",
+        Recorded = "journal", Target = "journal"},
+    {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
+        Recorded = "betterwardrobe blizzard-frame-written", Target = "betterwardrobe"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -180,7 +202,7 @@ end
 
 -- env: Find(kind) -> id, note[, cleanup] or nil, reason; Build(id) -> root; BuildMenu(id) -> root;
 -- Open(id) -> "menu" or "no menu"; ReadEntry(root) -> enabled, text or nil, reason; ReadTitle(root) -> text;
--- HasPicture(file) -> loaded, note
+-- HasPicture(file) -> loaded, note; Click(kind) -> got, note or nil, reason
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
 local function RunScenario(env, scenario, observations)
     local recorded, target = scenario.Recorded, scenario.Target
@@ -215,6 +237,17 @@ local function RunScenario(env, scenario, observations)
         end
     elseif scenario.Picture then
         got = DescribePicture(env, scenario, observations)
+    elseif scenario.Click then
+        local clicked, result, note = pcall(env.Click, scenario.Click)
+        if not clicked then
+            got = "error"
+            tinsert(observations, scenario.Name .. " " .. DescribeError(result))
+        else
+            got, reason = result, note
+            if got and note then
+                tinsert(observations, ("%s %s"):format(scenario.Name, note))
+            end
+        end
     end
 
     local status, targetMet, tail
@@ -411,6 +444,68 @@ function gameEnv.HasPicture(file)
     local fileId = probe:GetTextureFileID()
     probe:SetTexture(nil)
     return set ~= false and fileId ~= nil and fileId ~= 0, ("SetTexture %s, file id %s"):format(tostring(set), tostring(fileId))
+end
+
+-- The lowest achievement id with a transmog set the character can use, or nil (Mists has no transmog set data)
+local function FirstWithUsableSet()
+    local lowest
+    for id, achievement in next, addon.Data.Achievements do
+        if achievement.TransmogSetIds and (not lowest or id < lowest) and #addon.GetUsableSets(achievement.TransmogSetIds) > 0 then
+            lowest = id
+        end
+    end
+    return lowest and addon.Data.Achievements[lowest]
+end
+
+-- A builder that keeps the entries' clicks instead of making menus, so the section's own code runs and nothing shows
+local recordingBuilder = {}
+function recordingBuilder:CreateSubmenuButton(_, text)
+    return {Text = text, Entries = {}}
+end
+function recordingBuilder:CreateButtonAndAdd(submenu, text, func)
+    tinsert(submenu.Entries, {Text = text, Func = func})
+end
+function recordingBuilder:AddChildMenu(root, submenu)
+    root.Submenu = submenu
+end
+
+local openJournalKey = "rightClickMenu.transmogSets.openJournal"
+
+-- The click goes through the section's OpenJournal and Print, swapped for recorders for the call and put back after it,
+-- also when it raises, so no test code opens Blizzard's journal or BetterWardrobe's window or writes to the chat; the
+-- setting is put back the same way
+function gameEnv.Click(kind)
+    if kind == "betterwardrobe" then
+        return nil, "the click would open BetterWardrobe's window; the headless model checks it"
+    end
+    local section = addon.Gui.RightClickMenu.TransmogSets
+    if not (section and section.OpenJournal and section.Print and addon.Settings.Declaration(openJournalKey)) then
+        return nil, "the click would open Blizzard's journal from test code"
+    end
+    local achievement = FirstWithUsableSet()
+    if not achievement then
+        return nil, "no achievement carries a transmog set this character can use"
+    end
+    local root = {}
+    section:Add(root, achievement, recordingBuilder)
+    local entry = root.Submenu and root.Submenu.Entries[1]
+    if not entry then
+        return nil, "the Transmog Sets submenu got no entry"
+    end
+    local got
+    local openJournal, print, saved = section.OpenJournal, section.Print, addon.Settings.Get(openJournalKey)
+    section.OpenJournal = function() got = "journal" end
+    section.Print = function(text)
+        got = type(text) == "string" and text:find("|Htransmogset:%d+|h") and "link" or "print"
+    end
+    addon.Settings.Set(openJournalKey, kind == "link" and false or nil) -- off, or back to its default
+    local ok, problem = pcall(entry.Func)
+    section.OpenJournal, section.Print = openJournal, print
+    addon.Settings.Set(openJournalKey, saved)
+    if not ok then
+        error(problem, 0)
+    end
+    return got or "nothing", ("clicked %s of achievement %d"):format(entry.Text, achievement.Id)
 end
 
 addon.Tests.Ready.menu = function()

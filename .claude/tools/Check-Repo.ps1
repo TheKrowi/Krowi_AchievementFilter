@@ -556,6 +556,41 @@ foreach ($rel in $ownLuaFiles) {
 }
 Write-Timing 'settings-panel-close'
 
+# --- collections-journal: addon code leaves Blizzard's Collections journal to the player ---------------------------
+# Opening it from addon code shows it (ShowUIPanel) and switches its tab, which sets the petJournalTab CVar, so every
+# CVAR_UPDATE handler runs tainted, and the wardrobe's tab, set and class filter are written tainted
+# (docs/work/2026-12-06-transmog-sets-taint; Blizzard_Collections_Bootstrap.lua, Shared/Blizzard_Collections.lua,
+# Mainline/Blizzard_Wardrobe.lua). The player's own click on a transmogset chat link opens it untainted. Caught: any
+# use of WardrobeCollectionFrame's OpenTransmogLink (a call, or an assignment that replaces it on Blizzard's frame),
+# ToggleCollectionsJournal, SetCollectionsJournalShown, CollectionsJournal_SetTab, TransmogUtil.OpenCollection* and
+# LoadAddOn of Blizzard_Collections. The one deliberate call site, behind the player's "Open Collections Journal"
+# setting, is in Check-Repo.ignore by name. Tests/ and comments are left out; an alias is not caught.
+$collectionsJournal = [ordered]@{
+    'OpenTransmogLink'           = '(?<![\w.:])(?:_G\s*\.\s*)?WardrobeCollectionFrame\s*[:.]\s*OpenTransmogLink(?!\w)'
+    'ToggleCollectionsJournal'   = '(?<![\w.:])(?:_G\s*\.\s*)?ToggleCollectionsJournal\s*\('
+    'SetCollectionsJournalShown' = '(?<![\w.:])(?:_G\s*\.\s*)?SetCollectionsJournalShown\s*\('
+    'CollectionsJournal_SetTab'  = '(?<![\w.:])(?:_G\s*\.\s*)?CollectionsJournal_SetTab\s*\('
+    'TransmogUtil.OpenCollection' = '(?<![\w.:])(?:_G\s*\.\s*)?TransmogUtil\s*[.:]\s*OpenCollection\w*\s*\('
+    'LoadAddOn'                  = 'LoadAddOn\s*\(\s*["'']Blizzard_Collections["'']\s*\)'
+}
+foreach ($rel in $ownLuaFiles) {
+    if ($rel -like 'Tests/*') { continue }
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if (-not ($text.Contains('Collections') -or $text.Contains('OpenTransmogLink'))) { continue }
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
+    $lineNo = 0
+    foreach ($code in ($text -split "`r?`n")) {
+        $lineNo++
+        foreach ($name in $collectionsJournal.Keys) {
+            if ($code -cmatch $collectionsJournal[$name]) {
+                Add-Finding 'collections-journal' 'Error' $rel $lineNo "'$name': addon code leaves Blizzard's Collections journal to the player; opening it sets a CVar and shows Blizzard's panels under the addon's taint; print a transmogset link for the player's click instead (docs/work/2026-12-06-transmog-sets-taint)"
+            }
+        }
+    }
+}
+Write-Timing 'collections-journal'
+
 # --- feature-boundary: the core names no feature, a feature names no other feature ---------------------------------
 # A feature is a folder Features/<Name>/ (docs/work/2026-11-08-feature-split-poc); a skin file Plugins/<Plugin>/<Name>.lua
 # belongs to feature <Name>. Every other own Lua and XML file outside Tests/ is the core. A feature reaches the core
