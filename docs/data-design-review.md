@@ -10,6 +10,8 @@ Every number here was measured against the tree or the local game DB; the comman
 
 The data model is in better shape than its reputation. Duplication is largely solved: 2313 entries are Shared, and of the 63 achievement ids registered in both client trees only **2** are true duplicates — the other 61 diverge deliberately. The load pipeline runs clean (`load-data ... Both` → 0 problems, 8637 Retail / 2752 Classic achievements).
 
+**Rechecked 2026-12-06** ([data-multiclient-review.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/data-multiclient-review.md)): "largely solved" holds for achievement entries only. The load now gives 8789 Retail and 2752 Classic achievements; 2516 ids are Shared; 65 ids are registered on both client trees, 4 of them identical. Duplication moved to whole files and tab trees, and it reached players: 62 Mists achievements sit in none of the addon's own tabs on Mists Classic. That review covers every data kind and proposes what Stage 4 below becomes.
+
 The problem is not duplication. It is that **one number — the patch version — is asked to be three different identities at once**, and that the data layer has only two error settings: silent skip, or fatal.
 
 Three defects ship today, none of which any check catches:
@@ -116,6 +118,8 @@ The three divergent ids are systematic, not random — Forever uses **pre-Catacl
 
 37 of 40 is a good ratio. The design needs a way to express the 3.
 
+**Rechecked 2026-12-06 on the live build 1.60.1.71309:** 493 achievement rows, 40 in Shared, the same 3 divergent, 130 Legacy Points, 317 Forever-only rows (215 outside Statistics and Do Not Display) in a category tree of Forever's own. The 192 above was not reproducible (192 + 40 is not 233). Details: [data-multiclient-review.md §5](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/data-multiclient-review.md#5-a-third-client-wow-forever).
+
 ## 5. The design
 
 Four changes, in dependency order. The first two fix live defects; the third and fourth are what make a third family cheap.
@@ -214,7 +218,7 @@ Sized from the measurement: ~15 entries of the 61 divergent pairs differ in one 
 
 **Stage 3 — milestone anchors (§5.1). Done 2026-09-23, in the amended form; declaration revised 2026-09-25.** `DataAddons/Classic/ContentTimeline.lua` maps the Retail patches Classic's 3.4.x, 4.4.x and 5.5.x reached (first done as `:Live()` flags on the patch registrations), 5.5.4 registered as Classic's Siege of Orgrimmar (the build adds only 18 hidden Challenge Mode rating trackers), the five Siege entries back in Shared, `KrowiAF.ResolveVersionAnchor` behind the state, tooltip and diagnostic code, no data line migrated.
 
-**Stage 4 — client family (§5.3) and per-entry scoping (§5.4).** Prerequisite for the Forever tree.
+**Stage 4 — client family (§5.3) and per-entry scoping (§5.4).** Prerequisite for the Forever tree. **Proposed 2026-12-06, not yet decided by Krowi:** Stage 4 becomes cross-client checks first, then sharing by kind; the client family moves to Stage 5, and per-entry field scoping waits on a review of the 61 dual pairs ([data-multiclient-review.md §7](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/data-multiclient-review.md#7-recommendation-what-stage-4-should-become)).
 
 **Stage 5 — Forever.** `DataAddons/Forever/`, 192 exclusive achievements, the Legacy Point reward type, the fourth `Files.xml`, and a `-Client Forever` mode in the tooling.
 
