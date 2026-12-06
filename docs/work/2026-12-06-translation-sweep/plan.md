@@ -167,6 +167,56 @@ Kept:
 - Fitting: `Achievement points earned by`, `Achievement was Not Earned by Me`, `Criteria of`, `Guide Travel`.
 - Back-translator misreadings: the date format guide, `Timeline Nothing In View`, `Timeline Nothing To Show`, and the timeline's 표시 ("show").
 
+### deDE, frFR, ruRU and the rule (2026-12-06, last PR)
+
+**Audit:** every line back-translated blind: deDE 1306, frFR 1338, ruRU 1377. Judges flagged 24, 33 and 34 lines; each was read against the translation.
+
+Fixed in deDE:
+- `Paste to Chat` read "copy".
+- `up until the start of` read "until the end of".
+- `weeks ... of season` read "{firstWeek} weeks of {lastWeek} weeks".
+- `Cross-Expansion` read "across addons"; `Glory` read "Standard"; `Side Window` read "Scroll-Leiste".
+- `Exclude Excluded achievements` read "search excluded achievements".
+- `Include all` is now "Alle einbeziehen" (client-fixes left it out of scope).
+- The transmog set line, and `Copy Account Wide to Character`.
+- `{Kategorie}` is back to `{category}`.
+- Mechanical: `{Version}`, `{Warband}` and `{TemporarilyObtainable}` now have the case `ReplaceVars` needs.
+- All 62 WrathClassic names lose their trailing space and follow the game's journal.
+
+Fixed in frFR:
+- The delete-character question lost `{character}`, `{ignore}` and two sentences.
+- `Error Tabs Order` lost its three placeholders.
+- `{exclus}` and `{Catégorie}` are back to `{excluded}` and `{category}`; `{non disponible}` is back to `{notObtainable}`.
+- `Show Other Faction Warband as Completed Desc` had stray braces.
+- `Reset view on open Desc` said "first category".
+- 13 place names carried an "Tempête élémentaire :" or "Assaut de Fyrakka :" prefix that the event already gives ({storm, place} in `EventData.lua`).
+- 13 ElvUI and GW2_UI skin descriptions lost their menu path.
+- `The Eye` is now the game's L'Œil.
+
+Fixed in ruRU:
+- The two Export options read "add".
+- `Keep current character` read "symbol".
+- `Rated` read "valuable"; `Search Descriptions` read "search decoding"; `Show Criteria If` read "category".
+- `Warband Header Color Desc` swapped enabled and disabled.
+- `Realm First!` is now the game's "Первый в игровом мире!".
+- Also fixed: `up until the start of`, `Achievements width offset`, `Layout`, `Print map info w/o reload`, `Reset view on open Desc`, `Help Calendar Arrow Term`, `tab` ("исп"), and `EllesmereUI Desc`.
+- 7 WrathClassic names now follow the game's journal: `The Eye` Око, `Temple of Ahn'Qiraj`, and capitals.
+
+Fixed in all three: the stale `Zygor Guides Viewer Desc` (it described the old Blizzard-tab plugin).
+
+Kept:
+- The game's own names: Sturmheim, Tausendwinter, Эпох+, Могу.
+- Translator style: German "Bald" for Next, the French typographic apostrophes, the Russian temporal fragments.
+- Placeholders a translation names directly (`Show Warband Icon` "du bataillon").
+- Dead keys.
+
+**New lines:** deDE and frFR get their 5 Plugins phrases (EllesmereUI and the tab spacing note), written by the session.
+
+**The rule:**
+- `locale-complete` (`.claude/tools/LocaleComplete.ps1`, run by `Check-Repo.ps1`; `Test-LocaleComplete.ps1` with `fixtures/locale-complete/`) finds 0 missing lines on this branch. Its test passes: `pass` gives nothing, and `fail` gives exactly the two missing keys (one differs only by case).
+- Departure from the brief, decided by the session: the skipped keys are in `.claude/tools/Check-Repo.locale-skip`, not `Check-Repo.ignore`, whose name field cannot hold a key with spaces.
+- The skip list holds the 140 dead keys, `Export to CSV Desc` and the 40 WrathClassic dungeon names out of scope.
+
 ### Audit findings of esMX and itIT existing lines (2026-12-06; fixed in their PRs)
 
 - esMX: `Battle` "Duelo" (fixed in the esMX PR); `Dragon Isle Drake Cosmetics` kept (a back-translator misreading).

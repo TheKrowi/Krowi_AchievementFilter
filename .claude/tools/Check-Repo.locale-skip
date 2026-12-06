@@ -1,0 +1,185 @@
+# Keys the locale-complete rule skips (LocaleComplete.ps1): "<namespace> <key>", namespace base, Plugins or WrathClassic.
+# Keys nothing reads (docs/backlog.md, the translation sweep): removed from enUS with Sync-Localization.ps1 -Export -Delete, which asks Krowi; until then not translated.
+base Academy Ascent
+base Aki the Chosen
+base Apex Canopy River Run
+base Archive Ambit
+base Assault on Azsuna
+base Assault on Highmountain
+base Assault on Stormheim
+base Assault on Val'sharah
+base Assault: Amathet
+base Assault: Aqir
+base Assault: Mantid
+base Assault: Mogu
+base Assault: N'Zoth (Uldum)
+base Assault: N'Zoth (Vale of Eternal Blossoms)
+base Awakening the Machine
+base Azsuna
+base Bound Silver
+base Broken Isles Cup
+base Bur's Mount Collection
+base Cataclysm (pre-patch)
+base Caverns Criss-Cross
+base Central Circuit
+base Cliffside Circuit
+base Coldheart Interstitia
+base Collections Achievement Window
+base Collections Achievement Window Desc
+base Community Feast: Active
+base Community Feast: Cooking
+base Community Feast: Next
+base Community Feast: Ready
+base Community Feast: Soon
+base Community Feast: Starting Soon
+base Covenant
+base Curse of Ula'tek
+base Dragon Racing
+base Dragonblight
+base Drops
+base Dustwallow Marsh
+base Echoes of Doom
+base Emberflow Flight
+base Emerald Garden Ascent
+base Enable Desc
+base Error Tabs Order
+base Experimental
+base Fated Raids: Castle Nathria
+base Fated Raids: Castle Nathria (CN)
+base Fated Raids: Castle Nathria (EU)
+base Fated Raids: Castle Nathria (US)
+base Fated Raids: Sanctum of Domination
+base Fated Raids: Sanctum of Domination (CN)
+base Fated Raids: Sanctum of Domination (EU)
+base Fated Raids: Sanctum of Domination (US)
+base Fated Raids: Sepulcher of the First Ones
+base Fated Raids: Sepulcher of the First Ones (CN)
+base Fated Raids: Sepulcher of the First Ones (EU)
+base Fated Raids: Sepulcher of the First Ones (US)
+base Fen Flythrough
+base FixTabs
+base Flashfrost Flyover
+base Fracture Chambers
+base Garden Gallivant
+base Gathering
+base Going away with
+base Grand Hunts: Ohn'ahran Plains
+base Grand Hunts: Thaldraszus
+base Grand Hunts: The Azure Span
+base Grand Hunts: The Waking Shore
+base Highmountain
+base Iskaara Flyover
+base Keybindings Desc
+base Loaded
+base Loaded Desc
+base Maruukai Dash
+base Mirror of the Sky Dash
+base Mists of Pandaria (pre-patch)
+base Mort'regar
+base Necrolord Assault
+base Next
+base Not loaded
+base Pandaria Cup
+base Passage Pathway
+base Radiant Echoes
+base Ravine River Run
+base Recruit-a-Friend
+base Refresh Events
+base River Rapids Route
+base Ruby Lifeshrine Loop
+base Searing Gorge
+base Secrets of Azeroth (EU)
+base Secrets of Azeroth (KR)
+base Secrets of Azeroth (US)
+base Show Date Completed Time
+base Show Date Completed Time Desc
+base Show Other Faction Warband as Completed
+base Show Other Faction Warband as Completed Desc
+base Siege on Dragonbane Keep: Active
+base Siege on Dragonbane Keep: Gathering
+base Skoldus Hall
+base Soon
+base Soulforges
+base Spreading the Light
+base Stormheim
+base Sundapple Copse Circuit
+base Superbloom: Active
+base Superbloom: Next
+base The Azure Span Slalom
+base The Azure Span Sprint
+base The Big Dig: Active
+base The Big Dig: Next
+base The Big Dig: Soon
+base The Flowing Forest Flight
+base The Iron Tide
+base The Shattering
+base The Vakthros Ascent
+base Time Rift: Active
+base Time Rift: Next
+base Time Rift: Starting Soon
+base Titan Lockdown: Soon
+base Titan Lockdown: Starting Soon
+base Tutorial
+base Tutorial Desc
+base Uktulut Coaster
+base Upper Reaches
+base Val'sharah
+base Vaults of Atal'Utek
+base Vendor
+base View Tutorial
+base Waking Shores
+base Wild Preserve Circuit
+base Wild Preserve Slalom
+base Wingrest Roundabout
+base WoW's 18th Anniversary
+base WoW's 19th Anniversary
+base WoW's 21st Anniversary
+base Worldsoul Memory
+base Zaqali Ruin Investigation: Soon
+base Zaqali Ruin Investigation: Starting Soon
+base for achievement
+base the event name with run time
+Plugins Alert System Overwrite Desc
+# Its enUS text is its key (docs/backlog.md); translated once it has an English description.
+base Export to CSV Desc
+# Dungeon fallback names the game gives itself outside Titan (Localization/Shared.lua, addon.GetInstanceInfoName); the Mists journal has all 40 (docs/work/2026-12-06-translation-sweep/plan.md).
+WrathClassic EJ_GetInstanceInfo230
+WrathClassic EJ_GetInstanceInfo246
+WrathClassic EJ_GetInstanceInfo247
+WrathClassic EJ_GetInstanceInfo248
+WrathClassic EJ_GetInstanceInfo249
+WrathClassic EJ_GetInstanceInfo250
+WrathClassic EJ_GetInstanceInfo251
+WrathClassic EJ_GetInstanceInfo252
+WrathClassic EJ_GetInstanceInfo253
+WrathClassic EJ_GetInstanceInfo254
+WrathClassic EJ_GetInstanceInfo255
+WrathClassic EJ_GetInstanceInfo256
+WrathClassic EJ_GetInstanceInfo257
+WrathClassic EJ_GetInstanceInfo258
+WrathClassic EJ_GetInstanceInfo259
+WrathClassic EJ_GetInstanceInfo260
+WrathClassic EJ_GetInstanceInfo261
+WrathClassic EJ_GetInstanceInfo262
+WrathClassic EJ_GetInstanceInfo271
+WrathClassic EJ_GetInstanceInfo272
+WrathClassic EJ_GetInstanceInfo273
+WrathClassic EJ_GetInstanceInfo274
+WrathClassic EJ_GetInstanceInfo275
+WrathClassic EJ_GetInstanceInfo276
+WrathClassic EJ_GetInstanceInfo277
+WrathClassic EJ_GetInstanceInfo278
+WrathClassic EJ_GetInstanceInfo279
+WrathClassic EJ_GetInstanceInfo280
+WrathClassic EJ_GetInstanceInfo281
+WrathClassic EJ_GetInstanceInfo282
+WrathClassic EJ_GetInstanceInfo283
+WrathClassic EJ_GetInstanceInfo284
+WrathClassic EJ_GetInstanceInfo285
+WrathClassic EJ_GetInstanceInfo286
+WrathClassic EJ_GetInstanceInfo311
+WrathClassic EJ_GetInstanceInfo316
+WrathClassic EJ_GetInstanceInfo63
+WrathClassic EJ_GetInstanceInfo64
+WrathClassic EJ_GetInstanceInfo76
+WrathClassic EJ_GetInstanceInfo77
