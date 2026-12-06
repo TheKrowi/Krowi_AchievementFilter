@@ -1,6 +1,6 @@
 # Brief: one error costs only itself (login cache walk, feature start, hidden failures)
 Asked by Krowi (maintainer), 2026-12-04, through the deep dive's work item 4 ([docs/backlog.md](../../backlog.md), "From the deep dive", item 4, "Error isolation"), rows 41, 42 and 43 of [docs/codebase-analysis.md](../../codebase-analysis.md) (row 43 takes in row 30); [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe). Drafted overnight on 2026-12-06 by a session the "KAF rebuild plan" session started.
-Status: draft
+Status: signed (Krowi, 2026-12-06: "Signed")
 
 ## What you want and why
 
