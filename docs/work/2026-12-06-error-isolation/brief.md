@@ -82,7 +82,7 @@ Without a decision: option 2's half is the least that row 42 asks for, and the l
 
 **Recommendation: 1.** It gives the player a clear state ("not running") for the least code. The order rule is how the right-click menu already works.
 
-**Answer:** _(open)_
+**Answer:** 1 (Krowi, 2026-12-06: "D1A").
 
 ### Decision 2: what the help page says for a feature that failed to start
 
@@ -102,7 +102,7 @@ Without a decision: option 3 stays, which is wrong.
 
 **Recommendation: 1.** Lua errors are hidden on a default client, so for most players this line is the only sign that something broke. #337 set the precedent of a "please report" text for a load failure.
 
-**Answer:** _(open)_
+**Answer:** 1 (Krowi, 2026-12-06: "D2A").
 
 ### Decision 3: where the four hidden failures of row 43 go
 
