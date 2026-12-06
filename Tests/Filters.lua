@@ -65,9 +65,9 @@ filtersSuite.Scenarios = {
     -- addon's GetAchievementInfo per listing, and, headless only, the garbage per listing and per sorted row with the
     -- collector stopped. In game the game's own strings add garbage, so there the bytes and milliseconds go to the
     -- observations and the garbage lines SKIP
-    {Name = "count-reads-once", Recorded = "once per listing no", Target = "once per listing yes"},
-    {Name = "count-garbage", Recorded = "under 0.1 KB a listing no", Target = "under 0.1 KB a listing yes"},
-    {Name = "sort-garbage", Recorded = "under 16 bytes a row: Completion no, Points no",
+    {Name = "count-reads-once", Recorded = "once per listing yes", Target = "once per listing yes"},
+    {Name = "count-garbage", Recorded = "under 0.1 KB a listing yes", Target = "under 0.1 KB a listing yes"},
+    {Name = "sort-garbage", Recorded = "under 16 bytes a row: Completion yes, Points yes",
         Target = "under 16 bytes a row: Completion yes, Points yes"},
 }
 
@@ -174,7 +174,7 @@ local function WithFakes(call)
         local info = fakeInfo[id]
         if info then
             return id, info.Name or ("Fake " .. id), info.Points or 10, info.Completed and true or false, nil, nil, nil,
-                "Fake description", addon.Objects.Flags:New(0), 134400, info.Reward or "", false, info.EarnedByMe and true or false,
+                "Fake description", 0, 134400, info.Reward or "", false, info.EarnedByMe and true or false,
                 "", false, true
         end
         return getInfo(id, ...)

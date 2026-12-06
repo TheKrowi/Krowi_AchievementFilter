@@ -153,8 +153,9 @@ local function Validate(achievements, displayAchievements, defaultOrder, ignoreF
 		return
 	end
 	local filters = addon.Filters
+	local current = filters:GetFilters() -- the same for every row of the list
 	for _, achievement in next, achievements do
-		if filters:AutoValidate(achievement, ignoreFilters) > 0 then -- Greater than 0 means it can be shown
+		if filters.Validate(current, achievement, ignoreFilters) > 0 then -- Greater than 0 means it can be shown
 			tinsert(displayAchievements, achievement)
 		end
 		defaultOrder[achievement] = #displayAchievements

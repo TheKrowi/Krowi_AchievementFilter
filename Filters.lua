@@ -166,144 +166,129 @@ function filters.IsEarned(completed, wasEarnedByMe)
 end
 
 -- [[ Validation ]] --
-local achievementInfoCache
+local isCompleted, hasReward, infoPoints -- the game's answer for the achievement the current Validate call checks
 local noIgnoreFilters = {} -- read only
 local ignoreChain -- whether the current Validate call skips Collapse Chain (rule 11)
 local validations = {
-    {   -- 1
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Completion.Completed and achievementInfoCache.IsCompleted; end
-    },
-    {   -- 2
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Completion.NotCompleted and not achievementInfoCache.IsCompleted; end
-    },
-    {   -- 3
-        Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.Obtainability.CurrentObtainable then
-                return
-            end
-            local state = achievement:GetObtainableState()
-            return state == "Current"
+    -- 1
+    function(_filters, achievement, ignoreFilters) return not _filters.Completion.Completed and isCompleted end,
+    -- 2
+    function(_filters, achievement, ignoreFilters) return not _filters.Completion.NotCompleted and not isCompleted end,
+    -- 3
+    function(_filters, achievement, ignoreFilters)
+        if _filters.Obtainability.CurrentObtainable then
+            return
         end
-    },
-    {   -- 4
-        Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.Obtainability.PastObtainable then
-                return
-            end
-            local state = achievement:GetObtainableState()
-            return state == "Past"
+        local state = achievement:GetObtainableState()
+        return state == "Current"
+    end,
+    -- 4
+    function(_filters, achievement, ignoreFilters)
+        if _filters.Obtainability.PastObtainable then
+            return
         end
-    },
-    {   -- 5
-        Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.Obtainability.FutureObtainable then
-                return
-            end
-            local state = achievement:GetObtainableState()
-            return state == "Future"
+        local state = achievement:GetObtainableState()
+        return state == "Past"
+    end,
+    -- 5
+    function(_filters, achievement, ignoreFilters)
+        if _filters.Obtainability.FutureObtainable then
+            return
         end
-    },
-    {   -- 6
-        Validate = function(_filters, achievement, ignoreFilters)
-            if not achievementInfoCache.HasReward then
-                return
-            end
+        local state = achievement:GetObtainableState()
+        return state == "Future"
+    end,
+    -- 6
+    function(_filters, achievement, ignoreFilters)
+        if not hasReward then
+            return
+        end
 
-            if not _filters.HasReward.Yes then
-                return true
-            end
+        if not _filters.HasReward.Yes then
+            return true
+        end
 
-            local rewardType = achievement.RewardType
-            if rewardType then
-                for _, rType in next, rewardType do
-                    if _filters.RewardType[rType] then
-                        return false
-                    end
-                end
-                return true
-            end
-
-            return not _filters.RewardType[KrowiAF.Enum.RewardType.NotCategorized]
-        end
-    },
-    {   -- 7
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.HasReward.No and not achievementInfoCache.HasReward; end
-    },
-    {   -- 8
-        Validate = function(_filters, achievement, ignoreFilters)
-            if ignoreFilters.FactionFilter then
-                return false
-            end
-            return not _filters.Faction.Neutral and achievement.Faction == nil
-        end
-    },
-    {   -- 9
-        Validate = function(_filters, achievement, ignoreFilters)
-            if ignoreFilters.FactionFilter then
-                return false
-            end
-            return not _filters.Faction.Alliance and achievement.Faction == KrowiAF.Enum.Faction.Alliance
-        end
-    },
-    {   -- 10
-        Validate = function(_filters, achievement, ignoreFilters)
-            if ignoreFilters.FactionFilter then
-                return false
-            end
-            return not _filters.Faction.Horde and achievement.Faction == KrowiAF.Enum.Faction.Horde
-        end
-    },
-    {   -- 11
-        Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.CollapseSeries and not ignoreChain then
-                local _, nextCompleted = addon.GetNextAchievement(achievement)
-                if nextCompleted then
-                    return true
-                end
-                local prevID = addon.GetPreviousAchievement(achievement.Id)
-                if prevID ~= nil then
-                    local _, _, _, prevCompleted = addon.GetAchievementInfo(prevID)
-                    if not prevCompleted then
-                        return true
-                    end
+        local rewardType = achievement.RewardType
+        if rewardType then
+            for _, rType in next, rewardType do
+                if _filters.RewardType[rType] then
+                    return false
                 end
             end
+            return true
+        end
+
+        return not _filters.RewardType[KrowiAF.Enum.RewardType.NotCategorized]
+    end,
+    -- 7
+    function(_filters, achievement, ignoreFilters) return not _filters.HasReward.No and not hasReward end,
+    -- 8
+    function(_filters, achievement, ignoreFilters)
+        if ignoreFilters.FactionFilter then
             return false
         end
-    },
-    {   -- 12
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Excluded and achievement.IsExcluded end
-    },
-    {   -- 13
-        Validate = function(_filters, achievement, ignoreFilters)
-            if not addon.Settings.Get("advanced.placeholdersFilter") and achievement.DoesNotExist then
+        return not _filters.Faction.Neutral and achievement.Faction == nil
+    end,
+    -- 9
+    function(_filters, achievement, ignoreFilters)
+        if ignoreFilters.FactionFilter then
+            return false
+        end
+        return not _filters.Faction.Alliance and achievement.Faction == KrowiAF.Enum.Faction.Alliance
+    end,
+    -- 10
+    function(_filters, achievement, ignoreFilters)
+        if ignoreFilters.FactionFilter then
+            return false
+        end
+        return not _filters.Faction.Horde and achievement.Faction == KrowiAF.Enum.Faction.Horde
+    end,
+    -- 11
+    function(_filters, achievement, ignoreFilters)
+        if _filters.CollapseSeries and not ignoreChain then
+            local _, nextCompleted = addon.GetNextAchievement(achievement)
+            if nextCompleted then
                 return true
             end
-            return not addon.Settings.GetObject("filters").ShowPlaceholders and achievement.DoesNotExist
-        end
-    },
-    {   -- 14
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Special.RealmFirst and achievement.IsRealmFirst; end
-    },
-    {   -- 15
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Special.FeatsOfStrength and achievementInfoCache.Points == 0 and not achievement.IsRealmFirst and not achievement.IsTracking; end
-    },
-    {   -- 16
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Tracking and achievement.IsTracking; end
-    },
-    {   -- 17
-        Validate = function(_filters, achievement, ignoreFilters) return not _filters.Special.PvP and achievement.IsPvP; end
-    },
-    {   -- 18
-        Validate = function(_filters, achievement, ignoreFilters)
-            if not achievement.BuildVersion then
-                return false
+            local prevID = addon.GetPreviousAchievement(achievement.Id)
+            if prevID ~= nil then
+                local _, _, _, prevCompleted = addon.GetAchievementInfo(prevID)
+                if not prevCompleted then
+                    return true
+                end
             end
-            return not _filters.BuildVersion[achievement.BuildVersion.Id]
         end
-    },
+        return false
+    end,
+    -- 12
+    function(_filters, achievement, ignoreFilters) return not _filters.Excluded and achievement.IsExcluded end,
+    -- 13
+    function(_filters, achievement, ignoreFilters)
+        if not addon.Settings.Get("advanced.placeholdersFilter") and achievement.DoesNotExist then
+            return true
+        end
+        return not addon.Settings.GetObject("filters").ShowPlaceholders and achievement.DoesNotExist
+    end,
+    -- 14
+    function(_filters, achievement, ignoreFilters) return not _filters.Special.RealmFirst and achievement.IsRealmFirst end,
+    -- 15
+    function(_filters, achievement, ignoreFilters) return not _filters.Special.FeatsOfStrength and infoPoints == 0 and not achievement.IsRealmFirst and not achievement.IsTracking end,
+    -- 16
+    function(_filters, achievement, ignoreFilters) return not _filters.Tracking and achievement.IsTracking end,
+    -- 17
+    function(_filters, achievement, ignoreFilters) return not _filters.Special.PvP and achievement.IsPvP end,
+    -- 18
+    function(_filters, achievement, ignoreFilters)
+        if not achievement.BuildVersion then
+            return false
+        end
+        return not _filters.BuildVersion[achievement.BuildVersion.Id]
+    end,
 }
 
+-- The verdict: negative = rejected by rule -n, 1 = shown, 2 = always visible, 3 = the filters are ignored, 4 = Always Show
+-- Completed. Second, once it read the game: whether the achievement counts as earned under Earned By, so a count asks
+-- the game once per achievement (addon.GetAchievementNumbers)
 function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSeries)
     if _filters.Ignore then
         return 3
@@ -311,24 +296,20 @@ function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSe
     if achievement.AlwaysVisible then
         return 2
     end
-    achievementInfoCache = addon.GetAchievementInfoTable(achievement.Id)
-    achievementInfoCache.IsCompleted = filters.IsEarned(achievementInfoCache.IsCompleted, achievementInfoCache.WasEarnedByMe)
+    local _, _, points, completed, _, _, _, _, _, _, rewardText, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
+    isCompleted, hasReward, infoPoints = filters.IsEarned(completed, wasEarnedByMe), rewardText ~= "", points
     ignoreFilters = ignoreFilters or noIgnoreFilters
     -- for this call only: the caller's table (a category's IgnoreFilters) is never written
     ignoreChain = ignoreFilters.CollapsedChainFilter == true or ignoreCollapseSeries == true
-    if _filters.Completion.AlwaysShowCompleted and achievementInfoCache.IsCompleted then
-        return 4 -- Special filter that overwrites the rest
+    if _filters.Completion.AlwaysShowCompleted and isCompleted then
+        return 4, isCompleted -- Special filter that overwrites the rest
     end
-    for i, validation in next, validations do
-        if validation.Validate(_filters, achievement, ignoreFilters) then -- If true, DO NOT show achievement
-            return -i
+    for i, rule in next, validations do
+        if rule(_filters, achievement, ignoreFilters) then -- If true, DO NOT show achievement
+            return -i, isCompleted
         end
     end
-    return 1
-end
-
-function filters:AutoValidate(achievement, ignoreFilters, ignoreCollapseSeries)
-    return self.Validate(self:GetFilters(), achievement, ignoreFilters, ignoreCollapseSeries)
+    return 1, isCompleted
 end
 
 -- The Watch List's filters while it ignores them: the all-tabs filters seen through a table that only adds Ignore, so

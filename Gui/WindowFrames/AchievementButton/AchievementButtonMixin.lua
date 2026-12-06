@@ -326,13 +326,10 @@ function KrowiAF_AchievementButtonMixin:DisplayObjectives(forced)
 	return height
 end
 
-local function GetSaturatedStyle(self, achievement, flags)
+local function GetSaturatedStyle(self, achievement, isAccountWide)
 	local state = achievement:GetObtainableState()
 
-	self.accountWide = nil
-	if flags.IsAccountWide then
-		self.accountWide = true
-	end
+	self.accountWide = isAccountWide or nil
 	local _saturationStyle = GetSaturationStyle(state, self.accountWide)
 	return _saturationStyle.Style
 end
@@ -535,13 +532,11 @@ end
 function KrowiAF_AchievementButtonMixin:SetAchievementData(achievement, id, name, points, completed, month, day, year, description, flags, icon, rewardText, wasEarnedByMe)
 	self.Achievement = achievement
 
-	local saturatedStyle = GetSaturatedStyle(self, achievement, flags)
+	-- flags: the game's achievement flags number
+	local isAccountWide = bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
+	local saturatedStyle = GetSaturatedStyle(self, achievement, isAccountWide)
 
-	if flags.IsAccountWide then
-		achievement.IsAccountWide = true
-	else
-		achievement.IsAccountWide = nil
-	end
+	achievement.IsAccountWide = isAccountWide or nil
 
 	self.Header:SetText(name)
 	self.Icon.Texture:SetTexture(icon)
