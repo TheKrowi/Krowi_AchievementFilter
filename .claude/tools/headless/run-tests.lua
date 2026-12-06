@@ -59,7 +59,10 @@
 --         whole-addon boots through options-env.lua, one with each feature off and one with it on, and whether a
 --         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
 --         while they load), store (Settings/Store.lua on its own through settings-store.lua,
---         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save)
+--         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
+--         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
+--         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
+--         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -1604,6 +1607,8 @@ suites.memory = function(c)
             for n = 0, 28 do
                 local start = now - 100 + n * 9000
                 list[#list + 1] = { areaPoiID = 8938, eventID = 45, eventKey = "model" .. n, startTime = start, endTime = start + 1828, duration = 1800 }
+                -- a scheduled event KAF has no row for, which reads keep once the event timeline asked (KeepOthers)
+                list[#list + 1] = { areaPoiID = 99001, eventID = 99, eventKey = "other" .. n, startTime = start + 3600, endTime = start + 5400, duration = 1800 }
             end
             return list
         end,
@@ -1649,7 +1654,7 @@ suites.memory = function(c)
     AddEvent(worldEvents, enabledWorld, 7459, "Researchers Under Fire: Titan Lockdown")
     AddEvent(worldEvents, enabledWorld, 7553, "Dreamsurges: Thaldraszus")
     AddEvent(worldEvents, enabledWorld, 9001, "a world event on the POI's own timer")
-    AddEvent(widgetEvents, enabledWidget, 4729, "Community Feast")
+    AddEvent(widgetEvents, enabledWidget, 4731, "Community Feast")
     worldEvents[8938] = { Id = 8938, Name = "Curse Surges", Source = 1 } -- from the event scheduler model above; Event:New makes a row's false map nil
     enabledWorld[8938] = true
     addon.Data = { Events = { [1] = calendarEvents, [2] = widgetEvents, [3] = worldEvents } }
@@ -1697,6 +1702,14 @@ suites.memory = function(c)
             SetState("widget-active")
             local event = worldEvents[7459]
             return { Call = function() addon.EventReminders.EventData.GetWorldEventDetails(event) end, PerMinute = 60 }
+        elseif name == "EventRefreshAfterTimeline" or name == "SchedulerReadAfterTimeline" then
+            -- what the event timeline's open asks of the scheduler (the window itself is not loaded here)
+            addon.EventReminders.EventScheduler.KeepOthers()
+            if name == "EventRefreshAfterTimeline" then
+                SetState("refresh")
+                return { Call = suite.RefreshEvents, PerMinute = 60 }
+            end
+            return { Call = addon.EventReminders.EventScheduler.ReadForTest, PerMinute = 1 }
         end
         return nil, "no job " .. tostring(name)
     end
@@ -1943,6 +1956,54 @@ suites.progress = function(c)
     function headless.StatusBarTooltip() return bar end
     function headless.Teardown() string.K_ReplaceVars = hostReplaceVars end
     return addon.Tests.Progress.Run(headless), "Tests/Progress.lua", {}
+end
+
+-- The filter rules, the sorts and the search (docs/work/2026-12-05-filters-suite): a whole-addon load of its own
+-- (options-env.lua New), so the settings the scenarios set and put back reach no other suite. The game's achievement
+-- info for the real ids is modelled: each has the name "Achievement <id>" and one criterion "Criterion <id>/1", none is
+-- earned or part of a chain. A load error is a FAIL line of its own.
+suites.filters = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local ctx = optionsEnv.New(root, c.client)
+    local env, addon = ctx.env, ctx.addon
+    local results = {}
+    for _, err in ipairs(ctx.Errors) do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "filters/load: FAIL " .. err }
+    end
+    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    env.GetAchievementInfo = function(id)
+        if addon.Data.Achievements[id] then
+            return id, "Achievement " .. id, 10, false, nil, nil, nil, "Description " .. id, 0, 134400, "", false, false, "", false
+        end
+    end
+    env.GetAchievementNumCriteria = function(id) return addon.Data.Achievements[id] and 1 or 0 end
+    env.GetAchievementCriteriaInfo = function(id, index) return "Criterion " .. id .. "/" .. index end
+    env.GetPreviousAchievement = function() return nil end
+    -- the custom criteria read the game's quantities, which the model does not have: their achievements get the
+    -- modelled criterion too
+    for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
+    env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local headless = {}
+    function headless.IsRetail() return c.isRetail end
+    function headless.Setup()
+        if not addon.Data.BuildVersions["040003"] then return false, "build version 040003 is not registered" end
+        return true
+    end
+    function headless.Teardown() end
+    for _, result in ipairs(addon.Tests.Filters.Run(headless)) do results[#results + 1] = result end
+    return results, "Tests/Filters.lua", {}
 end
 
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
@@ -3050,6 +3111,196 @@ suites.features = function(c)
     return results, "Tests/Features.lua", observations
 end
 
+-- The event timeline (Tests/Timeline.lua, docs/work/2026-12-05-event-timeline): the whole addon booted the way the game
+-- loads it (options-env.lua's New), once with Event reminders on and once off, on the real data load and settings
+-- store. The window (Features/EventReminders/Timeline/Timeline.lua and Button.lua) is made on frames that keep what it
+-- sets (text, size, points, shown, scripts, the window's place against a 1600 by 1200 screen); a method the model lacks
+-- raises. Models in place of the game: the tooltip, the pixel scale, the weekly reset, the tracked achievements (none),
+-- the achievement window's header with KAF's calendar button, and the core's calendar cache, which answers only for the
+-- holiday a scenario puts on (SetHoliday). The side buttons' refresh and the pop-ups' hold are left out (the popups suite
+-- covers the hold). The achievements of Siege on Dragonbane Keep's categories read as earned, so a lane is complete.
+-- The scheduler's names come from the suite's model (options-env.lua stubs them out for the options), so its file runs
+-- again. The off boot runs entry-points-off alone; the on boot every other scenario.
+local function TimelineFrameModel(env)
+    local Frame = {}
+    local mt = { __index = Frame }
+    local ui
+    local function New(kind, name, parent, template)
+        local f = setmetatable({ _kind = kind, _name = name, _parent = parent, _scripts = {}, _points = {}, _shown = true, _w = 0, _h = 0 }, mt)
+        if template == "ButtonFrameTemplate" then
+            f.Inset = New("Frame", nil, f)
+            f.CloseButton = New("Button", nil, f)
+        end
+        return f
+    end
+    local noop = function() end
+    for _, method in ipairs({ "SetResizable", "SetFrameStrata", "SetToplevel", "SetClampedToScreen", "SetMovable", "EnableMouse",
+        "RegisterForDrag", "SetTitle", "SetPortraitToAsset", "SetJustifyH", "SetWordWrap", "SetShadowOffset", "SetAllPoints",
+        "EnableMouseWheel", "SetColorTexture", "SetTexture", "SetTexCoord", "SetAtlas", "SetDesaturated", "SetAlpha",
+        "RegisterForClicks", "SetResizeBounds", "StartMoving", "StopMovingOrSizing", "SetHighlightTexture", "SetNormalTexture",
+        "SetPushedTexture", "AddMaskTexture", "RemoveMaskTexture", "SetBlendMode", "SetUserPlaced", "Raise", "RegisterEvent", "UnregisterEvent" }) do
+        Frame[method] = noop
+    end
+    function Frame:SetSize(w, h) self._w, self._h = w, h end
+    function Frame:SetWidth(w) self._w = w end
+    function Frame:SetHeight(h) self._h = h end
+    function Frame:GetWidth() return self._w end
+    function Frame:GetHeight() return self._h end
+    function Frame:SetFrameLevel(level) self._level = level end
+    function Frame:GetFrameLevel() return self._level or 1 end
+    function Frame:GetEffectiveScale() return 1 end
+    function Frame:ClearAllPoints() self._points = {} end
+    function Frame:SetPoint(point, relativeTo, relativePoint, x, y)
+        if type(relativeTo) == "number" then relativeTo, relativePoint, x, y = self._parent, point, relativeTo, relativePoint end
+        table.insert(self._points, { point, relativeTo or self._parent, relativePoint or point, x or 0, y or 0 })
+    end
+    function Frame:GetPoint(index)
+        local p = self._points[index or 1]
+        if p then return p[1], p[2], p[3], p[4], p[5] end
+    end
+    -- The window's place: its top centre against the screen's top centre, as Timeline.lua anchors it
+    function Frame:GetLeft()
+        local p = self._points[1]
+        if p and p[1] == "TOP" and p[2] == ui and p[3] == "TOP" then return ui._w / 2 + p[4] - self._w / 2 end
+    end
+    function Frame:GetTop()
+        local p = self._points[1]
+        if p and p[1] == "TOP" and p[2] == ui and p[3] == "TOP" then return ui._h + p[5] end
+    end
+    function Frame:SetScript(kind, fn) self._scripts[kind] = fn end
+    function Frame:GetScript(kind) return self._scripts[kind] end
+    function Frame:HookScript(kind, fn)
+        local old = self._scripts[kind]
+        self._scripts[kind] = function(...) if old then old(...) end fn(...) end
+    end
+    function Frame:SetText(text) self._text = text end
+    function Frame:GetText() return self._text end
+    function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
+    function Frame:GetTextColor() local c = self._color or { 1, 1, 1 } return c[1], c[2], c[3], 1 end
+    function Frame:GetStringWidth() return #(tostring(self._text or "")) * 6 end
+    function Frame:GetTextWidth() return #(tostring(self._text or "")) * 7 end
+    function Frame:CreateFontString() return New("FontString", nil, self) end
+    function Frame:CreateTexture() return New("Texture", nil, self) end
+    function Frame:CreateMaskTexture() return New("MaskTexture", nil, self) end
+    function Frame:IsShown() return self._shown end
+    function Frame:Show()
+        local was = self._shown
+        self._shown = true
+        if not was and self._scripts.OnShow then self._scripts.OnShow(self) end
+    end
+    function Frame:Hide()
+        local was = self._shown
+        self._shown = false
+        if was and self._scripts.OnHide then self._scripts.OnHide(self) end
+    end
+    function Frame:SetShown(shown) if shown then self:Show() else self:Hide() end end
+    function Frame:SetEnabled(enabled) self._disabled = not enabled end
+    function Frame:IsEnabled() return not self._disabled end
+    function Frame:Init() end -- PanelResizeButtonMixin's; its limits are fields the window sets
+    ui = New("Frame", "UIParent")
+    ui._w, ui._h = 1600, 1200
+    env.UIParent = ui
+    env.CreateFrame = function(kind, name, parent, template)
+        local f = New(kind, name, parent, template)
+        if type(name) == "string" then rawset(env, name, f) end
+        return f
+    end
+    return New
+end
+
+suites.timeline = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local oldPathOf = {}
+    for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
+    local results, observations = {}, {}
+    for _, state in ipairs({ "on", "off" }) do
+        -- the switch at its old path in the boot's profile, which the migration moves to its key (as the features suite)
+        local profile, tbl, segments = {}, nil, {}
+        for segment in assert(oldPathOf["eventReminders.enabled"], "no old path for eventReminders.enabled"):gmatch("[^%.]+") do segments[#segments + 1] = segment end
+        tbl = profile
+        for depth = 1, #segments - 1 do
+            tbl[segments[depth]] = tbl[segments[depth]] or {}
+            tbl = tbl[segments[depth]]
+        end
+        tbl[segments[#segments]] = state == "on"
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile })
+        for _, err in ipairs(ctx.Errors) do
+            results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/load-error: FAIL %s"):format(state, err) }
+        end
+        local env, addon = ctx.env, ctx.addon
+        local New = TimelineFrameModel(env)
+        local owner
+        env.GameTooltip = {
+            SetOwner = function(_, frame) owner = frame end, IsOwned = function(_, frame) return owner == frame end,
+            SetText = function() end, AddLine = function() end, Show = function() end, Hide = function() owner = nil end,
+        }
+        env.PixelUtil = { GetPixelToUIUnitFactor = function() return 1 end }
+        env.C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 417500 end }
+        env.SecondsToTime = function(seconds) return tostring(seconds) .. " s" end
+        env.C_AreaPoiInfo = { GetAreaPOIInfo = function() return nil end }
+        env.MenuResponse = { Refresh = 2 }
+        env.C_ContentTracking = { GetTrackedIDs = function() return {} end }
+        rawset(env.Enum, "ContentTrackingType", { Achievement = 2 })
+        rawset(env, "GetTrackedAchievements", c.isRetail and false or function() end)
+        local calendarButton = New("Button", "KrowiAF_AchievementFrameCalendarButton")
+        rawset(env, "KrowiAF_AchievementFrameCalendarButton", calendarButton)
+        local achievementFrame = New("Frame", "AchievementFrame")
+        achievementFrame.Header = New("Frame", nil, achievementFrame)
+        rawset(env, "AchievementFrame", achievementFrame)
+        -- the scheduler's own names, which options-env.lua stubbed out
+        local chunk = assert(loadstring(readFile(root .. "/Features/EventReminders/Data/EventScheduler.lua"), "@Features/EventReminders/Data/EventScheduler.lua"))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+        -- the login load done: the boot runs its tasks but not the load's end, which marks the special categories made
+        addon.LoadState.AreSpecialCategoriesLoaded = function() return true end
+        if addon.Gui.EventReminderSideButtonSystem then addon.Gui.EventReminderSideButtonSystem.Refresh = function() end end
+        if addon.Gui.EventReminderAlertSystem then addon.Gui.EventReminderAlertSystem.HoldBack = function() end end
+        -- the core's calendar cache: only the holiday a scenario puts on
+        local holiday, holidayId
+        for id in next, addon.Data.Events[env.KrowiAF.Enum.EventType.Calendar] do
+            if not holidayId or id < holidayId then holidayId = id end
+        end
+        addon.EventData.GetNextEventOccurance = function(id)
+            if holiday and id == holidayId then return holiday end
+        end
+        -- Siege on Dragonbane Keep's achievements earned
+        local earned = {}
+        local siege = c.isRetail and addon.Data.Events[env.KrowiAF.Enum.EventType.World][7104]
+        local function Earn(category)
+            for _, achievement in next, category.Achievements or {} do earned[achievement.Id] = true end
+            for _, child in next, category.Children or {} do Earn(child) end
+        end
+        if siege and siege.Category then Earn(siege.Category) end
+        env.GetAchievementInfo = function(id) return id, "Achievement " .. tostring(id), 10, earned[id] == true end
+        if state == "on" and addon.Features.IsStarted("EventReminders") then
+            addon.EventReminders.Timeline.LoadButton() -- the feature's AfterAchievementUI, which ran before the header existed
+        end
+        addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
+        for _, rel in ipairs({ "Tests/Events.lua", "Tests/Timeline.lua" }) do
+            local testChunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
+            setfenv(testChunk, env)
+            testChunk("Krowi_AchievementFilter", addon)
+        end
+        local runEnv = {
+            IsRetail = function() return c.isRetail end,
+            SetHoliday = function(startTime, endTime)
+                holiday = startTime and { StartTime = startTime, EndTime = endTime } or nil
+                return holidayId
+            end,
+        }
+        local ok, got = pcall(addon.Tests.Timeline.Run, runEnv, observations)
+        if not ok then
+            results[#results + 1] = { Name = state .. "/run-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/run-error: FAIL %s"):format(state, tostring(got)) }
+        else
+            for _, r in ipairs(got) do
+                if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
+            end
+        end
+    end
+    return results, "Tests/Timeline.lua", observations
+end
+
 -- The in-game runner itself, headless only (docs/work/2026-11-08-test-run-history): Tests/Tests.lua in an environment of
 -- its own with the few game calls it makes stubbed, driven through /kaftest with fake suites that each pass one check.
 -- Its frames draw nothing, its timers run once the command returns, there is no kit marker (KrowiGameInput) and debug mode
@@ -3237,6 +3488,19 @@ local loaderScenarios = {
     -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
     -- and whether the categories list still holds the tab before's categories
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
+    -- "Required for" (docs/work/2026-12-05-required-for): achievement 1, a criterion of achievement 2, asked for the
+    -- achievements it is required for. Before the fix, asked while the login's cache walk ran, it was stored empty and
+    -- stayed so until /reload ("during=0 after=0", row 40 of docs/codebase-analysis.md, found in the 2026-12-04 deep
+    -- dive; reproduced headlessly, no client was available on 2026-12-05). It now reads only a finished walk's list
+    {Name = "required-for-during-walk", Recorded = "during=0 after=1", Target = "during=0 after=1"},
+    -- asked before the login starts the walk: whether the question started it ("walk=started after=0" before the fix),
+    -- and the answer once the walk is done
+    {Name = "required-for-before-walk", Recorded = "walk=not started after=1", Target = "walk=not started after=1"},
+    -- asked while the Data Manager walks again (Ignore unticked for the logged-in character), the login's walk done:
+    -- "during=0 after=0" before the fix; it now reads the walk that finished before
+    {Name = "required-for-during-rebuild", Recorded = "during=1 after=1", Target = "during=1 after=1"},
+    -- asked only after the walk: right before the fix too
+    {Name = "required-for-after-walk", Recorded = "after=1", Target = "after=1"},
 }
 
 suites.loader = function(c)
@@ -3296,8 +3560,89 @@ suites.loader = function(c)
         end
         return table.concat(parts, " ")
     end
+    -- The achievement cache's walk (Data/AchievementCache.lua) over two achievements, 1 a criterion (type 8) of 2, and
+    -- GetRequiredForIds (Objects/Achievement.lua) on the real load state. Every achievement runs over the walk's time
+    -- budget, so it yields after each one and its helper frame's OnUpdate resumes it, as each frame does in the game;
+    -- the login's walk triggers the load state at its end the way Data/Data.lua does
+    local function RequiredForWalk()
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local clock, frames = 0, {}
+        env.UnitGUID = function() return "Player-1-00000001" end
+        env.C_CVar = { GetCVar = function() return nil end }
+        env.GetFrameRate = function() return 60 end
+        env.debugprofilestop = function() clock = clock + 1000 return clock end
+        env.CallErrorHandler = function(err) return err end
+        env.GetAchievementNumCriteria = function(id) return id == 2 and 1 or 0 end
+        env.GetAchievementCriteriaInfo = function(id) if id == 2 then return "Achievement 1", 8, false, 0, 1, "", 0, 1 end end
+        local createFrame = env.CreateFrame
+        env.CreateFrame = function(...) local frame = createFrame(...) frames[#frames + 1] = frame return frame end
+        addon.GetAchievementInfoTable = function(id)
+            if id == 1 or id == 2 then return { Id = id, Exists = true, Flags = { IsAccountWide = true } } end
+            return { Flags = {} } -- an id the game does not know
+        end
+        addon.Data = { Achievements = {}, AchievementIds = { 1, 2 }, SortAchievementIds = function() end,
+            AddAchievementIfNil = function(id) return false, addon.Data.Achievements[id] end,
+            SavedData = { CharacterData = { Upsert = function() return {} end }, AchievementData = { IgnoreAchievement = function() return false end } } }
+        addon.Objects = {}
+        client.loadAddonFile("Data/LoadState.lua")
+        client.loadAddonFile("Data/AchievementCache.lua")
+        client.loadAddonFile("Objects/Achievement.lua")
+        local helper = frames[1]
+        local w = {}
+        function w.Started() return helper:GetScript("OnUpdate") ~= nil end
+        function w.StartLogin() addon.BuildCacheAsync(function() addon.LoadState.TriggerOnCacheBuilt() end) end
+        function w.StartRebuild() addon.ResetCache() addon.BuildCacheAsync(function() end) end -- the Data Manager's (Features/DataManager/Characters.lua)
+        function w.Finish()
+            local steps = 0
+            while w.Started() do
+                helper:GetScript("OnUpdate")(helper)
+                steps = steps + 1
+                assert(steps < 100000, "the walk does not end")
+            end
+        end
+        function w.Ask() -- a new achievement object each time, as one hovered for the first time
+            local achievement = addon.Objects.Achievement:New(1)
+            addon.Data.Achievements[1] = achievement
+            return #achievement:GetRequiredForIds(), achievement
+        end
+        return w
+    end
 
     local reads = {
+        ["required-for-during-walk"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            assert(w.Started(), "the walk ended in its first slice")
+            local during, achievement = w.Ask()
+            w.Finish()
+            return ("during=%d after=%d"):format(during, #achievement:GetRequiredForIds())
+        end,
+        ["required-for-before-walk"] = function()
+            local w = RequiredForWalk()
+            local _, achievement = w.Ask()
+            local started = w.Started()
+            w.Finish()
+            w.StartLogin()
+            w.Finish()
+            return ("walk=%s after=%d"):format(started and "started" or "not started", #achievement:GetRequiredForIds())
+        end,
+        ["required-for-during-rebuild"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            w.Finish()
+            w.StartRebuild()
+            assert(w.Started(), "the rebuild ended in its first slice")
+            local during, achievement = w.Ask()
+            w.Finish()
+            return ("during=%d after=%d"):format(during, #achievement:GetRequiredForIds())
+        end,
+        ["required-for-after-walk"] = function()
+            local w = RequiredForWalk()
+            w.StartLogin()
+            w.Finish()
+            return ("after=%d"):format((w.Ask()))
+        end,
         ["task-error-later-groups"] = function()
             local r = Runner(true)
             r.Load(r.Groups())
@@ -3538,14 +3883,21 @@ end
 -- None of it runs in game: saved-keys-unchanged sets every option, and a script the game cuts short between a set and its
 -- put-back ("script ran too long", Retail, 2026-11-25, on a 7 MB saved file) leaves a player's setting changed. In game,
 -- Compare-SavedSettings.ps1 checks a player's files instead, touching nothing.
+-- The event timeline spike (spike/2026-12-05-event-timeline) took six Retail toggles out with their events, the
+-- lead-up phases: Siege on Dragonbane Keep's Gathering (7267), the soup's Next (4729), Superbloom's Next (5157), the
+-- Archives' Next and Soon (5584, 5585) and Time Rift's Next (4992). The frozen old files still hold them, so the Retail
+-- counts below miss them: 12 values in the two profiles, 6 options, 6 map defaults.
 local settingsScenarios = {
     -- the old file (fixtures/settings-baseline-<client>.lua, write-settings-fixture.lua): the values each option reads in
     -- the profiles Default and Second, and the filter and search values, against those it was written with
-    {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=0",
-        Target = "default=0 second=0 filters=0 search=0 missing=0"},
+    {Name = "old-file-same-values", Recorded = "default=0 second=0 filters=0 search=0 missing=12",
+        Target = "default=0 second=0 filters=0 search=0 missing=12",
+        RecordedClassic = "default=0 second=0 filters=0 search=0 missing=0",
+        TargetClassic = "default=0 second=0 filters=0 search=0 missing=0"},
     -- the next login on what the logout save wrote, with the migrations done (Version 2): every option, filter, search
     -- toggle and sort list still reads as the old build read it, and nothing migrates again
-    {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
+    {Name = "second-login", Recorded = "default=0 second=0 filters=0 search=0 missing=12 sort=3,2,4,5,1 migrated-again=no", Target = "default=0 second=0 filters=0 search=0 missing=12 sort=3,2,4,5,1 migrated-again=no",
+        RecordedClassic = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no", TargetClassic = "default=0 second=0 filters=0 search=0 missing=0 sort=3,2,4,5,1 migrated-again=no"},
     -- the two profile systems on the settings store (docs/work/2026-11-25-settings-store, requirements 6-8): an options
     -- profile switch moves the options and fires the change events of the values that differ, keeps the filter profile and
     -- the account values; a filter profile switch re-points every tab's filters, makes the search results stale (the
@@ -3557,11 +3909,11 @@ local settingsScenarios = {
     {Name = "runner-quiet", Recorded = "errors=0 log=yes debug=on", Target = "errors=0 log=yes debug=on"},
     -- the logout save: a value set back to its default is not saved, a filter changed is saved as its difference only
     {Name = "sparse-save", Recorded = "compact=absent filters={MergeSmallCategories=false}", Target = "compact=absent filters={MergeSmallCategories=false}"},
-    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 2 (with
+    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 3 (with
     -- clearing on since plan step 12: a new install has nothing to migrate, so it is current at once)
     {Name = "first-install-boot",
-        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}',
-        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}'},
+        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}',
+        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}'},
     -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
     -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua) and every options value of the old file (settings-baseline-<client>.lua)
@@ -3573,40 +3925,44 @@ local settingsScenarios = {
     -- for every option of the old code, the keys this build's row writes in KrowiAF_Settings when set are the keys the
     -- rename table gives its old paths: a row and a rename that disagree (two swapped keys) fail here, before the game.
     -- Until the rows name keys (plan step 7) no option writes KrowiAF_Settings. The Data Manager window's two options went
-    -- with it (docs/work/2026-12-05-data-manager): retired, not missing.
-    {Name = "renames-by-option", Recorded = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
-        Target = "options=359 match=357 differ=0 none=0 missing=0 retired=2",
+    -- with it (docs/work/2026-12-05-data-manager): retired, not missing. The six lead-up toggles went with their events
+    -- (docs/work/2026-12-05-event-timeline): missing on Retail.
+    {Name = "renames-by-option", Recorded = "options=359 match=351 differ=0 none=0 missing=6 retired=2",
+        Target = "options=359 match=351 differ=0 none=0 missing=6 retired=2",
         RecordedClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2",
         TargetClassic = "options=255 match=253 differ=0 none=0 missing=0 retired=2"},
     -- every declaration's default equals the old default at its old path (requirement 5), by the rename table, on a
     -- whole-addon boot (the store not loaded yet, so a read gives the declared default): every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua: values, map entries, objects), the filters and search objects; no old
     -- default undeclared and no declared value without an old default; the two of the Data Manager's old window are retired
-    -- (docs/work/2026-12-05-data-manager)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=0 filters=same search=same"},
+    -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
+    -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
+    -- (docs/work/2026-12-05-event-timeline)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
-    -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager)
-    {Name = "rows-round-trip", Recorded = "options=357 back=357 differ=0", Target = "options=357 back=357 differ=0",
+    -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
+    -- lead-up toggles went (docs/work/2026-12-05-event-timeline)
+    {Name = "rows-round-trip", Recorded = "options=351 back=351 differ=0", Target = "options=351 back=351 differ=0",
         RecordedClassic = "options=253 back=253 differ=0", TargetClassic = "options=253 back=253 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
-    {Name = "migrate-fixture", Recorded = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        Target = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        RecordedClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        TargetClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
+    {Name = "migrate-fixture", Recorded = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        Target = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        RecordedClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        TargetClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
     -- a second load changes nothing; with clearing off every load builds the same store again and keeps the old tables
     {Name = "migrate-twice", Recorded = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept",
         Target = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept"},
     -- two planted dropped values: nothing cleared, Version 0, the failing records kept, the new store in use; the same
     -- version waits; a new one moves the failed values again, keeps the one the player set since, and clears on a pass
-    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone",
-        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone"},
+    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone",
+        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone"},
     -- the retry after a failed check keeps what the player changed since inside a live table (the code review's probe,
     -- 2026-11-27): the move drops the minimap position, a sort place and a filter; the player then drags the icon,
     -- swaps the sort and changes the filter, and logs out; the fix release's retry leaves all three as the player set them
@@ -3626,9 +3982,9 @@ local settingsScenarios = {
     {Name = "legion-assaults",
         Recorded = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)",
         Target = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)"},
-    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 2 (both migrations)
-    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}",
-        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}"},
+    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 3 (every migration)
+    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}",
+        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}"},
     -- the DataIntegrityManager's other steps, in place: a character's missing name and realm from its GUID, the dead
     -- keys and the old alert copy out, on Retail the account-wide achievements out of the character records, and its
     -- marks (Build, Version, Fixes, Verifications) only with the clear
@@ -3642,8 +3998,29 @@ local settingsScenarios = {
     -- a store at Version 1, again on its result (nothing changes), and on the old file right after migration 1 moved
     -- the two old values in
     {Name = "drop-data-manager-window",
-        Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
-        Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
+        Recorded = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0",
+        Target = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0"},
+    -- Migration 3 (docs/work/2026-12-05-filters-suite): the filters' working flags Refresh and Ignore leave every filter
+    -- profile (the all-tabs filters, the three special categories', each tab's) while every real filter stays (a table
+    -- left empty stays too: the logout save writes the profile's difference again); on a store
+    -- at Version 2 with two profiles, again on its result (nothing changes), and on a profile without filters
+    {Name = "drop-filter-flags",
+        Recorded = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3",
+        Target = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3"},
+    -- A settings-profile action and the achievement window (docs/work/2026-12-05-profile-switch), on a whole-addon boot
+    -- with the window's frames as recorders: of the 29 settings whose row does frame work, how many a switch, a Copy From
+    -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw);
+    -- and Remember Position turned off by those actions leaves the window where it is (Krowi, 2026-12-06): only its row
+    -- resets the account-wide place
+    {Name = "profile-switch-window", Recorded = "switch=29/29 copy=29/29 reset=29/29 position-resets=0", Target = "switch=29/29 copy=29/29 reset=29/29 position-resets=0"},
+    -- a switch between two profiles that hold the same values: no frame work beyond the profile's own refreshes, so
+    -- nothing recentres or redraws for nothing
+    {Name = "profile-switch-same", Recorded = "extra=0", Target = "extra=0"},
+    -- each of the 29 differing, switched, copied and reset before Blizzard's achievement window loads (right after a
+    -- /reload): no error and no load of the window; and a new profile's first weekday: the game's while Blizzard_Calendar
+    -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
+    -- (calendar-loads)
+    {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
 }
 
 suites.settings = function(c)
@@ -3683,6 +4060,7 @@ suites.settings = function(c)
     }
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
+    local firstWeekDayOption = "Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"
     local function SameByOption(values, ctx)
         local byId = {}
         for _, item in ipairs(ctx.addon.Options.Window.Model.Options()) do byId[item.Option.Id] = item.Option end
@@ -3695,6 +4073,9 @@ suites.settings = function(c)
                     -- retired
                 elseif not option then
                     missing = missing + 1
+                elseif id == firstWeekDayOption and value == -1 and option:Get() == ctx.env.CALENDAR_FIRST_WEEKDAY then
+                    -- a profile without a first weekday: the old build read -1 after a switch, a login gave it the game's;
+                    -- a switch now does what the login did (docs/work/2026-12-05-profile-switch)
                 elseif option:Get() ~= value then
                     wrong = wrong + 1
                 end
@@ -3777,6 +4158,133 @@ suites.settings = function(c)
         local base = account and "KrowiAF_Settings.Account." or "KrowiAF_Settings.Options.Profiles.*."
         if kind == "value" then return base .. key end
         return base .. key .. "." .. check.Join(rest)
+    end
+    -- The profile switch and the achievement window (docs/work/2026-12-05-profile-switch): every setting whose row does
+    -- frame work and follows a profile action, with a value other than its default and the name of that work. Remember
+    -- Position is not one: its reset stays with its row (Krowi, 2026-12-06; profile-switch-window's position-resets).
+    -- The first weekday is measured by what the calendar draws with, since a new profile's -1 is replaced.
+    local function WindowKeys(addon)
+        local enum = addon.Enum
+        return {
+            { "window.movable", false, "movable" },
+            { "window.categoriesFrameWidthOffset", 100, "width" },
+            { "window.achievementsFrameWidthOffset", 100, "width" },
+            { "window.achievementFrameHeightOffset", 300, "height" },
+            { "window.calendarButton.offsetX", 5, "calendar-button" },
+            { "window.calendarButton.offsetY", 5, "calendar-button" },
+            { "searchBox.mouseWheelPanScalar", 9, "wheel-search" },
+            { "summary.mouseWheelPanScalar", 9, "wheel-summary" },
+            { "categories.mouseWheelPanScalar", 9, "wheel-categories" },
+            { "achievements.mouseWheelPanScalar", 9, "wheel-achievements" },
+            { "calendar.mouseWheelPanScalar", 9, "wheel-calendar" },
+            { "categories.indentation", 20, "indentation" },
+            { "categories.mergeSmallThreshold", 20, "categories-update" },
+            { "minimap.showIcon", true, "minimap" },
+            { "worldMap.showIcon", false, "worldmap" },
+            { "window.trackBrowsingHistory", false, "history" },
+            { "achievements.showAllianceFactionIcon", true, "redraw" },
+            { "achievements.showHordeFactionIcon", true, "redraw" },
+            { "achievements.factionIconAlpha", 0.5, "redraw" },
+            { "achievements.showTemporarilyObtainableIcon", false, "redraw" },
+            { "achievements.temporarilyObtainableHeaderColors", false, "redraw" },
+            { "achievements.showWarbandIcon", false, "redraw" },
+            { "achievements.warbandHeaderColor", false, "redraw" },
+            { "guides.icon", false, "redraw" },
+            { "guides.expandedRow", true, "redraw" },
+            { "guides.actionStyle", enum.GuideActionStyle.Links, "redraw" },
+            { "guides.waypointProvider", enum.GuideWaypointProvider.MapPin, "redraw" },
+            { "summary.numAchievements", 10, "summary-next" },
+            { "calendar.firstWeekDay", 3, "weekday" },
+        }
+    end
+    -- The window's frames as recorders on a whole-addon boot: each frame work counts a call by its name. Loaded:
+    -- Blizzard's achievement window and the addon's frames on it exist (C_AddOns says it is loaded); Unload: they do not
+    -- (false, since the env answers an unknown global with a stub), until something loads Blizzard_AchievementUI, which
+    -- makes them, as its ADDON_LOADED does in game. What the profile's other refreshes call (the tabs, the header, the
+    -- special categories, the micro button) does nothing here.
+    local function WindowRig(ctx)
+        local env, addon = ctx.env, ctx.addon
+        local s = addon.Settings
+        local rig = { Counts = {}, Loads = 0 }
+        local loaded = false
+        local function Count(work) rig.Counts[work] = (rig.Counts[work] or 0) + 1 end
+        local function Counter(work) return function() Count(work) end end
+        local function Noop() end
+        local function Scroll(work, t)
+            t = t or {}
+            t.ScrollBox = setmetatable({}, { __newindex = function(_, k) if k == "wheelPanScalar" then Count(work) end end })
+            t.ScrollBar = {}
+            return t
+        end
+        local frameNames = { "AchievementFrame", "KrowiAF_AchievementCalendarFrame", "KrowiAF_AchievementFrameCalendarButton",
+            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame",
+            "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton" }
+        function rig.Load()
+            loaded = true
+            rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
+            rawset(env, "KrowiAF_AchievementCalendarFrame", { ResetPosition = Counter("reset-calendar"),
+                Update = function() rig.Drawn = s.Get("calendar.firstWeekDay"); Count("weekday") end,
+                SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
+            rawset(env, "KrowiAF_AchievementFrameCalendarButton", { SetPoint = Counter("calendar-button") })
+            rawset(env, "KrowiAF_SearchBoxFrame", { ResultsFrame = Scroll("wheel-search") })
+            rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop,
+                UpdateAchievementsOnNextShow = Counter("summary-next") })
+            rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") },
+                Update = Counter("categories-update") }))
+            rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements", { ForceUpdate = Counter("redraw") }))
+            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", { Show = Counter("history"), Hide = Counter("history") })
+            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", { Show = Noop, Hide = Noop })
+            addon.Gui.SelectedTab = { SelectedCategory = {} }
+        end
+        function rig.Unload()
+            loaded = false
+            for _, name in ipairs(frameNames) do rawset(env, name, false) end
+            addon.Gui.SelectedTab = nil
+        end
+        -- Blizzard_Calendar, whose localization gives the game's first weekday: loaded or not as a scenario says
+        -- (rig.CalendarLoaded); a load from the addon counts in rig.CalendarLoads
+        rig.CalendarLoaded, rig.CalendarLoads = true, 0
+        local isLoaded = env.C_AddOns.IsAddOnLoaded
+        rawset(env.C_AddOns, "IsAddOnLoaded", function(name)
+            if name == "Blizzard_AchievementUI" then return loaded end
+            if name == "Blizzard_Calendar" then return rig.CalendarLoaded end
+            return isLoaded(name)
+        end)
+        rawset(env.C_AddOns, "LoadAddOn", function(name)
+            if name == "Blizzard_AchievementUI" and not loaded then
+                rig.Loads = rig.Loads + 1
+                rig.Load()
+            elseif name == "Blizzard_Calendar" and not rig.CalendarLoaded then
+                rig.CalendarLoads = rig.CalendarLoads + 1
+                rig.CalendarLoaded = true
+            end
+        end)
+        env.IsAddOnLoaded = env.C_AddOns.IsAddOnLoaded
+        local gui = addon.Gui
+        gui.SetAchievementFrameWidth = Counter("width")
+        gui.SetAchievementFrameHeight = Counter("height")
+        gui.ShowHideTabs = Noop
+        gui.AchievementFrameHeader = { AnchorHeader = Noop }
+        gui.WorldMapButton = { Refresh = Counter("worldmap") }
+        -- the library's button list, which its first Add makes (the button's Load, not run here)
+        local worldMapButtons = env.LibStub("Krowi_WorldMapButtons-1.4")
+        worldMapButtons.Buttons = worldMapButtons.Buttons or {}
+        addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
+        addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
+        addon.ChangeAchievementMicroButtonOnClick = Noop
+        addon.ResetWatchListCategories, addon.ResetTrackingAchievementsCategories, addon.ResetExcludedCategories = Noop, Noop, Noop
+        addon.SpecialCategories.LoadExcludedAchievements, addon.SpecialCategories.LoadTrackingAchievements = Noop, Noop
+        addon.Data.SavedData.AchievementData.LoadWatchedAchievements = Noop
+        -- The calls fn made, by work, and what the calendar drew with
+        function rig.Measure(fn)
+            local counts = {}
+            rig.Counts, rig.Drawn = counts, nil
+            fn()
+            rig.Counts = {} -- what runs between two measures counts nowhere
+            return counts
+        end
+        rig.Load()
+        return rig
     end
     local reads = {
         ["old-file-same-values"] = function()
@@ -4287,6 +4795,176 @@ suites.settings = function(c)
             local p = old.Settings.Options.Profiles
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
+        end,
+        ["profile-switch-window"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            -- every profile is visited once before measuring, so what a first visit writes (the first weekday) is in place
+            local function Visit(name, entry)
+                s.SetProfile("options", name)
+                if entry then s.Set(entry[1], entry[2]) end
+            end
+            Visit("Base")
+            Visit("Base2")
+            Visit("Scratch")
+            -- what a profile action calls when nothing differs: the profile's own refreshes
+            local baseline = {}
+            baseline.switch = rig.Measure(function() s.SetProfile("options", "Base") end)
+            baseline.copy = rig.Measure(function() s.CopyProfile("options", "Base2") end)
+            baseline.reset = rig.Measure(function() s.ResetProfile("options") end)
+            local function Applied(entry, counts, base)
+                if entry[3] == "weekday" then
+                    local drawn = rig.Drawn
+                    return drawn ~= nil and drawn == s.Get(entry[1]) and drawn >= 1 and drawn <= 7
+                end
+                return (counts[entry[3]] or 0) > (base[entry[3]] or 0)
+            end
+            local applied = { switch = 0, copy = 0, reset = 0 }
+            for i, entry in ipairs(keys) do
+                local name = "Key" .. i
+                Visit(name, entry) -- holds the other value
+                s.SetProfile("options", "Base")
+                if Applied(entry, rig.Measure(function() s.SetProfile("options", name) end), baseline.switch) then
+                    applied.switch = applied.switch + 1
+                end
+                -- Copy From into Scratch, which first holds the defaults
+                s.SetProfile("options", "Scratch")
+                s.ResetProfile("options")
+                if Applied(entry, rig.Measure(function() s.CopyProfile("options", name) end), baseline.copy) then
+                    applied.copy = applied.copy + 1
+                end
+                -- Reset Profile on Scratch holding the other value: back to the default
+                s.Set(entry[1], entry[2])
+                if Applied(entry, rig.Measure(function() s.ResetProfile("options") end), baseline.reset) then
+                    applied.reset = applied.reset + 1
+                end
+            end
+            -- Remember Position turned off by a profile action leaves the window where it is (Krowi, 2026-12-06): only
+            -- its row resets the account-wide place. Each action goes from both on to both off.
+            local positionKeys = { "window.rememberPosition.achievementWindow", "window.rememberPosition.calendar" }
+            local function BothOn()
+                for _, key in ipairs(positionKeys) do s.Set(key, true) end
+            end
+            local resets = 0
+            local function CountResets(fn)
+                local counts = rig.Measure(fn)
+                resets = resets + (counts["reset-window"] or 0) + (counts["reset-calendar"] or 0)
+            end
+            s.SetProfile("options", "PositionOn")
+            BothOn()
+            CountResets(function() s.SetProfile("options", "Base") end)
+            s.SetProfile("options", "Scratch")
+            BothOn()
+            CountResets(function() s.CopyProfile("options", "Base") end)
+            BothOn()
+            CountResets(function() s.ResetProfile("options") end)
+            return ("switch=%d/%d copy=%d/%d reset=%d/%d position-resets=%d"):format(applied.switch, #keys, applied.copy, #keys,
+                applied.reset, #keys, resets)
+        end,
+        ["profile-switch-same"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            s.SetProfile("options", "Base")
+            s.SetProfile("options", "Base2")
+            local baseline = rig.Measure(function() s.SetProfile("options", "Base") end)
+            for _, name in ipairs({ "AllA", "AllB" }) do
+                s.SetProfile("options", name)
+                for _, entry in ipairs(keys) do s.Set(entry[1], entry[2]) end
+            end
+            local counts = rig.Measure(function() s.SetProfile("options", "AllA") end)
+            local extra = 0
+            for work, n in next, counts do extra = extra + math.max(0, n - (baseline[work] or 0)) end
+            return ("extra=%d"):format(extra)
+        end,
+        ["profile-switch-before-load"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local rig = WindowRig(ctx)
+            local keys = WindowKeys(ctx.addon)
+            local errors, first = 0, nil
+            local function Try(fn)
+                local ok, err = pcall(fn)
+                if not ok then
+                    errors = errors + 1
+                    first = first or tostring(err)
+                end
+            end
+            -- each setting alone, from a switch right after a /reload: the window not loaded yet
+            for i, entry in ipairs(keys) do
+                local name = "Key" .. i
+                rig.Load() -- the setup runs with the window there, so only the actions below can load it
+                s.SetProfile("options", name)
+                s.Set(entry[1], entry[2])
+                s.SetProfile("options", "Default")
+                for _, action in ipairs({
+                    function() s.SetProfile("options", name) end,
+                    function() s.SetProfile("options", "Default") end,
+                    function() s.SetProfile("options", "Scratch"); s.CopyProfile("options", name) end,
+                    function() s.ResetProfile("options") end,
+                }) do
+                    rig.Unload()
+                    Try(action)
+                end
+                s.SetProfile("options", "Default")
+            end
+            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad): with
+            -- Blizzard_Calendar not loaded, then loaded; a profile action never loads it
+            rig.Unload()
+            rig.CalendarLoaded = false
+            s.SetProfile("options", "NewProfile")
+            local unloaded = s.Get("calendar.firstWeekDay")
+            rig.CalendarLoaded = true
+            s.SetProfile("options", "NewProfile2")
+            local weekday = ("%s/%s"):format(tostring(unloaded), tostring(s.Get("calendar.firstWeekDay")))
+            return ("errors=%d loads=%d weekday=%s calendar-loads=%d%s"):format(errors, rig.Loads, weekday, rig.CalendarLoads,
+                first and (" first=" .. first) or "")
+        end,
+        ["drop-filter-flags"] = function()
+            -- how many Refresh and Ignore flags a filter profile still holds
+            local function Left(f)
+                local left = 0
+                if type(f) ~= "table" then return left end
+                if f.Ignore ~= nil then left = left + 1 end
+                if f.Refresh ~= nil then left = left + 1 end
+                for _, name in ipairs({ "CurrentZone", "SelectedZone", "TrackingAchievements" }) do
+                    if type(f[name]) == "table" and f[name].Refresh ~= nil then left = left + 1 end
+                end
+                for _, tab in next, f.Tabs or {} do
+                    if tab.Refresh ~= nil then left = left + 1 end
+                end
+                return left
+            end
+            local function Logged(s)
+                for _, line in ipairs(s.Migrations.Log) do
+                    if line:find("^migration 3") then return "yes" end
+                end
+                return "no"
+            end
+            local function Store(profiles)
+                return { Version = 2, Account = {}, Options = { ProfileOf = {}, Profiles = {} },
+                    Filters = { ProfileOf = {}, Profiles = profiles } }
+            end
+            local s = Runner(true)
+            local sv = { Settings = Store({
+                Default = { filters = { EarnedBy = "CharacterOnly", Ignore = true, Refresh = true,
+                    Faction = { Horde = true }, CurrentZone = { Refresh = true }, TrackingAchievements = { Refresh = true },
+                    Tabs = { Achievements = { Refresh = true, CollapseSeries = false }, Events = { Refresh = true } } } },
+                Second = { filters = { Ignore = false, Tabs = { PvP = { Refresh = true } } } } }) }
+            local result = s.Migrations.Run(sv, Context())
+            local profiles = sv.Settings.Filters.Profiles
+            local store = ("%s version=%s left=%d kept=%s logged=%s"):format(result, tostring(sv.Settings.Version),
+                Left(profiles.Default.filters) + Left(profiles.Second.filters), Keys(profiles.Default.filters), Logged(s))
+            local before = Compact(sv)
+            local again = s.Migrations.Run(sv, Context())
+            local twice = ("%s unchanged=%s"):format(again, Compact(sv) == before and "yes" or "no")
+            local s2 = Runner(true)
+            local bare = { Settings = Store({ Default = {}, Other = { filters = "not a table" } }) }
+            local result2 = s2.Migrations.Run(bare, Context())
+            return ("store: %s / again: %s / no filters: %s version=%s"):format(store, twice, result2, tostring(bare.Settings.Version))
         end,
     }
     local results = {}

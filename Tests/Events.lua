@@ -9,8 +9,8 @@ local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventRemi
 -- the order the game showed, each lasting 1800 s plus a few seconds, and one occurrence listed twice under its key, as
 -- the game lists every Aqir Invasion. In game the fixture replaces the scheduler cache for the run and the real data
 -- is read again after it; headlessly (.claude/tools/headless/run-tests.lua) the same fixture comes from a model of the
--- scheduler, on the real data load. The soup's scenarios read Community Feast: Next (4729) and Active (4731) at fixed
--- UTC times, with the widget absent, as anywhere outside the Azure Span. They read the player's region, so in game they
+-- scheduler, on the real data load. The soup's scenarios read Community Feast: Active (4731) at fixed UTC times, with
+-- the widget absent, as anywhere outside the Azure Span (its Next row is gone: no lead-up phases, Krowi, 2026-12-05). They read the player's region, so in game they
 -- SKIP outside Europe; the schedule of the other regions is checked directly on its own function.
 -- Kind:
 --   Surge: GetWorldEventDetails of Event at T0 + At; "no event" when no event is registered for the POI, "not active",
@@ -76,10 +76,6 @@ events.Scenarios = {
         Recorded = "none", Target = "none"},
     {Name = "curse-surge-duplicate-key", Kind = "Duplicates", Poi = 8939, RetailOnly = true,
         Recorded = "2", Target = "2"},
-    {Name = "soup-next-eu", Kind = "Soup", Event = 4729, At = soupAt, RetailOnly = true, -- 30 minutes before a cooking
-        Recorded = "not shown", Target = "not shown"},
-    {Name = "soup-next-soon-eu", Kind = "Soup", Event = 4729, At = soupAt + 1200, RetailOnly = true, -- 10 minutes before
-        Recorded = "ends in 600", Target = "ends in 600"},
     {Name = "soup-active-eu", Kind = "Soup", Event = 4731, At = soupAt + 1800 + 300, RetailOnly = true,
         Recorded = "ends in 600", Target = "ends in 600"},
     {Name = "soup-between-eu", Kind = "Soup", Event = 4731, At = soupAt, RetailOnly = true,
@@ -108,6 +104,10 @@ events.Scenarios = {
         Recorded = "calls 0", Target = "calls 0"},
     {Name = "scheduler-name-arrives", Kind = "Scheduler", Story = "NameArrives", RetailOnly = true,
         Recorded = "before: none; after: game", Target = "before: none; after: game"},
+    {Name = "scheduler-for-each-occurrence", Kind = "Scheduler", Story = "ForEachOccurrence", RetailOnly = true,
+        Recorded = "8938: kept, 10 in a day, the first -100..1728; an event KAF has no row for: nothing kept", Target = "8938: kept, 10 in a day, the first -100..1728; an event KAF has no row for: nothing kept"},
+    {Name = "scheduler-keep-others", Kind = "Scheduler", Story = "KeepOthers", RetailOnly = true,
+        Recorded = "before: others none; asked: reads 1, others 99001, 10 in a day; asked again: reads 0", Target = "before: others none; asked: reads 1, others 99001, 10 in a day; asked again: reads 0"},
     {Name = "upcoming-date-default-format", Kind = "DateLine", Reminder = "upcoming", Format = "%d/%m/%Y %R", Names = false,
         Recorded = "start", Target = "start"},
     {Name = "upcoming-date-names", Kind = "DateLine", Reminder = "upcoming", Format = "%A %d %B %Y", Names = true,
@@ -366,6 +366,41 @@ function stories.NameArrives(model, scheduler)
     model.Names[8938] = "Curse Surge: The Broodmother's Nest"
     local after = scheduler.GetName(8938)
     return ("before: %s; after: %s"):format(before and "game" or "none", after and "game" or "none")
+end
+
+-- The event timeline's reads (docs/work/2026-12-05-event-timeline): every kept occurrence of a day, and nothing for an
+-- event the scheduler keeps no times for
+function stories.ForEachOccurrence(model, scheduler)
+    scheduler.EnsureData()
+    local count, first = 0, nil
+    local kept = scheduler.ForEachOccurrence(8938, model.Now, model.Now + 86400, function(s, e)
+        count = count + 1
+        first = first or ("%d..%d"):format(s - model.Now, e - model.Now)
+    end)
+    local other = scheduler.ForEachOccurrence(99001, model.Now, model.Now + 86400, function() end)
+    return ("8938: %s, %d in a day, the first %s; an event KAF has no row for: %s"):format(kept and "kept" or "nothing kept", count,
+        tostring(first), other and "kept" or "nothing kept")
+end
+
+-- The timeline asks the scheduler to keep the events KAF has no row for: one read for them, then none when it asks again
+-- (a second open of the window)
+function stories.KeepOthers(model, scheduler)
+    model.Listed[99001] = true
+    scheduler.EnsureData()
+    local function Others()
+        local ids = {}
+        scheduler.ForEachOther(function(id) tinsert(ids, tostring(id)) end)
+        return #ids > 0 and table.concat(ids, ",") or "none"
+    end
+    local before, reads = Others(), model.Reads
+    scheduler.KeepOthers()
+    local first = model.Reads - reads
+    local count = 0
+    scheduler.ForEachOccurrence(99001, model.Now, model.Now + 86400, function() count = count + 1 end)
+    reads = model.Reads
+    scheduler.KeepOthers()
+    return ("before: others %s; asked: reads %d, others %s, %d in a day; asked again: reads %d"):format(before, first, Others(), count,
+        model.Reads - reads)
 end
 
 -- The story runs on a model; then the game is the source again, and the fixture back in the cache for the next scenario
@@ -657,7 +692,7 @@ local function ForceToggles()
             saved.World[poi] = settings.GetEntry("eventReminders.worldEvents", poi)
             settings.SetEntry("eventReminders.worldEvents", poi, true)
         end
-        for _, id in ipairs({4729, 4731}) do
+        for _, id in ipairs({4731}) do
             saved.Widget[id] = settings.GetEntry("eventReminders.widgetEvents", id)
             settings.SetEntry("eventReminders.widgetEvents", id, true)
         end

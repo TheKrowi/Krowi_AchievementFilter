@@ -21,6 +21,7 @@ local game = {
     SecondsUntilWeeklyReset = function() return C_DateAndTime.GetSecondsUntilWeeklyReset() end,
     Learned = function(key, region) return addon.EventReminders.EventObserver.GetLearned(key, region) end,
     QuestDone = function(questId) return C_QuestLog.IsQuestFlaggedCompleted(questId) end,
+    Now = function() return GetServerTime() end,
 }
 local source = game
 
@@ -147,6 +148,29 @@ function eventSchedules.GetWindow(eventId, now)
             end
             return
         end
+    end
+end
+
+-- Every window of the event that overlaps from to to, in order, as callback(start, end), by the same rules as GetWindow;
+-- for the event timeline (Features/EventReminders/Timeline/Timeline.lua). The cycle is found from the realm's clock
+-- now, since a reset-tied family's start comes from the seconds until the weekly reset.
+function eventSchedules.ForEachWindow(eventId, from, to, callback)
+    local entry = Index()[eventId]
+    if not entry or (entry.Family.Requires and not source.QuestDone(entry.Family.Requires)) then
+        return
+    end
+    local region = source.Region()
+    local cycleStart, interval = CycleStart(entry.Family, region, source.Now())
+    if not cycleStart then
+        return
+    end
+    -- one cycle early: a window can begin before its cycle (Next, Gathering) or still run from the cycle before
+    local start = cycleStart + (math.floor((from - cycleStart) / interval) - 1) * interval
+    while start + entry.From < to do
+        if start + entry.To > from and IsTurn(entry, region, start, interval) then
+            callback(start + entry.From, start + entry.To)
+        end
+        start = start + interval
     end
 end
 

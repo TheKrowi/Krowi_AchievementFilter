@@ -57,7 +57,7 @@ An event of an older expansion that repeats on a fixed clock runs on a schedule 
 KrowiAF.EventSchedules.SiegeOnDragonbaneKeep = {
     Name = "Siege on Dragonbane Keep",                      -- for the watcher's debug-mode findings only
     Interval = 7200,                                        -- or Reset = "Weekly" / "HalfWeekly", from the weekly reset
-    Windows = {[7267] = {-3600, 0}, [7104] = {0, 3600}},    -- each event's window, relative to a cycle's start
+    Windows = {[7104] = {0, 3600}},                         -- each event's window, relative to a cycle's start; KAF reminds of no lead-up phase (Krowi, 2026-12-05)
     Anchors = {[1] = 3600, [2] = 3600, [3] = 0, [5] = 3600}, -- a cycle start per GetCurrentRegion(): US, KR/TW, EU, CN
     Fixed = true,                                           -- the reminders run on it
     Observe = true,                                         -- the watcher learns it from the POIs

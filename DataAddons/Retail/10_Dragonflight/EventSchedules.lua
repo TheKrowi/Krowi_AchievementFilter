@@ -2,45 +2,46 @@
 -- Anchors by GetCurrentRegion(): 1 US, 2 Korea and Taiwan, 3 EU, 5 China. Name is for the debug-mode findings only.
 -- The soup (Community Feast) stays in Features/EventReminders/Data/CustomWidgetEventTimers.lua for now.
 
--- Siege on Dragonbane Keep: every two hours, an hour of gathering then the siege. EU starts on even UTC hours, the other
--- regions on odd ones (WindTools, GW2_UI, BtWTodo, MasterCollector); EU checked against the POI on 2026-10-21.
+-- Siege on Dragonbane Keep: every two hours, an hour of gathering then the siege; only the siege is reminded of (Krowi,
+-- 2026-12-05: no lead-up phases). EU starts on even UTC hours, the other regions on odd ones (WindTools, GW2_UI, BtWTodo,
+-- MasterCollector); EU checked against the POI on 2026-10-21.
 -- Time Rift, Superbloom and the Big Dig start at the same minute in every region, so they have one Anchor.
 KrowiAF.EventSchedules.SiegeOnDragonbaneKeep = {
     Name = "Siege on Dragonbane Keep",
     Interval = 7200,
-    Windows = {[7267] = {-3600, 0}, [7104] = {0, 3600}}, -- Gathering, Active
+    Windows = {[7104] = {0, 3600}}, -- Active
     Anchors = {[3] = 0},
     Anchor = 3600, -- every other region, Taiwan (4) and test realms included
     Fixed = true,
     Observe = true,
 }
 
--- Time Rift, every hour on the hour in every region (Blizzard). Next is the map's own 5-minute countdown; Active ends on
--- the boss kill, so 15 minutes is its upper bound.
+-- Time Rift, every hour on the hour in every region (Blizzard). Active ends on the boss kill, so 15 minutes is its upper
+-- bound.
 KrowiAF.EventSchedules.TimeRift = {
     Name = "Time Rift",
     Interval = 3600,
-    Windows = {[4992] = {-300, 0}, [4987] = {0, 900}}, -- Next, Active
+    Windows = {[4987] = {0, 900}}, -- Active
     Anchor = 0,
     Fixed = true,
 }
 
--- Superbloom, every hour on the hour in every region (Blizzard). Next in the 15 minutes before, as the soup's (Krowi,
--- 2026-10-21); Active ends with the event's progress, 17 to 22 minutes, so 22 is its upper bound.
+-- Superbloom, every hour on the hour in every region (Blizzard). Active ends with the event's progress, 17 to 22 minutes,
+-- so 22 is its upper bound.
 KrowiAF.EventSchedules.Superbloom = {
     Name = "Superbloom",
     Interval = 3600,
-    Windows = {[5157] = {-900, 0}, [5323] = {0, 1320}}, -- Next, Active
+    Windows = {[5323] = {0, 1320}}, -- Active
     Anchor = 0,
     Fixed = true,
 }
 
--- The Big Dig of the Azerothian Archives, every hour at :30 in every region (warcraft.wiki.gg, WindTools). Next, then
--- Soon in the last 5 minutes; Active ends on the boss kill, so 15 minutes is its upper bound.
+-- The Big Dig of the Azerothian Archives, every hour at :30 in every region (warcraft.wiki.gg, WindTools). Active ends
+-- on the boss kill, so 15 minutes is its upper bound.
 KrowiAF.EventSchedules.BigDig = {
     Name = "Azerothian Archives",
     Interval = 3600,
-    Windows = {[5584] = {-900, -300}, [5585] = {-300, 0}, [5592] = {0, 900}}, -- Next, Soon, Active
+    Windows = {[5592] = {0, 900}}, -- Active
     Anchor = 1800,
     Fixed = true,
 }

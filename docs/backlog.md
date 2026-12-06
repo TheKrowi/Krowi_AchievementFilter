@@ -2,25 +2,31 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
-## From the Data Manager split (2026-12-05, docs/work/2026-12-05-data-manager)
+## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 
-One minor finding of its code review ([#462](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/462)), not fixed there. Krowi dropped its other two (2026-12-05): the Delete question's advice to tick Ignore is right, since Ignore keeps a character out for good where a deleted one comes back at its next login; and the Points column not refreshing while the section is open happens too rarely to be worth a background job.
-- **Two comments in `Features/EventReminders/Data/EventObserver.lua` (246, 302) name the deleted `Gui/DataManager/Frame/FrameMixin.lua`**; the log now opens from the section's debug rows in the core text window (`Gui/TextFrame/`). Left to the Event reminder schedules work, which edits that file.
+- **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
 
-## From the deep dive (2026-12-04)
+## From the event timeline (2026-12-05, docs/work/2026-12-05-event-timeline)
 
-The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`. Six work items cover the player-visible ones, in this order (Krowi chose to record them first, 2026-12-04):
-1. **Ask before wiping data** (row 35), in three parts (Krowi, 2026-12-05):
-   - **Krowi_Options:** **Done**, released in [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19), [work folder](https://github.com/TheKrowi/Krowi_Options/tree/main/docs/work/2026-12-05-profiles)). Krowi chose both (2026-12-05): an `execute` option asks first through `Confirm()`, and a `Profiles` element draws a profile set from six functions the addon passes (List, Current, Switch, Copy, Delete, Reset), asking before Copy From, Delete a Profile and Reset Profile. The settings store stays in KAF; KEVU is out of scope. 2.2 releases once the Data Manager split's table kind has merged too (Krowi, 2026-12-05).
-   - **The core, after the 2.2 release, as one change:** the Profiles page on the `Profiles` element (two sets over `addon.Settings`, `ProfileOptions` in `Options/Window/Source.lua` removed, the moved phrases left to the library's locale files), and Clear all (Categories > Watch List) and Include all (Categories > Excluded) asking through `Confirm()`. **Done** in [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/): the questions ride on AceConfig's `confirm`, the seven moved phrases left KAF's locale files.
-   - **The Data Manager split:** Ignore (a character's row), done inside that split, not on its own. **Done** in docs/work/2026-12-05-data-manager: the Data Manager is a feature, a section of the options window, and Ignore deletes only the progress (Krowi's decision 2C).
-2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first.
-3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51).
-4. **Error isolation** (rows 41, 42, 43).
-5. **Three one-line client fixes** (rows 46, 47, 48).
-6. **The Transmog Sets taint** (row 44): it needs a choice of how to show the set.
+- **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
 
-After those: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The rest waits for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stays. If six is too many, items 1 and 2 carry most of what players would notice.
+## From the deep dive (2026-12-04, signed off 2026-12-06)
+
+The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`; its work items added rows 58 and 59. Krowi signed it off on 2026-12-06: each of its six work items is done or has a brief of its own, and the table's rows carry each finding's status.
+
+Done:
+1. **Ask before wiping data** (row 35): Krowi_Options [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19)), then [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/) ([#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465)) and Ignore in [docs/work/2026-12-05-data-manager](work/2026-12-05-data-manager/).
+2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, 50, 56's filter part): [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/) ([#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468)).
+3. **The small window bugs**, two of three: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)).
+
+Open, each in its own work folder on its branch until it merges:
+- **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
+- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-error-isolation/docs/work/2026-12-06-error-isolation/brief.md), unsigned.
+- **Three client fixes** (rows 46, 47, 48, with 58): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md), unsigned.
+- **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
+- **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.
+
+Not taken up: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The other rows wait for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stay as they are.
 
 ## Outside this repo: the setup review's findings for the user settings and the kit (found 2026-11-27, docs/work/2026-11-27-setup-review)
 
@@ -180,7 +186,8 @@ Two weaknesses of the Data Manager's character import, older than this work (its
 
 ## From the options window work (2026-10-25, docs/work/2026-10-25-options-revamp)
 
-- **A profile switch leaves most layout settings unapplied until a reload** (found 2026-10-26 while fixing the profile switch error). `RefreshOptions` (`Options/Layout.lua`) calls each setter with the new profile's own value, and most setters return early when `profile.X == value`, which is then always true: the new profile's widths, height, indentation, mouse wheel speeds, calendar button offsets and merge threshold are not applied to the window's frames by the switch (a `/reload` applies them). Only the header, the tabs and the special categories follow. Not verified in game yet. The fix: let `RefreshOptions` apply the frames directly instead of through the setters' change checks. Rechecked 2026-12-04 (deep dive, read in the code): still holds for 17 setters in `Layout.lua` and 2 in `General.lua`, the minimap and world map icons included. The settings store already fires a change event per setting (`addon.Settings.OnChange`) that nothing in the addon listens to, which is the other way to fix it (`docs/codebase-analysis.md` row 51).
+- **A profile switch leaves most layout settings unapplied until a reload** (found 2026-10-26 while fixing the profile switch error). `RefreshOptions` (`Options/Layout.lua`) calls each setter with the new profile's own value, and most setters return early when `profile.X == value`, which is then always true: the new profile's widths, height, indentation, mouse wheel speeds, calendar button offsets and merge threshold are not applied to the window's frames by the switch (a `/reload` applies them). Only the header, the tabs and the special categories follow. Not verified in game yet. The fix: let `RefreshOptions` apply the frames directly instead of through the setters' change checks. Rechecked 2026-12-04 (deep dive, read in the code): still holds for 17 setters in `Layout.lua` and 2 in `General.lua`, the minimap and world map icons included. The settings store already fires a change event per setting (`addon.Settings.OnChange`) that nothing in the addon listens to, which is the other way to fix it (`docs/codebase-analysis.md` row 51). **Done** in [docs/work/2026-12-05-profile-switch](work/2026-12-05-profile-switch/) through `OnChange`, for 29 settings (Remember Position stays with its row, Krowi 2026-12-06); the settings suite's `profile-switch-*` scenarios.
+- **The calendar's First Day of the Week reset with Defaults draws from the wrong day** (found 2026-12-05, code review of docs/work/2026-12-05-profile-switch). The setting's default is -1, which a login or a settings-profile action replaces with the game's first weekday; Defaults writes -1 and the calendar draws with it (`Gui/AchievementCalendar/Frame/FrameMixin.lua:312, 368`) until then. The fix: read -1 as the game's first weekday where the calendar uses it.
 - **The ElvUI plugin's "Skin Tutorials" row reports on a frame that no longer exists** (`Plugins/ElvUI.lua:754`, `doSkin.Tutorials`). The plan kept it as ElvUI's own setting; it only told whether KAF skinned its tutorial. Removing it also deletes its string from CurseForge's Plugins namespace. Krowi's call.
 - **Explore: give the options window the look of Blizzard's own Settings window** (Krowi, 2026-10-30, "something to explore later"; screenshots of Blizzard's window on Retail and Mists).
   - Blizzard's Options window looks the same on Retail and Mists. It has a gold title strip, Game/AddOns tabs and a search box on top. On the left is a category list under dark header bars (Gameplay, Accessibility, System), with the selected entry underlined in gold. The right side shows a white page title with a red Defaults button and a rule under it. Each row has a gold label and its control in one column: gold checkmarks, an arrow stepper, binding buttons, sliders with arrows and the value. The page has white subsection headers, a thin scroll bar and a red Close button at the bottom.

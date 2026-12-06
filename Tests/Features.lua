@@ -26,6 +26,7 @@ local features = addon.Tests.Features
 -- with Open recorded instead of opening a window
 -- Made: whether any of its unnamed frames exists; AfterAchievementUI: it runs once Blizzard's achievement window has
 -- loaded (Features.lua, AfterAchievementUI); DataManagerTab: it adds a tab to the Data Manager (Slots.lua, DataManagerTabs)
+-- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
         Data = function() return addon.Data.RewardPreviewData end},
@@ -38,7 +39,9 @@ features.Known = {
         DataManagerTab = true, Made = function()
             local alerts, own = addon.Gui.EventReminderAlertSystem, addon.EventReminders
             return (alerts and alerts.Holder) ~= nil or (own and own.Listener) ~= nil
-        end},
+        end,
+        -- docs/work/2026-12-06-timeline-keybinding: the event timeline's key binding toggles the timeline
+        Binding = {Command = "KrowiAF_TOGGLE_EVENT_TIMELINE", Target = function() return addon.EventReminders.Timeline end}},
     -- docs/work/2026-12-05-data-manager: no switch (Krowi, 2026-11-13); it sets the header's points click once the
     -- achievement window loaded, and its help page has no Show me (the section is what it would show)
     {Name = "DataManager", AfterAchievementUI = true}
@@ -69,6 +72,8 @@ features.Scenarios = {
     {Check = "made", When = "Made", Recorded = {off = "none", on = "made"}, Target = {off = "none", on = "made"}},
     {Check = "afterui", When = "AfterAchievementUI", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     {Check = "tab", When = "DataManagerTab", Recorded = {off = "no tab", on = "tab"}, Target = {off = "no tab", on = "tab"}},
+    -- its key binding: named whether on or off, since Bindings.xml lists it either way; a press runs it only while started
+    {Check = "binding", When = "Binding", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
     {Check = "load", Recorded = {off = "nothing made", on = "nothing made"}, Target = {off = "nothing made", on = "nothing made"}}
 }
 
@@ -204,6 +209,19 @@ function observe.afterload(feature)
         return nil, "the data load has not finished"
     end
     return registry.RanAfterDataLoad(feature.Name) and "ran" or "not run"
+end
+
+-- Its key binding (Features.lua, AddBinding): its name for Blizzard's Key Bindings window, and a press through
+-- Bindings.xml's KrowiAF_RunBinding, with the target's Toggle recorded instead of opening a window
+function observe.binding(feature)
+    local command = feature.Binding.Command
+    local named = _G["BINDING_NAME_" .. command] ~= nil
+    local target = feature.Binding.Target()
+    local toggle, pressed = target.Toggle, false
+    target.Toggle = function() pressed = true end
+    local ok = pcall(KrowiAF_RunBinding, command)
+    target.Toggle = toggle
+    return ("%s, %s"):format(named and "named" or "no name", ok and pressed and "runs" or "does nothing")
 end
 
 function observe.made(feature)
