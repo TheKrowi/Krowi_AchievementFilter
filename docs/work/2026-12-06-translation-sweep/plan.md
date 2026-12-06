@@ -125,6 +125,16 @@ Existing name lines that differ from the game are kept, being the translator's s
 - Fixed: `Battle` (Blizzard's Pet Battles category) read "Duelo"; it is now "Combate".
 - Kept: `Covenant Sanctums` (curia, the client's term), `Decor Duel`, `Timeline Open`.
 
+### esMX (2026-12-06)
+
+**New lines:**
+- The same keys as esES: 548 base, 54 Plugins, 24 WrathClassic.
+- Adapted from the esES drafts by two subagents that compared `esMX.lua` with `esES.lua`. 45 lines changed, all following esMX's own choices: agregar, mouse, obtener, administrador, ancho, Pactos for covenant, fortalezas for garrisons, Shift.
+- The adapted lines were not back-translated separately: they are the esES lines, whose back-translation found nothing, with esMX's word swaps.
+- 45 official names from the game's esMX tables, among them `Nokhudon Hold` Fuerte Nokhudon.
+
+**Audit:** `Battle` is now "Combate", as in esES.
+
 ### Audit findings of esMX and itIT existing lines (2026-12-06; fixed in their PRs)
 
 - esMX: `Battle` "Duelo" (fixed in the esMX PR); `Dragon Isle Drake Cosmetics` kept (a back-translator misreading).
