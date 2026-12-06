@@ -378,11 +378,13 @@ options.Scenarios = {
         -- docs/work/2026-12-05-data-manager). The event timeline took the six lead-up toggles out on Retail (Siege
         -- Gathering, the soup's Next, Superbloom's Next, the Archives' Next and Soon, Time Rift's Next; 410 / abe6431f
         -- before) and added the timeline's three buttons on both clients, Open Event Timeline, Reset Position and Reset Size
-        -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline)
-        Recorded = "options=407 hash=4503992d",
-        Target = "options=407 hash=4503992d",
-        RecordedClassic = "options=309 hash=d4fa7d4c",
-        TargetClassic = "options=309 hash=d4fa7d4c"},
+        -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline). Its key binding added one row,
+        -- a label and two keys, to Keybindings, Custom (407 / 4503992d and 309 / d4fa7d4c before;
+        -- docs/work/2026-12-06-timeline-keybinding)
+        Recorded = "options=408 hash=983bca08",
+        Target = "options=408 hash=983bca08",
+        RecordedClassic = "options=310 hash=8160c9e7",
+        TargetClassic = "options=310 hash=8160c9e7"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

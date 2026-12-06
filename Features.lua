@@ -33,6 +33,9 @@ local features = addon.Features
 --   Show me.
 -- - AddDataFields(name, {field = handler}): the achievement data fields it takes (Slots.lua, AchievementData), added
 --   when it starts.
+-- - AddBinding(name, {Command, Name, Run}): a key binding of Bindings.xml, whose body calls KrowiAF_RunBinding with its
+--   Command; Name is set for Blizzard's Key Bindings window whether the feature is on or off, and a press runs Run only
+--   while the feature is started (docs/work/2026-12-06-timeline-keybinding).
 -- The core never names a feature (the feature-boundary lint rule).
 
 local records, order = {}, {}
@@ -124,6 +127,7 @@ function features.Path(name)
 end
 
 local optionsOrder, optionsBuilt = {}, false
+local bindings = {} -- [command] = {Feature, Name, Run} (AddBinding)
 
 function features.AddOptions(name, def)
     local record = Get(name)
@@ -247,6 +251,26 @@ function features.BuildOptions()
     optionsBuilt = true
     for _, record in ipairs(optionsOrder) do
         xpcall(function() BuildFeatureOptions(record) end, CallErrorHandler) -- Lua 5.1's xpcall passes no arguments
+    end
+    -- the features' key bindings get their names whether the feature is on or off: Bindings.xml lists them either way
+    for command, binding in next, bindings do
+        _G["BINDING_NAME_" .. command] = binding.Name
+    end
+end
+
+function features.AddBinding(name, def)
+    local record = Get(name)
+    assert(record.Registered, "feature " .. name .. " registers before it adds a key binding")
+    assert(type(def.Command) == "string" and type(def.Name) == "string" and type(def.Run) == "function", "feature " .. name .. "'s key binding has a Command, a Name and a Run")
+    assert(not bindings[def.Command], "key binding " .. def.Command .. " is added twice")
+    bindings[def.Command] = {Feature = name, Name = def.Name, Run = def.Run}
+end
+
+-- Bindings.xml's body for a feature's key binding: runs it while the feature is started, nothing while it is off
+function KrowiAF_RunBinding(command)
+    local binding = bindings[command]
+    if binding and started[binding.Feature] then
+        binding.Run()
     end
 end
 

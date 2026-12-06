@@ -10,20 +10,23 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 
 - **Folding an expansion's lanes to its header** in the timeline window: offered during the spike, not taken (Krowi, 2026-12-05).
 
-## From the deep dive (2026-12-04)
+## From the deep dive (2026-12-04, signed off 2026-12-06)
 
-The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`. Six work items cover the player-visible ones, in this order (Krowi chose to record them first, 2026-12-04):
-1. **Ask before wiping data** (row 35), in three parts (Krowi, 2026-12-05):
-   - **Krowi_Options:** **Done**, released in [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19), [work folder](https://github.com/TheKrowi/Krowi_Options/tree/main/docs/work/2026-12-05-profiles)). Krowi chose both (2026-12-05): an `execute` option asks first through `Confirm()`, and a `Profiles` element draws a profile set from six functions the addon passes (List, Current, Switch, Copy, Delete, Reset), asking before Copy From, Delete a Profile and Reset Profile. The settings store stays in KAF; KEVU is out of scope. 2.2 releases once the Data Manager split's table kind has merged too (Krowi, 2026-12-05).
-   - **The core, after the 2.2 release, as one change:** the Profiles page on the `Profiles` element (two sets over `addon.Settings`, `ProfileOptions` in `Options/Window/Source.lua` removed, the moved phrases left to the library's locale files), and Clear all (Categories > Watch List) and Include all (Categories > Excluded) asking through `Confirm()`. **Done** in [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/): the questions ride on AceConfig's `confirm`, the seven moved phrases left KAF's locale files.
-   - **The Data Manager split:** Ignore (a character's row), done inside that split, not on its own. **Done** in docs/work/2026-12-05-data-manager: the Data Manager is a feature, a section of the options window, and Ignore deletes only the progress (Krowi's decision 2C).
-2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, with 50 and 56): test first. **Built** in [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/), all of row 50 included (Krowi's D1, with migration 3) and Sort By Completion following Earned By (D2); its PR waits for the in-game runs.
-3. **The small window bugs** (rows 39, 40, and the profile switch below, row 51). The profile switch: **done** in [docs/work/2026-12-05-profile-switch](work/2026-12-05-profile-switch/) (Krowi's D1 A, D2 A+B: the window follows at once, the reload bar stays for the feature switches); merged once Krowi has looked at it in game. Rows 39 and 40 open.
-4. **Error isolation** (rows 41, 42, 43).
-5. **Three one-line client fixes** (rows 46, 47, 48).
-6. **The Transmog Sets taint** (row 44): it needs a choice of how to show the set.
+The deep dive of `main` at e40aceb0 ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)) recorded its findings as rows 35 to 57 of `docs/codebase-analysis.md`; its work items added rows 58 and 59. Krowi signed it off on 2026-12-06: each of its six work items is done or has a brief of its own, and the table's rows carry each finding's status.
 
-After those: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The rest waits for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stays. If six is too many, items 1 and 2 carry most of what players would notice.
+Done:
+1. **Ask before wiping data** (row 35): Krowi_Options [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19)), then [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/) ([#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465)) and Ignore in [docs/work/2026-12-05-data-manager](work/2026-12-05-data-manager/).
+2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, 50, 56's filter part): [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/) ([#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468)).
+3. **The small window bugs**, two of three: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)).
+
+Open, each in its own work folder on its branch until it merges:
+- **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
+- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-error-isolation/docs/work/2026-12-06-error-isolation/brief.md), unsigned.
+- **Three client fixes** (rows 46, 47, 48, with 58): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md), unsigned.
+- **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
+- **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.
+
+Not taken up: the lint rules for the taint patterns (row 56) and the Classic data that copies Retail (row 54). The other rows wait for the rebuild ([rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P)) or stay as they are.
 
 ## Outside this repo: the setup review's findings for the user settings and the kit (found 2026-11-27, docs/work/2026-11-27-setup-review)
 
