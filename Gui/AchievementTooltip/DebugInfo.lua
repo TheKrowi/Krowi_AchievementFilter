@@ -6,22 +6,15 @@ function section:CheckAdd()
     return addon.Diagnostics.DebugEnabled()
 end
 
+-- addon.GetAchievementInfo's values by the game's own return names, in order (debug only)
+local infoNames = {"id", "name", "points", "completed", "month", "day", "year", "description", "flags", "icon",
+    "rewardText", "isGuild", "wasEarnedByMe", "earnedBy", "isStatistic", "exists"}
+
 function section:Add(achievement)
-    local info = addon.GetAchievementInfoTable(achievement.Id or achievement.AchievementId)
-    if not info then
-        Krowi_Tooltip:AddLine("Debug: No info found for achievement.")
-        return
-    end
+    local values = {addon.GetAchievementInfo(achievement.Id or achievement.AchievementId)}
     Krowi_Tooltip:AddLine("Debug Info:")
-    for k, v in pairs(info) do
-        if type(v) == "table" then
-            Krowi_Tooltip:AddLine("  " .. tostring(k) .. ": {table}")
-            for tk, tv in pairs(v) do
-                Krowi_Tooltip:AddLine("    " .. tostring(tk) .. ": " .. tostring(tv))
-            end
-        else
-            Krowi_Tooltip:AddLine("  " .. tostring(k) .. ": " .. tostring(v))
-        end
+    for i, name in ipairs(infoNames) do
+        Krowi_Tooltip:AddLine("  " .. name .. ": " .. tostring(values[i]))
     end
     Krowi_Tooltip:AddLine("")
     Krowi_Tooltip:AddLine("More:")

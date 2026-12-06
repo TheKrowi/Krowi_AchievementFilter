@@ -108,11 +108,9 @@ local function ExportMissingAchievements()
     local exportString = "\r\n"
     for _, achievementId in next, addon.Data.AchievementIds do
         if addon.Data.Achievements[achievementId].Uncategorized then
-            local achievementInfo = addon.GetAchievementInfoTable(achievementId)
+            local _, name, _, _, _, _, _, _, _, _, gameRewardText = addon.GetAchievementInfo(achievementId)
             numMissingAchievements = numMissingAchievements + 1
-            -- exportString = exportString .. "    { -- " .. achievementInfo.Name .. "\r\n";
-            -- exportString = exportString .. "        " .. achievementInfo.Id .. "," .. "\r\n";
-            local rewardText = tostring(achievementInfo.RewardText or ""):gsub("[\r\n]+", " ")
+            local rewardText = tostring(gameRewardText or ""):gsub("[\r\n]+", " ")
             local rewardSuffix = rewardText ~= "" and (" (" .. rewardText .. ")") or ""
             local rewardTypes = {}
             if rewardText:find("Title:", 1, true) then
@@ -148,10 +146,10 @@ local function ExportMissingAchievements()
 
             if #rewardTypes == 0 then
                 if rewardText == "" then
-                    exportString = exportString .. "    {" .. achievementInfo.Id .. "}, -- " .. achievementInfo.Name .. "\r\n"
+                    exportString = exportString .. "    {" .. achievementId .. "}, -- " .. name .. "\r\n"
                 else
-                    exportString = exportString .. "    { -- " .. achievementInfo.Name .. rewardSuffix .. "\r\n"
-                    exportString = exportString .. "        " .. achievementInfo.Id .. ",\r\n"
+                    exportString = exportString .. "    { -- " .. name .. rewardSuffix .. "\r\n"
+                    exportString = exportString .. "        " .. achievementId .. ",\r\n"
                     exportString = exportString .. "        {\r\n"
                     exportString = exportString .. "            RewardType = rewardType.NotCategorized,\r\n"
                     exportString = exportString .. "        },\r\n"
@@ -159,8 +157,8 @@ local function ExportMissingAchievements()
                 end
             else
                 local rewardTypeValue = #rewardTypes == 1 and rewardTypes[1] or ("{" .. table.concat(rewardTypes, ", ") .. "}")
-                exportString = exportString .. "    { -- " .. achievementInfo.Name .. rewardSuffix .. "\r\n"
-                exportString = exportString .. "        " .. achievementInfo.Id .. ",\r\n"
+                exportString = exportString .. "    { -- " .. name .. rewardSuffix .. "\r\n"
+                exportString = exportString .. "        " .. achievementId .. ",\r\n"
                 exportString = exportString .. "        {\r\n"
                 exportString = exportString .. "            RewardType = " .. rewardTypeValue .. ",\r\n"
                 exportString = exportString .. "        },\r\n"
@@ -179,11 +177,11 @@ local function ExportRemovedAchievements()
     local numRemovedAchievements = 0
     local exportString = "\r\n"
     for _, achievementId in next, addon.Data.AchievementIds do
-        local achievementInfo = addon.GetAchievementInfoTable(achievementId)
-        if not achievementInfo.Exists then
+        local exists = select(16, addon.GetAchievementInfo(achievementId))
+        if not exists then
             numRemovedAchievements = numRemovedAchievements + 1
             exportString = exportString .. "    { -- " .. (addon.Data.Achievements[achievementId].Category and addon.Data.Achievements[achievementId].Category:GetPath() or "") .. "\r\n"
-            exportString = exportString .. "        " .. achievementInfo.Id .. "," .. "\r\n"
+            exportString = exportString .. "        " .. achievementId .. "," .. "\r\n"
             exportString = exportString .. "    }," .. "\r\n"
         end
     end
@@ -219,9 +217,9 @@ local function ExportToCsv()
     local data = addon.Data
     local temp = addon.Data.TemporaryObtainable
     for _, achievementId in next, data.AchievementIds do
-        local achievementInfo = addon.GetAchievementInfoTable(achievementId)
-        if achievementInfo.Exists and not achievementInfo.IsGuild and not achievementInfo.IsStatistic then
-            exportString = exportString .. achievementInfo.Id .. ";" .. achievementInfo.Name .. ";" .. achievementInfo.Description .. ";" .. (temp:GetObtainableState(data.Achievements[achievementId]) or "") .. ";" .. tostring(achievementInfo.IsCompleted) .. ";" .. achievementInfo.Points .. ";" .. achievementInfo.RewardText .. "\r\n"
+        local _, name, points, completed, _, _, _, description, _, _, rewardText, isGuild, _, _, isStatistic, exists = addon.GetAchievementInfo(achievementId)
+        if exists and not isGuild and not isStatistic then
+            exportString = exportString .. achievementId .. ";" .. name .. ";" .. description .. ";" .. (temp:GetObtainableState(data.Achievements[achievementId]) or "") .. ";" .. tostring(completed) .. ";" .. points .. ";" .. rewardText .. "\r\n"
         end
     end
 

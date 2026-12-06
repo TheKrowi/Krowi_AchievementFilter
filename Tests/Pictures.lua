@@ -302,7 +302,7 @@ local function HeaderLook(achievement)
         return "Green"
     elseif state == "Future" then
         return "Yellow"
-    elseif flags and addon.Objects.Flags:New(flags).IsAccountWide then
+    elseif flags and bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT then
         return "Blue"
     end
     return "Orange"

@@ -247,6 +247,17 @@ local function BuildClient(client)
     env.tinsert, env.tremove, env.sort, env.wipe = table.insert, table.remove, table.sort, function(t) for k in pairs(t) do t[k] = nil end return t end
     env.format, env.strupper, env.strlower, env.strsub, env.strfind, env.strmatch, env.gsub = string.format, string.upper, string.lower, string.sub, string.find, string.match, string.gsub
     env.floor, env.ceil, env.abs, env.max, env.min = math.floor, math.ceil, math.abs, math.max, math.min
+    -- the game's bit library (the vendored Lua has none) and the achievement flags from Blizzard_FrameXMLBase's Constants.lua,
+    -- which every client defines
+    env.bit = { band = function(a, b)
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    env.ACHIEVEMENT_FLAGS_ACCOUNT, env.EVALUATION_TREE_FLAG_PROGRESS_BAR = 0x00020000, 0x00000001
     env.strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
     env.strsplit = function(sep, s) local out = {} for piece in (s .. sep):gmatch("(.-)" .. sep:gsub("%p", "%%%0")) do out[#out + 1] = piece end return unpack(out) end
     env.CopyTable = function(t) local r = {} for k, v in pairs(t) do r[k] = type(v) == "table" and env.CopyTable(v) or v end return r end
@@ -1761,26 +1772,17 @@ suites.menu = function(c)
     return suite.Run(headless, observations), "Tests/Menu.lua", observations
 end
 
--- The real Gui/WindowFrames/AchievementButton/TrackingSlots.lua with Objects/Flags.lua, against the model of the game's
--- tracking that Tests/Tracking.lua swaps in, the same model in game, so the lines of both runs match. The vendored Lua
--- has no bit library, so bit.band is modelled; the error texts are plain strings, which the lines never show.
+-- The real Gui/WindowFrames/AchievementButton/TrackingSlots.lua, against the model of the game's
+-- tracking that Tests/Tracking.lua swaps in, the same model in game, so the lines of both runs match. The error texts
+-- are plain strings, which the lines never show.
 suites.tracking = function(c)
     local addon, env = c.addon, c.env
-    env.bit = { band = function(a, b)
-        local result, place = 0, 1
-        while a > 0 and b > 0 do
-            if a % 2 == 1 and b % 2 == 1 then result = result + place end
-            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
-        end
-        return result
-    end }
     env.ERR_ACHIEVEMENT_WATCH_COMPLETED = "This achievement has already been completed."
     env.ACHIEVEMENT_WATCH_TOO_MANY = "You may only track %d achievements at a time."
     addon.Gui = {}
     addon.Objects = {}
     addon.Metadata = { Title = "Krowi's Achievement Filter" }
     addon.L = setmetatable({}, { __index = function(_, key) return key end })
-    c.loadAddonFile("Objects/Flags.lua")
     c.loadAddonFile("Gui/WindowFrames/AchievementButton/TrackingSlots.lua")
     c.loadAddonFile("Tests/Tracking.lua")
     return addon.Tests.Tracking.Run(), "Tests/Tracking.lua", {}
@@ -2152,14 +2154,6 @@ suites.progress = function(c)
     env.time, env.GetServerTime = os.time, os.time
     env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end
     env.GetAchievementInfo = function() return nil end -- every id unknown to the game: the addon's placeholder, not earned
-    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
-        local result, place = 0, 1
-        while a > 0 and b > 0 do
-            if a % 2 == 1 and b % 2 == 1 then result = result + place end
-            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
-        end
-        return result
-    end }
     addon.Options = { db = { profile = {} } } -- a real settings store on the defaults (client-env.lua)
     local colours = { -- Libs/Krowi_Util/Colors.lua on QuestDifficultyColors standard, verydifficult and impossible
         GreenRGB = { R = 0.25, G = 0.75, B = 0.25 }, OrangeRGB = { R = 1, G = 0.5, B = 0.25 }, RedRGB = { R = 1, G = 0.1, B = 0.1 },
@@ -2224,14 +2218,6 @@ suites.filters = function(c)
     for _, err in ipairs(ctx.Errors) do
         results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "filters/load: FAIL " .. err }
     end
-    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
-        local result, place = 0, 1
-        while a > 0 and b > 0 do
-            if a % 2 == 1 and b % 2 == 1 then result = result + place end
-            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
-        end
-        return result
-    end }
     -- the names and descriptions made once and kept, as the game's interned strings, so a scenario that counts garbage
     -- counts the addon's own (count-garbage, sort-garbage)
     local names, descriptions = {}, {}
@@ -2453,14 +2439,6 @@ suites.earned = function(c)
     ctx:RunPipeline{ StepError = fail("step"), TaskError = fail("task") }
     assert(#failures == 0, "data load failed (run load-data.lua): " .. tostring(failures[1]))
     local env, addon = ctx.env, ctx.addon
-    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
-        local result, place = 0, 1
-        while a > 0 and b > 0 do
-            if a % 2 == 1 and b % 2 == 1 then result = result + place end
-            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
-        end
-        return result
-    end }
     local completed = { [862] = true, [605] = true }
     env.GetAchievementInfo = function(id)
         if not addon.Data.Achievements[id] then return nil end
@@ -3366,18 +3344,19 @@ suites.isolation = function(c)
         addon.Data = {
             SavedData = {
                 CharacterData = { Upsert = function() return {} end },
-                AchievementData = { IgnoreAchievement = function(info)
-                    r.seen[#r.seen + 1] = info.Id
-                    if failAt(info.Id) then error("forced failure for id " .. info.Id) end
+                AchievementData = { IgnoreAchievement = function(id)
+                    r.seen[#r.seen + 1] = id
+                    if failAt(id) then error("forced failure for id " .. id) end
                     return true -- the walk's work for the id ends here
                 end }
             },
             SortAchievementIds = function() end,
+            Achievements = {},
             AchievementIds = { 1, 2, 3 },
         }
-        addon.GetAchievementInfoTable = function(id)
-            if id > 3 then return { Flags = {} } end -- no achievement: the gap grows until the walk ends
-            return { Id = id, Exists = true, Flags = {} }
+        env.GetAchievementInfo = function(id)
+            if id > 3 then return nil end -- no achievement: the gap grows until the walk ends
+            return id, "Name " .. id, 10, false, nil, nil, nil, "", 0, 134400, "", false, false, "", false
         end
         client.loadAddonFile("Data/AchievementCache.lua")
         addon.BuildCacheAsync(function() r.finished = r.finished + 1 end)
@@ -4115,9 +4094,11 @@ suites.loader = function(c)
         env.GetAchievementCriteriaInfo = function(id) if id == 2 then return "Achievement 1", 8, false, 0, 1, "", 0, 1 end end
         local createFrame = env.CreateFrame
         env.CreateFrame = function(...) local frame = createFrame(...) frames[#frames + 1] = frame return frame end
-        addon.GetAchievementInfoTable = function(id)
-            if id == 1 or id == 2 then return { Id = id, Exists = true, Flags = { IsAccountWide = true } } end
-            return { Flags = {} } -- an id the game does not know
+        env.GetAchievementInfo = function(id)
+            if id == 1 or id == 2 then -- account-wide, not earned
+                return id, "Achievement " .. id, 10, false, nil, nil, nil, "", 0x00020000, 134400, "", false, false, "", false
+            end
+            -- nil: an id the game does not know
         end
         addon.Data = { Achievements = {}, AchievementIds = { 1, 2 }, SortAchievementIds = function() end,
             AddAchievementIfNil = function(id) return false, addon.Data.Achievements[id] end,
@@ -4269,7 +4250,7 @@ suites.loader = function(c)
             env.debugstack = function() return "stack" end
             env.CallErrorHandler = function(err) handled = handled + 1 return err end
             addon.Data = { SavedData = { CharacterData = { Upsert = function() return {} end } }, SortAchievementIds = function() end, AchievementIds = { 1 } }
-            addon.GetAchievementInfoTable = function() error("forced failure in the cache") end
+            env.GetAchievementInfo = function() error("forced failure in the cache") end
             client.loadAddonFile("Data/AchievementCache.lua")
             addon.BuildCacheAsync(function() finished = finished + 1 end)
             return ("handler=%d finish=%d"):format(handled, finished)
@@ -5587,8 +5568,8 @@ suites.import = function(c)
         addon.Gui = {}
         addon.DataManager = {}
         addon.Data = { SavedData = {} }
-        addon.GetAchievementInfoTable = function(id)
-            return { Id = id, WasEarnedByMe = false, Flags = { IsAccountWide = false }, DateTime = { Year = 26, Month = 1, Day = 1 } }
+        addon.GetAchievementInfo = function(id) -- not earned here, not account-wide
+            return id, "Achievement " .. id, 10, false, 1, 1, 26, "", 0, 134400, "", false, false, "", false, true
         end
         rawset(env, "LibStub", false) -- the model's stand-in for a missing global is a table, which LibStub reads as an older copy
         client.loadAddonFile("Libs/Krowi_Util/Libs/LibStub.lua")
@@ -5667,7 +5648,7 @@ local walkScenarios = {
         Recorded = "completed 1:2024-01-02 account, 2:2025-03-04 me, 3:2025-05-06 -; notCompleted 3:{} 4:{3,true} 9:{} 10:{false}; points 15; criteria 2<10; doesNotExist 8; uncategorized 9; tracking 5",
         Target = "completed 1:2024-01-02 account, 2:2025-03-04 me, 3:2025-05-06 -; notCompleted 3:{} 4:{3,true} 9:{} 10:{false}; points 15; criteria 2<10; doesNotExist 8; uncategorized 9; tracking 5"},
     {Name = "earn-saved-data", Recorded = "4:2025-07-08 me; points 25", Target = "4:2025-07-08 me; points 25"},
-    {Name = "walk-garbage", Recorded = "under 16 bytes an id no", Target = "under 16 bytes an id yes"},
+    {Name = "walk-garbage", Recorded = "under 16 bytes an id yes", Target = "under 16 bytes an id yes"},
 }
 
 suites.walk = function(c)
@@ -5702,15 +5683,6 @@ suites.walk = function(c)
         env.CallErrorHandler = function(err) error(err, 0) end
         env.date, env.time = os.date, os.time
         env.SlashCmdList = {}
-        env.bit = { band = function(a, b)
-            local result, place = 0, 1
-            while a > 0 and b > 0 do
-                if a % 2 == 1 and b % 2 == 1 then result = result + place end
-                a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
-            end
-            return result
-        end }
-        env.ACHIEVEMENT_FLAGS_ACCOUNT, env.EVALUATION_TREE_FLAG_PROGRESS_BAR = 0x00020000, 0x00000001
         env.GetAchievementInfo = function(id)
             local g = game[id]
             if not g then return nil end
@@ -5745,8 +5717,6 @@ suites.walk = function(c)
             SavedData = {},
         }
         addon.Objects = {}
-        local flagsFile = io.open(root .. "/Objects/Flags.lua", "r")
-        if flagsFile then flagsFile:close() client.loadAddonFile("Objects/Flags.lua") end -- gone with the fix
         client.loadAddonFile("Globals.lua")
         client.loadAddonFile("Data/SavedData/CharacterData.lua")
         client.loadAddonFile("Data/SavedData/AchievementData.lua")

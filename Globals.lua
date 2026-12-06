@@ -26,10 +26,6 @@ function addon.InGuildView()
     return AchievementFrame.Header.Title:GetText() == GUILD_ACHIEVEMENTS_TITLE
 end
 
-function addon.GetActiveCovenant()
-    return C_Covenants.GetActiveCovenantID() + 1 -- 1 offset since Covenant Enum is 1 based (lua) and Covenant Database Table 0 based
-end
-
 function addon.GetAchievementsInZone(mapID, getAll)
     addon.Diagnostics.Trace("addon.GetAchievementsInZone")
 
@@ -119,32 +115,6 @@ function addon.GetAchievementInfo(achievementId)
     return id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic, true
 end
 
-function addon.GetAchievementInfoTable(achievementId) -- Returns an additional bool indicating if the achievement is added to the game yet or not
-    local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe, earnedBy, isStatistic, exists = addon.GetAchievementInfo(achievementId)
-    flags = addon.Objects.Flags:New(flags)
-    return {
-        Id = id,
-        Name = name,
-        Points = points,
-        IsCompleted = completed,
-        DateTime = {
-            Year = year,
-            Month = month,
-            Day = day
-        },
-        Description = description,
-        Flags = flags,
-        Icon = icon,
-        HasReward = rewardText ~= "",
-        RewardText = rewardText,
-        IsGuild = isGuild,
-        WasEarnedByMe = wasEarnedByMe,
-        EarnedBy = earnedBy,
-        IsStatistic = isStatistic,
-        Exists = exists
-    }
-end
-
 -- Custom criteria used to be applied by overriding the Blizzard globals, which tainted anything
 -- reading them; our own rendering paths call these wrappers instead
 function addon.GetAchievementNumCriteria(achievementId)
@@ -175,20 +145,10 @@ SlashCmdList["KAFAIT"] = function(msg)
         print("Usage: /kafait <achievementId>")
         return
     end
-    local info = addon.GetAchievementInfoTable(achievementId)
-    if info then
-        for k, v in pairs(info) do
-            if type(v) == "table" then
-                print(k .. ":", "{table}")
-                for tk, tv in pairs(v) do
-                    print("  " .. tk .. ":", tv)
-                end
-            else
-                print(k .. ":", tostring(v))
-            end
-        end
-    else
-        print("No info found for achievementId:", achievementId)
+    local values = {addon.GetAchievementInfo(achievementId)}
+    for i, name in ipairs({"id", "name", "points", "completed", "month", "day", "year", "description", "flags", "icon",
+        "rewardText", "isGuild", "wasEarnedByMe", "earnedBy", "isStatistic", "exists"}) do
+        print(name .. ":", tostring(values[i]))
     end
 end
 

@@ -63,9 +63,9 @@ end
 local function PickAchievements()
     local earnedId, unearnedId
     for _, id in ipairs(addon.Data.AchievementIds) do
-        local info = addon.GetAchievementInfoTable(id)
-        if info.Id and info.Flags and not info.Flags.IsAccountWide then
-            if not earnedId and info.WasEarnedByMe then
+        local _, _, _, _, _, _, _, _, flags, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(id)
+        if bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) ~= ACHIEVEMENT_FLAGS_ACCOUNT then
+            if not earnedId and wasEarnedByMe then
                 earnedId = id
             elseif not unearnedId and id ~= earnedId then
                 unearnedId = id

@@ -40,7 +40,7 @@ function trackingSlots.IsDone(id)
     if not completed then
         return false
     end
-    return isGuild or addon.Objects.Flags:New(flags).IsAccountWide
+    return isGuild or bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
 end
 
 -- Stops tracking the done achievements and names each in chat

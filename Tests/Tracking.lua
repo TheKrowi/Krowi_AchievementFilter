@@ -187,7 +187,7 @@ local function DescribeAchievement(id)
         return id .. "?"
     end
     return id .. (completed and "C" or "") .. (wasEarnedByMe and "E" or "") .. (isGuild and "G" or "")
-        .. (addon.Objects.Flags:New(flags).IsAccountWide and "A" or "")
+        .. (bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT and "A" or "")
 end
 
 local function ObserveTracker(label)

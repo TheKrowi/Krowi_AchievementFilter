@@ -114,24 +114,22 @@ function dataManager.ImportCharacter(text, replace)
         data.Character.Name = data.Character.Name or name
         data.Character.Realm = data.Character.Realm or realm
     end
+    local achievementData = addon.Data.SavedData.AchievementData
+    -- Only whether it is account-wide comes from the game; the rest from the export
+    local function IsAccountWide(id)
+        local flags = select(9, addon.GetAchievementInfo(id))
+        return bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
+    end
     for _, achievement in next, data.Completed do
-        local achievementInfo = addon.GetAchievementInfoTable(achievement.Id)
         -- The export says this character earned it; the game's info is the importing character's (Krowi's decision 2)
-        achievementInfo.WasEarnedByMe = true
         local dateTable = date("*t", achievement.Date)
-        achievementInfo.DateTime = {
-            Year = dateTable.year - 2000,
-            Month = dateTable.month,
-            Day = dateTable.day
-        }
-        addon.Data.SavedData.AchievementData.SetEarnedBy(data.Guid, achievementInfo)
+        achievementData.SetEarnedBy(data.Guid, achievement.Id, IsAccountWide(achievement.Id), true, dateTable.year - 2000, dateTable.month, dateTable.day)
     end
     for _, achievement in next, data.NotCompleted do
-        local achievementInfo = addon.GetAchievementInfoTable(achievement.Id)
-        achievementInfo.WasEarnedByMe = false
-        addon.Data.SavedData.AchievementData.SetNotEarnedBy(data.Guid, achievementInfo)
+        local isAccountWide = IsAccountWide(achievement.Id)
+        achievementData.SetNotEarnedBy(data.Guid, achievement.Id, isAccountWide, false)
         for criteriaIndex, criteriaValue in next, achievement.Progress do
-            addon.Data.SavedData.AchievementData.SetCriteriaProgress(data.Guid, achievementInfo, criteriaIndex, criteriaValue)
+            achievementData.SetCriteriaProgress(data.Guid, achievement.Id, isAccountWide, false, criteriaIndex, criteriaValue)
         end
     end
     return true
