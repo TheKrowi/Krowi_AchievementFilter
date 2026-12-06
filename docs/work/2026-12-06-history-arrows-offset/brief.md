@@ -1,6 +1,6 @@
 # Brief: the history arrows stay clear of a wider categories list
 Asked by Krowi (maintainer), 2026-12-06, found in game on Retail while looking at [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469). Source: in-game report with a screenshot.
-Status: signed (Krowi, 2026-12-06: "sign, i test ingame"; Krowi does the in-game steps, so the session drives no client: it deploys, Krowi types `/reload` and `/kaftest navigation` and looks, the session reads the results)
+Status: done (2026-12-06; signed by Krowi, 2026-12-06: "sign, i test ingame"; Krowi does the in-game steps, so the session drives no client: it deploys, Krowi types `/reload` and `/kaftest navigation` and looks, the session reads the results)
 
 ## What you want and why
 On Retail, with **Categories width offset** (Options, Layout) at 157, the browsing history's back and forward arrows are drawn on top of the categories list, inside the selected "Summary" row near its right edge. The arrows should keep their place next to the list, above the achievements, however wide the list is set, and never cover it.
