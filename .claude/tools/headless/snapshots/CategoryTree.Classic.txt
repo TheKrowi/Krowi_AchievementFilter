@@ -199,7 +199,8 @@ ACH Events > Holidays > Winter Veil > Gifts # 6060
 ACH Events > Holidays > Winter Veil > Gifts # 6061
 ACH Events > Holidays > Winter Veil > Gifts # 7852
 ACH Events > Holidays > Winter Veil > Gifts # 8698
-CAT Events > WoW's Anniversary
+CAT Events > Holidays > Winds of Mysterious Fortune  | id=2570
+CAT Events > WoW's Anniversary  | id=1173
 ACH Events > WoW's Anniversary # 2398
 ACH Events > WoW's Anniversary # 4400
 ACH Events > WoW's Anniversary # 5512
@@ -226,6 +227,111 @@ ACH Events > Darkmoon Faire # 6031
 ACH Events > Darkmoon Faire # 6332
 CAT Events > Darkmoon Faire > Reputation  | merge
 ACH Events > Darkmoon Faire > Reputation # 2336
+CAT Events > Skyriding Races
+CAT Events > Skyriding Races > Kalimdor Cup  | id=1453
+CAT Events > Skyriding Races > Eastern Kingdoms Cup  | id=1531
+CAT Events > Skyriding Races > Outland Cup  | id=1535
+CAT Events > Skyriding Races > Northrend Cup  | id=1559
+CAT Events > Secrets of Azeroth  | id=1452
+CAT Events > Remix: Mists of Pandaria  | id=1578
+CAT Events > Remix: Mists of Pandaria > Zones
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 371
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 376
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 418
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 379
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 388
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 422
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 390
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 507  | merge
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 504
+CAT Events > Remix: Mists of Pandaria > Zones > MapName 554
+CAT Events > Remix: Mists of Pandaria > Scenarios
+CAT Events > Remix: Mists of Pandaria > Dungeons
+CAT Events > Remix: Mists of Pandaria > Raids
+CAT Events > Remix: Mists of Pandaria > Raids > InstanceInfoName 317  | merge
+CAT Events > Remix: Mists of Pandaria > Raids > InstanceInfoName 330  | merge
+CAT Events > Remix: Mists of Pandaria > Raids > InstanceInfoName 320  | merge
+CAT Events > Remix: Mists of Pandaria > Raids > InstanceInfoName 362  | merge
+CAT Events > Remix: Mists of Pandaria > Raids > InstanceInfoName 369  | merge
+CAT Events > Legion Remix  | id=2569
+CAT Events > Legion Remix > Zones
+CAT Events > Legion Remix > Zones > MapName 630
+CAT Events > Legion Remix > Zones > MapName 641
+CAT Events > Legion Remix > Zones > MapName 650
+CAT Events > Legion Remix > Zones > MapName 634
+CAT Events > Legion Remix > Zones > MapName 680  | merge
+CAT Events > Legion Remix > Zones > MapName 646
+CAT Events > Legion Remix > Zones > MapName 905
+CAT Events > Legion Remix > Heroic World Tier
+CAT Events > Legion Remix > Dungeons
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 716  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 762  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 721  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 767  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 777  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 707  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 740  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 727  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 726  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 800  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 860  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 900  | merge
+CAT Events > Legion Remix > Dungeons > InstanceInfoName 945  | merge
+CAT Events > Legion Remix > Raids
+CAT Events > Legion Remix > Raids > InstanceInfoName 768  | merge
+CAT Events > Legion Remix > Raids > InstanceInfoName 786  | merge
+CAT Events > Legion Remix > Raids > InstanceInfoName 861  | merge
+CAT Events > Legion Remix > Raids > InstanceInfoName 875  | merge
+CAT Events > Legion Remix > Raids > InstanceInfoName 946  | merge
+CAT Events > Plunderstorm
+CAT Events > Decor Duel
+CAT Events > Dastardly Duos  | id=1681
+CAT Events > Timewalking
+CAT Events > Timewalking > Legion
+CAT Events > Timewalking > Turbulent Timeways  | id=1538
+CAT Events > Legion
+CAT Events > Legion > Legion Assaults  | id=948
+CAT Events > Battle for Azeroth
+CAT Events > Battle for Azeroth > Faction Assaults
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Tiragarde Sound  | id=935
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Drustvar  | id=936
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Stormsong Valley  | id=937
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Zuldazar  | id=934
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Nazmir  | id=938
+CAT Events > Battle for Azeroth > Faction Assaults > Assault on Vol'dun  | id=939
+CAT Events > Battle for Azeroth > N'Zoth Assaults
+CAT Events > Battle for Azeroth > N'Zoth Assaults > MapName 1530  | id=941
+CAT Events > Battle for Azeroth > N'Zoth Assaults > MapName 1527  | id=942
+CAT Events > Shadowlands
+CAT Events > Shadowlands > Covenant Assaults
+CAT Events > Shadowlands > Covenant Assaults > Kyrian Assault  | id=928
+CAT Events > Shadowlands > Covenant Assaults > Necrolords Assault  | id=929
+CAT Events > Shadowlands > Covenant Assaults > Night Fae Assault  | id=930
+CAT Events > Shadowlands > Covenant Assaults > Venthyr Assault  | id=931
+CAT Events > Shadowlands > Fated Raids
+CAT Events > Shadowlands > Fated Raids > InstanceInfoName 1190
+CAT Events > Shadowlands > Fated Raids > InstanceInfoName 1193
+CAT Events > Shadowlands > Fated Raids > InstanceInfoName 1195
+CAT Events > Dragonflight
+CAT Events > Dragonflight > Siege on Dragonbane Keep  | id=1394
+CAT Events > Dragonflight > AchievmentName 16544  | id=1392
+CAT Events > Dragonflight > Community Feast  | id=1393
+CAT Events > Dragonflight > Fyrakk Assault  | id=1425
+CAT Events > Dragonflight > Researchers Under Fire
+CAT Events > Dragonflight > Researchers Under Fire > Zaqali Ruin Investigation  | id=1429
+CAT Events > Dragonflight > Researchers Under Fire > Titan Lockdown  | id=1430
+CAT Events > Dragonflight > Time Rifts  | id=1454
+CAT Events > Dragonflight > Dreamsurge  | id=1537
+CAT Events > Dragonflight > Superbloom  | id=1552
+CAT Events > Dragonflight > Azerothian Archives  | id=1564
+CAT Events > Dragonflight > Awakened Raids
+CAT Events > Dragonflight > Awakened Raids > InstanceInfoName 1200
+CAT Events > Dragonflight > Awakened Raids > InstanceInfoName 1208
+CAT Events > Dragonflight > Awakened Raids > InstanceInfoName 1207
+CAT Events > The War Within
+CAT Events > The War Within > Pre-Patch Event
+CAT Events > The War Within > Theater Troupe  | id=1676
+CAT Events > The War Within > Nightfall
 CAT Events > Miscellaneous
 ACH Events > Miscellaneous # 1636
 ACH Events > Miscellaneous # 1637
@@ -3838,9 +3944,9 @@ PLACED 8300 x2
 PLACED 8348 x5
 
 == Summary ==
-categories        652
-  declared id     17
-  auto id         635   (>= 9000, allocated in parse order)
+categories        758
+  declared id     52
+  auto id         706   (>= 9000, allocated in parse order)
 roots             5
 achievements      2752
   in a category   2659
