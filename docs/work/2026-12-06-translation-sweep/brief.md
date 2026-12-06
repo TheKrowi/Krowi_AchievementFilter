@@ -1,6 +1,6 @@
 # Brief: every phrase translated in every language, and the wrong translations found and fixed
 Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
-Status: draft
+Status: signed (Krowi, 2026-12-06: "D1A, D2A, D3A, D4A, signed")
 
 ## What you want and why
 
@@ -84,6 +84,7 @@ No in-game check: a client running in English never runs another language's file
 - **C: one PR for everything.** You notice: every language complete in one release. Cost: one review of about 3,250 new lines and the audit at once, and nothing ships until all of it is done.
 - Without a decision: the gaps stay as the table shows.
 - Recommendation A: a player gets a whole language at once, you judge one language at a time, and a language's PR touches only its own files. Other work items add lines at the same place in every locale file, so each PR merges `main` in before its own merge.
+- **Answer:** A (Krowi, 2026-12-06).
 - Decided by the session: the 62 dungeon names stay out. The code reads them only when the game's journal gives no name: on Titan, where Chinese is complete. On Mists the game should give the name; that is an assumption, checked in Rollout step 1, and a name the Mists journal lacks joins the work. Keys nothing reads are not translated and go to `docs/backlog.md` (Out of scope).
 
 **D2. Who writes the texts?**
@@ -92,6 +93,7 @@ No in-game check: a client running in English never runs another language's file
 - **C: the session writes, and native speakers are asked to check.** You publish an invitation in the CurseForge description or a GitHub discussion; the text would be yours. You notice: possibly better wording later. Cost: an outward text, and replies to handle.
 - Without a decision: B by default, so the gaps stay.
 - Recommendation A: B has had six weeks and brought nothing. The session's texts are on CurseForge for any translator to improve, and the import keeps their work: a sync never loses a translation.
+- **Answer:** A (Krowi, 2026-12-06).
 
 **D3. How do you judge languages you do not read?**
 - **A (recommended): a blind back-translation, and only the doubts reach you.** The session writes each language's lines from a short glossary taken from the file's own words (its Watch List, Include, Exclude, achievement, tab and feature). A fresh subagent that never sees the English then translates every new or changed line back into English. The session compares that with enUS and fixes or flags every line whose meaning differs. You get one private Artifact page per language:
@@ -105,6 +107,7 @@ No in-game check: a client running in English never runs another language's file
 - **C: no review by you.** The session's checks and the blind back-translation decide, and CurseForge's translators and players' reports catch the rest. You notice: nothing until a report. Cost: nothing for you; a wrong text can ship.
 - Without a decision: the PRs wait for a review nobody defined.
 - Recommendation A: a back-translation catches meaning errors such as the Chinese "Clear all" without you reading a language, and your attention goes where the session is unsure. For a language you read yourself, say so: its page then shows every line.
+- **Answer:** A (Krowi, 2026-12-06).
 - Decided by the session: **Blizzard's own names are taken from the game, never translated.** Many of the 255 esES keys under category, event and zone names (203 koKR, 85 ptBR, 19 zhTW) are names the game already translates: zones (`Azsuna`), dungeons (`Brackenhide Hollow`), events (`Community Feast`). A back-translation cannot tell an invented name from the official one, since both come back as the same English. So Rollout step 1 splits those keys into Blizzard names and the addon's own texts, and finds the official source per language: wow.tools.local in that language through a parameterised lookup script under `.claude/`, if the local game data holds it, else the game's localized pages on Wowhead. A name with no official source found stays English and is listed on the review page.
 
 **D4. How deep does the audit of the existing translations go?**
@@ -113,6 +116,7 @@ No in-game check: a client running in English never runs another language's file
 - **C: the mechanical checks only** (placeholders, case, texts equal to enUS, Latin words in Korean, Russian and Chinese, lines older than their enUS text). Cost: small. A wrong meaning, as in Chinese, is not found.
 - Without a decision: only the candidates listed above get looked at.
 - Recommendation A: you asked for every wrong translation, and the only one found so far was a meaning error that no mechanical check would have caught.
+- **Answer:** A (Krowi, 2026-12-06).
 - Decided by the session, from your rule of 2026-10-24 ("you should be able to fix yourself with the skill"): a translator's objective error (a broken placeholder, a wrong meaning) is fixed in the file and sent to CurseForge, replacing the translator's text. Wording that is only a matter of taste is left as the translator wrote it and listed on the review page.
 
 ## Rollout
