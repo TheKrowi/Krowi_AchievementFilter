@@ -30,6 +30,8 @@
                                  (SettingsPanel:Close, :ExitWithCommit, :ExitWithoutCommit, :Hide,
                                  HideUIPanel(SettingsPanel)): each runs Blizzard's commit and key binding save, or
                                  the panel's OnHide, under the addon's taint; comments are left out
+      dropped-layers   [Error]   no name in Check-Repo.dropped-layers (layers removed because they only renamed or
+                                 reshaped the game's values) in addon code or tests; comments are left out
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
                                  under Features/<Name>/ defines, and a feature names nothing another defines
                                  (addon.* and KrowiAF.* it assigns, KrowiAF_* globals, CreateFrame and XML names);
@@ -654,6 +656,38 @@ foreach ($rel in $ownLuaFiles) {
     }
 }
 Write-Timing 'collections-journal'
+
+# --- dropped-layers: layers removed because they only renamed or reshaped the game's values ------------------------
+# CLAUDE.md, Code style, "Call the game directly" (docs/work/2026-12-06-foreground-cost): a layer between addon code and
+# the game stays only when it carries a rule. Those removed for it are listed in Check-Repo.dropped-layers with what to
+# use instead; any of their names in addon code or tests is an error, so none comes back. Comments are left out. It
+# catches only the names listed, not a new reshaping layer: the review and the CLAUDE.md bullet carry that.
+$droppedFile = Join-Path $PSScriptRoot 'Check-Repo.dropped-layers'
+if (Test-Path $droppedFile) {
+    $dropped = [ordered]@{}
+    foreach ($line in [IO.File]::ReadAllLines($droppedFile)) {
+        if ($line -match '^\s*(#|$)') { continue }
+        $m = [regex]::Match($line, '^(?<name>\S+)\s+(?<instead>.+)$')
+        if ($m.Success) { $dropped[$m.Groups['name'].Value] = $m.Groups['instead'].Value.Trim() }
+    }
+    foreach ($rel in $ownLuaFiles) {
+        $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+        $present = @($dropped.Keys | Where-Object { $text.Contains($_) })
+        if ($present.Count -eq 0) { continue }
+        $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+        $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
+        $lineNo = 0
+        foreach ($code in ($text -split "`r?`n")) {
+            $lineNo++
+            foreach ($name in $present) {
+                if ($code -cmatch ('(?<![\w])' + [regex]::Escape($name) + '(?!\w)')) {
+                    Add-Finding 'dropped-layers' 'Error' $rel $lineNo "'$name' was removed: it only renamed or reshaped the game's values (CLAUDE.md, Code style); use $($dropped[$name]) (.claude/tools/Check-Repo.dropped-layers)"
+                }
+            }
+        }
+    }
+}
+Write-Timing 'dropped-layers'
 
 # --- feature-boundary: the core names no feature, a feature names no other feature ---------------------------------
 # A feature is a folder Features/<Name>/ (docs/work/2026-11-08-feature-split-poc); a skin file Plugins/<Plugin>/<Name>.lua

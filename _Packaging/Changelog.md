@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 - Open Collections Journal setting for the right-click menu's Transmog Sets, to print the set's link in chat instead of opening the window
 
 ### Changed
+- A filter change, a sort by Completion or Points and the data load after login now leave far less memory to clean up, so the addon's memory figure climbs less
 - Event reminders no longer remind you before the Community Feast, Time Rifts, the Superbloom, the Big Dig and Siege on Dragonbane Keep start; the Event Timeline shows when they come
 - With BetterWardrobe on Mists, transmog links in chat now work as they do without this addon
 - Progress bars now show achievements you can earn later in orange, apart from those you can no longer earn in red; the category, Summary and world map tooltips say how many of each

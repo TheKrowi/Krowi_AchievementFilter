@@ -62,6 +62,7 @@ For all new and edited code, without being asked. Files are UTF-8 without BOM, C
 - **Object:** `local myObject = {}`, `myObject.__index = myObject`, `function myObject:New(...)` returning `setmetatable({}, myObject)` after setting it up, methods as `function myObject:DoThing()`.
 - **Forward declarations** (`local Foo, Bar`) at the top of the relevant scope, not of the file unless necessary.
 - Lazy tables with `or {}` (`self.Children = self.Children or {}`); strings joined with `..`; WoW API called directly, no wrappers unless needed, never overridden.
+- **Call the game directly.** A function, table or object between addon code and the game's API stays only when it carries a rule: behaviour (a fallback, a cache, a client difference), a seam a test suite swaps (in game a suite cannot replace a Blizzard global without taint), or one place for a decision several callers share. One that only renames, or reshapes the game's values into a table or object, goes; read the values into locals. A seam kept for a suite only forwards: the game's values unchanged, so in play it costs one call and nothing more. The removed ones are in `.claude/tools/Check-Repo.dropped-layers` (`dropped-layers` rule).
 
 ## Work items and GitHub
 
