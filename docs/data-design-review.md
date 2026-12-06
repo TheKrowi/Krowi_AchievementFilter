@@ -83,6 +83,8 @@ Twelve Shared entries carry Retail-MoP version cutoffs. Seven resolve correctly 
 
 `addon.Util.IsWrathClassic` and `addon.Util.IsCataClassic` are read in ~20 places across `Gui/`, `Options/` and `Plugins/`, and in `Libs/Krowi_Util/Options/Options.lua`. **Neither is defined anywhere.** `Krowi_Util` defines only `IsClassicEra`, `IsBCCClassic`, `IsMistsClassic`, `IsClassicWithAchievements`, `IsTheWarWithin`, `IsMidnight`, `IsMainline`. They have silently evaluated to `nil` since Wrath and Cata were dropped from the TOC, and nothing caught it.
 
+**Rechecked 2026-12-06:** no longer true. Krowi_Util 2.7 restored both flags (docs/work/2026-10-13-wrath-classic-flags), and `IsClassicWithAchievements` is now Wrath, Cata or Mists. Titan Reforged (38002, China, Wrath-based) stays supported, so the `IsWrathClassic` reads are live there; `IsCataClassic` is true on no client the `.toc` lists. Both are still version-number tests, so §3 holds. The state of those reads: `docs/codebase-analysis.md` row 29.
+
 ## 3. Dated breakage
 
 **`lib.IsClassicWithAchievements = lib.IsMistsClassic = (majorVersion == '5')`.** When the Classic line ships major 6, this goes false on a Classic client and every gate that depends on it takes the Retail path. This is not a risk; it is a date.
