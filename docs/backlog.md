@@ -18,11 +18,11 @@ Done:
 1. **Ask before wiping data** (row 35): Krowi_Options [2.2](https://github.com/TheKrowi/Krowi_Options/releases/tag/2.2) ([TheKrowi/Krowi_Options#19](https://github.com/TheKrowi/Krowi_Options/pull/19)), then [docs/work/2026-12-05-ask-before-wiping](work/2026-12-05-ask-before-wiping/) ([#465](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/465)) and Ignore in [docs/work/2026-12-05-data-manager](work/2026-12-05-data-manager/).
 2. **A `filters` suite, then the filter and search bugs** (rows 36, 37, 38, 50, 56's filter part): [docs/work/2026-12-05-filters-suite](work/2026-12-05-filters-suite/) ([#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468)).
 3. **The small window bugs**, two of three: row 39 in the Data Manager split, row 40 in [docs/work/2026-12-05-required-for](work/2026-12-05-required-for/) ([#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467)).
+4. **Three client fixes** (rows 46, 47, 48, with 58): [docs/work/2026-12-06-client-fixes](work/2026-12-06-client-fixes/). The Watch List and Excluded options are translated in esES, esMX, itIT, ptBR and koKR; the full translation sweep of those locales is a work item of its own.
 
 Open, each in its own work folder on its branch until it merges:
 - **The profile switch** (item 3's last part): [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469), built and tested, waiting for Krowi's look on Retail.
-- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-error-isolation/docs/work/2026-12-06-error-isolation/brief.md), unsigned.
-- **Three client fixes** (rows 46, 47, 48, with 58): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-client-fixes/docs/work/2026-12-06-client-fixes/brief.md), unsigned.
+- **Error isolation** (rows 41, 42, 43): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-error-isolation/brief.md), done through [#476](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/476); its in-game runs go with the next release gate (Krowi, 2026-12-06).
 - **The Transmog Sets taint** (row 44): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-transmog-sets-taint/docs/work/2026-12-06-transmog-sets-taint/brief.md), unsigned.
 - **Special categories before the data load** (scope B, below): [brief](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/fix/2026-12-06-early-categories/docs/work/2026-12-06-early-categories/brief.md), unsigned; it builds after #469.
 
@@ -60,12 +60,11 @@ Two weaknesses of the Data Manager's character import, older than this work (its
 - **One reminder per linked set.** The reminders keep one event object per calendar id (`Api/EventDataApi.lua` `AddEventData`), and `GetActiveCalendarEvents` and `GetUpcomingCalendarEvents` (`Features/EventReminders/Data/EventData.lua`) add every id the calendar lists, with no look at `LinkedEventIds`. A row whose calendar shows two of its ids at once gives two pop-ups and two side buttons. No row does today: WoW's Anniversary shows only the year's own holiday (1808 on 2026-11-21, its regional copies hidden, EU's 1587 included), but 2024's 20th had six ids. A guard that skips an event once one of its linked ids is in the list would make it impossible (code review of PR #426).
 ## From the reload-then-Y fix (2026-11-13, docs/work/2026-11-13-window-before-data)
 
-- **Other special categories read before the data load made them** (scope B, noted by Krowi, 2026-11-13). The fix guards only Current Zone. Three more player actions read a special category list that exists only once `addon.SpecialCategories:Load` runs at the end of the login data load (`Data/Data.lua` `PostLoadOnPlayerLogin`), so each would raise "attempt to get length of field ... (a nil value)" when used in the first seconds after a login or reload. None is in a log yet.
-  - the world map button's click: Selected Zone (`Gui/WorldMapButton/WorldMapButtonMixin.lua:25-33`);
-  - the search's "show all results": Search Results (`Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:6-14`);
-  - watch, exclude and track from the right-click menu: Watch List, Excluded, Tracking (`Data/SpecialCategoryAchievements.lua:152-237`).
-
-  Creating every list empty at load would cover all three, but `Options/Layout.lua:67`, `:178` and `Data/SavedData/AchievementData.lua:290` read a missing list as "the window is not loaded yet" (spec, option 3).
+- **Watch, exclude and Character Specific between the special categories and the cache** (found by [docs/work/2026-12-06-early-categories](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-06-early-categories), outside its brief).
+  - What happens: the 2026-12-04 guards (`SavedForLater` in `Data/SpecialCategoryAchievements.lua`, `ReloadWatchedAchievements` in `Data/SavedData/AchievementData.lua`) ask `AreSpecialCategoriesLoaded`. So watching, excluding or Character Specific in the second or two before the cache is built puts the achievement in the tree, and the end of the load (`FinishCacheBuild`'s `LoadData`) puts it in again: every back reference twice (`links=4/2` in the `special` model, probed 2026-12-06).
+  - Effect: the tree shows the achievement once. What the doubled references do on a later unwatch or include is not checked.
+  - Fix: the layout options of 2026-12-06 ask `IsCacheBuilt` for this reason. Moving these three to it, as "shows once loaded", would close it.
+- *Done:* "Other special categories read before the data load made them" (scope B, 2026-11-13). Its three actions were fixed by [3fda6215](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/3fda6215f3ca632d82697f587b5298888db721fe) ([#450](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/450)). What was left (the layout options, a profile switch, the Open Current Zone key, Current Zone on the load state) was fixed by [docs/work/2026-12-06-early-categories](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-06-early-categories).
 
 ## From the dead Collections binding (2026-11-13, docs/work/2026-11-13-dead-collections-binding)
 

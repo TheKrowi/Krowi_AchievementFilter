@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Feature Failed Help"] = "La función {feature} no pudo iniciarse. Por favor, infórmalo junto con los errores de Lua de BugSack."
 L["Clear all Question Character"] = "¿Quitar todos los logros de la {watchList} de este personaje?"
 L["Clear all Question Account"] = "¿Quitar todos los logros de la {watchList} de toda la cuenta?"
 L["Include all Question"] = "¿Volver a incluir todos los logros excluidos?"
@@ -72,6 +73,8 @@ L["Points"] = "Puntos"
 L["Earned By"] = "Conseguido por"
 L["Most progress"] = "Mayor progreso"
 L["Ignore"] = "Ignorar"
+L["Ignore Filters"] = "Ignorar filtros"
+L["Ignore Filters Desc"] = "Ignora todos los filtros y muestra todos los logros en {category}."
 L["Export"] = "Exportar"
 L["Import"] = "Importar"
 L["Are you sure you want to delete character?"] = "¿Seguro que quieres eliminar a {character}? Este personaje se añadirá de nuevo si te conectas con él. Si no quieres ver este personaje, marca la opción {ignore}."
@@ -161,6 +164,12 @@ Aparecerán aquí solas en un momento.]=]
 L["Category list"] = "Lista de categorías"
 L["Category shown temporarily"] = "Esta categoría se seleccionó al hacer clic en el recordatorio del evento {eventName} y se muestra temporalmente porque no tiene logros que coincidan con los filtros establecidos."
 L["Changes need a reload."] = "Los cambios requieren recargar la interfaz."
+L["Character Specific"] = "Por personaje"
+L["Character Specific Desc"] = [=[La {watchList} siempre tiene un registro de toda la cuenta con los logros seguidos en todos los personajes. Si está desactivado, se usa ese registro.
+
+Al activarlo por personaje, todos los personajes que usan el mismo perfil pasan a este modo.
+
+Al desactivarlo, se vuelve a usar la {watchList} de toda la cuenta y se elimina la {watchList} del personaje.]=]
 L["Chat Active Login Desc"] = "Escribe una línea en el chat por cada evento en curso al conectarte."
 L["Chat Active Reload Desc"] = "Escribe una línea en el chat por cada evento en curso al recargar."
 L["Chat Active Start Desc"] = "Escribe una línea en el chat cuando empieza un evento."
@@ -171,6 +180,8 @@ L["Chat Upcoming Login Desc"] = "Escribe una línea en el chat por cada festivid
 L["Chat Upcoming Reload Desc"] = "Escribe una línea en el chat por cada festividad próxima al recargar."
 L["Chat Upcoming Start Desc"] = "Escribe una línea en el chat cuando una festividad pasa a ser próxima mientras juegas."
 L["Choose one of {count} rewards"] = "Elige una de {count} recompensas"
+L["Clear all"] = "Quitar todos"
+L["Clear all Desc"] = "Quita todos los logros de la lista de seguimiento."
 L["Click Modifier"] = "Modificador de clic"
 L["Click Modifier Desc"] = "Mantén pulsada esta tecla y haz clic en un logro para abrirlo en una ventana flotante."
 L["Click modifiers"] = "Modificadores de clic"
@@ -186,6 +197,8 @@ L["Collections"] = "Colecciones"
 L["Comments"] = "Comentarios"
 L["Compact Reminders"] = "Recordatorios compactos"
 L["Compact Reminders Desc"] = "Muestra recordatorios más pequeños con una sola línea de tiempo."
+L["Copy Account Wide to Character"] = "Copiar de la cuenta al personaje"
+L["Copy Account Wide to Character Desc"] = "Copia la {watchList} de toda la cuenta (los logros seguidos por cualquier personaje) a la {watchList} de este personaje. A partir de ahora, este personaje tendrá su propia {watchList}."
 L["Covenant Sanctums"] = "Sagrarios de la curia"
 L["Criteria of"] = "Criterio de"
 L["Criteria on units"] = "Criterios en unidades"
@@ -250,6 +263,7 @@ L["Event Reminders"] = "Recordatorios de eventos"
 L["Event reminders"] = "Recordatorios de eventos"
 L["Every alert"] = "Todas las alertas"
 L["Exclude"] = "Excluir"
+L["Excluded"] = "Excluidos"
 L["Exploration"] = "Exploración"
 L["Eye of the Storm"] = "Ojo de la Tormenta"
 L["Fade After"] = "Desvanecer tras"
@@ -440,6 +454,8 @@ L["In"] = "En"
 L["In instances"] = "En instancias"
 L["In Instances Desc"] = "También los muestra mientras estás en una instancia."
 L["Include"] = "Incluir"
+L["Include all"] = "Incluir todos"
+L["Include all Desc"] = "Incluye todos los logros excluidos."
 L["Invert Reward Preview Vertical Rotation Desc"] = "Inclina el modelo en sentido contrario al arrastrarlo hacia arriba o hacia abajo."
 L["Invert Up and Down When Turning"] = "Invertir arriba y abajo al girar"
 L["Island Expeditions"] = "Expediciones insulares"
@@ -546,6 +562,12 @@ L["Show"] = "Mostrar"
 L["Show Not Obtainable"] = "Mostrar {notObtainable}"
 L["Show Not Obtainable Desc"] = "Muestra u oculta los logros {notObtainable} en la barra de progreso, en naranja los que podrás conseguir más adelante y en rojo los que ya no puedes conseguir."
 L["Show criteria if"] = "Mostrar criterios si"
+L["Show Excluded Category"] = "Mostrar categoría de excluidos"
+L["Show Excluded Category Desc"] = [=[Muestra u oculta la categoría {excluded}.
+
+Si está marcado, la categoría solo se muestra cuando hay logros excluidos y los filtros activos permiten mostrarlos.
+
+Si no está marcado, la categoría siempre está oculta, y los filtros también.]=]
 L["Show Guide Icon"] = "Mostrar icono"
 L["Show Guide Icon Desc"] = "Muestra un icono en un logro con guía. Al hacer clic se abre la guía en un panel junto al logro, con un botón para cada punto de ruta."
 L["Show Guide in Expanded Achievement"] = "Mostrar en el logro seleccionado"
@@ -564,6 +586,10 @@ L["Show placeholders"] = "Mostrar marcadores"
 L["Show Reward Preview on Mouseover Desc"] = "Abre la vista previa cuando el ratón está sobre el icono y la cierra cuando el ratón se aparta. Haz clic en el icono para mantener la vista previa abierta y moverla."
 L["Show Samples"] = "Mostrar ejemplos"
 L["Show Samples Desc"] = "Muestra ventanas emergentes de ejemplo donde aparecen las reales. Pasa el ratón por encima de una o haz clic derecho para cerrarla."
+L["Show Sub Categories"] = "Mostrar subcategorías"
+L["Show Sub Categories Desc"] = [=[Muestra u oculta las subcategorías.
+
+Si está marcado, los logros se colocan en sus subcategorías originales en lugar de todos juntos en la única categoría {category}.]=]
 L["Shown in the tooltip"] = "Se muestra en la descripción emergente"
 L["Side Buttons Beside"] = "Botones laterales junto a"
 L["Side Buttons Beside Desc"] = "Elige la ventana junto a la que se colocan los botones laterales."
@@ -587,6 +613,7 @@ L["Stopped tracking completed achievement"] = "Se ha dejado de seguir un logro c
 L["Style"] = "Estilo"
 L["Style and icons"] = "Estilo e iconos"
 L["Tab strip"] = "Barra de pestañas"
+L["Tabs"] = "Pestañas"
 L["Tabs and their order"] = "Pestañas y su orden"
 L["Tailoring"] = "Sastrería"
 L["Talebound"] = "Vinculado a los cuentos"

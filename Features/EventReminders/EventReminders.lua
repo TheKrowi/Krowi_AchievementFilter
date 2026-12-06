@@ -55,10 +55,17 @@ local function OnEvent(self, event, arg1, arg2)
 end
 
 -- At ADDON_LOADED, after the options load (Features.lua StartAll): the pop-ups' own alert container before the login
--- events it waits for, the listener for the login and the calendar, the side buttons on the world map (the achievement
--- window's wait for AfterAchievementUI) and the watcher's log in the Data Manager
+-- events it waits for, the side buttons on the world map (the achievement window's wait for AfterAchievementUI), the
+-- watcher's log in the Data Manager, the event timeline, and last the listener for the login and the calendar, which
+-- acts on its own: a start that fails before it leaves no pop-up running (.claude/rules/features.md)
 local function Start()
     addon.Gui.EventReminderAlertSystem:Load()
+    addon.Gui.EventReminderSideButtonSystem:Load()
+    addon.Slots.DataManagerTabs.Add(eventReminders.EventObserver.DataManagerTab)
+    -- the event timeline (Timeline/; docs/work/2026-12-05-event-timeline): its slash command and the minimap icon's
+    -- Shift click; the window itself is made at its first open
+    eventReminders.Timeline.Load()
+    addon.Slots.IconClicks.Add({Modifier = "Shift", Label = addon.L["Icon Shift Left click"], Run = eventReminders.Timeline.Open})
     local listener = CreateFrame("Frame")
     eventReminders.Listener = listener
     listener:SetScript("OnEvent", OnEvent)
@@ -68,12 +75,6 @@ local function Start()
     else
         listener:RegisterEvent("ADDON_LOADED")
     end
-    addon.Gui.EventReminderSideButtonSystem:Load()
-    addon.Slots.DataManagerTabs.Add(eventReminders.EventObserver.DataManagerTab)
-    -- the event timeline (Timeline/; docs/work/2026-12-05-event-timeline): its slash command and the minimap icon's
-    -- Shift click; the window itself is made at its first open
-    eventReminders.Timeline.Load()
-    addon.Slots.IconClicks.Add({Modifier = "Shift", Label = addon.L["Icon Shift Left click"], Run = eventReminders.Timeline.Open})
 end
 
 -- The side buttons on the achievement window, once it exists; Load left them unloaded when it was their anchor. The

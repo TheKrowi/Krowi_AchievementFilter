@@ -33,10 +33,11 @@ local menu = addon.Tests.Menu
 -- Open: open the menu of that achievement as the openers do, and record whether a menu was built
 -- Picture: load each picture of the row's menu button (RowButtonArt, Features/RightClickMenu/RowButton.lua) and record
 --   whether all of them load; no achievement is involved
+-- Wowhead: read the site path of that achievement's Wowhead link (WowheadPath below)
 -- Recorded / Target: "error" when building raises; otherwise an entry's "enabled" or "disabled", followed by
 --   " placeholder" when the game does not know the id and the text starts with the placeholder name
 --   addon.GetAchievementInfo gives it, and " missing" when the text ends with "(Missing)"; a menu's title "untitled",
---   "placeholder" or "name"; an open's "menu" or "no menu"; a picture's "picture" or "no picture"
+--   "placeholder" or "name"; an open's "menu" or "no menu"; a picture's "picture" or "no picture"; a Wowhead link's path
 -- RecordedClassic / TargetClassic: the values on the clients without Retail's interface, where they differ
 -- The "(Missing)" entry stayed enabled before the 2026-10-13 fix (verified in game on Retail 12.1.0 and Classic 5.5.4 on
 -- 2026-10-11, linking to 49); it now passes isEnabled = false
@@ -66,7 +67,13 @@ menu.Scenarios = {
     -- Mists does not have ("no picture", SetTexture true and file id nil, verified in game on Mists 5.5.4 on 2026-11-09);
     -- the clients without Retail's interface now take their own quest tracker's button
     {Name = "row-button-picture", Picture = true,
-        Recorded = "picture", Target = "picture"}
+        Recorded = "picture", Target = "picture"},
+    -- The Wowhead entry's link (docs/work/2026-12-06-client-fixes, row 48 of docs/codebase-analysis.md): WowheadLink.lua
+    -- gave Titan wotlk/ and a Cata client cata/, and Mists nothing, so Mists opened Retail's page; Wowhead serves Mists
+    -- Classic at /mop-classic/ (fetched 2026-12-06). Before the fix "retail" on Mists (headlessly on 2026-12-06); Mists now
+    -- gets mop-classic/
+    {Name = "wowhead-link", Id = 6, Wowhead = true,
+        Recorded = "retail", Target = "retail", RecordedClassic = "mop-classic", TargetClassic = "mop-classic"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -131,6 +138,46 @@ local function DescribePicture(env, scenario, observations)
     return got
 end
 
+-- The site path of the Wowhead entry's link, between wowhead.com/ and achievement=: "retail" when there is none, else
+-- the expansion's ("mop-classic", "wotlk"); "no entry" when no section made a Wowhead entry. The menu's sections run
+-- into a recorder that keeps only the entries' texts and functions, so no menu is built; the Wowhead entry's function then
+-- runs with Krowi_PopupDialog_2's ShowExternalLink swapped for one that keeps the link, put back right after, so no
+-- popup shows. The sections' own errors are left out: only the Wowhead entry is read
+local function WowheadPath(id)
+    local achievement = addon.Data.Achievements[id]
+    local entries = {}
+    local recorder = setmetatable({}, {__index = function() return function() return {} end end})
+    function recorder.CreateButtonAndAdd(_, _, text, func)
+        entries[text] = func
+        return {}
+    end
+    for _, section in ipairs(addon.Gui.RightClickMenu.AchievementMenu.Sections) do
+        local checked, add = pcall(section.CheckAdd, section, achievement)
+        if checked and add then
+            pcall(section.Add, section, {}, achievement, recorder)
+        end
+    end
+    local open = entries[addon.L["Wowhead"]]
+    if not open then
+        return "no entry"
+    end
+    local popup = LibStub("Krowi_PopupDialog_2")
+    local show, link = popup.ShowExternalLink, nil
+    popup.ShowExternalLink = function(url)
+        link = url
+    end
+    local ok, problem = pcall(open)
+    popup.ShowExternalLink = show
+    if not ok then
+        error(problem, 0)
+    end
+    local path = type(link) == "string" and link:match("wowhead%.com/(.-)achievement=")
+    if not path then
+        return "no link"
+    end
+    return path == "" and "retail" or (path:gsub("/$", ""))
+end
+
 -- env: Find(kind) -> id, note[, cleanup] or nil, reason; Build(id) -> root; BuildMenu(id) -> root;
 -- Open(id) -> "menu" or "no menu"; ReadEntry(root) -> enabled, text or nil, reason; ReadTitle(root) -> text;
 -- HasPicture(file) -> loaded, note
@@ -152,14 +199,14 @@ local function RunScenario(env, scenario, observations)
     end
     local got
     if id then
-        local built, root = pcall(scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
+        local built, root = pcall(scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
         if cleanup then -- before anything else can raise, so a stand-in never stays registered
             cleanup()
         end
         if not built then
             got = "error"
             tinsert(observations, scenario.Name .. " " .. DescribeError(root))
-        elseif scenario.Open then
+        elseif scenario.Open or scenario.Wowhead then
             got = root
         elseif scenario.Menu then
             got = DescribeTitle(id, env.ReadTitle(root))

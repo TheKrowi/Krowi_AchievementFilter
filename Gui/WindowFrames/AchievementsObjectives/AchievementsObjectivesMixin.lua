@@ -37,6 +37,9 @@ KrowiAF_AchievementsObjectivesMixin = {
 }
 
 local defaultMetaWidth
+-- One row of meta achievements, Retail's ACHIEVEMENTBUTTON_METAROWHEIGHT on every client. Blizzard's global is left alone:
+-- Mists sets it to 14 for its own layout, which the addon's 28 doubled (docs/work/2026-12-06-client-fixes)
+local metaRowHeight = 28
 function KrowiAF_AchievementsObjectivesMixin:OnLoad()
 	-- Per-instance caches: multiple objectives frames can exist at once (main list singleton + popouts)
 	self.criteriaTable, self.progressBarTable, self.miniTable, self.metaCriteriaTable = {}, {}, {}, {}
@@ -395,7 +398,7 @@ local function SetMetaPoints(self, numMetas, offset)
 		meta = self:GetMeta(i)
 		meta:SetWidth(width)
 		meta:ClearAllPoints()
-		meta:SetPoint("TOPLEFT", self, "TOPLEFT", (position - 1) * width, -(numRows - 1) * ACHIEVEMENTBUTTON_METAROWHEIGHT - offset)
+		meta:SetPoint("TOPLEFT", self, "TOPLEFT", (position - 1) * width, -(numRows - 1) * metaRowHeight - offset)
 	end
 	local top = self:GetMeta(1):GetTop()
 	local bottom = self:GetMeta(numMetas):GetBottom()

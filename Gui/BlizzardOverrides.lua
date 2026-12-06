@@ -188,7 +188,13 @@ end
 
 function addon.HookFunctions()
     if addon.Util.IsClassicWithAchievements then
-        hooksecurefunc("PanelTemplates_SetTab", AchievementFrame_SetTabs)
+        -- Every tabbed window calls it (Character, Friends, Talents, ...); only the achievement window's tabs are ours
+        -- (docs/work/2026-12-06-client-fixes)
+        hooksecurefunc("PanelTemplates_SetTab", function(frame)
+            if frame == AchievementFrame then
+                addon.Gui:ShowHideTabs()
+            end
+        end)
     end
 
     if addon.Util.IsModern then

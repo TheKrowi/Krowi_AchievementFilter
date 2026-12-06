@@ -237,17 +237,26 @@ function model.ChangedCount(sectionId)
     return count
 end
 
--- Returns true when an option it set back needs a reload (the window's reload bar)
+-- Returns true when an option it set back needs a reload (the window's reload bar). A row whose check or reset raises
+-- is reported to the game's error handler and the other rows still reset (docs/work/2026-12-06-error-isolation).
+local resetOption
+local function ResetOptionIsChanged() return resetOption:IsChanged() end
+local function ResetOptionReset() resetOption:Reset() end
+local function ResetOptionNeedsReload() return resetOption:GetNeedsReload() end
+
 function model.ResetSection(sectionId)
     local needsReload = false
     for _, option in ipairs(model.SectionOptions(sectionId)) do
+        resetOption = option
         local ok, changed = false, false
-        if Settable(option) then ok, changed = pcall(option.IsChanged, option) end
+        if Settable(option) then ok, changed = xpcall(ResetOptionIsChanged, CallErrorHandler) end
         if ok and changed then
-            pcall(option.Reset, option)
-            if option:GetNeedsReload() then needsReload = true end
+            xpcall(ResetOptionReset, CallErrorHandler) -- a reset that raised may still have stored the default
+            local reloadOk, reload = xpcall(ResetOptionNeedsReload, CallErrorHandler)
+            if reloadOk and reload then needsReload = true end
         end
     end
+    resetOption = nil
     return needsReload
 end
 
