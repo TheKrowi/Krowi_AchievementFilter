@@ -1,6 +1,6 @@
 # Brief: three one-line client fixes, and the Watch List and Excluded options in every language
 Asked by Krowi (maintainer), 2026-12-04, through the deep dive's work item 5 ([docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md), "Three one-line client fixes"); row 58 added on 2026-12-06 by the rebuild-plan session. Source: rows [46](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L703), [47](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L704), [48](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L705) and [58](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md?plain=1#L715) of `docs/codebase-analysis.md`; the deep dive ([KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)); row 58 from the code review of [docs/work/2026-12-05-ask-before-wiping](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-05-ask-before-wiping).
-Status: draft
+Status: signed (Krowi, 2026-12-06)
 
 ## What you want and why
 
@@ -109,7 +109,7 @@ D3 B's other lines (esMX the same as esES; "has it" where the file already trans
 
 - **`Excluded` is more than an option text:** it is the Excluded category's name in the achievement window (`Data/SpecialCategories.lua:146`), the filter menu's checkbox (`FilterButtonMixin.lua:175`), the Help page's term and the chat line of an early include. In esES, esMX, itIT, ptBR and koKR all of those change from English to the word above; nothing saved holds the name. `Tabs` is also the filter menu's title and the Tabs options page's name.
 - Words chosen: "seguidos" and "osservate" and "observadas" follow each file's Watch List (seguimiento, osservazione, observação); Korean keeps the file's own 워치리스트 inside `{watchList}` and uses 캐릭터, the spelling of its newer lines (older ones write 케릭터); the enUS typo "it's own" is not carried over.
-- **Answer:** (open)
+- **Answer:** both tables as drafted, the Chinese button 全部显示 / 全部顯示 (Krowi, 2026-12-06).
 
 **Decided by the session:**
 - **Row 48 is not a decision for you:** the outcome is one URL and Wowhead's path is checked. `elseif addon.Util.IsMistsClassic then expansion = "mop-classic/"`. The `cata/` branch stays: it is right for a Cata client, Krowi_Util still defines the flag, and removing it changes nothing a player sees. Titan keeps `wotlk/`, Wowhead's Wrath Classic path; whether Wowhead has Titan's own changes is unknown and out of scope.
