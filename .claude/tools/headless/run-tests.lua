@@ -728,9 +728,16 @@ suites.navigation = function(c)
     achievementFrame.Header = NewBlizzardFrame(nil, achievementFrame)
     achievementFrame.Header.Title = NewBlizzardFrame(nil, achievementFrame.Header)
     achievementFrame.Header.Title:SetText(env.ACHIEVEMENT_TITLE)
+    -- Blizzard's categories frame keeps its own width; its edges are fixed numbers of the model (the layout scenarios
+    -- measure against KAF's list, anchored on it, so only the differences count)
+    local blizzardCategories = NewBlizzardFrame("AchievementFrameCategories", achievementFrame)
+    rawset(blizzardCategories, "_modelLeft", 21)
+    rawset(blizzardCategories, "_modelRight", 196)
     if isRetail then -- 12.1: the HeaderDetails strip with Back and the Filters frame
         local details = NewBlizzardFrame(nil, achievementFrame)
         achievementFrame.HeaderDetails = details
+        details:SetPoint("TOPLEFT", blizzardCategories, "TOPRIGHT", 23, 0) -- Mainline Blizzard_AchievementUI.xml, HeaderDetails
+        details:SetPoint("BOTTOMRIGHT", achievementFrame, "TOPRIGHT", -23, -57)
         details.Back = env.CreateFrame("Button", nil, details)
         details.Filters = NewBlizzardFrame(nil, details)
         details.Filters.FilterDropdown = NewBlizzardFrame(nil, details.Filters)
@@ -837,7 +844,13 @@ suites.navigation = function(c)
     for _, key in ipairs({ "AchievementFrameHeader", "AchievementsObjectives", "EventReminderSideButtonSystem", "Calendar" }) do
         gui[key] = { Load = noop }
     end
-    gui.CategoriesFrame = { Load = function() FakeSubFrame("KrowiAF_CategoriesFrame").SetRightPoint = noop end }
+    gui.CategoriesFrame = { Load = function() -- CategoriesFrame.lua's anchors and CategoriesFrameMixin:SetRightPoint
+        local frame = FakeSubFrame("KrowiAF_CategoriesFrame")
+        frame:SetPoint("TOPLEFT", blizzardCategories, "TOPLEFT", 0, 0)
+        frame.SetRightPoint = function(self)
+            self:SetPoint("RIGHT", blizzardCategories, "RIGHT", addon.Settings.Get("window.categoriesFrameWidthOffset"), 0)
+        end
+    end }
     gui.AchievementsFrame = { Load = function() FakeSubFrame("KrowiAF_AchievementsFrame").Update = noop end }
     gui.SummaryFrame = { Load = function() FakeSubFrame("KrowiAF_SummaryFrame") end }
     gui.FilterButton = { Load = function() FakeSubFrame("KrowiAF_AchievementFrameFilterButton") end }
@@ -869,6 +882,41 @@ suites.navigation = function(c)
                 nextButton:Show()
             end
         end
+    end
+    function headless.GetCategoriesWidthOffset() return addon.Settings.Get("window.categoriesFrameWidthOffset") end
+    function headless.SetCategoriesWidthOffset(value) -- what Options/Layout.lua's listener on the setting does
+        addon.Settings.Set("window.categoriesFrameWidthOffset", value)
+        if gui.SelectedTab then gui:SetAchievementFrameWidth() end
+    end
+    -- The horizontal place of a frame's LEFT or RIGHT edge, through its points as the game resolves them: the newest point
+    -- on that side, else the other side and the width, else the model's fixed edges
+    local horizontal = { LEFT = "LEFT", TOPLEFT = "LEFT", BOTTOMLEFT = "LEFT", RIGHT = "RIGHT", TOPRIGHT = "RIGHT", BOTTOMRIGHT = "RIGHT" }
+    local function EdgeX(frame, side)
+        local fixed = rawget(frame, side == "LEFT" and "_modelLeft" or "_modelRight")
+        if fixed then return fixed end
+        local points = rawget(frame, "_points") or {}
+        for index = #points, 1, -1 do
+            local point, relativeTo, relativePoint, x = unpack(points[index])
+            if type(relativeTo) == "table" and horizontal[point] == side then
+                local base = EdgeX(relativeTo, horizontal[relativePoint or point] or side)
+                return base and base + (type(x) == "number" and x or 0)
+            end
+        end
+        local width = frame:GetWidth()
+        if width > 0 then
+            local other = EdgeX(frame, side == "LEFT" and "RIGHT" or "LEFT")
+            return other and (side == "LEFT" and other - width or other + width)
+        end
+    end
+    function headless.ArrowGap()
+        local left = EdgeX(env.KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "LEFT")
+        local right = EdgeX(env.KrowiAF_CategoriesFrame, "RIGHT")
+        if not left or not right then return nil, "the model cannot place the back arrow or the categories list" end
+        return left - right
+    end
+    function headless.ArrowsInHeader()
+        local _, relativeTo = env.KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:GetPoint(1)
+        return relativeTo ~= nil and relativeTo == achievementFrame.Header.PointBorder
     end
     function headless.IsVisible(key)
         if key == "Back" then return achievementFrame.HeaderDetails ~= nil and achievementFrame.HeaderDetails.Back:IsVisible() end

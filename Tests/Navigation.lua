@@ -185,6 +185,74 @@ navigation.HookScenarios = {
     {Name = "statistics-keeps-personal-look", Measure = "look", Tabs = {"Addon"}, Click = "Statistics", Recorded = "personal", Target = "personal"}
 }
 
+-- Where the arrows sit against the categories list at a Categories width offset (docs/work/2026-12-06-history-arrows-offset).
+-- A scenario sets window.categoriesFrameWidthOffset through the settings store, with the addon's tab open (the change applies
+-- live, through Options/Layout.lua's listener, as the slider and a profile switch do) or, with BeforeOpen, while the window
+-- is closed (as after a /reload: the tab applies the width when it opens). It measures the gap from the list's right edge to
+-- the back arrow's left edge, rounded to whole pixels, and puts the player's offset back. On Retail the arrows hung off
+-- Blizzard's HeaderDetails strip, whose left edge follows Blizzard's own categories frame, not KAF's wider list, so the gap
+-- was 53 - offset: 3 at the default 50, the arrows over the list at 157 (Krowi, in game on Retail, 2026-12-06). Target
+-- (Krowi, 2026-12-06): 3 at every offset, the arrows moving with the list as the search box and filter button do. Classic
+-- has no strip: its arrows sit in the header next to the points at any offset, and there a scenario reads "header" when
+-- the forward arrow still hangs on the points' border
+navigation.LayoutScenarios = {
+    {Name = "arrows-beside-list-offset-50", Offset = 50, Recorded = 3, Target = 3},
+    {Name = "arrows-beside-list-offset-157", Offset = 157, Recorded = -104, Target = 3},
+    {Name = "arrows-beside-list-offset-250", Offset = 250, Recorded = -197, Target = 3},
+    {Name = "arrows-beside-list-offset-minus-125", Offset = -125, Recorded = 178, Target = 3},
+    {Name = "arrows-beside-list-offset-157-before-open", Offset = 157, BeforeOpen = true, Recorded = -104, Target = 3}
+}
+
+-- env: GetCategoriesWidthOffset(), SetCategoriesWidthOffset(value), ArrowGap() -> gap in pixels, or nil and a reason;
+-- ArrowsInHeader() (Classic)
+local function RunLayoutScenario(env, scenario, isRetail, setupProblem)
+    local recorded = isRetail and scenario.Recorded or "header"
+    local target = isRetail and scenario.Target or "header"
+    local blocked = setupProblem
+    local got
+    if not blocked then
+        local original = env.GetCategoriesWidthOffset()
+        env.Reset()
+        if scenario.BeforeOpen then
+            env.SetCategoriesWidthOffset(scenario.Offset)
+        end
+        local selected, reason = env.SelectTab("Addon")
+        if not selected then
+            blocked = "cannot select Addon" .. (reason and (": " .. reason) or "")
+        else
+            if not scenario.BeforeOpen then
+                env.SetCategoriesWidthOffset(scenario.Offset)
+            end
+            if not isRetail then
+                got = env.ArrowsInHeader() and "header" or "elsewhere"
+            else
+                local gap, problem = env.ArrowGap()
+                if gap then
+                    got = math.floor(gap + 0.5)
+                else
+                    blocked = problem
+                end
+            end
+        end
+        env.SetCategoriesWidthOffset(original)
+    end
+
+    local status, targetMet, tail
+    if blocked then
+        status, tail = "SKIP", blocked
+    else
+        status = got == recorded and "PASS" or "FAIL"
+        targetMet = got == target
+        tail = ("got=%s target=%s %s"):format(tostring(got), tostring(target), targetMet and "met" or "open")
+    end
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        Line = ("navigation/%s: %s offset=%d%s recorded=%s %s"):format(scenario.Name, status, scenario.Offset, scenario.BeforeOpen and " before-open" or "", tostring(recorded), tail)
+    }
+end
+
 -- The method is replaced on the factory, the addon's own table, and whatever was there (a skin's hook on it included) is
 -- put back before the count is read or an error raised
 local function CountTabUpdates(env, tabKey)
@@ -259,6 +327,9 @@ function navigation.Run(env)
     end
     for _, scenario in ipairs(navigation.HookScenarios) do
         tinsert(results, RunHookScenario(env, scenario, setupProblem))
+    end
+    for _, scenario in ipairs(navigation.LayoutScenarios) do
+        tinsert(results, RunLayoutScenario(env, scenario, isRetail, setupProblem))
     end
     if ready then
         env.Teardown()
@@ -347,6 +418,34 @@ function gameEnv.IsVisible(key)
     end
     local prevButton, nextButton = Arrows()
     return prevButton:IsVisible() or nextButton:IsVisible()
+end
+
+function gameEnv.GetCategoriesWidthOffset()
+    return addon.Settings.Get("window.categoriesFrameWidthOffset")
+end
+
+function gameEnv.SetCategoriesWidthOffset(value)
+    addon.Settings.Set("window.categoriesFrameWidthOffset", value) -- Options/Layout.lua's listener applies it to an open tab
+end
+
+-- The arrows' height against Blizzard's strip goes to the observations: the fix moves them sideways only
+function gameEnv.ArrowGap()
+    local prevButton = Arrows()
+    local left, right = prevButton:GetLeft(), KrowiAF_CategoriesFrame:GetRight()
+    if not left or not right then
+        return nil, "the back arrow or the categories list has no place on screen"
+    end
+    local details = AchievementFrame.HeaderDetails
+    local _, arrowY = prevButton:GetCenter()
+    local _, stripY = details:GetCenter()
+    tinsert(observations, ("offset %d: back arrow %.1f px above the strip's middle"):format(addon.Settings.Get("window.categoriesFrameWidthOffset"), arrowY - stripY))
+    return left - right
+end
+
+function gameEnv.ArrowsInHeader()
+    local _, nextButton = Arrows()
+    local _, relativeTo = nextButton:GetPoint(1)
+    return relativeTo ~= nil and relativeTo == AchievementFrame.Header.PointBorder
 end
 
 -- The first id from 1 up that neither the game nor the addon knows, in a record on the category of achievement 6, which
