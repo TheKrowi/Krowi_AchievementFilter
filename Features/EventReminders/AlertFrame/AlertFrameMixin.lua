@@ -18,18 +18,27 @@ function KrowiAF_EventReminderAlertFrameMixin:OnLeave()
     self:HideGameTooltip()
 end
 
-function KrowiAF_EventReminderAlertFrameMixin:HandleLeftClick()
+-- An event's category in KAF's window, shown even where the filters would hide it: the left click of a pop-up, a side
+-- button and a bar of the event timeline (Timeline/Timeline.lua); name is the event's, for the note over an empty category
+function addon.EventReminders.ShowCategory(category, name)
+    if not category then
+        return
+    end
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
 
-    local category = KrowiAF_SelectCategory(self.Event.Category)
-    if category.NumOfAch == 0 then
+    local shown = KrowiAF_SelectCategory(category)
+    if shown.NumOfAch == 0 then
         KrowiAF_AchievementsFrame.Text:Show()
-        local eventDetails = self.Event.EventDetails or self.Event.UpcomingEventDetails
-        KrowiAF_AchievementsFrame.Text:SetText(addon.L["Category shown temporarily"]:K_ReplaceVars(eventDetails.Name))
+        KrowiAF_AchievementsFrame.Text:SetText(addon.L["Category shown temporarily"]:K_ReplaceVars(name or ""))
     end
+end
+
+function KrowiAF_EventReminderAlertFrameMixin:HandleLeftClick()
+    local eventDetails = self.Event.EventDetails or self.Event.UpcomingEventDetails
+    addon.EventReminders.ShowCategory(self.Event.Category, eventDetails and eventDetails.Name or self.Event.Name)
 end
 
 function KrowiAF_EventReminderAlertFrameMixin:OnClick(button, down)

@@ -243,7 +243,8 @@ function eventObserver.Start()
     eventObserver.RunOnce()
 end
 
--- [[ The log on the Data Manager's second tab (Gui/DataManager/Frame/FrameMixin.lua) ]] --
+-- [[ The log in the Data Manager's section, a debug row that opens it read-only in the core's text window
+-- (Features/DataManager/Options.lua, Gui/TextFrame/) ]] --
 
 local regionNames = {[1] = "the US", [2] = "Korea and Taiwan", [3] = "Europe", [4] = "Taiwan", [5] = "China"}
 local shownPerFamily = 12 -- the newest observations listed per family; all 64 stay in the saved data
@@ -299,7 +300,7 @@ function eventObserver.GetLog()
     return eventObserver.FormatLog(Store(), source.Region())
 end
 
--- The log's tab in the Data Manager (Slots.lua, DataManagerTabs), which the feature adds when it starts
+-- The log's row in the Data Manager's section (Slots.lua, DataManagerTabs), which the feature adds when it starts
 -- (EventReminders.lua)
 eventObserver.DataManagerTab = {Order = 10, Name = addon.L["Event Reminders"], GetText = eventObserver.GetLog}
 
