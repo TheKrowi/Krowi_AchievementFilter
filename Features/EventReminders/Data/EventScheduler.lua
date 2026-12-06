@@ -137,12 +137,18 @@ local function IsPending(now)
     return pendingSince and now - pendingSince < requestEvery
 end
 
--- Every call into C_EventScheduler goes through here, so an EVENT_SCHEDULER_UPDATE fired inside it is seen (OnEvent)
+-- Every call into C_EventScheduler goes through here, so an EVENT_SCHEDULER_UPDATE fired inside it is seen (OnEvent). A
+-- call that raises reads as no data; it is Blizzard's API failing, not the addon's bug, so it prints in debug mode only,
+-- at most once per request (requestEvery; docs/work/2026-12-06-error-isolation)
 local function CallScheduler(func)
     inSchedulerCall = true
     local ok, result = pcall(func)
     inSchedulerCall = nil
-    return ok and result or nil
+    if not ok then
+        addon.Diagnostics.Debug("Event scheduler: a call raised, read as no data: " .. tostring(result))
+        return nil
+    end
+    return result
 end
 
 local function Read(now)

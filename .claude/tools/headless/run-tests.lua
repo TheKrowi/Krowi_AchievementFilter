@@ -3052,7 +3052,19 @@ local isolationScenarios = {
     {Name = "row-modifier-error", Recorded = "took=true second=yes handler=1", Target = "took=true second=yes handler=1"},
     -- the transmog section on a set whose primary appearances the client does not return (MayReturnNothing): the
     -- handler's calls, whether GET_ITEM_INFO_RECEIVED stays registered, and what the next item event resumes
-    {Name = "transmog-unknown-set", Recorded = "handler=0 registered=yes next=dead", Target = "handler=0 registered=no next=none"},
+    {Name = "transmog-unknown-set", Recorded = "handler=0 registered=no next=none", Target = "handler=0 registered=no next=none"},
+    -- the same section when the set's lookup itself raises: the error reaches the handler and the event is released
+    {Name = "transmog-error", Recorded = "handler=1 registered=no next=none", Target = "handler=1 registered=no next=none"},
+    -- a section's Defaults button over four rows: the first's reset raises, the second's check raises, the third's reload
+    -- check raises, the fourth needs a reload: the rows reset, the reload answer (or whether an error left it), the
+    -- handler's calls (Options/Window/Model.lua ResetSection)
+    {Name = "defaults-reset-error", Recorded = "done=3,4 reload=yes handler=3", Target = "done=3,4 reload=yes handler=3"},
+    -- an option whose get raises with the settings at their defaults, asked twice: whether it has a default, the debug
+    -- lines (Options/Window/Source.lua ComputeDefault)
+    {Name = "computed-default-error", Recorded = "default=no debug=1", Target = "default=no debug=1"},
+    -- a read of Blizzard's event scheduler whose call raises: what the read returns, the debug lines
+    -- (Features/EventReminders/Data/EventScheduler.lua CallScheduler)
+    {Name = "scheduler-call-error", Recorded = "read=false debug=1", Target = "read=false debug=1"},
 }
 
 suites.isolation = function(c)
@@ -3124,10 +3136,11 @@ suites.isolation = function(c)
         return r
     end
 
-    local function Transmog()
+    local function Transmog(getPrimary)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
         local r = { handled = 0 }
+        env.debugstack = function() return "stack" end
         local helper
         env.CreateFrame = function()
             local events, scripts = {}, {}
@@ -3145,7 +3158,7 @@ suites.isolation = function(c)
         local function NoOp() end
         env.Krowi_Tooltip = { AddLine = NoOp, AddDoubleLine = NoOp, GetOwner = function() return owner end, SetOwner = NoOp,
             NumLines = function() return 0 end, Show = NoOp }
-        env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = function() return nil end }
+        env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = getPrimary or function() return nil end }
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Gui = { AchievementTooltip = { Sections = {} } }
         addon.GetUsableSets = function(ids) return ids end
@@ -3215,7 +3228,68 @@ suites.isolation = function(c)
             local ok, took = pcall(slots.RowModifiers.Handle, {})
             return ("took=%s second=%s handler=%d"):format(ok and tostring(took) or "error", second and "yes" or "no", r.handled)
         end,
-        ["transmog-unknown-set"] = Transmog,
+        ["transmog-unknown-set"] = function() return Transmog() end,
+        ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
+        ["defaults-reset-error"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local handled, done = 0, {}
+            env.CallErrorHandler = function(err) handled = handled + 1 return err end
+            local function Option(id, t)
+                return { Id = id, Node = {}, Type = "toggle", Entry = {},
+                    CanSet = function() return true end,
+                    IsChanged = function() if t.Changed == "raise" then error("forced failure in a check") end return true end,
+                    Reset = function() if t.Reset == "raise" then error("forced failure in a reset") end done[#done + 1] = id end,
+                    GetNeedsReload = function() if t.Reload == "raise" then error("forced failure in a reload check") end return t.Reload == true end }
+            end
+            local rows = { Option(1, { Reset = "raise" }), Option(2, { Changed = "raise" }), Option(3, { Reload = "raise" }), Option(4, { Reload = true }) }
+            local elements = {}
+            for i, option in ipairs(rows) do elements[i] = { Option = option } end
+            addon.Options = { Window = { Source = { Section = function() return {} end, Elements = function() return elements end } } }
+            client.loadAddonFile("Options/Window/Model.lua")
+            local ok, reload = pcall(addon.Options.Window.Model.ResetSection, "Section")
+            local doneText = {}
+            for i, id in ipairs(done) do doneText[i] = tostring(id) end
+            return ("done=%s reload=%s handler=%d"):format(table.concat(doneText, ","), ok and (reload and "yes" or "no") or "escaped", handled)
+        end,
+        ["computed-default-error"] = function()
+            local client = BuildClient(c.client)
+            local addon = client.addon
+            local debug = 0
+            addon.Diagnostics = { Debug = function() debug = debug + 1 end }
+            addon.Settings = { WithDefaults = function(fn, ...)
+                local ok, a, b = pcall(fn, ...)
+                if not ok then error(a, 0) end
+                return true, a, b
+            end }
+            addon.Options = { Window = {} }
+            client.loadAddonFile("Options/Window/Source.lua")
+            local option = setmetatable({ Id = "Test.args.Option", Type = "toggle", Entry = {},
+                Chain = { { get = function() error("forced failure in a get") end, set = function() end } } }, addon.Options.Window.OptionMixin)
+            local hasDefault = option:GetDefault()
+            option:GetDefault()
+            return ("default=%s debug=%d"):format(hasDefault and "yes" or "no", debug)
+        end,
+        ["scheduler-call-error"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local debug = 0
+            addon.Diagnostics = { Debug = function() debug = debug + 1 end }
+            env.KrowiAF = env.KrowiAF or {}
+            env.KrowiAF.Enum = { EventType = { World = 1 }, EventSource = { Scheduler = 2 } }
+            addon.EventReminders = {}
+            addon.LoadState = { AreSpecialCategoriesLoaded = function() return true end }
+            addon.Data = { Events = { [1] = { [100] = { Source = 2 } } } }
+            client.loadAddonFile("Features/EventReminders/Data/EventScheduler.lua")
+            local scheduler = addon.EventReminders.EventScheduler
+            local function No() return false end
+            scheduler.UseSourceForTest({ Available = function() return true end, HasData = function() return true end,
+                GetScheduledEvents = function() error("forced failure in the scheduler") end, RequestEvents = function() end,
+                InCombat = No, MapShown = No, Now = function() return 0 end, PoiName = function() end, Report = function() end })
+            local read = scheduler.ReadForTest()
+            scheduler.UseSourceForTest(nil)
+            return ("read=%s debug=%d"):format(tostring(read), debug)
+        end,
     }
     local results = {}
     for _, scenario in ipairs(isolationScenarios) do
