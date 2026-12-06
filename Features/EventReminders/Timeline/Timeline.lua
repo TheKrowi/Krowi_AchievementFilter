@@ -514,8 +514,9 @@ end
 -- Surge 30 minutes, but it is over once its boss is defeated. On The Coiled Isle the boss's vignette is there while it
 -- lives and gone after (Krowi, 2026-12-06: shown from anywhere on the island); from 5 minutes after the start, past the
 -- start countdown of about 3, a surge going on without it on two checks 30 s apart is over, remembered for the session,
--- cut where it was first missed. Anywhere, a surge whose
--- rewards the player claimed is over too. Read only while the window draws: no background job. ]] --
+-- cut where it was first missed. The scheduler's rewardsClaimed does not say it: the game sets it on every running
+-- occurrence of a surge whose reward the player already has (the probe, 2026-12-06). Read only while the window draws:
+-- no background job. ]] --
 
 local startMargin = 300
 -- A boss missing on one check is not enough: arriving on the island, the window can draw before the game has sent the
@@ -525,7 +526,7 @@ local confirmAfter = 30
 local endedAt = {} -- [eventId] = {[start] = when the window first saw its boss gone, confirmed}
 local missingSince = {} -- [eventId] = {[start] = when the window first saw its boss gone, not yet confirmed}
 
--- "Ended" with when it was seen, "Claimed", or nil while the occurrence counts as going on
+-- "Ended" with when it was first seen over, or nil while the occurrence counts as going on
 local function Over(id, s)
     if not id then
         return nil
@@ -534,9 +535,6 @@ local function Over(id, s)
     local at = byStart and byStart[s]
     if at then
         return "Ended", at
-    end
-    if addon.EventReminders.EventScheduler.IsClaimed(id, s) then
-        return "Claimed"
     end
 end
 
@@ -819,8 +817,6 @@ local function BarOnEnter(self)
     local place = self.EventId and self.Lane.EventOf[self.EventId] and self.Lane.EventOf[self.EventId].Place
     if self.Over == "Ended" then
         GameTooltip:AddLine(L["Timeline Ended Early"]:K_ReplaceVars({time = Clock(self.OverAt)}), 0.6, 0.6, 0.6)
-    elseif self.Over == "Claimed" then
-        GameTooltip:AddLine(L["Timeline Rewards Claimed"], 0.4, 1, 0.4)
     elseif self.Start > now then
         GameTooltip:AddLine(L["Timeline Starts In"]:K_ReplaceVars({time = SecondsToTime(self.Start - now, true)}), 0.55, 1, 0.55)
     elseif self.End > now then
@@ -912,14 +908,10 @@ local function DrawPart(s, e, kind, label, id, on, partFrom, partTo, faded, over
     if partFrom < renderNow and partTo > renderNow and X(renderNow) > x1 then
         textLeft = X(renderNow) - x1 + 4
     end
-    local text = label
-    if over == "Claimed" and label then
-        text = "|A:common-icon-checkmark:12:12|a " .. label -- the player claimed its rewards
-    end
     bar.Text:ClearAllPoints()
     bar.Text:SetPoint("LEFT", textLeft, 0)
     bar.Text:SetPoint("RIGHT", -2, 0)
-    bar.Text:SetText(style.Text and not (faded and over == "Ended") and text or "") -- the faded rest of a surge over early carries no label
+    bar.Text:SetText(style.Text and not faded and label or "") -- the faded rest of a surge over early carries no label
     if style.Text then
         if on then
             bar.Text:SetTextColor(unpack(style.Text))
