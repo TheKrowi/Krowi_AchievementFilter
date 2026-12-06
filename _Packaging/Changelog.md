@@ -29,6 +29,8 @@ All notable changes to this project will be documented in this file.
 - Collapse Chain works again in categories that ignore the faction filter
 - Picking a Sort By no longer leaves other tabs' category bars with old numbers
 - Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
+- Show Sub Categories, Ignore Filters, Show Excluded Category and switching the settings profile no longer give an error right after logging in; the change shows once loading is done, and a chat line says so
+- The Open Current Zone key now says the addon is still loading when pressed right after logging in
 
 ## 107.1 - 2026-12-04
 ### Added

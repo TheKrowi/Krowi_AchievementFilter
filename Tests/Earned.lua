@@ -67,7 +67,7 @@ earned.Scenarios = {
     {Name = "open-during-data-load", Recorded = "updated", Target = "updated"},
     -- the Open Current Zone key binding (Bindings.xml) pressed in the same seconds, and the chat line it says; silent until
     -- docs/work/2026-12-06-early-categories (Krowi's decision 2: "try again", as the map button and "Show all results")
-    {Name = "current-zone-key-during-data-load", Recorded = "nothing selected, line none", Target = "nothing selected, line try again"},
+    {Name = "current-zone-key-during-data-load", Recorded = "nothing selected, line try again", Target = "nothing selected, line try again"},
     -- the window drawn in that gap, then the end of the load (addon.Data.RecountAfterLoad): do Expansions' top-level
     -- counts match a full recount? Headlessly 862 is completed after the gap's counts, standing for what the load still
     -- changes (the excluded achievements, the cache); the game cannot, so there the counts only have to stay. Code review

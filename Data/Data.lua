@@ -219,8 +219,11 @@ function data.GetCurrentZoneAchievements()
 
     -- The list exists once SpecialCategories:Load runs at the end of the login data load (RegisterEndOfLoadTasks), and the
     -- window can open before that; the zone cache stays unset, so the first update after the load fills Current Zone
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then
+        return
+    end
     local currentZone = addon.SpecialCategories.CurrentZone
-    if not currentZone or #currentZone == 0 then
+    if #currentZone == 0 then -- no tab shows Current Zone
         return
     end
     if cachedZone == C_Map.GetBestMapForUnit("player") then

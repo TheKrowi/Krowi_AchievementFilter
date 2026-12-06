@@ -41,9 +41,24 @@ function layout.OnProfileChanged()
     RefreshOptions()
 end
 
+-- The login load's first seconds (docs/work/2026-12-06-early-categories): until the cache is built, the special
+-- categories do not exist yet, or the end of the load is still to fill their trees from the saved settings, so a rebuild
+-- now would error or leave every achievement's back references twice. The setting is saved already, so the tree shows it
+-- once loaded. listName: the list a player's own toggle names in the chat line; nil for a profile action, which prints
+-- nothing
+local function WaitsForLoad(listName)
+    if addon.LoadState.IsCacheBuilt() then
+        return false
+    end
+    if listName then
+        addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
+    end
+    return true
+end
+
 -- [[ InjectDynamicFixedWatchListOptions ]]
-local function DrawSubCategories(reset, load) -- Rebuilds a special category tree from its saved achievements
-    if addon.Gui.SelectedTab == nil then
+local function DrawSubCategories(reset, load, listName) -- Rebuilds a special category tree from its saved achievements
+    if WaitsForLoad(listName) or addon.Gui.SelectedTab == nil then
         return
     end
 
@@ -56,16 +71,17 @@ local function DrawSubCategories(reset, load) -- Rebuilds a special category tre
     load()
 end
 
-local function DrawWatchListSubCategories()
-    DrawSubCategories(addon.ResetWatchListCategories, addon.Data.SavedData.AchievementData.LoadWatchedAchievements)
+-- say: true from the option's own setter, so a toggle in the load's first seconds says so
+local function DrawWatchListSubCategories(say)
+    DrawSubCategories(addon.ResetWatchListCategories, addon.Data.SavedData.AchievementData.LoadWatchedAchievements, say and addon.L["Watch List"])
 end
 
-local function DrawExcludedSubCategories()
-    DrawSubCategories(addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements)
+local function DrawExcludedSubCategories(say)
+    DrawSubCategories(addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements, say and addon.L["Excluded"])
 end
 
-local function DrawTrackingAchievementsSubCategories()
-    DrawSubCategories(addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements)
+local function DrawTrackingAchievementsSubCategories(say)
+    DrawSubCategories(addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements, say and addon.L["Tracking Achievements"])
 end
 
 local function WatchListClearAllFunc()
@@ -92,7 +108,7 @@ local function InjectDynamicFixedWatchListOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Watch List"]):KAF_AddDefaultValueText("categories.watchList.showSubCategories"),
         set = function(_, value)
             addon.Settings.Set("categories.watchList.showSubCategories", value)
-            DrawWatchListSubCategories()
+            DrawWatchListSubCategories(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "Blank1", {
@@ -116,7 +132,7 @@ local function InjectDynamicFixedWatchListOptions()
         desc = addon.L["Ignore Filters Desc"]:K_ReplaceVars(addon.L["Watch List"]):KAF_AddDefaultValueText("categories.watchList.ignoreFilters"),
         set = function(_, value)
             addon.Settings.Set("categories.watchList.ignoreFilters", value)
-            DrawWatchListSubCategories()
+            DrawWatchListSubCategories(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "Blank2", {
@@ -161,14 +177,14 @@ local function InjectMoreDynamicTrackingAchievementsOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Tracking Achievements"]):KAF_AddDefaultValueText("categories.trackingAchievements.showSubCategories"),
         set = function(_, value)
             addon.Settings.Set("categories.trackingAchievements.showSubCategories", value)
-            DrawTrackingAchievementsSubCategories()
+            DrawTrackingAchievementsSubCategories(true)
         end
     }))
 end
 
 -- [[ InjectMoreDynamicExcludedOptions ]]
-local function ShowExcludedCategory()
-    if addon.Gui.SelectedTab == nil then -- If nil, not yet loaded
+local function ShowExcludedCategory(say) -- say: as DrawWatchListSubCategories
+    if WaitsForLoad(say and addon.L["Excluded"]) or addon.Gui.SelectedTab == nil then -- SelectedTab nil: the window not loaded yet
         return
     end
     if addon.Settings.Get("categories.excluded.show") then
@@ -212,7 +228,7 @@ local function InjectMoreDynamicExcludedOptions()
         desc = addon.L["Show Excluded Category Desc"]:K_ReplaceVars(addon.L["Excluded"]):KAF_AddDefaultValueText("categories.excluded.show"),
         set = function(_, value)
             addon.Settings.Set("categories.excluded.show", value)
-            ShowExcludedCategory()
+            ShowExcludedCategory(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.Excluded.args", "Blank1", {
@@ -231,7 +247,7 @@ local function InjectMoreDynamicExcludedOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Excluded"]):KAF_AddDefaultValueText("categories.excluded.showSubCategories"),
         set = function()
             addon.Settings.Set("categories.excluded.showSubCategories", not addon.Settings.Get("categories.excluded.showSubCategories"))
-            DrawExcludedSubCategories()
+            DrawExcludedSubCategories(true)
         end,
         disabled = function() return not addon.Settings.Get("categories.excluded.show"); end
     }))
