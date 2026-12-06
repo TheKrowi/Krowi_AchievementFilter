@@ -40,6 +40,7 @@ local features = addon.Features
 
 local records, order = {}, {}
 local started = {}
+local failed = {} -- [name] = true for a feature whose switch is on and whose start raised
 local hasStarted = false
 
 local function Get(name)
@@ -289,12 +290,14 @@ function features.AddDataFields(name, fields)
 end
 
 -- Show me for a started feature, wired as Options/Window/Help/ShowMe.lua wires the core's; the off line for one that
--- stays off; on each of its pages
+-- stays off, and the failed line for one whose start raised (docs/work/2026-12-06-error-isolation); on each of its pages
 local function WireHelp(record)
     local window = addon.Options.Window
     for index, def in ipairs(record.Help or {}) do
         local help = window.Help[def.Id]
-        if started[record.Name] then
+        if failed[record.Name] then
+            tinsert(help.Blocks, 1, window.HelpBlocks.Text(addon.L["Feature Failed Help"]:K_ReplaceVars({feature = record.Title})))
+        elseif started[record.Name] then
             if def.Scene then
                 window.HelpScenes[def.Id] = def.Scene
                 local canShow = window.ShowMeKit.CanShow
@@ -314,8 +317,38 @@ local function WireHelp(record)
     end
 end
 
+-- One feature's start, whole: the switch read, its Start and its data fields, under one xpcall from StartAll, so an
+-- error anywhere in it costs only that feature and never the rest of ADDON_LOADED (docs/work/2026-12-06-error-isolation).
+-- Returns whether the feature is on. Lua 5.1's xpcall passes no arguments, hence the file-level variables.
+local startRecord, startOn
+
+local function StartCurrent()
+    local record = startRecord
+    startOn = IsOn(record)
+    if not startOn then
+        if record.OnNotStarted then
+            record.OnNotStarted()
+        end
+        return false
+    end
+    features.Starting = record.Name
+    if record.Start then
+        record.Start()
+    end
+    for field, handler in next, record.DataFields or {} do
+        addon.Slots.AchievementData.AddField(field, handler)
+    end
+    return true
+end
+
+-- Its help pages, protected on their own: a broken help page never stops a feature from starting
+local function WireCurrentHelp()
+    WireHelp(startRecord)
+end
+
 -- Once, at ADDON_LOADED after addon.Options:Load (Krowi_AchievementFilter.lua): before the achievement window can build
--- its rows and before the data load at PLAYER_LOGIN hands out the achievement data fields
+-- its rows and before the data load at PLAYER_LOGIN hands out the achievement data fields. A feature whose start raised
+-- counts as not started and loses every slot entry it added (Slots.Drop).
 function features.StartAll()
     if hasStarted then
         return
@@ -329,24 +362,20 @@ function features.StartAll()
         end
     end
     for _, record in ipairs(order) do
-        if IsOn(record) then
-            features.Starting = record.Name
-            local ok = true
-            if record.Start then
-                ok = xpcall(record.Start, CallErrorHandler)
+        startRecord, startOn = record, nil
+        local ok, on = xpcall(StartCurrent, CallErrorHandler)
+        features.Starting = nil
+        if ok then
+            if on then
+                started[record.Name] = true
             end
-            -- Only for a feature that started: one whose Start failed takes no data either
-            if ok then
-                for field, handler in next, record.DataFields or {} do
-                    addon.Slots.AchievementData.AddField(field, handler)
-                end
-            end
-            features.Starting = nil
-            started[record.Name] = ok
-        elseif record.OnNotStarted then
-            xpcall(record.OnNotStarted, CallErrorHandler)
+        elseif startOn ~= false then -- the switch read or the start raised; an off feature's OnNotStarted is only reported
+            started[record.Name] = false
+            failed[record.Name] = true
+            addon.Slots.Drop(record.Name)
         end
-        WireHelp(record)
+        xpcall(WireCurrentHelp, CallErrorHandler)
+        startRecord, startOn = nil, nil
     end
 end
 

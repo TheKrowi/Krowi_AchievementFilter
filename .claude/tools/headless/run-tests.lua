@@ -61,7 +61,10 @@
 --         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
 --         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
 --         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
---         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state)
+--         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state),
+--         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
+--         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
+--         event scheduler, each on a client of its own)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -3107,6 +3110,286 @@ suites.popups = function(c)
     local observations = {}
     for _, r in ipairs(addon.Tests.PopUps.Run(headless, observations)) do results[#results + 1] = r end
     return results, "Tests/PopUps.lua", observations
+end
+
+-- What one error costs (docs/work/2026-12-06-error-isolation, rows 41-43 of docs/codebase-analysis.md): the login cache
+-- walk (Data/AchievementCache.lua), the start of the features (Features.lua) and the core's calls into their slot entries
+-- (Slots.lua), and the transmog section of the achievement tooltip (Gui/AchievementTooltip/TransmogObjectives.lua).
+-- Headless only: none of these can be made to fail in game without changing code. Each scenario builds a client of its
+-- own. Recorded was the code at f35c4534 and is set to Target as each row is fixed; Target is the signed brief's option.
+local isolationScenarios = {
+    -- ids 1 to 3, the walk's work for id 2 raises: the ids the walk reached, the error handler's calls, the finish calls
+    {Name = "cache-error-one-id", Recorded = "seen=1,2,3 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
+    -- the same walk with every id raising (a fault that is not one id's data): one report, not one per id
+    {Name = "cache-error-every-id", Recorded = "seen=1,2,3 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
+    -- features A, B and C; B's Start adds a row part, then raises: whether B counts as started, the entries it still
+    -- owns, the row parts in the slot, and whether C started
+    {Name = "feature-start-fails-halfway", Recorded = "started=no owned=0 rowparts=0 next=yes", Target = "started=no owned=0 rowparts=0 next=yes"},
+    -- reading B's switch raises: whether the error left StartAll (and so the rest of ADDON_LOADED), the handler's calls,
+    -- and whether C started
+    {Name = "feature-switch-read-error", Recorded = "escaped=no handler=1 next=yes", Target = "escaped=no handler=1 next=yes"},
+    -- the first line of the help page of a feature whose switch is on and whose Start raised
+    {Name = "feature-help-after-failed-start", Recorded = "line=Feature Failed Help", Target = "line=Feature Failed Help"},
+    -- two row parts, the first raises when a row is made: whether the second ran, whether the error left the row's
+    -- OnLoad, and the handler's calls
+    {Name = "row-part-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- the same with two row icon providers when a row draws its icons (Slots.RowIcons.Set, the loop that was in the icon
+    -- factory)
+    {Name = "row-icon-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- two row modifiers, the first raises and the second takes the click: what the click's walk returns, whether the
+    -- second ran, and the handler's calls
+    {Name = "row-modifier-error", Recorded = "took=true second=yes handler=1", Target = "took=true second=yes handler=1"},
+    -- the transmog section on a set whose primary appearances the client does not return (MayReturnNothing): the
+    -- handler's calls, whether GET_ITEM_INFO_RECEIVED stays registered, and what the next item event resumes
+    {Name = "transmog-unknown-set", Recorded = "handler=0 registered=no next=none", Target = "handler=0 registered=no next=none"},
+    -- the same section when the set's lookup itself raises: the error reaches the handler and the event is released
+    {Name = "transmog-error", Recorded = "handler=1 registered=no next=none", Target = "handler=1 registered=no next=none"},
+    -- a section's Defaults button over four rows: the first's reset raises, the second's check raises, the third's reload
+    -- check raises, the fourth needs a reload: the rows reset, the reload answer (or whether an error left it), the
+    -- handler's calls (Options/Window/Model.lua ResetSection)
+    {Name = "defaults-reset-error", Recorded = "done=3,4 reload=yes handler=3", Target = "done=3,4 reload=yes handler=3"},
+    -- an option whose get raises with the settings at their defaults, asked twice: whether it has a default, the debug
+    -- lines (Options/Window/Source.lua ComputeDefault)
+    {Name = "computed-default-error", Recorded = "default=no debug=1", Target = "default=no debug=1"},
+    -- a read of Blizzard's event scheduler whose call raises: what the read returns, the debug lines
+    -- (Features/EventReminders/Data/EventScheduler.lua CallScheduler)
+    {Name = "scheduler-call-error", Recorded = "read=false debug=1", Target = "read=false debug=1"},
+}
+
+suites.isolation = function(c)
+    local function Cache(failAt)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local r = { seen = {}, handled = 0, finished = 0 }
+        env.UnitGUID = function() return "Player-1-00000001" end
+        env.C_CVar = { GetCVar = function() return nil end }
+        env.GetFrameRate = function() return 60 end
+        env.debugprofilestop = function() return 0 end
+        env.debugstack = function() return "stack" end
+        env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
+        addon.Diagnostics = { Trace = function() end, Debug = function() end }
+        addon.Data = {
+            SavedData = {
+                CharacterData = { Upsert = function() return {} end },
+                AchievementData = { IgnoreAchievement = function(info)
+                    r.seen[#r.seen + 1] = info.Id
+                    if failAt(info.Id) then error("forced failure for id " .. info.Id) end
+                    return true -- the walk's work for the id ends here
+                end }
+            },
+            SortAchievementIds = function() end,
+            AchievementIds = { 1, 2, 3 },
+        }
+        addon.GetAchievementInfoTable = function(id)
+            if id > 3 then return { Flags = {} } end -- no achievement: the gap grows until the walk ends
+            return { Id = id, Exists = true, Flags = {} }
+        end
+        client.loadAddonFile("Data/AchievementCache.lua")
+        addon.BuildCacheAsync(function() r.finished = r.finished + 1 end)
+        return ("seen=%s handler=%d finish=%d"):format(table.concat(r.seen, ","), r.handled, r.finished)
+    end
+
+    -- Slots.lua and Features.lua on a client of their own, with features A, B and C registered in that order
+    local function Registry(b)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local r = { env = env, addon = addon, handled = 0, ran = {} }
+        env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Settings = {
+            Declare = function() end,
+            IsLoaded = function() return true end,
+            Get = function(key)
+                if key == "b.enabled" and b.SwitchRaises then error("forced failure reading b's switch") end
+                return true
+            end,
+        }
+        addon.LoadState = { ContinueOnSpecialCategoriesLoaded = function() end }
+        addon.Options = { OptionsTable = { args = {} }, OptionsTables = {}, Registry = {},
+            Window = { Help = {}, HelpScenes = {}, HelpBlocks = { Text = function(text) return text end }, ShowMeKit = {} } }
+        addon.Metadata = { Prefix = "KrowiAF" }
+        client.loadAddonFile("Slots.lua")
+        client.loadAddonFile("Features.lua")
+        local features = addon.Features
+        features.Register({ Name = "A", Title = "A", Switch = "a.enabled", Start = function() r.ran[#r.ran + 1] = "A" end })
+        features.Register({ Name = "B", Title = "B", Switch = "b.enabled", Start = function()
+            addon.Slots.RowParts.Add({ Order = 1, OnLoad = function() end })
+            if b.StartRaises then error("forced failure in b's Start") end
+        end })
+        features.Register({ Name = "C", Title = "C", Switch = "c.enabled", Start = function() r.ran[#r.ran + 1] = "C" end })
+        if b.Help then features.AddHelp("B", { Id = "BHelp", Title = "B", Blocks = {} }) end
+        local replaceVars = rawget(string, "K_ReplaceVars") -- Krowi_Util's string method, not loaded here
+        string.K_ReplaceVars = replaceVars or function(s) return s end
+        r.escaped = not pcall(features.StartAll)
+        string.K_ReplaceVars = replaceVars
+        return r
+    end
+
+    local function Transmog(getPrimary)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local r = { handled = 0 }
+        env.debugstack = function() return "stack" end
+        local helper
+        env.CreateFrame = function()
+            local events, scripts = {}, {}
+            helper = {
+                RegisterEvent = function(_, event) events[event] = true end,
+                UnregisterEvent = function(_, event) events[event] = nil end,
+                IsEventRegistered = function(_, event) return events[event] == true end,
+                SetScript = function(_, kind, fn) scripts[kind] = fn end,
+                Fire = function(self, event) return scripts.OnEvent(self, event) end,
+            }
+            return helper
+        end
+        env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
+        local owner = { Achievement = { Id = 1 }, GetHeight = function() return 0 end }
+        local function NoOp() end
+        env.Krowi_Tooltip = { AddLine = NoOp, AddDoubleLine = NoOp, GetOwner = function() return owner end, SetOwner = NoOp,
+            NumLines = function() return 0 end, Show = NoOp }
+        env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = getPrimary or function() return nil end }
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Gui = { AchievementTooltip = { Sections = {} } }
+        addon.GetUsableSets = function(ids) return ids end
+        client.loadAddonFile("Gui/AchievementTooltip/TransmogObjectives.lua")
+        local section = addon.Gui.AchievementTooltip.Sections[1]
+        section:CheckAdd({ TransmogSetIds = { 100 }, GetObtainableState = function() return "Current" end })
+        section:Add()
+        local registered = helper:IsEventRegistered("GET_ITEM_INFO_RECEIVED")
+        -- what the next item event resumes: the section's handler resumes its coroutine without looking at the answer
+        local resumed = "none"
+        local resume = coroutine.resume
+        coroutine.resume = function(co, ...)
+            resumed = coroutine.status(co)
+            return resume(co, ...)
+        end
+        local ok = pcall(helper.Fire, helper, "GET_ITEM_INFO_RECEIVED")
+        coroutine.resume = resume
+        assert(ok, "the item event raised")
+        return ("handler=%d registered=%s next=%s"):format(r.handled, registered and "yes" or "no", resumed)
+    end
+
+    local reads = {
+        ["cache-error-one-id"] = function() return Cache(function(id) return id == 2 end) end,
+        ["cache-error-every-id"] = function() return Cache(function() return true end) end,
+        ["feature-start-fails-halfway"] = function()
+            local r = Registry({ StartRaises = true })
+            local features, slots = r.addon.Features, r.addon.Slots
+            return ("started=%s owned=%d rowparts=%d next=%s"):format(features.IsStarted("B") and "yes" or "no",
+                #slots.Owned("B"), #slots.RowParts.Entries, features.IsStarted("C") and "yes" or "no")
+        end,
+        ["feature-switch-read-error"] = function()
+            local r = Registry({ SwitchRaises = true })
+            return ("escaped=%s handler=%d next=%s"):format(r.escaped and "yes" or "no", r.handled,
+                r.addon.Features.IsStarted("C") and "yes" or "no")
+        end,
+        ["feature-help-after-failed-start"] = function()
+            local r = Registry({ StartRaises = true, Help = true })
+            return "line=" .. tostring(r.addon.Options.Window.Help.BHelp.Blocks[1])
+        end,
+        ["row-part-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local second = false
+            slots.RowParts.Add({ Order = 1, OnLoad = function() error("forced failure in a row part") end })
+            slots.RowParts.Add({ Order = 2, OnLoad = function() second = true end })
+            r.handled = 0
+            local escaped = not pcall(slots.RowParts.Load, {})
+            return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
+        end,
+        ["row-icon-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local second = false
+            slots.RowIcons.Add({ Order = 1, Set = function() error("forced failure in a row icon") end })
+            slots.RowIcons.Add({ Order = 2, Set = function() second = true end })
+            r.handled = 0
+            local escaped = not pcall(slots.RowIcons.Set, {}, {}, function() end)
+            return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
+        end,
+        ["row-modifier-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local second = false
+            slots.RowModifiers.Add({ Order = 1, Handle = function() error("forced failure in a row modifier") end })
+            slots.RowModifiers.Add({ Order = 2, Handle = function() second = true return true end })
+            r.handled = 0
+            local ok, took = pcall(slots.RowModifiers.Handle, {})
+            return ("took=%s second=%s handler=%d"):format(ok and tostring(took) or "error", second and "yes" or "no", r.handled)
+        end,
+        ["transmog-unknown-set"] = function() return Transmog() end,
+        ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
+        ["defaults-reset-error"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local handled, done = 0, {}
+            env.CallErrorHandler = function(err) handled = handled + 1 return err end
+            local function Option(id, t)
+                return { Id = id, Node = {}, Type = "toggle", Entry = {},
+                    CanSet = function() return true end,
+                    IsChanged = function() if t.Changed == "raise" then error("forced failure in a check") end return true end,
+                    Reset = function() if t.Reset == "raise" then error("forced failure in a reset") end done[#done + 1] = id end,
+                    GetNeedsReload = function() if t.Reload == "raise" then error("forced failure in a reload check") end return t.Reload == true end }
+            end
+            local rows = { Option(1, { Reset = "raise" }), Option(2, { Changed = "raise" }), Option(3, { Reload = "raise" }), Option(4, { Reload = true }) }
+            local elements = {}
+            for i, option in ipairs(rows) do elements[i] = { Option = option } end
+            addon.Options = { Window = { Source = { Section = function() return {} end, Elements = function() return elements end } } }
+            client.loadAddonFile("Options/Window/Model.lua")
+            local ok, reload = pcall(addon.Options.Window.Model.ResetSection, "Section")
+            local doneText = {}
+            for i, id in ipairs(done) do doneText[i] = tostring(id) end
+            return ("done=%s reload=%s handler=%d"):format(table.concat(doneText, ","), ok and (reload and "yes" or "no") or "escaped", handled)
+        end,
+        ["computed-default-error"] = function()
+            local client = BuildClient(c.client)
+            local addon = client.addon
+            local debug = 0
+            addon.Diagnostics = { Debug = function() debug = debug + 1 end }
+            addon.Settings = { WithDefaults = function(fn, ...)
+                local ok, a, b = pcall(fn, ...)
+                if not ok then error(a, 0) end
+                return true, a, b
+            end }
+            addon.Options = { Window = {} }
+            client.loadAddonFile("Options/Window/Source.lua")
+            local option = setmetatable({ Id = "Test.args.Option", Type = "toggle", Entry = {},
+                Chain = { { get = function() error("forced failure in a get") end, set = function() end } } }, addon.Options.Window.OptionMixin)
+            local hasDefault = option:GetDefault()
+            option:GetDefault()
+            return ("default=%s debug=%d"):format(hasDefault and "yes" or "no", debug)
+        end,
+        ["scheduler-call-error"] = function()
+            local client = BuildClient(c.client)
+            local env, addon = client.env, client.addon
+            local debug = 0
+            addon.Diagnostics = { Debug = function() debug = debug + 1 end }
+            env.KrowiAF = env.KrowiAF or {}
+            env.KrowiAF.Enum = { EventType = { World = 1 }, EventSource = { Scheduler = 2 } }
+            addon.EventReminders = {}
+            addon.LoadState = { AreSpecialCategoriesLoaded = function() return true end }
+            addon.Data = { Events = { [1] = { [100] = { Source = 2 } } } }
+            client.loadAddonFile("Features/EventReminders/Data/EventScheduler.lua")
+            local scheduler = addon.EventReminders.EventScheduler
+            local function No() return false end
+            scheduler.UseSourceForTest({ Available = function() return true end, HasData = function() return true end,
+                GetScheduledEvents = function() error("forced failure in the scheduler") end, RequestEvents = function() end,
+                InCombat = No, MapShown = No, Now = function() return 0 end, PoiName = function() end, Report = function() end })
+            local read = scheduler.ReadForTest()
+            scheduler.UseSourceForTest(nil)
+            return ("read=%s debug=%d"):format(tostring(read), debug)
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(isolationScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("isolation/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
 end
 
 -- The features that switch off (Tests/Features.lua, docs/work/2026-11-08-feature-split-poc): per state a whole-addon boot
