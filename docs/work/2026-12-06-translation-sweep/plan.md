@@ -113,6 +113,25 @@ Kept: `Card Tooltips` sequências, `Compact Reminders Desc`, `Timeline Click Ope
 
 Existing name lines that differ from the game are kept, being the translator's style: Tyrhold, Stables, Love is in the Air (capitals), Slagmire, Hour of Twilight (capitals), The Tomb of Sargeras.
 
+### esES (2026-12-06)
+
+**New lines:**
+- 548 base, 54 Plugins (the file had none), and 24 WrathClassic (22 raid names from the game's journal, `Completed`, `Not Completed`).
+- Drafted by five subagents from enUS and `esES.lua`'s own words.
+- Blind back-translation of all 602 new lines, then a judge: 4 flags, none an error. "curia" is the esES client's word for covenant; `Offsets` and `Rated` were misread by the back-translator.
+- 41 official names from the game's tables, for example `Hallow's End` Halloween, `Dreamsurge` Pico Onírico, `Tiragarde Sound` Estrecho de Tiragarde.
+
+**Audit:** 602 existing lines back-translated blind; 4 flags.
+- Fixed: `Battle` (Blizzard's Pet Battles category) read "Duelo"; it is now "Combate".
+- Kept: `Covenant Sanctums` (curia, the client's term), `Decor Duel`, `Timeline Open`.
+
+### Audit findings of esMX and itIT existing lines (2026-12-06; fixed in their PRs)
+
+- esMX: `Battle` "Duelo" (fixed in the esMX PR); `Dragon Isle Drake Cosmetics` kept (a back-translator misreading).
+- itIT, 7 flags, all kept:
+  - game terms the back-translator misread: `Delves` Scorribande, `Prey` Preda;
+  - wording choices: `Battle` Scontri, `Island Expeditions`, `Most progress` Più progressi, `In` Tra, `Data Manager Most Progress Desc`.
+
 **Other languages, found here and fixed in their own PR:**
 - deDE: every WrathClassic dungeon name ends in a space.
 - frFR: `The Eye` reads "Donjon de la Tempête" (Tempest Keep).
