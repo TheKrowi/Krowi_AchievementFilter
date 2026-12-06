@@ -604,8 +604,10 @@ end
 -- end of the load ran (the special categories made if not yet, the kind's LoadData, the cache built).
 -- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
 -- lines are not counted) | special (the special categories made and their moment triggered) | sub:on|off | show:on|off
--- (the real setters, as the in-game run above calls them). Before: settings set directly first. Window: false for the
--- options opened with the achievement window never opened since the login (addon.Gui.SelectedTab nil).
+-- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
+-- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
+-- Before: settings set directly first. Window: false for the options opened with the achievement window never opened
+-- since the login (addon.Gui.SelectedTab nil, Blizzard_AchievementUI not loaded).
 -- Headless only, each on a whole-addon boot of its own (.claude/tools/headless/options-env.lua), which stops where the
 -- login load would start; SKIP in game, where the player's own load is long done and its moments cannot be undone.
 special.LoadScenarios = {
@@ -638,8 +640,21 @@ special.LoadScenarios = {
         Target = "kept=yes lines=1 shows in Excluded / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
     {Kind = "Excluded", Name = "before-cache-excluded-shown", Before = {["categories.excluded.show"] = false}, Steps = {"save:A", "special", "show:on"},
         Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=2/1 saved=yes flag=on",
-        Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"}
+        Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "gap-watch-ignore-filters", Steps = {"save:A", "ignore:on"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=1 shows in Watch List / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    -- a profile switch prints nothing (the brief, decided by the session): one click would print a line per tree, and the
+    -- end of the load builds the new profile's trees anyway
+    {Kind = "WatchList", Name = "gap-profile-switch", Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "profile"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "before-cache-profile-switch", Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "special", "profile"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=2/1 saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"}
 }
+
+local ignoreFiltersPath = "Layout.args.AdjustableCategories.args.WatchList.args.IgnoreFilters"
 
 local saves = {
     WatchList = function(achievement) addon.WatchAchievement(achievement, false) end,
@@ -656,8 +671,9 @@ local function DescribeLine(line)
     return "other"
 end
 
--- One scenario on the boot this file was loaded into; the boot is spent afterwards
-function special.RunLoadScenario(scenario)
+-- One scenario on the boot this file was loaded into; the boot is spent afterwards. hooks.OpenWindow: Blizzard's
+-- achievement window loaded, as the boot cannot load it
+function special.RunLoadScenario(scenario, hooks)
     local loadState, settings = addon.LoadState, addon.Settings
     local lines, counting = {}, false
     loadState.StillLoading = function(text, vars)
@@ -665,9 +681,19 @@ function special.RunLoadScenario(scenario)
             tinsert(lines, {Text = text, Vars = vars})
         end
     end
-    addon.Gui.SelectedTab = scenario.Window ~= false and {} or nil
     for key, value in next, scenario.Before or {} do
         settings.Set(key, value)
+    end
+    if scenario.Profile then -- made while the window is closed, so making it rebuilds nothing
+        settings.SetProfile("options", "Other")
+        for key, value in next, scenario.Profile do
+            settings.Set(key, value)
+        end
+        settings.SetProfile("options", "Default")
+    end
+    if scenario.Window ~= false then
+        addon.Gui.SelectedTab = {}
+        hooks.OpenWindow()
     end
     CreateFakes()
     local kindName, asked = scenario.Kind, nil
@@ -688,6 +714,17 @@ function special.RunLoadScenario(scenario)
                 asked = {"categories.excluded.show", argument == "on"}
                 counting = true
                 gameEnv.SetExcludedShown(argument == "on")
+                counting = false
+            elseif verb == "ignore" then
+                asked = {"categories.watchList.ignoreFilters", argument == "on"}
+                counting = true
+                addon.InjectOptions:GetTable(ignoreFiltersPath).set(nil, argument == "on")
+                counting = false
+            elseif verb == "profile" then
+                local key, value = next(scenario.Profile)
+                asked = {key, value}
+                counting = true
+                settings.SetProfile("options", "Other")
                 counting = false
             else
                 error("unknown step " .. step)

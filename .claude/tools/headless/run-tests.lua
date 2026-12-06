@@ -690,10 +690,18 @@ suites.special = function(c)
             rawset(bootEnv, "KrowiAF_SummaryFrame", { UpdateAchievementsOnNextShow = noop })
             bootAddon.TrackingAchievements = bootAddon.TrackingAchievements or {}
             bootAddon.Tests = bootAddon.Tests or { Suites = {}, Ready = {}, Async = {} }
+            -- Blizzard_AchievementUI loaded once the scenario opens the window (a profile action refreshes the trees only then)
+            local windowLoaded = false
+            local isLoaded = bootEnv.C_AddOns.IsAddOnLoaded
+            rawset(bootEnv.C_AddOns, "IsAddOnLoaded", function(name)
+                if name == "Blizzard_AchievementUI" then return windowLoaded end
+                return isLoaded(name)
+            end)
+            bootEnv.IsAddOnLoaded = bootEnv.C_AddOns.IsAddOnLoaded
             local chunk = assert(loadstring(readFile(root .. "/Tests/SpecialCategories.lua"), "@Tests/SpecialCategories.lua"))
             setfenv(chunk, bootEnv)
             chunk("Krowi_AchievementFilter", bootAddon)
-            results[#results + 1] = bootAddon.Tests.SpecialCategories.RunLoadScenario(scenario)
+            results[#results + 1] = bootAddon.Tests.SpecialCategories.RunLoadScenario(scenario, { OpenWindow = function() windowLoaded = true end })
         end
     end
     return results, "Tests/SpecialCategories.lua", {}
