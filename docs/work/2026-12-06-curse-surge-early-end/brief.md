@@ -18,6 +18,11 @@ Blizzard's event scheduler gives every Curse Surge 30 minutes, but a surge is ov
   - (2) A surge KAF cannot know about: the bar keeps its 30 minutes and its tooltip says it ends early once its boss is defeated, which KAF sees only on The Coiled Isle.
   - (3) A check mark on a surge whose rewards the player claimed.
   If the scheduler's running events say it from anywhere, (1) covers every case and (2) is not needed; if only the zone can tell, (1) holds only for what KAF saw while there.
+- **The gate, answered** (Krowi, 2026-12-06, after the probe; `plan.md`, Results). The game shows no early end through the scheduler, the surge's time left or its quest, but on The Coiled Isle its boss's vignette is there while the boss lives and gone once it is defeated, and Krowi: "the vignette is shown from anywhere in the zone if you're in the zone". The scheduler also says, from anywhere, whether the player claimed a surge's rewards. Krowi chose "all 3":
+  - (1) On the island, a surge going on whose boss's vignette is missing from 5 minutes after its scheduled start (the start countdown is about 3) is over: its bar ends where KAF saw that and the rest fades, its tooltip says so, the row's line and the name's Shift click move to the next surge; remembered for the session.
+  - (2) Anywhere, a surge whose rewards the player claimed gets a check mark and counts as over for the line and the Shift click.
+  - (3) Away from the island, a surge going on that KAF has not seen end keeps its 30 minutes, and its tooltip says it can end early, which only The Coiled Isle shows.
+  The vignettes are read only while the timeline is shown, at its draw: no background job.
 - **Where KAF remembers a surge it saw end** (decided by the session, if (1) is chosen): in memory for the session only, nothing saved: a surge's next start is 2.5 hours later, so nothing older matters.
 
 ## Rollout

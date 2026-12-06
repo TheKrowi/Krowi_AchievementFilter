@@ -35,6 +35,8 @@ local timelineTests = addon.Tests.Timeline
 --     tooltip line
 --   Pins: Shift + Left click on Curse Surge bars, the lane's name, a lane without places and in edit mode: the point
 --     each would pin, through a stand-in for the guides' waypoint actions (docs/work/2026-12-06-timeline-map-pins)
+--   EarlyEnd: a Curse Surge over before its scheduled end, seen on the island by its boss's vignette or by its rewards
+--     claimed, through models of the island, the vignette and the clock (docs/work/2026-12-06-curse-surge-early-end)
 --   EntryPointsOff: the same with the feature off (headless: a boot with Event reminders off; SKIP in game while on)
 -- After the scenarios the game runs steps of its own, the /kevutest way (below).
 
@@ -103,6 +105,14 @@ timelineTests.Scenarios = {
     {Name = "map-pins", Kind = "Pins", RetailOnly = true,
         Recorded = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: poi 8938 2512 45.2,28.6 The Broodmother's Nest; no place: none; edit mode: none",
         Target = "going on: poi 8938 2512 45.2,28.6 The Broodmother's Nest; to come: pin 2512 26.7,64.8 The Looming Mutagenitor; lane: poi 8938 2512 45.2,28.6 The Broodmother's Nest; no place: none; edit mode: none"},
+    -- docs/work/2026-12-06-curse-surge-early-end: The Broodmother's Nest (8938) going on, 500 s after its start: on the
+    -- island with its boss up, then gone, then the island left; away from the island without having seen it; its rewards
+    -- claimed; and on the island 200 s after its start, inside the start countdown's margin. The line names the surge it
+    -- shows (8938, or 8936, the next); the bars of 8938 lit, faded or checked; the name's Shift click pins. Before the
+    -- change every step gave "line 8938, 8938 lit, pin 8938"
+    {Name = "early-end", Kind = "EarlyEnd", RetailOnly = true,
+        Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938",
+        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8936, 8938 checked, pin 8936; within 5 min: line 8938, 8938 lit, pin 8938"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
@@ -112,10 +122,14 @@ timelineTests.Scenarios = {
 -- [[ The models of the game the window and its sources read ]] --
 
 local shiftDown = false -- the map pins' scenario holds Shift
+local clockOffset, onIsland, bossUp = 0, false, true -- the early end scenario moves the clock and stands on The Coiled Isle
 local timelineSource = {
-    Now = function() return now end,
+    Now = function() return now + clockOffset end,
     Region = function() return europe end,
     ShiftDown = function() return shiftDown end,
+    OnMap = function(mapId) return onIsland and mapId == 2512 end,
+    BossUp = function() return bossUp end,
+    MapName = function() return "The Coiled Isle" end,
 }
 
 local schedulesSource = {
@@ -545,6 +559,81 @@ function describe.Pins(state)
     end)
     shiftDown = false
     waypoint.GetCurrentActions = getActions
+    if not ok then
+        tinsert(parts, "error " .. tostring(err))
+    end
+    return table.concat(parts, "; ")
+end
+
+-- The surge's state as the window shows it at each step: which surge the lane's line names, the bars of 8938 and where
+-- the name's Shift click pins, through the stand-in for the guides' waypoint actions
+function describe.EarlyEnd()
+    local timeline = addon.EventReminders.Timeline
+    local scheduler = addon.EventReminders.EventScheduler
+    local waypoint = addon.Gui.Guide.Waypoint
+    local getActions = waypoint.GetCurrentActions
+    local pinned
+    waypoint.GetCurrentActions = function(point)
+        return {{Enabled = true, Text = "", Func = function() pinned = point end}}
+    end
+    local function Surge(text)
+        text = tostring(text)
+        return text:find("Broodmother", 1, true) and "8938" or text:find("Looming", 1, true) and "8936" or "other"
+    end
+    local parts = {}
+    local function Look(label)
+        local state = State()
+        state.Render()
+        state = State()
+        local lane = LaneOf(state, 8936)
+        local bars = {}
+        local at = now + clockOffset
+        for _, bar in ipairs(BarsOf(state, lane)) do
+            if bar.EventId == 8938 and bar.Start <= at and bar.End > at then -- the one going on, not its next 2.5 hours on
+                tinsert(bars, bar.Over == "Claimed" and "checked" or bar.Faded and "faded" or "lit")
+            end
+        end
+        sort(bars) -- a split bar's two parts share their start, so their order is the sort's
+        pinned = nil
+        shiftDown = true
+        pcall(Click, lane.Row.Hit, "OnClick", "LeftButton")
+        shiftDown = false
+        tinsert(parts, ("%s: line %s, 8938 %s, pin %s"):format(label, Surge(lane.Row.Next:GetText()), #bars > 0 and table.concat(bars, "+") or "no bar",
+            pinned and Surge(pinned.Title) or "none"))
+    end
+    local function ClearEnded()
+        if timeline.ClearEndedForTest then
+            timeline.ClearEndedForTest()
+        end
+    end
+    local ok, err = pcall(function()
+        clockOffset, onIsland, bossUp = 400, true, true
+        ClearEnded()
+        Look("boss up")
+        bossUp = false
+        Look("boss gone")
+        onIsland, bossUp = false, true
+        Look("left the island")
+        ClearEnded()
+        Look("away, not seen")
+        local list = addon.Tests.Events.Fixture()
+        for _, info in ipairs(list) do
+            if info.areaPoiID == 8938 and info.startTime <= now + clockOffset and info.endTime > now + clockOffset then
+                info.rewardsClaimed = true
+            end
+        end
+        scheduler.LoadForTest(list)
+        Look("claimed")
+        scheduler.Reset()
+        scheduler.EnsureData()
+        clockOffset, onIsland, bossUp = 100, true, false
+        Look("within 5 min")
+    end)
+    clockOffset, onIsland, bossUp, shiftDown = 0, false, true, false
+    waypoint.GetCurrentActions = getActions
+    ClearEnded()
+    scheduler.Reset()
+    scheduler.EnsureData()
     if not ok then
         tinsert(parts, "error " .. tostring(err))
     end
