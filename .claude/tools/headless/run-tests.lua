@@ -3035,15 +3035,21 @@ local isolationScenarios = {
     {Name = "cache-error-every-id", Recorded = "seen=1,2,3 handler=1 finish=1", Target = "seen=1,2,3 handler=1 finish=1"},
     -- features A, B and C; B's Start adds a row part, then raises: whether B counts as started, the entries it still
     -- owns, the row parts in the slot, and whether C started
-    {Name = "feature-start-fails-halfway", Recorded = "started=no owned=1 rowparts=1 next=yes", Target = "started=no owned=0 rowparts=0 next=yes"},
+    {Name = "feature-start-fails-halfway", Recorded = "started=no owned=0 rowparts=0 next=yes", Target = "started=no owned=0 rowparts=0 next=yes"},
     -- reading B's switch raises: whether the error left StartAll (and so the rest of ADDON_LOADED), the handler's calls,
     -- and whether C started
-    {Name = "feature-switch-read-error", Recorded = "escaped=yes handler=0 next=no", Target = "escaped=no handler=1 next=yes"},
+    {Name = "feature-switch-read-error", Recorded = "escaped=no handler=1 next=yes", Target = "escaped=no handler=1 next=yes"},
     -- the first line of the help page of a feature whose switch is on and whose Start raised
-    {Name = "feature-help-after-failed-start", Recorded = "line=Feature Off Help", Target = "line=Feature Failed Help"},
+    {Name = "feature-help-after-failed-start", Recorded = "line=Feature Failed Help", Target = "line=Feature Failed Help"},
     -- two row parts, the first raises when a row is made: whether the second ran, whether the error left the row's
     -- OnLoad, and the handler's calls
-    {Name = "row-part-error", Recorded = "second=no escaped=yes handler=0", Target = "second=yes escaped=no handler=1"},
+    {Name = "row-part-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- the same with two row icon providers when a row draws its icons (Slots.RowIcons.Set, the loop that was in the icon
+    -- factory)
+    {Name = "row-icon-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- two row modifiers, the first raises and the second takes the click: what the click's walk returns, whether the
+    -- second ran, and the handler's calls
+    {Name = "row-modifier-error", Recorded = "took=true second=yes handler=1", Target = "took=true second=yes handler=1"},
     -- the transmog section on a set whose primary appearances the client does not return (MayReturnNothing): the
     -- handler's calls, whether GET_ITEM_INFO_RECEIVED stays registered, and what the next item event resumes
     {Name = "transmog-unknown-set", Recorded = "handler=0 registered=yes next=dead", Target = "handler=0 registered=no next=none"},
@@ -3188,6 +3194,26 @@ suites.isolation = function(c)
             r.handled = 0
             local escaped = not pcall(slots.RowParts.Load, {})
             return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
+        end,
+        ["row-icon-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local second = false
+            slots.RowIcons.Add({ Order = 1, Set = function() error("forced failure in a row icon") end })
+            slots.RowIcons.Add({ Order = 2, Set = function() second = true end })
+            r.handled = 0
+            local escaped = not pcall(slots.RowIcons.Set, {}, {}, function() end)
+            return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
+        end,
+        ["row-modifier-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local second = false
+            slots.RowModifiers.Add({ Order = 1, Handle = function() error("forced failure in a row modifier") end })
+            slots.RowModifiers.Add({ Order = 2, Handle = function() second = true return true end })
+            r.handled = 0
+            local ok, took = pcall(slots.RowModifiers.Handle, {})
+            return ("took=%s second=%s handler=%d"):format(ok and tostring(took) or "error", second and "yes" or "no", r.handled)
         end,
         ["transmog-unknown-set"] = Transmog,
     }

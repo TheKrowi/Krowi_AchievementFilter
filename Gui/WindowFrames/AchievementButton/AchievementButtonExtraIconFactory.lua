@@ -227,8 +227,6 @@ function factory.SetExtraIcons(self, achievement)
 	SetExtraIconIsWatched(self, achievement)
 	SetExtraIconIsExcluded(self, achievement)
 	SetExtraIconGuide(self, achievement)
-	-- Then the features' icons, by their Order (Slots.lua, RowIcons)
-	for _, provider in ipairs(addon.Slots.RowIcons.Entries) do
-		provider.Set(self, achievement, factory.Get)
-	end
+	-- Then the features' icons, by their Order, each protected (Slots.lua, RowIcons)
+	addon.Slots.RowIcons.Set(self, achievement, factory.Get)
 end
