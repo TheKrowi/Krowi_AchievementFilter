@@ -69,6 +69,13 @@ local function ObserveScheduledSummary(observations, scheduled)
             tinsert(order, info.areaPoiID)
         end
         poi.EventIds[tostring(info.eventID)] = true
+        -- which occurrences say their rewards are claimed: one each, or every one of the event at once, as a daily
+        -- lockout would (docs/work/2026-12-06-curse-surge-early-end)
+        if info.rewardsClaimed then
+            poi.Claimed = (poi.Claimed or 0) + 1
+            poi.LastClaimed = math.max(poi.LastClaimed or 0, info.startTime)
+            poi.FirstClaimed = math.min(poi.FirstClaimed or info.startTime, info.startTime)
+        end
         if poi.Keys[info.eventKey] then
             poi.Duplicates = poi.Duplicates + 1
         else
@@ -92,8 +99,9 @@ local function ObserveScheduledSummary(observations, scheduled)
             sort(list)
             return table.concat(list, "/")
         end
-        tinsert(observations, ("  summary %s; event ids %s; %d occurrences from %s to %s; durations %s s; gaps between starts %s s; %d duplicate keys"):format(
-            PoiText(areaPoiID), Keys(poi.EventIds), #poi.Starts, TimeText(poi.Starts[1]), TimeText(poi.Starts[#poi.Starts]), Keys(poi.Durations), Keys(gaps), poi.Duplicates))
+        tinsert(observations, ("  summary %s; event ids %s; %d occurrences from %s to %s; durations %s s; gaps between starts %s s; %d duplicate keys; rewards claimed on %d, from %s to %s"):format(
+            PoiText(areaPoiID), Keys(poi.EventIds), #poi.Starts, TimeText(poi.Starts[1]), TimeText(poi.Starts[#poi.Starts]), Keys(poi.Durations), Keys(gaps), poi.Duplicates,
+            poi.Claimed or 0, TimeText(poi.FirstClaimed), TimeText(poi.LastClaimed)))
     end
 end
 
