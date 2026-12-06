@@ -460,6 +460,14 @@ local function New(root, client, opts)
     if addon.Gui and addon.Gui.WorldMapButton and not addon.Gui.WorldMapButton.Refresh then
         addon.Gui.WorldMapButton = Stub("addon.Gui.WorldMapButton")
     end
+    -- The world map button is not made here; in game the addon adds it at load (Gui/WorldMapButton), which gives the
+    -- library its button list, so the Show World Map Icon setter's SetPoints runs. The Defaults button reports a row whose
+    -- reset raises (docs/work/2026-12-06-error-isolation), so the list exists here as it does in game.
+    local libStub = rawget(env, "LibStub")
+    local worldMapButtons = type(libStub) == "table" and libStub("Krowi_WorldMapButtons-1.4", true)
+    if type(worldMapButtons) == "table" and worldMapButtons.Buttons == nil then
+        worldMapButtons.Buttons = {}
+    end
 
     -- PLAYER_LOGIN on a new install: the account's key bindings are loaded by then, with Blizzard's Toggle Achievements on
     -- Y, and the addon moves Y (Krowi_AchievementFilter.lua LoadPlayerLogin). What that left is the options suite's

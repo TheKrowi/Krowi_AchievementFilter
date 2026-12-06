@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Feature Failed Help"] = "{feature}功能无法启动。请报告此问题，并附上BugSack中的Lua错误。"
 L["Clear all Question Character"] = "要将所有成就移出此角色的{watchList}列表吗？"
 L["Clear all Question Account"] = "要将所有成就移出账号通用的{watchList}列表吗？"
 L["Include all Question"] = "要取消隐藏所有已隐藏的成就吗？"
@@ -746,8 +747,8 @@ L["In"] = "在"
 L["In instances"] = "副本中"
 L["In Instances Desc"] = "你在副本中时也显示。"
 L["Include"] = "显示"
-L["Include all"] = "全部清除"
-L["Include all Desc"] = "清除所有已隐藏成就。"
+L["Include all"] = "全部显示"
+L["Include all Desc"] = "显示所有已隐藏的成就。"
 L["Indentation"] = "缩进"
 L["Indentation Desc"] = "设置子类缩进的尺寸。"
 L["Invasions"] = "入侵"

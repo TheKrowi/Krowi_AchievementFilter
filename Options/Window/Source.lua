@@ -261,7 +261,13 @@ function Option:ComputeDefault()
     self.DefaultComputed = true
     if self.Type == "execute" or self.Type == "key" or self.Entry.NoDefault or not self:CanSet() then return end
     local ok, read, value = pcall(addon.Settings.WithDefaults, self.Get, self)
-    if ok and read and value ~= nil then
+    if not ok then
+        -- A get may read more than settings, which the throwaway layer does not hold, so a get that cannot run on the
+        -- defaults is no sure bug: debug mode only, once per option (docs/work/2026-12-06-error-isolation)
+        addon.Diagnostics.Debug("Options: " .. tostring(self.Id) .. " has no default, its get raised: " .. tostring(read))
+        return
+    end
+    if read and value ~= nil then
         self.HasDefault, self.Default = true, value
     end
 end

@@ -14,20 +14,33 @@ All notable changes to this project will be documented in this file.
 - Krowi_Options library updated to 2.2
 - Clear all on the Watch List and Include all on Excluded now ask first
 - Copy From and Reset Profile now ask first, as Delete a Profile does
+- The Watch List and Excluded options are now translated in Spanish, Italian, Portuguese and Korean
 
 ### Fixed
+- Include all on Excluded no longer reads "Clear all" in Chinese
+- The Wowhead link in the right-click menu opens the Mists of Pandaria Classic page on Mists
+- Achievements with meta criteria or progress bars on Blizzard's own Achievements tab no longer show extra empty space below them on Mists
+- Switching tabs in the Character or Friends window no longer resizes the achievement window on Titan Reforged
 - The Data Manager's list keeps its sort and no longer shows a character after it is deleted
 - The character you are logged in with can no longer be deleted in the Data Manager
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
 - Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in
 - Search leaves excluded achievements out again while Exclude Excluded achievements is on
+- The back and forward arrows now move with the categories list instead of covering it when Categories width offset is set wider
 - With Earned By set to Character only, the category bars, the Summary and the world map button count only what this character earned, and Sort By Completion follows it
 - Changing Earned By now updates the category bars and the Summary right away
 - With Search Criteria on, a search matches the whole text typed, and the results come sorted by name
 - With Only search filtered achievements on, a search no longer gives an error for an achievement that is in no category
 - Collapse Chain works again in categories that ignore the faction filter
 - Picking a Sort By no longer leaves other tabs' category bars with old numbers
+- Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
+- Show Sub Categories, Ignore Filters and Show Excluded Category no longer give an error right after logging in; a chat line says the change shows once loading is done
+- Switching, copying or resetting the settings profile right after logging in no longer gives an error
+- The Open Current Zone key now says the addon is still loading when pressed right after logging in
+- Points, Uncategorized, saved progress and Required for stay complete when one achievement gives an error at login
+- A feature that gives an error at login now stays off completely, and its help page asks you to report it
+- The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
 
 ## 107.1 - 2026-12-04
 ### Added

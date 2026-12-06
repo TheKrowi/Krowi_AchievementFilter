@@ -4,9 +4,23 @@ tinsert(addon.Gui.AchievementTooltip.Sections, section)
 
 local co
 local transmogCriteriaHelper = CreateFrame("Frame")
+
+-- coroutine.resume returns an error instead of raising it, so the section hands it to the game's error handler itself,
+-- with the coroutine's stack, and stops waiting for item data (docs/work/2026-12-06-error-isolation)
+local function ResumeCriteria()
+    local ok, err = coroutine.resume(co)
+    if ok then
+        return
+    end
+    local failed = co
+    co = nil
+    transmogCriteriaHelper:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+    CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(failed)))
+end
+
 function transmogCriteriaHelper:OnEvent(event)
     if event == "GET_ITEM_INFO_RECEIVED" and co ~= nil then
-        coroutine.resume(co)
+        ResumeCriteria()
     end
 end
 transmogCriteriaHelper:SetScript("OnEvent", transmogCriteriaHelper.OnEvent)
@@ -34,31 +48,35 @@ local function AnalyzeTransmogSets()
     for i, transmogSetId in next, transmogSetIds do
         local numCollected = 0
         local setInfo = C_TransmogSets.GetSetInfo(transmogSetId)
-        local primaryAppearances = C_TransmogSets.GetSetPrimaryAppearances(transmogSetId)
+        -- A set or source the client does not know returns nothing (docs/codebase-analysis.md row 30): it is skipped, and
+        -- a skipped set counts as nothing collected, so the sets keep their places in numCollectedPerSet
+        local primaryAppearances = C_TransmogSets.GetSetPrimaryAppearances(transmogSetId) or {}
         for _, primaryAppearance in ipairs(primaryAppearances) do
             local sourceId = primaryAppearance.appearanceID
             local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceId)
-            local equipLoc = select(9, C_Item.GetItemInfo(sourceInfo.itemID))
-            while equipLoc == nil do
-                coroutine.yield()
-                equipLoc = select(9, C_Item.GetItemInfo(sourceInfo.itemID))
-            end
+            if sourceInfo then
+                local equipLoc = select(9, C_Item.GetItemInfo(sourceInfo.itemID))
+                while equipLoc == nil do
+                    coroutine.yield()
+                    equipLoc = select(9, C_Item.GetItemInfo(sourceInfo.itemID))
+                end
 
-            if equipLoc ~= nil then
-                invTypes[equipLoc] = invTypes[equipLoc] or {
-                    InvType = sourceInfo.invType,
-                    Items = {}
-                }
-                invTypes[equipLoc].Items[i] = {
-                    Description = setInfo.description,
-                    Collected = primaryAppearance.collected
-                }
-                if primaryAppearance.collected then
-                    numCollected = numCollected + 1
+                if equipLoc ~= nil then
+                    invTypes[equipLoc] = invTypes[equipLoc] or {
+                        InvType = sourceInfo.invType,
+                        Items = {}
+                    }
+                    invTypes[equipLoc].Items[i] = {
+                        Description = setInfo and setInfo.description or tostring(transmogSetId),
+                        Collected = primaryAppearance.collected
+                    }
+                    if primaryAppearance.collected then
+                        numCollected = numCollected + 1
+                    end
                 end
             end
         end
-        tinsert(numCollectedPerSet, numCollected / #primaryAppearances)
+        tinsert(numCollectedPerSet, #primaryAppearances > 0 and numCollected / #primaryAppearances or 0)
     end
 
     return numCollectedPerSet, invTypes
@@ -181,7 +199,7 @@ local function AddCriteria()
 
     local achievementId
     local owner = Krowi_Tooltip:GetOwner()
-    if owner then
+    if owner and owner.Achievement then -- a non-KAF owner stops the lookup below (AchievementHasChanged)
         achievementId = owner.Achievement.Id
     end
 
@@ -208,7 +226,7 @@ end
 
 local function AddTransmogCriteriaAsync()
     co = coroutine.create(AddCriteria)
-    coroutine.resume(co)
+    ResumeCriteria()
 end
 
 function section:Add()

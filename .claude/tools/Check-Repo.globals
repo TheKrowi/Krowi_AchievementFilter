@@ -31,4 +31,3 @@ Gui/BlizzardOverrides.lua SetFocusedAchievement
 # --- Blizzard frame aliases and constants the classic/retail GUI code adjusts
 Gui/Gui.lua AchievementFrameFilterDropdown                                         # alias: the frame is AchievementFrameFilterDropDown on Classic, Filters.FilterDropdown on Retail
 Gui/WindowFrames/AchievementFrameHeader.lua AchievementFrameHeaderLeftDDLInset     # named texture other GUI files and skins reach by global name
-Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua ACHIEVEMENTBUTTON_METAROWHEIGHT   # Blizzard layout constant, set to 28 on Classic at load

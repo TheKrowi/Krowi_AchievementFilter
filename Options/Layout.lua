@@ -12,13 +12,25 @@ function layout.RegisterOptionsTable()
     options.Registry.Register(addon.Metadata.Prefix .. "_Layout", options.OptionsTable.args.Layout)
 end
 
-function layout.PostLoad()
-    if addon.Settings.Get("calendar.firstWeekDay") < 1 or addon.Settings.Get("calendar.firstWeekDay") > 7 then
-        if not C_AddOns.IsAddOnLoaded("Blizzard_Calendar") then -- This is to make sure we get the 1st day of the week correct
-            C_AddOns.LoadAddOn("Blizzard_Calendar") -- breaks Blizzard_Calendar
-        end
-        addon.Settings.Set("calendar.firstWeekDay", CALENDAR_FIRST_WEEKDAY)
+-- The profile's first weekday, when it holds none (the declared -1), set to the game's. Blizzard_Calendar's localization
+-- sets the game's (CALENDAR_FIRST_WEEKDAY per language); mayLoad: load it for that when it is not loaded, which only the
+-- login does. A settings-profile action never loads it (the taint review of docs/work/2026-12-05-profile-switch: loading
+-- it from addon code mid-session takes the load from Blizzard's own path) and leaves -1 for the next login instead.
+local function FixFirstWeekDay(mayLoad)
+    if addon.Settings.Get("calendar.firstWeekDay") >= 1 and addon.Settings.Get("calendar.firstWeekDay") <= 7 then
+        return
     end
+    if not C_AddOns.IsAddOnLoaded("Blizzard_Calendar") then -- This is to make sure we get the 1st day of the week correct
+        if not mayLoad then
+            return
+        end
+        C_AddOns.LoadAddOn("Blizzard_Calendar") -- breaks Blizzard_Calendar
+    end
+    addon.Settings.Set("calendar.firstWeekDay", CALENDAR_FIRST_WEEKDAY)
+end
+
+function layout.PostLoad()
+    FixFirstWeekDay(true)
 
     options.SetMaxNumberOfSearchPreviews()
 end
@@ -29,9 +41,24 @@ function layout.OnProfileChanged()
     RefreshOptions()
 end
 
+-- The login load's first seconds (docs/work/2026-12-06-early-categories): until the cache is built, the special
+-- categories do not exist yet, or the end of the load is still to fill their trees from the saved settings, so a rebuild
+-- now would error or leave every achievement's back references twice. The setting is saved already, so the tree shows it
+-- once loaded. listName: the list a player's own toggle names in the chat line; nil for a profile action, which prints
+-- nothing
+local function WaitsForLoad(listName)
+    if addon.LoadState.IsCacheBuilt() then
+        return false
+    end
+    if listName then
+        addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
+    end
+    return true
+end
+
 -- [[ InjectDynamicFixedWatchListOptions ]]
-local function DrawSubCategories(reset, load) -- Rebuilds a special category tree from its saved achievements
-    if addon.Gui.SelectedTab == nil then
+local function DrawSubCategories(reset, load, listName) -- Rebuilds a special category tree from its saved achievements
+    if WaitsForLoad(listName) or addon.Gui.SelectedTab == nil then
         return
     end
 
@@ -44,16 +71,17 @@ local function DrawSubCategories(reset, load) -- Rebuilds a special category tre
     load()
 end
 
-local function DrawWatchListSubCategories()
-    DrawSubCategories(addon.ResetWatchListCategories, addon.Data.SavedData.AchievementData.LoadWatchedAchievements)
+-- say: true from the option's own setter, so a toggle in the load's first seconds says so
+local function DrawWatchListSubCategories(say)
+    DrawSubCategories(addon.ResetWatchListCategories, addon.Data.SavedData.AchievementData.LoadWatchedAchievements, say and addon.L["Watch List"])
 end
 
-local function DrawExcludedSubCategories()
-    DrawSubCategories(addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements)
+local function DrawExcludedSubCategories(say)
+    DrawSubCategories(addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements, say and addon.L["Excluded"])
 end
 
-local function DrawTrackingAchievementsSubCategories()
-    DrawSubCategories(addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements)
+local function DrawTrackingAchievementsSubCategories(say)
+    DrawSubCategories(addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements, say and addon.L["Tracking Achievements"])
 end
 
 local function WatchListClearAllFunc()
@@ -80,7 +108,7 @@ local function InjectDynamicFixedWatchListOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Watch List"]):KAF_AddDefaultValueText("categories.watchList.showSubCategories"),
         set = function(_, value)
             addon.Settings.Set("categories.watchList.showSubCategories", value)
-            DrawWatchListSubCategories()
+            DrawWatchListSubCategories(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "Blank1", {
@@ -104,7 +132,7 @@ local function InjectDynamicFixedWatchListOptions()
         desc = addon.L["Ignore Filters Desc"]:K_ReplaceVars(addon.L["Watch List"]):KAF_AddDefaultValueText("categories.watchList.ignoreFilters"),
         set = function(_, value)
             addon.Settings.Set("categories.watchList.ignoreFilters", value)
-            DrawWatchListSubCategories()
+            DrawWatchListSubCategories(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "Blank2", {
@@ -149,14 +177,14 @@ local function InjectMoreDynamicTrackingAchievementsOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Tracking Achievements"]):KAF_AddDefaultValueText("categories.trackingAchievements.showSubCategories"),
         set = function(_, value)
             addon.Settings.Set("categories.trackingAchievements.showSubCategories", value)
-            DrawTrackingAchievementsSubCategories()
+            DrawTrackingAchievementsSubCategories(true)
         end
     }))
 end
 
 -- [[ InjectMoreDynamicExcludedOptions ]]
-local function ShowExcludedCategory()
-    if addon.Gui.SelectedTab == nil then -- If nil, not yet loaded
+local function ShowExcludedCategory(say) -- say: as DrawWatchListSubCategories
+    if WaitsForLoad(say and addon.L["Excluded"]) or addon.Gui.SelectedTab == nil then -- SelectedTab nil: the window not loaded yet
         return
     end
     if addon.Settings.Get("categories.excluded.show") then
@@ -200,7 +228,7 @@ local function InjectMoreDynamicExcludedOptions()
         desc = addon.L["Show Excluded Category Desc"]:K_ReplaceVars(addon.L["Excluded"]):KAF_AddDefaultValueText("categories.excluded.show"),
         set = function(_, value)
             addon.Settings.Set("categories.excluded.show", value)
-            ShowExcludedCategory()
+            ShowExcludedCategory(true)
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.Excluded.args", "Blank1", {
@@ -219,7 +247,7 @@ local function InjectMoreDynamicExcludedOptions()
         desc = addon.L["Show Sub Categories Desc"]:K_ReplaceVars(addon.L["Excluded"]):KAF_AddDefaultValueText("categories.excluded.showSubCategories"),
         set = function()
             addon.Settings.Set("categories.excluded.showSubCategories", not addon.Settings.Get("categories.excluded.showSubCategories"))
-            DrawExcludedSubCategories()
+            DrawExcludedSubCategories(true)
         end,
         disabled = function() return not addon.Settings.Get("categories.excluded.show"); end
     }))
@@ -292,56 +320,67 @@ local guideActionStyles = {
     [enum.GuideActionStyle.Links] = addon.L["Text links"]
 }
 
-local function MovableSwitchMovableSet(_, value)
-    if addon.Settings.Get("window.movable") == value then return; end
-    addon.Settings.Set("window.movable", value)
+-- [[ The window follows its settings ]]
+-- The frame work of a window setting runs on the store's change event, whoever changed the value: its row, which only
+-- writes it, or a settings-profile switch, copy or reset, which fires the event of every value that differs
+-- (Settings/Store.lua, After; docs/work/2026-12-05-profile-switch). Each checks that its frames exist: a switch can come
+-- before Blizzard's achievement window loads, and a frame built later reads the setting when it is built.
+local function OnChange(fn, ...)
+    for i = 1, select("#", ...) do
+        addon.Settings.OnChange((select(i, ...)), fn)
+    end
+end
+
+OnChange(function()
     if addon.Settings.Get("window.movable") then
         addon.MakeWindowMovable()
     else
         addon.MakeWindowStatic()
     end
+end, "window.movable")
+
+-- Remember Position stays with its row, not the change event (Krowi, 2026-12-06): a settings-profile switch leaves the
+-- window where it is. Turning it off resets the place, which is kept account-wide (KrowiAF_SavedData.RememberLastPosition,
+-- Gui/Gui.lua SetFrameToLastPosition), so a switch would move it for every character and profile, and the reset loads
+-- Blizzard's window when it is not loaded yet. Only the player's own click on the row does that.
+local function RememberPositionSet(key, value)
+    if addon.Settings.Get(key) == value then return false end
+    addon.Settings.Set(key, value)
+    if value then return false end
+    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
+        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+    end
+    return true
 end
 
-local function MovableAchievementWindowRememberLastPositionSet(_, value)
-    if addon.Settings.Get("window.rememberPosition.achievementWindow") == value then return; end
-    addon.Settings.Set("window.rememberPosition.achievementWindow", value)
-    if not addon.Settings.Get("window.rememberPosition.achievementWindow") then
-        if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-            C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-        end
+local function AchievementWindowRememberPositionSet(_, value)
+    if RememberPositionSet("window.rememberPosition.achievementWindow", value) then
         AchievementFrame:ResetPosition()
     end
 end
 
-local function MovableCalendarRememberLastPositionSet(_, value)
-    if addon.Settings.Get("window.rememberPosition.calendar") == value then return; end
-    addon.Settings.Set("window.rememberPosition.calendar", value)
-    if not addon.Settings.Get("window.rememberPosition.calendar") then
-        if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-            C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-        end
+local function CalendarRememberPositionSet(_, value)
+    if RememberPositionSet("window.rememberPosition.calendar", value) then
         KrowiAF_AchievementCalendarFrame:ResetPosition()
     end
 end
 
-local function OffsetsCategoriesFrameWidthSet(_, value)
-    if addon.Settings.Get("window.categoriesFrameWidthOffset") == value then return; end
-    addon.Settings.Set("window.categoriesFrameWidthOffset", value)
+OnChange(function()
     if addon.Gui.SelectedTab then
         addon.Gui:SetAchievementFrameWidth()
     end
-end
+end, "window.categoriesFrameWidthOffset")
 
-local function OffsetsAchievementsFrameWidthSet(_, value)
-    if addon.Settings.Get("window.achievementsFrameWidthOffset") == value then return; end
-    addon.Settings.Set("window.achievementsFrameWidthOffset", value)
-    if addon.Gui.SelectedTab then
-        addon.Gui:SetAchievementFrameWidth()
-        if addon.Gui.SelectedTab.SelectedCategory.IsSummary then
-            KrowiAF_SummaryFrame:Update()
-        end
+OnChange(function()
+    local selectedTab = addon.Gui.SelectedTab
+    if not selectedTab then
+        return
     end
-end
+    addon.Gui:SetAchievementFrameWidth()
+    if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsSummary then
+        KrowiAF_SummaryFrame:Update()
+    end
+end, "window.achievementsFrameWidthOffset")
 
 local function SetMaxNumberOfSearchPreviews()
     local numberOfSearchPreviews = options.SetMaxNumberOfSearchPreviews()
@@ -350,194 +389,97 @@ local function SetMaxNumberOfSearchPreviews()
     end
 end
 
-local function OffsetsAchievementFrameHeightSet(_, value)
-    if addon.Settings.Get("window.achievementFrameHeightOffset") == value then return; end
-    addon.Settings.Set("window.achievementFrameHeightOffset", value)
+OnChange(function()
     SetMaxNumberOfSearchPreviews()
     if addon.Gui.SelectedTab then
         addon.Gui:SetAchievementFrameHeight()
     end
-end
+end, "window.achievementFrameHeightOffset")
 
 local function CenterHeaderSet(_, value)
     addon.Settings.Set("window.centerHeader", value)
     addon.Gui.AchievementFrameHeader:AnchorHeader()
 end
 
-local function BrowserHistoryTrackSet(_, value)
-    addon.Settings.Set("window.trackBrowsingHistory", value)
-    if not KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton or not KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton then
+OnChange(function()
+    local prevButton, nextButton = KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
+    if not prevButton or not nextButton then
         return
     end
-
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:Hide()
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:Hide()
-    if value then
-        KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:Show()
-        KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:Show()
+    prevButton:Hide()
+    nextButton:Hide()
+    if addon.Settings.Get("window.trackBrowsingHistory") then
+        prevButton:Show()
+        nextButton:Show()
     end
-end
+end, "window.trackBrowsingHistory")
 
-local function CalendarButtonOffsetSet()
+OnChange(function()
     if not KrowiAF_AchievementFrameCalendarButton then
         return
-
     end
     KrowiAF_AchievementFrameCalendarButton:SetPoint("LEFT", AchievementFrame.Header.PointBorder, "RIGHT", addon.Settings.Get("window.calendarButton.offsetX"), addon.Settings.Get("window.calendarButton.offsetY"))
-end
+end, "window.calendarButton.offsetX", "window.calendarButton.offsetY")
 
-local function CalendarButtonOffsetXSet(_, value)
-    if addon.Settings.Get("window.calendarButton.offsetX") == value then return; end
-    addon.Settings.Set("window.calendarButton.offsetX", value)
-    CalendarButtonOffsetSet()
-end
-
-local function CalendarButtonOffsetYSet(_, value)
-    if addon.Settings.Get("window.calendarButton.offsetY") == value then return; end
-    addon.Settings.Set("window.calendarButton.offsetY", value)
-    CalendarButtonOffsetSet()
-end
-
-local function SetSearchBoxMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("searchBox.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("searchBox.mouseWheelPanScalar", value)
-    if KrowiAF_SearchBoxFrame.ResultsFrame.ScrollBox then
-        KrowiAF_SearchBoxFrame.ResultsFrame.ScrollBox.wheelPanScalar = value
-    end
-    if KrowiAF_SearchBoxFrame.ResultsFrame.ScrollBar then
-        KrowiAF_SearchBoxFrame.ResultsFrame.ScrollBar.wheelPanScalar = value
-    end
-end
-
-local function SetSummaryMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("summary.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("summary.mouseWheelPanScalar", value)
-    if KrowiAF_SummaryFrame.AchievementsFrame.ScrollBox then
-        KrowiAF_SummaryFrame.AchievementsFrame.ScrollBox.wheelPanScalar = value
-    end
-    if KrowiAF_SummaryFrame.AchievementsFrame.ScrollBar then
-        KrowiAF_SummaryFrame.AchievementsFrame.ScrollBar.wheelPanScalar = value
-    end
-end
-
-local function SetCategoryIndentation(_, value)
-    if addon.Settings.Get("categories.indentation") == value then return; end
-    addon.Settings.Set("categories.indentation", value)
-    if KrowiAF_CategoriesFrame.ScrollView then
-        KrowiAF_CategoriesFrame.ScrollView:Layout()
-    end
-end
-
-local function SetCategoriesMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("categories.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("categories.mouseWheelPanScalar", value)
-    if KrowiAF_CategoriesFrame.ScrollBox then
-        KrowiAF_CategoriesFrame.ScrollBox.wheelPanScalar = value
-    end
-    if KrowiAF_CategoriesFrame.ScrollBar then
-        KrowiAF_CategoriesFrame.ScrollBar.wheelPanScalar = value
-    end
-end
-
-local function MergeMergeSmallCategoriesThresholdSet(_, value)
-    if addon.Settings.Get("categories.mergeSmallThreshold") == value then return; end
-    addon.Settings.Set("categories.mergeSmallThreshold", value)
-    KrowiAF_CategoriesFrame:Update(true)
-end
-
-local function ShowAllianceFactionIconSet(_, value)
-    addon.Settings.Set("achievements.showAllianceFactionIcon", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function ShowHordeFactionIconSet(_, value)
-    addon.Settings.Set("achievements.showHordeFactionIcon", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function FactionIconAlphaSet(_, value)
-    addon.Settings.Set("achievements.factionIconAlpha", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function ShowTemporarilyObtainableIconSet(_, value)
-    addon.Settings.Set("achievements.showTemporarilyObtainableIcon", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function TemporarilyObtainableHeaderColorsSet(_, value)
-    addon.Settings.Set("achievements.temporarilyObtainableHeaderColors", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function ShowWarbandIconSet(_, value)
-    addon.Settings.Set("achievements.showWarbandIcon", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-local function WarbandHeaderColorSet(_, value)
-    addon.Settings.Set("achievements.warbandHeaderColor", value)
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
--- A guide option that changes what is drawn: the setter redraws an open guide panel and the achievement list (the row
--- icon and the block under the selected achievement)
-local function GuideOptionSetter(key)
-    return function(_, value)
-        addon.Settings.Set("guides." .. key:sub(1, 1):lower() .. key:sub(2), value) -- "ExpandedRow" is guides.expandedRow
-        local panel = addon.Gui.Guide.Panel
-        if panel.Frame and panel.Frame:IsShown() then
-            panel:Render()
-        end
-        if not KrowiAF_AchievementsFrame then
+-- A scroll speed onto its list's scroll box and bar; frameOf() gives the list, or nil while it does not exist
+local function OnWheelChange(key, frameOf)
+    OnChange(function()
+        local frame = frameOf()
+        if not frame then
             return
         end
-        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
+        local value = addon.Settings.Get(key)
+        if frame.ScrollBox then
+            frame.ScrollBox.wheelPanScalar = value
+        end
+        if frame.ScrollBar then
+            frame.ScrollBar.wheelPanScalar = value
+        end
+    end, key)
 end
 
-local function SetAchievementsMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("achievements.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("achievements.mouseWheelPanScalar", value)
+OnWheelChange("searchBox.mouseWheelPanScalar", function() return KrowiAF_SearchBoxFrame and KrowiAF_SearchBoxFrame.ResultsFrame end)
+OnWheelChange("summary.mouseWheelPanScalar", function() return KrowiAF_SummaryFrame and KrowiAF_SummaryFrame.AchievementsFrame end)
+OnWheelChange("categories.mouseWheelPanScalar", function() return KrowiAF_CategoriesFrame end)
+OnWheelChange("achievements.mouseWheelPanScalar", function() return KrowiAF_AchievementsFrame end)
+OnWheelChange("calendar.mouseWheelPanScalar", function()
+    return KrowiAF_AchievementCalendarFrame and KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame
+end)
+
+OnChange(function()
+    if KrowiAF_CategoriesFrame and KrowiAF_CategoriesFrame.ScrollView then
+        KrowiAF_CategoriesFrame.ScrollView:Layout()
+    end
+end, "categories.indentation")
+
+OnChange(function()
+    if KrowiAF_CategoriesFrame then
+        KrowiAF_CategoriesFrame:Update(true)
+    end
+end, "categories.mergeSmallThreshold")
+
+-- What an achievement row draws: the list again, and the summary's rows the next time it shows
+local function RedrawAchievements()
     if not KrowiAF_AchievementsFrame then
         return
     end
-    if KrowiAF_AchievementsFrame.ScrollBox then
-        KrowiAF_AchievementsFrame.ScrollBox.wheelPanScalar = value
-    end
-    if KrowiAF_AchievementsFrame.ScrollBar then
-        KrowiAF_AchievementsFrame.ScrollBar.wheelPanScalar = value
-    end
+    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
+    KrowiAF_AchievementsFrame:ForceUpdate()
 end
+
+OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
+    "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
+    "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor")
+
+-- A guide option that changes what is drawn: an open guide panel and the achievement list (the row icon and the block
+-- under the selected achievement)
+OnChange(function()
+    local panel = addon.Gui.Guide and addon.Gui.Guide.Panel
+    if panel and panel.Frame and panel.Frame:IsShown() then
+        panel:Render()
+    end
+    RedrawAchievements()
+end, "guides.icon", "guides.expandedRow", "guides.actionStyle", "guides.waypointProvider")
 
 local startTimeAndEndTimeDateTimeFormats, startTimeAndEndTimeDateTimeValues = {}, {}
 
@@ -569,21 +511,20 @@ local function StartTimeAndEndTimePresetsGet()
     return #startTimeAndEndTimeDateTimeFormats
 end
 
-local function StartTimeAndEndTimeCustomSet(_, value)
-    if addon.Settings.Get("tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime") == value then return; end
-    addon.Settings.Set("tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime", value)
-end
+OnChange(function()
+    if KrowiAF_SummaryFrame then
+        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
+    end
+end, "summary.numAchievements")
 
-local function SetCalendarMouseWheelPanScalar(_, value)
-    if addon.Settings.Get("calendar.mouseWheelPanScalar") == value then return; end
-    addon.Settings.Set("calendar.mouseWheelPanScalar", value)
-    if KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame.ScrollBox then
-        KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame.ScrollBox.wheelPanScalar = value
+-- The calendar's first weekday. A profile that never had one holds the declared -1, which a login replaces with the
+-- game's (layout.PostLoad) and a settings-profile switch, copy or reset too while Blizzard_Calendar is loaded
+-- (RefreshOptions), both through FixFirstWeekDay, whose write comes back here
+OnChange(function()
+    if KrowiAF_AchievementCalendarFrame then
+        KrowiAF_AchievementCalendarFrame:Update()
     end
-    if KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame.ScrollBar then
-        KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame.ScrollBar.wheelPanScalar = value
-    end
-end
+end, "calendar.firstWeekDay")
 
 local windowOptions = {
     order = OrderPP(), type = "group",
@@ -597,14 +538,13 @@ local windowOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
                     name = addon.L["Make windows movable"],
                     desc = addon.L["Make windows movable Desc"]:KAF_AddDefaultValueText("window.movable"),
-                    set = MovableSwitchMovableSet
                 }),
                 Blank1 = {order = OrderPP(), type = "description", width = AdjustedWidth(), name = ""},
                 AchievementWindowRememberLastPosition = addon.Settings.Row("window.rememberPosition.achievementWindow", {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
                     name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Achievement Window"]),
                     desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Achievement Window"]):KAF_AddDefaultValueText("window.rememberPosition.achievementWindow"),
-                    set = MovableAchievementWindowRememberLastPositionSet
+                    set = AchievementWindowRememberPositionSet
                 }),
                 AchievementWindowResetPosition = {
                     order = OrderPP(), type = "execute", width = AdjustedWidth(),
@@ -621,7 +561,7 @@ local windowOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
                     name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Achievement Calendar"]),
                     desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Achievement Calendar"]):KAF_AddDefaultValueText("window.rememberPosition.calendar"),
-                    set = MovableCalendarRememberLastPositionSet
+                    set = CalendarRememberPositionSet
                 }),
                 CalendarResetPosition = {
                     order = OrderPP(), type = "execute", width = AdjustedWidth(),
@@ -645,19 +585,16 @@ local windowOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Categories width offset"],
                     desc = addon.L["Categories width offset Desc"]:KAF_InjectAddonName():K_ReplaceVars(string.format(addon.Util.Colors.Yellow, addon.L["Expansions"])):KAF_AddDefaultValueText("window.categoriesFrameWidthOffset"),
-                    set = OffsetsCategoriesFrameWidthSet
                 }),
                 AchievementsFrameWidth = addon.Settings.Row("window.achievementsFrameWidthOffset", {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Achievements width offset"],
                     desc = addon.L["Achievements width offset Desc"]:KAF_InjectAddonName():K_ReplaceVars(string.format(addon.Util.Colors.Yellow, addon.L["Expansions"])):KAF_AddDefaultValueText("window.achievementsFrameWidthOffset"),
-                    set = OffsetsAchievementsFrameWidthSet
                 }),
                 AchievementFrameHeight = addon.Settings.Row("window.achievementFrameHeightOffset", {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Achievement window height offset"],
                     desc = addon.L["Achievement window height offset Desc"]:KAF_InjectAddonName():K_ReplaceVars(string.format(addon.Util.Colors.Yellow, addon.L["Expansions"])):KAF_AddDefaultValueText("window.achievementFrameHeightOffset"):K_AddReloadRequired(),
-                    set = OffsetsAchievementFrameHeightSet
                 })
             }
         }
@@ -745,7 +682,6 @@ local headerOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(1.45),
                     name = addon.L["Track achievement browsing history"],
                     desc = addon.L["Track achievement browsing history Desc"]:KAF_AddDefaultValueText("window.trackBrowsingHistory"),
-                    set = BrowserHistoryTrackSet
                 })
             }
         },
@@ -757,13 +693,11 @@ local headerOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.45),
                     name = addon.L["Horizontal position"],
                     desc = addon.L["Calendar button horizontal position Desc"]:K_ReplaceVars(addon.L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetX"),
-                    set = CalendarButtonOffsetXSet
                 }),
                 OffsetY = addon.Settings.Row("window.calendarButton.offsetY", {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.45),
                     name = addon.L["Vertical position"],
                     desc = addon.L["Calendar button vertical position Desc"]:K_ReplaceVars(addon.L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetY"),
-                    set = CalendarButtonOffsetYSet
                 })
             }
         },
@@ -858,7 +792,6 @@ local searchOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Mouse Wheel Scroll Speed"],
                     desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("searchBox.mouseWheelPanScalar"),
-                    set = SetSearchBoxMouseWheelPanScalar
                 })
             }
         },
@@ -882,10 +815,6 @@ local summaryOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Number of summary achievements"],
                     desc = addon.L["Number of summary achievements Desc"]:KAF_AddDefaultValueText("summary.numAchievements"),
-                    set = function(_, value)
-                        addon.Settings.Set("summary.numAchievements", value)
-                        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-                    end,
                     disabled = function() return addon.Settings.Get("summary.autoNumAchievements") end
                 })
             }
@@ -898,7 +827,6 @@ local summaryOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Mouse Wheel Scroll Speed"],
                     desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("summary.mouseWheelPanScalar"),
-                    set = SetSummaryMouseWheelPanScalar
                 })
             }
         }
@@ -917,7 +845,6 @@ local categoriesOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Indentation"],
                     desc = addon.L["Indentation Desc"]:KAF_AddDefaultValueText("categories.indentation"),
-                    set = SetCategoryIndentation
                 })
             }
         },
@@ -929,7 +856,6 @@ local categoriesOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Mouse Wheel Scroll Speed"],
                     desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Categories"]):KAF_AddDefaultValueText("categories.mouseWheelPanScalar"),
-                    set = SetCategoriesMouseWheelPanScalar
                 })
             }
         },
@@ -954,7 +880,6 @@ local categoriesOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Merge small categories threshold"],
                     desc = addon.L["Merge small categories threshold Desc"]:KAF_AddDefaultValueText("categories.mergeSmallThreshold"),
-                    set = MergeMergeSmallCategoriesThresholdSet
                 })
             }
         }
@@ -1011,19 +936,16 @@ local achievementsOptions = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Faction Faction Icon"]:K_ReplaceVars(addon.L["Alliance"]),
                             desc = addon.L["Show Faction Faction Icon Desc"]:K_ReplaceVars(addon.L["Alliance"]):KAF_AddDefaultValueText("achievements.showAllianceFactionIcon"),
-                            set = ShowAllianceFactionIconSet,
                         }),
                         ShowHordeFactionIcon = addon.Settings.Row("achievements.showHordeFactionIcon", {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Faction Faction Icon"]:K_ReplaceVars(addon.L["Horde"]),
                             desc = addon.L["Show Faction Faction Icon Desc"]:K_ReplaceVars(addon.L["Horde"]):KAF_AddDefaultValueText("achievements.showHordeFactionIcon"),
-                            set = ShowHordeFactionIconSet,
                         }),
                         FactionIconAlpha = addon.Settings.Row("achievements.factionIconAlpha", {
                             order = OrderPP(), type = "range", width = AdjustedWidth(1.35),
                             name = addon.L["Faction Icon Transparency"],
                             desc = addon.L["Faction Icon Transparency Desc"]:KAF_AddDefaultValueText("achievements.factionIconAlpha"),
-                            set = FactionIconAlphaSet,
                             disabled = function() return not addon.Settings.Get("achievements.showAllianceFactionIcon") and not addon.Settings.Get("achievements.showHordeFactionIcon"); end
                         }),
                         Blank1 = {order = OrderPP(), type = "description", width = AdjustedWidth(1.35), name = ""},
@@ -1031,25 +953,21 @@ local achievementsOptions = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Temporarily obtainable Icon"]:K_ReplaceVars(addon.L["Temporarily obtainable"]),
                             desc = addon.L["Show Temporarily obtainable Icon Desc"]:K_ReplaceVars(addon.L["Temporarily obtainable"]):KAF_AddDefaultValueText("achievements.showTemporarilyObtainableIcon"),
-                            set = ShowTemporarilyObtainableIconSet,
                         }),
                         TemporarilyObtainableHeaderColors = addon.Settings.Row("achievements.temporarilyObtainableHeaderColors", {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Temporarily obtainable Header Colors"]:K_ReplaceVars(addon.L["Temporarily obtainable"]),
                             desc = addon.L["Temporarily obtainable Header Colors Desc"]:KAF_AddDefaultValueText("achievements.temporarilyObtainableHeaderColors"),
-                            set = TemporarilyObtainableHeaderColorsSet,
                         }),
                         ShowWarbandIcon = addon.Settings.Row("achievements.showWarbandIcon", {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Warband Icon"]:K_ReplaceVars(addon.L["Warband"]),
                             desc = addon.L["Show Warband Icon Desc"]:K_ReplaceVars(addon.L["Warband"]):KAF_AddDefaultValueText("achievements.showWarbandIcon"),
-                            set = ShowWarbandIconSet,
                         }),
                         WarbandHeaderColor = addon.Settings.Row("achievements.warbandHeaderColor", {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Warband Header Color"]:K_ReplaceVars(addon.L["Warband"]),
                             desc = addon.L["Warband Header Color Desc"]:K_ReplaceVars(addon.L["Show Warband Icon"]:K_ReplaceVars(addon.L["Warband"])):KAF_AddDefaultValueText("achievements.warbandHeaderColor"),
-                            set = WarbandHeaderColorSet,
                         }),
                         Guide = {
                             order = OrderPP(), type = "header",
@@ -1069,7 +987,6 @@ local achievementsOptions = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Guide Icon"],
                             desc = addon.L["Show Guide Icon Desc"]:KAF_AddDefaultValueText("guides.icon"),
-                            set = GuideOptionSetter("Icon")
                         }),
                         GuideMouseoverShow = addon.Settings.Row("guides.mouseoverShow", {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
@@ -1081,21 +998,18 @@ local achievementsOptions = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Show Guide in Expanded Achievement"],
                             desc = addon.L["Show Guide in Expanded Achievement Desc"]:KAF_AddDefaultValueText("guides.expandedRow"),
-                            set = GuideOptionSetter("ExpandedRow")
                         }),
                         GuideActionStyle = addon.Settings.Row("guides.actionStyle", {
                             order = OrderPP(), type = "select", width = AdjustedWidth(1.35),
                             name = addon.L["Guide Action Style"],
                             desc = addon.L["Guide Action Style Desc"]:KAF_AddDefaultValueText("guides.actionStyle", guideActionStyles),
                             values = guideActionStyles,
-                            set = GuideOptionSetter("ActionStyle")
                         }),
                         GuideWaypointProvider = addon.Settings.Row("guides.waypointProvider", {
                             order = OrderPP(), type = "select", width = AdjustedWidth(1.35),
                             name = addon.L["Guide Waypoint"],
                             desc = addon.L["Guide Waypoint Desc"]:KAF_AddDefaultValueText("guides.waypointProvider", guideWaypointProviders),
                             values = guideWaypointProviders,
-                            set = GuideOptionSetter("WaypointProvider")
                         }),
                         Objectives = {
                             order = OrderPP(), type = "header",
@@ -1133,7 +1047,6 @@ local achievementsOptions = {
                             order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                             name = addon.L["Mouse Wheel Scroll Speed"],
                             desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("achievements.mouseWheelPanScalar"),
-                            set = SetAchievementsMouseWheelPanScalar
                         })
                     }
                 },
@@ -1346,7 +1259,6 @@ local achievementsOptions = {
                         Custom = addon.Settings.Row("tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime", {
                             order = OrderPP(), type = "input", width = AdjustedWidth(1.35),
                             name = addon.L["Custom"],
-                            set = StartTimeAndEndTimeCustomSet
                         })
                     }
                 },
@@ -1428,11 +1340,7 @@ local calendarOptions = {
                     order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
                     name = addon.L["First day of the week"],
                     desc = addon.L["First day of the week Desc"],
-                    values = CALENDAR_WEEKDAY_NAMES,
-                    set = function (_, value)
-                        addon.Settings.Set("calendar.firstWeekDay", value)
-                        KrowiAF_AchievementCalendarFrame:Update()
-                    end
+                    values = CALENDAR_WEEKDAY_NAMES
                 })
             }
         },
@@ -1444,7 +1352,6 @@ local calendarOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Mouse Wheel Scroll Speed"],
                     desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("calendar.mouseWheelPanScalar"),
-                    set = SetCalendarMouseWheelPanScalar
                 })
             }
         }
@@ -1510,32 +1417,21 @@ options.OptionsTable.args["Layout"] = {
     }
 }
 
+-- After a settings-profile switch, copy or reset: what has no change listener above. The window's settings with one
+-- (size, Movable, the scroll speeds, the icons, ...) have already followed through the store's change events, only
+-- where the new profile differs (docs/work/2026-12-05-profile-switch).
 function RefreshOptions()
+    -- A new or reset profile has no first weekday yet: the game's, as a login gives it, when Blizzard_Calendar is loaded
+    FixFirstWeekDay(false)
     -- Before Blizzard_AchievementUI loads, the window's frames do not exist yet (switching profiles from the options
     -- window right after a /reload); each one reads the profile when it is built, so only the options table follows now
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
         SetMaxNumberOfSearchPreviews()
         return
     end
-    MovableSwitchMovableSet(_, addon.Settings.Get("window.movable"))
-    MovableAchievementWindowRememberLastPositionSet(_, addon.Settings.Get("window.rememberPosition.achievementWindow"))
-    MovableCalendarRememberLastPositionSet(_, addon.Settings.Get("window.rememberPosition.calendar"))
-    OffsetsCategoriesFrameWidthSet(_, addon.Settings.Get("window.categoriesFrameWidthOffset"))
-    OffsetsAchievementsFrameWidthSet(_, addon.Settings.Get("window.achievementsFrameWidthOffset"))
-    OffsetsAchievementFrameHeightSet(_, addon.Settings.Get("window.achievementFrameHeightOffset"))
     addon.Gui:ShowHideTabs() -- Dynamic Tab Order and Visibility is handled by this one
     CenterHeaderSet(_, addon.Settings.Get("window.centerHeader"))
-    CalendarButtonOffsetXSet(_, addon.Settings.Get("window.calendarButton.offsetX"))
-    CalendarButtonOffsetYSet(_, addon.Settings.Get("window.calendarButton.offsetY"))
-    SetSearchBoxMouseWheelPanScalar(_, addon.Settings.Get("searchBox.mouseWheelPanScalar"))
-    SetSummaryMouseWheelPanScalar(_, addon.Settings.Get("summary.mouseWheelPanScalar"))
-    SetCategoryIndentation(_, addon.Settings.Get("categories.indentation"))
-    SetCategoriesMouseWheelPanScalar(_, addon.Settings.Get("categories.mouseWheelPanScalar"))
-    MergeMergeSmallCategoriesThresholdSet(_, addon.Settings.Get("categories.mergeSmallThreshold"))
     DrawWatchListSubCategories()
     DrawTrackingAchievementsSubCategories()
     ShowExcludedCategory() -- Resets or reloads the Excluded tree for the new profile, so no separate redraw is needed
-    SetAchievementsMouseWheelPanScalar(_, addon.Settings.Get("achievements.mouseWheelPanScalar"))
-    StartTimeAndEndTimeCustomSet(_, addon.Settings.Get("tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime"))
-    SetCalendarMouseWheelPanScalar(_, addon.Settings.Get("calendar.mouseWheelPanScalar"))
 end
