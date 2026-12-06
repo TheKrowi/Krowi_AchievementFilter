@@ -58,7 +58,10 @@
 --         whole-addon boots through options-env.lua, one with each feature off and one with it on, and whether a
 --         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
 --         while they load), store (Settings/Store.lua on its own through settings-store.lua,
---         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save)
+--         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
+--         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
+--         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
+--         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -1927,6 +1930,54 @@ suites.progress = function(c)
     function headless.StatusBarTooltip() return bar end
     function headless.Teardown() string.K_ReplaceVars = hostReplaceVars end
     return addon.Tests.Progress.Run(headless), "Tests/Progress.lua", {}
+end
+
+-- The filter rules, the sorts and the search (docs/work/2026-12-05-filters-suite): a whole-addon load of its own
+-- (options-env.lua New), so the settings the scenarios set and put back reach no other suite. The game's achievement
+-- info for the real ids is modelled: each has the name "Achievement <id>" and one criterion "Criterion <id>/1", none is
+-- earned or part of a chain. A load error is a FAIL line of its own.
+suites.filters = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local ctx = optionsEnv.New(root, c.client)
+    local env, addon = ctx.env, ctx.addon
+    local results = {}
+    for _, err in ipairs(ctx.Errors) do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "filters/load: FAIL " .. err }
+    end
+    env.bit = { band = function(a, b) -- Objects/Flags.lua; the vendored Lua has no bit library
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    env.GetAchievementInfo = function(id)
+        if addon.Data.Achievements[id] then
+            return id, "Achievement " .. id, 10, false, nil, nil, nil, "Description " .. id, 0, 134400, "", false, false, "", false
+        end
+    end
+    env.GetAchievementNumCriteria = function(id) return addon.Data.Achievements[id] and 1 or 0 end
+    env.GetAchievementCriteriaInfo = function(id, index) return "Criterion " .. id .. "/" .. index end
+    env.GetPreviousAchievement = function() return nil end
+    -- the custom criteria read the game's quantities, which the model does not have: their achievements get the
+    -- modelled criterion too
+    for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
+    env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local headless = {}
+    function headless.IsRetail() return c.isRetail end
+    function headless.Setup()
+        if not addon.Data.BuildVersions["040003"] then return false, "build version 040003 is not registered" end
+        return true
+    end
+    function headless.Teardown() end
+    for _, result in ipairs(addon.Tests.Filters.Run(headless)) do results[#results + 1] = result end
+    return results, "Tests/Filters.lua", {}
 end
 
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
@@ -3832,11 +3883,11 @@ local settingsScenarios = {
     {Name = "runner-quiet", Recorded = "errors=0 log=yes debug=on", Target = "errors=0 log=yes debug=on"},
     -- the logout save: a value set back to its default is not saved, a filter changed is saved as its difference only
     {Name = "sparse-save", Recorded = "compact=absent filters={MergeSmallCategories=false}", Target = "compact=absent filters={MergeSmallCategories=false}"},
-    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 2 (with
+    -- a new install's saved settings after the boot and the logout save: what the boot itself sets, and Version 3 (with
     -- clearing on since plan step 12: a new install has nothing to migrate, so it is current at once)
     {Name = "first-install-boot",
-        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}',
-        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=2}'},
+        Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}',
+        Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}'},
     -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
     -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua) and every options value of the old file (settings-baseline-<client>.lua)
@@ -3875,17 +3926,17 @@ local settingsScenarios = {
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
-    {Name = "migrate-fixture", Recorded = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        Target = "result=migrated version=2 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        RecordedClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
-        TargetClassic = "result=migrated version=2 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
+    {Name = "migrate-fixture", Recorded = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        Target = "result=migrated version=3 records=946 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        RecordedClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3",
+        TargetClassic = "result=migrated version=3 records=567 failures=0 retired=3 not-carried=5 profiles=Default,Second filter-profiles=Default profile-of={} cleared=3"},
     -- a second load changes nothing; with clearing off every load builds the same store again and keeps the old tables
     {Name = "migrate-twice", Recorded = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept",
         Target = "first=migrated second=current unchanged=yes dry=migrated/migrated rebuilt-same=yes version=none old=kept"},
     -- two planted dropped values: nothing cleared, Version 0, the failing records kept, the new store in use; the same
     -- version waits; a new one moves the failed values again, keeps the one the player set since, and clears on a pass
-    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone",
-        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=2 cleared=yes failed-record=gone"},
+    {Name = "migrate-fails", Recorded = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone",
+        Target = "first=failed version=0 failing=3 old=kept in-use=yes second=waiting third=migrated moved=yes kept=yes second-profile=moved/- version=3 cleared=yes failed-record=gone"},
     -- the retry after a failed check keeps what the player changed since inside a live table (the code review's probe,
     -- 2026-11-27): the move drops the minimap position, a sort place and a filter; the player then drags the icon,
     -- swaps the sort and changes the filter, and logs out; the fix release's retry leaves all three as the player set them
@@ -3905,9 +3956,9 @@ local settingsScenarios = {
     {Name = "legion-assaults",
         Recorded = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)",
         Target = "pre-104: Active on; AllOff off; Azsuna on; Others on; Untouched on (migrated) / ran-before: Active on, 3 left; AllOff off, 3 left; Azsuna off; Others on, 1 left; Untouched on (migrated)"},
-    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 2 (both migrations)
-    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}",
-        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=2}"},
+    -- a new install: no old variables, no KrowiAF_Settings: an empty store, Version 3 (every migration)
+    {Name = "first-install", Recorded = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}",
+        Target = "result=migrated settings={Account={},Filters={ProfileOf={},Profiles={}},Options={ProfileOf={},Profiles={}},Version=3}"},
     -- the DataIntegrityManager's other steps, in place: a character's missing name and realm from its GUID, the dead
     -- keys and the old alert copy out, on Retail the account-wide achievements out of the character records, and its
     -- marks (Build, Version, Fixes, Verifications) only with the clear
@@ -3921,8 +3972,15 @@ local settingsScenarios = {
     -- a store at Version 1, again on its result (nothing changes), and on the old file right after migration 1 moved
     -- the two old values in
     {Name = "drop-data-manager-window",
-        Recorded = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0",
-        Target = "store: migrated version=2 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=2 held=0/0"},
+        Recorded = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0",
+        Target = "store: migrated version=3 held=0/0/0 calendar=true positions=Calendar logged=yes / again: current unchanged=yes / old file: migrated version=3 held=0/0"},
+    -- Migration 3 (docs/work/2026-12-05-filters-suite): the filters' working flags Refresh and Ignore leave every filter
+    -- profile (the all-tabs filters, the three special categories', each tab's) while every real filter stays (a table
+    -- left empty stays too: the logout save writes the profile's difference again); on a store
+    -- at Version 2 with two profiles, again on its result (nothing changes), and on a profile without filters
+    {Name = "drop-filter-flags",
+        Recorded = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3",
+        Target = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3"},
 }
 
 suites.settings = function(c)
@@ -4566,6 +4624,49 @@ suites.settings = function(c)
             local p = old.Settings.Options.Profiles
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
+        end,
+        ["drop-filter-flags"] = function()
+            -- how many Refresh and Ignore flags a filter profile still holds
+            local function Left(f)
+                local left = 0
+                if type(f) ~= "table" then return left end
+                if f.Ignore ~= nil then left = left + 1 end
+                if f.Refresh ~= nil then left = left + 1 end
+                for _, name in ipairs({ "CurrentZone", "SelectedZone", "TrackingAchievements" }) do
+                    if type(f[name]) == "table" and f[name].Refresh ~= nil then left = left + 1 end
+                end
+                for _, tab in next, f.Tabs or {} do
+                    if tab.Refresh ~= nil then left = left + 1 end
+                end
+                return left
+            end
+            local function Logged(s)
+                for _, line in ipairs(s.Migrations.Log) do
+                    if line:find("^migration 3") then return "yes" end
+                end
+                return "no"
+            end
+            local function Store(profiles)
+                return { Version = 2, Account = {}, Options = { ProfileOf = {}, Profiles = {} },
+                    Filters = { ProfileOf = {}, Profiles = profiles } }
+            end
+            local s = Runner(true)
+            local sv = { Settings = Store({
+                Default = { filters = { EarnedBy = "CharacterOnly", Ignore = true, Refresh = true,
+                    Faction = { Horde = true }, CurrentZone = { Refresh = true }, TrackingAchievements = { Refresh = true },
+                    Tabs = { Achievements = { Refresh = true, CollapseSeries = false }, Events = { Refresh = true } } } },
+                Second = { filters = { Ignore = false, Tabs = { PvP = { Refresh = true } } } } }) }
+            local result = s.Migrations.Run(sv, Context())
+            local profiles = sv.Settings.Filters.Profiles
+            local store = ("%s version=%s left=%d kept=%s logged=%s"):format(result, tostring(sv.Settings.Version),
+                Left(profiles.Default.filters) + Left(profiles.Second.filters), Keys(profiles.Default.filters), Logged(s))
+            local before = Compact(sv)
+            local again = s.Migrations.Run(sv, Context())
+            local twice = ("%s unchanged=%s"):format(again, Compact(sv) == before and "yes" or "no")
+            local s2 = Runner(true)
+            local bare = { Settings = Store({ Default = {}, Other = { filters = "not a table" } }) }
+            local result2 = s2.Migrations.Run(bare, Context())
+            return ("store: %s / again: %s / no filters: %s version=%s"):format(store, twice, result2, tostring(bare.Settings.Version))
         end,
     }
     local results = {}

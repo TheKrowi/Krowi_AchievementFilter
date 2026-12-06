@@ -109,12 +109,33 @@ function filters:ResetFilters()
     end
 end
 
--- Every tab's filters on the current filter profile's; the search toggles follow that profile too, so the search
--- results are made again (docs/work/2026-11-25-settings-store, requirement 8)
+-- The filter tables waiting for a recount of their categories at their next draw. Kept here, not as a field on the
+-- tables, which are the saved filter profile's: a field there was saved (docs/work/2026-12-05-filters-suite, migration
+-- 3 drops the old ones). Weak keys: a table of a profile switched away from goes with it
+local waitingForRecount = setmetatable({}, {__mode = "k"})
+
+function filters.MarkRecount(filterTable)
+    waitingForRecount[filterTable] = true
+end
+
+-- Whether the table waited for a recount; it no longer does
+function filters.TakeRecount(filterTable)
+    local waiting = waitingForRecount[filterTable] == true
+    waitingForRecount[filterTable] = nil
+    return waiting
+end
+
+function filters.WaitsForRecount(filterTable)
+    return waitingForRecount[filterTable] == true
+end
+
+-- Every tab's filters on the current filter profile's, each counted again at its next draw; the search toggles follow
+-- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8)
 function filters:RefreshFilters()
     local profile = addon.Settings.GetObject("filters")
     for t, _ in next, addon.Tabs do
         addon.Tabs[t].Filters = profile.Tabs[t]
+        filters.MarkRecount(profile.Tabs[t])
     end
     addon.SearchOptions.Changed = true
 end
@@ -133,8 +154,21 @@ function filters:Load()
     self.CharacterOnly = addon.L["Character only"]
 end
 
+-- Whether an achievement counts as earned under Earned By, from the game's completed and wasEarnedByMe: Character only
+-- takes what this character earned, Account and Character / Account the account's (the latter changes only the rows'
+-- look, Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua). The rows' filters, the counts and the Completion
+-- sort all ask here (docs/work/2026-12-05-filters-suite)
+function filters.IsEarned(completed, wasEarnedByMe)
+    if addon.Settings.GetObject("filters").EarnedBy == "CharacterOnly" then
+        return wasEarnedByMe and true or false
+    end
+    return completed
+end
+
 -- [[ Validation ]] --
 local achievementInfoCache
+local noIgnoreFilters = {} -- read only
+local ignoreChain -- whether the current Validate call skips Collapse Chain (rule 11)
 local validations = {
     {   -- 1
         Validate = function(_filters, achievement, ignoreFilters) return not _filters.Completion.Completed and achievementInfoCache.IsCompleted; end
@@ -221,7 +255,7 @@ local validations = {
     },
     {   -- 11
         Validate = function(_filters, achievement, ignoreFilters)
-            if _filters.CollapseSeries and ignoreFilters.CollapsedChainFilter ~= true then
+            if _filters.CollapseSeries and not ignoreChain then
                 local _, nextCompleted = addon.GetNextAchievement(achievement)
                 if nextCompleted then
                     return true
@@ -278,11 +312,10 @@ function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSe
         return 2
     end
     achievementInfoCache = addon.GetAchievementInfoTable(achievement.Id)
-    if addon.Settings.GetObject("filters").EarnedBy == 'CharacterOnly' then
-        achievementInfoCache.IsCompleted = achievementInfoCache.WasEarnedByMe
-    end
-    ignoreFilters = ignoreFilters or {}
-    ignoreFilters.CollapsedChainFilter = ignoreFilters.CollapsedChainFilter or ignoreCollapseSeries
+    achievementInfoCache.IsCompleted = filters.IsEarned(achievementInfoCache.IsCompleted, achievementInfoCache.WasEarnedByMe)
+    ignoreFilters = ignoreFilters or noIgnoreFilters
+    -- for this call only: the caller's table (a category's IgnoreFilters) is never written
+    ignoreChain = ignoreFilters.CollapsedChainFilter == true or ignoreCollapseSeries == true
     if _filters.Completion.AlwaysShowCompleted and achievementInfoCache.IsCompleted then
         return 4 -- Special filter that overwrites the rest
     end
@@ -298,9 +331,14 @@ function filters:AutoValidate(achievement, ignoreFilters, ignoreCollapseSeries)
     return self.Validate(self:GetFilters(), achievement, ignoreFilters, ignoreCollapseSeries)
 end
 
+-- The Watch List's filters while it ignores them: the all-tabs filters seen through a table that only adds Ignore, so
+-- the flag is never written into the saved profile (docs/work/2026-12-05-filters-suite)
+local watchListIgnoring = setmetatable({Ignore = true}, {__index = function(_, key)
+    return addon.Settings.GetObject("filters")[key]
+end})
+
 function filters:GetFilters(category)
     local profile = addon.Settings.GetObject("filters")
-    profile.Ignore = nil
 
     if addon.Gui.SelectedTab == nil then
         local categoriesTree = category:GetTree()
@@ -327,7 +365,9 @@ function filters:GetFilters(category)
 	elseif category.IsSelectedZone then
 		return profile.SelectedZone
 	elseif category.IsWatchList then
-        profile.Ignore = addon.Settings.Get("categories.watchList.ignoreFilters")
+        if addon.Settings.Get("categories.watchList.ignoreFilters") then
+            return watchListIgnoring
+        end
         return profile
     elseif category.IsTracking then
         return profile.TrackingAchievements
@@ -393,10 +433,12 @@ end
 local function CompareCompletion(a, b, reverse, default)
     local completedA, completedB = false, false
     if a then
-        completedA = select(4, addon.GetAchievementInfo(a.Id))
+        local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(a.Id)
+        completedA = filters.IsEarned(completed, wasEarnedByMe) and true or false
     end
     if b then
-        completedB = select(4, addon.GetAchievementInfo(b.Id))
+        local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(b.Id)
+        completedB = filters.IsEarned(completed, wasEarnedByMe) and true or false
     end
 
     if completedA == completedB then
