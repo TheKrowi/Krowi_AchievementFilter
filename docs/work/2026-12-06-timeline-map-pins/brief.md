@@ -15,7 +15,8 @@ Curse Surges move around The Coiled Isle: each of the five comes back every 2.5 
 ## Decisions
 - **How the player asks for the pin**: a left click opens the surge's achievements and a right click the tracking menu today. The options were (a) a "Map pin" line in the right-click menu (the session's recommendation), (b) Shift + Left click, at once, named in the tooltip, (c) a left click instead of opening the achievements. Krowi, 2026-12-06: "Shift + Left click sets the pin at once. the tooltip would name it". In edit mode Shift + Left click does what a left click does there.
 - **The tooltip's line** (decided by the session): "Shift + Left click: " and the guides' own action text ("Map pin: Curse Surge: The Broodmother's Nest", "(not in combat)" while in combat); one new phrase for the lead, in all 11 languages.
-- **Where the places come from** (decided by the session): the five places as map coordinates in the event data, as the guides keep theirs, read from the game database (each surge's area POI) and checked against the game while one is going on. Blizzard cannot point at a surge before it starts: its own event list allows a focus only once the surge is on (`EventScheduler.lua`).
+- **Where the places come from**: the five places as map coordinates in the event data, as the guides keep theirs, from Krowi (2026-12-06), on map 2512: The Looming Mutagenitor 26.7 64.8, Mlurkkr Massacre 71.2 31.3, The Malformed Leviathan 46.9 62.2, The Broodmother's Nest 45.2 28.6, Siege at the Whispering Marsh 67.6 77.8. Blizzard cannot point at a surge before it starts: its own event list allows a focus only once the surge is on (`EventScheduler.lua`).
+- **The pin's name** (decided by the session): the surge's name as the timeline shows it, which comes from the game in the player's language; not the boss names of Krowi's `/way` lines, which would be English in every language.
 - **Which provider** (decided by the session): the guides' own waypoint option, so a player sets it once for both; its action texts too.
 - **"The next one" on the lane's name** (decided by the session): the next surge to start, since the one going on has its own bar.
 
@@ -39,7 +40,7 @@ Revert the PR. A pin already placed stays until the player clears it, as any map
 ## Needs you
 - The signature.
 - The look in game on Retail.
-The signature covers: the branch `feature/2026-12-06-timeline-map-pins`, the files above, game database lookups, headless suites and lint, a deploy to Retail, the push, the PR and its merge.
+The signature covers: the branch `feature/2026-12-06-timeline-map-pins`, the files above, headless suites and lint, a deploy to Retail, the push, the PR and its merge.
 
 ## Out of scope
 - Pins for other events (Community Feast, Siege on Dragonbane Keep, Time Rifts, ...): their places would need data of their own; a separate change once this one is liked.
