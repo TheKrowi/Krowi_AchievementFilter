@@ -100,7 +100,8 @@ Per language, in D1's order: zhTW (this branch, merged with the brief), ptBR, es
 
 ## Approvals
 
-- zhTW and zhCN: review page [Chinese translations: review](https://claude.ai/artifact/QfrsXz3iPR1TtNug9q4ijd) (2026-12-06); waiting for Krowi.
+- zhTW and zhCN: review page [Chinese translations: review](https://claude.ai/artifact/QfrsXz3iPR1TtNug9q4ijd) (2026-12-06).
+- **All languages** (Krowi, 2026-12-06, on the Chinese page): "just go ahead, i have no way to verify, same for all languages". So D3's per-language approval no longer gates a merge. Each language still gets the blind back-translation and the session's check of every flag, and its findings are recorded here; no review page is published after the Chinese one. Done when 3 is met by this answer.
 
 ## Follow-ups
 
