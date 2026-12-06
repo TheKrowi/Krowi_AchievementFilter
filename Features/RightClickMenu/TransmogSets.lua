@@ -12,12 +12,12 @@ addon.Gui.RightClickMenu.TransmogSets = section -- the menu suite swaps OpenJour
 -- which its description names (the collections-journal rule's one exception, Check-Repo.ignore)
 function section.OpenJournal(transmogSetId)
     local link = "transmogset:" .. transmogSetId
+    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then -- first, as BetterWardrobe builds its window with it
+        C_AddOns.LoadAddOn("Blizzard_Collections")
+    end
     local betterWardrobe = KrowiAF.PluginsApi.Plugins.BetterWardrobe
     if betterWardrobe and betterWardrobe.OpenTransmogLink(link) then
         return
-    end
-    if not C_AddOns.IsAddOnLoaded("Blizzard_Collections") then
-        C_AddOns.LoadAddOn("Blizzard_Collections")
     end
     WardrobeCollectionFrame:OpenTransmogLink(link)
 end
