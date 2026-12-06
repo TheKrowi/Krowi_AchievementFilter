@@ -15,9 +15,11 @@ All notable changes to this project will be documented in this file.
 - Clear all on the Watch List and Include all on Excluded now ask first
 - Copy From and Reset Profile now ask first, as Delete a Profile does
 - The Watch List and Excluded options are now translated in Spanish, Italian, Portuguese and Korean
+- Traditional Chinese is now complete, and old raids and dungeons go by the game's own names in Chinese
 
 ### Fixed
 - Include all on Excluded no longer reads "Clear all" in Chinese
+- Several Chinese option texts say what the option does again, such as the calendar button's horizontal and vertical position in Traditional Chinese, which were swapped
 - The Wowhead link in the right-click menu opens the Mists of Pandaria Classic page on Mists
 - Achievements with meta criteria or progress bars on Blizzard's own Achievements tab no longer show extra empty space below them on Mists
 - Switching tabs in the Character or Friends window no longer resizes the achievement window on Titan Reforged

@@ -2,6 +2,11 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the translation sweep (2026-12-06, docs/work/2026-12-06-translation-sweep)
+
+- **140 locale keys nothing reads** (139 in the base namespace, `Alert System Overwrite Desc` in Plugins): no code file outside `Localization/` quotes them, and none is built at run time. Most are old event names that the event data now composes from parts (`Community Feast: Active`, `Assault on Azsuna`, `Fated Raids: Castle Nathria (EU)`), and race tracks; also `Tutorial`, `FixTabs`, `Show Date Completed Time` and `for achievement`. The list is in the work folder's `plan.md`. Removing them from enUS deletes them and their translations on CurseForge (`Sync-Localization.ps1 -Export -Delete`, which asks Krowi). Until then the sweep leaves them untranslated, and the `locale-complete` rule skips them.
+- **`Export to CSV Desc` has no English text**: enUS sets it to `true`, so the option's description is its own key in every language. deDE and frFR translated the key ("Als CSV exportieren – Beschreibung"). It needs a real enUS description, then translations.
+
 ## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 
 - **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
