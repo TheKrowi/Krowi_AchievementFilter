@@ -5,7 +5,7 @@ Status: draft
 ## What you want and why
 Right-clicking an achievement that rewards or needs a transmog set shows a **Transmog Sets** submenu with one entry per set the character can wear. Clicking an entry opens Blizzard's Collections journal on the Sets tab at that set. It does so from the addon's own code, and on the way Blizzard's journal writes a CVar, so every `CVAR_UPDATE` handler in the game (Blizzard's and every addon's) runs tainted for the rest of the session, and the journal itself (Toy Box buttons included) is shown and laid out tainted. Nobody has reported an error from it yet; the risk is the usual one: an "action blocked" or a broken Blizzard panel later in the session that no one connects to this click.
 
-Krowi wants the menu to keep helping the player find the set, without the addon opening Blizzard's journal itself.
+Krowi wants the click to keep opening the window by default, and players to have a way around the taint they can switch on themselves, the day it starts to break something, without waiting for an addon update (decision 1).
 
 ### Where it shows, per client
 - **Retail:** 71 achievements carry sets (Legion 45, Battle for Azeroth 8, Shadowlands 6, Dragonflight 6, The War Within 6, Midnight none yet; `DataAddons/Retail/*/TransmogSetData.lua`), most of them raid-tier and PvP sets with four difficulties each. The submenu lists only the sets the character's class and faction can use (`addon.GetUsableSets`, `Globals.lua:316-331`).
@@ -13,14 +13,17 @@ Krowi wants the menu to keep helping the player find the set, without the addon 
 - **WoW Forever:** KAF does not load there (no 16001 in the `.toc`).
 
 ## Done when
-1. **No addon code reaches Blizzard's journal.** `Features/RightClickMenu/TransmogSets.lua` calls none of `OpenTransmogLink`, `ToggleCollectionsJournal`, `SetCollectionsJournalShown`, `CollectionsJournal_SetTab`, `TransmogUtil.OpenCollection*` or `C_AddOns.LoadAddOn("Blizzard_Collections")`, and nothing assigns `WardrobeCollectionFrame.OpenTransmogLink` (decision 2). Evidence: the diff, and `krowi:taint-reviewer` finds nothing.
-2. **A guard keeps it out.** A `Check-Repo` rule `collections-journal`, built like `settings-panel-close` (`.claude/tools/Check-Repo.ps1:531-557`), fails on any of those calls outside `Tests/`. Evidence: it fails on today's `TransmogSets.lua` (recorded in `plan.md` before the fix), then `Check-Repo.ps1` 0 errors; its row in `.claude/tools/README.md`.
-3. **Test first, headless.** A scenario `transmog-set-click` in the `menu` suite (`Tests/Menu.lua`) and its model in `.claude/tools/headless/run-tests.lua` clicks a set entry through a recording stub of Blizzard's journal. `Recorded`: "addon code opens Blizzard's journal (`OpenTransmogLink`)"; `Target`: the chosen behaviour (per option in Decisions). Recorded before the fix, equal to `Target` after it (`.claude/rules/tests.md`). In game the scenario SKIPs while the code is as recorded, as the `special` suite does for the calendar (`Tests/README.md`): running today's click from a test would set the CVar from test code, which an in-game routine never does (`.claude/rules/taint.md:32`).
-4. **The chosen behaviour works on Retail, untainted.** In game, after the fix, the `menu` suite's step opens the submenu on an achievement with sets, clicks an entry and checks only what the addon does (1A: the chat frame's newest line holds the `transmogset:<id>` link; 1B: no entry). The test never opens Blizzard's journal, since test code could not close it again without tainting. With 1A, Krowi's own click on the link at the look (rollout step 6) proves the journal opens, and the session then reads, without writing, whether the tab field Blizzard sets on that click is secure (`issecurevariable(CollectionsJournal.TabContainer, "selectedTab")`; `PanelTemplates_SetTab` writes it, `Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.lua:308-311`). No new `Read-GameErrors.ps1` row.
-5. **Mists.** The `menu` suite green on Mists: no entry, no new error row. With 2A, the `plugins` suite green on both clients without the plugin.
-6. **Texts.** A changelog line under `### Fixed`. Any new or changed text in all 11 languages (`feature-texts`); which texts depends on the option (Decisions).
+1. **A setting chooses the path.** The setting `rightClickMenu.transmogSets.openJournal` (decision 1), default on, declared in `Features/RightClickMenu/Options.lua`. With it off, a click reaches none of `OpenTransmogLink`, `ToggleCollectionsJournal`, `SetCollectionsJournalShown`, `CollectionsJournal_SetTab`, `TransmogUtil.OpenCollection*` or `C_AddOns.LoadAddOn("Blizzard_Collections")`; with it on, it opens the window as today, from one function in `Features/RightClickMenu/TransmogSets.lua` and nowhere else. Decision 2 decides whether anything still assigns `WardrobeCollectionFrame.OpenTransmogLink`. Evidence: the diff, and `krowi:taint-reviewer` finds nothing new on the setting-off path.
+2. **A guard keeps it in one place.** A `Check-Repo` rule `collections-journal`, built like `settings-panel-close` (`.claude/tools/Check-Repo.ps1:531-557`), fails on any of those calls outside `Tests/`; the one deliberate call site is listed in `.claude/tools/Check-Repo.ignore` with a comment naming this work folder. Evidence: it fails on today's `TransmogSets.lua` (recorded in `plan.md` before the fix), then `Check-Repo.ps1` 0 errors; its row in `.claude/tools/README.md`.
+3. **Test first, headless.** Two scenarios in the `menu` suite (`Tests/Menu.lua`), modelled in `.claude/tools/headless/run-tests.lua`, click a set entry through a recording stub of Blizzard's journal (`.claude/rules/tests.md`):
+   - `transmog-set-click-link`, setting off. `Recorded`: "addon code opens Blizzard's journal (`OpenTransmogLink`); no setting avoids it"; `Target`: "a `transmogset:<id>` link printed, Blizzard's journal not touched". Recorded before the fix, equal to `Target` after it.
+   - `transmog-set-click-journal`, setting at its default. `Recorded` = `Target` = "the journal stub is asked for this set's link": the default keeps today's behaviour.
+   In game, `transmog-set-click-journal` always SKIPs, as the `special` suite does for the calendar (`Tests/README.md`): its click sets the CVar from test code, which an in-game routine never does (`.claude/rules/taint.md:32`). So does `transmog-set-click-link` while the code is as recorded.
+4. **The link path works on Retail, untainted.** In game, after the fix, the `menu` suite's step switches the setting off through `addon.Settings` (put back at the end), opens the submenu on an achievement with sets, clicks an entry and checks that the chat frame's newest line holds the `transmogset:<id>` link. The test never opens Blizzard's journal, since test code could not close it again without tainting. At the look (rollout step 6) Krowi clicks the entry once with the setting on (the journal opens at the set, as today) and once with it off, then the printed link; after that link click the session reads, without writing, whether the tab field Blizzard sets on it is secure (`issecurevariable(CollectionsJournal.TabContainer, "selectedTab")`; `PanelTemplates_SetTab` writes it, `Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.lua:308-311`). No new `Read-GameErrors.ps1` row.
+5. **Mists.** The `menu` suite green on Mists: no entry, no new error row. The `plugins` suite green on both clients after decision 2's change, and the `options` suite with the new setting.
+6. **Texts.** A changelog line under `### Added` (the setting). The setting's name and description in all 11 languages (`feature-texts`); the description says when to turn it off and what happens then (decision 1).
 7. **Reviews.** `krowi:taint-reviewer` and `/code-review` find nothing, or their findings are listed in the PR.
-8. **After the merge (follow-up), with 1A:** a set link printed by the addon still opens the journal when clicked inside a dungeon or raid, where 12.x restricts chat. Evidence: Krowi's click at his next instance visit, then `Read-GameErrors.ps1` shows no new row. It goes into `plan.md` as a `Check after:` line.
+8. **After the merge (follow-up):** a set link printed by the addon still opens the journal when clicked inside a dungeon or raid, where 12.x restricts chat. Evidence: Krowi's click at his next instance visit, with the setting off, then `Read-GameErrors.ps1` shows no new row. It goes into `plan.md` as a `Check after:` line.
 
 ## Root cause
 - The entry's click handler is addon code. It loads `Blizzard_Collections` and calls `WardrobeCollectionFrame:OpenTransmogLink("transmogset:" .. id)` (`Features/RightClickMenu/TransmogSets.lua:19-26`).
@@ -31,38 +34,36 @@ Krowi wants the menu to keep helping the player find the set, without the addon 
 - Nothing has been reproduced in game: the taint is inferred from the source, as for every row of the deep dive.
 
 ## Decisions
-`krowi:taint-reviewer` judged five ways to show a set (2026-12-06, read against `wow-ui-source` live 12.1.7.71263 and classic 5.5.4.70631). Two are safe and go to you; it rejected the rest, and the session drops them (below the decisions).
+`krowi:taint-reviewer` judged five ways to show a set (2026-12-06, read against `wow-ui-source` live 12.1.7.71263 and classic 5.5.4.70631). It found two safe (the chat link, or no entry) and rejected the rest, which the session drops (below the decisions). Krowi chose a setting between today's click and the chat link (decision 1).
 
-**1. What a click on a set in the Transmog Sets submenu does.**
-- **A. (Recommended) It prints the set's link in chat; your click on that link opens the set.**
-  - *What you see, Retail:* the submenu looks as it does today. A click closes the menu and adds one line to the chat window: `Krowi's Achievement Filter: [Eternal Curator's Protectorate (Mythic)]`, the link text being the entry's own text (name and description), so a set's four difficulties stay apart. It shows in the pink the game gives every `transmogset` link (`Blizzard_UIPanels_Game/Mainline/ItemRef.lua:66`). Clicking it opens the Collections journal on the Sets tab at the set, through the game's own handler for such links. Blizzard's own windows never write a set link in Lua, so whether the game opens one an addon built is checked at the look (Done when 4).
-  - *Optional extra, your call at the look (on the debug switch):* **shift**-click on the entry puts the link into the chat box when one is already open, as shift-clicking an achievement row does (`AchievementButtonMixin.lua:120`); with no box open, it prints. Without it, shift-click prints like a plain click.
-  - *What you see, Mists:* nothing changes; the entry never shows there.
-  - *Cost:* one extra click for the player. No new text (the set's name and description come from the game). The click path is Blizzard's own: the chat frame gets the link fresh from the game on your click and opens the journal itself (`Blizzard_ChatFrameBase/Shared/ChatFrame.lua:19-24` → `Blizzard_UIPanels_Game/Mainline/ItemRef.lua:6` → `Blizzard_SharedXML/LinkUtil.lua:218-235` → `Blizzard_UIPanels_Game/Mainline/ItemRefHandlers.lua:131` → `Blizzard_TransmogShared/Blizzard_TransmogShared.lua:275-295`, all under `wow-ui-source/live/Interface/AddOns`), so nothing of the addon is on it. The addon already prints this way (`Data/LoadState.lua:85`). `C_TransmogSets` marks no return as secret, only arguments as `AllowedWhenUntainted` (`Blizzard_APIDocumentationGenerated/TransmogSetsDocumentation.lua:17, 27, 48`). Still owed: the click proven untainted in game (Done when 4), and once inside an instance (Done when 8).
-  - *`Target` of `transmog-set-click`:* "a `transmogset:<id>` link printed, Blizzard's journal not touched".
-- **B. The entry goes; the tooltip stays.**
-  - *What you see, Retail:* no Transmog Sets submenu and no Transmog Sets term on the menu's help page. The achievement tooltip still lists the sets' pieces and how many you have (`Gui/AchievementTooltip/TransmogObjectives.lua`); to see a set you open the journal yourself.
-  - *What you see, Mists:* nothing changes.
-  - *Cost:* the help term and its text go (`-Delete` on CurseForge, which asks you), and the feature loses a way to reach a set. The transmog set data stays, since the tooltip reads it.
-  - *`Target`:* "no Transmog Sets entry".
+**1. What a click on a set in the Transmog Sets submenu does.** The draft offered (A) always print the set's link in chat, or (B) drop the entry.
 
-Without a decision the taint stays. Recommendation: **A**. It keeps what the entry is for and puts the one step that has to be the player's, opening Blizzard's window, on a click the player makes anyway. With decision 1 still open in the morning, both run behind a temporary debug switch so you can try them in the client (rollout step 6).
+Answer (Krowi, 2026-12-06): "make it an option. default we open the window but when it would start tainting, users can turn this off and show a chat link they can click avoiding the taint without us having to update the addon. the tooltip in the settings should mention this". The session pointed out the cost of the default (below); Krowi's answer stands.
 
-Answer: (open)
+What that means:
+- *The setting:* a checkbox **Open Collections Journal** under a **Transmog Sets** header on the Right-click menu page (`Features/RightClickMenu/Options.lua`), key `rightClickMenu.transmogSets.openJournal`, default on. Its description, English draft for the look: "Opens the set in Blizzard's Collections window when you click it. Turn this off if errors show up after using it: the set's link is then printed in chat, and clicking that link opens the set without them." plus the default-value line every setting gets (`KAF_AddDefaultValueText`). The `Transmog Sets` header reuses the existing `L["Transmog Sets"]`.
+- *What you see, Retail, setting on (default):* nothing changes. A click opens the Collections journal on the Sets tab at the set, and the taint described above stays for players who leave it on.
+- *What you see, Retail, setting off:* the submenu looks the same. A click closes the menu and adds one line to the chat window: `Krowi's Achievement Filter: [Eternal Curator's Protectorate (Mythic)]`, the link text being the entry's own text (name and description), so a set's four difficulties stay apart, in the pink the game gives every `transmogset` link (`Blizzard_UIPanels_Game/Mainline/ItemRef.lua:66`). Clicking the link opens the journal at the set through the game's own handler, untainted: the chat frame gets the link fresh from the game on the player's click (`Blizzard_ChatFrameBase/Shared/ChatFrame.lua:19-24` → `Blizzard_UIPanels_Game/Mainline/ItemRef.lua:6` → `Blizzard_SharedXML/LinkUtil.lua:218-235` → `Blizzard_UIPanels_Game/Mainline/ItemRefHandlers.lua:131` → `Blizzard_TransmogShared/Blizzard_TransmogShared.lua:275-295`, all under `wow-ui-source/live/Interface/AddOns`). The addon already prints this way (`Data/LoadState.lua:85`). Blizzard's own windows never write a set link in Lua, so whether the game opens one an addon built is checked at the look (Done when 4).
+- *Optional extra, your call at the look (on a debug switch):* with the setting off, **shift**-click on the entry puts the link into the chat box when one is already open, as shift-clicking an achievement row does (`AchievementButtonMixin.lua:120`); with no box open, it prints.
+- *What you see, Mists:* the setting shows on the page, and nothing else changes; the entry never shows there (no data).
+- *Cost:* two texts (name, description) in 11 languages, exported to CurseForge after the merge (standing permission). One saved setting, no migration: a new key reads its default. The cost of the default: a player hit by this taint gets an error later in the session, from another window, and will rarely connect it to this click; the setting helps once someone (Krowi, in a support thread) points them to it.
+- *Decided by the session:* a checkbox, not a dropdown: two states, and the text reads as "turn this off". The setting-off path is the one the reviewer judged safe; the default path is today's code, moved behind the setting unchanged.
 
 **2. KAF's BetterWardrobe plugin** (found by the review). When BetterWardrobe is loaded, `Plugins/BetterWardrobe.lua:10-15` replaces `WardrobeCollectionFrame.OpenTransmogLink` with a function that opens BetterWardrobe's window instead. That writes a field onto a Blizzard frame (`.claude/rules/taint.md:29`). Who calls it, per client:
-- *Retail:* only the entry this brief changes. Blizzard's own link click goes through `GoToSet` (`ItemRefHandlers.lua:131-134`), never `OpenTransmogLink`. After decision 1 the replacement has no caller there.
-- *Mists:* Blizzard's own handlers for appearance and set links call it (`classic/.../Blizzard_UIPanels_Game/Classic/ItemRefHandlers.lua:131, 141`). So today, on Mists with BetterWardrobe loaded, every transmog link a player clicks in chat runs KAF's replacement from inside Blizzard's handler, which then runs tainted.
+- *Retail:* only the Transmog Sets entry. Blizzard's own link click goes through `GoToSet` (`ItemRefHandlers.lua:131-134`), never `OpenTransmogLink`.
+- *Mists:* Blizzard's own handlers for appearance and set links call it (`classic/.../Blizzard_UIPanels_Game/Classic/ItemRefHandlers.lua:131, 141`). So today, on Mists with BetterWardrobe loaded, every transmog link a player clicks in chat runs KAF's replacement from inside Blizzard's handler, which then runs tainted, whether or not the player ever used KAF's menu.
 
-- **A. (Recommended) Remove the plugin.**
-  - *What you see, Retail:* with BetterWardrobe installed, its line on KAF's plugins page goes. A set link opens Blizzard's journal, not BetterWardrobe's window, unless BetterWardrobe itself takes over set links (not checked: it is not installed here).
-  - *What you see, Mists:* the same line goes, and transmog links clicked in chat open Blizzard's journal instead of BetterWardrobe's window, untainted (again unless BetterWardrobe handles links itself).
-  - *Cost:* `L["Better Wardrobe"]` and `L["Better Wardrobe Desc"]` become unused; removing them from CurseForge is `-Delete`, which asks you. The `plugins` suite follows.
-- **B. Keep it.**
-  - *What you see:* nothing changes on the plugins page. On Retail the plugin does nothing any more; on Mists chat links keep opening BetterWardrobe's window.
+- **A. (Recommended) Stop replacing Blizzard's function; the entry opens BetterWardrobe's window itself.**
+  - *What you see, Retail:* with BetterWardrobe installed and the setting on, the entry opens BetterWardrobe's window at the set, as today. With the setting off, the printed link opens what the game opens for set links (Blizzard's journal, unless BetterWardrobe takes over set links itself; not checked, it is not installed here). The plugin's line on KAF's plugins page stays.
+  - *What you see, Mists:* transmog links clicked in chat open Blizzard's journal, untainted, instead of BetterWardrobe's window (again unless BetterWardrobe handles links itself).
+  - *Cost:* none in texts. The entry calls `BetterWardrobeCollectionFrame:OpenTransmogLink` directly when the plugin is on; that is BetterWardrobe's own frame, an addon's, so the call taints nothing of Blizzard's.
+- **B. Remove the plugin.**
+  - *What you see:* its line on the plugins page goes; with the setting on, the entry opens Blizzard's journal even with BetterWardrobe installed. Mists as in A.
+  - *Cost:* `L["Better Wardrobe"]` and `L["Better Wardrobe Desc"]` become unused; removing them from CurseForge is `-Delete`, which asks you.
+- **C. Keep it as it is.**
   - *Cost:* the write onto Blizzard's frame stays, and on Mists the taint inside Blizzard's link handler stays.
 
-Recommendation: **A**, for the same reason the entry changes, and because on Mists it is a taint of its own today. If you pick 1B, 2A follows anyway on Retail.
+Recommendation: **A**. It ends the Mists taint, which has nothing to do with the menu, and BetterWardrobe users keep their window from the entry.
 
 Answer: (open)
 
@@ -76,33 +77,33 @@ Answer: (open)
 ## Rollout
 1. Branch `fix/2026-12-06-transmog-sets-taint` (exists, off `main` f35c4534; this brief is its first commit).
 2. **Before-run** (`docs/sdlc-playbook.md`): `Run-GameTests.ps1 menu` on Retail, green on `main`, before the change.
-3. Test first: `transmog-set-click` with `Recorded` today's behaviour, and the `collections-journal` rule failing on today's `TransmogSets.lua`, both recorded in `plan.md` and committed before the fix. The rule is a harness file (`Get-ChangeClass.ps1`); its plan in `plan.md` is covered by the signature (`WowPlaybook.md`, Stricter rules).
-4. The change, any texts the option needs in 11 languages, the changelog line.
-5. Headless checks: `Check-Repo.ps1`, the `menu` suite, and `help` and `plugins` where the option touches them.
-6. Deploy to Retail; **Krowi's look** (gated: GUI work has Krowi's look in the real client before the merge). With decision 1 still open in the morning, the variants go behind a temporary debug switch so Krowi can try each in the client.
-7. In game: the `menu` suite on Retail and Mists; `Read-GameErrors.ps1` after a `/reload`.
+3. Test first: the two scenarios of Done when 3 with `Recorded` today's behaviour, and the `collections-journal` rule failing on today's `TransmogSets.lua`, both recorded in `plan.md` and committed before the fix. The rule is a harness file (`Get-ChangeClass.ps1`); its plan in `plan.md` is covered by the signature (`WowPlaybook.md`, Stricter rules).
+4. The change: the setting, the link path, decision 2's change, the two texts in 11 languages, the changelog line.
+5. Headless checks: `Check-Repo.ps1`, the `menu`, `options` and `plugins` suites.
+6. Deploy to Retail; **Krowi's look** (gated: GUI work has Krowi's look in the real client before the merge): the setting and its description on the Right-click menu page, a click with it on, a click with it off and then on the printed link, and the shift-click extra behind a temporary debug switch, removed before the merge.
+7. In game: the `menu` and `options` suites on Retail and Mists, `plugins` where decision 2 changes it; `Read-GameErrors.ps1` after a `/reload`.
 8. Reviews; PR with `Closes` none (no issue), linking this folder; the session merges it.
-9. After the merge: if the option added or changed a text, the `krowi:localization` export (standing permission). A removed text (the BetterWardrobe plugin's two, decision 2) is `-Delete`, which asks you. Row 44 and backlog item 6 marked done.
+9. After the merge: the `krowi:localization` export of the two new texts (standing permission). A text decision 2 removes (only with 2B) is `-Delete`, which asks you. Row 44 and backlog item 6 marked done.
 
 ## Undo
-- Steps 3-5 and 8: revert the merge commit; nothing is saved, no migration, no setting.
+- Steps 3-5 and 8: revert the merge commit. No migration runs; a player who changed the setting keeps the key `rightClickMenu.transmogSets.openJournal` in `KrowiAF_Settings`, which nothing reads any more and which does no harm.
 - Step 6: the debug switch is removed before the merge; a deploy of `main` puts the old build back.
-- Step 9: a CurseForge export cannot be undone through the API; a text changed again goes out with the next export. The recommended options add no text.
+- Step 9: a CurseForge export cannot be undone through the API; a text changed again goes out with the next export.
 
 ## Areas of concern
-- **Data leaving the machine:** only a CurseForge export if the chosen options add or change a text (standing permission, 2026-12-04), or a `-Delete` of the plugin's two texts on your yes. The recommended options add none.
+- **Data leaving the machine:** the CurseForge export of the setting's two texts after the merge (standing permission, 2026-12-04); a `-Delete` only with 2B, on your yes.
 - **Money, live devices:** none.
-- **Anything irreversible:** that export, if any (above).
-- **Taint and secret values:** the subject of this work. The reviewer judged 1A and 1B safe from the source; 1A's click is still to be proven in game, once inside an instance too (Done when 4). Printing a line of our own reads no secret value, and `C_TransmogSets` returns none.
-- **Retail, Mists and Forever:** the entry is Retail only; Mists has no data and must stay without error, but the BetterWardrobe plugin acts on Mists' own link clicks (decision 2); Forever does not load KAF.
+- **Anything irreversible:** that export (above).
+- **Taint and secret values:** the subject of this work. With the setting on (the default), today's taint stays, by Krowi's choice (decision 1). The reviewer judged the setting-off path safe from the source; it is still to be proven in game, once inside an instance too (Done when 4, 8). Printing a line of our own reads no secret value, and `C_TransmogSets` returns none. Reading a setting in a click handler touches nothing of Blizzard's.
+- **Retail, Mists and Forever:** the entry is Retail only; Mists has no data and must stay without error, shows the setting on its options page, and the BetterWardrobe plugin acts on Mists' own link clicks (decision 2); Forever does not load KAF.
 - **Plugins and skins on the frames involved:** KAF's own BetterWardrobe plugin (decision 2). Chat addons (Prat, Chattynator, ElvUI chat) replace or hook the chat frame's hyperlink handling; a link printed to `DEFAULT_CHAT_FRAME` is handled by whatever owns it. Checked in the look only with the addons Krowi has on.
-- **Saved variables and migrations:** none.
-- **Every locale:** the help text `L["Help Right Click Transmog"]` ("When it asks for a set.", `Features/RightClickMenu/Help.lua:27`) says when the entry shows, not what a click does, so it stays true while the entry stays. 1A adds no text (the line is the addon's name prefix, `KAF_InjectAddonName` as in `Data/LoadState.lua:85`, and the set's own name from the game). 1B removes the help term and its text. 2A leaves `L["Better Wardrobe"]` and `L["Better Wardrobe Desc"]` unused in all 11 files.
+- **Saved variables and migrations:** one new setting in the settings store, default on; no migration, since a new key reads its default (`.claude/rules/settings.md`).
+- **Every locale:** the setting's name and description, new in all 11 files. The help text `L["Help Right Click Transmog"]` ("When it asks for a set.", `Features/RightClickMenu/Help.lua:27`) says when the entry shows, not what a click does, so it stays. The printed line needs no text (the addon's name prefix, `KAF_InjectAddonName` as in `Data/LoadState.lua:85`, and the set's own name from the game). 2B would leave `L["Better Wardrobe"]` and `L["Better Wardrobe Desc"]` unused.
 - **Data snapshots and the headless pipeline:** none (no data change).
 - **Background jobs that allocate:** none.
 - **Blizzard API changes:** `LinkUtil.FormatLink` and `LinkTypes.TransmogSet` exist on Retail and Mists (`Blizzard_SharedXML/LinkUtil.lua:55` in both trees).
 - **Embedded libraries:** none (Krowi_Menu is used as it is).
-- **Player-facing text:** the changelog line, short and plain; with 1A no other text changes.
+- **Player-facing text:** the setting's name (Title Case) and description (starts with a verb, says when to turn it off), and the changelog line, short and plain.
 - **Overlap with open work:** PRs [#467](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/467), [#468](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/468) and [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469) touch none of this work's code (`Features/RightClickMenu/`, `Localization/`, the new lint rule). All three edit `docs/codebase-analysis.md`, `docs/backlog.md`, `_Packaging/Changelog.md` and `Tests/README.md`; this work's closing edits there are made after a rebase on `main`, so they merge cleanly.
 
 ### Rules nothing enforces
@@ -112,12 +113,12 @@ Answer: (open)
 - The style of the help text and the changelog line.
 
 ## Needs you
-- **Decisions 1 and 2**, in the morning.
-- **The look** in the Retail client (step 6), with the variants behind the debug switch if decision 1 is still open. With 1A it includes one click of yours on a printed set link (Done when 4).
-- **One click inside an instance**, at your next dungeon or raid after the merge (Done when 8, a follow-up).
-- **A `-Delete` on CurseForge** of any text the chosen options remove (2A's two, 1B's one), after the merge.
+- **Decision 2**, then the signature.
+- **The look** in the Retail client (step 6): the setting's page, and a click on the entry with the setting on and with it off, including one click of yours on a printed set link (Done when 4).
+- **One click inside an instance**, at your next dungeon or raid after the merge, with the setting off (Done when 8, a follow-up).
+- **A `-Delete` on CurseForge** of the plugin's two texts, only with 2B, after the merge.
 
-The signature covers: the branch and its pushes; the files under `Features/RightClickMenu/`, `Plugins/BetterWardrobe.lua` and `Plugins/Files.xml` (decision 2), `Localization/*.lua` (only the texts the chosen options name), `_Packaging/Changelog.md`, `docs/architecture.md` (its plugin list), `Tests/Menu.lua` and its model in `.claude/tools/headless/run-tests.lua`, the `collections-journal` rule in `.claude/tools/Check-Repo.ps1` and its row in `.claude/tools/README.md` (a harness change: its plan in `plan.md` needs no separate approval), `docs/codebase-analysis.md` and `docs/backlog.md` (row 44, item 6); `Deploy.ps1`, `Start-Game.ps1`, `Send-GameInput.ps1`, `Run-GameTests.ps1` on Retail and Mists; the PR and its merge; the CurseForge export after it.
+The signature covers: the branch and its pushes; the files under `Features/RightClickMenu/` (the setting in `Options.lua`), `Plugins/BetterWardrobe.lua` and `Plugins/Files.xml` (decision 2), `Localization/*.lua` (the setting's two texts; with 2B, the plugin's two removed), `_Packaging/Changelog.md`, `docs/architecture.md` (its plugin list), `Tests/Menu.lua` and its model in `.claude/tools/headless/run-tests.lua`, the `options` suite's files where the new setting needs them, the `collections-journal` rule in `.claude/tools/Check-Repo.ps1`, its exception in `.claude/tools/Check-Repo.ignore` and its row in `.claude/tools/README.md` (a harness change: its plan in `plan.md` needs no separate approval), `docs/codebase-analysis.md` and `docs/backlog.md` (row 44, item 6); `Deploy.ps1`, `Start-Game.ps1`, `Send-GameInput.ps1`, `Run-GameTests.ps1` on Retail and Mists; the PR and its merge; the CurseForge export after it.
 
 ## Out of scope
 - The achievement tooltip's transmog lines and their swallowed coroutine errors (rows 30 and 43; `Gui/AchievementTooltip/TransmogObjectives.lua`).
