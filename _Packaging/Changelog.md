@@ -29,6 +29,9 @@ All notable changes to this project will be documented in this file.
 - Collapse Chain works again in categories that ignore the faction filter
 - Picking a Sort By no longer leaves other tabs' category bars with old numbers
 - Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
+- Points, Uncategorized, saved progress and Required for stay complete when one achievement gives an error at login
+- A feature that gives an error at login now stays off completely, and its help page asks you to report it
+- The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
 
 ## 107.1 - 2026-12-04
 ### Added

@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Feature Failed Help"] = "La fonction {feature} n'a pas pu démarrer. Merci de le signaler, avec les erreurs Lua de BugSack."
 L["Clear all Question Character"] = "Retirer tous les hauts faits de la {watchList} de ce personnage ?"
 L["Clear all Question Account"] = "Retirer tous les hauts faits de la {watchList} du compte ?"
 L["Include all Question"] = "Inclure à nouveau tous les hauts faits masqués ?"
