@@ -135,6 +135,15 @@ Existing name lines that differ from the game are kept, being the translator's s
 
 **Audit:** `Battle` is now "Combate", as in esES.
 
+### itIT (2026-12-06)
+
+**New lines:**
+- 548 base, 54 Plugins (the file had none), and 24 WrathClassic (22 raid names from the game's journal, `Completed`, `Not Completed`).
+- Drafted by five subagents from enUS and `itIT.lua`'s own words.
+- Blind back-translation of all 602 new lines, then a judge: no findings.
+- 50 official names from the game's tables, for example `Noblegarden` Festa di Nobiluova, `Dreamsurge` Sovronirico, `Stormsong Valley` Valle dei Sacraonda.
+- Two of the tables' hits were wrong and keep the draft: `Stables`, whose areatable row is untranslated in itIT, and `Shipyard`, which matched a subzone named "Porto".
+
 ### Audit findings of esMX and itIT existing lines (2026-12-06; fixed in their PRs)
 
 - esMX: `Battle` "Duelo" (fixed in the esMX PR); `Dragon Isle Drake Cosmetics` kept (a back-translator misreading).

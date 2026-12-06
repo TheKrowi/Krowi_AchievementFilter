@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - Traditional Chinese is now complete, and old raids and dungeons go by the game's own names in Chinese
 - Brazilian Portuguese is now complete, plugin options and old raid names on Mists included
 - Spanish (Spain) and Spanish (Latin America) are now complete, plugin options and old raid names on Mists included
+- Italian is now complete, plugin options and old raid names on Mists included
 
 ### Fixed
 - Include all on Excluded no longer reads "Clear all" in Chinese
