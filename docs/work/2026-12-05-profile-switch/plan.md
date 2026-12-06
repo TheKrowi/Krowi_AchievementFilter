@@ -1,5 +1,5 @@
 # Plan: a settings-profile switch applies the window's settings
-Brief: [brief.md](brief.md). Status: accepted (in-game suites green on Retail and Mists 2026-12-06; waits for Krowi's look, then the merge)
+Brief: [brief.md](brief.md). Status: done
 
 ## The settings that follow at once (D1 A, D2 A+B)
 
@@ -84,6 +84,7 @@ Owed in game before the merge (the client was not available to this session). To
 - **Done 2026-12-06 02:24**, after the batch: `main` 5de96b1b (#468, settings migration 3; #470, the event timeline) merged in (c8a24df1; the conflicts in `run-tests.lua`, `Tests/README.md`, the changelog, `docs/backlog.md` and `docs/codebase-analysis.md` kept both sides). Headless `settings` 26, `store` 8, `options` 32, `popups` 23, `special` 30, `navigation` 11, `help` 6, `features` 63, `filters` 13 on both clients, 0 failed; `Check-Repo.ps1` 0 errors. In game, Retail 12.1.7: options 43, special 27, popups 14, navigation 10, 0 failed; no new error row (the two rows from 01:21 and 01:54 are earlier slots', the later one a "script ran too long" in `Tests/Timeline.lua`).
 - **Done 2026-12-06 02:27**, the same build on Mists 5.5.4: options 43, special 27, popups 14, navigation 11, 0 failed; 0 BugGrabber rows for the addon. Both clients quit; `main` (5de96b1b) deployed back to Retail and Mists from the main checkout.
 - The in-game suites skip the profile switch itself (`options/profile-rows-act`, `popups/profile-switch`: headless only), so Krowi's look below is the only in-game check of the fix's behaviour.
-- Check after: 2026-12-06 | Done when 6 | Krowi's look on Retail (morning, not a gate for the suites): a switch to a profile with another width, Movable off, the minimap icon off and Remember Position off; the window follows without a reload and stays where it is; then the merge
+- Proven 2026-12-06: Done when 6 | Krowi's look on Retail, on the branch with `main` d45a2538 merged in (c7b480ec): a switch, Copy From and Reset Profile with another width, Movable off, the minimap icon off and Remember Position off; "all looks good" (Krowi). Then the merge
+- Found during the look, left to its own work item (Krowi, 2026-12-06): at Categories width offset 157 the history arrows lie over the categories list; session kaf-history-arrows finds out whether `main` has it too
 
 Overnight slot: 2 in the shared batch queue (the parent's order, 2026-12-06: the filters branch's migration 3 goes last), started by the required-for session's "slot 2 go". Before the first deploy: merge `origin/main` into this branch and push. Before each client start: `Send-GameInput.ps1 -State` shows Krowi idle 5 minutes or more and no full-screen program; an unknown idle time stops the slot and is recorded here. After the slot: the client quit, `main`'s build deployed back from the main checkout, the queue row marked done, and "slot 3 go" to the event reminder schedules session (`local_02e79d06-4eca-4fd5-868f-854bb9326558`, which asked for it on 2026-12-06), the parent session copied.

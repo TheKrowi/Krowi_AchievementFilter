@@ -1,6 +1,6 @@
 # Brief: a settings-profile switch applies the window's settings
 Asked by Krowi (maintainer), 2026-12-05. Source: the 2026-12-04 deep dive's ranked finding 7 ([artifact](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)); [docs/backlog.md](../../backlog.md), "From the deep dive" item 3 and "A profile switch leaves most layout settings unapplied until a reload"; row 51 of [docs/codebase-analysis.md](../../codebase-analysis.md).
-Status: signed (Krowi, 2026-12-05)
+Status: done (2026-12-06; signed by Krowi, 2026-12-05)
 
 ## What you want and why
 
