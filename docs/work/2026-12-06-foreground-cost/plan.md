@@ -27,7 +27,19 @@ Brief: [brief.md](brief.md), signed by Krowi on 2026-12-06 with the [layers deep
 - `Check-Repo.ps1` full: 0 errors. The `dropped-layers` rule fails on a planted `addon.GetAchievementInfoTable(1)` and passes its name in a comment.
 - `/code-review` (medium): 3 findings, none blocking (plan.md shape, fixed here; the in-game SKIP by design; a pre-existing IsAccountWide finding, out of scope).
 - `krowi:taint-reviewer`: no findings. Nothing writes a Blizzard global, frame field or `C_` table; no hook added; Blizzard's call paths unchanged; no new operation on a game value (every comparison was on main already). `ACHIEVEMENT_FLAGS_ACCOUNT` and `EVALUATION_TREE_FLAG_PROGRESS_BAR` are defined, with the deleted file's values, on live, ptr, forever, classic (Mists), classic_titan and classic_era.
-- In game: owed (step 4).
+- In game, before-run on Retail (12.1.7, 2026-12-06 18:24-18:29, main 4cc42ac3 plus the tests, 3c96850b): 23 suites; failed only `pictures/calendar` (Tests/Pictures.lua:713 reads `addon.Gui.Calendar`, which Gui/AchievementCalendar/Calendar.lua:47 sets to nil: a test bug on main) and `timeline/live-untracked-click` (game only: the kit's click landed and changed nothing); `plugins` skips (no Zygor); no Lua error of this session; `filters/count-reads-once` "no" as recorded, the two garbage lines SKIP by design. 0 lines differ from headless.
+- In game, after-run on Retail (12.1.7, 18:37-18:42, the branch rebased on main 4cc42ac3): every suite the same counts as the before-run, the same two failures only, no Lua error of this session, 0 lines differ from headless; `filters/count-reads-once` "yes". The filters observations, per listing or row over the first 300 real achievements (obtainable state left out), before then after:
+
+  | Retail 12.1.7 | Before | After |
+  |---|---|---|
+  | Count: garbage, time | 1,957 bytes, 0.0106 ms | 102 bytes, 0.0065 ms |
+  | Sort by Completion | 4,524 bytes, 0.0401 ms | 102 bytes, 0.0253 ms |
+  | Sort by Points | 4,525 bytes, 0.0422 ms | 103 bytes, 0.0287 ms |
+
+  The 102 bytes left in game are the game's own strings (headless, with them kept, it is 0).
+- In game, before-run on Mists (5.5.4, 18:51-18:56, 3c96850b): 23 suites; failed only `pictures/calendar` (the same test bug); no Lua error from this addon in BugGrabber; 0 lines differ from headless; `filters/count-reads-once` "no". Observations: count 1,953 bytes and 0.0092 ms a listing; sort by Completion 4,520 bytes and 0.0336 ms a row; by Points 4,520 bytes and 0.0390 ms.
+- In game, after-run on Mists (5.5.4, 19:00-19:05, the branch): every suite the same counts as the before-run, only `pictures/calendar` failed, no Lua error from this addon, 0 lines differ from headless; `filters/count-reads-once` "yes". Observations: count 97 bytes and 0.0056 ms a listing; sort by Completion 98 bytes and 0.0203 ms a row; by Points 98 bytes and 0.0259 ms.
+- Not measured in game: the login walk's memory (brief Done when 3). Headless it went from about 1.3 KB of garbage per id to none, and it writes the same saved data (walk-saved-data, earn-saved-data).
 
 ## Follow-ups
 None yet; the in-game runs come before the merge.
