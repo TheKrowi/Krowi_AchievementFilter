@@ -56,8 +56,8 @@ The agent's working file. No gate unless a layer adds one.
 - Done when 11: `Sync-Localization.ps1 -Export` output with the two lines.
 
 ## Follow-ups
-- Check after: 2026-12-06 | Rollout 9 | the spike's worktree and branch removed: `Remove-Worktree.ps1 spike-2026-12-05-event-timeline -DeleteBranch` from the main checkout, run by the next session (this one started in that worktree)
-- Check after: 2026-12-06 | Rollout 9 | this work's worktree removed: `Remove-Worktree.ps1 feature-2026-12-05-event-timeline -DeleteBranch` from the main checkout, by the next session (this one started in it)
+- Check after: 2026-12-07 | Rollout 9 | the spike's branch `spike/2026-12-05-event-timeline` deleted, Krowi's call: its worktree was removed on 2026-12-06 (`Remove-Worktree.ps1 spike-2026-12-05-event-timeline -DeleteBranch`, which kept the branch), and its one commit 4470c041, never pushed, is in `main` as the cherry-pick 533e7362, which git does not see as merged
+- Check after: 2026-12-07 | Rollout 9 | this work's worktree removed: `Remove-Worktree.ps1 feature-2026-12-05-event-timeline -DeleteBranch` from the main checkout, once the session that works in it ends (it carried the follow-ups #472, #474, #475, #482, #493 and #495 on 2026-12-06); its merged branches are deleted
 
 ## Results
 - **Step 1, before-run** (2026-12-05, Retail 12.1.7, `main`'s build `267fdd54`, nothing to deploy): `Run-GameTests.ps1 events, options, popups`: events 28 passed, 0 failed, 5 skipped; options 38 / 0 / 1; popups 13 / 0 / 12. The 12 lines that differ from headless are SKIPs (headless only) and game-only lines. `Read-GameErrors.ps1`: only session 940's two load warnings from the Krowi_Options two-copy gate (15:29, KAF's folder renamed for that run).
