@@ -49,11 +49,15 @@ The special categories' lists are made by `addon.SpecialCategories:Load()` (`Dat
 
 Without a decision, the backlog keeps an entry that lists three open errors which are already fixed. Recommendation A: the errors are rare, but each one is a BugSack popup for a setting the player did change, and the guard is the same one-liner the Clear all and Include all buttons on those pages already have.
 
+**Krowi, 2026-12-06: A.**
+
 **2. The Open Current Zone key, pressed in the gap.**
 - **A. (Recommended) The existing line, "{addonName} is still loading. Try again in a moment."** It is what the map button and "Show all results" print. You will notice: one chat line if the key is pressed in the first seconds. Cost: none (the text exists in all 11 languages).
 - **B. Nothing, as since 107.0.** The press does nothing, and a second press after the load works.
 
 Without a decision, B stays. Recommendation A: it applies your 2026-12-04 answer ("user should be aware of their actions") to the one key it missed.
+
+**Krowi, 2026-12-06: A.**
 
 **3. One of the five layout options changed in the gap.** The setting is saved before the rebuild, so a "try again" line would invite a second click that undoes the first (the same reasoning as your 2026-12-04 decision 3 for watch and exclude).
 - **A. (Recommended) The setting kept, and the existing line "{addonName} is still loading. Your change shows in {list} once it has loaded."**, with `{list}` the existing "Watch List", "Tracking Achievements" or "Excluded" text. You will notice: one chat line, then the tree as chosen once loaded. Cost: none in texts.
@@ -101,7 +105,7 @@ Revert the merge commit. Nothing is saved differently: no migration, no new save
 - Run only the suites the change can affect (`docs/sdlc-playbook.md`).
 
 ## Needs you
-- Decisions 1 to 3, then the signature.
+- Decision 3 (1 and 2 answered), then the signature.
 - After that, only the release (107.2 or later), as always.
 
 The signature covers:
