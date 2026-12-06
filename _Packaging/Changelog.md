@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
 - With Only search filtered achievements on, a search no longer gives an error for an achievement that is in no category
 - Collapse Chain works again in categories that ignore the faction filter
 - Picking a Sort By no longer leaves other tabs' category bars with old numbers
+- Switching, copying or resetting the settings profile now applies the new profile to the achievement window at once: its size, whether it can be moved, the scroll speeds, the minimap and world map icons and the achievement row icons no longer wait for a reload
 
 ## 107.1 - 2026-12-04
 ### Added
