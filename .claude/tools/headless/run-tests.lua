@@ -696,8 +696,8 @@ local function ModelKrowiTooltip(env)
 end
 
 -- The real Gui.lua load (gui:LoadWithBlizzard_AchievementUI with its sub-frame hook), tab factory and tab mixin, search
--- box and browsing-history buttons, against a model of Blizzard_AchievementUI's tab switching (sources in
--- Tests/Navigation.lua). Only the loaders that build frames this suite never looks at are faked; the tabs are
+-- box, browsing-history buttons, objectives loader and Gui/BlizzardOverrides.lua's replaced functions and hooks, against a
+-- model of Blizzard_AchievementUI's tab switching and PanelTemplates_SetTab (sources in Tests/Navigation.lua). Only the loaders that build frames this suite never looks at are faked; the tabs are
 -- selected through the real gui:ToggleAchievementFrame, the path the key bindings and /kaftest use. The history
 -- scenarios build the back arrow's tooltip through the real mixin into the Krowi_Tooltip model, on one category and a
 -- game that knows no achievement.
@@ -757,7 +757,14 @@ suites.navigation = function(c)
         end
     end
     local guildView = false -- Retail: achievementFunctions == GUILD_ACHIEVEMENT_FUNCTIONS; Classic: IN_GUILD_VIEW
-    env.AchievementFrame_UpdateTabs = noop -- PanelTemplates_Tab_OnClick and the tab text offsets; the addon hooks it
+    -- SharedUIPanelTemplates.lua (Mainline :308, Classic :313): every tabbed window's tab switch; the tab buttons it then
+    -- updates are not modelled. The addon hooks it on Mists (Gui/BlizzardOverrides.lua) and on Titan (the tab factory)
+    env.PanelTemplates_SetTab = function(frame, id) frame.selectedTab = id end
+    if isRetail then
+        env.AchievementFrame_UpdateTabs = noop -- the tab text offsets; the addon hooks it
+    else -- Cata :113: PanelTemplates_Tab_OnClick(_G["AchievementFrameTab"..clickedTab], AchievementFrame), which sets the tab
+        env.AchievementFrame_UpdateTabs = function(clickedTab) env.PanelTemplates_SetTab(achievementFrame, clickedTab) end
+    end
     if isRetail then
         env.AchievementFrame_RefreshView = function()
             achievementFrame.Header.Title:SetText(guildView and env.GUILD_ACHIEVEMENTS_TITLE or env.ACHIEVEMENT_TITLE)
@@ -818,11 +825,31 @@ suites.navigation = function(c)
     for _, name in ipairs(addon.TabsOrder) do
         addon.Tabs[name] = { Name = name, Text = name, Categories = { {} }, Filters = {} }
     end
+    -- Blizzard's meta row height (Mainline :1098 sets 28, Classic/Blizzard_AchievementUI_Shared.lua:348 sets 14), kept out
+    -- of the environment's own keys so that every write of it is seen: written = the addon set it, which taints it in game
+    local metaRow = { Key = "ACHIEVEMENTBUTTON_METAROWHEIGHT", Value = isRetail and 28 or 14, Written = false }
+    do
+        local mt = getmetatable(env)
+        local index, newindex = mt.__index, mt.__newindex
+        mt.__index = function(t, k)
+            if k == metaRow.Key then return metaRow.Value end
+            return index(t, k)
+        end
+        mt.__newindex = function(t, k, v)
+            if k == metaRow.Key then
+                metaRow.Value, metaRow.Written = v, true
+                return
+            end
+            if newindex then return newindex(t, k, v) end
+            rawset(t, k, v)
+        end
+    end
     for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "BrowsingHistory.lua", "Gui/Gui.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
-        "Gui/BrowsingHistory/BrowsingHistory.lua" }) do
+        "Gui/BrowsingHistory/BrowsingHistory.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
+        "Gui/BlizzardOverrides.lua" }) do
         c.loadAddonFile(rel)
     end
     local gui = addon.Gui
@@ -831,7 +858,7 @@ suites.navigation = function(c)
         table.insert(gui.SubFrames, frame)
         return frame
     end
-    for _, key in ipairs({ "AchievementFrameHeader", "AchievementsObjectives", "EventReminderSideButtonSystem", "Calendar" }) do
+    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem", "Calendar" }) do
         gui[key] = { Load = noop }
     end
     gui.CategoriesFrame = { Load = function() FakeSubFrame("KrowiAF_CategoriesFrame").SetRightPoint = noop end }
@@ -841,6 +868,13 @@ suites.navigation = function(c)
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
     addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
     gui:LoadWithBlizzard_AchievementUI()
+    -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
+    -- hooks the model has no function for are only recorded (env.hooksecurefunc)
+    NewBlizzardFrame("AchievementFrameFilterDropdown", achievementFrame)
+    -- the saved tab list Api/TabDataApi.lua starts at load (:167), which the replaced AchievementFrame_SetTabs walks
+    rawset(env, "KrowiAF_SavedData", { Tabs = {}, TabKeys = {} })
+    addon.OverwriteFunctions()
+    addon.HookFunctions()
 
     c.loadAddonFile("Tests/Navigation.lua")
     local navigation = addon.Tests.Navigation
@@ -866,6 +900,39 @@ suites.navigation = function(c)
                 nextButton:Show()
             end
         end
+    end
+    function headless.MetaRowHeight() return metaRow.Value, not metaRow.Written end
+    function headless.SetTabOnOtherFrame()
+        local otherFrame = env.CreateFrame("Frame")
+        otherFrame.numTabs = 0
+        env.PanelTemplates_SetTab(otherFrame, 1)
+    end
+    -- The factory's Titan hook (IsWrathClassic) on this model: a second copy of the factory, loaded with the Wrath flag
+    -- set, installs its hooks with its first tab, which the window is then put on as a click on it leaves it. The copy's
+    -- hook on PanelTemplates_SetTab stays, so the scenario runs last (Tests/Navigation.lua, WindowScenarios)
+    function headless.TitanTabSwitch()
+        local util, factory = addon.Util, gui.AchievementFrameTabButtonFactory
+        local wasWrath = util.IsWrathClassic
+        util.IsWrathClassic = true
+        for tabIndex = 1, 2 do -- the Titan path offsets Blizzard's tab labels, Classic's lower-case text field
+            local tab = env["AchievementFrameTab" .. tabIndex]
+            if not rawget(tab, "text") then rawset(tab, "text", NewBlizzardFrame(nil, tab)) end
+        end
+        local ok, result = pcall(function()
+            c.loadAddonFile("Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua")
+            local titanFactory = gui.AchievementFrameTabButtonFactory
+            gui.AchievementFrameTabButtonFactory = factory
+            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} }, {})
+            if not rawget(tab, "Text") then rawset(tab, "Text", NewBlizzardFrame(nil, tab)) end -- the label the factory offsets
+            titanFactory:AchievementFrame_UpdateTabs(tab:GetID())
+            local selected = gui.SelectedTab
+            headless.SetTabOnOtherFrame()
+            return selected ~= nil and gui.SelectedTab == selected and "kept" or "cleared"
+        end)
+        gui.AchievementFrameTabButtonFactory = factory
+        util.IsWrathClassic = wasWrath
+        if not ok then error(result, 0) end
+        return result
     end
     function headless.IsVisible(key)
         if key == "Back" then return achievementFrame.HeaderDetails ~= nil and achievementFrame.HeaderDetails.Back:IsVisible() end
@@ -1388,8 +1455,8 @@ end
 -- keeps the one rule this suite is about: CreateButtonAndAdd disables an entry only when its fourth argument, isEnabled,
 -- is false (Libs/Krowi_Menu/Krowi_MenuBuilder.lua, CreateSubmenuButton on Retail and on Classic). The model's game knows
 -- 6 and the fake missing id; the model's data registers 6 and the fake placeholder; the fake unknown id is in neither
--- (sources in Tests/Menu.lua). No section file is loaded, so a whole menu is its title and the plugin entries, of which
--- the model has none.
+-- (sources in Tests/Menu.lua). Of the section files only Features/RightClickMenu/WowheadLink.lua is loaded, for the Wowhead
+-- link's scenario, so a whole menu is its title, the Wowhead entry and the plugin entries, of which the model has none.
 suites.menu = function(c)
     local env, addon = c.env, c.addon
     c.loadAddonFile("Tests/Menu.lua")
@@ -1421,6 +1488,25 @@ suites.menu = function(c)
     c.loadAddonFile("Slots.lua") -- the features' menu entries the menu merges with its own sections; none started here
     c.loadAddonFile("Features/RightClickMenu/AchievementMenu.lua")
     c.loadAddonFile("Features/RightClickMenu/RowButton.lua") -- the row button's art the picture scenario reads
+    -- The Wowhead section, the one section file loaded (its entry comes after the title, which the menu scenarios read):
+    -- the right-click menu's enum of Wowhead tabs (Features/RightClickMenu/RightClickMenu.lua), the two settings at their
+    -- defaults (Features/RightClickMenu/Options.lua), an English client, the Mists flag on the Classic model, and one
+    -- Krowi_PopupDialog_2 for the section and the scenario, which swaps its ShowExternalLink
+    addon.Gui.RightClickMenu.Enum = { WowheadTab = { None = 1, CriteriaOf = 2, Guides = 3, News = 4, Comments = 5, Screenshots = 6 } }
+    local wowheadSettings = { ["rightClickMenu.wowheadLink.addLocale"] = true, ["rightClickMenu.wowheadLink.addRelatedTab"] = 1 }
+    local settings = addon.Settings
+    addon.Settings = setmetatable({ Get = function(key)
+        if wowheadSettings[key] ~= nil then return wowheadSettings[key] end
+        return settings.Get(key)
+    end }, { __index = settings })
+    rawset(env, "GetLocale", function() return "enUS" end)
+    addon.Util.IsMistsClassic = not c.isRetail
+    local popupDialog, libStub = { ShowExternalLink = function() end }, env.LibStub
+    rawset(env, "LibStub", function(name, ...)
+        if name == "Krowi_PopupDialog_2" then return popupDialog end
+        return libStub(name, ...)
+    end)
+    c.loadAddonFile("Features/RightClickMenu/WowheadLink.lua")
     local achievementMenu = addon.Gui.RightClickMenu.AchievementMenu
     achievementMenu.Create() -- the builder, as the feature's Start makes it (Features/RightClickMenu/RightClickMenu.lua)
 
