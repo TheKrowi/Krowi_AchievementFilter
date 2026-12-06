@@ -40,7 +40,8 @@ local fakes, fakeCategories
 
 -- Steps: add:<fake> | remove:<fake> (not for tracking) | sub:on|off (Show Sub Categories, rebuilds) |
 -- rebuild (the sub-categories setter with its current value) | reload (ReloadWatchedAchievements, the
--- character-specific path, Watch List only) | show:on|off (Show Excluded Category, Excluded only).
+-- character-specific path, Watch List only) | show:on|off (Show Excluded Category, Excluded only) | fill (the kind's
+-- LoadData without a reset, what the end of the login load runs once the cache is built: Data/Data.lua FinishCacheBuild).
 -- Observe: the fake whose placement is recorded, A when omitted.
 special.Scenarios = {
     -- Watch List
@@ -136,7 +137,8 @@ local kinds = {
         Add = function(achievement) addon.WatchAchievement(achievement, false) end,
         Remove = function(achievement) addon.ClearWatchAchievement(achievement, false) end,
         Saved = function(achievement) return KrowiAF_Achievements.Watched[achievement.Id] ~= nil end,
-        Flag = function(achievement) return achievement.IsWatched == true end
+        Flag = function(achievement) return achievement.IsWatched == true end,
+        Fill = function() addon.Data.SavedData.AchievementData.LoadWatchedAchievements() end
     },
     Excluded = {
         Roots = function() return addon.SpecialCategories.Excluded end,
@@ -146,7 +148,8 @@ local kinds = {
         Add = function(achievement) addon.ExcludeAchievement(achievement, false) end,
         Remove = function(achievement) addon.IncludeAchievement(achievement, false) end,
         Saved = function(achievement) return KrowiAF_SavedData.ExcludedAchievements ~= nil and KrowiAF_SavedData.ExcludedAchievements[achievement.Id] ~= nil end,
-        Flag = function(achievement) return achievement.IsExcluded == true end
+        Flag = function(achievement) return achievement.IsExcluded == true end,
+        Fill = function() addon.SpecialCategories.LoadExcludedAchievements() end
     },
     TrackingAchievements = {
         Roots = function() return addon.SpecialCategories.TrackingAchievements end,
@@ -155,7 +158,8 @@ local kinds = {
         Add = function(achievement)
             addon.TrackingAchievements[achievement.Id] = true -- what the cache build records, so the reload finds it
             addon.AddToTrackingAchievementsCategories(achievement, false)
-        end
+        end,
+        Fill = function() addon.SpecialCategories.LoadTrackingAchievements() end
     }
 }
 special.Kinds = kinds
@@ -378,6 +382,8 @@ local function RunStep(env, kindName, step)
         env.Rebuild(kindName)
     elseif verb == "reload" then
         addon.Data.SavedData.AchievementData.ReloadWatchedAchievements()
+    elseif verb == "fill" then
+        kind.Fill()
     else
         error("unknown step " .. step)
     end
@@ -588,9 +594,143 @@ function gameEnv.Rebuild(kindName)
     gameEnv.SetSubCategories(kindName, addon.Settings.Get(kinds[kindName].SubCategoriesKey))
 end
 
+-- [[ The login load's moments: the real option setters before the load is done ]] --
+
+-- docs/work/2026-12-06-early-categories: a layout option changed in the first seconds after a login or /reload, while
+-- the achievement window is open. "gap": before the special categories exist (SpecialCategories:Load); "special" in the
+-- steps: after they exist, before the cache is built and the end of the load fills their trees (Data/Data.lua
+-- FinishCacheBuild). The line: "error: ..." when a setter raised, else whether the setting was kept, the still-loading
+-- lines the option steps printed (how many, and the first one's text), and the fake's place in the kind's trees once the
+-- end of the load ran (the special categories made if not yet, the kind's LoadData, the cache built).
+-- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
+-- lines are not counted) | special (the special categories made and their moment triggered) | sub:on|off | show:on|off
+-- (the real setters, as the in-game run above calls them). Before: settings set directly first. Window: false for the
+-- options opened with the achievement window never opened since the login (addon.Gui.SelectedTab nil).
+-- Headless only, each on a whole-addon boot of its own (.claude/tools/headless/options-env.lua), which stops where the
+-- login load would start; SKIP in game, where the player's own load is long done and its moments cannot be undone.
+special.LoadScenarios = {
+    {Kind = "WatchList", Name = "gap-watch-sub", Steps = {"save:A", "sub:on"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=1 shows in Watch List / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "TrackingAchievements", Name = "gap-tracking-sub", Steps = {"save:A", "sub:on"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=1 shows in Tracking Achievements / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 category=own refs=1/root nested=no"},
+    {Kind = "Excluded", Name = "gap-excluded-sub", Steps = {"save:A", "sub:on"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "gap-excluded-hidden", Steps = {"save:A", "show:off"},
+        Recorded = "error: attempt to get length of local 'categories' (a nil value)",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    {Kind = "Excluded", Name = "gap-excluded-shown", Before = {["categories.excluded.show"] = false}, Steps = {"save:A", "save:B", "show:on"},
+        Recorded = "kept=yes lines=2 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "gap-watch-sub-window-closed", Window = false, Steps = {"save:A", "sub:on"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Watch List / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "before-cache-watch-sub", Steps = {"save:A", "special", "sub:on"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=2/1 saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Watch List / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "TrackingAchievements", Name = "before-cache-tracking-sub", Steps = {"save:A", "special", "sub:on"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 category=own refs=2/1 nested=no",
+        Target = "kept=yes lines=1 shows in Tracking Achievements / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 category=own refs=1/root nested=no"},
+    {Kind = "Excluded", Name = "before-cache-excluded-sub", Steps = {"save:A", "special", "sub:on"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=2/1 saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "before-cache-excluded-shown", Before = {["categories.excluded.show"] = false}, Steps = {"save:A", "special", "show:on"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=2/1 saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"}
+}
+
+local saves = {
+    WatchList = function(achievement) addon.WatchAchievement(achievement, false) end,
+    Excluded = function(achievement) addon.ExcludeAchievement(achievement, false) end,
+    TrackingAchievements = function(achievement) addon.TrackingAchievements[achievement.Id] = true end
+}
+
+local function DescribeLine(line)
+    if line.Text == addon.L["Still loading change shows in {list}"] then
+        return "shows in " .. tostring(line.Vars and line.Vars.list)
+    elseif line.Text == addon.L["Still loading try again"] then
+        return "try again"
+    end
+    return "other"
+end
+
+-- One scenario on the boot this file was loaded into; the boot is spent afterwards
+function special.RunLoadScenario(scenario)
+    local loadState, settings = addon.LoadState, addon.Settings
+    local lines, counting = {}, false
+    loadState.StillLoading = function(text, vars)
+        if counting then
+            tinsert(lines, {Text = text, Vars = vars})
+        end
+    end
+    addon.Gui.SelectedTab = scenario.Window ~= false and {} or nil
+    for key, value in next, scenario.Before or {} do
+        settings.Set(key, value)
+    end
+    CreateFakes()
+    local kindName, asked = scenario.Kind, nil
+    local ok, err = pcall(function()
+        for _, step in ipairs(scenario.Steps) do
+            local verb, argument = step:match("^(%a+):?(%w*)$")
+            if verb == "save" then
+                saves[kindName](fakes[argument])
+            elseif verb == "special" then
+                addon.SpecialCategories:Load()
+                loadState.TriggerOnSpecialCategoriesLoaded()
+            elseif verb == "sub" then
+                asked = {kinds[kindName].SubCategoriesKey, argument == "on"}
+                counting = true
+                gameEnv.SetSubCategories(kindName, argument == "on")
+                counting = false
+            elseif verb == "show" then
+                asked = {"categories.excluded.show", argument == "on"}
+                counting = true
+                gameEnv.SetExcludedShown(argument == "on")
+                counting = false
+            else
+                error("unknown step " .. step)
+            end
+        end
+    end)
+    counting = false
+    local got
+    if not ok then
+        got = "error: " .. (tostring(err):gsub("^.-:%d+: ", ""))
+    else
+        local kept = asked == nil or settings.Get(asked[1]) == asked[2]
+        local said = #lines == 0 and "lines=0" or ("lines=%d %s"):format(#lines, DescribeLine(lines[1]))
+        local loaded, problem = pcall(function()
+            if not loadState.AreSpecialCategoriesLoaded() then
+                addon.SpecialCategories:Load()
+                loadState.TriggerOnSpecialCategoriesLoaded()
+            end
+            kinds[kindName].Fill()
+            loadState.TriggerOnCacheBuilt()
+        end)
+        local after = loaded and special.Observe(kindName, fakes[scenario.Observe or "A"]) or ("load error: " .. (tostring(problem):gsub("^.-:%d+: ", "")))
+        got = ("kept=%s %s / %s"):format(kept and "yes" or "no", said, after)
+    end
+    DestroyFakes()
+    local target = scenario.Target or scenario.Recorded
+    local status = got == scenario.Recorded and "PASS" or "FAIL"
+    local targetMet = got == target
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        Line = ("special/%s: %s steps=[%s] recorded=[%s] got=[%s] %s"):format(scenario.Name, status, table.concat(scenario.Steps, ","), scenario.Recorded, got, targetMet and "target met" or ("target=[%s] open"):format(target))
+    }
+end
+
 addon.Tests.Suites.special = function()
     wipe(observations)
-    return special.Run(gameEnv), observations
+    local results = special.Run(gameEnv)
+    for _, scenario in ipairs(special.LoadScenarios) do
+        tinsert(results, {Name = scenario.Name, Status = "SKIP", Line = ("special/%s: SKIP the login load is done in game, and its moments cannot be undone; the headless run boots the addon before it"):format(scenario.Name)})
+    end
+    return results, observations
 end
 
 addon.Tests.Ready.special = function()

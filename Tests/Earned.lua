@@ -65,8 +65,9 @@ earned.Scenarios = {
     -- "opened" and a BugGrabber row)
     -- Before the fix (headless on both clients and in game on Retail 12.1.5, 2026-11-13) both gave "error"
     {Name = "open-during-data-load", Recorded = "updated", Target = "updated"},
-    -- the Open Current Zone key binding (Bindings.xml) pressed in the same seconds
-    {Name = "current-zone-key-during-data-load", Recorded = "nothing selected", Target = "nothing selected"},
+    -- the Open Current Zone key binding (Bindings.xml) pressed in the same seconds, and the chat line it says; silent until
+    -- docs/work/2026-12-06-early-categories (Krowi's decision 2: "try again", as the map button and "Show all results")
+    {Name = "current-zone-key-during-data-load", Recorded = "nothing selected, line none", Target = "nothing selected, line try again"},
     -- the window drawn in that gap, then the end of the load (addon.Data.RecountAfterLoad): do Expansions' top-level
     -- counts match a full recount? Headlessly 862 is completed after the gap's counts, standing for what the load still
     -- changes (the excluded achievements, the cache); the game cannot, so there the counts only have to stay. Code review
@@ -349,11 +350,12 @@ steps["earn-counts-match"] = function(env, notes)
     return differ == 0 and "match" or ("differ in %d"):format(differ)
 end
 
--- Runs call(...) as in the data load's gap, with no Current Zone list yet, and puts the list back, also when it raises
+-- Runs call(...) as in the data load's gap: the special categories not loaded (Data/LoadState.lua) and no Current Zone
+-- list yet, both put back afterwards, also when it raises
 local function DuringDataLoad(notes, name, call, ...)
     local currentZone = addon.SpecialCategories.CurrentZone
     addon.SpecialCategories.CurrentZone = nil
-    local ok, problem = pcall(call, ...)
+    local ok, problem = addon.LoadState.WithSpecialCategoriesNotLoaded(call, ...)
     addon.SpecialCategories.CurrentZone = currentZone
     if not ok then
         tinsert(notes, name .. " " .. DescribeError(problem))
@@ -372,10 +374,17 @@ end
 steps["current-zone-key-during-data-load"] = function(_, notes)
     Fresh(earned.Achievement)
     local selectedBefore = addon.Gui.SelectedTab.SelectedCategory
-    if not DuringDataLoad(notes, "current-zone-key-during-data-load", KrowiAF_OpenCurrentZone, true) then
+    local loadState, said = addon.LoadState, nil
+    local stillLoading = loadState.StillLoading
+    loadState.StillLoading = function(text) said = text end
+    local ok = DuringDataLoad(notes, "current-zone-key-during-data-load", KrowiAF_OpenCurrentZone, true)
+    loadState.StillLoading = stillLoading
+    if not ok then
         return "error"
     end
-    return addon.Gui.SelectedTab.SelectedCategory == selectedBefore and "nothing selected" or "selected " .. tostring(addon.Gui.SelectedTab.SelectedCategory and addon.Gui.SelectedTab.SelectedCategory.Name)
+    local line = said == nil and "none" or said == addon.L["Still loading try again"] and "try again" or "other"
+    local selected = addon.Gui.SelectedTab.SelectedCategory == selectedBefore and "nothing selected" or "selected " .. tostring(addon.Gui.SelectedTab.SelectedCategory and addon.Gui.SelectedTab.SelectedCategory.Name)
+    return ("%s, line %s"):format(selected, line)
 end
 
 steps["counts-after-data-load"] = function(env, notes)

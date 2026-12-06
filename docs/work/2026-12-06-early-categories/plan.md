@@ -1,48 +1,57 @@
 # Plan: The last special-category reads before the login load made them: the layout options and the Current Zone key
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: test first done; the fix waits for [#469](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/469)
 
 ## Files that change
-- `Tests/SpecialCategories.lua`: a second scenario table, `GapScenarios`, for the five option setters in the gap and a profile switch in the gap. Each one records "error" or what is left: the setting kept or not, and how many still-loading lines were printed of which text. The scenario that rebuilds between the special categories and the cache (Done when 4) goes in the same table. The env gets `Gap` (nil, or a table with `Setup`, `SetOption(key, value)`, `SwitchProfile()`, `Teardown`, `Lines()`).
-  - In game, `Gap` runs the real setter (`Option(key).set`) under `addon.LoadState.WithSpecialCategoriesNotLoaded` with the three lists set to nil, then puts the lists and the setting back with the setter outside the gap. The profile switch is SKIP in game: test code does not switch the player's profile.
-- `.claude/tools/headless/run-tests.lua`: `suites.special` gets `headless.Gap`, which is a whole-addon boot (`options-env.lua`'s `New`). That boot stops before the end of the load: the load state is not triggered and the special lists are nil, which is exactly the gap. On top of it:
-  - `addon.Gui.SelectedTab` is set (the window is open);
-  - the frames the setters update are no-ops;
-  - `addon.LoadState.StillLoading` is a recorder.
-  - The real setters run through `addon.InjectOptions:GetTable` with the in-game paths. The profile switch is `addon.Settings.SetProfile`.
-- `Tests/Earned.lua`: `DuringDataLoad` runs its call through `loadState.WithSpecialCategoriesNotLoaded`, as `ChoiceDuringDataLoad` does. `current-zone-key-during-data-load` records which line was said: `Target` "nothing selected, line try again", `Recorded` "nothing selected, line none".
-- `Options/Layout.lua`, which is #469's version once it is merged:
-  - `DrawSubCategories` and `ShowExcludedCategory` return while `not addon.LoadState.AreSpecialCategoriesLoaded()`, after the `SelectedTab` check;
-  - the five setters print `L["Still loading change shows in {list}"]` with their list's text in that case, once per click;
-  - `RefreshOptions` prints nothing (the guard alone).
-- `Api/API.lua` `KrowiAF_OpenCurrentZone`: `if not addon.LoadState.AreSpecialCategoriesLoaded() then StillLoading(L["Still loading try again"]) return end`, in place of the nil check.
+- `Tests/SpecialCategories.lua`: `special.LoadScenarios` and `special.RunLoadScenario`, ten scenarios on the real option setters.
+  - Each line is "error: ..." when a setter raised. Otherwise it says whether the setting was kept, the still-loading lines (how many, and the first one's text), and the fake's place in the trees once the end of the load has run.
+  - `gap-*`: before the special categories exist.
+  - `before-cache-*`: after they exist and before the cache is built (Done when 4).
+  - `gap-watch-sub-window-closed`: the options with the achievement window not opened since the login.
+  - SKIP in game, where the load is done and its moments cannot be undone.
+  - The step `fill` (the kind's LoadData without a reset) and each kind's `Fill`.
+- `.claude/tools/headless/run-tests.lua`, `suites.special`: each load scenario gets a whole-addon boot of its own (`options-env.lua`'s `New`, about 0.25 s). That boot stops where the login load would start (verified: load state untriggered, the lists nil, the five option paths resolve), with this test file loaded into it. The frames the setters update are no-ops.
+- `Tests/Earned.lua`: `DuringDataLoad` runs its call through `loadState.WithSpecialCategoriesNotLoaded`. `current-zone-key-during-data-load` records the line it says.
+- `Options/Layout.lua`, #469's version once it is merged:
+  - `DrawSubCategories` and `ShowExcludedCategory` return while `not addon.LoadState.IsCacheBuilt()` (Departures), after the `SelectedTab` check, which they keep;
+  - the five setters print `L["Still loading change shows in {list}"]` once per click while the cache is not built, whether or not the window is open;
+  - `RefreshOptions` (a profile switch) prints nothing: the guard alone.
+- `Api/API.lua` `KrowiAF_OpenCurrentZone`: `if not addon.LoadState.AreSpecialCategoriesLoaded() then StillLoading(L["Still loading try again"]) return end`, in place of the nil check. Selecting Current Zone needs only the list to exist.
 - `Data/Data.lua` `GetCurrentZoneAchievements`: `if not addon.LoadState.AreSpecialCategoriesLoaded() then return end`, then `#currentZone == 0` as today.
-- `docs/backlog.md`: the entry says its three actions were done by 3fda6215 (#450), and the rest by this folder.
+- `docs/backlog.md`: the entry says its three actions were done by 3fda6215 (#450), and the rest by this folder; plus the follow-up below.
 - `_Packaging/Changelog.md`: the Fixed line under 107.2.
 
 ## Order of work
-1. This plan, committed with the brief's signature.
-2. Test first, on the current `main` (Layout.lua unchanged), so `Recorded` is today's behaviour: the gap scenarios, the earned helper and the key's scenario. Headless `special` and `earned` on Retail and Classic, committed.
-3. Wait for #469, then merge `main` into this branch. Re-run `special`, `earned` and `settings`: `Recorded` must still hold on #469's `Layout.lua`.
+1. This plan, committed with the brief's signature. Done.
+2. Test first on `main`'s `Layout.lua`: the load scenarios and the earned key scenario, `Recorded` as today, each target open. Done: `special` 40/40 and `earned` 12/12 on Retail and Classic.
+3. Wait for #469, then merge `main` into this branch. Re-run `special`, `earned` and `settings`: `Recorded` must still hold on #469's `Layout.lua`. Then add the profile switch in the gap as a load scenario (`profile` step, `addon.Settings.SetProfile` with the real special-category functions, not #469's `WindowRig`, which makes them no-ops). Its `Recorded` comes from #469's `RefreshOptions`.
 4. The fix: Current Zone onto the load state, the option guards and lines, the backlog entry, the changelog.
-5. `Recorded` set to `Target`. Then every suite the change can reach (`special`, `earned`, `loader`, `options`, `settings`, `memory`) on both clients, and `Check-Repo.ps1`.
+5. `Recorded` set to `Target`. Then every headless suite on both clients (Done when 4 says all, not a choice), and `Check-Repo.ps1`. Before that, grep which models reach `KrowiAF_OpenCurrentZone` or `GetCurrentZoneAchievements` with a stubbed `addon.LoadState` (run-tests.lua around 1630, 1735, 1800).
 6. `krowi:taint-reviewer` and `/code-review` on the diff.
 7. PR, merge, close-out. In game (Done when 6): `Run-GameTests.ps1 special, earned, options` on Retail and Mists, once the clients are free and after `Send-GameInput.ps1 -State` (ask Krowi on recent input).
 
 ## Risks
-- **The rebuild between the special categories and the cache** (Done when 4). The guard lets a rebuild run once the lists exist. A rebuild then fills the trees from the saved data, and `FinishCacheBuild`'s `LoadData` fills them again. The scenario shows whether that gives an achievement twice. If it does, the rebuild guards ask `IsCacheBuilt` instead, and Departures says why.
-- **Whole-addon boot cost:** one `options-env` boot per client added to `special`, a few seconds. The boot is shared by the gap scenarios and reset between them.
-- **In-game gap scenarios** set the player's real lists to nil for one call. A failure inside still puts them back, because `WithSpecialCategoriesNotLoaded` uses pcall and the lists are restored after it. The setting is put back by the setter outside the gap, which rebuilds the trees as before.
+- **The rebuild before the cache.** Settled by `before-cache-*`: today it leaves the back references doubled (`links=2/1`, `refs=2/1`), so the rebuilds wait for `IsCacheBuilt`.
+- **Whole-addon boots:** ten per client, about 0.25 s each.
 - **#469 merge:** the guards go into its `DrawSubCategories`/`ShowExcludedCategory`, which keep their shape. The scenarios call the setters by option path, which #469 does not change.
 
 ## Proof
-- `lua.exe .claude\tools\headless\run-tests.lua "$PWD" special` and `earned`, Retail and Classic. Before the fix: the gap scenarios PASS with `Recorded` = "error: ... attempt to get length of local 'categories' (a nil value)" (Show Excluded Category on: "kept, 2 lines shows once loaded"), with each target open. After: all target met.
-- The same for `loader`, `options`, `settings`, `memory`: unchanged.
+- `lua.exe .claude\tools\headless\run-tests.lua "$PWD" special` and `earned`, Retail and Classic. Before the fix:
+  - four `gap-*` record "error: attempt to get length of local 'categories' (a nil value)";
+  - `gap-excluded-shown` records two lines for two exclusions;
+  - the window-closed case records no line;
+  - `before-cache-*` record doubled links;
+  - the key records "line none".
+
+  After the fix: every target met.
+- Every other headless suite unchanged, on both clients.
 - `git grep -n "SpecialCategories.CurrentZone then"`: nothing.
 - `Check-Repo.ps1 -ChangedOnly`: 0 errors.
 - In game: `Read-GameTests.ps1` with no FAIL and no unexplained difference from headless; `Read-GameErrors.ps1` with no new row.
 
 ## Departures
-- **Where the option scenarios run headless.** The brief put them in the `special` model with the real `Data/LoadState.lua`. That model has no option setters (`DrawSubCategories` is modelled as the reset-and-reload pair), so a guard in `Options/Layout.lua` would go untested there. They run instead on the whole-addon boot inside the `special` suite, through the real setters, as the in-game run does.
+- **Where the option scenarios run headless.** The brief put them in the `special` model with the real `Data/LoadState.lua`. That model has no option setters (`DrawSubCategories` is modelled as the reset-and-reload pair), so a guard in `Options/Layout.lua` would go untested there. They run instead on a whole-addon boot inside the `special` suite, through the real setters, as the in-game run calls them.
+- **The rebuild guard asks `IsCacheBuilt`**, not `AreSpecialCategoriesLoaded`, as the brief's "Decided by the session" foresaw for this case. A rebuild before the cache leaves every back reference doubled, because the end of the load fills the trees again. `IsCacheBuilt` exists, so `Data/LoadState.lua` does not change. The player sees decision 3's line until the cache is built, a second or two longer than the special categories take.
+- **The line with the window closed.** Options changed in the gap with the achievement window never opened print the same line: the addon is still loading either way, and the line is still true. Before, that case was silent and did not error, which is why the brief missed it.
 
 ## Follow-ups
-None yet.
+- Watch and exclude between the special categories and the cache (found by this work, outside its brief): the 2026-12-04 guards (`SavedForLater`, `Data/SpecialCategoryAchievements.lua`) ask `AreSpecialCategoriesLoaded`. So a watch or exclude in that window adds to the tree, and the end of the load adds it again: doubled back references (`links=4/2` in the `special` model, probed 2026-12-06). It goes into `docs/backlog.md` with the fix commit.
