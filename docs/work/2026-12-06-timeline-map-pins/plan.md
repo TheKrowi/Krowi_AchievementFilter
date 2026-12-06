@@ -1,5 +1,5 @@
 # Plan: map pins for Curse Surges from the Event Timeline
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Api/EventDataApi.lua`, `Objects/Event.lua`: an event row's optional 12th field, its place `{MapId, X, Y}` (percent), kept as `event.Place`.
@@ -32,3 +32,4 @@ None: the full in-game suites run at the release gate.
 
 ## Results
 - **Steps 1-4** (2026-12-06): headless on Retail and Classic: timeline 22 and 9 / 0 / 0 (`map-pins`: going on: poi 8938 at 45.2,28.6; to come and the lane's name: a map pin at 26.7,64.8; no place and edit mode: none), events 33 and 14, schedules 42 and 1, features 65, memory 10 and 5 (Retail's two open targets are `main`'s), options 32, help 6, all passed; `load-data.lua Both` 0 problems; the data snapshot's diff is the five places alone (`Registries.Retail.txt`); `Check-Repo.ps1 -ChangedOnly` 0 errors. `krowi:taint-reviewer`: no taint, no secret values (`GetAreaPOIInfo` and `CanSetUserWaypointOnMap` return nothing secret; the click runs the guides' own guarded actions); its one note, the scenario's stand-ins left in place if a step errored, fixed in `55673b97`: they go back after a `pcall`.
+- **Step 5, look** (2026-12-06, Retail 12.1.7, this branch deployed): the lane's name pinned the next surge while its second line named the one going on; Krowi: "name pin what its line shows", changed in `4947212e` (`map-pins` re-recorded: the lane's name gives poi 8938). Then Krowi: "Pins land right". Done when 1 met.
