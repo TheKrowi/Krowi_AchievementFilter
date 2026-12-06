@@ -14,6 +14,8 @@ local _, addon = ...
 -- suite after a /reload, never after /kaftest worldmap, which opens the map, and /reload after it, since a tainted
 -- manager stays tainted. A reminder set on one event in the Events tab beforehand (right-click, Set
 -- Reminder) makes Blizzard's handler go past its early return, so the field check means more.
+-- Its first lines say where the player stands and what the Curse Surges' map markers show there, for a surge that ends
+-- before its scheduled 30 minutes (docs/work/2026-12-06-curse-surge-early-end).
 
 local waitSeconds = 10
 local managerFields = {"timer", "warnings", "blockRefresh"}
@@ -155,7 +157,33 @@ local function StopListening()
     probeFrame:UnregisterAllEvents()
 end
 
+-- Where the player stands and what the five Curse Surges' map markers say there: whether one is over before its scheduled
+-- end, and whether that shows away from The Coiled Isle (docs/work/2026-12-06-curse-surge-early-end). Each read in pcall
+-- and reported as text only, so a secret value under a map restriction is never compared.
+local coiledIsle, curseSurges = 2512, {8936, 8937, 8938, 8939, 8940}
+
+local function ObserveSurges(observations)
+    local mapId = C_Map.GetBestMapForUnit("player")
+    local info = mapId and C_Map.GetMapInfo(mapId)
+    tinsert(observations, ("at %s the player is on map %s %q"):format(TimeText(GetServerTime()), tostring(mapId), tostring(info and info.name)))
+    local onMap = {}
+    local ok, ids = pcall(C_AreaPoiInfo.GetAreaPOIForMap, coiledIsle)
+    if ok and type(ids) == "table" then
+        for _, id in ipairs(ids) do
+            onMap[id] = true
+        end
+    end
+    tinsert(observations, ("  GetAreaPOIForMap(%d): %s"):format(coiledIsle, ok and type(ids) == "table" and (#ids .. " ids") or "unreadable"))
+    for _, id in ipairs(curseSurges) do
+        local infoOk, poi = pcall(C_AreaPoiInfo.GetAreaPOIInfo, coiledIsle, id)
+        local leftOk, left = pcall(C_AreaPoiInfo.GetAreaPOISecondsLeft, id)
+        tinsert(observations, ("  surge %d: on the map's list %s, marker %s, seconds left %s"):format(id, tostring(onMap[id] == true),
+            not infoOk and "unreadable" or poi == nil and "none" or "shown", not leftOk and "unreadable" or tostring(left)))
+    end
+end
+
 local function ObserveFirstReads(observations)
+    ObserveSurges(observations)
     tinsert(observations, ("can show events %s, has data %s, has saved reminders %s, active continent %q"):format(tostring(C_EventScheduler.CanShowEvents()),
         tostring(C_EventScheduler.HasData()), tostring(C_EventScheduler.HasSavedReminders()), tostring((C_EventScheduler.GetActiveContinentName()))))
     ObserveManager(observations, "before")
