@@ -1,19 +1,21 @@
 # Brief: every phrase translated in every language, and the wrong translations found and fixed
-Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/5d278985/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
+Asked by Krowi (maintainer), 2026-12-06, in D3 of [docs/work/2026-12-06-client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-client-fixes/brief.md): first every wrong and missing translation, then agreed that the full sweep is a work item of its own (that brief's Out of scope). Source: idea.
 Status: draft
 
 ## What you want and why
 
-Players in five languages see a mix of their language and English. The base locale files miss these phrases on `main` today (2026-12-06, [d45a2538](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/d45a2538)), and these are left once [client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/5d278985/docs/work/2026-12-06-client-fixes/brief.md) merges with its 77 lines:
+Players in five languages see a mix of their language and English. The base locale files miss these phrases on `main` (2026-12-06, [d1a8e106](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/d1a8e106)), after [client-fixes](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-client-fixes/brief.md) merged its 77 lines ([#477](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/477)):
 
-| Language (file) | Has of enUS's 1298 | Missing today | Missing after client-fixes |
-|---|---|---|---|
-| Spanish, Spain ([esES.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/esES.lua)) | 595 | 703 | 687 |
-| Spanish, Mexico ([esMX.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/esMX.lua)) | 595 | 703 | 687 |
-| Italian ([itIT.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/itIT.lua)) | 595 | 703 | 687 |
-| Portuguese, Brazil ([ptBR.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/ptBR.lua)) | 939 | 359 | 345 |
-| Korean ([koKR.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/koKR.lua)) | 749 | 549 | 538 |
-| Traditional Chinese ([zhTW.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/zhTW.lua)) | 1267 | 31 | 31 |
+| Language (file) | Has of enUS's 1299 | Missing |
+|---|---|---|
+| Spanish, Spain ([esES.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/esES.lua)) | 612 | 687 |
+| Spanish, Mexico ([esMX.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/esMX.lua)) | 612 | 687 |
+| Italian ([itIT.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/itIT.lua)) | 612 | 687 |
+| Portuguese, Brazil ([ptBR.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/ptBR.lua)) | 954 | 345 |
+| Korean ([koKR.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/koKR.lua)) | 761 | 538 |
+| Traditional Chinese ([zhTW.lua](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/Localization/zhTW.lua)) | 1268 | 31 |
+
+The other counts below (namespaces, the missing phrases by area, the audit's candidates) were taken on [d45a2538](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/d45a2538), before client-fixes; the namespaces did not change since.
 
 deDE, frFR, ruRU and zhCN have every base phrase. The two namespaces have gaps of their own:
 
@@ -34,7 +36,7 @@ The outcome you want: a player in any of the ten languages sees no English the a
 
 ### Who has been translating
 CurseForge already has every enUS phrase. `Sync-Localization.ps1`'s report on 2026-12-06 shows `to add (0)` in all three namespaces and nothing to take in any language. So the gaps are not waiting for an export: no translator has filled them. The history says the same:
-- esES had 94 translations on 2026-10-24 and has 595 today. The 501 since were written by sessions ([45cab09a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/45cab09a), [2f05b104](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/2f05b104), [7fd81c5a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/7fd81c5a) and later), mostly under the `feature-texts` rule.
+- esES had 94 translations on 2026-10-24 and had 595 before client-fixes (612 now). The 501 between were written by sessions ([45cab09a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/45cab09a), [2f05b104](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/2f05b104), [7fd81c5a](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/7fd81c5a) and later), mostly under the `feature-texts` rule.
 - The four CurseForge imports since then ([b0bce23c](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/b0bce23c), 2026-10-31; [f4e90670](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/f4e90670) and [f4d0db5e](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/f4d0db5e), 2026-11-09; [1feb9f98](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/1feb9f98), 2026-12-04) re-sorted lines in these files and added no phrase. The import before them ([6fcd11ba](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/6fcd11ba), 2026-10-14) left esES at 93.
 
 ### What the missing phrases are
@@ -61,7 +63,7 @@ The missing phrases of one language, by the code that reads them. Counted on `ma
 
 No in-game check: a client running in English never runs another language's file (`NewLocale` returns nil, then `if not L then return end`). The syntax check and `Check-Repo` are the proof that a file loads.
 
-**The count**, so it can be repeated: each `Localization/<lang><namespace>.lua` is read below its `AUTOGENTOKEN` line with the kit's `tools\lua51\read-locale.lua`, and its keys are compared with enUS's **case-sensitively**. 16 enUS keys differ from another only in case, so a case-insensitive count gives 1282 instead of 1298 and 694 missing instead of 703.
+**The count**, so it can be repeated: each `Localization/<lang><namespace>.lua` is read below its `AUTOGENTOKEN` line with the kit's `tools\lua51\read-locale.lua`, and its keys are compared with enUS's **case-sensitively**. 16 enUS keys differ from another only in case, so a case-insensitive count gives 1282 instead of 1298 enUS phrases on d45a2538 and 694 esES missing instead of 703.
 
 ## Decisions
 
@@ -115,7 +117,7 @@ No in-game check: a client running in English never runs another language's file
 
 ## Rollout
 
-1. **After client-fixes has merged** (both change the same locale files; its PR is not open yet): pull `main`, recount with the method above, and write `plan.md` with the counts. Then three sorts:
+1. **Client-fixes has merged** ([#477](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/477), 2026-12-06), so the work can start: pull `main`, recount with the method above, and write `plan.md` with the counts. Then three sorts:
    - the keys with no quoted use: those built at run time are translated, those nothing reads are listed in `docs/backlog.md` and `Check-Repo.ignore`;
    - the name keys: Blizzard's names, with their official source per language (D3), against the addon's own texts;
    - the 62 dungeon names: whether the Mists journal gives each name (D1).
