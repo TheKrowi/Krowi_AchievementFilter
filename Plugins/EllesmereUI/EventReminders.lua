@@ -113,7 +113,7 @@ local function SkinTimelineButton()
     if not (skin and button) or button.HasEllesmereUiSkin then
         return
     end
-    skin.Button(button)
+    skin.Button(button, {"Icon"}) -- S.Button fades every texture it is not told to keep, the clock icon too
     button:GetNormalTexture():SetAlpha(0) -- the ring's art; the skin's square button replaces it
     button:GetPushedTexture():SetAlpha(0)
     button.Trace:Hide()

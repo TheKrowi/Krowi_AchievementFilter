@@ -946,6 +946,10 @@ steps = {
             return ClickDone(addon.EventReminders.Timeline.IsShown)
         end,
         Check = function()
+            -- a skin may fade the button's regions and leave an empty square (EllesmereUI's Button did)
+            local icon = addon.EventReminders.Timeline.Button.Icon
+            local iconShown = icon:IsVisible() and icon:GetAlpha() > 0
+            Add(iconShown and "PASS" or "FAIL", ("the timeline button's icon %s"):format(iconShown and "shows" or "is hidden or faded"))
             if ClickLanded("the timeline button") then
                 Opened(("a click on the achievement window's timeline button (by %s)"):format(ClickedBy()))
             end
