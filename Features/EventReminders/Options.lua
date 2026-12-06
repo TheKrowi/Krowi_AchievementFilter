@@ -864,10 +864,41 @@ local function Sections()
     }
 end
 
+-- The event timeline's key binding (docs/work/2026-12-06-timeline-keybinding): Bindings.xml's command, named in Blizzard's
+-- Key Bindings window by the registry, and set here in the core's Keybindings, Custom group after Current Zone, as its
+-- label and two keys
+local timelineCommand = "KrowiAF_TOGGLE_EVENT_TIMELINE"
+
+local function KeyRow(slot)
+    return {
+        type = "keybinding", width = AdjustedWidth(0.93),
+        name = "", desc = "",
+        get = function() return (select(slot, GetBindingKey(timelineCommand))) end,
+        set = function(_, value) addon.Options.SetKeyBinding(value, timelineCommand, slot) end
+    }
+end
+
+local function Into()
+    local group = "General.args.KeyBinding.args.Keybindings.args.Custom"
+    return {
+        {Path = group, Key = "EventTimelineName", FollowsSwitch = true,
+            Row = {type = "description", width = AdjustedWidth(0.93), name = L["Event Timeline"]}},
+        {Path = group, Key = "EventTimelineKey1", FollowsSwitch = true, Row = KeyRow(1)},
+        {Path = group, Key = "EventTimelineKey2", FollowsSwitch = true, Row = KeyRow(2)}
+    }
+end
+
 addon.Features.AddOptions("EventReminders", {
     Defaults = defaults,
     Rows = Rows,
     Beside = Beside,
     Late = KrowiAF.InjectEventDataDynamicOptions, -- the per-event toggles, from the data files (EventOptions.lua)
+    Into = Into,
     Sections = Sections
+})
+
+addon.Features.AddBinding("EventReminders", {
+    Command = timelineCommand,
+    Name = L["Event Timeline"],
+    Run = function() addon.EventReminders.Timeline.Toggle() end
 })
