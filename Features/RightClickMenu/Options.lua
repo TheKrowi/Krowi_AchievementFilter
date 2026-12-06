@@ -38,6 +38,14 @@ local function Rows()
             name = L["Open on Tab"],
             desc = L["Open on Tab Desc"]:KAF_AddDefaultValueText("rightClickMenu.wowheadLink.addRelatedTab", wowheadRelatedTabs),
             values = wowheadRelatedTabs,
+        }),
+        TransmogSets = {order = 6, type = "header", name = L["Transmog Sets"]},
+        -- On, a click on a set opens it from addon code, which taints; off, it prints the set's link for the player's
+        -- own click (Features/RightClickMenu/TransmogSets.lua, docs/work/2026-12-06-transmog-sets-taint)
+        OpenJournal = addon.Settings.Row("rightClickMenu.transmogSets.openJournal", {
+            order = 7, type = "toggle", width = AdjustedWidth(1.5),
+            name = L["Open Collections Journal"],
+            desc = L["Open Collections Journal Desc"]:KAF_AddDefaultValueText("rightClickMenu.transmogSets.openJournal"),
         })
     }
 end
@@ -47,6 +55,7 @@ addon.Features.AddOptions("RightClickMenu", {
         ["rightClickMenu.showButtonOnAchievement"] = false,
         ["rightClickMenu.wowheadLink.addLocale"] = true,
         ["rightClickMenu.wowheadLink.addRelatedTab"] = wowheadTab.None,
+        ["rightClickMenu.transmogSets.openJournal"] = true,
     },
     Rows = Rows,
     -- Between Tooltips and Pop Out in the Achievement window group (Options/Window/Map.lua)

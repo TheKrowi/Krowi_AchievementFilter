@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Feature Failed Help"] = "{feature} 기능을 시작하지 못했습니다. BugSack의 Lua 오류와 함께 제보해 주세요."
+L["Open Collections Journal"] = "수집품 열기"
+L["Open Collections Journal Desc"] = "세트를 클릭하면 블리자드의 수집품 창에서 엽니다. 사용 후 오류가 나타나면 이 옵션을 끄세요. 그러면 세트 링크가 대화창에 표시되고, 그 링크를 클릭하면 오류 없이 세트가 열립니다."
 L["Clear all Question Character"] = "이 캐릭터의 {watchList}에서 모든 업적을 제거하시겠습니까?"
 L["Clear all Question Account"] = "계정 공용 {watchList}에서 모든 업적을 제거하시겠습니까?"
 L["Include all Question"] = "제외된 모든 업적을 다시 포함하시겠습니까?"

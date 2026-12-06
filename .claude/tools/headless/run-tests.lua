@@ -1650,6 +1650,114 @@ suites.menu = function(c)
         local loaded = pictures[c.client][file] == true
         return loaded, loaded and "in the model's files" or "not in the model's files"
     end
+
+    -- The Transmog Sets entry (docs/work/2026-12-06-transmog-sets-taint): the real Features/RightClickMenu/TransmogSets.lua,
+    -- Options.lua (for the settings' defaults) and Plugins/BetterWardrobe.lua against a model of what a click reaches:
+    -- Blizzard_Collections, which LoadAddOn loads and announces with ADDON_LOADED before it returns, as the game does;
+    -- WardrobeCollectionFrame, whose fields record any write; BetterWardrobe's frame; the chat frame; Blizzard's
+    -- LinkUtil.FormatLink (Blizzard_SharedXML/LinkUtil.lua:69, both trees); a store of the settings
+    local clicked, frameWritten, collectionsLoaded, betterWardrobeLoaded
+    local wardrobeMethods = {}
+    function wardrobeMethods:OpenTransmogLink(link)
+        if link:match("^transmogset:%d+$") then clicked = "journal" end
+    end
+    local function NewWardrobeFrame()
+        return setmetatable({}, {
+            __index = wardrobeMethods,
+            __newindex = function(t, k, v) frameWritten = true; rawset(t, k, v) end
+        })
+    end
+    env.BetterWardrobeCollectionFrame = {
+        OpenTransmogLink = function(_, link)
+            if link:match("^transmogset:%d+$") then clicked = "betterwardrobe" end
+        end
+    }
+    env.DEFAULT_CHAT_FRAME = {
+        AddMessage = function(_, text)
+            clicked = type(text) == "string" and text:find("|Htransmogset:%d+|h") and "link" or "print"
+        end
+    }
+    env.LinkTypes = { TransmogSet = "transmogset" }
+    env.LinkUtil = {
+        FormatLink = function(linkType, text, ...)
+            local link = table.concat({ ("|H%s"):format(linkType), ... }, ":")
+            return text and link .. ("|h%s|h"):format(text) or link .. "|h"
+        end
+    }
+    env.UnitClass = function() return "Death Knight", "DEATHKNIGHT", 6 end
+    env.UnitFactionGroup = function() return "Horde" end
+    env.C_TransmogSets = {
+        GetSetInfo = function(setId)
+            return { setID = setId, name = "Set " .. setId, description = "Mythic", classMask = 4095 }
+        end
+    }
+    local plugins = {}
+    env.KrowiAF.PluginsApi.Plugins = plugins
+    function env.KrowiAF.PluginsApi:RegisterPlugin(name, plugin) plugins[name] = plugin end
+    function env.KrowiAF.PluginsApi:RegisterEvent() end
+    env.C_AddOns = {
+        IsAddOnLoaded = function(name)
+            if name == "Blizzard_Collections" then return collectionsLoaded end
+            if name == "BetterWardrobe" then return betterWardrobeLoaded end
+            return false
+        end,
+        LoadAddOn = function(name)
+            if name ~= "Blizzard_Collections" or collectionsLoaded then return end
+            collectionsLoaded = true
+            env.WardrobeCollectionFrame = NewWardrobeFrame()
+            for _, plugin in pairs(plugins) do
+                if plugin.OnEvent then plugin:OnEvent("ADDON_LOADED", name) end
+            end
+        end
+    }
+    -- The settings: the feature's defaults as Options.lua declares them (read with the Wowhead tab enum above), for the
+    -- Transmog Sets keys only, with the scenario's value on top; every other key as the Wowhead model above gives it
+    local defaults
+    local features, injectOptions = addon.Features, addon.InjectOptions
+    addon.Features = { AddOptions = function(_, options) defaults = options.Defaults end }
+    addon.InjectOptions = { AdjustedWidth = function() end }
+    c.loadAddonFile("Features/RightClickMenu/Options.lua")
+    addon.Features, addon.InjectOptions = features, injectOptions
+    local settingValues, wowheadModel = {}, addon.Settings
+    local function IsTransmogKey(key) return key:match("^rightClickMenu%.transmogSets%.") ~= nil end
+    addon.Settings = setmetatable({
+        Get = function(key)
+            if not IsTransmogKey(key) then return wowheadModel.Get(key) end
+            local value = settingValues[key]
+            if value == nil then return defaults[key] end
+            return value
+        end,
+        Set = function(key, value) settingValues[key] = value end,
+        Declaration = function(key) return defaults[key] ~= nil and { Default = defaults[key] } or nil end
+    }, { __index = wowheadModel })
+    function builder:CreateSubmenuButton(_, text) return { Text = text, Entries = {} } end
+    function builder:AddChildMenu(menu, child) menu.Submenu = child end
+    local sections = achievementMenu.Sections
+    c.loadAddonFile("Features/RightClickMenu/TransmogSets.lua")
+    local transmogSection = sections[#sections]
+    c.loadAddonFile("Plugins/BetterWardrobe.lua")
+    local transmogAchievement = { Id = 999996, TransmogSetIds = { 2001 } }
+    function headless.Click(kind)
+        clicked, frameWritten, collectionsLoaded, env.WardrobeCollectionFrame = nil, false, false, nil
+        betterWardrobeLoaded = kind == "betterwardrobe"
+        if kind == "link" then settingValues["rightClickMenu.transmogSets.openJournal"] = false end
+        if type(plugins.BetterWardrobe.Load) == "function" then -- at the addon's ADDON_LOADED (PluginsApi:LoadPlugins),
+            plugins.BetterWardrobe:Load()                       -- before Blizzard_Collections loads
+        end
+        local root = { Entries = {} }
+        transmogSection:Add(root, transmogAchievement, builder)
+        local entry = root.Submenu and root.Submenu.Entries[1]
+        if not entry then return nil, "the Transmog Sets submenu got no entry" end
+        local inject = rawget(string, "KAF_InjectAddonName") -- Krowi_Util's string method, not loaded here
+        string.KAF_InjectAddonName = inject or function(s) return (s:gsub("{addonName}", "Krowi's Achievement Filter")) end
+        local ok, problem = pcall(entry.Func)
+        string.KAF_InjectAddonName = inject
+        settingValues["rightClickMenu.transmogSets.openJournal"] = nil
+        if not ok then error(problem, 0) end
+        local got = clicked or "nothing"
+        if frameWritten then got = got .. " blizzard-frame-written" end
+        return got, ("clicked %s of a fake achievement with set 2001"):format(entry.Text)
+    end
     return suite.Run(headless, observations), "Tests/Menu.lua", observations
 end
 
@@ -4362,18 +4470,19 @@ local settingsScenarios = {
     -- default undeclared and no declared value without an old default; the two of the Data Manager's old window are retired
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
-    -- (docs/work/2026-12-05-event-timeline)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=6 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=6 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=0 missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
-    -- lead-up toggles went (docs/work/2026-12-05-event-timeline)
-    {Name = "rows-round-trip", Recorded = "options=351 back=351 differ=0", Target = "options=351 back=351 differ=0",
-        RecordedClassic = "options=253 back=253 differ=0", TargetClassic = "options=253 back=253 differ=0"},
+    -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
+    -- (docs/work/2026-12-06-transmog-sets-taint)
+    {Name = "rows-round-trip", Recorded = "options=352 back=352 differ=0", Target = "options=352 back=352 differ=0",
+        RecordedClassic = "options=254 back=254 differ=0", TargetClassic = "options=254 back=254 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go

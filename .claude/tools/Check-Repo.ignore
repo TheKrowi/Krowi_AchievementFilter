@@ -3,6 +3,10 @@
 # Files that are intentionally never loaded by the game
 files-xml Benchmark.lua                  # dev tool, added to the .toc by hand while benchmarking
 files-xml Api/ApiDocumentation.lua       # documentation only
+# The Transmog Sets entry opens Blizzard's journal while the player keeps "Open Collections Journal" on, its default
+# (docs/work/2026-12-06-transmog-sets-taint, decision 1); the setting off prints a link instead
+collections-journal Features/RightClickMenu/TransmogSets.lua OpenTransmogLink
+collections-journal Features/RightClickMenu/TransmogSets.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
