@@ -182,7 +182,7 @@ Shared stops at expansion 05 because that is where Classic is. A Warlords Classi
 
 ## 7. Recommendation: what Stage 4 should become
 
-**Status (2026-12-06):** step 1 is in place without the declared orphan list. The rules are `client-placement` and `client-own-category` in `load-data.lua`, and `client-copy` in `Check-Repo.ps1`. The orphan list waits for a review of the 89 Retail and 93 Classic orphans. Step 2 is done except for the three `BuildVersionData.lua` copies: `CategoryData_Achievements.lua` and the 4 identical dual ids (714, 762, 5533, 5788) are in Shared. The `BuildVersionData.lua` copies are listed in `Check-Repo.clientcopies`, because splitting them needs `KrowiAF.NewBuildVersion` to reopen an expansion, a data API change.
+**Status (2026-12-06):** step 1 is in place without the declared orphan list. The rules are `client-placement` and `client-own-category` in `load-data.lua`, and `client-copy` in `Check-Repo.ps1`. The orphan list waits for a review of the 89 Retail and 93 Classic orphans. Step 2 is done except for the three `BuildVersionData.lua` copies: `CategoryData_Achievements.lua` and the 4 identical dual ids (714, 762, 5533, 5788) are in Shared. The `BuildVersionData.lua` copies stay copied (Krowi, 2026-12-06: "Leave them copied"), because splitting them would need `KrowiAF.NewBuildVersion` to reopen an expansion, a data API change. They are listed in `Check-Repo.clientcopies`, and the headless load fails if a Shared entry names a patch that Classic's copy lacks.
 
 Stage 4 as written (client family enum, per-entry field scoping) answers a third client. What hurt players was a second client nobody compared with the first. In order:
 
