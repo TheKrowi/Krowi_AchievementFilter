@@ -37,6 +37,8 @@ The drift has already reached players. **On Mists Classic, 62 Mists achievements
 - **A. Events only (changes least).** The four files and the Events tree move. PvP and Specials stay one copy per client. Players see nothing new on either client. Cost: 794 Classic lines stay copied. The 62 achievements stay in no category on Mists Classic until a separate item fixes them by hand in Classic's copy, which is the kind of drift this item exists to stop.
 - **C. Defer all tab trees to the data design's Stage 4** (per-client scoping, [docs/data-design-review.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/data-design-review.md) §5.4). Only the four files move. Players see nothing new. Cost: 1,189 Classic lines stay copied with no date, and Stage 4 has no plan yet.
 
+Answered by Krowi, 2026-12-06: "B".
+
 Without a decision the build stops after Done when 2. The recommendation is B, because the 62 hidden achievements are the very harm this finding describes, and keeping each tree once is what stops it coming back. A fixes nothing for Mists players, and C waits on work that is not planned. All 62 exist in the Mists Classic build. The game database shows only that they exist, not whether they can still be earned; the addon's own obtainability data already says that on Classic. The order was checked by simulation: Retail's trees, run through Classic's registered ids and compared with Classic's snapshot line by line (`git diff --no-index`), add entries and remove or reorder none, once Classic's own entries are kept.
 
 Decided by the session:
