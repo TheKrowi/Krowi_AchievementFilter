@@ -1,6 +1,6 @@
 # Brief: Fewer layers between KAF and the game, and less garbage per click and per login
 Asked by Krowi (maintainer), 2026-12-06. Source: idea; row 14 of the [deep dive's findings](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe) ([docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md) row 55), widened by the [layers deep dive](https://claude.ai/artifact/PH1yFz95ATDY86TY7nJiYy), which Krowi signed with its work items A, B and C.
-Status: signed (Krowi, 2026-12-06: the layers deep dive "signed. make 100% pre and posts test keep working")
+Status: done (2026-12-06; signed by Krowi the same day on the layers deep dive: "signed. make 100% pre and posts test keep working"; look approved: "Looks fine, merge")
 
 ## What you want and why
 Code is now read by agents, not people, so a layer that only renames or reshapes what the game returns should go; a layer stays only when it carries a rule: behaviour, a test seam, or one place for a decision (the deep dive's rule, with Krowi's amendment that a test seam counts as a rule). Two such layers cost players: the info table (`addon.GetAchievementInfoTable`) and the flags object (`Objects/Flags.lua`). A filter click on Expansions makes about 12 MB of garbage on Retail, sorts by Completion or Points about 2 MB per 500 rows, and the login walk about 107 MB on Retail and 105 MB on Mists (headless). Krowi wants them gone, every test that works today to keep working, and the rule written down so no session adds such a layer again.

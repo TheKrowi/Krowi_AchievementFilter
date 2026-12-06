@@ -1,5 +1,5 @@
 # Plan: Fewer layers between KAF and the game
-Brief: [brief.md](brief.md), signed by Krowi on 2026-12-06 with the [layers deep dive](https://claude.ai/artifact/PH1yFz95ATDY86TY7nJiYy). Status: accepted
+Brief: [brief.md](brief.md), signed by Krowi on 2026-12-06 with the [layers deep dive](https://claude.ai/artifact/PH1yFz95ATDY86TY7nJiYy). Status: done
 
 ## Files that change
 - Tests first: `Tests/Filters.lua` (count-reads-once, count-garbage, sort-garbage), `.claude/tools/headless/run-tests.lua` (the `walk` suite; the filters model keeps its strings).
@@ -42,4 +42,4 @@ Brief: [brief.md](brief.md), signed by Krowi on 2026-12-06 with the [layers deep
 - In game, the login load's memory on Retail 12.1.7 (Krowi: "Measure now"): a `/reload`, 150 s for the login load to finish, then KAF's figure (`GetAddOnMemoryUsage`) before and after a full `collectgarbage("collect")`, written to `KrowiAF_DebugTable.WalkMem` and read after the next `/reload`. Today's code (3c96850b) at 20:05: 192,285 KB, then 66,923 KB after the collection, so 125,362 KB of garbage. The branch at 20:01: 80,905 KB, then 66,913 KB, so 13,992 KB of garbage. The live data is the same; the figure right after login is about 111 MB lower. Headless the walk went from about 1.3 KB of garbage per id to none and writes the same saved data (walk-saved-data, earn-saved-data). One earlier reading (19:57) was discarded: its opening `/reload` was refused, so it was taken long after the load.
 
 ## Follow-ups
-None yet; the in-game runs come before the merge.
+None: every Done when check was proven before the merge. Krowi looked at the window on Retail ("Looks fine, merge", 2026-12-06). Left for the release gate: the `/kaftest matrix` on Retail and Mists, since `Features/DataManager/Transfer.lua` changed.
