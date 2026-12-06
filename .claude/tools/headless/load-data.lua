@@ -45,7 +45,7 @@ local registries = { "AchievementData", "CustomCriteriaData", "EventData", "Tool
 -- One client
 -------------------------------------------------------------------------------------------------
 local function runClient(client)
-    local result = { client = client, registered = {}, missing = {}, probed = {}, unscheduled = 0, noEndHere = 0, files = 0, achievements = 0, keys = 0, tasks = 0 }
+    local result = { client = client, registered = {}, placed = {}, missing = {}, probed = {}, unscheduled = 0, noEndHere = 0, files = 0, achievements = 0, keys = 0, tasks = 0 }
     local prefix = "[" .. client .. "] "
     local ctx = clientEnv.New(root, client)
 
@@ -274,6 +274,7 @@ local function runClient(client)
     -- patch whose content this client has not reached; they are obtainable here with no end scheduled and no longer Time Limited
     for id, achievement in pairs(data.Achievements) do
         result.registered[id] = true
+        if type(achievement) == "table" and achievement.Category then result.placed[id] = true end
         result.achievements = result.achievements + 1
         local records = type(achievement) == "table" and achievement.TemporaryObtainable
         local last = records and records[#records]
@@ -315,9 +316,47 @@ local function categoryFiles(client)
     return out
 end
 
+-- the line on which a category file lists an id as an entry ("    123, -- Name"), not a comment or a WithId
+local function findListedIdLine(rel, id)
+    local n = 0
+    for line in clientEnv.FileText(root, rel):gmatch("[^\n]*\n?") do
+        n = n + 1
+        if line:match("^%s*" .. id .. "%s*,") then return n end
+        if line == "" then break end
+    end
+    return nil
+end
+
+local function ownCategoryFiles(client)
+    local out = {}
+    local p = io.popen('dir /b /s "' .. (root .. "/DataAddons/" .. client):gsub("/", "\\") .. '\\*CategoryData*.lua" 2>nul')
+    if p then
+        for line in p:lines() do out[#out + 1] = line:gsub("\\", "/"):sub(#root + 2) end
+        p:close()
+    end
+    return out
+end
+
 for _, c in ipairs(clients) do
     local r = results[c]
     local catFiles
+    -- client-own-category: a client's own category file (not Shared) lists an id that client does not register.
+    -- Data with a group source file is traced to it above; category data has none, so before this check such an
+    -- id passed unseen (docs/data-multiclient-review.md §3.4)
+    local own = ownCategoryFiles(c)
+    local ownIds = {}
+    for id in pairs(r.missing) do ownIds[#ownIds + 1] = id end
+    table.sort(ownIds)
+    for _, id in ipairs(ownIds) do
+        if registeredAnywhere(id) then
+            for _, cf in ipairs(own) do
+                local line = findListedIdLine(cf, id)
+                if line then
+                    report(cf, line, string.format("[%s] [client-own-category] this %s category file lists achievement %d, which %s does not register; list it in the Shared tree or the other client's own file", c, c, id, c))
+                end
+            end
+        end
+    end
     -- where a reference to an id lives: the source file when the group is known, else the category file naming the id
     local function locate(file, id)
         if type(file) == "string" then return file, findIdLine(file, id) end
@@ -350,6 +389,30 @@ for _, c in ipairs(clients) do
         for label, file in pairs(labels) do
             local where, line = locate(file, id)
             report(where, line, string.format("[%s] %s looked up unregistered achievement %d and dropped it without reporting to addon.Data.LoadDiagnostics (silent drop site)", c, label, id))
+        end
+    end
+end
+
+-- client-placement: an achievement both clients register that the addon's own tree places on one client and on
+-- none of its categories on the other. The two clients' trees drifted unseen this way until 62 Mists achievements
+-- sat in no tab on Mists Classic (docs/work/2026-12-06-classic-data-shared). Reported at the line that places it
+if results.Retail and results.Classic then
+    local pairsOf = { { "Retail", "Classic" }, { "Classic", "Retail" } }
+    for _, p in ipairs(pairsOf) do
+        local placing, lacking = p[1], p[2]
+        local ids = {}
+        for id in pairs(results[placing].placed) do
+            if results[lacking].registered[id] and not results[lacking].placed[id] then ids[#ids + 1] = id end
+        end
+        table.sort(ids)
+        local files = categoryFiles(placing)
+        for _, id in ipairs(ids) do
+            local where, line, found = "DataAddons/" .. lacking .. "/Files.xml", 1, false
+            for _, cf in ipairs(files) do
+                local l = findListedIdLine(cf, id)
+                if l then where, line, found = cf, l, true; break end
+            end
+            report(where, line, string.format("[client-placement] achievement %d is in a category on %s but in none on %s, which registers it too; place it on %s as well (a Shared tree places it on both)%s", id, placing, lacking, lacking, found and "" or "; no category file lists it one id per line, so look for the builder that places it on " .. placing))
         end
     end
 end

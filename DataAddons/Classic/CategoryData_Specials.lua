@@ -6,7 +6,6 @@ local CT = shared.CT
 -- here, last in the tab, because Retail registers most of these ids and would otherwise show them.
 local specials = KrowiAF.NewInjection(971)
 local tasPetCollection = specials:Named(addon.L["Ta's Pet Collection"], {
-    8820, -- WoW's 10th Anniversary
     3478, -- Pilgrim
 })
 tasPetCollection:Named(CT.PetBattles, {
@@ -17,7 +16,6 @@ tasPetCollection:Named(CT.PetBattles, {
     5875, -- Littlest Pet Shop
     7521, -- Time to Open a Pet Store
     6582, -- Pro Pet Mob
-    9069, -- An Awfully Big Adventure
     8297, -- Merciless Pet Brawler
     8298, -- Vengeful Pet Brawler
     8300, -- Brutal Pet Brawler

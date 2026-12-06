@@ -20,11 +20,6 @@ KrowiAF.AchievementData["04_00_03"] = {
 	Ach(5364):Obtainable("Before", "Version", {6, 0, 2}), -- Don't Want No Zombies on My Lawn
 	Ach(5365):Obtainable("Before", "Version", {6, 0, 2}), -- Bloom and Doom
 	Ach(5442), -- Full Caravan
-	Ach(5533):Obtainable("Never"), -- Veteran of the Shifting Sands
-}
-
-KrowiAF.AchievementData["04_01_00"] = {
-	Ach(5788):Obtainable("Never"), -- Agent of the Shen'dralar
 }
 
 KrowiAF.AchievementData["04_02_00"] = {

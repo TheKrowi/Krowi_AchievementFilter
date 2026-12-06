@@ -1,0 +1,12 @@
+# Client copies, for the Check-Repo.ps1 `client-copy` rule: a file path present under both DataAddons/Retail/ and
+# DataAddons/Classic/ (Files.xml aside), one per line as its path below DataAddons/<client>/, with the reason each
+# client keeps its own copy after "#". What both clients share belongs in DataAddons/Shared/; a byte-identical pair is
+# never allowed (docs/work/2026-12-06-classic-data-shared). A new line here is a review item.
+
+SeasonData.lua # each client's own PvP and PvE season dates
+03_WrathOfTheLichKing/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
+04_Cataclysm/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
+05_MistsOfPandaria/AchievementData.lua # the patch keys hold only the entries that differ per client; the rest is Shared
+03_WrathOfTheLichKing/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load
+04_Cataclysm/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load
+05_MistsOfPandaria/BuildVersionData.lua # Classic's list is Retail's plus its re-release patches; KrowiAF.NewBuildVersion cannot reopen an expansion, so a split needs a builder change. A Shared entry on a patch Classic lacks fails the headless load

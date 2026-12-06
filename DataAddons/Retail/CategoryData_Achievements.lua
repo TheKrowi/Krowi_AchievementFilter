@@ -1,3 +1,0 @@
-local _, addon = ...
-
-KrowiAF.CategoryData.Achievements = KrowiAF.NewTabCategory("Achievements", addon.L["Achievements"], 1100)

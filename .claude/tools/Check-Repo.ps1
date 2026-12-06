@@ -73,6 +73,10 @@
       unit-tests       [Error]   the headless suites (headless/run-tests.lua, scenarios shared with the
                                  in-game /kaftest runner) behave as the scenarios' Recorded fields
                                  say; a deliberate behaviour change updates those fields in Tests/
+      client-copy      [Error]   no file path under both DataAddons/Retail/ and DataAddons/Classic/ (Files.xml aside)
+                                 unless Check-Repo.clientcopies lists it with a reason, never a byte-identical pair,
+                                 and no achievement both clients register from their own files with the same record
+                                 in both data snapshots (it belongs in Shared); always tree-wide
       category-snapshot [Error]  the category tree each client builds still matches the recorded
                                  baseline in headless/snapshots/ (headless/snapshot-categories.lua:
                                  node paths, sibling order, flags, achievement placement, orphans);
@@ -322,6 +326,63 @@ foreach ($kv in $idOccurrences.GetEnumerator()) {
 }
 
 Write-Timing 'dup-id'
+
+# --- client-copy: data a client tree copies from the other client lives once in Shared ----------------------------
+# Classic carried byte-identical copies of Retail's tooltip data and drifted copies of its tab trees until a fix in one
+# copy no longer reached the other (docs/work/2026-12-06-classic-data-shared). A file path present under both
+# DataAddons/Retail/ and DataAddons/Classic/ (Files.xml aside) is listed in Check-Repo.clientcopies with the reason both
+# clients need their own; a byte-identical pair is never allowed. An achievement both clients register from their own
+# files with the same record in both data snapshots belongs in Shared too (migrate-to-shared).
+$copiesRel = '.claude/tools/Check-Repo.clientcopies'
+$copyEntries = @{}
+$copiesFile = Join-Path $root $copiesRel
+if (Test-Path -LiteralPath $copiesFile) {
+    $lineNo = 0
+    foreach ($line in Get-Content -LiteralPath $copiesFile) {
+        $lineNo++
+        $code = ($line -replace '#.*$', '').Trim()
+        if (-not $code) { continue }
+        if ($line -notmatch '#\s*\S') { Add-Finding 'client-copy' 'Error' $copiesRel $lineNo "'$code' needs a # comment saying why both clients keep their own copy" }
+        $copyEntries[$code] = [pscustomobject]@{ Line = $lineNo; Used = $false }
+    }
+}
+foreach ($rel in ($allFiles | Where-Object { $_ -like 'DataAddons/Retail/*' -and [IO.Path]::GetFileName($_) -ne 'Files.xml' })) {
+    $sub = $rel.Substring('DataAddons/Retail/'.Length)
+    $other = "DataAddons/Classic/$sub"
+    if (-not $fileBytes.ContainsKey($other)) { continue }
+    if ([Linq.Enumerable]::SequenceEqual([byte[]]$fileBytes[$rel], [byte[]]$fileBytes[$other])) {
+        Add-Finding 'client-copy' 'Error' $other 1 "byte-identical to $rel; keep it once under DataAddons/Shared/ and register it in the Shared Files.xml"
+    }
+    elseif ($copyEntries.ContainsKey($sub)) { $copyEntries[$sub].Used = $true }
+    else {
+        Add-Finding 'client-copy' 'Error' $other 1 "$rel has the same path; share what both clients have in DataAddons/Shared/, or list '$sub' in $copiesRel with the reason each client keeps its own"
+    }
+}
+foreach ($kv in $copyEntries.GetEnumerator()) {
+    if (-not $kv.Value.Used) { Add-Finding 'client-copy' 'Error' $copiesRel $kv.Value.Line "'$($kv.Key)' is no longer a pair of different files under DataAddons/Retail/ and DataAddons/Classic/; remove the line" }
+}
+$snapshotRecords = @{}
+foreach ($side in 'Retail', 'Classic') {
+    $snapPath = Join-Path $root ".claude\tools\headless\snapshots\Achievements.$side.txt"
+    $snapshotRecords[$side] = @{}
+    if (Test-Path -LiteralPath $snapPath) {
+        foreach ($line in [IO.File]::ReadAllLines($snapPath)) { if ($line -match '^ACH (\d+) ') { $snapshotRecords[$side][[int]$Matches[1]] = $line } }
+    }
+}
+foreach ($kv in $idOccurrences.GetEnumerator()) {
+    $retailOcc = @($kv.Value | Where-Object { $_.Client -eq 'Retail' })
+    $classicOcc = @($kv.Value | Where-Object { $_.Client -eq 'Classic' })
+    if (-not $retailOcc.Count -or -not $classicOcc.Count) { continue }
+    $retailRecord = $snapshotRecords['Retail'][$kv.Key]
+    # the same built record and the same source entry (comments are already gone from Code), so a builder field the
+    # snapshot does not print cannot make two different entries look the same
+    $entryOf = { param($o) $rest = $o.Code.Substring($o.Index); ($rest -split "`n", 2)[0].Trim() }
+    if ($retailRecord -and $retailRecord -ceq $snapshotRecords['Classic'][$kv.Key] -and (& $entryOf $retailOcc[0]) -ceq (& $entryOf $classicOcc[0])) {
+        Add-Finding 'client-copy' 'Error' $classicOcc[0].Path (Get-LineNumber $classicOcc[0]) "achievement $($kv.Key) is registered by both clients' own files with the same record in both data snapshots; move it to the Shared file with migrate-to-shared (also at $($retailOcc[0].Path):$(Get-LineNumber $retailOcc[0]))"
+    }
+}
+
+Write-Timing 'client-copy'
 
 # --- category-node-shape -----------------------------------------------------------------------
 # A V1 category node is { [id,] <name>, [canMerge,] <children...> }. A boolean in the first slot
@@ -1344,7 +1405,7 @@ if (Test-Path $ignoreFile) {
         if ($t -match '^(\S+)\s+(\S+)(?:\s+(\S+))?$') { $ignore += @{ Rule = $Matches[1]; Path = $Matches[2]; Name = $Matches[3] } }
     }
 }
-$alwaysOn = @('section-order', 'dup-id', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices')
+$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices')
 $report = $findings | Where-Object {
     $f = $_
     -not ($ignore | Where-Object { ($_.Rule -eq '*' -or $_.Rule -eq $f.Rule) -and $f.Path -like $_.Path -and (-not $_.Name -or $f.Message.Contains("'$($_.Name)'")) })
