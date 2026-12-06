@@ -407,12 +407,12 @@ if results.Retail and results.Classic then
         table.sort(ids)
         local files = categoryFiles(placing)
         for _, id in ipairs(ids) do
-            local where, line = "DataAddons/" .. placing .. "/CategoryData.lua", 1
+            local where, line, found = "DataAddons/" .. lacking .. "/Files.xml", 1, false
             for _, cf in ipairs(files) do
                 local l = findListedIdLine(cf, id)
-                if l then where, line = cf, l; break end
+                if l then where, line, found = cf, l, true; break end
             end
-            report(where, line, string.format("[client-placement] achievement %d is in a category on %s but in none on %s, which registers it too; place it on %s as well (a Shared tree places it on both)", id, placing, lacking, lacking))
+            report(where, line, string.format("[client-placement] achievement %d is in a category on %s but in none on %s, which registers it too; place it on %s as well (a Shared tree places it on both)%s", id, placing, lacking, lacking, found and "" or "; no category file lists it one id per line, so look for the builder that places it on " .. placing))
         end
     end
 end

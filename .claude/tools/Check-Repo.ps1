@@ -374,7 +374,10 @@ foreach ($kv in $idOccurrences.GetEnumerator()) {
     $classicOcc = @($kv.Value | Where-Object { $_.Client -eq 'Classic' })
     if (-not $retailOcc.Count -or -not $classicOcc.Count) { continue }
     $retailRecord = $snapshotRecords['Retail'][$kv.Key]
-    if ($retailRecord -and $retailRecord -ceq $snapshotRecords['Classic'][$kv.Key]) {
+    # the same built record and the same source entry (comments are already gone from Code), so a builder field the
+    # snapshot does not print cannot make two different entries look the same
+    $entryOf = { param($o) $rest = $o.Code.Substring($o.Index); ($rest -split "`n", 2)[0].Trim() }
+    if ($retailRecord -and $retailRecord -ceq $snapshotRecords['Classic'][$kv.Key] -and (& $entryOf $retailOcc[0]) -ceq (& $entryOf $classicOcc[0])) {
         Add-Finding 'client-copy' 'Error' $classicOcc[0].Path (Get-LineNumber $classicOcc[0]) "achievement $($kv.Key) is registered by both clients' own files with the same record in both data snapshots; move it to the Shared file with migrate-to-shared (also at $($retailOcc[0].Path):$(Get-LineNumber $retailOcc[0]))"
     }
 }
