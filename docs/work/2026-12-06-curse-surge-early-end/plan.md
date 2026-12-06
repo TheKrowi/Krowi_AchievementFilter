@@ -1,5 +1,5 @@
 # Plan: Curse Surges that end early, in the Event Timeline
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Tests/Scheduler.lua`: the probe's first lines, the player's map and the five surges' map markers and time left.
@@ -24,7 +24,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - Done when 3, 4: set at the gate.
 
 ## Follow-ups
-None yet.
+- Check after: 2026-12-13 | Done when 3 | Krowi's look, on The Coiled Isle with the timeline open, at a surge whose boss another group defeats: its bar cut where the window saw it and the rest faded, before the next release
 
 ## Results
 - **Probe runs** (2026-12-06, Retail 12.1.7, by Krowi). The first three runs (10:27, 10:31, 10:32) ran `main`'s probe without the new lines: a deploy from another checkout had replaced this branch's `Tests/Scheduler.lua` after its deploy; redeployed and checked in the AddOns folder.
@@ -39,3 +39,4 @@ None yet.
   - The boss vignettes from the game database (`_lookup_name.ps1 -Table vignette`): 8936 Looming Mutagenitor 7414 (and 7686), 8937 Venom Lancer Ori'kassi 7415, 8938 Vassti, the Exalted Broodmother 7763, 8939 Ss'akrithos 7413, 8940 Malformed Leviathan 7412 (and 7453). The boss's vignette is the sign on the island: there while the boss lives, gone at its death.
   - Whether the boss's vignette is listed from anywhere on the island: Krowi, 2026-12-06: "the vignette is shown from anywhere in the zone if you're in the zone". The gate: Krowi chose "all 3" (brief, Decisions).
 - **Build** (2026-12-06, `fb80a9bd`): the `early-end` scenario first recorded today's code ("line 8938, 8938 lit, pin 8938" at every step), then the code. Headless on Retail and Classic: timeline 23 and 9, events 33 and 14, schedules 42 and 1, features 65, memory 10 and 5 (Retail's two open targets are `main`'s), options 32, help 6, all passed; `load-data.lua Both` 0 problems; the snapshot's diff is the five vignette lists; `Check-Repo.ps1 -ChangedOnly` 0 errors. `krowi:taint-reviewer`: no taint, no background job, nothing in the 12.1.7 docs flags the map, vignette or `rewardsClaimed` reads secret; its two notes, a vignette id compared before its secret probe and the map walk and vignette table unprobed, fixed: every read is probed before it is compared.
+- **Look** (2026-12-06 11:26, Retail 12.1.7, this branch deployed): The Looming Mutagenitor, 11:00-11:30, its boss killed by Krowi: the tooltip "Done: you claimed its rewards", the row's line on the next surge ("Mlurkkr Massacre: 11:30, in 3 Min"). Krowi: "ok". The cut and faded bar of a surge whose boss died without the player was not seen in game; the headless scenario covers it.

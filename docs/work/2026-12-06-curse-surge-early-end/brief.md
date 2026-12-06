@@ -1,6 +1,6 @@
 # Brief: Curse Surges that end early, in the Event Timeline
 Asked by Krowi (maintainer), 2026-12-06. Source: idea, at the map pins' look ([#482](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/482)).
-Status: signed (Krowi, 2026-12-06: "Sign")
+Status: done (2026-12-06; signed by Krowi, 2026-12-06: "Sign")
 
 ## What you want and why
 Blizzard's event scheduler gives every Curse Surge 30 minutes, but a surge is over once its boss is defeated, often well before. The timeline then shows a surge as going on that is done: its bar, the row's line ("The Malformed Leviathan until 10:30") and the name's Shift click all point at a surge that is gone. Krowi: this can only be checked inside the zone. The timeline should make clear when a surge is over, or may be.
