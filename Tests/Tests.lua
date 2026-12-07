@@ -212,20 +212,33 @@ function tests.Run(name, waitSeconds, onDone, requested, argument)
     Sliced(addon.SavedWrites.Start, function(started, err)
         session = started
         if not session then
-            addon.SavedVariables.StopWriteLog()
             print(prefix .. "saved-writes: the copy did not run: " .. tostring(err))
         end
+        -- the copy took frames: combat may have started since the check above
+        if InCombatLockdown() then
+            if session then
+                addon.SavedVariables.StopWriteLog(session.Log)
+            end
+            NotRun("not while in combat")
+            return
+        end
+        -- a suite that raises stops its log, so the owners' plain functions are back once no other check runs; the run
+        -- stops there as before
+        local ok, results, observations
         if tests.Async[name] then
-            suite(Finish, argument)
-            return
+            ok = xpcall(function() suite(Finish, argument) end, CallErrorHandler)
+        else
+            ok, results, observations = xpcall(function() return suite(argument) end, CallErrorHandler)
         end
-        -- a suite that raises stops the log, so the owners' plain functions are back; the run stops there as before
-        local ok, results, observations = xpcall(function() return suite(argument) end, CallErrorHandler)
         if not ok then
-            addon.SavedVariables.StopWriteLog()
+            if session then
+                addon.SavedVariables.StopWriteLog(session.Log)
+            end
             return
         end
-        Finish(results, observations)
+        if not tests.Async[name] then
+            Finish(results, observations)
+        end
     end)
 end
 

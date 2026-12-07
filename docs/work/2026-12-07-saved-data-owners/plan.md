@@ -1,5 +1,5 @@
 # Plan: one owner per saved variable, and a leaner saved file
-Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: stage 1 in progress
+Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: accepted (stage 1 in progress)
 
 The agent's working file. Four stages (brief, Rollout), each a PR off `main` merged by the session once its checks pass.
 
@@ -209,6 +209,32 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
 10. **Watch List while the conversion fails.** Proposed: the session's stand-in is seeded read-only from the old `Watched` (its `AccountWide` entries and the logged-in GUID's), so the player sees the list; changes that session are not saved.
 11. **Snapshot granularity in game.** The brief says "each step"; the in-game suites return all lines at once. Proposed: per suite in game, per boot or scenario headlessly; a suite that needs it finer wraps a step in `tests.SavedStep(name, fn)`.
 12. **Writes the log cannot see.** `StartWriteLog` wraps the owners' functions, but a feature (Pop Out, Event reminders), a tool (taint diagnostics, map verifier, the test runner's own `KrowiAF_DebugTable.Tests`) and Krowi_Options (`OptionsWindow`) write tables they took through `Table`. Proposed: in test mode `Table(key)` logs "handed to <module>", and a change under such a key counts as that module's; a write into it from any other module is the lint's to catch (`saved-data-writes`). The runner's own `Tests` key is left out of the snapshot.
+
+## Log
+
+- 2026-12-07, stage 1, step 1.2 (census, keys and counts only, 14 KAF files on this PC: Retail 5, PTR 3, XPTR 2, Mists
+  1, Mists PTR 2, beta 1): every `KrowiAF_SavedData` key is declared, a runner key or retired. `KrowiAF_DebugTable`
+  holds six keys no code writes any more (`Children`, `CustomObjectivesSpike`, `KeepShownOnClick`, `Text`, `WalkMem`,
+  `jsonString`): retired in its owner, reported, never deleted. `KrowiAF_SavedData.Version` is a string (an addon
+  version) in 11 files, so the format check reads only a number.
+- Stage 1, step 1.1: `bench-playtime.lua` built (subagent) and run three times on a frozen copy of `main` at `ac020ec6`
+  (scratchpad `bench\main-ac020ec6\`, input a copy of Krowi's Retail file): medians move 2-8 % between runs of `main`
+  itself, so a stage is judged against the pooled band of those runs, frozen `main` and the stage run back to back, not
+  against one run's spread. Outputs of the three runs byte-identical.
+- Stage 1, step 2, changes to the scenarios as planned: `owners-declared` reports each owner's declared keys rather than
+  declared against written (the write check around every suite, in game and headless, holds "written is declared");
+  `owners-boot-empty` and `owners-boot-no-watched` added (the defaults a load makes; DebugTable and MapVerifier never
+  made for a player). `options-env.lua` now models the data layer's load of the defaults at `ADDON_LOADED`.
+- Stage 1, steps 3-6 done: owners in `SavedVariables/`, `Data/SavedData/` and `Settings/SavedData.lua` gone, the
+  `IgnoreAchievement` list moved into `Data/AchievementCache.lua` (the isolation suite's two cache scenarios now fail an
+  id at the game's read, the old seam being that function); the write check around every in-game suite
+  (`Tests/Tests.lua`, sliced over frames) and every headless whole-addon boot (`options-env.lua`, checked by the run
+  loop); `saved-data` over the four owned variables, `saved-data-writes`, proven on planted lines (a direct key, a write
+  into a `Get` record, a `tinsert` into a `Get`, an undeclared key, a call to `Data()`). Headless: every suite green
+  on both clients; the owners suite's three boot scenarios unchanged from `main`, so no data change.
+- Stage 1, play-time on the branch against the pooled `main` band: every median at or under `main`'s, outputs
+  byte-identical; the Watch List load faster (109 to 74 ms: the setting and the GUID read once per load, not per entry).
+  A headless boot starts the write log, which wraps the owner writes, so the benchmark stops it right after its boot.
 
 ## Follow-ups
 

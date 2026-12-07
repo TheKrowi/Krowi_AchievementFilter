@@ -110,8 +110,8 @@ end
 
 -- opts.Strict: no key counts as pending
 function savedWrites.Check(session, opts)
-    savedVariables.StopWriteLog()
-    local out = { Logged = {}, Strict = opts and opts.Strict, Unlogged = {}, Pending = {}, PendingKeys = {}, Covered = 0 }
+    savedVariables.StopWriteLog(session.Log)
+    local out ={ Logged = {}, Strict = opts and opts.Strict, Unlogged = {}, Pending = {}, PendingKeys = {}, Covered = 0 }
     for _, path in next, session.Log.Paths do
         out.Logged[path] = true
     end

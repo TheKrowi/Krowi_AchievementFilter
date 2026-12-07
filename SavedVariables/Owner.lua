@@ -174,16 +174,16 @@ function savedVariables.New(spec)
         end
     end
 
-    -- Test seam (Tests/SavedWrites.lua, the headless runner): while a log runs, every owner write, Table and Set adds the
-    -- paths it may change to log.Paths; outside a test the functions are the plain ones, so a player pays nothing
+    -- Test seam (savedVariables.StartWriteLog below): while a log runs, every owner write, Table and Set hands the path
+    -- it may change to add(path); outside a test the functions are the plain ones, so a player pays nothing
     local originals
-    function owner.StartWriteLog(log)
+    function owner.StartWriteLog(add)
         if originals then
             return
         end
         originals = {}
         local function Add(...)
-            log.Paths[#log.Paths + 1] = savedVariables.Path(spec.Name, ...)
+            add(savedVariables.Path(spec.Name, ...))
         end
         for name, describe in next, writes do
             local fn = owner[name]
@@ -195,13 +195,15 @@ function savedVariables.New(spec)
                 return fn(...)
             end
         end
-        for _, name in next, { "Table", "Set" } do
-            local fn = owner[name]
-            originals[name] = fn
-            owner[name] = function(key, ...)
-                Add(key)
-                return fn(key, ...)
-            end
+        local plainTable, plainSet = owner.Table, owner.Set
+        originals.Table, originals.Set = plainTable, plainSet
+        owner.Table = function(key)
+            Add(key)
+            return plainTable(key)
+        end
+        owner.Set = function(key, value)
+            Add(key)
+            return plainSet(key, value)
         end
     end
 
@@ -224,14 +226,33 @@ function savedVariables.Owners()
     return next, owners, nil
 end
 
-function savedVariables.StartWriteLog(log)
-    log.Paths = log.Paths or {}
-    for _, owner in next, owners do
-        owner.StartWriteLog(log)
+-- The test write log: every log started and not yet stopped gets every path, so two checks that overlap (a login run
+-- while another suite's copy runs) each see their own suite's writes; the owners' plain functions come back once the
+-- last log stops. StopWriteLog() without a log stops them all
+local activeLogs = {}
+local function AddToLogs(path)
+    for log in next, activeLogs do
+        log.Paths[#log.Paths + 1] = path
     end
 end
 
-function savedVariables.StopWriteLog()
+function savedVariables.StartWriteLog(log)
+    log.Paths = log.Paths or {}
+    activeLogs[log] = true
+    for _, owner in next, owners do
+        owner.StartWriteLog(AddToLogs)
+    end
+end
+
+function savedVariables.StopWriteLog(log)
+    if log then
+        activeLogs[log] = nil
+    else
+        activeLogs = {}
+    end
+    if next(activeLogs) then
+        return
+    end
     for _, owner in next, owners do
         owner.StopWriteLog()
     end

@@ -1280,19 +1280,20 @@ foreach ($rel in $ownLuaFiles) {
         if ([regex]::IsMatch($code, $ownerExpr + '\.Data\(')) {
             Add-Finding 'saved-data' 'Error' $rel $lineNo "calls an owner's Data(), the raw table, which only SavedVariables/ and the test write check use: use Get, or an owner function"
         }
+        $setHere = $null
         $m = [regex]::Match($code, '^\s*local\s+(\w+)\s*=\s*' + $ownerExpr + '\.(\w+)\(\s*(?:"([^"]+)")?')
         if ($m.Success -and $m.Groups[4].Value -ne 'Table' -and $m.Groups[4].Value -ne 'Data') {
             $local, $fn, $key = $m.Groups[1].Value, $m.Groups[4].Value, $m.Groups[5].Value
             $owner = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $aliases[$m.Groups[3].Value] }
             $module = if ($key -and $ownedDeclared.ContainsKey($owner) -and $ownedDeclared[$owner].ContainsKey($key)) { $ownedDeclared[$owner][$key].Module } else { $null }
             if ($fn -eq 'Get' -and $module -eq $rel) { $handed.Remove($local) }
-            elseif ($ownedDeclared.ContainsKey($owner)) { $handed[$local] = "$owner.$fn" }
+            elseif ($ownedDeclared.ContainsKey($owner)) { $handed[$local] = "$owner.$fn"; $setHere = $local }
         }
         # a local taken from a handed record by index, or a for loop's value over one
         if ($handed.Count) {
             $names = '(' + (($handed.Keys | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')'
             $d = [regex]::Match($code, '^\s*local\s+(\w+)\s*=\s*' + $names + '\s*(?:\[|\.)')
-            if ($d.Success) { $handed[$d.Groups[1].Value] = $handed[$d.Groups[2].Value] }
+            if ($d.Success) { $handed[$d.Groups[1].Value] = $handed[$d.Groups[2].Value]; $setHere = $d.Groups[1].Value }
             $f = [regex]::Match($code, '^\s*for\s+\w+\s*,\s*(\w+)\s+in\s+(?:next\s*,\s*|pairs\(\s*|ipairs\(\s*)' + $names + '\b')
             if ($f.Success) { $handed[$f.Groups[1].Value] = $handed[$f.Groups[2].Value] }
             $w = [regex]::Match($code, '^\s*' + $names + '\s*(?:\[[^\]]*\]|\.\w+)+\s*=(?!=)')
@@ -1302,6 +1303,9 @@ foreach ($rel in $ownLuaFiles) {
                 Add-Finding 'saved-data-writes' 'Error' $rel $lineNo "writes into '$name', a record from $($handed[$name]): write it through an owner function (SavedVariables/; docs/work/2026-12-07-saved-data-owners)"
             }
         }
+        # a local of the same name declared again with anything else is no longer a handed record
+        $redeclared = [regex]::Match($code, '^\s*local\s+(\w+)\s*=')
+        if ($redeclared.Success -and $redeclared.Groups[1].Value -ne $setHere) { $handed.Remove($redeclared.Groups[1].Value) }
         # straight into a Get: <owner>.Get("<key>")[...] = or .x =, or tinsert(<owner>.Get(...
         $g = [regex]::Match($code, $ownerExpr + '\.Get\(\s*"([^"]+)"\s*\)\s*(?:\[[^\]]*\]|\.\w+)+\s*=(?!=)')
         if (-not $g.Success) { $g = [regex]::Match($code, '\b(?:tinsert|tremove|table\.insert|table\.remove|wipe)\(\s*' + $ownerExpr + '\.Get\(\s*"([^"]+)"') }
