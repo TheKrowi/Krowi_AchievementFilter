@@ -5680,6 +5680,200 @@ local storeScenarios = {
 -- (Data/SavedData/AchievementData.lua) and the game's achievement info modelled (nothing earned by the importing
 -- character, nothing account-wide). Each line: what the import answered and what it wrote. The game's suite
 -- (Tests/DataManager.lua, datamanager) keeps the round trip through the real text window.
+-- One owner per saved variable (docs/work/2026-12-07-saved-data-owners), headless only: each scenario boots the whole
+-- addon (options-env.lua) on all eight saved variables shaped like the census of 2026-12-07 (14 files on Krowi's PC,
+-- keys and counts only, no values). Recorded on the code before the owners.
+local ownersScenarios = {
+    -- booted and logout-saved: what the logout leaves in all eight, so the owners change no data (stage 1 and 2)
+    {Name = "owners-boot-same",
+        Recorded = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={[6]={AccountWide=true},[8]={["Player-1-0000000A"]=true}}} KrowiAF_DebugTable={TaintDiagnostics={Sessions={}},Where={[1]={Note="x",Step=1}},jsonString="{}"} KrowiAF_Filters={profileKeys={["Player - Realm"]="Default"},profiles={Default={}}} KrowiAF_MapVerifier={Comments={},Cursor=3,Expansions={},Links={},Maps={[1]=1},NameOverrides={},ParentOverrides={},RangeEnd=9,RangeStart=1} KrowiAF_Options={profileKeys={["Player - Realm"]="Default"},profiles={Default={}}} KrowiAF_SavedData={AchievementPopouts={},ActiveEventChatMessagesShown={},ActiveEventPopUpsShown={},CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Name="Alt",Points=120,Realm="Realm"}},Characters={Old=true},DebugTable={[1]=1},EventObservations={[3]={}},ExcludedAchievements={[6]=true},FirstTimeSetUp={AchievementTabsSwitched=true},LastPopoutPosition={AchievementId=6,Point="CENTER",RelativePoint="CENTER",X=0,Y=0},Mystery=1,OptionsWindow={Seen={General="107.0"}},PopoutHideDebug={[6]="stack"},PopoutLifecycleLog=3,RememberLastPosition={Calendar={X=10,Y=-20}},TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}},UpcomingCalendarEventChatMessagesShown={},UpcomingCalendarEventPopUpsShown={}} KrowiAF_SearchOptions={profileKeys={["Player - Realm"]="Default"}} KrowiAF_Settings={Account={},Filters={ProfileOf={["Player - Realm"]="Default"},Profiles={Default={}}},Options={ProfileOf={["Player - Realm"]="Default"},Profiles={Default={["calendar.firstWeekDay"]=1}}},Version=3}]==],
+        Target = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={[6]={AccountWide=true},[8]={["Player-1-0000000A"]=true}}} KrowiAF_DebugTable={TaintDiagnostics={Sessions={}},Where={[1]={Note="x",Step=1}},jsonString="{}"} KrowiAF_Filters={profileKeys={["Player - Realm"]="Default"},profiles={Default={}}} KrowiAF_MapVerifier={Comments={},Cursor=3,Expansions={},Links={},Maps={[1]=1},NameOverrides={},ParentOverrides={},RangeEnd=9,RangeStart=1} KrowiAF_Options={profileKeys={["Player - Realm"]="Default"},profiles={Default={}}} KrowiAF_SavedData={AchievementPopouts={},ActiveEventChatMessagesShown={},ActiveEventPopUpsShown={},CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Name="Alt",Points=120,Realm="Realm"}},Characters={Old=true},DebugTable={[1]=1},EventObservations={[3]={}},ExcludedAchievements={[6]=true},FirstTimeSetUp={AchievementTabsSwitched=true},LastPopoutPosition={AchievementId=6,Point="CENTER",RelativePoint="CENTER",X=0,Y=0},Mystery=1,OptionsWindow={Seen={General="107.0"}},PopoutHideDebug={[6]="stack"},PopoutLifecycleLog=3,RememberLastPosition={Calendar={X=10,Y=-20}},TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}},UpcomingCalendarEventChatMessagesShown={},UpcomingCalendarEventPopUpsShown={}} KrowiAF_SearchOptions={profileKeys={["Player - Realm"]="Default"}} KrowiAF_Settings={Account={},Filters={ProfileOf={["Player - Realm"]="Default"},Profiles={Default={}}},Options={ProfileOf={["Player - Realm"]="Default"},Profiles={Default={["calendar.firstWeekDay"]=1}}},Version=3}]==]},
+    -- a first install (no saved variables at all) and a file without Watched (4 of the 14 census files): the defaults the
+    -- load makes, and that KrowiAF_DebugTable and KrowiAF_MapVerifier are never made for a player
+    {Name = "owners-boot-empty",
+        Recorded = [==[KrowiAF_Achievements={Completed={},LastCompleted={},NotCompleted={},Watched={}} KrowiAF_DebugTable=nil KrowiAF_Filters=nil KrowiAF_MapVerifier=nil KrowiAF_Options=nil KrowiAF_SavedData={AchievementPopouts={},CharacterList={},FirstTimeSetUp={AchievementTabsSwitched=true},PopoutLifecycleLog=2,TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}}} KrowiAF_SearchOptions=nil KrowiAF_Settings={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}]==],
+        Target = [==[KrowiAF_Achievements={Completed={},LastCompleted={},NotCompleted={},Watched={}} KrowiAF_DebugTable=nil KrowiAF_Filters=nil KrowiAF_MapVerifier=nil KrowiAF_Options=nil KrowiAF_SavedData={AchievementPopouts={},CharacterList={},FirstTimeSetUp={AchievementTabsSwitched=true},PopoutLifecycleLog=2,TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}}} KrowiAF_SearchOptions=nil KrowiAF_Settings={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=3}]==]},
+    {Name = "owners-boot-no-watched",
+        Recorded = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={}} CharacterList={}]==],
+        Target = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={}} CharacterList={}]==]},
+    -- per owner, the keys it declares, Event reminders and the Pop Out switched off (a feature declares its keys while
+    -- its files load, so a switched-off feature's data is still known); Legacy names the three old variables
+    {Name = "owners-declared", Recorded = "no owners",
+        Target = "Achievements=Completed,LastCompleted,NotCompleted,Watched DebugTable=Pictures,PicturesRestore,PicturesRestoreProfile,TaintDiagnostics,TestRequest,Tests,Where Legacy=KrowiAF_Filters,KrowiAF_Options,KrowiAF_SearchOptions MapVerifier=Comments,Cursor,Expansions,Links,Maps,NameOverrides,ParentOverrides,RangeEnd,RangeStart SavedData=AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown"},
+    -- the debug report's lines on the census file: keys nothing declares and retired keys still saved, per owner; the
+    -- logout leaves them all in place (deleting is a numbered migration's job)
+    {Name = "owners-log", Recorded = "no owners",
+        Target = "DebugTable=[debug table: retired keys still saved: jsonString] SavedData=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] kept=yes"},
+    -- the format check per owner (Done when 8): no version is today's format, the owner's own is accepted, a newer
+    -- KAF's file detaches the owner, leaves the table as it is and logs it; a number in KrowiAF_SavedData.Version
+    -- before migration 1 ran is the old integrity manager's mark, not a format version
+    {Name = "owners-format", Recorded = "no owners", Target = "absent=live equal=live higher=4/4 runner-version=live/live/live"},
+    -- the test write log (Done when 2): a change made through an owner write is covered; a direct write and a write into
+    -- a record the owner handed out for reading are each named
+    {Name = "write-log-foreign", Recorded = "no log",
+        Target = "owner=covered planted=KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name,KrowiAF_SavedData.Tabs[1]"},
+}
+
+-- All eight saved variables shaped like the census: KrowiAF_SavedData as CensusSavedData, KrowiAF_Achievements with an
+-- earned-by, an account-wide record, progress and a watch, KrowiAF_DebugTable with keys today's code writes and a
+-- spike's leftover, KrowiAF_MapVerifier's nine keys, the settings store current and the three old AceDB tables
+local function CensusAll()
+    local earned = 1767225600
+    local main, alt = "Player-1-0000000A", "Player-1-0000000B"
+    return {
+        KrowiAF_Settings = CurrentStore(),
+        KrowiAF_SavedData = CensusSavedData(),
+        KrowiAF_Achievements = {
+            Completed = { [6] = { FirstCompletedOn = earned, EarnedBy = { [main] = earned } }, [7] = { IsAccountWide = true, FirstCompletedOn = earned } },
+            NotCompleted = { [8] = { [main] = {}, [alt] = { 3, 1 } } },
+            LastCompleted = { [main] = { 6 } },
+            Watched = { [6] = { AccountWide = true }, [8] = { [main] = true } },
+        },
+        KrowiAF_DebugTable = { Where = { { Note = "x", Step = 1 } }, TaintDiagnostics = { Sessions = {} }, jsonString = "{}" },
+        KrowiAF_MapVerifier = { Cursor = 3, RangeStart = 1, RangeEnd = 9, Maps = { [1] = 1 }, NameOverrides = {}, ParentOverrides = {},
+            Links = {}, Expansions = {}, Comments = {} },
+        KrowiAF_Options = { profileKeys = { ["Player - Realm"] = "Default" }, profiles = { Default = {} } },
+        KrowiAF_Filters = { profileKeys = { ["Player - Realm"] = "Default" }, profiles = { Default = {} } },
+        KrowiAF_SearchOptions = { profileKeys = { ["Player - Realm"] = "Default" } },
+    }
+end
+
+local savedVariableNames = { "KrowiAF_Achievements", "KrowiAF_DebugTable", "KrowiAF_Filters", "KrowiAF_MapVerifier",
+    "KrowiAF_Options", "KrowiAF_SavedData", "KrowiAF_SearchOptions", "KrowiAF_Settings" }
+
+suites.owners = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local function Boot(opts)
+        local ctx = optionsEnv.New(root, c.client, opts)
+        assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
+        return ctx
+    end
+    -- the owners (addon.SavedVariables.<name>, each a table with Declared), sorted by name; nil before they exist
+    local function Owners(ctx)
+        local namespace = ctx.addon.SavedVariables
+        if type(namespace) ~= "table" then return nil end
+        local names = {}
+        for name, owner in pairs(namespace) do
+            if type(owner) == "table" and type(owner.Declared) == "function" then names[#names + 1] = name end
+        end
+        table.sort(names)
+        return namespace, names
+    end
+    local function Sorted(iterator, state, init)
+        local keys = {}
+        for key in iterator, state, init do keys[#keys + 1] = tostring(key) end
+        table.sort(keys)
+        return table.concat(keys, ",")
+    end
+
+    -- every saved variable after a boot on saved and its logout (the Pop Out's dated log lines as their count)
+    local function BootAndSave(saved)
+        local ctx = Boot({ SavedVariables = saved })
+        ctx.Logout()
+        local parts = {}
+        for _, name in ipairs(savedVariableNames) do
+            local after = rawget(ctx.env, name)
+            if name == "KrowiAF_SavedData" and type(after) == "table" and type(after.PopoutLifecycleLog) == "table" then
+                after.PopoutLifecycleLog = #after.PopoutLifecycleLog
+            end
+            parts[#parts + 1] = name .. "=" .. (after == nil and "nil" or Compact(after))
+        end
+        return table.concat(parts, " ")
+    end
+
+    local reads = {
+        ["owners-boot-same"] = function() return BootAndSave(CensusAll()) end,
+        ["owners-boot-empty"] = function() return BootAndSave({}) end,
+        ["owners-boot-no-watched"] = function()
+            local saved = CensusAll()
+            saved.KrowiAF_Achievements.Watched = nil
+            saved.KrowiAF_SavedData.CharacterList = nil
+            local out = BootAndSave(saved)
+            return out:match("KrowiAF_Achievements=%b{}") .. " CharacterList=" .. (out:find("CharacterList={}", 1, true) and "{}" or "other")
+        end,
+        ["owners-declared"] = function()
+            local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore({ ["eventReminders.enabled"] = false, ["popOut.enabled"] = false }) } })
+            local owners, names = Owners(ctx)
+            if not owners then return "no owners" end
+            local parts = {}
+            for _, name in ipairs(names) do parts[#parts + 1] = name .. "=" .. Sorted(owners[name].Declared()) end
+            return table.concat(parts, " ")
+        end,
+        ["owners-log"] = function()
+            local ctx = Boot({ SavedVariables = CensusAll() })
+            ctx.Logout()
+            local owners, names = Owners(ctx)
+            if not owners then return "no owners" end
+            local parts = {}
+            for _, name in ipairs(names) do
+                if #owners[name].Log > 0 then parts[#parts + 1] = name .. "=[" .. table.concat(owners[name].Log, " | ") .. "]" end
+            end
+            local debugTable, savedData = rawget(ctx.env, "KrowiAF_DebugTable"), rawget(ctx.env, "KrowiAF_SavedData")
+            local kept = debugTable.jsonString ~= nil and savedData.Mystery ~= nil and savedData.Characters ~= nil
+            parts[#parts + 1] = "kept=" .. (kept and "yes" or "no")
+            return table.concat(parts, " ")
+        end,
+        ["owners-format"] = function()
+            local ctx = Boot({ SavedVariables = CensusAll() })
+            local owners = Owners(ctx)
+            if not owners then return "no owners" end
+            -- the owner's outcome on a table of its own: detached, the table as it was, the newer-version line written
+            local function Try(name, version, settingsVersion)
+                local owner = owners[name]
+                local t = { Version = version, Tabs = {}, Completed = {}, Cursor = 1 }
+                local before, logged = Compact(t), #owner.Log
+                owner.Load(t, settingsVersion or 3)
+                local newer = false
+                for i = logged + 1, #owner.Log do
+                    if owner.Log[i]:find("newer", 1, true) then newer = true end
+                end
+                return owner.Detached and true or false, Compact(t) == before, newer
+            end
+            local function State(detached) return detached and "detached" or "live" end
+            local absent = State(Try("Achievements", nil))
+            local equal = State(Try("Achievements", owners.Achievements.FormatVersion))
+            local higher = 0
+            for _, name in ipairs({ "SavedData", "Achievements", "DebugTable", "MapVerifier" }) do
+                local detached, untouched, logged = Try(name, owners[name].FormatVersion + 1)
+                if detached and untouched and logged then higher = higher + 1 end
+            end
+            -- the old integrity manager's mark, a string in 11 of the 14 census files, before and after migration 1
+            local runner = State(Try("SavedData", "107.0", 0)) .. "/" .. State(Try("SavedData", 2, 0)) .. "/" .. State(Try("SavedData", "107.0", 3))
+            return ("absent=%s equal=%s higher=%d/4 runner-version=%s"):format(absent, equal, higher, runner)
+        end,
+        ["write-log-foreign"] = function()
+            local ctx = Boot({ SavedVariables = CensusAll() })
+            local owners = Owners(ctx)
+            local chunk = loadfile(root .. "/Tests/SavedWrites.lua")
+            if not owners or not chunk then return "no log" end
+            setfenv(chunk, ctx.env)
+            chunk("Krowi_AchievementFilter", ctx.addon)
+            local savedWrites = ctx.addon.SavedWrites
+            local session = savedWrites.Start()
+            owners.SavedData.AddPoints("Player-1-0000000A", 5)
+            local owner = savedWrites.Check(session, { Strict = true })
+            session = savedWrites.Start()
+            local sv = rawget(ctx.env, "KrowiAF_SavedData")
+            sv.Tabs[1] = nil
+            owners.SavedData.Get("CharacterList")["Player-1-0000000A"].Name = "Planted"
+            local planted = savedWrites.Check(session, { Strict = true })
+            return ("owner=%s planted=%s"):format(#owner.Unlogged == 0 and "covered" or table.concat(owner.Unlogged, ","),
+                table.concat(planted.Unlogged, ","))
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(ownersScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("owners/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
 local importScenarios = {
     -- text that decodes but is no character export: a character without its achievements, and a number
     {Name = "import-not-an-export", Recorded = "notExport/notExport written=none", Target = "notExport/notExport written=none"},

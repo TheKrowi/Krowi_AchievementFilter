@@ -431,6 +431,10 @@ local function New(root, client, opts)
     if addon.Features and type(addon.Features.StartAll) == "function" then
         Step("Features.StartAll", function() addon.Features.StartAll() end)
     end
+    -- KrowiAF_Achievements' and the character list's defaults, where ADDON_LOADED makes them (Krowi_AchievementFilter.lua)
+    if addon.Data and addon.Data.SavedData and type(addon.Data.SavedData.Load) == "function" then
+        Step("Data.SavedData.Load", function() addon.Data.SavedData.Load() end)
+    end
 
     -- What PLAYER_LOGIN builds and some setters refresh: the data load, driven the way client-env.lua's RunPipeline
     -- drives Data.lua:LoadOnPlayerLogin, and the world map button the GUI load makes (a stub here)
