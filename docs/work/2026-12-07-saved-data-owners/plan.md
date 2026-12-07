@@ -329,6 +329,32 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   equal. So, as proposed: the export keeps its code (no sort, no stable mode), the record goes out without `Id`, and
   `export-unchanged` compares a `main` export with the branch's export of the imported character on the decoded data,
   deep, the lists sorted by id; the PR says the text itself is not byte-stable, on `main` either.
+- Stage 3, step 2: the `conversion` suite (17 scenarios) recorded on stage 2's code, the new format as target, committed
+  before the build; `owners-declared`'s target. Then the build; every target met, Recorded set to it.
+- Stage 3, departures from the file list:
+  - The conversion puts its values into the file's own tables key by key (`Conversion.Place`, an undo log for the all or
+    nothing), not new tables: a new table iterates in another order, and the first benchmark pair showed what that
+    changes for the player: which names the earned-by tooltip shows up to its limit (334 output lines differed) and
+    the Summary's ties at its 50th place. With the values put in place every path's output is byte-identical to
+    `main`'s, the export text included.
+  - A table that waits for its conversion: `KrowiAF_Achievements` stands in whole, `KrowiAF_SavedData` only for
+    `CharacterList` and `NextCharacterId` (`Owner.lua`, `Converts`), so tabs, window places and the features' records
+    keep working and saving while it fails.
+  - The walk's memory: `walk-again-in-place` in the `walk` suite (a second walk makes no slot table anew; on stage 2's
+    code all four were made anew), not a `cache-walk` scenario in `Tests/Memory.lua`; the walk runs once per login,
+    and the slot identity says more than a byte count.
+  - `docs/codebase-analysis.md` has no LEAK or DUPLICATE rows (those are the inventory's, on its analysis branch): row
+    62 is closed instead.
+  - The failure line's error goes to `CallErrorHandler` (the `krowi:taint-reviewer`'s suggestion: BugSack then shows
+    the right frame), as the walk reports its own.
+- Stage 3, step 5: `Test-Conversion.ps1 -RoundTrip` on all 14 KAF files on the PC: 0 differences, 0 skipped, 0
+  orphans; Krowi's 34-character Retail file in 375 ms offline. The synthetic and 200 generated broken files: never
+  raised, every planted entry reported.
+- Stage 3, step 6, play-time (`bench-playtime.lua`, four pairs, order alternated, Krowi's Retail file): outputs
+  byte-identical on every path in all eight runs. Medians inside `main`'s range or faster but the cache walk (151-160
+  against 144-151 ms) and the Watch List load (72-79 against 67-73 ms): `IdOf` went through the owner's `Get` and the
+  list on every call; it is now one lookup in a GUID-to-id table the registry keeps (measured again below).
+- Stage 3, `krowi:taint-reviewer`: nothing found.
 
 ## Follow-ups
 

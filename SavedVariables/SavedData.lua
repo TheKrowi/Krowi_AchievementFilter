@@ -6,7 +6,7 @@ local _, addon = ...
 -- feature declares its own while its files load (DeclareKey), not in Start, so a switched-off feature's data stays known.
 -- The character registry: every character has an Id, from NextCharacterId, starting at 1 and never reused, by which
 -- KrowiAF_Achievements keys its records (format 1, Settings/Conversion.lua; before it, no Version and no ids).
-local idToGuid = {} -- the registry's lookup, built at the load, never saved
+local idToGuid, guidToId = {}, {} -- the registry's lookups, built at the load, never saved (IdOf runs in the walk and the tooltips)
 
 local savedData = addon.SavedVariables.New({
     Name = "KrowiAF_SavedData",
@@ -55,18 +55,18 @@ addon.SavedVariables.SavedData = savedData
 -- The lookup from id to GUID, made again from the list (the load, a test's restore)
 function savedData.RebuildIds()
     wipe(idToGuid)
+    wipe(guidToId)
     for guid, character in next, savedData.Get("CharacterList") or {} do
         if type(character) == "table" and type(character.Id) == "number" then
             idToGuid[character.Id] = guid
+            guidToId[guid] = character.Id
         end
     end
 end
 
 -- A character's id; nil for one the registry does not know
 function savedData.IdOf(characterGuid)
-    local list = savedData.Get("CharacterList") -- nil only before the load
-    local character = list and list[characterGuid]
-    return character and character.Id
+    return guidToId[characterGuid]
 end
 
 -- The GUID of the character with this id; nil for none
@@ -83,6 +83,7 @@ local function GiveId(characterGuid, character)
     character.Id = id
     savedData.Set("NextCharacterId", id + 1)
     idToGuid[id] = characterGuid
+    guidToId[characterGuid] = id
 end
 
 -- The logged-in character's record, made or refreshed at login with its name, realm, class and faction; a new one gets
@@ -137,6 +138,7 @@ savedData.Write("Delete", function(characterGuid) return { { "CharacterList", ch
         addon.SavedVariables.Achievements.DeleteCharacter(id)
         idToGuid[id] = nil
     end
+    guidToId[characterGuid] = nil
     list[characterGuid] = nil
 end)
 
