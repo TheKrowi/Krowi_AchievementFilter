@@ -74,7 +74,7 @@ Without a decision, the next key is added the way `PopoutLifecycleLog` was, and 
 
 Recommendation: 1. It solves what the finding names, the owner and the list, without moving a byte of anyone's saved file.
 
-Answer: _(open)_
+Answer: option 1 (Krowi, 2026-12-07: "Yes, option 1").
 
 ### Decision 2: how far the first step goes
 
