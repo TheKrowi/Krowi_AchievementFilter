@@ -338,57 +338,70 @@ conversion.DroppedKeys = { "Characters", "BrowsingHistory", "ActiveEventPopUpsSh
     "UpcomingCalendarEventPopUpsShown", "UpcomingCalendarEventChatMessagesShown", "PopoutHideDebug", "PopoutLifecycleLog" }
 
 -- The checked result put in place in sv (the migration runner's tables by short name), all or nothing: on an error
--- every key is put back as it was and the error raised again
+-- every value is put back as it was and the error raised again. The converted values go into the tables the file
+-- already has, key by key, so each table keeps the order it iterates in, and what a list shows first (the earned-by
+-- names up to their limit, the Summary's ties) stays as it was
 function conversion.Place(sv, result)
-    local savedData = type(sv.SavedData) == "table" and sv.SavedData or nil
-    local before = { SavedData = sv.SavedData, Achievements = sv.Achievements, Removed = {} }
-    if savedData then
-        before.CharacterList, before.NextCharacterId, before.Version = savedData.CharacterList, savedData.NextCharacterId, savedData.Version
+    local undo = {}
+    local function Put(t, key, value)
+        undo[#undo + 1] = { t, key, t[key] }
+        t[key] = value
     end
-    local debugVersion = type(sv.DebugTable) == "table" and { sv.DebugTable.Version } or nil
-    local mapVersion = type(sv.MapVerifier) == "table" and { sv.MapVerifier.Version } or nil
-    local ok, err = pcall(function()
-        if not savedData then
-            savedData = {}
-            sv.SavedData = savedData
+    -- the live table's every key gets the new table's value (nil where an entry was skipped or dropped), or the new
+    -- table goes in when the file has none
+    local function PutAll(parent, key, new)
+        local live = parent[key]
+        if type(live) ~= "table" then
+            Put(parent, key, new)
+            return
         end
-        savedData.CharacterList = result.New.CharacterList
-        savedData.NextCharacterId = result.New.NextCharacterId
+        for k in next, live do
+            Put(live, k, new[k]) -- assigning an existing field during next, nil included, is allowed
+        end
+    end
+    local ok, err = pcall(function()
+        if type(sv.SavedData) ~= "table" then
+            Put(sv, "SavedData", {})
+        end
+        local savedData = sv.SavedData
+        PutAll(savedData, "CharacterList", result.New.CharacterList)
+        Put(savedData, "NextCharacterId", result.New.NextCharacterId)
         if conversion.Fault == "place" then
             error("the conversion suite's forced failure while putting the result in place")
         end
-        sv.Achievements = result.New.Achievements
+        local new = result.New.Achievements
+        if type(sv.Achievements) ~= "table" then
+            Put(sv, "Achievements", new)
+        else
+            local achievements = sv.Achievements
+            PutAll(achievements, "Completed", new.Completed)
+            PutAll(achievements, "NotCompleted", new.NotCompleted)
+            PutAll(achievements, "Watched", new.Watched)
+            Put(achievements, "LastCompleted", nil)
+            Put(achievements, "Version", new.Version)
+        end
         for _, key in ipairs(conversion.DroppedKeys) do
-            before.Removed[key] = savedData[key]
-            savedData[key] = nil
+            if savedData[key] ~= nil then
+                Put(savedData, key, nil)
+            end
         end
-        savedData.Version = 1
-        if debugVersion then
-            sv.DebugTable.Version = 1
+        Put(savedData, "Version", 1)
+        if type(sv.DebugTable) == "table" then
+            Put(sv.DebugTable, "Version", 1)
         end
-        if mapVersion then
-            sv.MapVerifier.Version = 1
+        if type(sv.MapVerifier) == "table" then
+            Put(sv.MapVerifier, "Version", 1)
         end
     end)
     if ok then
         return
     end
-    sv.SavedData, sv.Achievements = before.SavedData, before.Achievements
-    if savedData and before.SavedData == savedData then
-        savedData.CharacterList, savedData.NextCharacterId, savedData.Version = before.CharacterList, before.NextCharacterId, before.Version
-        for key, value in next, before.Removed do
-            savedData[key] = value
-        end
-    end
-    if debugVersion then
-        sv.DebugTable.Version = debugVersion[1]
-    end
-    if mapVersion then
-        sv.MapVerifier.Version = mapVersion[1]
+    for i = #undo, 1, -1 do
+        local entry = undo[i]
+        entry[1][entry[2]] = entry[3]
     end
     error(err, 0)
 end
-
 -- The stand-in Watch List while KrowiAF_Achievements waits for its conversion (Open questions 10): the account-wide
 -- watches and the logged-in character's (as id), read from the old shape; nothing else of it
 function conversion.StandInWatched(achievements, guid, id)
