@@ -84,6 +84,7 @@ local luaBase = {
 -- Parse the listing into functions. The listing is about 13 MB, most of it the data files' table constructors, so a
 -- function is parsed only when it reads a global that is neither the addon's own nor Lua's: no rule can fire without one
 local functions = {}
+local upvalueCounts = {} -- "<path>@<address>" -> how many upvalue pseudo-instructions follow a CLOSURE of that function
 local function Parse(fn)
     local code = {}
     for line in fn.Body:gmatch("[^\r\n]+") do
@@ -111,16 +112,23 @@ do
     if file ~= io.stdin then
         file:close()
     end
-    -- Each function starts at a "main <path:..>" or "function <path:..>" line; its body runs to the next one
+    -- Each function starts at a "main <path:..>" or "function <path:..>" line; its body runs to the next one. The header
+    -- ends "at <address>)" and the line after it gives the number of upvalues, which a CLOSURE of it is followed by
     local starts = {}
     local position = 1
     while true do
-        local s, e, kind, path = text:find("\n(%l+) <([^\n]-):%d+,%d+>[^\n]*", position)
+        local s, e, kind, path, rest = text:find("\n(%l+) <([^\n]-):%d+,%d+>([^\n]*)", position)
         if not s then
             break
         end
         if kind == "main" or kind == "function" then
-            starts[#starts + 1] = { Path = path:gsub("\\", "/"), From = e + 1, Header = s }
+            path = path:gsub("\\", "/")
+            starts[#starts + 1] = { Path = path, From = e + 1, Header = s }
+            local address = rest:match("at (%x+)%)")
+            local upvalues = text:match("^\n[^\n]-(%d+) upvalue", e + 1)
+            if address and upvalues then
+                upvalueCounts[path .. "@" .. address] = tonumber(upvalues)
+            end
         end
         position = e + 1
     end
@@ -272,7 +280,7 @@ for _, fn in ipairs(needed) do
             end
         end
     end
-    local afterClosure = false
+    local pseudo = 0 -- upvalue pseudo-instructions still to skip after a CLOSURE
     for _, ins in ipairs(code) do
         local incoming = arrivals[ins.Pc]
         if incoming then
@@ -286,11 +294,11 @@ for _, fn in ipairs(needed) do
         end
         local op, a, b, c, line = ins.Op, ins.A, ins.B, ins.C, ins.Line
         local to = tonumber(ins.Comment:match("^to (%d+)"))
-        if afterClosure and (op == "MOVE" or op == "GETUPVAL") and a == 0 then
-            -- a closure's upvalue pseudo-instruction, not a register write
+        if pseudo > 0 then
+            -- a closure's upvalue pseudo-instruction (MOVE or GETUPVAL), not a register write
+            pseudo = pseudo - 1
         elseif op == "GETGLOBAL" then
             regs[a] = { Global = true, Root = ins.Comment, Path = {}, Line = line }
-            afterClosure = false
         elseif op == "GETTABLE" then
             local source = regs[b]
             local key = c and c < 0 and CommentConstants(ins.Comment)[1]
@@ -302,14 +310,11 @@ for _, fn in ipairs(needed) do
             else
                 regs[a] = nil
             end
-            afterClosure = false
         elseif op == "MOVE" then
             regs[a] = regs[b]
-            afterClosure = false
         elseif op == "LOADK" then
             local constant = CommentConstants(ins.Comment)[1]
             regs[a] = constant and constant.String and { Constant = constant.String } or nil
-            afterClosure = false
         elseif op == "SELF" then
             local source = regs[b]
             local method = c and c < 0 and CommentConstants(ins.Comment)[1]
@@ -319,7 +324,6 @@ for _, fn in ipairs(needed) do
                 regs[a] = nil
             end
             regs[a + 1] = source
-            afterClosure = false
         elseif op == "SETTABLE" then
             local target = regs[a]
             if target and target.Global then
@@ -364,18 +368,15 @@ for _, fn in ipairs(needed) do
                 end
             end
             ClearFrom(a)
-            afterClosure = false
         elseif op == "CLOSURE" then
             regs[a] = nil
-            afterClosure = true
+            pseudo = upvalueCounts[path .. "@" .. (ins.Comment:match("^(%x+)") or "")] or 0
         elseif op == "LOADNIL" then
             for r = a, b do
                 regs[r] = nil
             end
-            afterClosure = false
         elseif op == "VARARG" or op == "TFORLOOP" then
             ClearFrom(a)
-            afterClosure = false
         elseif op == "FORPREP" or op == "FORLOOP" then
             for r = a, a + 3 do
                 regs[r] = nil
@@ -384,36 +385,27 @@ for _, fn in ipairs(needed) do
                 JumpTo(to, regs)
                 regs = nil
             end
-            afterClosure = false
         elseif op == "JMP" then
             if to and to > ins.Pc then
                 JumpTo(to, regs)
             end
             regs = nil
-            afterClosure = false
         elseif op == "RETURN" then
             regs = nil
-            afterClosure = false
         elseif op == "TESTSET" then
             -- jumps over the next instruction with R(A) untouched, or falls through to it with R(A) = R(B)
             JumpTo(ins.Pc + 2, Copy(regs))
             regs[a] = regs[b]
-            afterClosure = false
         elseif conditional[op] then
             JumpTo(ins.Pc + 2, Copy(regs))
-            afterClosure = false
         elseif op == "LOADBOOL" then
             regs[a] = nil
             if c ~= 0 then
                 JumpTo(ins.Pc + 2, regs)
                 regs = nil
             end
-            afterClosure = false
         elseif not noWrite[op] then
             regs[a] = nil
-            afterClosure = false
-        else
-            afterClosure = false
         end
     end
 end

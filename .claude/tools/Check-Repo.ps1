@@ -524,7 +524,10 @@ if ($luac -and (Test-Path $luac)) {
         $errTask = $proc.StandardError.ReadToEndAsync()   # drain both pipes so neither blocks
         $listing = $proc.StandardOutput.ReadToEnd()
         $proc.WaitForExit(); $null = $errTask.Result           # syntax errors are the lua-syntax rule's job
-        [void]$allListings.Append($listing)
+        # the Blizzard-API rules match the allowlist by path, so a BOM file's temp copy gets its own name back
+        $apiListing = $listing
+        foreach ($tmpPath in $bomMap.Keys) { $apiListing = $apiListing.Replace(($tmpPath -replace '/', '\'), $bomMap[$tmpPath]).Replace($tmpPath, $bomMap[$tmpPath]) }
+        [void]$allListings.Append($apiListing)
         $current = $null
         foreach ($m in $listingRx.Matches($listing)) {
             if ($m.Groups['path'].Success) {
@@ -571,6 +574,7 @@ if ($luac -and (Test-Path $luac)) {
         $psi = [Diagnostics.ProcessStartInfo]::new($KitLua)
         $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
         $psi.WorkingDirectory = $root
+        $psi.StandardInputEncoding = [Text.UTF8Encoding]::new($false); $psi.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
         foreach ($arg in $apiScript, '-', $cApiFile, $apiAllowRel) { $psi.ArgumentList.Add($arg) }
         $proc = [Diagnostics.Process]::Start($psi)
         $outTask = $proc.StandardOutput.ReadToEndAsync()   # drain both pipes so neither blocks
@@ -582,10 +586,14 @@ if ($luac -and (Test-Path $luac)) {
         if ($proc.ExitCode -ne 0) {
             Add-Finding 'blizzard-frames' 'Error' '.claude/tools/headless/blizzard-api.lua' 1 "the Blizzard-API rules did not run: $($errTask.Result.Trim())"
         }
+        # luac skips a whole chunk of files when one of them does not parse, so the allowlist lines of those files would
+        # all read as stale: while the lua-syntax rule has an error, stale lines are not reported
+        $syntaxBroken = @($findings | Where-Object { $_.Rule -eq 'lua-syntax' }).Count -gt 0
         foreach ($line in $apiOut) {
             $f = $line.Split("`t")
             if ($f.Count -lt 7) { continue }
-            $path = if ($bomMap.ContainsKey($f[2])) { $bomMap[$f[2]] } else { $f[2] }
+            $path = $f[2]
+            if ($path -eq $apiAllowRel -and $syntaxBroken) { continue }
             if ($f[0] -ne 'c-api' -and $path -ne $apiAllowRel -and -not $targetSet.ContainsKey($path)) { continue }
             Add-Finding $f[0] $f[1] $path ([int]$f[3]) $f[6]
         }

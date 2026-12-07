@@ -30,3 +30,11 @@ function addon.Probe(condition)
     local t = { AchievementFrame = 1 }
     t.AchievementFrame = 2                                    -- a key named like a frame is no frame
 end
+
+function addon.ProbeClosure()
+    local frame = AchievementFrame                            -- register 0
+    local other = addon.Frame
+    local function Helper() end                               -- a closure without upvalues: nothing to skip after it
+    frame = other                                             -- MOVE 0 1, a real write
+    frame.Field = Helper                                      -- the addon's frame now
+end
