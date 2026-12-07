@@ -1,6 +1,6 @@
 # Brief: an owner for KrowiAF_SavedData
 Asked by Krowi (maintainer), 2026-12-07, from a comment on [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe) (ranked finding 15, "SavedData has no owner", until now "Fold into rebuild"); split from the migration runner's restructure, which a sibling session takes. Fits [KAF rebuild: plan and decisions](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P).
-Status: draft
+Status: signed (Krowi, 2026-12-07: "Signed")
 
 ## What you want and why
 
