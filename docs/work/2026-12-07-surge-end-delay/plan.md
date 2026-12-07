@@ -24,5 +24,7 @@ Brief: [brief.md](brief.md), signed by Krowi on 2026-12-07 with option (1).
 - `early-end`'s Target changed with (1): "boss gone, first check" and "missing again" (after "back") now end the surge at once; the brief's Done when 1 was corrected to match on 2026-12-07.
 - Headless, Retail and Classic: timeline 24 and 9, events 33 and 14, memory 10 and 5 (Retail's two open targets are `main`'s), features 65 and 65, all passed; `Check-Repo.ps1 -ChangedOnly` 0 errors, one warning: no changelog line. The Event Timeline is new in the unreleased 107.2, whose Added line ("a Curse Surge whose boss is down shows as over while you are on The Coiled Isle") still describes it, so no line is added.
 - Deployed to Retail on 2026-12-07 (2 files over `main`'s build).
+- `krowi:taint-reviewer` on both commits: no taint or secret-value problem; its note that each vignette update while the window is shown makes a closure per surge id in `FromScheduler` is covered by the listener's `Check-Repo.jobs` line (only while the window is shown).
+- **Krowi's look** (2026-12-07, Retail, The Coiled Isle): "Looks right". `Read-GameErrors.ps1` after the `/reload` (written 10:00): 0 rows for the addon.
 
 ## Follow-ups

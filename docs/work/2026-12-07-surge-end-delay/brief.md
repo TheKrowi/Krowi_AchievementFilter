@@ -1,6 +1,6 @@
 # Brief: a Curse Surge shows over sooner after its boss dies, without reopening the timeline
 Asked by Krowi (maintainer), 2026-12-07. Source: idea, playing with [2026-12-06-curse-surge-early-end](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-curse-surge-early-end/brief.md).
-Status: signed (Krowi, 2026-12-07: "Sign")
+Status: done (2026-12-07; signed by Krowi, 2026-12-07: "Sign")
 
 ## What you want and why
 Krowi killed a surge's last boss on The Coiled Isle and the Event Timeline kept showing the surge as going on. Two complaints: the 30 s KAF waits before it calls a surge over is long when you killed the boss yourself, and the window seemed not to update until it was closed and opened again. The outcome: right after the boss dies, the open timeline shows the surge over (its bar cut and faded, the row's line and the Shift click on the next surge) on its own.
