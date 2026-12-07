@@ -363,6 +363,25 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   old file), 67-76 reloads (the converted one), about 35 % less, short of the brief's about 50 ms. The conversion
   itself, once, in the first login's `ADDON_LOADED` handlers: 587 ms (the brief guessed about 250). Addon memory after
   the load: 79.4 MB on `main`, 60.7 MB on the branch (about 19 MB less). No error of KAF's in either.
+- Stage 3, `/code-review` (high): 3 findings, all fixed. A character new to the file had no id until the login walk,
+  so a watch in the first seconds raised (the record and id now from `PLAYER_LOGIN`); migration 4 on an already
+  converted file (the settings store gone, every migration run again) would have failed at every load, and migration
+  1 clears `KrowiAF_SavedData.Version` in that case (it now returns at once on `KrowiAF_Achievements` at format 2 and
+  stamps the other back; `convert-twice`); the changelog line split.
+- Stage 3, Done when 13, in game, 2026-12-07 23:43 to 2026-12-08 00:40 (Krowi: "pc is free"; Krowi on Frostmane, files
+  backed up and restored per client, hashes equal, `main` deployed again after): on Retail and Mists, `main` and then the
+  branch (whose first login converted Krowi's file) ran `datamanager, special, tooltip, options, earned, memory,
+  events, popups, timeline, features`: every suite the same on both, 0 failed, no `saved-writes` FAIL, nothing pending,
+  no Lua error of KAF's (Mists lists only the VIGNETTES_UPDATED row of 17:56, before #515). The census differs only as
+  intended: the four versions and `NextCharacterId` added; `LastCompleted`, the four reminder lists and the two Pop Out
+  logs gone. The matrix on the converted file: Retail 1842 passed, 0 failed; Mists 1524 passed, 0 failed. A
+  one-character file (the WoW4 account's, from before migration 1) in place of Krowi's on Retail: one login ran
+  migrations 1 to 4, then 2 characters, version 4, no error of KAF's.
+- Stage 3, play-time again after the id lookup (four pairs): outputs byte-identical; the cache walk now inside `main`'s
+  range; the Watch List load (66-76 against 62-72 ms) and the Data Manager's gather (108-113 against 105-108 ms, a copy
+  of the record without its `Id` per export) a few percent above `main`'s medians, their ranges overlapping, inside the
+  PC's run-to-run noise (up to 20 % between runs of `main` itself).
+- Stage 3, `Check-Repo.ps1` whole tree: 0 errors.
 
 ## Follow-ups
 
