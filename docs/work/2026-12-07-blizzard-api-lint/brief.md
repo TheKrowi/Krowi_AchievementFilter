@@ -1,6 +1,6 @@
 # Brief: a lint for the addon's reach into Blizzard's code
 Asked by Krowi (maintainer), 2026-12-07, after the explanation in this session ("yes"). Source: idea, ranked finding 16 of the deep dive of 2026-12-04 (the Claude Doc [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)), row 56 of [docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md).
-Status: draft
+Status: signed (Krowi, 2026-12-07: "sign")
 
 ## What you want and why
 Most of KAF's fixes are taint: addon code that reaches into Blizzard's code, after which Blizzard's code runs tainted and something breaks later, often far from the cause. The rules against it are written down ([.claude/rules/taint.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/.claude/rules/taint.md), the workspace's *WoW facts that bite*), but only a few of them are checked, each added after its own bug (`collections-journal`, `settings-panel-close`, `globals`). The rest rely on `krowi:taint-reviewer` remembering them at review, which is late and not every turn.
@@ -43,7 +43,7 @@ Addon files as the lint reads them (every `.lua` outside `Libs/`, `.claude/`, `d
 - *Without a decision:* the rules go into KAF only (A), which is how `collections-journal` and `settings-panel-close` were built.
 - *Why A:* the noise and the allowlist format are unproven; designing the shared version on one repo's real hits is cheaper than guessing it up front. The cost is that the kit's rule is followed one step late.
 
-Answer: _(open)_
+Answer (Krowi, 2026-12-07): "A: KAF first".
 
 **2. Whether plain `hooksecurefunc` hooks on Blizzard frames and functions need a listing too.** `hooksecurefunc` is the allowed way to hook, but the kit's stricter rules make every hook on a Blizzard frame or function a brief decision, and today nothing enforces that.
 - **A. (Recommended) Yes: every hook on a Blizzard frame or function is listed.** *You notice:* nothing in the game. A work item that adds a hook stops at the lint until the hook is listed with its reason, so it shows in the diff and the review. *Cost:* about 31 more lines in the allowlist (about 55 in all), and one line per new hook.
@@ -51,7 +51,7 @@ Answer: _(open)_
 - *Without a decision:* A.
 - *Why A:* a `hooksecurefunc` post-hook still runs addon code inside Blizzard's call, after which anything it writes is the addon's; the listing is what makes each new hook a decision rather than a habit.
 
-Answer: _(open)_
+Answer (Krowi, 2026-12-07): "A: list them too".
 
 **Decided by the session**
 - *`c-api` checks against what Retail has now, not a list of what was removed.* In chat the session proposed a list of removals found by comparing builds, as `removed-api` keeps for globals. Checking against the current live clone gives the same answer for every name the addon reads (each existed when it was written, so missing now means removed), needs no older build (the clones are shallow, one build each), and also catches a mistyped name. Dry run: 0 hits on live today.
