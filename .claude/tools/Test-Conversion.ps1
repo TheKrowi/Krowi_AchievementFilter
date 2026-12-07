@@ -8,7 +8,8 @@
     each into a folder under the system temp folder, and runs .claude\tools\headless\convert-files.lua in the kit's
     Lua 5.1.5 on the copies, never on the game's own file. Prints one line per file, labelled by client and account
     folder, and a total. Counts only: no value, name or GUID, so the output may go into a report or a PR.
-    A client that runs may rewrite its file at a reload: pass a copy of it through -Files instead.
+    A client that runs may rewrite its file at a reload: pass a copy of it through -Files instead. The counts read the
+    format before the conversion: a converted file shows its id-keyed entries as broken.
 
 .PARAMETER RoundTrip
     Runs the conversion the game runs (this checkout's Settings/Conversion.lua) on each copy instead, converts it back and
@@ -51,12 +52,12 @@ $work = Join-Path ([IO.Path]::GetTempPath()) "kaf-conversion-$PID"
 New-Item -ItemType Directory $work -Force | Out-Null
 try {
     $i = 0
-    $luaArgs = foreach ($e in $entries) {
+    $luaArgs = @(foreach ($e in $entries) {
         $i++
         $copy = Join-Path $work "$i.lua"
         Copy-Item -LiteralPath $e.Path $copy
         "$($e.Label)=$copy"
-    }
+    }) # a list also for one file, so the splat passes it whole
     if ($RoundTrip) {
         $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
         & $KitLua "$PSScriptRoot\headless\convert-files.lua" roundtrip $repo @luaArgs
