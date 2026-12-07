@@ -1,0 +1,1106 @@
+id	slice	category	name	location	flags
+ROOT-001	ROOT	STATIC	Krowi_AchievementFilter.toc metadata	`Krowi_AchievementFilter.toc:1-27`	none
+ROOT-002	ROOT	EXTERNAL	## SavedVariables declaration	`Krowi_AchievementFilter.toc:7`	none
+ROOT-003	ROOT	STATIC	## OptionalDeps	`Krowi_AchievementFilter.toc:8`	none
+ROOT-004	ROOT	EXTERNAL	Addon compartment functions	`Krowi_AchievementFilter.toc:10-12`; functions defined in `Libs/Krowi_Util/Icon.lua:65-82`; click behaviour in `Icon.lua:14-26`	UNCLEAR (Hypothesis: the compartment shows only on Retail; not verified for Mists Classic)
+ROOT-005	ROOT	EXTERNAL	Key bindings (Bindings.xml)	`Bindings.xml:1-32`	none
+ROOT-006	ROOT	STATIC	BINDING_HEADER_KrowiAF and history binding names	`Krowi_AchievementFilter.lua:4-6`	none
+ROOT-007	ROOT	RUNTIME	addon.Faction	`Krowi_AchievementFilter.lua:9-12`	UNCLEAR (`IsNeutral` is never read; Hypothesis: kept for symmetry)
+ROOT-008	ROOT	UI	KrowiAF_SpecialFrame (loadHelper)	`Krowi_AchievementFilter.lua:15`	none
+ROOT-009	ROOT	EXTERNAL	Boot event registrations (loadHelper:OnEvent)	`Krowi_AchievementFilter.lua:16-19`, `Krowi_AchievementFilter.lua:96-121` (handler set as the frame's `OnEvent` at `Krowi_AchievementFilter.lua:121`)	none
+ROOT-010	ROOT	RUNTIME	LoadBlizzard_AchievementUI run-once latch	`Krowi_AchievementFilter.lua:57-76`	none
+ROOT-011	ROOT	EXTERNAL	WorldMapFrame OnMapChanged debug hook	`Krowi_AchievementFilter.lua:86-91`	none
+ROOT-012	ROOT	RUNTIME	addon.Options.db temporary shim for the minimap icon	`Krowi_AchievementFilter.lua:47-49`	DUPLICATE (`minimap.icon.hide` is rewritten from `minimap.showIcon` on every load, `Libs/Krowi_Util/Icon.lua:53`; both are saved: `Settings/Declarations.lua:58,126`)
+ROOT-013	ROOT	STATIC	customPreviousAchievements	`Globals.lua:3-14`	none
+ROOT-014	ROOT	STATIC	Raid difficulty ids in GetAchievementsInZone	`Globals.lua:29-58`	none
+ROOT-015	ROOT	STATIC	Placeholder achievement info	`Globals.lua:109-116`	none
+ROOT-016	ROOT	EXTERNAL	Slash command /kafmapverify	`Globals.lua:136-139`	none
+ROOT-017	ROOT	EXTERNAL	Slash command /kafait	`Globals.lua:141-153`	none
+ROOT-018	ROOT	EXTERNAL	Slash command /kafwhere	`Globals.lua:155-246`	none
+ROOT-019	ROOT	PERSISTED	KrowiAF_DebugTable.Where	`Globals.lua:199-238`	LEAK (saved and never read back by the addon; meant for the maintainer's offline tooling) ; UNCLEAR (Hypothesis: read by a `.claude/` guide-data tool, outside the shipped tree)
+ROOT-020	ROOT	EXTERNAL	AchievementMicroButton OnClick replacement	`Globals.lua:289-302`	none
+ROOT-021	ROOT	STATIC	addon.Modifiers	`Globals.lua:304-317`	none
+ROOT-022	ROOT	STATIC	addon.MonthNames	`Globals.lua:343-356`	none
+ROOT-023	ROOT	STATIC	addon.WeekdayNames	`Globals.lua:358-366`	none
+ROOT-024	ROOT	RUNTIME	Slots owned / listOf	`Slots.lua:12-30`	none
+ROOT-025	ROOT	RUNTIME	Slots protected-call scratch variables	`Slots.lua:59-70`	none
+ROOT-026	ROOT	RUNTIME	Slots.AchievementData (dataFields)	`Slots.lua:72-88`	none
+ROOT-027	ROOT	RUNTIME	Slots.RowIcons	`Slots.lua:90-104`	none
+ROOT-028	ROOT	RUNTIME	Slots.RowParts	`Slots.lua:106-118`	none
+ROOT-029	ROOT	RUNTIME	Slots.RowModifiers	`Slots.lua:120-136`	none
+ROOT-030	ROOT	RUNTIME	Slots.DataManagerTabs	`Slots.lua:138-146`	none
+ROOT-031	ROOT	RUNTIME	Slots.IconClicks	`Slots.lua:148-171`	none
+ROOT-032	ROOT	STATIC	modifierHeld	`Slots.lua:157-161`	none
+ROOT-033	ROOT	RUNTIME	Slots.AchievementMenu	`Slots.lua:173-195`	none
+ROOT-034	ROOT	RUNTIME	addon.Diagnostics.DebugEnabled / TraceEnabled	`Diagnostics.lua:6-7,32-44`	none
+ROOT-035	ROOT	STATIC	Taint probe limits	`TaintDiagnostics.lua:16-19,27`	none
+ROOT-036	ROOT	PERSISTED	KrowiAF_DebugTable.TaintDiagnostics.Sessions	`TaintDiagnostics.lua:153-174`	none
+ROOT-037	ROOT	RUNTIME	Taint probe session state	`TaintDiagnostics.lua:21-25`	none
+ROOT-038	ROOT	EXTERNAL	Taint probe error handler chain	`TaintDiagnostics.lua:130-138`	none
+ROOT-039	ROOT	RUNTIME	Taint probe OnUpdate frame	`TaintDiagnostics.lua:176-196`	none
+ROOT-040	ROOT	RUNTIME	Feature registry records and order	`Features.lua:41,46-53,78-92`	none
+ROOT-041	ROOT	RUNTIME	Feature started / failed	`Features.lua:42-43,352-384`	none
+ROOT-042	ROOT	RUNTIME	Feature registry run-once latches	`Features.lua:44,130,389,415`	none
+ROOT-043	ROOT	RUNTIME	ranAfterDataLoad / ranAfterAchievementUI	`Features.lua:389,398,415,424`	none
+ROOT-044	ROOT	RUNTIME	features.Starting and the start scratch	`Features.lua:323-342,365-378`	none
+ROOT-045	ROOT	EXTERNAL	Feature key bindings and KrowiAF_RunBinding	`Features.lua:131,256-276`	none
+ROOT-046	ROOT	UI	Features options page	`Features.lua:94-101,153-260`	none
+ROOT-047	ROOT	UI	Feature help pages wiring	`Features.lua:278-318`	none
+ROOT-048	ROOT	SETTING	eventReminders.enabled	declared by `features.Register` at `Features.lua:88-90`; key from `Features/EventReminders/EventReminders.lua:93`	none
+ROOT-049	ROOT	SETTING	popOut.enabled	`Features.lua:88-90`; key from `Features/PopOut/PopOut.lua:26`	none
+ROOT-050	ROOT	SETTING	rewardPreview.enabled	`Features.lua:88-90`; key from `Features/RewardPreview/RewardPreview.lua:21`	none
+ROOT-051	ROOT	SETTING	rightClickMenu.enabled	`Features.lua:88-90`; key from `Features/RightClickMenu/RightClickMenu.lua:29`	none
+ROOT-052	ROOT	EXTERNAL	Minimap icon / LibDataBroker launcher	`Icon.lua:1-26` (click and tooltip content); object built in `Libs/Krowi_Util/Icon.lua:39-55`	none
+ROOT-053	ROOT	RUNTIME	Browsing history records	`BrowsingHistory.lua:5-7,16-48`	none
+ROOT-054	ROOT	RUNTIME	Browsing history cursor and lock	`BrowsingHistory.lua:12,15-24,58-73`	none
+ROOT-055	ROOT	RUNTIME	Achievement object	`Objects/Achievement.lua:1-357`	UNCLEAR (`GetPartOfAChainIDs` has no caller in the shipped tree, and `AddPrevious` is reached only through `AddNext(ach, true)` which nothing calls with `addBack`, so `PartOfAChainIDs` and `PreviousAchievements` are never filled; Hypothesis: leftovers of an older right-click menu) ; DUPLICATE (`IsExcluded` mirrors `KrowiAF_SavedData.ExcludedAchievements[id]`, ROOT-061)
+ROOT-056	ROOT	RUNTIME	Achievement TemporaryObtainable records	`Objects/Achievement.lua:214-327`	none
+ROOT-057	ROOT	STATIC	anchorFunctions	`Objects/Achievement.lua:195-201`	none
+ROOT-058	ROOT	STATIC	inclusions	`Objects/Achievement.lua:203-212`	none
+ROOT-059	ROOT	STATIC	noRequiredForIds	`Objects/Achievement.lua:46-47`	none
+ROOT-060	ROOT	RUNTIME	BuildVersion object	`Objects/BuildVersion.lua:1-21`	none
+ROOT-061	ROOT	PERSISTED	KrowiAF_SavedData.ExcludedAchievements	`Objects/Achievement.lua:137-149`	DUPLICATE (of `achievement.IsExcluded`, `Objects/Achievement.lua:138,146`)
+ROOT-062	ROOT	RUNTIME	Category object	`Objects/Category.lua:1-251`	none
+ROOT-063	ROOT	RUNTIME	CompareFunc object	`Objects/CompareFunc.lua:1-74`	none
+ROOT-064	ROOT	RUNTIME	Event object	`Objects/Event.lua:1-28`	none
+ROOT-065	ROOT	STATIC	SaturationStyle defaults	`Objects/SaturationStyle.lua:1-20`	none
+ROOT-066	ROOT	STATIC	defaultAchievements	`Filters.lua:6-40`	none
+ROOT-067	ROOT	STATIC	Filter profile-level defaults	`Filters.lua:42-51,60-91`	none
+ROOT-068	ROOT	SETTING	filters (the filter profile object)	declared `Filters.lua:49-51`; storage `Settings/Store.lua:11,333-373,540-553`	LEAK (dead saved data: `Tabs[t]` of a tab no longer registered, and `BuildVersion`/`RewardType` keys no longer registered, are kept and rewritten at every logout but never read; ROOT-M11)
+ROOT-069	ROOT	SETTING	Filter: Completed	`Filters.lua:8,174`	none
+ROOT-070	ROOT	SETTING	Filter: Not Completed	`Filters.lua:9,176`	none
+ROOT-071	ROOT	SETTING	Filter: Always Show Completed	`Filters.lua:10,304-306`	none
+ROOT-072	ROOT	SETTING	Filter: Past Obtainable	`Filters.lua:13,186-192`	none
+ROOT-073	ROOT	SETTING	Filter: Current Obtainable	`Filters.lua:14,178-184`	none
+ROOT-074	ROOT	SETTING	Filter: Future Obtainable	`Filters.lua:15,194-200`	none
+ROOT-075	ROOT	SETTING	Filter: Faction Neutral	`Filters.lua:18,226-231`	none
+ROOT-076	ROOT	SETTING	Filter: Faction Alliance	`Filters.lua:19,232-238`	none
+ROOT-077	ROOT	SETTING	Filter: Faction Horde	`Filters.lua:20,239-245`	none
+ROOT-078	ROOT	SETTING	Filter: Has Reward Yes	`Filters.lua:23,201-222`	none
+ROOT-079	ROOT	SETTING	Filter: Has Reward No	`Filters.lua:24,224`	none
+ROOT-080	ROOT	SETTING	Filter: Reward types	`Filters.lua:26,54-58,210-221`	none
+ROOT-081	ROOT	SETTING	Filter: Realm First!	`Filters.lua:28,273`	none
+ROOT-082	ROOT	SETTING	Filter: Feats of Strength	`Filters.lua:29,275`	none
+ROOT-083	ROOT	SETTING	Filter: PvP	`Filters.lua:30,279`	none
+ROOT-084	ROOT	SETTING	Filter: Collapse Chain	`Filters.lua:32,246-262,362-382`	none
+ROOT-085	ROOT	SETTING	Filter: Excluded	`Filters.lua:33,264`	none
+ROOT-086	ROOT	SETTING	Filter: Tracking	`Filters.lua:34,72,277`	UNCLEAR (Hypothesis: Tracking = true in the two zone categories is an accident of the shared default table, `Filters.lua:64-73`)
+ROOT-087	ROOT	SETTING	Filter: Sort By	`Filters.lua:35-38,473-502`	UNCLEAR (Hypothesis: the default was meant to be the key `'Default'`; where `CHAT_DEFAULT` is not the English word "Default", the untouched default sorts as Default but no Sort By radio shows checked)
+ROOT-088	ROOT	SETTING	Filter: Reverse Sort	`Filters.lua:37,476`	none
+ROOT-089	ROOT	SETTING	Filter: Build versions	`Filters.lua:39,281-286`	none
+ROOT-090	ROOT	SETTING	Filter: Merge Small Categories	`Filters.lua:44`	none
+ROOT-091	ROOT	SETTING	Filter: Earned By	`Filters.lua:45,161-166`	none
+ROOT-092	ROOT	SETTING	Filter: Show placeholders	`Filters.lua:46,266-271`	none
+ROOT-093	ROOT	RUNTIME	waitingForRecount	`Filters.lua:112-130`	none
+ROOT-094	ROOT	RUNTIME	Filter validation scratch	`Filters.lua:169-171,299-303`	none
+ROOT-095	ROOT	STATIC	noIgnoreFilters	`Filters.lua:170`	none
+ROOT-096	ROOT	STATIC	Filter validation rules	`Filters.lua:172-313`	none
+ROOT-097	ROOT	RUNTIME	watchListIgnoring	`Filters.lua:315-319,348-352`	none
+ROOT-098	ROOT	STATIC	Earned By labels	`Filters.lua:152-154`	UNCLEAR (Hypothesis: the game's name of achievement category 92 is meant to read as "Character"; not verified which name category 92 has)
+ROOT-099	ROOT	SETTING	search (the search toggles object)	`SearchOptions.lua:6-17`	none
+ROOT-100	ROOT	SETTING	Search: Ids	`SearchOptions.lua:8`	none
+ROOT-101	ROOT	SETTING	Search: Names	`SearchOptions.lua:9`	none
+ROOT-102	ROOT	SETTING	Search: Descriptions	`SearchOptions.lua:10`	none
+ROOT-103	ROOT	SETTING	Search: Criteria	`SearchOptions.lua:11`	none
+ROOT-104	ROOT	SETTING	Search: Rewards	`SearchOptions.lua:12`	none
+ROOT-105	ROOT	RUNTIME	addon.SearchOptions.Changed	`SearchOptions.lua:3` (module table); field set at `Filters.lua:140`	none
+ROOT-106	ROOT	EXTERNAL	KrowiAF (public namespace)	`Api/API.lua:2`	none
+ROOT-107	ROOT	STATIC	KrowiAF.Enum.Faction	`Api/AchievementDataApi.lua:3-7`	none
+ROOT-108	ROOT	STATIC	KrowiAF.Enum.RewardType	`Api/AchievementDataApi.lua:9-28`	none
+ROOT-109	ROOT	EXTERNAL	Global API functions	`Api/API.lua:4-162`	none
+ROOT-110	ROOT	EXTERNAL	KrowiAF_GetOptions	`Api/API.lua:164-175`	none
+ROOT-111	ROOT	STATIC	KrowiAF.AchievementData	`Api/AchievementDataApi.lua:30`	none
+ROOT-112	ROOT	RUNTIME	achievementPatch	`Api/AchievementDataApi.lua:32-35`	none
+ROOT-113	ROOT	STATIC	handedOnFields	`Api/AchievementDataApi.lua:52-53`	none
+ROOT-114	ROOT	STATIC	Ach() builder record	`Api/AchievementDataBuilder.lua:1-151`	none
+ROOT-115	ROOT	STATIC	Anniv20 window	`Api/AchievementDataBuilder.lua:148-151`	none
+ROOT-116	ROOT	STATIC	Api/ApiDocumentation.lua examples	`Api/ApiDocumentation.lua:1-114`	UNCLEAR (Hypothesis: kept as the documented plugin contract; if it were loaded it would add real categories)
+ROOT-117	ROOT	STATIC	KrowiAF.BuildVersionData	`Api/BuildVersionDataApi.lua:3`; builder `Api/BuildVersionDataBuilder.lua:1-51`	none
+ROOT-118	ROOT	RUNTIME	registeredBuildVersionIds	`Api/BuildVersionDataBuilder.lua:1,15-17`	none
+ROOT-119	ROOT	RUNTIME	addon.Data.BuildVersionsGrouped	`Api/BuildVersionDataApi.lua:16-21`	DUPLICATE (initialized twice: `Data/Data.lua:13` and `Api/BuildVersionDataApi.lua:17`; also a second view of `KrowiAF.BuildVersionData`)
+ROOT-120	ROOT	RUNTIME	addon.Data.ContentTimeline	`Api/BuildVersionDataApi.lua:35-58,84-90`	none
+ROOT-121	ROOT	STATIC	KrowiAF.CategoryData	`Api/CategoryDataApi.lua:3`	none
+ROOT-122	ROOT	RUNTIME	nextCategoryId	`Api/CategoryDataApi.lua:37,111-114,160-163`	none
+ROOT-123	ROOT	RUNTIME	deferredCategories	`Api/CategoryDataApi.lua:90,176-193`	none
+ROOT-124	ROOT	RUNTIME	Category parse state (parsed, pluginTree)	`Api/CategoryDataApi.lua:196-243`	none
+ROOT-125	ROOT	RUNTIME	addon.Data.CategoryKeys	`Api/CategoryDataApi.lua:94-97,119-125`	none
+ROOT-126	ROOT	STATIC	KrowiAF.CategoryTreeOrder	`Api/CategoryDataApi.lua:206`	none
+ROOT-127	ROOT	STATIC	V2 category node	`Api/CategoryDataBuilder.lua:16-18,276-312`	none
+ROOT-128	ROOT	STATIC	CT proxy	`Api/CategoryDataBuilder.lua:3-8`	none
+ROOT-129	ROOT	RUNTIME	injectionCount	`Api/CategoryDataBuilder.lua:266-274`	none
+ROOT-130	ROOT	STATIC	KrowiAF.CustomCriteriaData	`Api/CustomCriteriaApi.lua:3-12`	none
+ROOT-131	ROOT	RUNTIME	KrowiAF_orig* globals	`Api/CustomCriteriaApi.lua:21,27,37`	none
+ROOT-132	ROOT	EXTERNAL	Achievement tooltip pre-call (custom criteria)	`Api/CustomCriteriaApi.lua:39-98`	none
+ROOT-133	ROOT	STATIC	KrowiAF.Enum.EventType	`Api/EventDataApi.lua:3-8`	none
+ROOT-134	ROOT	STATIC	KrowiAF.Enum.EventSource	`Api/EventDataApi.lua:9-16`	none
+ROOT-135	ROOT	STATIC	KrowiAF.EventData	`Api/EventDataApi.lua:18,23-41`	UNCLEAR (`eventGroup`, `groupOrder`, `expansionId`, `hideByDefault` are accepted and dropped, `Api/EventDataApi.lua:23,38`; Hypothesis: read by the Event reminders per-event options from the raw data instead)
+ROOT-136	ROOT	STATIC	KrowiAF.EventSchedules	`Api/EventDataApi.lua:19`	none
+ROOT-137	ROOT	STATIC	KrowiAF.GuideData and guide steps	`Api/GuideDataApi.lua:3-13`; builder `Api/GuideDataBuilder.lua:1-61`	none
+ROOT-138	ROOT	STATIC	KrowiAF.PetBattleLinkData	`Api/PetBattleLinkDataApi.lua:3`	none
+ROOT-139	ROOT	RUNTIME	addon.Data.PetBattleLinkData records	`Api/PetBattleLinkDataApi.lua:5-51`	UNCLEAR (`Gui/PetBattleLinks/MenuEntry.lua:94` reads `.Text` on the record, a field this API never sets; Hypothesis: always nil, harmless or a bug)
+ROOT-140	ROOT	RUNTIME	KrowiAF.PluginsApi.Plugins	`Api/PluginsApi.lua:1-7`	none
+ROOT-141	ROOT	EXTERNAL	PluginsApi event frame	`Api/PluginsApi.lua:9-21`	none
+ROOT-142	ROOT	RUNTIME	addon.Data.Seasons	`Api/SeasonDataApi.lua:20-31`	none
+ROOT-143	ROOT	STATIC	KrowiAF.TabData	`Api/TabDataApi.lua:3`; base tabs `DataAddons/Shared/TabData.lua:8-49`	none
+ROOT-144	ROOT	PERSISTED	KrowiAF_SavedData.Tabs	`Api/TabDataApi.lua:23-36,166-168`	none
+ROOT-145	ROOT	PERSISTED	KrowiAF_SavedData.TabKeys	`Api/TabDataApi.lua:32-33,167`	DUPLICATE (display labels of `KrowiAF_SavedData.Tabs`, ROOT-144, in a parallel array)
+ROOT-146	ROOT	SETTING	tabs.show defaults	`Api/TabDataApi.lua:38-44`; declared `Settings/Declarations.lua:118`	none
+ROOT-147	ROOT	SETTING	tabs.order defaults	`Api/TabDataApi.lua:46-48,85-124`; declared `Settings/Declarations.lua:119`	none
+ROOT-148	ROOT	UI	Tab options rows	`Api/TabDataApi.lua:50-158`	none
+ROOT-149	ROOT	EXTERNAL	Tab key binding display names	`Api/TabDataApi.lua:178-180`	none
+ROOT-150	ROOT	RUNTIME	Tab registration flags	`Api/TabDataApi.lua:161-163,182,202-204,211`	none
+ROOT-151	ROOT	RUNTIME	addon.Tabs	`Api/TabDataApi.lua:185,201-212`	none
+ROOT-152	ROOT	RUNTIME	addon.TabsOrder	`Api/TabDataApi.lua:186,209`	none
+ROOT-153	ROOT	STATIC	KrowiAF.TooltipData	`Api/TooltipDataApi.lua:3,15-58`	none
+ROOT-154	ROOT	RUNTIME	addon.Data.TooltipData records	`Api/TooltipDataApi.lua:5-13`	UNCLEAR (built at every login but never read while `addon.TooltipData.Load()` stays disabled for issue #300; Hypothesis: kept for when the tooltip feature returns)
+ROOT-155	ROOT	STATIC	KrowiAF.TransmogSetData	`Api/TransmogSetDataApi.lua:3-11`	none
+ROOT-156	ROOT	EXTERNAL	KrowiAF.UtilApi	`Api/UtilApi.lua:1-5`	none
+ROOT-157	ROOT	STATIC	KrowiAF.ZoneData	`Api/ZoneDataApi.lua:3`; builder `Api/ZoneDataBuilder.lua:1-19`	none
+ROOT-158	ROOT	RUNTIME	addon.Data.Maps records	`Api/ZoneDataApi.lua:5-49`	none
+ROOT-159	ROOT	STATIC	Benchmark constants and scenarios	`Benchmark.lua:1-155`	UNCLEAR (Hypothesis: a developer tool added to the `.toc` by hand when needed, `Benchmark.lua:2-5`)
+ROOT-160	ROOT	EXTERNAL	Slash command /kafbench	`Benchmark.lua:157-174`	UNCLEAR (as ROOT-159)
+SET-001	SET	STATIC	options.OptionsTable.args.Credits	`Options/Credits.lua:1-63`	none
+SET-002	SET	STATIC	options.OptionsTable.args.General.args.Info (infoOptions)	`Options/General.lua:230-277`	none
+SET-003	SET	EXTERNAL	BINDING_NAME_KrowiAF_OPEN_CAT_Current_Zone	`Options/General.lua:15-22`	none
+SET-004	SET	EXTERNAL	MicroButtonSetKeybindFunc (Set Keybind / "Bind to Y" button)	`Options/General.lua:49-55`, row `Options/General.lua:353-358`	none
+SET-005	SET	UI	screenshotModeFrame / screenshotModeCloseButton	`Options/General.lua:57-81`	none
+SET-006	SET	RUNTIME	KrowiAF_ExportedCriteria	`Options/General.lua:83-103`	none
+SET-007	SET	UI	Debug action buttons (General page, Debug group)	`Options/General.lua:105-228`, rows `Options/General.lua:452-550`	none
+SET-008	SET	EXTERNAL	PrintMapInfoWithoutReload hook (WorldMapFrame OnMapChanged)	`Options/General.lua:194-205`	none
+SET-009	SET	SETTING	Open Current Zone Category key binding (two key slots)	`Options/General.lua:403-424`	none
+SET-010	SET	STATIC	options.OptionsTable.args.General (General page tree)	`Options/General.lua:279-562`	none
+SET-011	SET	UI	Adjustable categories action buttons (Clear all, Copy Account Wide to Character, Include all)	`Options/Layout.lua:87-98,117-128,153-159,199-218,237-243`	none
+SET-012	SET	STATIC	Layout dropdown choice texts (achievementPointsDisplays, criteriaBehaviour, guideWaypointProviders, guideActionStyles)	`Options/Layout.lua:296-321`	none
+SET-013	SET	UI	Window position reset buttons (Achievement Window, Calendar)	`Options/Layout.lua:549-559,566-576`	none
+SET-014	SET	STATIC	startTimeAndEndTimeDateTimeFormats / startTimeAndEndTimeDateTimeValues (date format presets)	`Options/Layout.lua:484-512`	none
+SET-015	SET	STATIC	options.OptionsTable.args.Layout (Layout page tree)	`Options/Layout.lua:529-1418`	none
+SET-016	SET	RUNTIME	addon.Options.OptionsTables	`Options/Options.lua:10`	none
+SET-017	SET	STATIC	options.WidthMultiplier	`Options/Options.lua:11`	none
+SET-018	SET	STATIC	options.OptionsTable (root)	`Options/Options.lua:12-17`	none
+SET-019	SET	STATIC	options.Defaults	`Options/Options.lua:19-21`	none
+SET-020	SET	EXTERNAL	string.KAF_InjectAddonName / string.KAF_AddDefaultValueText	`Options/Options.lua:37-39,61-71`	none
+SET-021	SET	RUNTIME	options.Registry (registered)	`Options/Options.lua:45-55`	none
+SET-022	SET	EXTERNAL	options.SetKeyBinding / strayContexts	`Options/Options.lua:73-98`	none
+SET-023	SET	STATIC	options.OptionsTable.args.Plugins (Plugins page)	`Options/Plugins.lua:1-16`	none
+SET-024	SET	SETTING	Settings profile (options profile system) of the character	`Options/Profiles.lua:18-36`; store `Settings/Store.lua:438-510`	none
+SET-025	SET	SETTING	Filters profile (filters profile system) of the character	`Options/Profiles.lua:18-36`; store `Settings/Store.lua:438-510`	none
+SET-026	SET	STATIC	addon.Options.Window.Changelog	`Options/Window/Changelog.lua:5-25`	none
+SET-027	SET	STATIC	addon.Options.Window.Help (help pages per section)	`Options/Window/Help/Help.lua:78-289`	none
+SET-028	SET	RUNTIME	window.HelpMissingPictures	`Options/Window/Help/Help.lua:17-26`	none
+SET-029	SET	STATIC	window.HelpBlocks	`Options/Window/Help/Help.lua:68`	none
+SET-030	SET	STATIC	addon.Options.Window.HelpPictures	`Options/Window/Help/Pictures.lua:6-26`	none
+SET-031	SET	STATIC	window.HelpScenes (Show me scenes) with tabPreference and ebonBladeResearch	`Options/Window/Help/ShowMe.lua:15-18,168-263`	none
+SET-032	SET	STATIC	window.ShowMeKit	`Options/Window/Help/ShowMe.lua:144-145`	none
+SET-033	SET	UI	mapButton (Show me secure map button)	`Options/Window/Help/ShowMe.lua:283,330-418,420-485`	none
+SET-034	SET	EXTERNAL	mapButton events (PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED)	`Options/Window/Help/ShowMe.lua:334-337,371,403-411`	none
+SET-035	SET	EXTERNAL	Show me button hooks (owner OnHide, OnEnter) and hookedOwners	`Options/Window/Help/ShowMe.lua:284,448-462`	none
+SET-036	SET	RUNTIME	lastMapState	`Options/Window/Help/ShowMe.lua:287-293`	none
+SET-037	SET	EXTERNAL	SettingsPanel OnShow / OnHide hooks	`Options/Window/Help/ShowMe.lua:494-503`	none
+SET-038	SET	STATIC	addon.Options.Window.Map.Groups	`Options/Window/Map.lua:20-27`	none
+SET-039	SET	STATIC	addon.Options.Window.Map.Sections	`Options/Window/Map.lua:28-236`	none
+SET-040	SET	RUNTIME	window.Model (section Defaults, changed count) and resetOption	`Options/Window/Model.lua:1-344`	none
+SET-041	SET	STATIC	typeByAce / skippedKeys	`Options/Window/Source.lua:97,313`	none
+SET-042	SET	RUNTIME	Description suffix cache (reloadSuffix, defaultPrefix, reloadPlain)	`Options/Window/Source.lua:60-67`	none
+SET-043	SET	RUNTIME	byPath (option objects of the window)	`Options/Window/Source.lua:99-304`	none
+SET-044	SET	UI	Settings stub page frame	`Options/Window/Stub.lua:10-42`	none
+SET-045	SET	EXTERNAL	window.StubCategory (Settings > AddOns registration)	`Options/Window/Stub.lua:44-45`	none
+SET-046	SET	UI	KrowiAF_SavedData.OptionsWindow	`Options/Window/Window.lua:15-20,33-54,111-137`	DUPLICATE (`Window` is copied into every loaded Krowi addon's own options-window table, newest `Changed` wins: `Libs/Krowi_Options/Krowi_Options.lua:262-276`)
+SET-047	SET	UI	window.Controller (the options window tab)	`Options/Window/Window.lua:110-137`	none
+SET-048	SET	EXTERNAL	/kaf slash command (SLASH_KAF1, SlashCmdList.KAF) and options.Open	`Options/Window/Window.lua:139-150`	none
+SET-049	SET	RUNTIME	Check records (old-to-new migration records)	`Settings/Check.lua:1-237`	none
+SET-050	SET	SETTING	achievements.centerHeader	`Settings/Declarations.lua:11`; row `Options/Layout.lua:912-916`	none
+SET-051	SET	SETTING	achievements.compact	`Settings/Declarations.lua:12`; row `Options/Layout.lua:907-911`	none
+SET-052	SET	SETTING	achievements.factionIconAlpha	`Settings/Declarations.lua:13`; row `Options/Layout.lua:945-950`	none
+SET-053	SET	SETTING	achievements.hideDateCompleted	`Settings/Declarations.lua:14`; row `Options/Layout.lua:917-921`	none
+SET-054	SET	SETTING	achievements.mouseWheelPanScalar	`Settings/Declarations.lua:15`; row `Options/Layout.lua:1046-1050`	none
+SET-055	SET	SETTING	achievements.objectives.criteriaBehaviour	`Settings/Declarations.lua:16`; row `Options/Layout.lua:1029-1039`	none
+SET-056	SET	SETTING	achievements.objectives.forceTwoColumns	`Settings/Declarations.lua:17`; row `Options/Layout.lua:1018-1022`	none
+SET-057	SET	SETTING	achievements.objectives.forceTwoColumnsThreshold	`Settings/Declarations.lua:18`; row `Options/Layout.lua:1023-1028`	none
+SET-058	SET	SETTING	achievements.showAllianceFactionIcon	`Settings/Declarations.lua:19`; row `Options/Layout.lua:935-939`	none
+SET-059	SET	SETTING	achievements.showHordeFactionIcon	`Settings/Declarations.lua:20`; row `Options/Layout.lua:940-944`	none
+SET-060	SET	SETTING	achievements.showTemporarilyObtainableIcon	`Settings/Declarations.lua:21`; row `Options/Layout.lua:952-956`	none
+SET-061	SET	SETTING	achievements.showWarbandIcon	`Settings/Declarations.lua:22`; row `Options/Layout.lua:962-966`	none
+SET-062	SET	SETTING	achievements.temporarilyObtainableHeaderColors	`Settings/Declarations.lua:23`; row `Options/Layout.lua:957-961`	none
+SET-063	SET	SETTING	achievements.warbandHeaderColor	`Settings/Declarations.lua:24`; row `Options/Layout.lua:967-971`	none
+SET-064	SET	SETTING	advanced.debugInfo	`Settings/Declarations.lua:25`; row `Options/General.lua:464-468`	none
+SET-065	SET	PERSISTED	advanced.experimental.collectionsAchievementWindow	`Settings/Declarations.lua:26`	LEAK (saved state never read: the only reader is not loaded, and the player cannot set it)
+SET-066	SET	SETTING	advanced.placeholdersFilter	`Settings/Declarations.lua:27`; row `Options/General.lua:488-492`	none
+SET-067	SET	SETTING	advanced.printMapInfo	`Settings/Declarations.lua:28`; row `Options/General.lua:500-504`	none
+SET-068	SET	SETTING	advanced.taintDiagnostics	`Settings/Declarations.lua:29`; row `Options/General.lua:527-531`	none
+SET-069	SET	SETTING	advanced.traceInfo	`Settings/Declarations.lua:30`; row `Options/General.lua:476-480`	none
+SET-070	SET	SETTING	calendar.firstWeekDay	`Settings/Declarations.lua:31`; row `Options/Layout.lua:1339-1344`	none
+SET-071	SET	SETTING	calendar.lockAchievementMonth	`Settings/Declarations.lua:32`; row `Options/Layout.lua:1321-1325`	none
+SET-072	SET	SETTING	calendar.lockMonth	`Settings/Declarations.lua:33`; row `Options/Layout.lua:1327-1331`	none
+SET-073	SET	SETTING	calendar.mouseWheelPanScalar	`Settings/Declarations.lua:34`; row `Options/Layout.lua:1351-1355`	none
+SET-074	SET	SETTING	categories.excluded.show	`Settings/Declarations.lua:35`; row `Options/Layout.lua:225-233`	none
+SET-075	SET	SETTING	categories.excluded.showSubCategories	`Settings/Declarations.lua:36`; row `Options/Layout.lua:244-253`	none
+SET-076	SET	SETTING	categories.indentation	`Settings/Declarations.lua:37`; row `Options/Layout.lua:844-848`	none
+SET-077	SET	SETTING	categories.mergeSmallThreshold	`Settings/Declarations.lua:38`; row `Options/Layout.lua:879-883`	none
+SET-078	SET	SETTING	categories.mouseWheelPanScalar	`Settings/Declarations.lua:39`; row `Options/Layout.lua:855-859`	none
+SET-079	SET	SETTING	categories.tooltip.showNotObtainable	`Settings/Declarations.lua:40`; row `Options/Layout.lua:867-871`	none
+SET-080	SET	SETTING	categories.trackingAchievements.doLoad	`Settings/Declarations.lua:41`; row `Options/Layout.lua:168-172`	none
+SET-081	SET	SETTING	categories.trackingAchievements.showSubCategories	`Settings/Declarations.lua:42`; row `Options/Layout.lua:174-182`	none
+SET-082	SET	SETTING	categories.watchList.characterSpecific	`Settings/Declarations.lua:43`; row `Options/Layout.lua:141-149`	none
+SET-083	SET	SETTING	categories.watchList.ignoreFilters	`Settings/Declarations.lua:44`; row `Options/Layout.lua:129-137`	none
+SET-084	SET	SETTING	categories.watchList.showSubCategories	`Settings/Declarations.lua:45`; row `Options/Layout.lua:105-113`	none
+SET-085	SET	SETTING	filtering.resetFactionFilters	`Settings/Declarations.lua:46`; row `Options/General.lua:438-446`	none
+SET-086	SET	SETTING	guides.actionStyle	`Settings/Declarations.lua:47`; row `Options/Layout.lua:1002-1007`	none
+SET-087	SET	SETTING	guides.expandedRow	`Settings/Declarations.lua:48`; row `Options/Layout.lua:997-1001`	none
+SET-088	SET	SETTING	guides.icon	`Settings/Declarations.lua:49`; row `Options/Layout.lua:986-990`	none
+SET-089	SET	SETTING	guides.mouseoverShow	`Settings/Declarations.lua:50`; row `Options/Layout.lua:991-996`	none
+SET-090	SET	SETTING	guides.rightClickMenu	`Settings/Declarations.lua:51`; row `Options/Layout.lua:981-985`	none
+SET-091	SET	SETTING	guides.tooltip	`Settings/Declarations.lua:52`; row `Options/Layout.lua:976-980`	none
+SET-092	SET	SETTING	guides.waypointProvider	`Settings/Declarations.lua:53`; row `Options/Layout.lua:1008-1013`	none
+SET-093	SET	SETTING	keys.modifiers.pasteToChat	`Settings/Declarations.lua:54`; row `Options/General.lua:365-370`	none
+SET-094	SET	SETTING	keys.modifiers.toggleExcluded	`Settings/Declarations.lua:55`; row `Options/General.lua:383-388`	none
+SET-095	SET	SETTING	keys.modifiers.toggleTracking	`Settings/Declarations.lua:56`; row `Options/General.lua:371-376`	none
+SET-096	SET	SETTING	keys.modifiers.toggleWatchList	`Settings/Declarations.lua:57`; row `Options/General.lua:377-382`	none
+SET-097	SET	SETTING	minimap.showIcon	`Settings/Declarations.lua:58`; row `Options/General.lua:287-291`	DUPLICATE (of `minimap.icon.hide`, SET-160, written as `not showIcon` at every load: `Libs/Krowi_Util/Icon.lua:53`)
+SET-098	SET	SETTING	searchBox.clearOnRightClick	`Settings/Declarations.lua:59`; row `Options/Layout.lua:746-750`	none
+SET-099	SET	SETTING	searchBox.excludeExcluded	`Settings/Declarations.lua:60`; row `Options/Layout.lua:751-755`	none
+SET-100	SET	SETTING	searchBox.minimumCharactersToSearch	`Settings/Declarations.lua:61`; row `Options/Layout.lua:762-766`	none
+SET-101	SET	SETTING	searchBox.mouseWheelPanScalar	`Settings/Declarations.lua:62`; row `Options/Layout.lua:791-795`	none
+SET-102	SET	SETTING	searchBox.numberOfSearchPreviews	`Settings/Declarations.lua:63`; row `Options/Layout.lua:773-778`	none
+SET-103	SET	SETTING	searchBox.onlySearchFiltered	`Settings/Declarations.lua:64`; row `Options/Layout.lua:756-760`	none
+SET-104	SET	SETTING	searchBox.showAllResultsInCategory	`Settings/Declarations.lua:65`; row `Options/Layout.lua:780-784`	none
+SET-105	SET	SETTING	summary.autoNumAchievements	`Settings/Declarations.lua:66`; row `Options/Layout.lua:809-813`	none
+SET-106	SET	SETTING	summary.mouseWheelPanScalar	`Settings/Declarations.lua:67`; row `Options/Layout.lua:826-830`	none
+SET-107	SET	SETTING	summary.numAchievements	`Settings/Declarations.lua:68`; row `Options/Layout.lua:814-819`	none
+SET-108	SET	SETTING	tabs.spacing	`Settings/Declarations.lua:69`; row `Options/Layout.lua:616-624`	none
+SET-109	SET	SETTING	tooltips.earnedBy.alwaysShowRealm	`Settings/Declarations.lua:70`; row `Options/Layout.lua:1096-1100`	none
+SET-110	SET	SETTING	tooltips.earnedBy.characters	`Settings/Declarations.lua:71`; row `Options/Layout.lua:1085-1089`	none
+SET-111	SET	SETTING	tooltips.earnedBy.hideNotEarnedByIfEarnedByCurrentCharacter	`Settings/Declarations.lua:72`; row `Options/Layout.lua:1102-1109`	none
+SET-112	SET	SETTING	tooltips.earnedBy.notCharacters	`Settings/Declarations.lua:73`; row `Options/Layout.lua:1090-1095`	none
+SET-113	SET	SETTING	tooltips.mostProgress.alwaysShowRealm	`Settings/Declarations.lua:74`; row `Options/Layout.lua:1198-1202`	none
+SET-114	SET	SETTING	tooltips.mostProgress.characters	`Settings/Declarations.lua:75`; row `Options/Layout.lua:1203-1207`	none
+SET-115	SET	SETTING	tooltips.objectivesProgress.secondColumnThreshold	`Settings/Declarations.lua:76`; row `Options/Layout.lua:1188-1193`	none
+SET-116	SET	SETTING	tooltips.objectivesProgress.show	`Settings/Declarations.lua:77`; row `Options/Layout.lua:1177-1181`	none
+SET-117	SET	SETTING	tooltips.objectivesProgress.showWhenAchievementCompleted	`Settings/Declarations.lua:78`; row `Options/Layout.lua:1182-1187`	none
+SET-118	SET	SETTING	tooltips.points.alwaysShowRealm	`Settings/Declarations.lua:79`; row `Options/Layout.lua:708-712`	none
+SET-119	SET	SETTING	tooltips.points.keepCurrentCharacter	`Settings/Declarations.lua:80`; row `Options/Layout.lua:723-727`	none
+SET-120	SET	SETTING	tooltips.points.maxNumCharacters	`Settings/Declarations.lua:81`; row `Options/Layout.lua:718-722`	none
+SET-121	SET	SETTING	tooltips.points.showFaction	`Settings/Declarations.lua:82`; row `Options/Layout.lua:713-717`	none
+SET-122	SET	SETTING	tooltips.showAddedInVersion	`Settings/Declarations.lua:83`; row `Options/Layout.lua:1114-1118`	none
+SET-123	SET	SETTING	tooltips.showCurrentCharacterIconsPartOfAChain	`Settings/Declarations.lua:84`; row `Options/Layout.lua:1137-1145`	none
+SET-124	SET	SETTING	tooltips.showCurrentCharacterIconsRequiredFor	`Settings/Declarations.lua:85`; row `Options/Layout.lua:1155-1163`	none
+SET-125	SET	SETTING	tooltips.showOtherFaction	`Settings/Declarations.lua:86`; row `Options/Layout.lua:1168-1172`	none
+SET-126	SET	SETTING	tooltips.showPartOfAChain	`Settings/Declarations.lua:87`; row `Options/Layout.lua:1132-1136`	none
+SET-127	SET	SETTING	tooltips.showRequiredFor	`Settings/Declarations.lua:88`; row `Options/Layout.lua:1150-1154`	none
+SET-128	SET	SETTING	tooltips.showRewards	`Settings/Declarations.lua:89`; row `Options/Layout.lua:1123-1127`	none
+SET-129	SET	SETTING	tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime	`Settings/Declarations.lua:90`; rows `Options/Layout.lua:1249-1262`	none
+SET-130	SET	SETTING	tooltips.temporarilyObtainable.numberOfLines	`Settings/Declarations.lua:91`; row `Options/Layout.lua:1238-1242`	none
+SET-131	SET	SETTING	tooltips.temporarilyObtainable.show	`Settings/Declarations.lua:92`; row `Options/Layout.lua:1220-1224`	none
+SET-132	SET	SETTING	tooltips.temporarilyObtainable.showDateTime	`Settings/Declarations.lua:93`; row `Options/Layout.lua:1225-1237`	none
+SET-133	SET	SETTING	unitTooltips.criteria.show	`Settings/Declarations.lua:94`; row `Options/Layout.lua:1369-1376`	LEAK (saved state never read in play: the unit, item and spell tooltip feature is switched off)
+SET-134	SET	SETTING	unitTooltips.criteria.showIf.achievementIsCompleted	`Settings/Declarations.lua:95`; row `Options/Layout.lua:1382-1386`	LEAK (never read in play, as SET-133)
+SET-135	SET	SETTING	unitTooltips.criteria.showIf.achievementWasNotEarnedByMe	`Settings/Declarations.lua:96`; row `Options/Layout.lua:1387-1391`	LEAK (never read in play, as SET-133)
+SET-136	SET	SETTING	unitTooltips.criteria.showIf.criteriaIsCompleted	`Settings/Declarations.lua:97`; row `Options/Layout.lua:1392-1396`	LEAK (never read in play, as SET-133)
+SET-137	SET	SETTING	window.achievementFrameHeightOffset	`Settings/Declarations.lua:98`; row `Options/Layout.lua:594-598`	none
+SET-138	SET	SETTING	window.achievementsFrameWidthOffset	`Settings/Declarations.lua:99`; row `Options/Layout.lua:589-593`	none
+SET-139	SET	SETTING	window.calendarButton.offsetX	`Settings/Declarations.lua:100`; row `Options/Layout.lua:692-696`	none
+SET-140	SET	SETTING	window.calendarButton.offsetY	`Settings/Declarations.lua:101`; row `Options/Layout.lua:697-701`	none
+SET-141	SET	SETTING	window.categoriesFrameWidthOffset	`Settings/Declarations.lua:102`; row `Options/Layout.lua:584-588`	none
+SET-142	SET	SETTING	window.centerHeader	`Settings/Declarations.lua:103`; row `Options/Layout.lua:662-667`	none
+SET-143	SET	SETTING	window.microButtonTab	`Settings/Declarations.lua:104`; row `Options/General.lua:343-352`	none
+SET-144	SET	SETTING	window.movable	`Settings/Declarations.lua:105`; row `Options/Layout.lua:537-541`	none
+SET-145	SET	SETTING	window.pointsFormat	`Settings/Declarations.lua:106`; row `Options/Layout.lua:668-674`	none
+SET-146	SET	SETTING	window.rememberPosition.achievementWindow	`Settings/Declarations.lua:107`; row `Options/Layout.lua:543-548`	none
+SET-147	SET	SETTING	window.rememberPosition.calendar	`Settings/Declarations.lua:108`; row `Options/Layout.lua:560-565`	none
+SET-148	SET	SETTING	window.resetViewOnOpen	`Settings/Declarations.lua:109`; row `Options/General.lua:326-330`	none
+SET-149	SET	SETTING	window.tabPriority.enabled	`Settings/Declarations.lua:110`; row `Options/Layout.lua:1057-1061`	none
+SET-150	SET	SETTING	window.tabPriority.tab	`Settings/Declarations.lua:111`; row `Options/Layout.lua:1062-1068`	UNCLEAR (Hypothesis: 5 means this addon's Expansions tab, the fifth tab registered on a new install after Blizzard's Achievements, Guild and Statistics and this addon's Achievements, `Api/TabDataApi.lua:6-13`, `DataAddons/Shared/TabData.lua:8-25`; an older install's list can be in another order)
+SET-151	SET	SETTING	window.toggleWindow	`Settings/Declarations.lua:112`; row `Options/General.lua:331-336`	none
+SET-152	SET	SETTING	window.trackBrowsingHistory	`Settings/Declarations.lua:113`; row `Options/Layout.lua:681-685`	none
+SET-153	SET	SETTING	worldMap.addAddonName	`Settings/Declarations.lua:114`; row `Options/General.lua:304-308`	none
+SET-154	SET	SETTING	worldMap.showIcon	`Settings/Declarations.lua:115`; row `Options/General.lua:298-302`	none
+SET-155	SET	SETTING	tabs.show	`Settings/Declarations.lua:118`; rows `Api/TabDataApi.lua:139-151` (outside slice)	none
+SET-156	SET	SETTING	tabs.order	`Settings/Declarations.lua:119`; rows `Api/TabDataApi.lua:126-135` (outside slice)	none
+SET-157	SET	SETTING	categories.shownOnTab	`Settings/Declarations.lua:120`; rows `Options/Layout.lua:267-294`	none
+SET-158	SET	SETTING	tooltips.points.sortPriority	`Settings/Declarations.lua:123-124`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:186-196` (outside slice)	none
+SET-159	SET	SETTING	tooltips.points.sortReverse	`Settings/Declarations.lua:125`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:201-207` (outside slice)	none
+SET-160	SET	UI	minimap.icon	`Settings/Declarations.lua:126`	DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
+SET-161	SET	STATIC	addon.Enum	`Settings/Enum.lua:8-16`	none
+SET-162	SET	STATIC	sectionOf	`Settings/Store.lua:11`	none
+SET-163	SET	RUNTIME	declarations	`Settings/Store.lua:13,131-146`	none
+SET-164	SET	RUNTIME	entryDefaults	`Settings/Store.lua:14,276-286`	none
+SET-165	SET	RUNTIME	listeners / profileListeners	`Settings/Store.lua:15-16,119-124,377-389`	none
+SET-166	SET	RUNTIME	Store load state (root, characterKey, account, current, currentName)	`Settings/Store.lua:18-22,540-561`	none
+SET-167	SET	RUNTIME	built / snapshots (live objects)	`Settings/Store.lua:23,25,331-373`	none
+SET-168	SET	PERSISTED	touched (KrowiAF_Settings.MigrationFailed.Touched)	`Settings/Store.lua:24,103-117,555`	none
+SET-169	SET	RUNTIME	inDefaults / readCount	`Settings/Store.lua:26,512-527`	none
+SET-170	SET	EXTERNAL	logoutFrame (PLAYER_LOGOUT)	`Settings/Store.lua:27,556-560`	none
+SET-171	SET	PERSISTED	KrowiAF_Settings (the settings store's saved table)	`Settings/Store.lua:540-553`; declared in `Krowi_AchievementFilter.toc:7`	none
+SV-001	SV	PERSISTED	KrowiAF_DebugTable	`Krowi_AchievementFilter.toc:7`; created lazily at `Globals.lua:236-238`, `TaintDiagnostics.lua:153-157`, `Tests/Tests.lua:41-45`, `Tests/Pictures.lua:360-363`, `Tests/Pictures.lua:877-880`	LEAK (saved data the addon never reads: `Where` grows without a cap, plus `Pictures`, `Tests.Runs`, `Tests.History` and `Tests.Matrix.Last`. Hypothesis: they are written for the maintainer's out-of-game tools, which `Globals.lua:155-158`, `Tests/Tests.lua:19-21,106` and `Tests/Pictures.lua:9` name.) ; LEAK (the taint diagnostics, on by default, save loaded-addon lists, character names, error messages and stacks of every session into every player's file. The only in-game reader is the export button.)
+SV-002	SV	PERSISTED	KrowiAF_Settings	`Krowi_AchievementFilter.toc:7`; produced by `migrations.Load` (`Settings/Migrations.lua:383-399`); loaded and maintained by the settings store (`Settings/Store.lua:540-560`)	DUPLICATE (while migration 1 is failing or waiting, the same values sit in the old `KrowiAF_Options`, `KrowiAF_Filters` and `KrowiAF_SearchOptions`, which are kept: `Settings/Migrations.lua:216-228,255-261`; see SV-003, SV-005, SV-006) ; DUPLICATE (the search toggles are copied into every filter profile's `search` at migration, `Settings/Check.lua:94-101,145-147,187-188`, from one old `SearchOptions.profiles.Default`)
+SV-003	SV	PERSISTED	KrowiAF_Options	`Krowi_AchievementFilter.toc:7`; read only in `Settings/Migrations.lua:384-385,115` and `Settings/Check.lua:88,122`; assigned back at `Settings/Migrations.lua:397`	DUPLICATE (of SV-002 `Options` while migration 1 has not passed) ; LEAK (while migration 1 fails or waits, the table is kept but nothing reads it except the retry at the next addon version, `Settings/Migrations.lua:216-228`)
+SV-004	SV	PERSISTED	KrowiAF_SavedData	`Krowi_AchievementFilter.toc:7`; first created at `Api/TabDataApi.lua:166` (during `KrowiAF.InjectTabDataDynamicOptions`, `Krowi_AchievementFilter.lua:32`) and `BrowsingHistory.lua:10`	LEAK (session state saved: the four event `*Shown` tables are replaced with `{}` at every login or reload once the reminders' delay has passed, `Features/EventReminders/EventReminders.lua:26-45`, `AlertSystem.lua:731-732,761-762`; their saved copies are read across sessions only in the cases in Notes) ; LEAK (saved, never read: `PopoutHideDebug`, with no cap and no reader, `Features/PopOut/AchievementPopout.lua:221-222`) ; LEAK (saved, never read in game: `PopoutLifecycleLog`, whose comment calls it a forensic log, `AchievementPopout.lua:7-8`) ; LEAK (`RememberLastPosition.TextFrame` only ever holds the reset constant, because the text frame has no `window.rememberPosition.textFrame` setting and so its drag never saves, `Gui/MovableFrames.lua:47-50`, `Gui/TextFrame/TextFrameMixin.lua:16,53-61`) ; LEAK (`Tabs` and `TabKeys` rows of addons no longer loaded stay when the current options profile has no saved `tabs.order` entry for them; see Notes) ; DUPLICATE (of `Tabs[i]`: `TabKeys[i]` is its display string, `Api/TabDataApi.lua:31-33`) ; DUPLICATE (of SV-002 `ProfileOf` keys: character identity is stored here by GUID with `Name` and `Realm`, and there as `"<name> - <realm>"`, `Settings/Store.lua:542`) ; UNCLEAR (Hypothesis: `Tabs[i].BindingName` is a cache of the tab's registration data; it is read only for the Y-key move, `Gui/Gui.lua:409`, and never updated after insert, `Api/TabDataApi.lua:30-34`)
+SV-005	SV	PERSISTED	KrowiAF_Filters	`Krowi_AchievementFilter.toc:7`; read only at `Settings/Migrations.lua:384-385` and `Settings/Check.lua:89-90,123`; assigned back at `Settings/Migrations.lua:397`	DUPLICATE (of SV-002 `Filters.Profiles[*].filters` while migration 1 has not passed) ; LEAK (the working flags `Ignore` and `Refresh` were written onto the live tables and saved, `Settings/Migrations.lua:294-298`; migration 3 drops them from the new store, not from this table)
+SV-006	SV	PERSISTED	KrowiAF_SearchOptions	`Krowi_AchievementFilter.toc:7`; read only at `Settings/Check.lua:91,124-129`; assigned back at `Settings/Migrations.lua:397`	DUPLICATE (of SV-002 `Filters.Profiles[*].search` while migration 1 has not passed)
+SV-007	SV	PERSISTED	KrowiAF_Achievements	`Krowi_AchievementFilter.toc:7`; created at `Data/SavedData/AchievementData.lua:18-24`	LEAK (session cache saved: `LastCompleted` is rebuilt before its first use in each session, because `buildAtLeastOnce` starts nil, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-348`; entries of other characters are never read) ; LEAK (stale data: `Watched` flags keyed by a deleted character's GUID stay, because `DeleteForCharacter` does not touch `Watched`, `Data/SavedData/AchievementData.lua:144-148`) ; UNCLEAR (Hypothesis: older versions wrote `Completed[id].IsAccountWide`. `IsEarnedByCharacter` reads it, `Data/SavedData/AchievementData.lua:95`, and no writer on a saved record was found, so for an account-wide achievement the function returns `false`, such a record having no `EarnedBy`, `Data/SavedData/AchievementData.lua:60-62,99`. The Earned By tooltip handles account-wide achievements before calling it, `Gui/AchievementTooltip/BlizzardDefault.lua:64-71`) ; DUPLICATE (of the earliest `EarnedBy` date: for non-account-wide achievements `FirstCompletedOn` equals it, `Data/SavedData/AchievementData.lua:37-43,59`)
+SV-008	SV	PERSISTED	KrowiAF_MapVerifier	`Krowi_AchievementFilter.toc:7`; created at `Gui/MapVerifier/MapVerifierMixin.lua:77-90`	none
+SV-009	SV	STATIC	migrations.ClearOld	`Settings/Migrations.lua:20`	none
+SV-010	SV	RUNTIME	migrations.Log	`Settings/Migrations.lua:22,25-27`	none
+SV-011	SV	RUNTIME	migrations.Failed	`Settings/Migrations.lua:23`	none
+SV-012	SV	STATIC	legionAssaultZones	`Settings/Migrations.lua:50`	none
+SV-013	SV	STATIC	deadSavedDataKeys	`Settings/Migrations.lua:69-70`	none
+SV-014	SV	STATIC	dataManagerWindowKeys	`Settings/Migrations.lua:268`	none
+SV-015	SV	STATIC	specialFilterTables	`Settings/Migrations.lua:299`	none
+SV-016	SV	STATIC	migrations.Steps	`Settings/Migrations.lua:329-333`	none
+SV-017	SV	RUNTIME	context (migrations.Load)	`Settings/Migrations.lua:386-394`	none
+SV-018	SV	STATIC	addon.Settings.Renames.Values	`Settings/Renames.lua:8-192`	none
+SV-019	SV	STATIC	addon.Settings.Renames.Account	`Settings/Renames.lua:194-201`	DUPLICATE (of `Scope = "account"` in `Settings/Declarations.lua:25-30`)
+SV-020	SV	STATIC	addon.Settings.Renames.Maps	`Settings/Renames.lua:203-210`	none
+SV-021	SV	STATIC	addon.Settings.Renames.Objects	`Settings/Renames.lua:212-216`	none
+DATA-001	DATA	STATIC	trackingFlag	`Data/AchievementCache.lua:3`	none
+DATA-002	DATA	RUNTIME	addon.UncategorizedAchievements	`Data/AchievementCache.lua:5-9`	DUPLICATE (of the `Uncategorized = true` field on the achievement object, DATA-004, `Data/AchievementCache.lua:7`)
+DATA-003	DATA	RUNTIME	addon.TrackingAchievements	`Data/AchievementCache.lua:11-19`	DUPLICATE (of `IsTracking = true` on the achievement object, DATA-004, `Data/AchievementCache.lua:14`)
+DATA-004	DATA	RUNTIME	Achievement object flags written by the cache walk	`Data/AchievementCache.lua:7`, `:14`, `:94`, `:253`	none
+DATA-005	DATA	RUNTIME	criteriaCache / builtCriteriaCache	`Data/AchievementCache.lua:21-34`, `:103-110`, `:144`	none
+DATA-006	DATA	RUNTIME	Cache walk coroutine state	`Data/AchievementCache.lua:99-100`, `:202-243`	none
+DATA-007	DATA	STATIC	maxGapSize	`Data/AchievementCache.lua:101`	none
+DATA-008	DATA	RUNTIME	Walk error bookkeeping	`Data/AchievementCache.lua:81`, `:117-140`	none
+DATA-009	DATA	RUNTIME	buildCacheHelper	`Data/AchievementCache.lua:98`, `Data/AchievementCache.lua:231-236`, `Data/AchievementCache.lua:143`, `Data/AchievementCache.lua:168`	none
+DATA-010	DATA	EXTERNAL	Game achievement data read by the walk	`Data/AchievementCache.lua:23-41`, `:86`, `:219`	none
+DATA-011	DATA	RUNTIME	addon.AchievementEarnedUpdateSummaryFrameOnNextShow / addon.AchievementEarnedUpdateAchievementsFrameOnNextShow	`Data/AchievementCache.lua:249-250`	none
+DATA-012	DATA	EXTERNAL	ACHIEVEMENT_EARNED handling (addon.OnAchievementEarned)	`Data/AchievementCache.lua:267-275`	none
+DATA-013	DATA	RUNTIME	data.Tabs / data.TabsOrder	`Data/Data.lua:7-8`	UNCLEAR (Hypothesis: leftovers from before tabs moved to `addon.Tabs`; dead)
+DATA-014	DATA	RUNTIME	data.TasksGroups	`Data/Data.lua:10`, `:32-186`, `:188-214`	none
+DATA-015	DATA	RUNTIME	data.BuildVersions	`Data/Data.lua:12`	none
+DATA-016	DATA	RUNTIME	data.BuildVersionsGrouped	`Data/Data.lua:13`	DUPLICATE (re-keyed view of `KrowiAF.BuildVersionData`, `Api/BuildVersionDataApi.lua:18`)
+DATA-017	DATA	RUNTIME	data.ContentTimeline	`Data/Data.lua:14`	none
+DATA-018	DATA	RUNTIME	data.Achievements	`Data/Data.lua:16`	none
+DATA-019	DATA	RUNTIME	data.AchievementIds	`Data/Data.lua:17`	DUPLICATE (of the keys of `data.Achievements`, DATA-018)
+DATA-020	DATA	RUNTIME	data.Categories	`Data/Data.lua:19`	none
+DATA-021	DATA	RUNTIME	data.SummaryCategories	`Data/Data.lua:19`	UNCLEAR (Hypothesis: dead leftover)
+DATA-022	DATA	RUNTIME	KrowiAF_Categories	`Data/Data.lua:20`	UNCLEAR (Hypothesis: a debug handle for `/dump` or for third-party addons; no reader in the addon) ; DUPLICATE (of `addon.Data.Categories`, DATA-020)
+DATA-023	DATA	RUNTIME	data.Maps	`Data/Data.lua:25`	none
+DATA-024	DATA	RUNTIME	data.Events	`Data/Data.lua:27-30`	none
+DATA-025	DATA	RUNTIME	Summary slider maximum	`Data/Data.lua:141-144`	UNCLEAR (Hypothesis: the row's max is the achievement count, while the setting `summary.numAchievements` is declared with `Max = 25`, `Settings/Declarations.lua:68`; which limit the player actually meets depends on the options library)
+DATA-026	DATA	RUNTIME	cachedZone (Current Zone fill)	`Data/Data.lua:216-240`	none
+DATA-027	DATA	RUNTIME	tmpC / addedOutOfOrder (Blizzard tab mirror build)	`Data/Data.lua:263-345`	none
+DATA-028	DATA	RUNTIME	freeCategoryId	`Data/Data.lua:356-366`	none
+DATA-029	DATA	EXTERNAL	Blizzard category and series reads	`Data/Data.lua:266`, `:276`, `:285`, `:312`, `:314`, `:334`	none
+DATA-030	DATA	RUNTIME	utcOffsetSeconds / KrowiAF_GetUtcOffsetSeconds	`Data/EventData.lua:9-27`	none
+DATA-031	DATA	RUNTIME	calendarEventsCache	`Data/EventData.lua:29-59`, `:81-123`	none
+DATA-032	DATA	RUNTIME	calendarEventsCacheDeferred	`Data/EventData.lua:29`, `:39-42`, `:82-84`, `:125-127`	none
+DATA-033	DATA	RUNTIME	waitingForCalendarEventsCache	`Data/EventData.lua:30`, `:116-122`, `:136-142`	none
+DATA-034	DATA	EXTERNAL	Calendar reads and month moves	`Data/EventData.lua:32`, `:62`, `:95-108`	none
+DATA-035	DATA	STATIC	loadDiagnostics.Kind	`Data/LoadDiagnostics.lua:12-32`	none
+DATA-036	DATA	RUNTIME	loadDiagnostics.Entries	`Data/LoadDiagnostics.lua:35`, `:43-46`	none
+DATA-037	DATA	RUNTIME	loadDiagnostics.Counts	`Data/LoadDiagnostics.lua:36`, `:45`	DUPLICATE (derivable from `Entries`, DATA-036)
+DATA-038	DATA	RUNTIME	source (current diagnostics source)	`Data/LoadDiagnostics.lua:38-41`	none
+DATA-039	DATA	STATIC	defectKinds	`Data/LoadDiagnostics.lua:55`	none
+DATA-040	DATA	RUNTIME	Load moments (categories, special categories, cache built)	`Data/LoadState.lua:17-77`, `:90-96`	none
+DATA-041	DATA	STATIC	ignoreAchievementIds	`Data/SavedData/AchievementData.lua:8-16`	none
+DATA-042	DATA	PERSISTED	KrowiAF_Achievements	`Data/SavedData/AchievementData.lua:18-24`	none
+DATA-043	DATA	PERSISTED	KrowiAF_Achievements.Completed	`Data/SavedData/AchievementData.lua:20`, `:37-68`	none
+DATA-044	DATA	PERSISTED	KrowiAF_Achievements.NotCompleted	`Data/SavedData/AchievementData.lua:21`, `:70-83`	none
+DATA-045	DATA	PERSISTED	KrowiAF_Achievements.LastCompleted	`Data/SavedData/AchievementData.lua:22`, `:150-197`	LEAK (saved state never read across sessions: the summary refreshes the list on its first build of every session, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-347`, so the saved copy is only a session cache; other characters' lists are never read)
+DATA-046	DATA	PERSISTED	KrowiAF_Achievements.Watched	`Data/SavedData/AchievementData.lua:23`, `:214-303`	none
+DATA-047	DATA	RUNTIME	newAchievementsEarned	`Data/SavedData/AchievementData.lua:158`, `:195-197`	none
+DATA-048	DATA	PERSISTED	KrowiAF_SavedData.CharacterList	`Data/SavedData/CharacterData.lua:6-29`	none
+DATA-049	DATA	PERSISTED	KrowiAF_SavedData.ExcludedAchievements	`Data/SpecialCategories.lua:25-27`, `Data/SpecialCategoryAchievements.lua:244-249`	none
+DATA-050	DATA	STATIC	specialCategoriesMatrix	`Data/SpecialCategories.lua:80-201`	none
+DATA-051	DATA	RUNTIME	specialCategoryIds	`Data/SpecialCategories.lua:203-229`	DUPLICATE (ids of the categories also held in `addon.SpecialCategories.<Type>`, DATA-052)
+DATA-052	DATA	RUNTIME	addon.SpecialCategories.<CategoryType>	`Data/SpecialCategories.lua:3`, `:205-243`	none
+DATA-053	DATA	RUNTIME	Mirrored sub-category nodes (Watch List, Tracking, Excluded)	`Data/SpecialCategoryAchievements.lua:16-70`	none
+DATA-054	DATA	RUNTIME	achievement.WatchListCategories / achievement.ExcludedCategories	`Data/SpecialCategoryAchievements.lua:87-106`, `:153-162`, `:226-235`	none
+DATA-055	DATA	RUNTIME	Watch / exclude actions during the load (SavedForLater)	`Data/SpecialCategoryAchievements.lua:6-12`, `:148-270`	none
+DATA-056	DATA	RUNTIME	currentTask / currentError	`Data/TaskRunner.lua:6-29`	none
+DATA-057	DATA	RUNTIME	taskIndex	`Data/TaskRunner.lua:31-63`	none
+DATA-058	DATA	RUNTIME	Task runner frame budget (maxDuration)	`Data/TaskRunner.lua:40-49`, `:66`	DUPLICATE (same formula in the cache walk, `Data/AchievementCache.lua:227`)
+DATA-059	DATA	STATIC	secondsPerWeek	`Data/TemporaryObtainable.lua:6`	none
+DATA-060	DATA	RUNTIME	Season function overrides without C_MythicPlus	`Data/TemporaryObtainable.lua:8-17`	none
+DATA-061	DATA	STATIC	Obtainable state vocabulary	`Data/TemporaryObtainable.lua:102-168`, `:489-648`	none
+DATA-062	DATA	RUNTIME	Not-obtainable text scratch variables	`Data/TemporaryObtainable.lua:267-288`, `:351-467`	none
+DATA-063	DATA	EXTERNAL	Season, reset and build reads	`Data/TemporaryObtainable.lua:10`, `:20-34`, `:47`, `:51`, `:97`	none
+DATA-064	DATA	RUNTIME	addon.Data.TooltipData	`Data/TooltipData.lua:4`	UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:52`)
+DATA-065	DATA	EXTERNAL	Unit/item/spell tooltip hooks (addon.TooltipData.Load)	`Data/TooltipData.lua:221-259`	UNCLEAR (Hypothesis: disabled on purpose while issue #300 is open; the feature and its four options are dead in game)
+DATA-066	DATA	STATIC	Loader task-prefix injection (DataAddons/Loaders)	`DataAddons/Loaders/CustomCriteriaData.lua:3-9`, `DataAddons/Loaders/EventData.lua:3-9`, `DataAddons/Loaders/PetBattleLinkData.lua:3-9`, `DataAddons/Loaders/TooltipData.lua:3-9`, `DataAddons/Loaders/TransmogSetData.lua:3-9`, `DataAddons/Loaders/TabData.lua:3-9` (TabData's loop is commented out entirely)	none
+DATA-067	DATA	RUNTIME	hookedButtons (Blizzard category button tooltip)	`Gui/BlizzardOverrides.lua:15-30`	none
+DATA-068	DATA	EXTERNAL	Replaced Blizzard achievement UI functions (addon.OverwriteFunctions)	`Gui/BlizzardOverrides.lua:32-144`	none
+DATA-069	DATA	EXTERNAL	API polyfills (addon.LoadBlizzardApiChanges)	`Gui/BlizzardOverrides.lua:146-187`	none
+DATA-070	DATA	EXTERNAL	Blizzard hooks (addon.HookFunctions)	`Gui/BlizzardOverrides.lua:189-234`	none
+DATA-071	DATA	EXTERNAL	Blizzard category button OnLeave hook	`Gui/BlizzardOverrides.lua:17-30`	none
+DATA-072	DATA	UI	addon.Gui.BrowsingHistory.Frame	`Gui/BrowsingHistory/BrowsingHistory.lua:94-103`	none
+DATA-073	DATA	UI	Browsing history buttons	`Gui/BrowsingHistory/BrowsingHistory.lua:5-88`, `Gui/BrowsingHistory/BrowsingHistory.lua:104-140` (created at `Gui/BrowsingHistory/BrowsingHistory.lua:107`, `Gui/BrowsingHistory/BrowsingHistory.lua:111`, `Gui/BrowsingHistory/BrowsingHistory.lua:114`), `Gui/BrowsingHistory/BrowsingHistory.xml:4-34`	none
+DATA-074	DATA	UI	KrowiAF_FloatingAchievementTooltip	`Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.xml:5-48`, `Gui/FloatingAchievementTooltip/FloatingAchievementTooltipMixin.lua:1-93`, `Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.lua:5-29`	none
+DATA-075	DATA	EXTERNAL	SetItemRef hook (floating achievement tooltip)	`Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.lua:31-34`	none
+DATA-076	DATA	RUNTIME	framesForClosing	`Gui/FramesForClosing.lua:21-43`	none
+DATA-077	DATA	EXTERNAL	Escape proxy (UISpecialFrames and KrowiAF_SpecialFrame hooks)	`Gui/FramesForClosing.lua:31-43`, `:68-74`	none
+DATA-078	DATA	UI	addon.Gui.Tabs	`Gui/Gui.lua:2-5`	DUPLICATE (the addon's own buttons are also in `addon.Tabs[t].Button`, `Gui/Gui.lua:128`)
+DATA-079	DATA	UI	addon.Gui.SubFrames	`Gui/Gui.lua:4`, `:58-70`	none
+DATA-080	DATA	RUNTIME	Default achievement window size snapshot	`Gui/Gui.lua:88-96`	none
+DATA-081	DATA	UI	Achievement window size (addon tabs vs Blizzard tabs)	`Gui/Gui.lua:139-159`, `:77-85`, `:97`, `:133`	none
+DATA-082	DATA	UI	KrowiAF_SavedData.RememberLastPosition	`Gui/Gui.lua:13-20`, `:443-457`; `Gui/MovableFrames.lua:45-57`; `Gui/TextFrame/TextFrameMixin.lua:53-61`	LEAK (the `TextFrame` key is saved but is a constant: it is overwritten with the centre on every show, `Gui/TextFrame/TextFrameMixin.lua:33-35`, and a drag never saves it because no `window.rememberPosition.textFrame` setting exists, `Gui/MovableFrames.lua:49-50`)
+DATA-083	DATA	EXTERNAL	Blizzard frame fields and globals written by the window load	`Gui/Gui.lua:46-56`, `:110`, `:197-198`	none
+DATA-084	DATA	EXTERNAL	Blizzard tab registration	`Gui/Gui.lua:22-34`	none
+DATA-085	DATA	STATIC	waterMarks	`Gui/Gui.lua:115-122`	none
+DATA-086	DATA	UI	Addon tab buttons (addon.Tabs[t].Button)	`Gui/Gui.lua:123-131`, `:36-44`	none
+DATA-087	DATA	EXTERNAL	Sub frame hooks (AchievementFrame_ShowSubFrame, comparison OnHide)	`Gui/Gui.lua:72-86`	none
+DATA-088	DATA	RUNTIME	resetViewLock / firstTimeLatch	`Gui/Gui.lua:172-224`	none
+DATA-089	DATA	UI	Tab strip layout	`Gui/Gui.lua:226-273`	none
+DATA-090	DATA	RUNTIME	needsCleanup	`Gui/Gui.lua:384-402`	none
+DATA-091	DATA	PERSISTED	KrowiAF_SavedData.FirstTimeSetUp	`Gui/Gui.lua:392-398`, `:407`, `:423-436`	none
+DATA-092	DATA	EXTERNAL	Y key binding move (bindings / game model)	`Gui/Gui.lua:404-441`	none
+DATA-093	DATA	UI	KrowiAF_CheckButton_Template	`Gui/Gui.xml:2-8`	none
+DATA-094	DATA	EXTERNAL	Movable / static window scripts (addon.MakeMovable, MakeWindowStatic)	`Gui/MovableFrames.lua:3-67`	none
+DATA-095	DATA	STATIC	Pet battle link menu section	`Gui/PetBattleLinks/MenuEntry.lua:6-7`, `:11-13`, `:92-95`	none
+DATA-096	DATA	RUNTIME	menuBuilder (pet battle links)	`Gui/PetBattleLinks/MenuEntry.lua:23`, `:92-93`	none
+DATA-097	DATA	RUNTIME	sidePanels	`Gui/SidePanels.lua:9`, `:42-73`	none
+DATA-098	DATA	RUNTIME	hookedOwners	`Gui/SidePanels.lua:27-38`	none
+DATA-099	DATA	UI	Side panel placement fields	`Gui/SidePanels.lua:12-73`	none
+DATA-100	DATA	UI	KrowiAF_TextFrame	`Gui/TextFrame/TextFrame.lua:11-25`, `Gui/TextFrame/TextFrame.lua:33-77` (the box frame, edit box and scroll bar made at `Gui/TextFrame/TextFrame.lua:56`, `Gui/TextFrame/TextFrame.lua:63`, `Gui/TextFrame/TextFrame.lua:66`), `Gui/TextFrame/TextFrame.xml:5-25`, `Gui/TextFrame/TextFrameMixin.lua:11-60`	none
+DATA-101	DATA	RUNTIME	button1OnClickFunc	`Gui/TextFrame/TextFrameMixin.lua:6-9`, `:44-50`	none
+DATA-102	DATA	RUNTIME	ReadOnlyText	`Gui/TextFrame/TextFrame.lua:21`, `Gui/TextFrame/TextFrameMixin.lua:26-30`, `:38`	none
+DATA-103	DATA	STATIC	backdrop (text box)	`Gui/TextFrame/TextFrame.lua:33-37`	none
+DATA-104	DATA	RUNTIME	addon.WorldMapButtons	`Gui/WorldMapButton/WorldMapButton.lua:5`	UNCLEAR (Hypothesis: unused handle) ; DUPLICATE (of `LibStub("Krowi_WorldMapButtons-1.4")`, `Gui/WorldMapButton/WorldMapButton.lua:22`)
+DATA-105	DATA	STATIC	strataAbove	`Gui/WorldMapButton/WorldMapButton.lua:11-12`	none
+DATA-106	DATA	UI	World map button (addon.Gui.WorldMapButton)	`Gui/WorldMapButton/WorldMapButton.lua:21-30`, `Gui/WorldMapButton/WorldMapButton.xml:5-67`, `Gui/WorldMapButton/WorldMapButtonMixin.lua:1-123`	none
+DATA-107	DATA	EXTERNAL	WorldMapFrame strata hook	`Gui/WorldMapButton/WorldMapButton.lua:14-30`	none
+WIN-001	WIN	UI	KrowiAF_AchievementButton_Template (+ _Small, _Normal, _Light)	`Gui/WindowFrames/AchievementButton/AchievementButton.xml:12-332`, `Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-86`	none
+WIN-002	WIN	UI	AchievementPointsFontHighlight, AchievementPointsFontHighlightSmall	`Gui/WindowFrames/AchievementButton/AchievementButton.xml:5-10`	none
+WIN-003	WIN	UI	KrowiAF_AchievementButtonExtraIcon_Template and row.ExtraIcons	`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIcon.xml:4-16`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:5-60`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconMixin.lua:1-30`	none
+WIN-004	WIN	STATIC	Row extra icon kinds (order and rules)	`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:62-232`	UNCLEAR (Hypothesis: 1514 and 1640 are the event ids of the two Timerunning/Remix events; no comment or name in the code says so)
+WIN-005	WIN	STATIC	Saturation styles (row header and border looks)	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:6-65`	none
+WIN-006	WIN	UI	Tracked check button (row.Tracked, KrowiAF_AchievementButtonTrackedMixin)	`Gui/WindowFrames/AchievementButton/AchievementButton.xml:281-307`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:67-90`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-201`	none
+WIN-007	WIN	EXTERNAL	Row click and modifier-click actions	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:107-180`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:262-264`	none
+WIN-008	WIN	RUNTIME	Achievement row per-instance state	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-685`, `Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-86`	none
+WIN-009	WIN	RUNTIME	Achievement display cache fields (achievement.IsTracked, IsCompleted, IsAccountWide)	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:185-187`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:463`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:475`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:484`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:539`	DUPLICATE (of the game's `IsTrackedAchievement` and `GetAchievementInfo` completed/flags, read live at `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:560` and `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:564`)
+WIN-010	WIN	EXTERNAL	Achievement row events	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:206-245`	none
+WIN-011	WIN	RUNTIME	cachedWidthDisplayObjectives	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:283`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:300`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:310`	none
+WIN-012	WIN	EXTERNAL	Track toggle calls (ToggleTracking)	`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:655-685`	none
+WIN-013	WIN	EXTERNAL	TrackingSlots game source (game, source)	`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:12-88`	none
+WIN-014	WIN	UI	Classic header shims (AchievementFrameHeaderLeftDDLInset, AchievementFrame.Header fields)	`Gui/WindowFrames/AchievementFrameHeader.lua:5-23`	none
+WIN-015	WIN	UI	KrowiAF_AchievementFrameHeaderButton (points tooltip)	`Gui/WindowFrames/AchievementFrameHeader.lua:66-136`	none
+WIN-016	WIN	RUNTIME	sortFuncs (points tooltip comparison chain)	`Gui/WindowFrames/AchievementFrameHeader.lua:25-64`	none
+WIN-017	WIN	UI	Header placement (header:AnchorHeader)	`Gui/WindowFrames/AchievementFrameHeader.lua:138-150`	none
+WIN-018	WIN	STATIC	headerSortPriorities	`Gui/WindowFrames/AchievementFrameHeader.lua:158-164`	none
+WIN-019	WIN	SETTING	Points tooltip sort priority (options Priority1..Priority5)	`Gui/WindowFrames/AchievementFrameHeader.lua:166-196`	none
+WIN-020	WIN	SETTING	Points tooltip reverse sort per slot (options Reverse1..Reverse5)	`Gui/WindowFrames/AchievementFrameHeader.lua:201-207`	none
+WIN-021	WIN	EXTERNAL	Header points text hook (processHook, Points:SetText)	`Gui/WindowFrames/AchievementFrameHeader.lua:215-243`	none
+WIN-022	WIN	UI	KrowiAF_AchievementFrameTab_Template (AchievementFrameTab<N> buttons)	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButton.xml:4-8`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:47-91`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:1-40`	none
+WIN-023	WIN	UI	addon.Gui.SelectedTab	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:97-115`	none
+WIN-024	WIN	UI	Per-tab selection (tab.SelectedCategory, SelectedAchievement, Extend, CategoryScrollPercentage)	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:23-26`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:53-57`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:54-66`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:57-65`	UNCLEAR (`CategoryScrollPercentage` is read at `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:62-63` but no writer was found in the shipped tree; Hypothesis: left over from a removed remember-the-category-scroll feature, so `RestoreScrollPosition` never acts)
+WIN-025	WIN	RUNTIME	Tab button copies (tab.Filters, tab.Categories)	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:54-58`	DUPLICATE (of `addon.Tabs[t].Filters`, `Filters.lua:137`, `Filters.lua:149`, and `addon.Tabs[t].Categories`, `Api/CategoryDataApi.lua:7`)
+WIN-026	WIN	RUNTIME	ourTabs	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:5`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:61`	none
+WIN-027	WIN	RUNTIME	Tab click mode (onClick, hooksInstalled)	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:6-7`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:17-45`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:65-70`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:93-95`	none
+WIN-028	WIN	EXTERNAL	Blizzard tab hooks	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:68-87`	none
+WIN-029	WIN	EXTERNAL	Global AchievementFrameTab_OnClick reset	`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:42`	none
+WIN-030	WIN	UI	KrowiAF_AchievementsFrame (achievements list)	`Gui/WindowFrames/AchievementsFrame/AchievementsFrame.lua:5-14`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.xml:5-54`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:5-38`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:82-93`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:107-119`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:179-218`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:228-244`	none
+WIN-031	WIN	RUNTIME	Achievement list selection (SelectionBehavior, ScrollBoxSelectionChanged)	`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:40-80`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:246-250`	none
+WIN-032	WIN	EXTERNAL	Achievement list refresh triggers (AchievementFrame_ForceUpdate hook, ACHIEVEMENT_EARNED)	`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:90-100`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:123`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:148`	none
+WIN-033	WIN	RUNTIME	cachedCategory, cachedAchievements (filtered list cache)	`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:102`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:151-177`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:200-205`	none
+WIN-034	WIN	RUNTIME	updateOnNextShow (and addon.AchievementEarnedUpdateAchievementsFrameOnNextShow)	`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:121-127`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:268-277`	none
+WIN-035	WIN	RUNTIME	highlightedButton	`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:187`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:214-226`	none
+WIN-036	WIN	UI	KrowiAF_AchievementsFrameLight_Template (light achievement lists)	`Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLight.xml:4-33`, `Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:6-37`, `Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:45-82`	none
+WIN-037	WIN	RUNTIME	refreshAchievements, alwaysHideBorder (light list file-locals)	`Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:5`, `Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:39-55`, `Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:78`	none
+WIN-038	WIN	UI	KrowiAF_AchievementsObjectives (objectives of the selected row)	`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua:5-8`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.xml:142-149`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:284-327`	none
+WIN-039	WIN	RUNTIME	Objectives frame state (Id, Mode, IsDisplaying, LastHeight, Completed, FontHeight, RefreshOnNextShow, pools)	`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:25-139`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:286-325`	none
+WIN-040	WIN	EXTERNAL	Objectives CRITERIA_UPDATE	`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:40`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:45-72`	none
+WIN-041	WIN	UI	Criteria templates (KrowiAF_TextCriteria_Template, KrowiAF_MiniAchievement_Template, KrowiAF_MetaCriteria_Template)	`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.xml:5-140`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:1-23`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:97-139`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:141-454`	none
+WIN-042	WIN	STATIC	Objectives layout constants and file-locals	`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:33-36`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:141`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:223`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:296-400`	none
+WIN-043	WIN	UI	KrowiAF_CategoriesFrame (categories tree)	`Gui/WindowFrames/CategoriesFrame/CategoriesFrame.lua:5-12`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrame.xml:5-28`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:5-44`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:67-80`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:105-111`	none
+WIN-044	WIN	EXTERNAL	Categories ACHIEVEMENT_EARNED	`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:46-55`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:68`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:77`	none
+WIN-045	WIN	UI	Category tree expansion (category.NotHidden, category.NotCollapsed)	`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:143-227`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:241-267`	none
+WIN-046	WIN	RUNTIME	Displayed categories and their counts (KrowiAF_CategoriesFrameMixin:Update)	`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:82-141`	none
+WIN-047	WIN	UI	KrowiAF_CategoryButton_Template (category rows)	`Gui/WindowFrames/CategoryButton/CategoryButton.xml:4-69`, `Gui/WindowFrames/CategoryButton/CategoryButtonMixin.lua:1-86`	none
+WIN-048	WIN	UI	KrowiAF_AchievementFrameFilterButton	`Gui/WindowFrames/FilterButton/FilterButton.lua:5-25`, `Gui/WindowFrames/FilterButton/FilterButtonModern.xml:7-23`, `Gui/WindowFrames/FilterButton/FilterButtonClassic.xml:7-25`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:8-66`	none
+WIN-049	WIN	UI	Filter menu (menuBuilder "KAF_FILTERS" and its structure)	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:16-39`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:157-256`	none
+WIN-050	WIN	RUNTIME	Filter redraw debounce (KAF_FilterRefresh)	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:88-94`	none
+WIN-051	WIN	SETTING	Filter: Merge Small Categories	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:219`	none
+WIN-052	WIN	SETTING	Filter: Completed	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:159`	none
+WIN-053	WIN	SETTING	Filter: Not Completed	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:160`	none
+WIN-054	WIN	SETTING	Filter: Past Obtainable	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:161`	none
+WIN-055	WIN	SETTING	Filter: Current Obtainable	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:162`	none
+WIN-056	WIN	SETTING	Filter: Future Obtainable	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:163`	none
+WIN-057	WIN	SETTING	Filter: Has Reward (Yes / No)	`Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:41-44`, `Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:75-94`	none
+WIN-058	WIN	SETTING	Filter: reward types (RewardType[n])	`Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:16-64`, `Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:75-94`	none
+WIN-059	WIN	SETTING	Filter: Version (BuildVersion[id])	`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:71-202`	none
+WIN-060	WIN	SETTING	Filter: Faction (Neutral / Alliance / Horde)	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:137-142`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:169-175`	none
+WIN-061	WIN	SETTING	Filter: Realm First!	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:177`	none
+WIN-062	WIN	SETTING	Filter: Feats of Strength	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:178`	none
+WIN-063	WIN	SETTING	Filter: PvP	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:179`	none
+WIN-064	WIN	SETTING	Filter: Collapse Chain	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:180`	none
+WIN-065	WIN	SETTING	Filter: Tracking	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:181-183`	none
+WIN-066	WIN	SETTING	Filter: Excluded	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:184`	none
+WIN-067	WIN	SETTING	Filter: Always Show Completed	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:185`	none
+WIN-068	WIN	SETTING	Filter: Sort By (Criteria, Reverse Sort)	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:189-201`	none
+WIN-069	WIN	SETTING	Filter: Earned By	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:120-133`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:225-229`	none
+WIN-070	WIN	SETTING	Filter: Show placeholders	`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:252-255`	none
+WIN-071	WIN	STATIC	rewardTypeSpecialCases	`Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:6-12`	none
+WIN-072	WIN	RUNTIME	cachedRewardItems	`Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:14`, `Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:36-64`	none
+WIN-073	WIN	RUNTIME	versionNodes (Version submenu tree)	`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:5-69`	none
+WIN-074	WIN	UI	KrowiAF_SearchBoxFrame (search box)	`Gui/WindowFrames/Search/Search.lua:5-23`, `Gui/WindowFrames/Search/BoxFrame/BoxFrame.xml:5-17`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:45-84`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:334-340`	none
+WIN-075	WIN	RUNTIME	Search results and rules (KrowiAF_SearchBoxFrame.Results)	`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:104-248`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:291-314`	none
+WIN-076	WIN	RUNTIME	criteriaCache	`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:195-221`	none
+WIN-077	WIN	RUNTIME	achievement.Name (search name cache)	`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:129`	DUPLICATE (of `GetAchievementInfo(id)` name, asked again at `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:181`)
+WIN-078	WIN	RUNTIME	addon.SearchOptions.Changed	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:14`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:307`	none
+WIN-079	WIN	UI	KrowiAF_SearchOptionsMenuButton (search options menu)	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButton.xml:4-20`, `Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:1-43`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:5-10`	none
+WIN-080	WIN	SETTING	Search option: Search Ids (#)	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:27`	none
+WIN-081	WIN	SETTING	Search option: Search Names	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:28`	none
+WIN-082	WIN	SETTING	Search option: Search Descriptions	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:29`	none
+WIN-083	WIN	SETTING	Search option: Search Criteria (@)	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:30`	none
+WIN-084	WIN	SETTING	Search option: Search Rewards	`Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:31`	none
+WIN-085	WIN	UI	KrowiAF_SearchPreviewContainer (search preview)	`Gui/WindowFrames/Search/PreviewContainer/PreviewContainer.xml:4-89`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:48-57`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:12-36`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:250-289`	none
+WIN-086	WIN	UI	KrowiAF_SearchPreviewButton_Template (preview rows)	`Gui/WindowFrames/Search/PreviewButton/PreviewButton.xml:4-49`, `Gui/WindowFrames/Search/PreviewButton/PreviewButtonMixin.lua:1-32`	none
+WIN-087	WIN	RUNTIME	Preview keyboard selection (IsSelected)	`Gui/WindowFrames/Search/PreviewButton/PreviewButtonMixin.lua:19-32`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:59-107`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:325-332`	none
+WIN-088	WIN	UI	ShowFullSearchResultsButton ("show all results")	`Gui/WindowFrames/Search/PreviewContainer/PreviewContainer.xml:55-84`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:3-46`	none
+WIN-089	WIN	RUNTIME	Search Results special category contents	`Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:5-18`	none
+WIN-090	WIN	UI	KrowiAF_SearchResultsFrame (full results frame)	`Gui/WindowFrames/Search/ResultsFrame/ResultsFrame.xml:4-118`, `Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:1-71`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:38-43`	none
+WIN-091	WIN	RUNTIME	savedQuery, savedResults	`Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:58-71`	none
+WIN-092	WIN	UI	KrowiAF_SearchResultsButton_Template (full result rows)	`Gui/WindowFrames/Search/ResultsButton/ResultsButton.xml:4-54`, `Gui/WindowFrames/Search/ResultsButton/ResultsButtonMixin.lua:1-29`	none
+WIN-093	WIN	UI	KrowiAF_SummaryFrame (summary page)	`Gui/WindowFrames/SummaryFrame/SummaryFrame.lua:5-14`, `Gui/WindowFrames/SummaryFrame/SummaryFrame.xml:5-100`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:90-108`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:298-370`	none
+WIN-094	WIN	UI	Summary progress bars (TotalStatusBar, statusBars)	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:51-88`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:110-296`	none
+WIN-095	WIN	RUNTIME	Summary walk state (categoryIndex, categories, lastShown)	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:244-263`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:307-337`	none
+WIN-096	WIN	RUNTIME	buildAtLeastOnce	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-348`	none
+WIN-097	WIN	RUNTIME	updateAchievementsOnNextShow	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:350-370`	none
+WIN-098	WIN	EXTERNAL	Summary ACHIEVEMENT_EARNED (and addon.AchievementEarnedUpdateSummaryFrameOnNextShow)	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:96-108`	none
+WIN-099	WIN	STATIC	Summary bar look (textures and colours)	`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:5-61`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:110-195`	none
+GUI-001	GUI	RUNTIME	addon.Gui.Calendar	`Gui/AchievementCalendar/Calendar.lua:2-3`, `Gui/AchievementCalendar/MonthCursor.lua:2`	none
+GUI-002	GUI	UI	KrowiAF_AchievementFrameCalendarButton	`Gui/AchievementCalendar/Calendar.lua:5-36`	none
+GUI-003	GUI	EXTERNAL	AchievementFrame OnShow hook (calendar button date)	`Gui/AchievementCalendar/Calendar.lua:37-40`	none
+GUI-004	GUI	UI	KrowiAF_AchievementCalendarFrame	`Gui/AchievementCalendar/Calendar.lua:44-45`, `Gui/AchievementCalendar/Frame/Frame.xml:4-314`	none
+GUI-005	GUI	STATIC	darkFlag constants and darkDayTopTexCoords / darkDayBottomTexCoords	`Gui/AchievementCalendar/Frame/FrameMixin.lua:4-65`	none
+GUI-006	GUI	STATIC	KrowiAF_AchievementCalendarFrameMixin.MaxDaysPerMonth	`Gui/AchievementCalendar/Frame/FrameMixin.lua:98-100`	none
+GUI-007	GUI	UI	TodayFrame (pulsing today marker)	`Gui/AchievementCalendar/Frame/Frame.xml:234-264`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:67-78,328-336`	none
+GUI-008	GUI	UI	PrevMonthButton / NextMonthButton	`Gui/AchievementCalendar/Frame/Frame.xml:265-296`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:80-90,293-309`	none
+GUI-009	GUI	RUNTIME	MonthCursor month, year	`Gui/AchievementCalendar/MonthCursor.lua:8-38`	none
+GUI-010	GUI	RUNTIME	Calendar viewed month (ViewedMonth, ViewedYear) and dead lowercase fields	`Gui/AchievementCalendar/Frame/FrameMixin.lua:225-229,491-503`	UNCLEAR (Hypothesis: the lowercase `selectedMonth/selectedDay/selectedYear` set to nil in `OnLoad` are leftovers of an earlier naming; the live fields are `SelectedDay/SelectedMonth/SelectedYear` in GUI-011)
+GUI-011	GUI	UI	Calendar day selection and highlight state	`Gui/AchievementCalendar/Frame/FrameMixin.lua:102-166,174-182,209-214,338-352`	none
+GUI-012	GUI	UI	DayButtons (42 day cells) and KrowiAF_AchievementCalendarDayButton_Template	`Gui/AchievementCalendar/Frame/FrameMixin.lua:168-202`, `Gui/AchievementCalendar/DayButton/DayButton.xml:4-119`, `Gui/AchievementCalendar/DayButton/DayButtonMixin.lua:1-97`	none
+GUI-013	GUI	RUNTIME	Month totals (NumAchievements, TotalPoints) and the calendar's data query	`Gui/AchievementCalendar/Frame/FrameMixin.lua:461-489`	none
+GUI-014	GUI	PERSISTED	KrowiAF_SavedData.RememberLastPosition.Calendar (written by the calendar)	`Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`	LEAK (a default position is written into the saved variable: on first load, `SetFrameToLastPosition` finds no entry and calls `ResetPosition`, which saves `{150, -80}`, so a default and a remembered position look the same)
+GUI-015	GUI	UI	KrowiAF_AchievementCalendarFrameSideFrame	`Gui/AchievementCalendar/SideFrame/SideFrame.xml:4-40`, `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:1-47`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:204-215`	none
+GUI-016	GUI	RUNTIME	Calendar LockMonth flag and firstTimeOpen	`Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:15-24`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:244-255`	none
+GUI-017	GUI	EXTERNAL	Calendar ACHIEVEMENT_EARNED registration	`Gui/AchievementCalendar/Frame/FrameMixin.lua:232-260`	none
+GUI-018	GUI	UI	CalendarViewHolidayInfoTexture (global texture)	`Gui/AchievementCalendar/SideFrame/SideFrame.xml:7-14`	UNCLEAR (Hypothesis: left over from copying Blizzard's holiday-info frame XML; a grep of `wow-ui-source` found no current Blizzard use of this name, so it collides with nothing today, but it puts a global into `_G`)
+GUI-019	GUI	STATIC	addon.Gui.AchievementTooltip.Sections	`Gui/AchievementTooltip/AchievementTooltip.lua:2-5`, `Gui/AchievementTooltip/Files.xml:2-15`	none
+GUI-020	GUI	STATIC	Tooltip status icons and colours	`Gui/AchievementTooltip/AchievementTooltip.lua:7-36,61-71`	none
+GUI-021	GUI	UI	Achievement tooltip (Krowi_Tooltip content and anchor)	`Gui/AchievementTooltip/AchievementTooltip.lua:122-140`	none
+GUI-022	GUI	UI	Tooltip section NotObtainable	`Gui/AchievementTooltip/NotObtainable.lua:1-23`	none
+GUI-023	GUI	UI	Tooltip section BlizzardDefault (Earned by / Not earned by)	`Gui/AchievementTooltip/BlizzardDefault.lua:1-80`	none
+GUI-024	GUI	UI	Tooltip section AddedInVersion	`Gui/AchievementTooltip/AddedInVersion.lua:1-19`	UNCLEAR (Hypothesis: achievements the cache adds without curated data, through `addon.Data.AddAchievementIfNil` in `Data/AchievementCache.lua:13`, have no `BuildVersion`, and showing the current game version is meant as "new in this build")
+GUI-025	GUI	UI	Tooltip section Rewards	`Gui/AchievementTooltip/Rewards.lua:1-24`	none
+GUI-026	GUI	UI	Tooltip section PartOfAChain	`Gui/AchievementTooltip/PartOfAChain.lua:1-40`	none
+GUI-027	GUI	UI	Tooltip section RequiredFor	`Gui/AchievementTooltip/RequiredFor.lua:1-18`	none
+GUI-028	GUI	UI	Tooltip section OtherFaction	`Gui/AchievementTooltip/OtherFaction.lua:1-30`	none
+GUI-029	GUI	UI	Tooltip section Objectives	`Gui/AchievementTooltip/Objectives.lua:1-23`	none
+GUI-030	GUI	UI	Tooltip section TransmogObjectives	`Gui/AchievementTooltip/TransmogObjectives.lua:28-239`	none
+GUI-031	GUI	EXTERNAL	TransmogObjectives coroutine and item-data listener	`Gui/AchievementTooltip/TransmogObjectives.lua:5-26,28,198,223-230`	none
+GUI-032	GUI	UI	Tooltip section MostProgress (and sortFuncs)	`Gui/AchievementTooltip/MostProgress.lua:1-155`	UNCLEAR (Hypothesis: `addon.L[character.Faction]` (`:111`) indexes the locale table with the numeric faction enum, `Data/SavedData/CharacterData.lua:17`, `Api/AchievementDataApi.lua:4-7`, so the faction text is whatever the locale table returns for a number key and not "Alliance" or "Horde"; BlizzardDefault uses a name function, `BlizzardDefault.lua:9-17`)
+GUI-033	GUI	UI	Tooltip section Guide	`Gui/AchievementTooltip/Guide.lua:1-17`	none
+GUI-034	GUI	UI	Tooltip section DebugInfo (and infoNames)	`Gui/AchievementTooltip/DebugInfo.lua:1-30`	none
+GUI-035	GUI	EXTERNAL	Collections loader (loadHelper, ADDON_LOADED Blizzard_Collections)	`Gui/Collections/Collections.lua:3-4`, `Gui/Collections/Collections.lua:50-75` (handler set as `OnEvent` at `Gui/Collections/Collections.lua:74`)	UNCLEAR (Hypothesis: an unfinished experimental "achievements in the Collections journal" view, parked by commenting out its include)
+GUI-036	GUI	EXTERNAL	Collections journal Achievements tab and CollectionsJournal_SetTab hook	`Gui/Collections/Collections.lua:6-44`	none
+GUI-037	GUI	UI	KrowiAF_Collections_AchievementFrame	`Gui/Collections/Collections.lua:46-48`, `Gui/Collections/AchievementFrame/AchievementFrame.xml:5-278`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:90-172`	DUPLICATE (the `waterMarks` list, `AchievementFrameMixin.lua:93-100`, repeats `Gui/Gui.lua:115-122`)
+GUI-038	GUI	UI	KrowiAF_Collections_CategoriesFrameMixin	`Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:3-88`	DUPLICATE (the visible-category rule mirrors the main categories frame; this slice does not establish where that lives)
+GUI-039	GUI	STATIC	addon.Gui.Guide (DetailSeparator and constants)	`Gui/Guide/Guide.lua:2-14,59-62`	none
+GUI-040	GUI	RUNTIME	Guide NPC name cache (npcNames)	`Gui/Guide/Guide.lua:269-311`	none
+GUI-041	GUI	EXTERNAL	Guide game-API reads	`Gui/Guide/Guide.lua:28-30,97-148,205-236,253-267,321-344`	none
+GUI-042	GUI	RUNTIME	Guide line list (guide.GetLines result)	`Gui/Guide/Guide.lua:17-25,150-203,238-243,313-350`	none
+GUI-043	GUI	UI	Guide content layout (Content constants, pools, GuideBlock)	`Gui/Guide/Content.lua:13-21`, `Gui/Guide/Content.lua:23-38`, `Gui/Guide/Content.lua:40-108` (pool element factories: the icon and link action buttons at `Gui/Guide/Content.lua:87` and `Gui/Guide/Content.lua:97`), `Gui/Guide/Content.lua:155-237` (the `GuideBlock` frame at `Gui/Guide/Content.lua:221`)	none
+GUI-044	GUI	UI	KrowiAF_GuidePanel	`Gui/Guide/Panel.lua:1-137`	none
+GUI-045	GUI	EXTERNAL	Guide panel combat events and OnUpdate	`Gui/Guide/Panel.lua:22-37,68-71`	none
+GUI-046	GUI	RUNTIME	Guide waypoint actions and providers	`Gui/Guide/Waypoint.lua:10-110`	none
+GUI-047	GUI	EXTERNAL	Guide waypoint placement calls (map pin, super-track, TomTom)	`Gui/Guide/Waypoint.lua:12-14,28-60`	none
+GUI-048	GUI	UI	Guide right-click menu entry (addon.Gui.Guide.MenuEntry)	`Gui/Guide/MenuEntry.lua:1-51`	none
+GUI-049	GUI	STATIC	Map Verifier range defaults	`Gui/MapVerifier/MapVerifierMixin.lua:8-9`	none
+GUI-050	GUI	STATIC	Map Verifier verdicts (verdictColors, verdictDisplayNames, skipLike, verdictRows)	`Gui/MapVerifier/MapVerifierMixin.lua:11-51`	none
+GUI-051	GUI	STATIC	Map Verifier mapTypeNames	`Gui/MapVerifier/MapVerifierMixin.lua:35-43`	none
+GUI-052	GUI	STATIC	Map Verifier expansions (expansionColors, expansionRows)	`Gui/MapVerifier/MapVerifierMixin.lua:53-73`	none
+GUI-053	GUI	PERSISTED	KrowiAF_MapVerifier	`Gui/MapVerifier/MapVerifierMixin.lua:77-90`; declared in `Krowi_AchievementFilter.toc:7`	none
+GUI-054	GUI	RUNTIME	Map Verifier valid-id cache (validIds, cachedRangeStart, cachedRangeEnd)	`Gui/MapVerifier/MapVerifierMixin.lua:94-110`	none
+GUI-055	GUI	STATIC	Map Verifier CSV format (CSV_COLUMNS, export, import)	`Gui/MapVerifier/MapVerifierMixin.lua:378-647`	none
+GUI-056	GUI	UI	KrowiAF_MapVerifierFrame	`Gui/MapVerifier/MapVerifier.xml:4-13`, `Gui/MapVerifier/MapVerifierMixin.lua:180-181`, `Gui/MapVerifier/MapVerifierMixin.lua:650-1281` (among the controls: the parent-override edit box and its Set button at `Gui/MapVerifier/MapVerifierMixin.lua:695` and `Gui/MapVerifier/MapVerifierMixin.lua:702`, Import and Export at `Gui/MapVerifier/MapVerifierMixin.lua:1234` and `Gui/MapVerifier/MapVerifierMixin.lua:1244`)	UNCLEAR (Hypothesis: "Pin to ID" / "Link to Pin", `:900-949`, is a second copy of the Link button's code, `:745-781`, kept for a workflow of pasting an id from a map pin; it writes the same `Links` table)
+GUI-057	GUI	UI	Map Verifier mode check buttons	`Gui/MapVerifier/MapVerifierMixin.lua:1035-1081`	none
+GUI-058	GUI	EXTERNAL	StaticPopupDialogs["KrowiAF_ConfirmMapVerifierImport"] and the import confirmation	`Gui/MapVerifier/MapVerifierMixin.lua:590-610`	none
+GUI-059	GUI	EXTERNAL	Map Verifier world map control	`Gui/MapVerifier/MapVerifierMixin.lua:323-325,1105-1115`	none
+ER-001	ER	UI	KrowiAF_EventReminderAlertFrame_Small_OnLoad / KrowiAF_EventReminderAlertFrame_Normal_OnLoad	`Features/EventReminders/AlertFrame/AlertFrame.lua:3-33`	none
+ER-002	ER	UI	KrowiAF_EventReminderAlertFrame_Template / _Normal_Template / _Small_Template	`Features/EventReminders/AlertFrame/AlertFrame.xml:5-131`	none
+ER-003	ER	UI	KrowiAF_EventReminderAlertFrameMixin (per pop-up frame state: Event, TimeSinceLastUpdate, duration)	`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:3-86`	none
+ER-004	ER	UI	addon.EventReminders.ShowCategory (temporary category note)	`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:21-37`	none
+ER-005	ER	STATIC	blizzardX / blizzardY / blizzardSpacing	`Features/EventReminders/AlertSystem.lua:17-18`	DUPLICATE (the same numbers are the defaults of `eventReminders.popUps.offsetX` 0, `eventReminders.popUps.offsetY` 128 and `eventReminders.popUps.spacing` 10, `Features/EventReminders/Options.lua:45,46,62`)
+ER-006	ER	RUNTIME	placedX / placedY	`Features/EventReminders/AlertSystem.lua:19`	DUPLICATE (copy of `eventReminders.popUps.offsetX`/`offsetY` at the moment they were applied, `Features/EventReminders/Options.lua:45-46`)
+ER-007	ER	RUNTIME	restacked	`Features/EventReminders/AlertSystem.lua:20`	none
+ER-008	ER	STATIC	eventReminderAlertSystem.Triggers (triggers)	`Features/EventReminders/AlertSystem.lua:38-47`	none
+ER-009	ER	UI	eventReminderAlertSystem.Holder (the pop-ups' own alert container)	`Features/EventReminders/AlertSystem.lua:217-224`	none
+ER-010	ER	RUNTIME	eventReminderAlertSystem.Template	`Features/EventReminders/AlertSystem.lua:225`	DUPLICATE (derived from `eventReminders.compact`, `Features/EventReminders/Options.lua:37`)
+ER-011	ER	UI	eventReminderAlertSystem.SubSystem	`Features/EventReminders/AlertSystem.lua:226-227`	none
+ER-012	ER	UI	eventReminderAlertSystem.FollowSubSystem	`Features/EventReminders/AlertSystem.lua:242-250`	none
+ER-013	ER	RUNTIME	eventReminderAlertSystem.Following	`Features/EventReminders/AlertSystem.lua:145-161`	none
+ER-014	ER	RUNTIME	eventReminderAlertSystem.AppliesTo	`Features/EventReminders/AlertSystem.lua:192`	DUPLICATE (copy of setting `eventReminders.popUps.appliesTo`, `Features/EventReminders/Options.lua:41`)
+ER-015	ER	EXTERNAL	AlertFrame hooks and AlertFrame placement	`Features/EventReminders/AlertSystem.lua:194-195`, `Features/EventReminders/AlertSystem.lua:228-237`	none
+ER-016	ER	STATIC	placeholderTypes	`Features/EventReminders/AlertSystem.lua:300-304`	none
+ER-017	ER	RUNTIME	eventReminderAlertSystem.LocalizeDateNames (gameLocale, firstThreeCharacters)	`Features/EventReminders/AlertSystem.lua:331-345`	none
+ER-018	ER	PERSISTED	KrowiAF_SavedData.ActiveEventPopUpsShown	`Features/EventReminders/AlertSystem.lua:460-478`, `Features/EventReminders/AlertSystem.lua:731`	LEAK (session state saved: it is replaced by `{}` on every login and reload before the reminders read it (`Features/EventReminders/AlertSystem.lua:731`), so the saved copy is never read in a normal flow)
+ER-019	ER	PERSISTED	KrowiAF_SavedData.ActiveEventChatMessagesShown	`Features/EventReminders/AlertSystem.lua:486-512`, `Features/EventReminders/AlertSystem.lua:732`	LEAK (session state saved; wiped at every login and reload, `Features/EventReminders/AlertSystem.lua:732`)
+ER-020	ER	STATIC	placeholderEpoch	`Features/EventReminders/AlertSystem.lua:459`	none
+ER-021	ER	RUNTIME	eventReminderAlertSystem.Print	`Features/EventReminders/AlertSystem.lua:482-484`	none
+ER-022	ER	RUNTIME	printOnceActiveEvents / printOnceUpcomingCalendarEvents	`Features/EventReminders/AlertSystem.lua:486`, `Features/EventReminders/AlertSystem.lua:555`	none
+ER-023	ER	PERSISTED	KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown	`Features/EventReminders/AlertSystem.lua:536-553`, `Features/EventReminders/AlertSystem.lua:761`	LEAK (session state saved: wiped on every login/reload before use; when upcoming reminders are off at login it is not wiped and keeps last session's records (`Features/EventReminders/AlertSystem.lua:757-762`))
+ER-024	ER	PERSISTED	KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown	`Features/EventReminders/AlertSystem.lua:556-575`, `Features/EventReminders/AlertSystem.lua:762`	LEAK (session state saved; wiped on every login/reload, `Features/EventReminders/AlertSystem.lua:762`)
+ER-025	ER	RUNTIME	refreshCallbacks	`Features/EventReminders/AlertSystem.lua:600`	none
+ER-026	ER	RUNTIME	refreshTicker / lastRefreshInterval	`Features/EventReminders/AlertSystem.lua:602-603`, `Features/EventReminders/AlertSystem.lua:642-653`	none
+ER-027	ER	RUNTIME	refreshStartReasons	`Features/EventReminders/AlertSystem.lua:605-608`	none
+ER-028	ER	STATIC	timers / computed (widget event timers)	`Features/EventReminders/Data/CustomWidgetEventTimers.lua:4`, `Features/EventReminders/Data/CustomWidgetEventTimers.lua:26`, `Features/EventReminders/Data/CustomWidgetEventTimers.lua:52-55`	DUPLICATE (id 4731 also hard-coded as a timeline lane, `Features/EventReminders/Timeline/Timeline.lua:210`, and as a data row, `DataAddons/Retail/10_Dragonflight/EventData.lua:72`)
+ER-029	ER	STATIC	feastInterval / feastLength / feastOffsets	`Features/EventReminders/Data/CustomWidgetEventTimers.lua:24-25`	none
+ER-030	ER	STATIC	minutesAbbr / secondsAbbr / dMinutes / dSeconds	`Features/EventReminders/Data/CustomWorldEventTimers.lua:6-9`	UNCLEAR (Hypothesis: `dMinutes`/`dSeconds` are leftovers of a longer text format and are dead code)
+ER-031	ER	STATIC	timers (world event widget timers)	`Features/EventReminders/Data/CustomWorldEventTimers.lua:4`, `Features/EventReminders/Data/CustomWorldEventTimers.lua:30-93`	none
+ER-032	ER	EXTERNAL	CalendarFrame Show/Hide hooks	`Features/EventReminders/Data/EventData.lua:17-24`	none
+ER-033	ER	RUNTIME	stopCalendarEventsRefresh	`Features/EventReminders/Data/EventData.lua:16`	none
+ER-034	ER	RUNTIME	upcomingCalendarEvents	`Features/EventReminders/Data/EventData.lua:26-47`	none
+ER-035	ER	RUNTIME	activeEvents	`Features/EventReminders/Data/EventData.lua:49`, `Features/EventReminders/Data/EventData.lua:213-230`	none
+ER-036	ER	RUNTIME	event.EventDetails / event._EventDetails	`Features/EventReminders/Data/EventData.lua:11-14`, `Features/EventReminders/Data/EventData.lua:60-68`, `Features/EventReminders/Data/EventData.lua:76-202`	DUPLICATE (start/end copied from the scheduler cache ER-050 or computed from the fixed schedules; calendar details are the core cache's own occurrence object, `Data/EventData.lua:55-57`)
+ER-037	ER	RUNTIME	event.UpcomingEventDetails	`Features/EventReminders/Data/EventData.lua:36-41`	DUPLICATE (a reference to the core cache's occurrence, `Data/EventData.lua:55-57`)
+ER-038	ER	EXTERNAL	Active-event reads from POIs and widgets	`Features/EventReminders/Data/EventData.lua:131-133`, `Features/EventReminders/Data/EventData.lua:151-202`	none
+ER-039	ER	STATIC	runEvery / keep / tolerance / regionNames / shownPerFamily	`Features/EventReminders/Data/EventObserver.lua:14-16`, `Features/EventReminders/Data/EventObserver.lua:249-250`	none
+ER-040	ER	EXTERNAL	game (watcher's source seam)	`Features/EventReminders/Data/EventObserver.lua:20-28`	none
+ER-041	ER	PERSISTED	KrowiAF_SavedData.EventObservations	`Features/EventReminders/Data/EventObserver.lua:29-40`, `Features/EventReminders/Data/EventObserver.lua:74-83`, `Features/EventReminders/Data/EventObserver.lua:137-200`	none
+ER-042	ER	RUNTIME	present	`Features/EventReminders/Data/EventObserver.lua:30`	none
+ER-043	ER	RUNTIME	watched (watcher's list)	`Features/EventReminders/Data/EventObserver.lua:31`, `Features/EventReminders/Data/EventObserver.lua:42-72`	none
+ER-044	ER	RUNTIME	ticker (watcher)	`Features/EventReminders/Data/EventObserver.lua:32`, `Features/EventReminders/Data/EventObserver.lua:238-244`	none
+ER-045	ER	UI	eventObserver.DataManagerTab	`Features/EventReminders/Data/EventObserver.lua:305`	none
+ER-046	ER	RUNTIME	watcher test seams (store override, gamePresent)	`Features/EventReminders/Data/EventObserver.lua:311-327`	none
+ER-047	ER	STATIC	lowWater / requestEvery	`Features/EventReminders/Data/EventScheduler.lua:13-14`	none
+ER-048	ER	EXTERNAL	game (scheduler's source seam)	`Features/EventReminders/Data/EventScheduler.lua:18-32`	none
+ER-049	ER	RUNTIME	watched (scheduler's set)	`Features/EventReminders/Data/EventScheduler.lua:34`, `Features/EventReminders/Data/EventScheduler.lua:57-72`	none
+ER-050	ER	RUNTIME	starts / ends / cursors	`Features/EventReminders/Data/EventScheduler.lua:35`	none
+ER-051	ER	RUNTIME	names (scheduler POI names)	`Features/EventReminders/Data/EventScheduler.lua:35`, `Features/EventReminders/Data/EventScheduler.lua:275-282`	none
+ER-052	ER	RUNTIME	seenKeys	`Features/EventReminders/Data/EventScheduler.lua:36`	none
+ER-053	ER	RUNTIME	unlisted	`Features/EventReminders/Data/EventScheduler.lua:37`	none
+ER-054	ER	RUNTIME	pendingSince / lastAttempt	`Features/EventReminders/Data/EventScheduler.lua:38-39`	none
+ER-055	ER	RUNTIME	inSchedulerCall / stopped	`Features/EventReminders/Data/EventScheduler.lua:40-41`	none
+ER-056	ER	RUNTIME	others / keepOthers	`Features/EventReminders/Data/EventScheduler.lua:43-44`	none
+ER-057	ER	EXTERNAL	listener (scheduler events frame)	`Features/EventReminders/Data/EventScheduler.lua:48-55`, `Features/EventReminders/Data/EventScheduler.lua:223-241`	none
+ER-058	ER	RUNTIME	scheduler test seams (testing, source swap, gameStopped, gameKeepOthers)	`Features/EventReminders/Data/EventScheduler.lua:42`, `Features/EventReminders/Data/EventScheduler.lua:345-402`	none
+ER-059	ER	STATIC	week / halfWeek	`Features/EventReminders/Data/EventSchedules.lua:15`	DUPLICATE (`week` also defined in `Features/EventReminders/Timeline/Timeline.lua:15`)
+ER-060	ER	EXTERNAL	game (fixed schedules' source seam)	`Features/EventReminders/Data/EventSchedules.lua:19-26`	none
+ER-061	ER	RUNTIME	byEvent	`Features/EventReminders/Data/EventSchedules.lua:28-47`	none
+ER-062	ER	RUNTIME	family.Key / family.Definition (written onto KrowiAF.EventSchedules)	`Features/EventReminders/Data/EventSchedules.lua:36`, `Features/EventReminders/Data/EventSchedules.lua:60-81`	DUPLICATE (`Key` repeats the table key of `KrowiAF.EventSchedules`, written in three places; `Definition` is also saved per learned entry, ER-041)
+ER-063	ER	UI	Per-event toggle rows (Reminder events section)	`Features/EventReminders/EventOptions.lua:9-119`	none
+ER-064	ER	EXTERNAL	KrowiAF.InjectEventDataDynamicOptions / KrowiAF.RegisterEventDataOptions	`Features/EventReminders/EventOptions.lua:121-127`, `Features/EventReminders/EventOptions.lua:137-160`	none
+ER-065	ER	STATIC	eventReminders.Enum	`Features/EventReminders/EventReminders.lua:16-22`	none
+ER-066	ER	EXTERNAL	eventReminders.Listener (login and calendar listener)	`Features/EventReminders/EventReminders.lua:48-55`, `Features/EventReminders/EventReminders.lua:69-77`	none
+ER-067	ER	RUNTIME	Login / reload reminder timers	`Features/EventReminders/EventReminders.lua:34-45`	none
+ER-068	ER	EXTERNAL	Minimap icon Shift click (IconClicks slot entry)	`Features/EventReminders/EventReminders.lua:68`	none
+ER-069	ER	SETTING	eventReminders.enabled (feature switch)	`Features/EventReminders/EventReminders.lua:93`, declared at `Features.lua:89`	none
+ER-070	ER	STATIC	Help pages "events" and "eventlist"	`Features/EventReminders/Help.lua:30-55`	none
+ER-071	ER	UI	addon.Gui.EventReminderMenu (side buttons' right-click menu)	`Features/EventReminders/Menu/EventReminderMenu.lua:2-28`	none
+ER-072	ER	UI	Open Event Timeline (menu section)	`Features/EventReminders/Menu/OpenTimeline.lua:2-14`	none
+ER-073	ER	UI	Stop tracking (menu section)	`Features/EventReminders/Menu/StopTracking.lua:2-34`	none
+ER-074	ER	SETTING	eventReminders.chatMessages.onEventStart.show	`Features/EventReminders/Options.lua:22`; row `Features/EventReminders/Options.lua:565-569`	none
+ER-075	ER	SETTING	eventReminders.chatMessages.onEventStart.showInInstances	`Features/EventReminders/Options.lua:23`; row `Features/EventReminders/Options.lua:570-575`	none
+ER-076	ER	SETTING	eventReminders.chatMessages.onEventStart.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:24`; row `Features/EventReminders/Options.lua:576-581`	none
+ER-077	ER	SETTING	eventReminders.chatMessages.onEventStartUpcoming.show	`Features/EventReminders/Options.lua:25`; row `Features/EventReminders/Options.lua:628-632`	none
+ER-078	ER	SETTING	eventReminders.chatMessages.onEventStartUpcoming.showInInstances	`Features/EventReminders/Options.lua:26`; row `Features/EventReminders/Options.lua:633-638`	none
+ER-079	ER	SETTING	eventReminders.chatMessages.onLogin.show	`Features/EventReminders/Options.lua:27`; row `Features/EventReminders/Options.lua:519-523`	none
+ER-080	ER	SETTING	eventReminders.chatMessages.onLogin.showInInstances	`Features/EventReminders/Options.lua:28`; row `Features/EventReminders/Options.lua:524-529`	none
+ER-081	ER	SETTING	eventReminders.chatMessages.onLogin.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:29`; row `Features/EventReminders/Options.lua:530-535`	none
+ER-082	ER	SETTING	eventReminders.chatMessages.onLoginUpcoming.show	`Features/EventReminders/Options.lua:30`; row `Features/EventReminders/Options.lua:594-598`	none
+ER-083	ER	SETTING	eventReminders.chatMessages.onLoginUpcoming.showInInstances	`Features/EventReminders/Options.lua:31`; row `Features/EventReminders/Options.lua:599-604`	none
+ER-084	ER	SETTING	eventReminders.chatMessages.onReload.show	`Features/EventReminders/Options.lua:32`; row `Features/EventReminders/Options.lua:542-546`	none
+ER-085	ER	SETTING	eventReminders.chatMessages.onReload.showInInstances	`Features/EventReminders/Options.lua:33`; row `Features/EventReminders/Options.lua:547-552`	none
+ER-086	ER	SETTING	eventReminders.chatMessages.onReload.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:34`; row `Features/EventReminders/Options.lua:553-558`	none
+ER-087	ER	SETTING	eventReminders.chatMessages.onReloadUpcoming.show	`Features/EventReminders/Options.lua:35`; row `Features/EventReminders/Options.lua:611-615`	none
+ER-088	ER	SETTING	eventReminders.chatMessages.onReloadUpcoming.showInInstances	`Features/EventReminders/Options.lua:36`; row `Features/EventReminders/Options.lua:616-621`	none
+ER-089	ER	SETTING	eventReminders.compact	`Features/EventReminders/Options.lua:37`; row `Features/EventReminders/Options.lua:226-230`	none
+ER-090	ER	SETTING	eventReminders.dateTimeFormat.startTimeAndEndTime	`Features/EventReminders/Options.lua:38`; rows `Features/EventReminders/Options.lua:666-679`	none
+ER-091	ER	SETTING	eventReminders.onLoginDelay	`Features/EventReminders/Options.lua:39`; row `Features/EventReminders/Options.lua:267-271`	none
+ER-092	ER	SETTING	eventReminders.onLoginUpcomingDelay	`Features/EventReminders/Options.lua:40`; row `Features/EventReminders/Options.lua:272-276`	none
+ER-093	ER	SETTING	eventReminders.popUps.appliesTo	`Features/EventReminders/Options.lua:41`; row `Features/EventReminders/Options.lua:432-439`	none
+ER-094	ER	SETTING	eventReminders.popUps.fadeDelay	`Features/EventReminders/Options.lua:42`; row `Features/EventReminders/Options.lua:497-501`	none
+ER-095	ER	SETTING	eventReminders.popUps.growDirection	`Features/EventReminders/Options.lua:43`; row `Features/EventReminders/Options.lua:440-447`	none
+ER-096	ER	SETTING	eventReminders.popUps.maxAlerts	`Features/EventReminders/Options.lua:44`; row `Features/EventReminders/Options.lua:492-496`	none
+ER-097	ER	SETTING	eventReminders.popUps.offsetX	`Features/EventReminders/Options.lua:45`; row `Features/EventReminders/Options.lua:455-461`	none
+ER-098	ER	SETTING	eventReminders.popUps.offsetY	`Features/EventReminders/Options.lua:46`; row `Features/EventReminders/Options.lua:462-468`	none
+ER-099	ER	SETTING	eventReminders.popUps.onEventStart.show	`Features/EventReminders/Options.lua:47`; row `Features/EventReminders/Options.lua:350-354`	none
+ER-100	ER	SETTING	eventReminders.popUps.onEventStart.showInInstances	`Features/EventReminders/Options.lua:48`; row `Features/EventReminders/Options.lua:355-360`	none
+ER-101	ER	SETTING	eventReminders.popUps.onEventStart.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:49`; row `Features/EventReminders/Options.lua:361-366`	none
+ER-102	ER	SETTING	eventReminders.popUps.onEventStartUpcoming.show	`Features/EventReminders/Options.lua:50`; row `Features/EventReminders/Options.lua:413-417`	none
+ER-103	ER	SETTING	eventReminders.popUps.onEventStartUpcoming.showInInstances	`Features/EventReminders/Options.lua:51`; row `Features/EventReminders/Options.lua:418-423`	none
+ER-104	ER	SETTING	eventReminders.popUps.onLogin.show	`Features/EventReminders/Options.lua:52`; row `Features/EventReminders/Options.lua:304-308`	none
+ER-105	ER	SETTING	eventReminders.popUps.onLogin.showInInstances	`Features/EventReminders/Options.lua:53`; row `Features/EventReminders/Options.lua:309-314`	none
+ER-106	ER	SETTING	eventReminders.popUps.onLogin.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:54`; row `Features/EventReminders/Options.lua:315-320`	none
+ER-107	ER	SETTING	eventReminders.popUps.onLoginUpcoming.show	`Features/EventReminders/Options.lua:55`; row `Features/EventReminders/Options.lua:379-383`	none
+ER-108	ER	SETTING	eventReminders.popUps.onLoginUpcoming.showInInstances	`Features/EventReminders/Options.lua:56`; row `Features/EventReminders/Options.lua:384-389`	none
+ER-109	ER	SETTING	eventReminders.popUps.onReload.show	`Features/EventReminders/Options.lua:57`; row `Features/EventReminders/Options.lua:327-331`	none
+ER-110	ER	SETTING	eventReminders.popUps.onReload.showInInstances	`Features/EventReminders/Options.lua:58`; row `Features/EventReminders/Options.lua:332-337`	none
+ER-111	ER	SETTING	eventReminders.popUps.onReload.showOnlyWhenTimeDataIsAvailable	`Features/EventReminders/Options.lua:59`; row `Features/EventReminders/Options.lua:338-343`	none
+ER-112	ER	SETTING	eventReminders.popUps.onReloadUpcoming.show	`Features/EventReminders/Options.lua:60`; row `Features/EventReminders/Options.lua:396-400`	none
+ER-113	ER	SETTING	eventReminders.popUps.onReloadUpcoming.showInInstances	`Features/EventReminders/Options.lua:61`; row `Features/EventReminders/Options.lua:401-406`	none
+ER-114	ER	SETTING	eventReminders.popUps.spacing	`Features/EventReminders/Options.lua:62`; row `Features/EventReminders/Options.lua:448-454`	none
+ER-115	ER	SETTING	eventReminders.refreshInterval	`Features/EventReminders/Options.lua:63`; row `Features/EventReminders/Options.lua:277-281`	none
+ER-116	ER	SETTING	eventReminders.sideButtonsAnchor	`Features/EventReminders/Options.lua:64`; row `Features/EventReminders/Options.lua:232-238`	none
+ER-117	ER	SETTING	eventReminders.timeDisplay.line1	`Features/EventReminders/Options.lua:65`; row `Features/EventReminders/Options.lua:246-252`	none
+ER-118	ER	SETTING	eventReminders.timeDisplay.line2	`Features/EventReminders/Options.lua:66`; row `Features/EventReminders/Options.lua:253-260`	none
+ER-119	ER	SETTING	eventReminders.upcomingCalendarEvents.days	`Features/EventReminders/Options.lua:67`; row `Features/EventReminders/Options.lua:282-286`	none
+ER-120	ER	SETTING	eventReminders.upcomingCalendarEvents.enabled	`Features/EventReminders/Options.lua:68`; row `Features/EventReminders/Options.lua:221-225`	none
+ER-121	ER	SETTING	eventReminders.timeline.offsetX	`Features/EventReminders/Options.lua:70`	none
+ER-122	ER	SETTING	eventReminders.timeline.offsetY	`Features/EventReminders/Options.lua:71`	none
+ER-123	ER	SETTING	eventReminders.timeline.width	`Features/EventReminders/Options.lua:72`	none
+ER-124	ER	SETTING	eventReminders.timeline.height	`Features/EventReminders/Options.lua:73`	none
+ER-125	ER	SETTING	eventReminders.timeline.showUntracked	`Features/EventReminders/Options.lua:74`	none
+ER-126	ER	SETTING	eventReminders.timeline.hideCompleted	`Features/EventReminders/Options.lua:75`	none
+ER-127	ER	SETTING	eventReminders.calendarEvents	`Features/EventReminders/Options.lua:76`; entry defaults `Features/EventReminders/EventOptions.lua:16-24`	none
+ER-128	ER	SETTING	eventReminders.worldEvents	`Features/EventReminders/Options.lua:77`; entry defaults `Features/EventReminders/EventOptions.lua:16-24`	none
+ER-129	ER	SETTING	eventReminders.widgetEvents	`Features/EventReminders/Options.lua:78`; entry defaults `Features/EventReminders/EventOptions.lua:16-24`	none
+ER-130	ER	STATIC	Dropdown choice tables (timeDisplaysLine1, timeDisplaysLine2, sideButtonsAnchor, growDirection, appliesTo)	`Features/EventReminders/Options.lua:82-106`	none
+ER-131	ER	STATIC	startTimeAndEndTimeDateTimeFormats / startTimeAndEndTimeDateTimeValues (date format presets)	`Features/EventReminders/Options.lua:108-127`	none
+ER-132	ER	STATIC	Options sections and GoToEvents (Beside)	`Features/EventReminders/Options.lua:774-865`	none
+ER-133	ER	EXTERNAL	Event timeline key binding (KrowiAF_TOGGLE_EVENT_TIMELINE)	`Features/EventReminders/Options.lua:870-904`	none
+ER-134	ER	UI	KrowiAF_EventReminderSideButton_Template / _Normal_Template / _Small_Template	`Features/EventReminders/SideButton/SideButton.xml:4-29`	none
+ER-135	ER	UI	KrowiAF_EventReminderSideButtonMixin	`Features/EventReminders/SideButton/SideButtonMixin.lua:3-32`	none
+ER-136	ER	RUNTIME	eventReminderSideButtonSystem.AttachedAnchor / .Loaded	`Features/EventReminders/SideButtonSystem.lua:8-18`, `Features/EventReminders/SideButtonSystem.lua:126-135`	DUPLICATE (`AttachedAnchor` is the frame named by `eventReminders.sideButtonsAnchor` at attach time, `Features/EventReminders/Options.lua:64`)
+ER-137	ER	UI	sideButtons (side button pool)	`Features/EventReminders/SideButtonSystem.lua:20-35`, `Features/EventReminders/SideButtonSystem.lua:63-95`	none
+ER-138	ER	EXTERNAL	hookedAnchors and the anchor Show/Hide hooks	`Features/EventReminders/SideButtonSystem.lua:101-122`	none
+ER-139	ER	STATIC	ring / roundMask / traceInset / iconInset	`Features/EventReminders/Timeline/Button.lua:29-31`	none
+ER-140	ER	UI	timeline.Button (achievement window header button)	`Features/EventReminders/Timeline/Button.lua:54-83`	none
+ER-141	ER	STATIC	Timeline time and layout constants	`Features/EventReminders/Timeline/Timeline.lua:15-27`, `Features/EventReminders/Timeline/Timeline.lua:345`, `Features/EventReminders/Timeline/Timeline.lua:413`, `Features/EventReminders/Timeline/Timeline.lua:527`, `Features/EventReminders/Timeline/Timeline.lua:532`, `Features/EventReminders/Timeline/Timeline.lua:622`, `Features/EventReminders/Timeline/Timeline.lua:625`	DUPLICATE (`week` also in `Features/EventReminders/Data/EventSchedules.lua:15`)
+ER-142	ER	STATIC	timeline.Defaults	`Features/EventReminders/Timeline/Timeline.lua:26`	none
+ER-143	ER	STATIC	kinds / legendOrder	`Features/EventReminders/Timeline/Timeline.lua:29-34`	none
+ER-144	ER	EXTERNAL	game (timeline's source seam)	`Features/EventReminders/Timeline/Timeline.lua:38-97`	none
+ER-145	ER	STATIC	RetailLanes (lane definitions)	`Features/EventReminders/Timeline/Timeline.lua:204-215`	DUPLICATE (the ids repeat the event data rows and schedules, e.g. `DataAddons/Retail/12_Midnight/EventData.lua:37`, `DataAddons/Retail/10_Dragonflight/EventData.lua:72,105,117`, `DataAddons/Retail/08_BattleForAzeroth/EventSchedules.lua:11`, `DataAddons/Retail/07_Legion/EventData.lua:10`)
+ER-146	ER	RUNTIME	lanes	`Features/EventReminders/Timeline/Timeline.lua:217`, `Features/EventReminders/Timeline/Timeline.lua:286-317`, `Features/EventReminders/Timeline/Timeline.lua:1144-1199`	none
+ER-147	ER	RUNTIME	playerFaction / seen / trackedAchievements	`Features/EventReminders/Timeline/Timeline.lua:339-341`, `Features/EventReminders/Timeline/Timeline.lua:355-362`	none
+ER-148	ER	RUNTIME	showUntracked / hideCompleted (timeline locals)	`Features/EventReminders/Timeline/Timeline.lua:468-469`	DUPLICATE (of settings `eventReminders.timeline.showUntracked` and `.hideCompleted`, `Features/EventReminders/Options.lua:74-75`)
+ER-149	ER	RUNTIME	editMode	`Features/EventReminders/Timeline/Timeline.lua:470`	none
+ER-150	ER	RUNTIME	endedAt	`Features/EventReminders/Timeline/Timeline.lua:533`	none
+ER-151	ER	RUNTIME	missingSince	`Features/EventReminders/Timeline/Timeline.lua:534`	none
+ER-152	ER	RUNTIME	seenUp	`Features/EventReminders/Timeline/Timeline.lua:535`	none
+ER-153	ER	UI	KrowiAF_EventTimeline (timeline window)	`Features/EventReminders/Timeline/Timeline.lua:1693-1853`	none
+ER-154	ER	UI	bars / lines / labels (and barCount, lineCount, labelCount)	`Features/EventReminders/Timeline/Timeline.lua:615-616`, `Features/EventReminders/Timeline/Timeline.lua:881-1001`	none
+ER-155	ER	UI	headers	`Features/EventReminders/Timeline/Timeline.lua:1223-1282`	none
+ER-156	ER	UI	offset (timeline scroll)	`Features/EventReminders/Timeline/Timeline.lua:617`	none
+ER-157	ER	RUNTIME	ticker / confirmTimer (timeline)	`Features/EventReminders/Timeline/Timeline.lua:618-619`, `Features/EventReminders/Timeline/Timeline.lua:1591-1600`	none
+ER-158	ER	RUNTIME	menuBuilder (timeline)	`Features/EventReminders/Timeline/Timeline.lua:624`, `Features/EventReminders/Timeline/Timeline.lua:689`	none
+ER-159	ER	RUNTIME	preferredHeight	`Features/EventReminders/Timeline/Timeline.lua:626`	DUPLICATE (of setting `eventReminders.timeline.height`, `Features/EventReminders/Options.lua:73`)
+ER-160	ER	RUNTIME	schedulerLanes / schedulerLaneCount	`Features/EventReminders/Timeline/Timeline.lua:1359-1400`	none
+ER-161	ER	RUNTIME	holidayLanes	`Features/EventReminders/Timeline/Timeline.lua:1406-1487`	none
+ER-162	ER	EXTERNAL	Timeline frame events (VIGNETTES_UPDATED, PLAYER_ENTERING_WORLD)	`Features/EventReminders/Timeline/Timeline.lua:1624-1635`, `Features/EventReminders/Timeline/Timeline.lua:1831-1836`, `Features/EventReminders/Timeline/Timeline.lua:1846-1847`	none
+ER-163	ER	EXTERNAL	/kaftimeline (SLASH_KAFTIMELINE1, SlashCmdList.KAFTIMELINE)	`Features/EventReminders/Timeline/Timeline.lua:1898-1901`	none
+ER-164	ER	RUNTIME	Timeline per-draw scratch state	`Features/EventReminders/Timeline/Timeline.lua:22`, `Features/EventReminders/Timeline/Timeline.lua:395`, `Features/EventReminders/Timeline/Timeline.lua:414`, `Features/EventReminders/Timeline/Timeline.lua:426`, `Features/EventReminders/Timeline/Timeline.lua:471`, `Features/EventReminders/Timeline/Timeline.lua:536`, `Features/EventReminders/Timeline/Timeline.lua:550`, `Features/EventReminders/Timeline/Timeline.lua:620-621`, `Features/EventReminders/Timeline/Timeline.lua:825`, `Features/EventReminders/Timeline/Timeline.lua:1058`, `Features/EventReminders/Timeline/Timeline.lua:1492`, `Features/EventReminders/Timeline/Timeline.lua:1654`	none
+ER-165	ER	RUNTIME	Timeline test seams	`Features/EventReminders/Timeline/Timeline.lua:1903-1964`	none
+FEAT-001	FEAT	STATIC	characters.Flags	`Features/DataManager/Characters.lua:12-16`	none
+FEAT-002	FEAT	STATIC	sortTypes	`Features/DataManager/Characters.lua:20-23`	none
+FEAT-003	FEAT	RUNTIME	compare	`Features/DataManager/Characters.lua:24-28`	none
+FEAT-004	FEAT	RUNTIME	sort	`Features/DataManager/Characters.lua:31`	none
+FEAT-005	FEAT	SETTING	CharacterList[guid].ExcludeFromHeaderTooltip (Data Manager "Points tooltip" box)	`Features/DataManager/Characters.lua:89-98`, row `Features/DataManager/Options.lua:84`	none
+FEAT-006	FEAT	SETTING	CharacterList[guid].ExcludeFromEarnedByAchievementTooltip (Data Manager "Earned By" box)	`Features/DataManager/Characters.lua:89-98`, row `Features/DataManager/Options.lua:85`	none
+FEAT-007	FEAT	SETTING	CharacterList[guid].ExcludeFromMostProgressAchievementTooltip (Data Manager "Most progress" box)	`Features/DataManager/Characters.lua:89-98`, row `Features/DataManager/Options.lua:86`	none
+FEAT-008	FEAT	SETTING	CharacterList[guid].Ignore (Data Manager "Ignore" box)	`Features/DataManager/Characters.lua:103-122`, row `Features/DataManager/Options.lua:87-95`	none
+FEAT-009	FEAT	RUNTIME	characters.Sorted row list	`Features/DataManager/Characters.lua:41-84`	DUPLICATE (a copy of `KrowiAF_SavedData.CharacterList` fields, `Data/SavedData/CharacterData.lua:10-21`, and the header builds a similar copy at `Gui/WindowFrames/AchievementFrameHeader.lua:36-43`)
+FEAT-010	FEAT	STATIC	dataManager.SectionId	`Features/DataManager/DataManager.lua:10`	none
+FEAT-011	FEAT	EXTERNAL	KrowiAF_AchievementFrameHeaderButton OnClick	`Features/DataManager/DataManager.lua:14-21`	none
+FEAT-012	FEAT	RUNTIME	Feature registration "DataManager"	`Features/DataManager/DataManager.lua:23-27`	none
+FEAT-013	FEAT	UI	Data Manager help page	`Features/DataManager/Help.lua:8-23`	none
+FEAT-014	FEAT	STATIC	columns (Data Manager table)	`Features/DataManager/Options.lua:31-43`	none
+FEAT-015	FEAT	RUNTIME	cellOptions	`Features/DataManager/Options.lua:61`, `Features/DataManager/Options.lua:80-118`	none
+FEAT-016	FEAT	STATIC	factionAtlas	`Features/DataManager/Options.lua:120-123`	none
+FEAT-017	FEAT	UI	Data Manager character rows	`Features/DataManager/Options.lua:126-153`	none
+FEAT-018	FEAT	UI	importOption	`Features/DataManager/Options.lua:156-161`	none
+FEAT-019	FEAT	UI	Data Manager options section	`Features/DataManager/Options.lua:163-201`	none
+FEAT-020	FEAT	EXTERNAL	Character export text	`Features/DataManager/Transfer.lua:14-50` (export), `Features/DataManager/Transfer.lua:54-136` (import)	none
+FEAT-021	FEAT	RUNTIME	textFrame (import window reference)	`Features/DataManager/Transfer.lua:172`, `Features/DataManager/Transfer.lua:197-201`	none
+FEAT-022	FEAT	EXTERNAL	Import popups (StaticPopupDialogs["KrowiAF_DataManagerImportReplace"] and notifications)	`Features/DataManager/Transfer.lua:146-170`	none
+FEAT-023	FEAT	RUNTIME	addon.Gui.AchievementPopout.OpenPopouts	`Features/PopOut/AchievementPopout.lua:2-4`	none
+FEAT-024	FEAT	PERSISTED	KrowiAF_SavedData.PopoutLifecycleLog	`Features/PopOut/AchievementPopout.lua:9-37`	LEAK (saved, never read: a forensic log for the "Pop Outs randomly empty" bug, comment `Features/PopOut/AchievementPopout.lua:7-8`)
+FEAT-025	FEAT	EXTERNAL	logoutLogFrame (PLAYER_LOGOUT listener)	`Features/PopOut/AchievementPopout.lua:43-48`	none
+FEAT-026	FEAT	UI	KrowiAF_SavedData.AchievementPopouts	`Features/PopOut/AchievementPopout.lua:62-65`	LEAK (an entry whose achievement id the addon no longer has is skipped and kept forever, `Features/PopOut/AchievementPopout.lua:285-291`, and entries stay saved, unread, while `popOut.persistAcrossSessions` is off, `Features/PopOut/AchievementPopout.lua:269-271`)
+FEAT-027	FEAT	UI	KrowiAF_SavedData.LastPopoutPosition	`Features/PopOut/AchievementPopout.lua:253-259`	DUPLICATE (a chain top's point is written both here and into its `AchievementPopouts[id]` entry by `SavePosition`, `Features/PopOut/AchievementPopout.lua:233-251`)
+FEAT-028	FEAT	PERSISTED	KrowiAF_SavedData.PopoutHideDebug	`Features/PopOut/AchievementPopout.lua:221-222`	LEAK (runtime debug data saved on every hide, never read, never pruned: one string per achievement ever popped out)
+FEAT-029	FEAT	UI	KrowiAF_AchievementPopout<achievementId> frames	`Features/PopOut/AchievementPopout.xml:3-50`, `Features/PopOut/AchievementPopout.lua:67-74`	none
+FEAT-030	FEAT	RUNTIME	Pop Out frame state fields	`Features/PopOut/AchievementPopout.lua:70-72`, `Features/PopOut/AchievementPopoutMixin.lua:7,24,31,217-225`	none
+FEAT-031	FEAT	RUNTIME	Pop Out timers (populate and close on earn)	`Features/PopOut/AchievementPopout.lua:167-171`, `Features/PopOut/AchievementPopoutMixin.lua:128-142`	none
+FEAT-032	FEAT	STATIC	KrowiAF_AchievementPopoutCloseButtonMixin / ResizeButtonMixin / AchievementPopoutMixin	`Features/PopOut/AchievementPopoutMixin.lua:3,20,45`	none
+FEAT-033	FEAT	STATIC	minWidth, minHeight	`Features/PopOut/AchievementPopoutMixin.lua:47`	DUPLICATE (the slider minimum of `popOut.defaultWidth` is also 360, `Features/PopOut/Options.lua:120`)
+FEAT-034	FEAT	UI	Pop Out fade animation and chrome	`Features/PopOut/AchievementPopoutMixin.lua:51-77`, `Features/PopOut/AchievementPopoutMixin.lua:164-168`, `Features/PopOut/AchievementPopoutMixin.lua:245-252`	none
+FEAT-035	FEAT	EXTERNAL	Pop Out row clone scripts and events	`Features/PopOut/AchievementPopoutMixin.lua:87-143`, `Features/PopOut/AchievementPopoutMixin.lua:170-193`	none
+FEAT-036	FEAT	UI	Pop Out help page and Show me scene	`Features/PopOut/Help.lua:12-45`	none
+FEAT-037	FEAT	RUNTIME	Pop Out menu entry	`Features/PopOut/MenuEntry.lua:5-35`	none
+FEAT-038	FEAT	RUNTIME	Pop Out row modifier	`Features/PopOut/Modifier.lua:5-14`	none
+FEAT-039	FEAT	SETTING	popOut.modifier (Click Modifier)	`Features/PopOut/Options.lua:125`, rows `Features/PopOut/Options.lua:59-66,80,105-111`	none
+FEAT-040	FEAT	SETTING	popOut.persistAcrossSessions (Reopen After Login)	`Features/PopOut/Options.lua:126`, row `Features/PopOut/Options.lua:82`	none
+FEAT-041	FEAT	SETTING	popOut.rememberSize (Remember Size)	`Features/PopOut/Options.lua:128`, row `Features/PopOut/Options.lua:83`	none
+FEAT-042	FEAT	SETTING	popOut.rememberLastPosition (Open Where Last Moved)	`Features/PopOut/Options.lua:127`, row `Features/PopOut/Options.lua:84`	none
+FEAT-043	FEAT	SETTING	popOut.defaultWidth (Starting Width)	`Features/PopOut/Options.lua:120`, row `Features/PopOut/Options.lua:85-89`	DUPLICATE (the template's own width 434, `Features/PopOut/AchievementPopout.xml:4`)
+FEAT-044	FEAT	SETTING	popOut.closeOnEarn (Close When Earned)	`Features/PopOut/Options.lua:118`, row `Features/PopOut/Options.lua:90`	none
+FEAT-045	FEAT	SETTING	popOut.closeOnEarnDelay (Close Delay)	`Features/PopOut/Options.lua:119`, row `Features/PopOut/Options.lua:91`	none
+FEAT-046	FEAT	SETTING	popOut.enableSnapping (Snap into Stacks)	`Features/PopOut/Options.lua:121`, row `Features/PopOut/Options.lua:92`	none
+FEAT-047	FEAT	SETTING	popOut.snapDistance (Snap Distance)	`Features/PopOut/Options.lua:129`, row `Features/PopOut/Options.lua:93`	DUPLICATE (`DEFAULT_THRESHOLD` 20, `Features/PopOut/SnapFrameMixin.lua:32`)
+FEAT-048	FEAT	SETTING	popOut.autoHideCloseButton (Close Button on Mouseover)	`Features/PopOut/Options.lua:116`, row `Features/PopOut/Options.lua:95`	none
+FEAT-049	FEAT	SETTING	popOut.autoHideResizeButton (Resize Button on Mouseover)	`Features/PopOut/Options.lua:117`, row `Features/PopOut/Options.lua:96`	none
+FEAT-050	FEAT	SETTING	popOut.fadeWhenNotHovered (Fade without Mouseover)	`Features/PopOut/Options.lua:123`, row `Features/PopOut/Options.lua:98`	none
+FEAT-051	FEAT	SETTING	popOut.fadedOpacity (Faded Opacity)	`Features/PopOut/Options.lua:124`, row `Features/PopOut/Options.lua:99`	none
+FEAT-052	FEAT	SETTING	popOut.fadeSpeed (Fade Time)	`Features/PopOut/Options.lua:122`, row `Features/PopOut/Options.lua:100`	none
+FEAT-053	FEAT	UI	Pop Out options section and Keys and clicks row	`Features/PopOut/Options.lua:78-136`	none
+FEAT-054	FEAT	SETTING	popOut.enabled (Pop Out switch)	`Features/PopOut/PopOut.lua:23-29`, declared by `Features.lua:88-90`	none
+FEAT-055	FEAT	STATIC	DEFAULT_THRESHOLD	`Features/PopOut/SnapFrameMixin.lua:32`	none
+FEAT-056	FEAT	RUNTIME	KrowiAF_SnapFrameMixin snap state	`Features/PopOut/SnapFrameMixin.lua:30-234`	UNCLEAR (Hypothesis: dropping a chain of two or more onto a chain's middle overlaps two Pop Outs, see Notes, not verified in game)
+FEAT-057	FEAT	UI	SnapFrame_Indicator	`Features/PopOut/SnapFrameMixin.lua:122-138`	none
+FEAT-058	FEAT	STATIC	KrowiAF.Enum.RewardPreviewType	`Features/RewardPreview/Api.lua:4-9`	none
+FEAT-059	FEAT	RUNTIME	addon.Data.RewardPreviewData	`Features/RewardPreview/Api.lua:11-27`	none
+FEAT-060	FEAT	RUNTIME	queue (early AddRewardPreviewData calls)	`Features/RewardPreview/Api.lua:31`, `Features/RewardPreview/Api.lua:46-55`	none
+FEAT-061	FEAT	EXTERNAL	KrowiAF.AddRewardPreviewData	`Features/RewardPreview/Api.lua:35-44`	none
+FEAT-062	FEAT	STATIC	Reward preview data fields	`Features/RewardPreview/Api.lua:60-82`	none
+FEAT-063	FEAT	STATIC	CREATURE_DISPLAY_ID_SCALE and BuildPreviewData	`Features/RewardPreview/Data.lua:8`, `Features/RewardPreview/Data.lua:20-80`	none
+FEAT-064	FEAT	UI	Reward preview help page and Show me scene	`Features/RewardPreview/Help.lua:11-49`	none
+FEAT-065	FEAT	RUNTIME	Preview Reward menu entry	`Features/RewardPreview/MenuEntry.lua:6-40`	none
+FEAT-066	FEAT	SETTING	rewardPreview.showIcon (Show Icon on Achievements)	`Features/RewardPreview/Options.lua:106`, row `Features/RewardPreview/Options.lua:58-63`	none
+FEAT-067	FEAT	SETTING	rewardPreview.mouseoverShow (Preview on Mouseover)	`Features/RewardPreview/Options.lua:105`, row `Features/RewardPreview/Options.lua:64-70`	none
+FEAT-068	FEAT	SETTING	rewardPreview.invertVerticalRotation (Invert Up and Down When Turning)	`Features/RewardPreview/Options.lua:103`, row `Features/RewardPreview/Options.lua:71-76`	none
+FEAT-069	FEAT	SETTING	rewardPreview.maxIndividualIcons (Max Number of Icons)	`Features/RewardPreview/Options.lua:104`, row `Features/RewardPreview/Options.lua:77-83`	none
+FEAT-070	FEAT	SETTING	rewardPreview.defaultWidth (Starting Width)	`Features/RewardPreview/Options.lua:102`, row `Features/RewardPreview/Options.lua:84-89`	DUPLICATE (template width 280, `Features/RewardPreview/Window.xml:7`)
+FEAT-071	FEAT	SETTING	rewardPreview.defaultHeight (Starting Height)	`Features/RewardPreview/Options.lua:101`, row `Features/RewardPreview/Options.lua:90-95`	DUPLICATE (template height 360, `Features/RewardPreview/Window.xml:7`)
+FEAT-072	FEAT	UI	Reward preview options section	`Features/RewardPreview/Options.lua:56-111`	none
+FEAT-073	FEAT	SETTING	rewardPreview.enabled (Reward preview switch)	`Features/RewardPreview/RewardPreview.lua:18-24`, declared by `Features.lua:88-90`	none
+FEAT-074	FEAT	UI	Reward preview row icons	`Features/RewardPreview/RowIcon.lua:46-90`	none
+FEAT-075	FEAT	UI	KrowiAF_RewardPreview window	`Features/RewardPreview/Window.xml:6-92`, `Features/RewardPreview/Window.lua:8-11`	none
+FEAT-076	FEAT	RUNTIME	KrowiAF_RewardPreview owner and pin state	`Features/RewardPreview/Window.lua:31-35,57,74`, `Features/RewardPreview/WindowMixin.lua:247-248,329-337`	none
+FEAT-077	FEAT	RUNTIME	menuBuilder (reward chooser)	`Features/RewardPreview/Window.lua:5,10`, `Features/RewardPreview/Window.lua:78-93`	none
+FEAT-078	FEAT	STATIC	KrowiAF_RewardPreview*Mixin globals	`Features/RewardPreview/WindowMixin.lua:2,4,10,23,42`	none
+FEAT-079	FEAT	STATIC	Scene fallback ids	`Features/RewardPreview/WindowMixin.lua:62-88`	none
+FEAT-080	FEAT	RUNTIME	RETRY_DELAYS and scale retry timers	`Features/RewardPreview/WindowMixin.lua:122-134`	none
+FEAT-081	FEAT	UI	ModelScene and Controls	`Features/RewardPreview/WindowMixin.lua:172-244`	none
+FEAT-082	FEAT	EXTERNAL	Controls hooks and tooltip scripts	`Features/RewardPreview/WindowMixin.lua:206-225`	none
+FEAT-083	FEAT	STATIC	addon.Gui.RightClickMenu.AchievementMenu.Sections	`Features/RightClickMenu/AchievementMenu.lua:2-4`	none
+FEAT-084	FEAT	RUNTIME	menuBuilder (achievement menu)	`Features/RightClickMenu/AchievementMenu.lua:6-11`	none
+FEAT-085	FEAT	STATIC	Go to / current zone section (FirstCategory)	`Features/RightClickMenu/FirstCategory.lua:2-13`	none
+FEAT-086	FEAT	STATIC	Go to section	`Features/RightClickMenu/GoTo.lua:2-32`	none
+FEAT-087	FEAT	UI	Right-click menu help page and Show me scene	`Features/RightClickMenu/Help.lua:12-32`	none
+FEAT-088	FEAT	STATIC	More section and its menuBuilder reference	`Features/RightClickMenu/More.lua:2-63`	none
+FEAT-089	FEAT	STATIC	wowheadRelatedTabs (dropdown labels)	`Features/RightClickMenu/Options.lua:12-20`	none
+FEAT-090	FEAT	SETTING	rightClickMenu.showButtonOnAchievement (Show Menu Button)	`Features/RightClickMenu/Options.lua:55`, row `Features/RightClickMenu/Options.lua:25-29`	none
+FEAT-091	FEAT	SETTING	rightClickMenu.wowheadLink.addLocale (Use Game Language)	`Features/RightClickMenu/Options.lua:56`, row `Features/RightClickMenu/Options.lua:31-35`	none
+FEAT-092	FEAT	SETTING	rightClickMenu.wowheadLink.addRelatedTab (Open on Tab)	`Features/RightClickMenu/Options.lua:57`, row `Features/RightClickMenu/Options.lua:36-41`	none
+FEAT-093	FEAT	SETTING	rightClickMenu.transmogSets.openJournal (Open Collections Journal)	`Features/RightClickMenu/Options.lua:58`, row `Features/RightClickMenu/Options.lua:45-49`	none
+FEAT-094	FEAT	UI	Right-click menu options section	`Features/RightClickMenu/Options.lua:22-63`	none
+FEAT-095	FEAT	STATIC	Go to sub-sections: Other faction, Other locations, Part of a chain, Required for	`Features/RightClickMenu/OtherFaction.lua:2-18`, `Features/RightClickMenu/OtherLocations.lua:2-20`, `Features/RightClickMenu/PartOfAChain.lua:2-36`, `Features/RightClickMenu/RequiredFor.lua:2-18`	none
+FEAT-096	FEAT	RUNTIME	Section module state (firstAchievement, getFactionName, requiredForIds)	`Features/RightClickMenu/PartOfAChain.lua:5-10,12,20-22`, `Features/RightClickMenu/RequiredFor.lua:5-9`	none
+FEAT-097	FEAT	STATIC	addon.Gui.RightClickMenu.Enum	`Features/RightClickMenu/RightClickMenu.lua:12-14`	none
+FEAT-098	FEAT	SETTING	rightClickMenu.enabled (Right-click menu switch)	`Features/RightClickMenu/RightClickMenu.lua:26-31`, declared by `Features.lua:88-90`	none
+FEAT-099	FEAT	RUNTIME	Right-click menu slot registrations (opener and row part)	`Features/RightClickMenu/RightClickMenu.lua:17-24`	none
+FEAT-100	FEAT	STATIC	feature.RowButtonArt	`Features/RightClickMenu/RowButton.lua:8-16`	none
+FEAT-101	FEAT	UI	Row menu button ($parentRightClickMenuButton)	`Features/RightClickMenu/RowButton.lua:33-44`, `Features/RightClickMenu/RowButton.xml:3-5`	none
+FEAT-102	FEAT	STATIC	Transmog Sets section	`Features/RightClickMenu/TransmogSets.lua:2-62`	none
+FEAT-103	FEAT	STATIC	Wowhead section and relatedTabs	`Features/RightClickMenu/WowheadLink.lua:2-50`	none
+FEAT-104	FEAT	RUNTIME	AchievementsTabFixes plugin registration	`Plugins/AchievementsTabFixes.lua:2-3`	none
+FEAT-105	FEAT	SETTING	plugins.achievementsTabFixes.renameExplorationDragonIslesCategory	`Plugins/AchievementsTabFixes.lua:29`, row `Plugins/AchievementsTabFixes.lua:39-48`	LEAK (saved, never read: the rename always runs on Retail whatever the value, FEAT-106)
+FEAT-106	FEAT	EXTERNAL	addon.Data.LoadBlizzardTabAchievements replacement	`Plugins/AchievementsTabFixes.lua:13-26`, `Plugins/AchievementsTabFixes.lua:51-61`	none
+FEAT-107	FEAT	EXTERNAL	BetterWardrobe plugin	`Plugins/BetterWardrobe.lua:2-32`	none
+FEAT-108	FEAT	RUNTIME	EllesmereUI plugin registration and gate	`Plugins/EllesmereUI.lua:11-16`, `Plugins/EllesmereUI.lua:199-210`	none
+FEAT-109	FEAT	STATIC	EllesmereUI art key lists and palette	`Plugins/EllesmereUI.lua:21-47`, `Plugins/EllesmereUI.lua:57-60`, `Plugins/EllesmereUI.lua:148`, `Plugins/EllesmereUI.lua:202`	none
+FEAT-110	FEAT	RUNTIME	earnedFill	`Plugins/EllesmereUI.lua:71`, `Plugins/EllesmereUI.lua:75-91`	none
+FEAT-111	FEAT	RUNTIME	EllesmereUI skin state (skin, hooksInstalled, lastTabsOrder, relayoutingTabRow, parts)	`Plugins/EllesmereUI.lua:18-19,212-213,780-788`	none
+FEAT-112	FEAT	UI	progressBarPanels and border covers	`Plugins/EllesmereUI.lua:276-290`, `Plugins/EllesmereUI.lua:339-347`, `Plugins/EllesmereUI.lua:676-679`	none
+FEAT-113	FEAT	EXTERNAL	EllesmereUI hooks and replacements	`Plugins/EllesmereUI.lua:837-883`, `Plugins/EllesmereUI.lua:932-952`, `Plugins/EllesmereUI.lua:75-91`	none
+FEAT-114	FEAT	UI	EllesmereUI options information rows and greyed layout options	`Plugins/EllesmereUI.lua:885-930`	none
+FEAT-115	FEAT	EXTERNAL	EllesmereUI Event reminders part	`Plugins/EllesmereUI/EventReminders.lua:9-140`	none
+FEAT-116	FEAT	EXTERNAL	EllesmereUI Pop Out part	`Plugins/EllesmereUI/PopOut.lua:8-37`	none
+FEAT-117	FEAT	EXTERNAL	ElvUI plugin registration and PLAYER_LOGIN	`Plugins/ElvUI.lua:5-11`, `Plugins/ElvUI.lua:597-605`	none
+FEAT-118	FEAT	RUNTIME	ElvUI doSkin, engine, skins, tooltip, parts	`Plugins/ElvUI.lua:13`, `Plugins/ElvUI.lua:585-589`, `Plugins/ElvUI.lua:652-673`	UNCLEAR (Hypothesis: `NoParchment` is `enable and calendar and parchmentRemoverEnable` (`Plugins/ElvUI.lua:671`) where the achievement skin was meant: as written, the parchment is removed from the achievement frames only while ElvUI's calendar skin is on)
+FEAT-119	FEAT	STATIC	ElvUI colour tables	`Plugins/ElvUI.lua:76-94`	none
+FEAT-120	FEAT	EXTERNAL	ElvUI hooks and replacements	`Plugins/ElvUI.lua:16-579`, `Plugins/ElvUI.lua:675-684`	none
+FEAT-121	FEAT	EXTERNAL	ElvUI Event reminders part	`Plugins/ElvUI/EventReminders.lua:8-120`	none
+FEAT-122	FEAT	UI	ElvUI options information rows and greyed layout options	`Plugins/ElvUI.lua:607-650`	none
+FEAT-123	FEAT	EXTERNAL	GW2_UI Event reminders part	`Plugins/GW2_UI/EventReminders.lua:8-122`	none
+FEAT-124	FEAT	EXTERNAL	GW2_UI plugin registration, version gate and PLAYER_LOGIN	`Plugins/GW2_UI/GW2_UI.lua:5-39`, `Plugins/GW2_UI/GW2_UI.lua:994-1002`	none
+FEAT-125	FEAT	RUNTIME	GW2_UI doSkin and parts	`Plugins/GW2_UI/GW2_UI.lua:41`, `Plugins/GW2_UI/GW2_UI.lua:968-972`, `Plugins/GW2_UI/GW2_UI.lua:1069-1080`	none
+FEAT-126	FEAT	EXTERNAL	GW2_UI hooks, replacements and Blizzard frame changes	`Plugins/GW2_UI/GW2_UI.lua:82-962`, `Plugins/GW2_UI/GW2_UI.lua:1082-1094`	none
+FEAT-127	FEAT	STATIC	GW2_UI media path	`Plugins/GW2_UI/GW2_UI.lua:486`, `Plugins/GW2_UI/GW2_UI.lua:942`	none
+FEAT-128	FEAT	UI	GW2_UI options information rows and greyed layout options	`Plugins/GW2_UI/GW2_UI.lua:1004-1067`	none
+FEAT-129	FEAT	EXTERNAL	InstanceAchievementTracker plugin	`Plugins/InstanceAchievementTracker.lua:2-43`	none
+FEAT-130	FEAT	SETTING	plugins.instanceAchievementTracker.addToRightClickMenu (Add To Right Click Menu)	`Plugins/InstanceAchievementTracker.lua:13`, row `Plugins/InstanceAchievementTracker.lua:23-28`	none
+FEAT-131	FEAT	EXTERNAL	ZygorGuidesViewer plugin registration and ADDON_LOADED	`Plugins/ZygorGuidesViewer.lua:2-4`, `Plugins/ZygorGuidesViewer.lua:72-93`	none
+FEAT-132	FEAT	EXTERNAL	Zygor isSetUp and list hook	`Plugins/ZygorGuidesViewer.lua:10-70`	none
+TEST-001	TEST	RUNTIME	addon.Tests	`Tests/Tests.lua:2-8`	none
+TEST-002	TEST	STATIC	Runner constants (prefix, loginDelay, loginWait, retryDelay, keepRuns)	`Tests/Tests.lua:28-32`	none
+TEST-003	TEST	RUNTIME	keep (History trim target)	`Tests/Tests.lua:33`	none
+TEST-004	TEST	RUNTIME	matrixStep	`Tests/Tests.lua:34-39`	none
+TEST-005	TEST	PERSISTED	KrowiAF_DebugTable.Tests	`Tests/Tests.lua:41-45`	none
+TEST-006	TEST	PERSISTED	KrowiAF_DebugTable.Tests.LastRun	`Tests/Tests.lua:89-105`	DUPLICATE (the same table object is also referenced as `Runs[name]` at `Tests/Tests.lua:110` and as the last element of `History` at `Tests/Tests.lua:118`)
+TEST-007	TEST	PERSISTED	KrowiAF_DebugTable.Tests.Runs	`Tests/Tests.lua:106-111`	DUPLICATE (of `LastRun` and a `History` entry, same table, `Tests/Tests.lua:89`, `Tests/Tests.lua:110`, `Tests/Tests.lua:118`)
+TEST-008	TEST	PERSISTED	KrowiAF_DebugTable.Tests.History	`Tests/Tests.lua:117-121`	DUPLICATE (last element is the same table as `LastRun`, `Tests/Tests.lua:118`)
+TEST-009	TEST	STATIC	statusColors	`Tests/Tests.lua:56-60`	none
+TEST-010	TEST	UI	summaryPanel	`Tests/Tests.lua:198-230`	none
+TEST-011	TEST	PERSISTED	KrowiAF_DebugTable.Tests.RequestSummary	`Tests/Tests.lua:217`	LEAK (saved state that is never read: dead data) ; UNCLEAR (Hypothesis: it was the answer half of the retired Request-GameTests.ps1 handshake, paired with the retired `TestRequest` of TEST-M01, and outlived its reader)
+TEST-012	TEST	PERSISTED	KrowiAF_DebugTable.Tests.DebugSwitchedByRun	`Tests/Tests.lua:321`	none
+TEST-013	TEST	STATIC	tests.Probes	`Tests/Tests.lua:340`	none
+TEST-014	TEST	PERSISTED	KrowiAF_DebugTable.Tests.Matrix.Pending	`Tests/Tests.lua:397-428`	none
+TEST-015	TEST	PERSISTED	KrowiAF_DebugTable.Tests.Matrix.Last	`Tests/Tests.lua:485-496`	none
+TEST-016	TEST	SETTING	KrowiAF_DebugTable.Tests.RunOnLogin	`Tests/Tests.lua:516-525`	none
+TEST-017	TEST	EXTERNAL	/kaftest slash command	`Tests/Tests.lua:505-531`	none
+TEST-018	TEST	EXTERNAL	loginFrame (PLAYER_ENTERING_WORLD)	`Tests/Tests.lua:533-563`	none
+TEST-019	TEST	EXTERNAL	KrowiGameInput handshake	`Tests/Tests.lua:223-225`, `Tests/Tests.lua:314`, `Tests/Tests.lua:327-329`, `Tests/Tests.lua:391-393`, `Tests/Tests.lua:423-425`	none
+TEST-020	TEST	RUNTIME	Step-runner state machines (live, runToken, steps, settle/afterShot/mouseWait)	`Tests/Options.lua:691-699`, `Tests/PopUps.lua:830-834`, `Tests/Tracking.lua:171-177`, `Tests/Timeline.lua:1005-1012`, `Tests/Pictures.lua:12-26`	none
+TEST-021	TEST	UI	Step-runner banners and their event handlers	`Tests/Options.lua:1457-1485`, `Tests/PopUps.lua:951-973`, `Tests/Tracking.lua:515-537`, `Tests/Timeline.lua:1424-1452`, `Tests/Pictures.lua:1188-1234`, `Tests/Plugins.lua:308-322`	none
+TEST-022	TEST	RUNTIME	testGuid and the Data Manager import round trip	`Tests/DataManager.lua:10`, `Tests/DataManager.lua:81-126`	none
+TEST-023	TEST	RUNTIME	Escape suite game environment (gameMenuShown, armed, shownByScenario, previewOwner)	`Tests/Escape.lua:44`, `Tests/Escape.lua:107-114`, `Tests/Escape.lua:248-311`	none
+TEST-024	TEST	EXTERNAL	StaticPopupDialogs["KrowiAF_TestEscape"] and KrowiAF_TestDropdown	`Tests/Escape.lua:248`, `Tests/Escape.lua:392-399`, `Tests/Escape.lua:413`	none
+TEST-025	TEST	RUNTIME	SpecialCategories fakes and snapshot	`Tests/SpecialCategories.lua:37-38`, `Tests/SpecialCategories.lua:126`, `Tests/SpecialCategories.lua:168-202`, `Tests/SpecialCategories.lua:532-575`	none
+TEST-026	TEST	RUNTIME	Navigation snapshot, test tab frame and history injection	`Tests/Navigation.lua:437`, `Tests/Navigation.lua:464-475`, `Tests/Navigation.lua:496-520`, `Tests/Navigation.lua:546-593`, `Tests/Navigation.lua:609-616`	none
+TEST-027	TEST	EXTERNAL	WorldMap snapshot and the miniWorldMap CVar	`Tests/WorldMap.lua:185-258`	none
+TEST-028	TEST	RUNTIME	Earned suite constants, snapshot and counter swaps	`Tests/Earned.lua:22-23`, `Tests/Earned.lua:98-120`, `Tests/Earned.lua:355-364`, `Tests/Earned.lua:479-490`, `Tests/Earned.lua:540-621`	none
+TEST-029	TEST	RUNTIME	Filters suite fakes, WithValues and WithFakes	`Tests/Filters.lua:17-18`, `Tests/Filters.lua:78-102`, `Tests/Filters.lua:160-201`, `Tests/Filters.lua:797-828`	none
+TEST-030	TEST	RUNTIME	Guide stand-ins and savedOptions	`Tests/Guide.lua:743-810`	none
+TEST-031	TEST	RUNTIME	Menu placeholder stand-in and recorder swaps	`Tests/Menu.lua:291`, `Tests/Menu.lua:328-348`, `Tests/Menu.lua:437-448`, `Tests/Menu.lua:473-514`	none
+TEST-032	TEST	EXTERNAL	Memory idle-minute probe (idleFrame, measuring)	`Tests/Memory.lua:420-495`	none
+TEST-033	TEST	EXTERNAL	Tracking: the player's tracked achievements	`Tests/Tracking.lua:276-407`, `Tests/Tracking.lua:550-569`	none
+TEST-034	TEST	RUNTIME	Timeline models, Snapshot and Restore	`Tests/Timeline.lua:43-54`, `Tests/Timeline.lua:138-183`, `Tests/Timeline.lua:385-402`, `Tests/Timeline.lua:930-985`, `Tests/Timeline.lua:1479`	none
+TEST-035	TEST	RUNTIME	PopUps: details snapshot, alert caps and option nudges	`Tests/PopUps.lua:20-122`, `Tests/PopUps.lua:168-175`, `Tests/PopUps.lua:199-201`, `Tests/PopUps.lua:260-278`, `Tests/PopUps.lua:288-413`, `Tests/PopUps.lua:854-876`, `Tests/PopUps.lua:995-1000`	none
+TEST-036	TEST	RUNTIME	Events and Schedules: forced toggles, fixture and chat-pass records	`Tests/Events.lua:65-68`, `Tests/Events.lua:143`, `Tests/Events.lua:407-421`, `Tests/Events.lua:470-515`, `Tests/Events.lua:524-567`, `Tests/Events.lua:686-763`, `Tests/Schedules.lua:599-664`	none
+TEST-037	TEST	RUNTIME	Small swaps: Features, Progress, Tooltip	`Tests/Features.lua:148-158`, `Tests/Features.lua:216-225`, `Tests/Progress.lua:123-153`, `Tests/Progress.lua:175-178`, `Tests/Tooltip.lua:303-320`, `Tests/Tooltip.lua:433-482`	none
+TEST-038	TEST	PERSISTED	KrowiAF_DebugTable.Pictures	`Tests/Pictures.lua:18`, `Tests/Pictures.lua:877-885`, `Tests/Pictures.lua:1269-1283`, `Tests/Pictures.lua:1046-1063`, `Tests/Pictures.lua:969`	none
+TEST-039	TEST	PERSISTED	KrowiAF_DebugTable.PicturesRestore and PicturesRestoreProfile	`Tests/Pictures.lua:357-369`, `Tests/Pictures.lua:837-873`	none
+TEST-040	TEST	EXTERNAL	restoreAtLogin (PLAYER_LOGIN)	`Tests/Pictures.lua:868-873`	none
+TEST-041	TEST	RUNTIME	Pictures run constants and the DebugEnabled swap	`Tests/Pictures.lua:12-21`, `Tests/Pictures.lua:1286-1291`, `Tests/Pictures.lua:919-921`	none
+TEST-042	TEST	RUNTIME	Options run: the options window's saved state	`Tests/Options.lua:1293-1305`, `Tests/Options.lua:1559-1569`	none
+TEST-043	TEST	EXTERNAL	Scheduler probe (probeFrame, calling, running)	`Tests/Scheduler.lua:20-21`, `Tests/Scheduler.lua:135-166`, `Tests/Scheduler.lua:253-288`	none
+TEST-044	TEST	RUNTIME	Plugins snapshot and preset marks	`Tests/Plugins.lua:196-236`, `Tests/Plugins.lua:361-374`, `Tests/Plugins.lua:384-386`	none
+LIBO-001	LIBO	STATIC	lib.Internal.Geometry	`Libs/Krowi_Options/Kinds.lua:45-65`	none
+LIBO-002	LIBO	STATIC	lib.Internal.Kinds	`Libs/Krowi_Options/Kinds.lua:67-295`	none
+LIBO-003	LIBO	RUNTIME	profileRows	`Libs/Krowi_Options/Kinds.lua:221-292`	none
+LIBO-004	LIBO	RUNTIME	InitList row pools (free)	`Libs/Krowi_Options/Kinds.lua:333-373`	none
+LIBO-005	LIBO	STATIC	lib (Krowi_Options_2) and its LibStub/LibMan registrations	`Libs/Krowi_Options/Krowi_Options.lua:20-42`; submodules: `Kinds.lua:35`, `Libs/Krowi_Options/Search.lua:18`, `RowMixins.lua:74`, `RowFrames.lua:16`, `Libs/Krowi_Options/WindowMixin.lua:19`, `WindowHelp.lua:16`, `WindowSearch.lua:14`, `WindowPage.lua:16`, `WindowLayout.lua:15`, `WindowFrame.lua:13`	none
+LIBO-006	LIBO	RUNTIME	lib.Internal.Tabs (registered tabs)	`Libs/Krowi_Options/Krowi_Options.lua:33,122-215,365-385`	none
+LIBO-007	LIBO	STATIC	lib.Internal.Mixins and lib.Internal.Build	`Libs/Krowi_Options/Krowi_Options.lua:37-38,122-124`; filled by `RowMixins.lua:136-1450`, `RowFrames.lua:22-504`, `Libs/Krowi_Options/WindowMixin.lua:44`, `WindowHelp.lua:37-71`, `WindowSearch.lua:29`, `WindowPage.lua:41-94`, `WindowLayout.lua:43`, `WindowFrame.lua:21-187`	none
+LIBO-008	LIBO	STATIC	lib.WindowName	`Libs/Krowi_Options/Krowi_Options.lua:42`	none
+LIBO-009	LIBO	STATIC	lib.Markup	`Libs/Krowi_Options/Krowi_Options.lua:47-51`	none
+LIBO-010	LIBO	STATIC	anchors (valid SetPoint names)	`Libs/Krowi_Options/Krowi_Options.lua:219-225`	none
+LIBO-011	LIBO	UI	saved.Window.Point	`Libs/Krowi_Options/Krowi_Options.lua:233`; written `WindowLayout.lua:377-380`	DUPLICATE (of `lib.Internal.Shared.Point`, LIBO-018, and of the `Window` block in every other loaded Krowi addon's saved table)
+LIBO-012	LIBO	UI	saved.Window.Size	`Libs/Krowi_Options/Krowi_Options.lua:234`; written `WindowLayout.lua:158`	LEAK (Size[1], the width, is saved and never read: the width always follows `lib.Internal.WindowWidth`, `WindowLayout.lua:170,182`) ; DUPLICATE (of `lib.Internal.Shared.Size`, LIBO-018)
+LIBO-013	LIBO	UI	saved.Window.PaneCollapsed	`Libs/Krowi_Options/Krowi_Options.lua:235-237`; written `WindowLayout.lua:344-350`	DUPLICATE (of `lib.Internal.Shared.PaneCollapsed` LIBO-018 and the frame field `PaneCollapsed` LIBO-054)
+LIBO-014	LIBO	SETTING	saved.Window.SearchAll (Search all tabs)	`Libs/Krowi_Options/Krowi_Options.lua:235-237`; written `WindowSearch.lua:39-43`	DUPLICATE (of LIBO-018 and frame field `SearchEveryTab`, LIBO-064)
+LIBO-015	LIBO	SETTING	saved.Window.SearchBroad (Search descriptions)	`Libs/Krowi_Options/Krowi_Options.lua:235-237`; written `WindowSearch.lua:45-49`	DUPLICATE (of LIBO-018 and frame field `BroadSearch`, LIBO-064)
+LIBO-016	LIBO	SETTING	saved.Window.WideView (Wide view)	`Libs/Krowi_Options/Krowi_Options.lua:235-237`; written `WindowLayout.lua:354-361`	DUPLICATE (of LIBO-018 and frame field `WideView`, LIBO-054)
+LIBO-017	LIBO	PERSISTED	saved.Window.Changed	`Libs/Krowi_Options/Krowi_Options.lua:232,282-287`	none
+LIBO-018	LIBO	RUNTIME	lib.Internal.Shared	`Libs/Krowi_Options/Krowi_Options.lua:258-287`	DUPLICATE (of each addon's `saved.Window`, LIBO-011..017, written whole on every change by `WriteShared`)
+LIBO-019	LIBO	STATIC	configFields	`Libs/Krowi_Options/Krowi_Options.lua:291-297`	none
+LIBO-020	LIBO	STATIC	configDefaults	`Libs/Krowi_Options/Krowi_Options.lua:300-307`	none
+LIBO-021	LIBO	STATIC	strings (lib.GetStrings)	`Libs/Krowi_Options/Krowi_Options.lua:387-425`	DUPLICATE ("Requires a reload" also exists in Krowi_Util's locale, which KAF deliberately does not use: `Options/Window/Help/Help.lua:72-74`)
+LIBO-022	LIBO	UI	lib.Internal.Frame (the options window)	`Libs/Krowi_Options/Krowi_Options.lua:431-447`; built `WindowFrame.lua:106-187`	none
+LIBO-023	LIBO	STATIC	Krowi_Options.toc / Krowi_Options.xml metadata and load order	`Libs/Krowi_Options/Krowi_Options.toc:6-15`, `Libs/Krowi_Options/Krowi_Options.xml:7-18`	none
+LIBO-024	LIBO	STATIC	Row art constants (key button, dropdown arrows, cards)	`Libs/Krowi_Options/RowFrames.lua:88-101,150,451-456`	none
+LIBO-025	LIBO	UI	Text rows (Header, SubHeading, Note)	`Libs/Krowi_Options/RowFrames.lua:183-205`; mixin `RowMixins.lua:157-162`	none
+LIBO-026	LIBO	UI	Option row (frame and per-row state)	`Libs/Krowi_Options/RowFrames.lua:217-277`; mixin `RowMixins.lua:165-699`	none
+LIBO-027	LIBO	UI	Sub row (family heading with All / None)	`Libs/Krowi_Options/RowFrames.lua:281-291`; mixin `RowMixins.lua:702-727`	none
+LIBO-028	LIBO	UI	Grid rows (GridHeaderRow, GridRow)	`Libs/Krowi_Options/RowFrames.lua:295-309`; mixins `RowMixins.lua:730-798`	none
+LIBO-029	LIBO	UI	Table rows (TableHeaderRow, TableRow, TableTitle, TableCell)	`Libs/Krowi_Options/RowFrames.lua:317-380`; mixins `RowMixins.lua:800-1213`	none
+LIBO-030	LIBO	UI	Tab list row (TabRow)	`Libs/Krowi_Options/RowFrames.lua:384-411`; mixin `RowMixins.lua:1217-1272`	none
+LIBO-031	LIBO	UI	SearchHeadingRow and LinkRow	`Libs/Krowi_Options/RowFrames.lua:417-444`; mixins `RowMixins.lua:1275-1307`	none
+LIBO-032	LIBO	UI	Card rows (CardRow, Card)	`Libs/Krowi_Options/RowFrames.lua:451-504`; mixins `RowMixins.lua:1309-1450`	none
+LIBO-033	LIBO	STATIC	placement (row control column)	`Libs/Krowi_Options/RowMixins.lua:93-99,128`	none
+LIBO-034	LIBO	RUNTIME	geometries (RowGeometry cache)	`Libs/Krowi_Options/RowMixins.lua:100-113`	none
+LIBO-035	LIBO	STATIC	mouseButtons and ignoredKeys (key capture)	`Libs/Krowi_Options/RowMixins.lua:182,661`	none
+LIBO-036	LIBO	STATIC	optionTypes	`Libs/Krowi_Options/RowMixins.lua:426-536`	none
+LIBO-037	LIBO	EXTERNAL	Option value flow (library ↔ addon option objects)	`Libs/Krowi_Options/RowMixins.lua:43-50` (interface), call sites below	none
+LIBO-038	LIBO	EXTERNAL	Dropdown tooltip suppression	`Libs/Krowi_Options/RowMixins.lua:184-186,331`	none
+LIBO-039	LIBO	STATIC	Grid, table and card layout constants	`Libs/Krowi_Options/RowMixins.lua:730,804,997-1002,1319-1327`	none
+LIBO-040	LIBO	RUNTIME	headerOf	`Libs/Krowi_Options/RowMixins.lua:823`	none
+LIBO-041	LIBO	RUNTIME	Search results (lib.Internal.Search)	`Libs/Krowi_Options/Search.lua:114-251`	none
+LIBO-042	LIBO	UI	Navigation rows (NavButton, NavHeader, NavSpacer)	`Libs/Krowi_Options/WindowFrame.lua:31-60`; mixins `WindowPage.lua:41-89`; list `WindowPage.lua:105-116`	none
+LIBO-043	LIBO	STATIC	navKinds and helpKinds	`Libs/Krowi_Options/WindowLayout.lua:49-57`; `Libs/Krowi_Options/WindowHelp.lua:75-86`	none
+LIBO-044	LIBO	UI	Help pane blocks (HelpText, HelpPicture)	`Libs/Krowi_Options/WindowFrame.lua:64-82`; mixins `WindowHelp.lua:37-66`; data `WindowHelp.lua:131-183,248-276`	none
+LIBO-045	LIBO	UI	Help pane / hover state	`Libs/Krowi_Options/WindowHelp.lua:8-11,89-94,142-318`	none
+LIBO-046	LIBO	RUNTIME	Show me state (SecureHelp)	`Libs/Krowi_Options/WindowHelp.lua:101-110,185-228`	none
+LIBO-047	LIBO	UI	Lightbox	`Libs/Krowi_Options/WindowFrame.lua:169-175`; `WindowHelp.lua:96-99,119-129`	none
+LIBO-048	LIBO	EXTERNAL	Blizzard templates, mixins and API the window uses	`Libs/Krowi_Options/WindowFrame.lua:107,140,150-151,87`; `RowFrames.lua:159,173,176,250,255,266,492`; `Libs/Krowi_Options/WindowMixin.lua:93,102,195,203`; `WindowPage.lua:100`; `WindowLayout.lua:74`; `WindowHelp.lua:61,65,255`	none
+LIBO-049	LIBO	EXTERNAL	shownEvents (window event registrations)	`Libs/Krowi_Options/WindowMixin.lua:192-228`	none
+LIBO-050	LIBO	RUNTIME	window.CombatStarting	`Libs/Krowi_Options/WindowMixin.lua:220-228`	none
+LIBO-051	LIBO	STATIC	Window layout constants	`Libs/Krowi_Options/WindowLayout.lua:23-31,65-71,92,203-207`	none
+LIBO-052	LIBO	UI	InnerSlices	`Libs/Krowi_Options/WindowLayout.lua:73-117`	none
+LIBO-053	LIBO	UI	window.Measure	`Libs/Krowi_Options/WindowLayout.lua:125-127,194-199`	none
+LIBO-054	LIBO	UI	Window layout state (PaneCollapsed, WideView, NavScrollShown, Filling, LayoutPending)	`Libs/Krowi_Options/WindowLayout.lua:8-11,130,215-234,344-361`; `Libs/Krowi_Options/WindowMixin.lua:67,71`	DUPLICATE (`PaneCollapsed` of LIBO-013; `WideView` of LIBO-016; both also in LIBO-018)
+LIBO-055	LIBO	UI	Open tab and tab buttons (Tab, Config, Strings, Saved, AppliedStrings, TabButtons)	`Libs/Krowi_Options/WindowMixin.lua:53,88-155`	none
+LIBO-056	LIBO	UI	window.SectionId (open section)	`Libs/Krowi_Options/WindowPage.lua:136-159`	DUPLICATE (of `saved.LastSection`, LIBO-057, written together)
+LIBO-057	LIBO	UI	saved.LastSection	`Libs/Krowi_Options/WindowPage.lua:155` (contract `Krowi_Options.lua:72`)	DUPLICATE (of `window.SectionId`, LIBO-056)
+LIBO-058	LIBO	RUNTIME	window.Elements and window.Signature	`Libs/Krowi_Options/WindowPage.lua:161-227`	UNCLEAR (Hypothesis: `ScrollToOption` and option `Id` matching serve a future "open at option" entry point; no shipped caller reaches it)
+LIBO-059	LIBO	RUNTIME	window.ReloadPending (reload bar)	`Libs/Krowi_Options/WindowPage.lua:308-313,326,424`; `RowMixins.lua:216`	none
+LIBO-060	LIBO	RUNTIME	window.Confirming (in-window question)	`Libs/Krowi_Options/WindowPage.lua:381-419`	none
+LIBO-061	LIBO	UI	Page header and footer (Defaults, changed count)	`Libs/Krowi_Options/WindowPage.lua:127-131,284-314`	none
+LIBO-062	LIBO	UI	Search box text	`Libs/Krowi_Options/WindowSearch.lua:36-37,83-98`; `WindowFrame.lua:140-143`	none
+LIBO-063	LIBO	RUNTIME	window.Searching	`Libs/Krowi_Options/WindowSearch.lua:83-98`	none
+LIBO-064	LIBO	RUNTIME	window.SearchEveryTab and window.BroadSearch	`Libs/Krowi_Options/WindowSearch.lua:38-49`; `Libs/Krowi_Options/WindowMixin.lua:78-81`	DUPLICATE (of `saved.Window.SearchAll` / `SearchBroad`, LIBO-014, LIBO-015, and LIBO-018)
+LIBS-001	LIBS	UI	Krowi_Tooltip	`Libs/Krowi_Util/Krowi_Util.xml:7`	none
+LIBS-002	LIBS	RUNTIME	LibStub (vendored copy)	`Libs/Krowi_Util/Libs/LibStub.lua:3-35`	none
+LIBS-003	LIBS	RUNTIME	CallbackHandler-1.0 registries (vendored in Krowi_Util)	`Libs/Krowi_Util/Libs/CallbackHandler.lua:3-197`	none
+LIBS-004	LIBS	RUNTIME	LibDataBroker-1.1 data object storage (vendored in Krowi_Util)	`Libs/Krowi_Util/Libs/LibDataBroker.lua:6-89`	none
+LIBS-005	LIBS	RUNTIME	AceLocale-3.0 application registry (vendored in Krowi_Util)	`Libs/Krowi_Util/Libs/AceLocale-3.0.lua:5-133`	none
+LIBS-006	LIBS	RUNTIME	KROWI_LIBMAN	`Libs/Krowi_Util/LibMan.lua:8-120`	none
+LIBS-007	LIBS	STATIC	Krowi_Util_2 client flags	`Libs/Krowi_Util/Krowi_Util.lua:16-28`	DUPLICATE (Krowi_WorldMapButtons computes its own `IsForever`/`IsMainline` differently, LIBS-039)
+LIBS-008	LIBS	RUNTIME	DelayObjects (DelayFunction debounce registry)	`Libs/Krowi_Util/Krowi_Util.lua:101-111`	none
+LIBS-009	LIBS	STATIC	Constants	`Libs/Krowi_Util/Constants.lua:11-16`	none
+LIBS-010	LIBS	STATIC	Colors (RGB tables and colour format strings)	`Libs/Krowi_Util/Colors.lua:47-81`	none
+LIBS-011	LIBS	STATIC	string.SetColor<Name> extensions	`Libs/Krowi_Util/Colors.lua:68-79`	none
+LIBS-012	LIBS	RUNTIME	Strings lazy text caches	`Libs/Krowi_Util/Strings.lua:32-47`	none
+LIBS-013	LIBS	STATIC	string.K_ReplaceVars / K_AddReloadRequired / K_AddDefaultValueText	`Libs/Krowi_Util/Strings.lua:13-30`, `:39`, `:42-62`	none
+LIBS-014	LIBS	STATIC	addon.Metadata and metadataCache	`Libs/Krowi_Util/MetaData.lua:11-41`	none
+LIBS-015	LIBS	STATIC	Credits lists	`Libs/Krowi_Util/Credits.lua:11-80`	none
+LIBS-016	LIBS	RUNTIME	LocalizationHelper app objects (Localization, localeIsLoaded)	`Libs/Krowi_Util/LocalizationHelper.lua:11-52`	none
+LIBS-017	LIBS	EXTERNAL	Minimap launcher LDB data object (Krowi_AchievementFilterLDB)	`Libs/Krowi_Util/Icon.lua:17-47`	none
+LIBS-018	LIBS	EXTERNAL	Minimap icon registration (icon:Load, Show, Hide)	`Libs/Krowi_Util/Icon.lua:49-63`	none
+LIBS-019	LIBS	EXTERNAL	Addon compartment entry (KrowiAF_OnAddonCompartment*)	`Libs/Krowi_Util/Icon.lua:65-82`; `Krowi_AchievementFilter.toc:10-12`	none
+LIBS-020	LIBS	RUNTIME	InjectOptions autoOrder counter	`Libs/Krowi_Util/Options/InjectOptions.lua:25-35`	none
+LIBS-021	LIBS	UI	InjectOptions plugin options group (AddPluginTable)	`Libs/Krowi_Util/Options/InjectOptions.lua:37-112`	none
+LIBS-022	LIBS	UI	Krowi_Menu shared dropdown frame	`Libs/Krowi_Menu/Krowi_Menu.lua:16`, `:84-125`	none
+LIBS-023	LIBS	RUNTIME	Krowi_Menu root item list (menu)	`Libs/Krowi_Menu/Krowi_Menu.lua:17-82`	none
+LIBS-024	LIBS	EXTERNAL	ToggleDropDownMenu off-screen hook	`Libs/Krowi_Menu/Krowi_Menu.lua:232-288`	none
+LIBS-025	LIBS	RUNTIME	MenuItem objects	`Libs/Krowi_Menu/Krowi_MenuItem.lua:8-47`	none
+LIBS-026	LIBS	STATIC	MenuBuilder default translations	`Libs/Krowi_Menu/Krowi_MenuBuilder.lua:47-51`	none
+LIBS-027	LIBS	RUNTIME	MenuBuilder instances	`Libs/Krowi_Menu/Krowi_MenuBuilder.lua:53-69`, `:112-115`, `:277-295`	none
+LIBS-028	LIBS	EXTERNAL	Retail menu hooks (SetupMenu, CreateContextMenu, SetTag)	`Libs/Krowi_Menu/Krowi_MenuBuilder.lua:117-148`	none
+LIBS-029	LIBS	EXTERNAL	KROWI_EXTERNAL_LINK static popup	`Libs/Krowi_PopupDialog/Krowi_PopupDialog.lua:16-70`	none
+LIBS-030	LIBS	RUNTIME	externalLink	`Libs/Krowi_PopupDialog/Krowi_PopupDialog.lua:15`	none
+LIBS-031	LIBS	EXTERNAL	KROWI_NUMERIC_INPUT static popup and its state	`Libs/Krowi_PopupDialog/Krowi_PopupDialog.lua:73-141`	none
+LIBS-032	LIBS	RUNTIME	Krowi_ProgressBar frame counter (numFrames)	`Libs/Krowi_ProgressBar/Krowi_ProgressBar.lua:14-18`	none
+LIBS-033	LIBS	UI	Krowi_ProgressBar_Template	`Libs/Krowi_ProgressBar/Krowi_ProgressBar.xml:10-127`	none
+LIBS-034	LIBS	RUNTIME	Krowi_ProgressBarMixin and per-bar state	`Libs/Krowi_ProgressBar/Krowi_ProgressBarMixin.lua:11-90`	none
+LIBS-035	LIBS	UI	Krowi_ProgressBarTooltip	`Libs/Krowi_ProgressBar/Krowi_ProgressBar.xml:129-131`	none
+LIBS-036	LIBS	UI	GameTooltipWithProgressBar.ProgressBar	`Libs/Krowi_ProgressBar/Krowi_GameTooltipWithProgressBar.lua:11-50`	none
+LIBS-037	LIBS	STATIC	Krowi_Menu, Krowi_PopupDialog, Krowi_ProgressBar, Krowi_WorldMapButtons .toc metadata	`Libs/Krowi_Menu/Krowi_Menu.toc:6-13`, `Libs/Krowi_PopupDialog/Krowi_PopupDialog.toc:6-13`, `Libs/Krowi_ProgressBar/Krowi_ProgressBar.toc:6-13`, `Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.toc:6-15`, `Libs/Krowi_Util/Krowi_Util.toc:6-13`	none
+LIBS-038	LIBS	UI	Krowi_WorldMapButtons layout constants	`Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:22-32`	none
+LIBS-039	LIBS	STATIC	Krowi_WorldMapButtons client flags	`Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:14-20`	DUPLICATE (of `Libs/Krowi_Util/Krowi_Util.lua:26-28`, LIBS-007, with different rules: here Forever is detected by a mixin, and Mists (5.x) is neither `HasNoOverlay` nor `IsMainline`)
+LIBS-040	LIBS	RUNTIME	Krowi_WorldMapButtons button list (lib.Buttons, HookedDefaultButtons)	`Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:57-111`	none
+LIBS-041	LIBS	EXTERNAL	WorldMapFrame.OnMapChanged hook (per added button)	`Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:85-88`	none
+LIBS-042	LIBS	STATIC	LibDBIcon static tables (radius, minimapShapes)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:20`, `:103-118`	none
+LIBS-043	LIBS	RUNTIME	LibDBIcon registries (objects, notCreated, loggedIn, isDraggingButton)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:16-23`, `:283-321`	none
+LIBS-044	LIBS	UI	Minimap button frame (LibDBIcon10_Krowi_AchievementFilterLDB)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:216-279`	none
+LIBS-045	LIBS	UI	minimap.icon (LibDBIcon db table)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:166-172`, `:252`, `:271-276`, `:331`, `:343`; declared `Settings/Declarations.lua:126`	DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:47-48`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
+LIBS-046	LIBS	EXTERNAL	LibDBIcon PLAYER_LOGIN positioning frame	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:292-307`	none
+LIBS-047	LIBS	UI	LibDBIconTooltip	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:22`, `:60-96`	none
+LIBS-048	LIBS	EXTERNAL	Minimap OnEnter/OnLeave hooks	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:390-409`	none
+LIBS-049	LIBS	EXTERNAL	LibDBIcon callbacks (LDB attribute listeners, LibDBIcon_IconCreated)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:18`, `:25-50`, `:278`	none
+LIBS-050	LIBS	RUNTIME	Libs.lua addon wiring	`Libs/Libs.lua:1-11`	none
+LIBS-051	LIBS	RUNTIME	CallbackHandler-1.0 (second copy)	`Libs/CallbackHandler-1.0/CallbackHandler-1.0.lua:1-202`	none
+LIBS-052	LIBS	RUNTIME	LibDataBroker-1.1 (second copy)	`Libs/LibDataBroker-1.1/LibDataBroker-1.1.lua:1-90`	none
+LIBS-053	LIBS	STATIC	TableToString (MetaLua)	`Libs/MetaLua/MetaLua.lua:2-197`	none
+LIBS-054	LIBS	STATIC	LibSerialize	`Libs/LibSerialize/LibSerialize.lua:311-1365`	none
+LIBS-055	LIBS	STATIC	LibDeflate	`Libs/LibDeflate/LibDeflate.lua:83-128`	none
+BULK-001	BULK	STATIC	KrowiAF.AchievementData (achievement records)	`DataAddons/Shared/03_WrathOfTheLichKing/AchievementData.lua:4-1176`, `DataAddons/Shared/04_Cataclysm/AchievementData.lua`, `DataAddons/Shared/05_MistsOfPandaria/AchievementData.lua`, `DataAddons/Retail/<03..12>_*/AchievementData.lua`, `DataAddons/Classic/<03..05>_*/AchievementData.lua`; registry created at `Api/AchievementDataApi.lua:30`	DUPLICATE (61 ids are registered twice, once in a Retail-only file and once in a Classic-only file of the same expansion, every pair with different extras; e.g. 158 `DataAddons/Retail/03_WrathOfTheLichKing/AchievementData.lua` with HousingDecor 3894 vs `DataAddons/Classic/03_WrathOfTheLichKing/AchievementData.lua:5` with IsPvP only; by design, since each client loads only one of the two)
+BULK-002	BULK	STATIC	KrowiAF.BuildVersionData (patch registry)	`DataAddons/Retail/03_WrathOfTheLichKing/BuildVersionData.lua:3-14` ... `DataAddons/Retail/12_Midnight/BuildVersionData.lua:3-12`; `DataAddons/Classic/03_WrathOfTheLichKing/BuildVersionData.lua:3-19`, `DataAddons/Classic/04_Cataclysm/BuildVersionData.lua:3-19`, `DataAddons/Classic/05_MistsOfPandaria/BuildVersionData.lua:3-20`; registry `Api/BuildVersionDataApi.lua:3`	DUPLICATE (the Retail and Classic files of WotLK, Cata and MoP repeat the same original patches with the same names, e.g. `DataAddons/Retail/03_WrathOfTheLichKing/BuildVersionData.lua:3-14` = `DataAddons/Classic/03_WrathOfTheLichKing/BuildVersionData.lua:3-14`; Classic adds its re-release minor 3.4 / 4.4 / 5.5)
+BULK-003	BULK	STATIC	KrowiAF.ContentTimeline	`DataAddons/Classic/ContentTimeline.lua:8-36`	none
+BULK-004	BULK	STATIC	Season anchors (KrowiAF.AddSeasonData rows)	`DataAddons/Retail/SeasonData.lua:10`; `DataAddons/Classic/SeasonData.lua:1-10` (comments only, no row)	none
+BULK-005	BULK	STATIC	KrowiAF.CategoryData (category trees of the five tabs)	tab roots `DataAddons/Shared/CategoryData_Achievements.lua:3`, `DataAddons/Shared/CategoryData.lua:113`, `DataAddons/Shared/CategoryData_Events.lua:5`, `DataAddons/Shared/CategoryData_PvP.lua:5`, `DataAddons/Shared/CategoryData_Specials.lua:5`; expansion subtrees `DataAddons/Shared/0{1..5}_*/CategoryData.lua`, `DataAddons/Retail/{06..12}_*/CategoryData.lua`; Classic injection `DataAddons/Classic/CategoryData_Specials.lua:7-29`; registry `Api/CategoryDataApi.lua:3`	DUPLICATE (864 achievements on Retail and 170 on Classic sit in more than one category, e.g. the Mythic+ seasons, see BULK-007); UNCLEAR (89 Retail and 31 Classic registered achievements are in no category of the four KAF-built tabs; Hypothesis: they show only through Blizzard's own categories on the Achievements tab, which `Data.LoadBlizzardTabAchievements` fills from the game, `Data/Data.lua:329-345`)
+BULK-006	BULK	STATIC	addon.Data.CategoryData.Shared.CT (category title table)	`DataAddons/Shared/CategoryData.lua:6-110`	none
+BULK-007	BULK	STATIC	shared.GetShadowlandsMythicPlus / GetDragonflightMythicPlus / GetTheWarWithinMythicPlus / GetMidnightMythicPlus	`DataAddons/Shared/CategoryData.lua:652-705`, `:707-774`, `:776-862`, `:864-944`	DUPLICATE (each season list exists as two category subtrees: under the expansion's Dungeons, `DataAddons/Retail/09_Shadowlands/CategoryData.lua:240`, and under Specials, `DataAddons/Shared/CategoryData_Specials.lua:659`)
+BULK-008	BULK	STATIC	KrowiAF.ZoneData (achievements per map)	`DataAddons/Shared/ZoneData.lua:31-98`, `DataAddons/Shared/0{1..5}_*/ZoneData.lua`, `DataAddons/Retail/{06..12}_*/ZoneData.lua`, `DataAddons/Classic/01_Vanilla/ZoneData.lua:1-7`; registry `Api/ZoneDataApi.lua:3`	none
+BULK-009	BULK	STATIC	addon.Data.ZoneData.Shared lists (OldWorldPetAchievements, CrossExpansionDelves, GenericBattleground)	`DataAddons/Shared/ZoneData.lua:6-12`, `:14-29`, `:100-104`	none
+BULK-010	BULK	STATIC	KrowiAF.EventData (event reminder rows)	`DataAddons/Shared/0{1..4}_*/EventData.lua`, `DataAddons/Retail/{06..12}_*/EventData.lua`; registry `Api/EventDataApi.lua:18`	none
+BULK-011	BULK	STATIC	KrowiAF.EventSchedules (fixed event schedules)	`DataAddons/Retail/07_Legion/EventSchedules.lua:8-17`, `DataAddons/Retail/08_BattleForAzeroth/EventSchedules.lua:7,19,26`, `DataAddons/Retail/09_Shadowlands/EventSchedules.lua:7-16`, `DataAddons/Retail/10_Dragonflight/EventSchedules.lua:9,21,31,41,50,57,64,71,79`, `DataAddons/Retail/11_TheWarWithin/EventSchedules.lua:8-16`; registry `Api/EventDataApi.lua:19`	none
+BULK-012	BULK	STATIC	KrowiAF.TooltipData (criteria on unit, item and spell tooltips)	`DataAddons/Shared/0{3..5}_*/TooltipData.lua`, `DataAddons/Retail/{06..11}_*/TooltipData.lua`; `DataAddons/Retail/12_Midnight/TooltipData.lua:5-6` (empty, not loaded); registry `Api/TooltipDataApi.lua:3`	UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:52`; Hypothesis: kept for when the #300 taint investigation re-enables it)
+BULK-013	BULK	STATIC	KrowiAF.PetBattleLinkData (Xu-Fu pet battle guide links)	`DataAddons/Shared/05_MistsOfPandaria/PetBattleLinkData.lua:5-72`, `DataAddons/Retail/{06..11}_*/PetBattleLinkData.lua`; `DataAddons/Retail/12_Midnight/PetBattleLinkData.lua:5-6` (empty, not loaded); registry `Api/PetBattleLinkDataApi.lua:3`	none
+BULK-014	BULK	STATIC	addon.Data.PetBattleLinkData.Shared URL bases	`DataAddons/Shared/PetBattleLinkData.lua:6-8`	none
+BULK-015	BULK	STATIC	KrowiAF.TransmogSetData	`DataAddons/Retail/{07..11}_*/TransmogSetData.lua`; `DataAddons/Retail/12_Midnight/TransmogSetData.lua:4-5` (empty, not loaded); registry `Api/TransmogSetDataApi.lua:3`	none
+BULK-016	BULK	STATIC	KrowiAF.CustomCriteriaData	`DataAddons/Retail/07_Legion/CustomCriteriaData.lua:4-36`, `DataAddons/Retail/09_Shadowlands/CustomCriteriaData.lua`, `DataAddons/Retail/10_Dragonflight/CustomCriteriaData.lua:4-15`, `DataAddons/Retail/11_TheWarWithin/CustomCriteriaData.lua`, `DataAddons/Retail/12_Midnight/CustomCriteriaData.lua:4-17`; registry `Api/CustomCriteriaApi.lua:3`	none
+BULK-017	BULK	STATIC	KrowiAF.GuideData (achievement guides)	`DataAddons/Retail/07_Legion/GuideData.lua:10-62`; registry `Api/GuideDataApi.lua:3`	none
+BULK-018	BULK	STATIC	KrowiAF.TabData.Base	`DataAddons/Shared/TabData.lua:8-49`	none
+BULK-019	BULK	STATIC	addon.Data.<Kind>Data.Shared namespace stubs	`DataAddons/Shared/AchievementData.lua:2-3`, `DataAddons/Shared/BuildVersionData.lua:2-4`, `DataAddons/Shared/CustomCriteriaData.lua:2-4`, `DataAddons/Shared/EventData.lua:2-4`, `DataAddons/Shared/TabData.lua:2-4`, `DataAddons/Shared/TooltipData.lua:2-4`, `DataAddons/Shared/TransmogSetData.lua:2-4`	UNCLEAR (Hypothesis: placeholders for shared helpers, as `CategoryData.Shared.CT` and the `ZoneData.Shared` lists are; these seven hold nothing)
+BULK-020	BULK	STATIC	KAF locale table addon.L (Localization/<locale>.lua)	`Localization/Files.xml:1-36`, `Localization/enUS.lua`, `Localization/{deDE,esES,esMX,frFR,itIT,koKR,ptBR,ruRU,zhCN,zhTW}.lua`, final table `Localization/Shared.lua:197`	UNCLEAR (263 defined keys have no literal use; part is read dynamically, the rest looks dead; Hypothesis: leftovers of removed features such as the old Dragonflight event reminders and dragon-race lists); DUPLICATE (12 keys also in Krowi_Util's table, `Libs/Krowi_Util/Localization/enUS.lua`: Credits, Deselect All, Donations, Left click, Loaded, Loaded Desc, Localizations, Minimap, Plugins, Right click, Select All, Special thanks; 2 in Krowi_Options: None, Search; 1 in Krowi_PopupDialog: Close)
+BULK-021	BULK	STATIC	KAF Classic-only locale subset (Localization/<locale>.WrathClassic.lua)	`Localization/enUS.WrathClassic.lua:1-73` and its 10 siblings	none
+BULK-022	BULK	STATIC	KAF plugin locale subset (Localization/<locale>.Plugins.lua)	`Localization/enUS.Plugins.lua:1-90` and its 10 siblings	none
+BULK-023	BULK	STATIC	Localization/Shared.lua Blizzard-string aliases	`Localization/Shared.lua:93-195`	DUPLICATE (Achievements, Categories, Not earned by:, World Map are also in every base locale file, e.g. `Localization/enUS.lua:127,244,872,1406`)
+BULK-024	BULK	RUNTIME	instanceInfoNames (journal instance name cache)	`Localization/Shared.lua:10-26`	none
+BULK-025	BULK	RUNTIME	categoryInfoTitles (Blizzard category title cache) and KrowiAF_GetCategoryInfoTitle	`Localization/Shared.lua:28-50`	none
+BULK-026	BULK	STATIC	Krowi_Util locale table (Krowi_Util_2.L)	`Libs/Krowi_Util/Localization/Files.xml:6-14`, `Libs/Krowi_Util/Localization/enUS.lua:11-46`, `deDE.lua`, `frFR.lua`, `itIT.lua`, `ruRU.lua`, `zhCN.lua`, `Libs/Krowi_Util/Localization/Shared.lua:10-29`	DUPLICATE (12 keys also in KAF's table, see BULK-020; "Requires a reload" also in Krowi_Options, `Libs/Krowi_Options/Localization/enUS.lua:39`); UNCLEAR (13 keys with no literal read: AddOns, Credits, Deselect All, Donations, Game Menu, Interface, Left click, Left-Click, Plugins, Right click, Right-Click, Select All, Special thanks; Hypothesis: KAF reads its own copies of these through addon.L)
+BULK-027	BULK	STATIC	Krowi_Options locale table (Krowi_Options_2.L)	`Libs/Krowi_Options/Localization/Files.xml:6-19`, `Libs/Krowi_Options/Localization/enUS.lua:14-51` and 10 siblings, `Libs/Krowi_Options/Localization/Shared.lua:14`	UNCLEAR (8 profile phrases with no literal read: Copy From, Current profile, Delete a Profile, Delete the {profile} profile?, New profile, Overwrite {current} with a copy of {profile}?, Reset Profile, Set every setting of {current} back to its default?; Hypothesis: reached through `L[phrase]`)
+BULK-028	BULK	STATIC	Krowi_PopupDialog locale table (Krowi_PopupDialog_2.L)	`Libs/Krowi_PopupDialog/Localization/Files.xml:6-19`, `Libs/Krowi_PopupDialog/Localization/enUS.lua:11-21` and 10 siblings, `Libs/Krowi_PopupDialog/Localization/Shared.lua:10-13`	DUPLICATE ("Close" also in KAF's table, `Localization/Shared.lua:136`)
