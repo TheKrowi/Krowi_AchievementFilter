@@ -1,6 +1,6 @@
 # Brief: the settings migrations as one list
 Asked by Krowi (maintainer), 2026-12-07. Source: idea, Krowi's comment on the deep dive of 2026-12-04 (ranked finding 15, its *Settings store* findings: "the runner knows one migration").
-Status: signed (Krowi, 2026-12-07: "Sign")
+Status: done (2026-12-07; signed by Krowi, 2026-12-07: "Sign"; merged before the in-game check on Krowi's word, a follow-up in plan.md)
 
 ## What you want and why
 `Settings/Migrations.lua` now holds three migrations, chained by hand: each new one is a `RunN` function plus an `if Version == N-1` line in `migrations.Run`. Only migration 1 records a failure in the saved file; 2 and 3 only log it, so a failure in a player's file leaves no trace, and no failure carries a stack (`Traceback` returns the message alone). The outcome: the migrations as one ordered list walked in a loop; a step that errors stops the chain and leaves its error with a stack in one failure record; migration 1's retry after the next update works exactly as today; migration 4 is one list entry. Players see nothing new.

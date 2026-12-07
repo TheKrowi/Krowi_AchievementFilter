@@ -1,5 +1,5 @@
 # Plan: the settings migrations as one list
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Settings/Migrations.lua`: `migrations.Steps` (the ordered list), the loop in `migrations.Run`, one failure record (`Step`, `AddonVersion`, `Error` with a stack), `Traceback` with `debugstack`; `RunFirst` and `Retry` unchanged behind list entry 1; the header comment and the comment above `Run`.
@@ -29,7 +29,7 @@ Brief: [brief.md](brief.md). Status: building
 - Done when 7: `Check-Repo.ps1 -ChangedOnly` 0 errors.
 
 ## Follow-ups
-None expected.
+- Check after: 2026-12-08 | Done when 6 | this build loaded on Retail and Mists (a `/reload`, or the release gate's in-game run), `Read-GameErrors.ps1` 0 errors from `Settings/Migrations.lua`; merged without it on Krowi's word (2026-12-07: "merge without, tests come later")
 
 ## Results
 - **Before-run** (2026-12-07, `main` ce0e2f38): headless `settings` 0 failed on Retail and Classic; `schedules` 42 and 1 passed; `options` 32 and 32 passed. The chain in memory on the 14 real saved files: 12 migrated, 2 current, all Version 3, none failed; hashes and logs kept in the scratchpad.
