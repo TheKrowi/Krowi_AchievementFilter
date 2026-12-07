@@ -2,6 +2,11 @@ local _, addon = ...
 
 KrowiAF.TabData = {}
 
+-- every tab ever registered ({ AddonName, Name, BindingName }) and its display name, by the same index, which the
+-- settings window.microButtonTab, window.tabPriority.tab and tabs.order store
+addon.SavedData.DeclareKey("Tabs", "the tab registry (Api/TabDataApi.lua)")
+addon.SavedData.DeclareKey("TabKeys", "the tab registry (Api/TabDataApi.lua)")
+
 function KrowiAF.InjectTabDataDynamicOptions()
     KrowiAF.RegisterTabDataOptions{"Blizzard_AchievementUI", addon.L["Blizzard"], "Achievements", addon.L["Achievements"], "TOGGLEACHIEVEMENT", false}
     KrowiAF.RegisterTabDataOptions{"Blizzard_AchievementUI", addon.L["Blizzard"], "Guild", addon.L["Guild"], "KrowiAF_OPEN_TAB_Guild", true}

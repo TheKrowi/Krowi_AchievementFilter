@@ -62,6 +62,10 @@
       settings-keys    [Error]   every setting key a call to addon.Settings or KAF_AddDefaultValueText names is
                                  declared, and every declared key is used (literally, or through a prefix the rule
                                  lists); always tree-wide
+      saved-data       [Error]   KrowiAF_SavedData only through addon.SavedData (Settings/SavedData.lua; the raw
+                                 tables in Settings/Migrations.lua), every key an owner call names is declared
+                                 (DeclareKey), every declared key is named; today's direct uses are in
+                                 Check-Repo.ignore by file and key; Tests/ and comments left out; always tree-wide
       settings-choices [Error]   a dropdown's numbers go by name: no setting compared with a bare number, no bare
                                  number default that is no slider's (Min) unless its key is in $settingsIndexes;
                                  always tree-wide
@@ -1077,6 +1081,57 @@ foreach ($key in $settingsDeclared.Keys) {
 }
 Write-Timing 'settings-keys'
 
+# --- saved-data: KrowiAF_SavedData goes through its owner, every key is declared -----------------------------------
+# docs/work/2026-12-07-saveddata-owner: each top-level key of the account table is declared once by its owner
+# (DeclareKey("<key>", ...); Settings/SavedData.lua), and code reaches it through addon.SavedData's Get, Table and Set
+# (also through a local savedData alias).
+# Found: KrowiAF_SavedData named outside the owner and Settings/Migrations.lua (which works on the raw tables), with a key
+# (KrowiAF_SavedData.<key>, the finding names the key) or bare (an alias or a creation, the finding names the table); a
+# key an owner call names that nothing declares; a declared key nothing names. The files that still name the table
+# directly are in Check-Repo.ignore by file and key, and leave it when their area is rebuilt. A key added through a bare
+# reference is not found here; the owner's debug report at load names it. Tests/ and comments are left out. Always
+# tree-wide.
+$savedDataDeclared = [hashtable]::new([StringComparer]::Ordinal)
+$savedDataNamed = [hashtable]::new([StringComparer]::Ordinal)
+$savedDataUses = @()
+foreach ($rel in $ownLuaFiles) {
+    if ($rel.StartsWith('Tests/')) { continue }
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if (-not ($text.Contains('KrowiAF_SavedData') -or $text.Contains('SavedData.'))) { continue }
+    $savedDataOwnerFile = $rel -eq 'Settings/SavedData.lua' -or $rel -eq 'Settings/Migrations.lua'
+    $lineNo = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $lineNo++
+        $code = $line -replace '--.*$', ''
+        foreach ($m in [regex]::Matches($code, '\bDeclareKey\(\s*"([^"]+)"')) { $savedDataDeclared[$m.Groups[1].Value] = "${rel}:$lineNo" }
+        foreach ($m in [regex]::Matches($code, '\b[Ss]avedData\.(?:Get|Table|Set)\(\s*"([^"]+)"')) {
+            $savedDataNamed[$m.Groups[1].Value] = $true
+            $savedDataUses += @{ Key = $m.Groups[1].Value; Rel = $rel; Line = $lineNo }
+        }
+        if ($savedDataOwnerFile) { continue }
+        foreach ($m in [regex]::Matches($code, '\bKrowiAF_SavedData\b(?:\s*\.\s*([A-Za-z_]\w*))?')) {
+            $savedDataKey = $m.Groups[1].Value
+            if ($savedDataKey) {
+                $savedDataNamed[$savedDataKey] = $true
+                Add-Finding 'saved-data' 'Error' $rel $lineNo "names the saved-data key '$savedDataKey' directly: reach it through addon.SavedData's Get, Table or Set (Settings/SavedData.lua; docs/work/2026-12-07-saveddata-owner)"
+            } else {
+                Add-Finding 'saved-data' 'Error' $rel $lineNo "names 'KrowiAF_SavedData' without a key (an alias or a creation): reach its keys through addon.SavedData (Settings/SavedData.lua; docs/work/2026-12-07-saveddata-owner)"
+            }
+        }
+    }
+}
+foreach ($use in $savedDataUses) {
+    if (-not $savedDataDeclared.ContainsKey($use.Key)) {
+        Add-Finding 'saved-data' 'Error' $use.Rel $use.Line "names the saved-data key '$($use.Key)', which nothing declares (DeclareKey, in the file that owns it)"
+    }
+}
+foreach ($key in $savedDataDeclared.Keys) {
+    if ($savedDataNamed.ContainsKey($key)) { continue }
+    $at = $savedDataDeclared[$key] -split ':'
+    Add-Finding 'saved-data' 'Error' $at[0] ([int]$at[1]) "declares the saved-data key '$key', which no code names; remove the declaration, or retire the key in Settings/SavedData.lua"
+}
+Write-Timing 'saved-data'
+
 # --- settings-choices: a dropdown's numbers go by name ----------------------------------------------------------------
 # Krowi 2026-11-27, Blizzard's way: each number a dropdown saves is written once, in a names table (addon.Enum in
 # Settings/Enum.lua, a feature's own Enum), and its default, its choices and the code that reads it use the
@@ -1439,7 +1494,7 @@ if (Test-Path $ignoreFile) {
         if ($t -match '^(\S+)\s+(\S+)(?:\s+(\S+))?$') { $ignore += @{ Rule = $Matches[1]; Path = $Matches[2]; Name = $Matches[3] } }
     }
 }
-$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices')
+$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices', 'saved-data')
 $report = $findings | Where-Object {
     $f = $_
     -not ($ignore | Where-Object { ($_.Rule -eq '*' -or $_.Rule -eq $f.Rule) -and $f.Path -like $_.Path -and (-not $_.Name -or $f.Message.Contains("'$($_.Name)'")) })

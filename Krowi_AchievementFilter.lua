@@ -22,6 +22,7 @@ local function LoadKrowi_AchievementFilter()
     -- The saved variables' migrations, then the settings store on their result, before anything reads a setting
     -- (Settings/Migrations.lua, docs/work/2026-11-25-settings-store)
     addon.Settings.Migrations.Load()
+    addon.SavedData.Load() -- KrowiAF_SavedData's owner (Settings/SavedData.lua), before anything reads that table
     addon.Diagnostics.Load()
 
     KrowiAF.LoadTabs()

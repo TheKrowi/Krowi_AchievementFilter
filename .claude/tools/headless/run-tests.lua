@@ -4550,7 +4550,60 @@ local settingsScenarios = {
     -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
     -- (calendar-loads)
     {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
+    -- KrowiAF_SavedData's owner (docs/work/2026-12-07-saveddata-owner). A file shaped like the census of 2026-12-07 (every
+    -- key today's code writes, a key nobody ever reads, one migration 1 deletes and one no version knows) on a current
+    -- store, booted and logout-saved: the table the logout leaves, recorded on the code before the owner, so the owner
+    -- changes nothing in it (the Pop Out's dated log lines as their count)
+    {Name = "saveddata-boot-same",
+        Recorded = [==[{AchievementPopouts={},ActiveEventChatMessagesShown={},ActiveEventPopUpsShown={},CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Name="Alt",Points=120,Realm="Realm"}},Characters={Old=true},DebugTable={[1]=1},EventObservations={[3]={}},ExcludedAchievements={[6]=true},FirstTimeSetUp={AchievementTabsSwitched=true},LastPopoutPosition={AchievementId=6,Point="CENTER",RelativePoint="CENTER",X=0,Y=0},Mystery=1,OptionsWindow={Seen={General="107.0"}},PopoutHideDebug={[6]="stack"},PopoutLifecycleLog=3,RememberLastPosition={Calendar={X=10,Y=-20}},TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}},UpcomingCalendarEventChatMessagesShown={},UpcomingCalendarEventPopUpsShown={}}]==],
+        Target = [==[{AchievementPopouts={},ActiveEventChatMessagesShown={},ActiveEventPopUpsShown={},CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Name="Alt",Points=120,Realm="Realm"}},Characters={Old=true},DebugTable={[1]=1},EventObservations={[3]={}},ExcludedAchievements={[6]=true},FirstTimeSetUp={AchievementTabsSwitched=true},LastPopoutPosition={AchievementId=6,Point="CENTER",RelativePoint="CENTER",X=0,Y=0},Mystery=1,OptionsWindow={Seen={General="107.0"}},PopoutHideDebug={[6]="stack"},PopoutLifecycleLog=3,RememberLastPosition={Calendar={X=10,Y=-20}},TabKeys={[1]="Blizzard - Achievements",[2]="Blizzard - ACHIEVEMENTS_GUILD_TAB",[3]="Blizzard - STATISTICS",[4]="Krowi's |cFF1D92C2Achievement Filter|r - Achievements",[5]="Krowi's |cFF1D92C2Achievement Filter|r - Expansions",[6]="Krowi's |cFF1D92C2Achievement Filter|r - Events",[7]="Krowi's |cFF1D92C2Achievement Filter|r - PLAYER_V_PLAYER",[8]="Krowi's |cFF1D92C2Achievement Filter|r - Specials"},Tabs={[1]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLEACHIEVEMENT",Name="Achievements"},[2]={AddonName="Blizzard_AchievementUI",BindingName="KrowiAF_OPEN_TAB_Guild",Name="Guild"},[3]={AddonName="Blizzard_AchievementUI",BindingName="TOGGLESTATISTICS",Name="Statistics"},[4]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Achievements",Name="Achievements"},[5]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Expansions",Name="Expansions"},[6]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Events",Name="Events"},[7]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_PvP",Name="PvP"},[8]={AddonName="Krowi_AchievementFilter",BindingName="KrowiAF_OPEN_TAB_Specials",Name="Specials"}},UpcomingCalendarEventChatMessagesShown={},UpcomingCalendarEventPopUpsShown={}}]==]},
+    -- the keys the owner declares, with Event reminders and the Pop Out switched off: a feature declares its keys while its
+    -- files load, not in Start, so a switched-off feature's data is still known. The 16 live keys; BrowsingHistory, which
+    -- today's code only ever sets to nil, is retired
+    {Name = "saveddata-declared", Recorded = "started=false/false keys=16 AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown",
+        Target = "started=false/false keys=16 AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown"},
+    -- the same census file: the debug lines name the key nobody declares and the retired keys still saved, and the logout
+    -- leaves them all in place (deleting is a numbered migration's job)
+    {Name = "saveddata-undeclared", Recorded = "log=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] Characters=kept DebugTable=kept Mystery=kept",
+        Target = "log=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] Characters=kept DebugTable=kept Mystery=kept"},
+    -- the owner's accessor on a booted addon: an undeclared or retired key is an error; Get of an absent key is nil and
+    -- creates nothing; Table creates the live table in place; Set to nil clears it
+    {Name = "saveddata-access", Recorded = "undeclared=error/error/error/error absent=nil/nil table=true cleared=nil", Target = "undeclared=error/error/error/error absent=nil/nil table=true cleared=nil"},
 }
+
+-- A saved KrowiAF_SavedData shaped like the census of 2026-12-07 (14 files on Krowi's PC, counts only, no values): every
+-- key today's code writes with an entry or two, Characters (written by KAF's first versions, read by nothing), DebugTable
+-- (one of the keys migration 1 deletes) and Mystery (a key no version knows)
+local function CensusSavedData()
+    return {
+        CharacterList = { ["Player-1-0000000A"] = { Name = "Alt", Realm = "Realm", Class = "MAGE", Faction = 1, Points = 120 } },
+        ExcludedAchievements = { [6] = true },
+        Tabs = { { AddonName = "Blizzard_AchievementUI", Name = "Achievements", BindingName = "TOGGLEACHIEVEMENT" } },
+        TabKeys = { "Blizzard - Achievements" },
+        RememberLastPosition = { Calendar = { X = 10, Y = -20 } },
+        FirstTimeSetUp = { AchievementTabsSwitched = true },
+        OptionsWindow = { Seen = { General = "107.0" } },
+        ActiveEventPopUpsShown = {},
+        ActiveEventChatMessagesShown = {},
+        UpcomingCalendarEventPopUpsShown = {},
+        UpcomingCalendarEventChatMessagesShown = {},
+        EventObservations = { [3] = {} },
+        AchievementPopouts = {},
+        LastPopoutPosition = { Point = "CENTER", RelativePoint = "CENTER", X = 0, Y = 0, AchievementId = 6 },
+        PopoutHideDebug = { [6] = "stack" },
+        PopoutLifecycleLog = { "2026-12-07 10:00:00 Start empty" },
+        Characters = { Old = true },
+        DebugTable = { 1 },
+        Mystery = 1,
+    }
+end
+
+-- A settings store at the current version, so no migration runs; profile: the Default options profile's values
+local function CurrentStore(profile)
+    return { Version = 3, Account = {},
+        Options = { Profiles = { Default = profile or {} }, ProfileOf = { ["Player - Realm"] = "Default" } },
+        Filters = { Profiles = { Default = {} }, ProfileOf = { ["Player - Realm"] = "Default" } } }
+end
 
 suites.settings = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
@@ -4816,6 +4869,49 @@ suites.settings = function(c)
         return rig
     end
     local reads = {
+        ["saveddata-boot-same"] = function()
+            local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(), KrowiAF_SavedData = CensusSavedData() } })
+            ctx.Logout()
+            local after = rawget(ctx.env, "KrowiAF_SavedData")
+            local log = after.PopoutLifecycleLog
+            after.PopoutLifecycleLog = type(log) == "table" and #log or log
+            return Compact(after)
+        end,
+        ["saveddata-declared"] = function()
+            local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore({ ["eventReminders.enabled"] = false, ["popOut.enabled"] = false }) } })
+            local features, owner = ctx.addon.Features, ctx.addon.SavedData
+            local started = tostring(features.IsStarted("EventReminders")) .. "/" .. tostring(features.IsStarted("PopOut"))
+            if type(owner) ~= "table" then return "started=" .. started .. " no owner" end
+            local keys = {}
+            for key in owner.Declared() do keys[#keys + 1] = key end
+            table.sort(keys)
+            return ("started=%s keys=%d %s"):format(started, #keys, table.concat(keys, ","))
+        end,
+        ["saveddata-undeclared"] = function()
+            local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(), KrowiAF_SavedData = CensusSavedData() } })
+            ctx.Logout()
+            local owner = ctx.addon.SavedData
+            local log = type(owner) == "table" and table.concat(owner.Log, " | ") or "no owner"
+            local after = rawget(ctx.env, "KrowiAF_SavedData")
+            local kept = {}
+            for _, key in ipairs({ "Characters", "DebugTable", "Mystery" }) do kept[#kept + 1] = key .. "=" .. (after[key] ~= nil and "kept" or "gone") end
+            return ("log=[%s] %s"):format(log, table.concat(kept, " "))
+        end,
+        ["saveddata-access"] = function()
+            local ctx = Boot()
+            local owner = ctx.addon.SavedData
+            if type(owner) ~= "table" then return "no owner" end
+            local sv = rawget(ctx.env, "KrowiAF_SavedData")
+            local function Fails(fn, ...) return pcall(fn, ...) and "ok" or "error" end
+            local undeclared = Fails(owner.Get, "Nope") .. "/" .. Fails(owner.Table, "Nope") .. "/" .. Fails(owner.Set, "Nope", 1)
+                .. "/" .. Fails(owner.Get, "Characters")
+            local absent = tostring(owner.Get("LastPopoutPosition")) .. "/" .. tostring(rawget(sv, "LastPopoutPosition"))
+            local excluded = owner.Table("ExcludedAchievements")
+            excluded[6] = true
+            local made = tostring(sv.ExcludedAchievements == excluded and owner.Table("ExcludedAchievements") == excluded)
+            owner.Set("ExcludedAchievements", nil)
+            return ("undeclared=%s absent=%s table=%s cleared=%s"):format(undeclared, absent, made, tostring(sv.ExcludedAchievements))
+        end,
         ["old-file-same-values"] = function()
             local saved, values = OldFileForBoot()
             return SameByOption(values, Boot({ SavedVariables = saved }))

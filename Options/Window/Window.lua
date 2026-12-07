@@ -12,6 +12,8 @@ local L = addon.L
 
 window.Help = window.Help or {}
 
+addon.SavedData.DeclareKey("OptionsWindow", "the options window (Options/Window/Window.lua) and Krowi_Options")
+
 local function Saved()
     KrowiAF_SavedData.OptionsWindow = KrowiAF_SavedData.OptionsWindow or {}
     local saved = KrowiAF_SavedData.OptionsWindow

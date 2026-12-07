@@ -7,7 +7,7 @@ The rules (the two namespaces, the three-phase boot, background jobs, a stub on 
 The WoW client reads `Krowi_AchievementFilter.toc`, which defines the **exact load order**. Files load sequentially in the order listed in the `.toc` and the nested `Files.xml` manifests, and a file can only use what earlier files defined. Every new `.lua` file must be added to the right `Files.xml` or it silently never loads (the `files-xml` rule). The order is:
 
 1. `Libs/Files.xml` — bundled libraries, the options window's `Krowi_Options` among them
-2. `Settings/Files.xml` — the settings store (`Store.lua`), the rename table, the migration runner and its check, the core's declarations; first after the libraries, so every later file can declare and read settings
+2. `Settings/Files.xml` — the settings store (`Store.lua`), the owner of `KrowiAF_SavedData` (`SavedData.lua`), the rename table, the migration runner and its check, the core's declarations; first after the libraries, so every later file can declare and read settings
 3. `Api/Files.xml` — public API (`KrowiAF`), enums, data registration functions and builders
 4. `Plugins/Files.xml` — plugin integrations (BetterWardrobe, ElvUI, GW2_UI, InstanceAchievementTracker, ZygorGuidesViewer, AchievementsTabFixes, EllesmereUI)
 5. `Localization/Files.xml` — enUS first, then the other locales, then `Shared.lua`

@@ -413,6 +413,7 @@ local function New(root, client, opts)
     end
     -- The saved variables' migrations and the settings store on their result, first (Settings/Migrations.lua)
     Step("Settings.Migrations.Load", function() addon.Settings.Migrations.Load() end)
+    if addon.SavedData then Step("SavedData.Load", function() addon.SavedData.Load() end) end
     Step("Diagnostics.Load", function() addon.Diagnostics.Load() end)
     Step("LoadTabs", function() KrowiAF.LoadTabs() end)
     Step("SpecialCategories.InjectDynamicOptions", function() addon.SpecialCategories.InjectDynamicOptions() end)
