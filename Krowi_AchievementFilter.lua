@@ -74,9 +74,24 @@ local function LoadBlizzard_AchievementUI()
 end
 
 local function LoadPlayerLogin()
+    -- The logged-in character's record and id before anything the player can click: the login walk refreshes it later,
+    -- and a character new to the file has none until then (a watch made in the first seconds needs its id)
+    addon.SavedVariables.SavedData.Upsert(UnitGUID("player"))
+
     -- Once a session while the settings' move failed and waits for an update (Settings/Migrations.lua, requirement 15)
     if addon.Settings.Migrations.Failed then
         print(addon.Metadata.Title .. ": " .. addon.L["Settings Move Failed"])
+    end
+    -- At every login while converting the saved data fails (Settings/Migrations.lua, migration 4): the player is told their
+    -- data is safe and where to report it, and the error goes to the game's error handler (BugSack)
+    local conversionFailed = addon.Settings.Migrations.ConversionFailed
+    if conversionFailed then
+        print(addon.Metadata.Title .. ": " .. addon.L["Saved Data Conversion Failed"])
+        CallErrorHandler("Krowi's Achievement Filter: converting the saved data failed: " .. tostring(conversionFailed.Error))
+    end
+    -- Entries the conversion left out, for the load's debug summary
+    for _, path in ipairs(addon.Settings.Migrations.Skipped or {}) do
+        addon.Data.LoadDiagnostics:Report(addon.Data.LoadDiagnostics.Kind.SavedDataEntrySkipped, nil, path)
     end
 
     addon.Data:LoadOnPlayerLogin()

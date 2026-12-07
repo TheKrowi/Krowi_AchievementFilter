@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Saved Data Conversion Failed"] = "저장된 데이터를 새 형식으로 변환하지 못했습니다. 데이터는 안전하며 그대로 유지됩니다. CurseForge 또는 GitHub에 제보해 주세요."
 L["(pre-patch)"] = "(사전 패치)"
 L["Broken Throne"] = "부서진 왕좌"
 L["Buildings"] = "건물"

@@ -12,7 +12,6 @@ local function Start()
     local achievementPopout = addon.Gui.AchievementPopout
     addon.Slots.AchievementMenu.Add(achievementPopout.MenuEntry)
     addon.Slots.RowModifiers.Add(achievementPopout.Modifier)
-    achievementPopout.StartLog() -- last: its logout listener acts on its own (.claude/rules/features.md)
 end
 
 -- The Pop Outs of the last session come back once the achievements exist

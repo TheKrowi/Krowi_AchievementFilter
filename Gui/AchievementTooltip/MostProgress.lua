@@ -4,6 +4,7 @@ tinsert(addon.Gui.AchievementTooltip.Sections, section)
 local savedData, achievements = addon.SavedVariables.SavedData, addon.SavedVariables.Achievements
 
 local numCriteria
+local noProgress = {} -- read only
 function section:CheckAdd(achievement)
 	if achievement.IsCompleted or achievement.IsAccountWide or addon.Settings.Get("tooltips.mostProgress.characters") <= 0 then
 		return
@@ -16,14 +17,18 @@ function section:CheckAdd(achievement)
 	return numCriteria > 0
 end
 
--- row: the achievement's progress by character (KrowiAF_Achievements.NotCompleted[id]), read once per tooltip
-local function GetProgressScore(character, guid, row)
+-- row: the achievement's progress by character id (KrowiAF_Achievements.NotCompleted[id]), read once per tooltip; a
+-- slot true (not earned, no progress) scores 0
+local function GetProgressScore(character, row)
 	if character.ExcludeFromMostProgressAchievementTooltip then
 		return
 	end
-	local achievementProgress = row[guid]
+	local achievementProgress = row[character.Id]
 	if not achievementProgress then
 		return
+	end
+	if achievementProgress == true then
+		return 0
 	end
 
 	local score = 0
@@ -37,11 +42,15 @@ local function GetProgressScore(character, guid, row)
 	return score
 end
 
+-- slot true: not earned, no criteria progress saved
 local function GetAchievementData(guid, achievementId)
 	local row = achievements.Get("NotCompleted")[achievementId]
-	local achievementProgress = row and row[guid]
+	local achievementProgress = row and row[savedData.IdOf(guid)]
 	if not achievementProgress then
 		return
+	end
+	if achievementProgress == true then
+		achievementProgress = noProgress
 	end
 	local achievementNumCriteria = GetAchievementNumCriteria(achievementId)
 	local details = {}
@@ -89,7 +98,7 @@ local function BuildCharacterList(achievement)
 		return characters
 	end
 	for guid, character in next, savedData.Get("CharacterList") do
-		local score = GetProgressScore(character, guid, row)
+		local score = GetProgressScore(character, row)
 		if score then
 			tinsert(characters, {
 				Name = character.Name,

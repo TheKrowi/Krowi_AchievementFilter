@@ -4,7 +4,7 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 
 ## From the SavedData owner (2026-12-07, docs/work/2026-12-07-saveddata-owner)
 
-- **The retired keys leave players' files** in stage 3 of docs/work/2026-12-07-saved-data-owners: its numbered migration deletes `Characters` and `BrowsingHistory` (`SavedVariables/SavedData.lua`, `Retired`), and `BrowsingHistory.lua`'s nil at every load goes into it. (The grandfathered files moved to the owners in its stage 2.)
+- **The retired keys leave players' files**: done in stage 3 of docs/work/2026-12-07-saved-data-owners, whose migration 4 deletes `Characters`, `BrowsingHistory`, the four reminder lists and the Pop Out's two logs (`Settings/Conversion.lua`, `DroppedKeys`).
 - **`TabKeys` keeps the tab names in the language they were first registered in** (`Api/TabDataApi.lua`, `GetIndexOrInsertTab`: only a new tab is added), so the tab priority dropdown may show old names after the game's language changes. Seen while mapping the keys, not checked in game.
 
 ## From the translation sweep (2026-12-06, docs/work/2026-12-06-translation-sweep)

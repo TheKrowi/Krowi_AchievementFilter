@@ -519,13 +519,10 @@ end
 local chatMessagesOn = {Show = true, ShowInInstances = true, ShowOnlyWhenTimeDataIsAvailable = true}
 local popUpsOff = {Show = false}
 
--- The chat lines are counted instead of printed; the player's records keep everything but the test events', and a
--- records table made for the run is dropped again
+-- The chat lines are counted instead of printed; the session's records keep everything but the test events'
 local function DescribeChatPasses(scenario, observations)
     local alertSystem = addon.Gui.EventReminderAlertSystem
-    local savedData = addon.SavedVariables.SavedData -- the alert system's own records, taken as it takes them (Table)
-    local madePopUps, madeChat = savedData.Get("ActiveEventPopUpsShown") == nil, savedData.Get("ActiveEventChatMessagesShown") == nil
-    local popUpsShown, chatShown = savedData.Table("ActiveEventPopUpsShown"), savedData.Table("ActiveEventChatMessagesShown")
+    local popUpsShown, chatShown = alertSystem.Shown.ActiveEventPopUpsShown, alertSystem.Shown.ActiveEventChatMessagesShown -- in memory
     local headers, lines, lineFirst = 0, 0, false
     local gamePrint = alertSystem.Print
     alertSystem.Print = function(first)
@@ -552,12 +549,7 @@ local function DescribeChatPasses(scenario, observations)
         popUpsShown[event.Id] = nil
         chatShown[event.Id] = nil
     end
-    if madePopUps then
-        savedData.Set("ActiveEventPopUpsShown", nil)
-    end
-    if madeChat then
-        savedData.Set("ActiveEventChatMessagesShown", nil)
-    end
+
     if not ran then
         tinsert(observations, scenario.Name .. " " .. DescribeError(problem))
         return "error"

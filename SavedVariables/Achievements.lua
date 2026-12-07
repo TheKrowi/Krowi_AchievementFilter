@@ -1,31 +1,41 @@
 local _, addon = ...
 
 -- KrowiAF_Achievements' owner (docs/work/2026-12-07-saved-data-owners): when each achievement was first earned and by
--- which characters, each character's progress on the ones it has not earned, the Summary's latest list per character and
--- the Watch List. Moved from Data/SavedData/AchievementData.lua; the Watch List's loading, which touches the frames, is in
--- Data/SpecialCategories.lua.
+-- which characters, each character's progress on the ones it has not earned, and the Watch List. Every record is keyed
+-- by the character's id from the registry (SavedVariables/SavedData.lua); the functions here take GUIDs. Format 2
+-- (Settings/Conversion.lua; format 1, without a Version, keyed them by GUID and saved the Summary's latest list):
+--   Completed[achievementId]    { FirstCompletedOn = epoch, IsAccountWide = true or nil, EarnedBy = { [characterId] = epoch } }
+--   NotCompleted[achievementId] the achievement's row: slot n for the character with id n, true not earned and no
+--                               criteria progress, false or nil earned or not tracked, a table the criteria progress (by
+--                               criteria index: the quantity when a criterion needs more than one, else whether it is
+--                               done). A row is read by id, never measured with #
+--   Watched[achievementId]      { AccountWide = true or nil, [characterId] = true }
+-- The Watch List's loading, which touches the frames, is in Data/SpecialCategories.lua.
 local savedData = addon.SavedVariables.SavedData
 local achievements = addon.SavedVariables.New({
     Name = "KrowiAF_Achievements",
     Label = "achievements",
-    FormatVersion = 1,
+    FormatVersion = 2,
+    Unversioned = 1,
     Create = true,
+    Converts = "all",
     Global = function() return KrowiAF_Achievements end,
     Assign = function(t) KrowiAF_Achievements = t end,
     Defaults = function(sv)
         sv.Completed = sv.Completed or {}
         sv.NotCompleted = sv.NotCompleted or {}
-        sv.LastCompleted = sv.LastCompleted or {}
         sv.Watched = sv.Watched or {}
     end,
     Keys = {
         Completed = "SavedVariables/Achievements.lua",
         NotCompleted = "SavedVariables/Achievements.lua",
-        LastCompleted = "SavedVariables/Achievements.lua",
         Watched = "SavedVariables/Achievements.lua",
     },
+    Retired = { LastCompleted = true }, -- the Summary's latest list per character, in memory since format 2
 })
 addon.SavedVariables.Achievements = achievements
+
+local IdOf = savedData.IdOf
 
 local function IsIgnored(characterGuid)
     return savedData.Get("CharacterList")[characterGuid].Ignore
@@ -43,8 +53,8 @@ local function DateTimeToEpoch(year, month, day)
 end
 
 -- year: the game's two-digit year (since 2000), as GetAchievementInfo gives it
-achievements.Write("SetEarnedBy", function(characterGuid, achievementId)
-    return { { "Completed", achievementId }, { "NotCompleted", achievementId, characterGuid } }
+achievements.Write("SetEarnedBy", function(_, achievementId)
+    return { { "Completed", achievementId }, { "NotCompleted", achievementId } }
 end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe, year, month, day)
     local sv = achievements.Data()
     local record = sv.Completed[achievementId]
@@ -61,36 +71,64 @@ end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe, year, 
     if not wasEarnedByMe then
         return
     end
-    record.EarnedBy[characterGuid] = record.EarnedBy[characterGuid] or epoch
+    local id = IdOf(characterGuid)
+    record.EarnedBy[id] = record.EarnedBy[id] or epoch
 
-    -- Also remove NotCompleted if it would exist
-    local notCompleted = sv.NotCompleted[achievementId]
-    if notCompleted and notCompleted[characterGuid] then
-        notCompleted[characterGuid] = nil
+    -- No longer not earned
+    local row = sv.NotCompleted[achievementId]
+    if row and row[id] then
+        row[id] = false
     end
 end)
 
+-- Not earned by the character: its slot says so, keeping the progress table it has (the login walk writes the progress
+-- into it again, in place). numCriteria: the achievement's criteria count when known, so a table keeps only those; 0
+-- drops it. fresh: the slot starts over (an import), as every slot did before format 2
 achievements.Write("SetNotEarnedBy", function(_, achievementId)
     return { { "NotCompleted", achievementId } } -- the achievement's row, which the first character not earning it makes
-end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
+end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria, fresh)
     if wasEarnedByMe or isAccountWide or IsIgnored(characterGuid) then
         return
     end
     local notCompleted = achievements.Data().NotCompleted
-    notCompleted[achievementId] = notCompleted[achievementId] or {}
-    notCompleted[achievementId][characterGuid] = {}
+    local row = notCompleted[achievementId]
+    if not row then
+        row = {}
+        notCompleted[achievementId] = row
+    end
+    local id = IdOf(characterGuid)
+    local slot = row[id]
+    if fresh or numCriteria == 0 or type(slot) ~= "table" then
+        row[id] = true
+        return
+    end
+    if numCriteria then
+        for index in next, slot do
+            if index > numCriteria then
+                slot[index] = nil -- clearing during next is allowed
+            end
+        end
+    end
 end)
 
-achievements.Write("SetCriteriaProgress", function(characterGuid, achievementId)
-    return { { "NotCompleted", achievementId, characterGuid } }
+achievements.Write("SetCriteriaProgress", function(_, achievementId)
+    return { { "NotCompleted", achievementId } }
 end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe, criteriaIndex, progressValue)
     if wasEarnedByMe or isAccountWide or IsIgnored(characterGuid) then
         return
     end
-    achievements.Data().NotCompleted[achievementId][characterGuid][criteriaIndex] = progressValue
+    local row = achievements.Data().NotCompleted[achievementId]
+    local id = IdOf(characterGuid)
+    local slot = row[id]
+    if type(slot) ~= "table" then
+        slot = {}
+        row[id] = slot
+    end
+    slot[criteriaIndex] = progressValue
 end)
 
-function achievements.IsEarnedByCharacter(characterGuid, achievement)
+-- When the character with this id earned the achievement (the first time, for an account-wide one), else false
+function achievements.IsEarnedById(id, achievement)
     local record = achievements.Data().Completed[achievement.Id]
     if not record then
         return false
@@ -100,15 +138,21 @@ function achievements.IsEarnedByCharacter(characterGuid, achievement)
         return record.FirstCompletedOn
     end
 
-    return record.EarnedBy and record.EarnedBy[characterGuid] or false
+    local earnedBy = record.EarnedBy
+    return earnedBy and earnedBy[id] or false
+end
+
+function achievements.IsEarnedByCharacter(characterGuid, achievement)
+    return achievements.IsEarnedById(IdOf(characterGuid), achievement)
 end
 
 function achievements.GetEarnedByCharacter(characterGuid)
     local earnedBy = {}
+    local id = IdOf(characterGuid)
     for achievementId, record in next, achievements.Data().Completed do
         tinsert(earnedBy, {
             Id = achievementId,
-            Date = (record.EarnedBy and record.EarnedBy[characterGuid]) or record.FirstCompletedOn
+            Date = (record.EarnedBy and record.EarnedBy[id]) or record.FirstCompletedOn
         })
     end
     return earnedBy
@@ -116,9 +160,10 @@ end
 
 function achievements.GetEarnedByCharacterWithinDateRange(characterGuid, firstDate, lastDate)
     local earnedBy = {}
+    local id = IdOf(characterGuid)
     local dateTime
     for achievementId, record in next, achievements.Data().Completed do
-        dateTime = (record.EarnedBy and record.EarnedBy[characterGuid]) or record.FirstCompletedOn
+        dateTime = (record.EarnedBy and record.EarnedBy[id]) or record.FirstCompletedOn
         if dateTime >= firstDate and dateTime <= lastDate then
             tinsert(earnedBy, {
                 Id = achievementId,
@@ -129,82 +174,116 @@ function achievements.GetEarnedByCharacterWithinDateRange(characterGuid, firstDa
     return earnedBy
 end
 
-achievements.Write("ClearCompletedForCharacter", function() return { { "Completed" } } end, function(characterGuid)
+local function ClearCompleted(id)
     for _, record in next, achievements.Data().Completed do
-        if record.EarnedBy and record.EarnedBy[characterGuid] then
-            record.EarnedBy[characterGuid] = nil
+        local earnedBy = record.EarnedBy
+        if earnedBy and earnedBy[id] then
+            earnedBy[id] = nil
         end
+    end
+end
+
+local function ClearNotCompleted(id)
+    for _, row in next, achievements.Data().NotCompleted do
+        if row[id] ~= nil then
+            row[id] = nil
+        end
+    end
+end
+
+achievements.Write("ClearCompletedForCharacter", function() return { { "Completed" } } end, function(characterGuid)
+    local id = IdOf(characterGuid)
+    if id then
+        ClearCompleted(id)
     end
 end)
 
 achievements.Write("ClearNotCompletedForCharacter", function() return { { "NotCompleted" } } end, function(characterGuid)
-    for _, record in next, achievements.Data().NotCompleted do
-        if record[characterGuid] then
-            record[characterGuid] = nil
+    local id = IdOf(characterGuid)
+    if id then
+        ClearNotCompleted(id)
+    end
+end)
+
+-- Every record of a character the registry deletes (SavedData.Delete), its Watch List entries too
+achievements.Write("DeleteCharacter", function() return { { "Completed" }, { "NotCompleted" }, { "Watched" } } end, function(id)
+    ClearCompleted(id)
+    ClearNotCompleted(id)
+    local watched = achievements.Data().Watched
+    for achievementId, entry in next, watched do
+        if entry[id] then
+            entry[id] = nil
+            if next(entry) == nil then
+                watched[achievementId] = nil -- clearing during next is allowed
+            end
         end
     end
 end)
 
-achievements.Write("DeleteForCharacter", function(characterGuid)
-    return { { "Completed" }, { "NotCompleted" }, { "LastCompleted", characterGuid } }
-end, function(characterGuid)
-    achievements.ClearCompletedForCharacter(characterGuid)
-    achievements.ClearNotCompletedForCharacter(characterGuid)
-    achievements.Data().LastCompleted[characterGuid] = nil
-end)
+-- [[ The Summary's latest achievements, per character, in memory only ]] --
+
+local lastCompleted = {} -- by GUID
 
 local function InitLastCompleted()
-    local lastCompleted = {GetLatestCompletedAchievements()}
-    for i = addon.Settings.Get("summary.numAchievements") + 1, #lastCompleted do
-        lastCompleted[i] = nil
+    local list = {GetLatestCompletedAchievements()}
+    for i = addon.Settings.Get("summary.numAchievements") + 1, #list do
+        list[i] = nil
     end
-    return lastCompleted
+    return list
 end
 
 local newAchievementsEarned = {}
-local function AddNewAchievementsEarned(lastCompleted)
-    local lastCompletedEnum = addon.Util.Enum2(lastCompleted)
+local function AddNewAchievementsEarned(list)
+    local listEnum = addon.Util.Enum2(list)
     for _, achievementId in next, newAchievementsEarned do
-        if not lastCompletedEnum[achievementId] then
-            tinsert(lastCompleted, achievementId)
-            if #lastCompleted >= addon.Settings.Get("summary.numAchievements") then
+        if not listEnum[achievementId] then
+            tinsert(list, achievementId)
+            if #list >= addon.Settings.Get("summary.numAchievements") then
                 break
             end
         end
     end
-    return lastCompleted
+    return list
 end
 
-local function AddFromEarnedByCharacter(characterGuid, lastCompleted)
-    local lastCompletedEnum = addon.Util.Enum2(lastCompleted)
+local function AddFromEarnedByCharacter(characterGuid, list)
+    local listEnum = addon.Util.Enum2(list)
     local earnedByCharacter = achievements.GetEarnedByCharacter(characterGuid)
     sort(earnedByCharacter, function(a, b) return a.Date > b.Date; end)
     local max = min(addon.Settings.Get("summary.numAchievements"), #earnedByCharacter)
     for i = 1, max do
-        if not lastCompletedEnum[earnedByCharacter[i].Id] then
-            tinsert(lastCompleted, earnedByCharacter[i].Id)
+        if not listEnum[earnedByCharacter[i].Id] then
+            tinsert(list, earnedByCharacter[i].Id)
         end
     end
-    return lastCompleted
+    return list
 end
 
-achievements.Write("RefreshLastCompleted", function(characterGuid) return { { "LastCompleted", characterGuid } } end, function(characterGuid)
-    local lastCompleted = InitLastCompleted()
-    lastCompleted = AddNewAchievementsEarned(lastCompleted)
-    lastCompleted = AddFromEarnedByCharacter(characterGuid, lastCompleted)
-    achievements.Data().LastCompleted[characterGuid] = lastCompleted
-end)
+function achievements.RefreshLastCompleted(characterGuid)
+    local list = InitLastCompleted()
+    list = AddNewAchievementsEarned(list)
+    list = AddFromEarnedByCharacter(characterGuid, list)
+    lastCompleted[characterGuid] = list
+end
+
+-- The character's latest list, nil before the first refresh this session
+function achievements.GetLastCompleted(characterGuid)
+    return lastCompleted[characterGuid]
+end
 
 -- In memory only: the achievements earned this session, newest first, which the Summary's latest list starts with
 function achievements.RegisterNewAchievementEarned(achievementId)
     tinsert(newAchievementsEarned, 1, achievementId)
 end
 
+-- [[ The Watch List ]] --
+
 -- Every account-wide watch also for this character (the Watch List's Copy option)
 achievements.Write("CopyWatchedToCharacter", function() return { { "Watched" } } end, function(characterGuid)
     local watched = achievements.Data().Watched
+    local id = IdOf(characterGuid)
     for achievementId in next, watched do
-        watched[achievementId][characterGuid] = true
+        watched[achievementId][id] = true
     end
 end)
 
@@ -220,7 +299,7 @@ end, function(achievement, isWatched)
         achievement.IsWatched = true
         watched[achievement.Id] = watched[achievement.Id] or {}
         if addon.Settings.Get("categories.watchList.characterSpecific") then
-            watched[achievement.Id][UnitGUID("player")] = true
+            watched[achievement.Id][IdOf(UnitGUID("player"))] = true
         else
             watched[achievement.Id].AccountWide = true
         end
@@ -230,7 +309,7 @@ end, function(achievement, isWatched)
     achievement.IsWatched = nil
 
     if addon.Settings.Get("categories.watchList.characterSpecific") then
-        watched[achievement.Id][UnitGUID("player")] = nil
+        watched[achievement.Id][IdOf(UnitGUID("player"))] = nil
     else
         watched[achievement.Id].AccountWide = nil
     end
@@ -240,6 +319,12 @@ end, function(achievement, isWatched)
     end
     watched[achievement.Id] = nil
 end)
+
+-- Whether the Watch List holds the achievement for the character (its own entry or the account-wide one)
+function achievements.IsWatchedBy(achievementId, characterGuid)
+    local entry = achievements.Data().Watched[achievementId]
+    return entry ~= nil and (entry.AccountWide or entry[IdOf(characterGuid)]) or false
+end
 
 -- Every watch of one id gone: an id the data no longer has, found while the Watch List loads
 achievements.Write("DropWatched", function(achievementId) return { { "Watched", achievementId } } end, function(achievementId)
@@ -253,7 +338,8 @@ achievements.Write("RestoreRecord", function(key, achievementId) return { { key,
     achievements.Data()[key][achievementId] = record
 end)
 
--- A copy of the Watch List put back as it was (the special suite's teardown)
+-- A copy of the Watch List put back as it was (the special suite's teardown; the stand-in's watches while the
+-- conversion waits, Settings/Migrations.lua)
 achievements.Write("RestoreWatched", function() return { { "Watched" } } end, function(watched)
     achievements.Data().Watched = watched
 end)

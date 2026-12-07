@@ -51,9 +51,10 @@ local function AddToCriteriaCache(achievementId)
     return numCriteria
 end
 
+-- The progress written into the character's slot in place: a login walk that finds nothing changed allocates nothing
 local function HandleNotCompletedAchievement(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
     local achievementData = addon.SavedVariables.Achievements
-    achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
+    achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
     for i = 1, numCriteria do
         local _, _, criteriaIsCompleted, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementId, i)
         achievementData.SetCriteriaProgress(characterGuid, achievementId, isAccountWide, wasEarnedByMe, i, reqQuantity > 1 and quantity or criteriaIsCompleted)

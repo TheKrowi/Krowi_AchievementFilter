@@ -51,13 +51,20 @@ end
 --   Runner         { key = true }: keys only the migration runner reads and clears
 --   Retired        { key = true }: keys no code reads any more; reported, never deleted here
 --   RunnerVersion  Version is the old integrity manager's mark until migration 1 ran (KrowiAF_SavedData)
+--   Unversioned    the format a table without a Version holds (default FormatVersion); below FormatVersion, the table
+--                  waits for its conversion (Settings/Conversion.lua, migration 4)
+--   Converts       while the table waits for its conversion: "all" (the owner works on a stand-in, as when detached) or
+--                  { key = true } (only those keys are read and written on a stand-in, the rest stay live); either way
+--                  nothing reads or writes the old shape
+--   AfterLoad()    at the end of Load, once the owner hands out its tables (the registry's id lookup)
 function savedVariables.New(spec)
-    local owner = { Log = {}, FormatVersion = spec.FormatVersion, Detached = false, Name = spec.Name }
+    local owner = { Log = {}, FormatVersion = spec.FormatVersion, Detached = false, Unconverted = false, Name = spec.Name }
     local keys, runner, retired = {}, spec.Runner or {}, spec.Retired or {}
     for key, module in next, spec.Keys or {} do
         keys[key] = module
     end
     local standIn -- while detached: the table the owner reads and writes instead of the global, never saved
+    local pending, pendingStandIn -- while only some keys wait for their conversion: those keys, and their stand-in
     local writes = {} -- name -> describe(...): the paths a write function changes, for the test write log only
 
     -- key: the top-level key; module: the file that may write it through Table or Set
@@ -91,7 +98,7 @@ function savedVariables.New(spec)
         if not keys[key] then
             error(undeclared .. tostring(key), 2)
         end
-        local sv = standIn or spec.Global()
+        local sv = pending and pending[key] and pendingStandIn or standIn or spec.Global()
         return sv and sv[key]
     end
 
@@ -101,7 +108,7 @@ function savedVariables.New(spec)
         if not keys[key] then
             error(undeclared .. tostring(key), 2)
         end
-        local sv = standIn or spec.Global()
+        local sv = pending and pending[key] and pendingStandIn or standIn or spec.Global()
         if sv == nil then
             sv = {}
             spec.Assign(sv)
@@ -119,7 +126,7 @@ function savedVariables.New(spec)
         if not keys[key] then
             error(undeclared .. tostring(key), 2)
         end
-        local sv = standIn or spec.Global()
+        local sv = pending and pending[key] and pendingStandIn or standIn or spec.Global()
         if sv == nil then
             if value == nil then
                 return
@@ -144,18 +151,24 @@ function savedVariables.New(spec)
     -- on a stand-in for the session, so neither this version's reads nor its writes touch that file.
     -- settingsVersion: KrowiAF_Settings.Version after the migrations
     function owner.Load(sv, settingsVersion)
-        standIn, owner.Detached = nil, false
+        standIn, owner.Detached, owner.Unconverted, pending, pendingStandIn = nil, false, false, nil, nil
         local version = type(sv) == "table" and sv.Version or nil
         if spec.RunnerVersion and (settingsVersion or 0) < 1 then
             version = nil -- the old integrity manager's mark until migration 1 clears it
         end
-        if type(version) == "number" and version > spec.FormatVersion then
+        if type(version) ~= "number" then
+            version = nil
+        end
+        if version and version > spec.FormatVersion then
             standIn, owner.Detached = {}, true
             if spec.Defaults then
                 spec.Defaults(standIn)
             end
             owner.Log[#owner.Log + 1] = ("%s: the saved file is from a newer version (format %d, this version reads %d); it is left as it is and nothing is saved this session")
                 :format(spec.Label, version, spec.FormatVersion)
+            if spec.AfterLoad then
+                spec.AfterLoad()
+            end
             return
         end
         if sv == nil then
@@ -163,7 +176,36 @@ function savedVariables.New(spec)
                 return
             end
             sv = {}
+            if spec.Converts then
+                sv.Version = spec.FormatVersion -- made now, so in the current format
+                version = spec.FormatVersion
+            end
             spec.Assign(sv)
+        end
+        -- A table waiting for its conversion (it failed, or migration 1 waits for an update): its converted keys, or the
+        -- whole of it, on a stand-in for the session; the old shape is neither read nor written
+        if spec.Converts and (version or spec.Unversioned or spec.FormatVersion) < spec.FormatVersion then
+            owner.Unconverted = true
+            if spec.Converts == "all" then
+                standIn, owner.Detached = {}, true
+                if spec.Defaults then
+                    spec.Defaults(standIn)
+                end
+                owner.Log[#owner.Log + 1] = spec.Label .. ": not converted yet; this session works on a stand-in, nothing of it is saved"
+                if spec.AfterLoad then
+                    spec.AfterLoad()
+                end
+                return
+            end
+            pending, pendingStandIn = spec.Converts, {}
+            if spec.Defaults then
+                spec.Defaults(pendingStandIn)
+            end
+            local names = {}
+            for key in next, pending do
+                names[#names + 1] = key
+            end
+            owner.Log[#owner.Log + 1] = spec.Label .. ": not converted yet; " .. SortedList(names) .. " on a stand-in this session, nothing of it saved"
         end
         if spec.Defaults then
             spec.Defaults(sv)
@@ -181,6 +223,9 @@ function savedVariables.New(spec)
         end
         if #old > 0 then
             owner.Log[#owner.Log + 1] = spec.Label .. ": retired keys still saved: " .. SortedList(old)
+        end
+        if spec.AfterLoad then
+            spec.AfterLoad()
         end
     end
 

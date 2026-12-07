@@ -1,7 +1,7 @@
 local _, addon = ...
 local section = {}
 tinsert(addon.Gui.AchievementTooltip.Sections, section)
-local savedData = addon.SavedVariables.SavedData
+local savedData, achievements = addon.SavedVariables.SavedData, addon.SavedVariables.Achievements
 
 function section:CheckAdd()
     return true
@@ -17,7 +17,7 @@ local function GetFactionName(faction)
 	end
 end
 
-local function AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, character, guid)
+local function AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, character)
 	if character.ExcludeFromEarnedByAchievementTooltip then
 		return numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy
 	end
@@ -30,7 +30,7 @@ local function AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarn
 		name = name .. " - " .. character.Realm
 	end
 	name = name .. "|r"
-	if addon.SavedVariables.Achievements.IsEarnedByCharacter(guid, achievement) or (achievement.OtherFactionAchievementId and addon.SavedVariables.Achievements.IsEarnedByCharacter(guid, addon.Data.Achievements[achievement.OtherFactionAchievementId])) then
+	if achievements.IsEarnedById(character.Id, achievement) or (achievement.OtherFactionAchievementId and achievements.IsEarnedById(character.Id, addon.Data.Achievements[achievement.OtherFactionAchievementId])) then
 		if numEarnedBy < addon.Settings.Get("tooltips.earnedBy.characters") then
 			earnedBy = earnedBy == "" and name or earnedBy .. ", " .. name
 			numEarnedBy = numEarnedBy + 1
@@ -52,10 +52,10 @@ local function EvaluateCharacters(achievement)
 	local thisRealm = thisCharacter.Realm
 	local numEarnedByChar = addon.Settings.Get("tooltips.earnedBy.characters")
 	local numNotEarnedByChar = addon.Settings.Get("tooltips.earnedBy.notCharacters")
-	numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, thisCharacter, thisGuid)
+	numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, thisCharacter)
 	for guid, character in next, savedData.Get("CharacterList") do
 		if guid ~= thisGuid and (numEarnedBy < numEarnedByChar or numNotEarnedBy < numNotEarnedByChar) then
-			numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, character, guid)
+			numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, character)
 		end
 	end
 	return earnedBy, notEarnedBy
@@ -71,7 +71,7 @@ function section:Add(achievement)
 		return
 	end
 
-	local earnedByThisCharacter = addon.SavedVariables.Achievements.IsEarnedByCharacter(UnitGUID("player"), achievement)
+	local earnedByThisCharacter = achievements.IsEarnedByCharacter(UnitGUID("player"), achievement)
 	local earnedBy, notEarnedBy = EvaluateCharacters(achievement)
 	if earnedBy ~= "" then
 		Krowi_Tooltip:AddLine(format(ACHIEVEMENT_EARNED_BY, earnedBy), nil, nil, nil, true)

@@ -11,31 +11,46 @@ local savedData, savedAchievements = addon.SavedVariables.SavedData, addon.Saved
 -- so the suite checks the text a player gets and pastes (docs/work/2026-11-25-leave-acegui)
 
 -- What an export of a saved character holds: its list entry, the achievements it earned with their dates and the progress
--- of those it has not
+-- of those it has not. The exchange format keys nothing by the file's own character ids, which mean nothing in another
+-- file: the list entry goes out without its Id, a slot without progress as an empty table, as before ids
+-- (docs/work/2026-12-07-saved-data-owners, Decision 6)
 function dataManager.GatherCharacter(guid)
+    local id = savedData.IdOf(guid)
     local completed = {}
     for achievementId, achievement in next, savedAchievements.Get("Completed") do
-        if achievement.EarnedBy and achievement.EarnedBy[guid] then
+        if achievement.EarnedBy and achievement.EarnedBy[id] then
             tinsert(completed, {
                 Id = achievementId,
-                Date = achievement.EarnedBy[guid]
+                Date = achievement.EarnedBy[id]
             })
         end
     end
 
     local notCompleted = {}
-    for achievementId, achievement in next, savedAchievements.Get("NotCompleted") do
-        if achievement[guid] then
+    for achievementId, row in next, savedAchievements.Get("NotCompleted") do
+        local slot = row[id]
+        if slot then
             tinsert(notCompleted, {
                 Id = achievementId,
-                Progress = achievement[guid]
+                Progress = slot == true and {} or slot
             })
+        end
+    end
+
+    local character
+    local saved = savedData.Get("CharacterList")[guid]
+    if saved then
+        character = {}
+        for key, value in next, saved do
+            if key ~= "Id" then
+                character[key] = value
+            end
         end
     end
 
     return {
         Guid = guid,
-        Character = savedData.Get("CharacterList")[guid],
+        Character = character,
         Completed = completed,
         NotCompleted = notCompleted
     }
@@ -121,7 +136,7 @@ function dataManager.ImportCharacter(text, replace)
     end
     for _, achievement in next, data.NotCompleted do
         local isAccountWide = IsAccountWide(achievement.Id)
-        achievementData.SetNotEarnedBy(data.Guid, achievement.Id, isAccountWide, false)
+        achievementData.SetNotEarnedBy(data.Guid, achievement.Id, isAccountWide, false, nil, true)
         for criteriaIndex, criteriaValue in next, achievement.Progress do
             achievementData.SetCriteriaProgress(data.Guid, achievement.Id, isAccountWide, false, criteriaIndex, criteriaValue)
         end

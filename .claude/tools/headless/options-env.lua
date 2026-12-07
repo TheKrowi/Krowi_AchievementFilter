@@ -21,6 +21,7 @@
 --                   the file loads, as the game makes such a frame at file load
 --   opts.Watch      Watch(file, what) for everything a file makes while it loads: a frame (CreateFrame or XML), a hook
 --                   (hooksecurefunc, HookScript), a script, an event, a timer or a slash command
+--   opts.BeforeLoad BeforeLoad(env, addon) right before the migrations run (the conversion suite's forced faults)
 -- ctx.Logout() runs the settings store's logout save, as the game's logout does before the files are written
 
 local M = {}
@@ -411,6 +412,8 @@ local function New(root, client, opts)
     if opts.Profile then
         rawset(env, "KrowiAF_Options", { profileKeys = { ["Player - Realm"] = "Default" }, profiles = { Default = opts.Profile } })
     end
+    -- A suite's own step right before the migrations (the conversion suite's forced faults)
+    if opts.BeforeLoad then opts.BeforeLoad(env, addon) end
     -- The saved variables' migrations, the settings store on their result and each saved variable's owner, first
     -- (Settings/Migrations.lua, SavedVariables/)
     Step("Settings.Migrations.Load", function() addon.Settings.Migrations.Load() end)
