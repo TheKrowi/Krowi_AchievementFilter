@@ -260,6 +260,7 @@ local function New(root, client, opts)
     env.GetTime = function() return 1000 end
     env.GetServerTime = function() return os.time({ year = 2026, month = 10, day = 25, hour = 21, min = 30, sec = 0 }) end
     env.debugprofilestop = function() return 0 end
+    env.debugstack = env.debugstack or function(start) return debug.traceback("", (start or 1) + 1) end -- a migration's failure record (Settings/Migrations.lua)
     local fixedNow = os.time({ year = 2026, month = 10, day = 25, hour = 21, min = 30, sec = 0 })
     env.time = function(t) if t then return os.time(t) end return fixedNow end
     env.date = function(fmt, t)

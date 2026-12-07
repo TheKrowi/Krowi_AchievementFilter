@@ -324,7 +324,8 @@ local function DropFilterFlags(sv)
 end
 
 -- The migrations in order; entry n sets Version n. Migration 1 keeps its own Version, failure record and retry after
--- the next update (RunFirst, Own). Every later one is a Run(sv) that returns how many values it changed, run by RunStep.
+-- the next update (RunFirst, Own; only the first entry may be Own, since the walk does not gate it). Every later one is
+-- a Run(sv) that returns how many values it changed, run by RunStep.
 migrations.Steps = {
     { Name = "the old settings moved into the settings store", Own = RunFirst },
     { Name = "the Data Manager window's saved values dropped", Run = DropDataManagerWindow },
@@ -336,8 +337,8 @@ migrations.Steps = {
 -- the player's changes for it, and no migrations.Failed, so no chat line), and the step runs again at the next load.
 -- Migration 1's record has the same AddonVersion and Error, its own fields besides, and no Step (absent is 1).
 local function RunStep(sv, context, n, step)
-    local settings = sv.Settings
     local ok, result = xpcall(function() return step.Run(sv) end, Traceback)
+    local settings = sv.Settings -- read after the step, in case it put a new table in place
     if not ok then
         settings.MigrationFailed = { Step = n, AddonVersion = context.AddonVersion, Error = result }
         Log(("migration %d: error: %s"):format(n, Message(result)))
