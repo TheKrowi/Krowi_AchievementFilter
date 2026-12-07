@@ -75,6 +75,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** `Data/SpecialCategories.lua:26`, `Data/SpecialCategoryAchievements.lua:244-245`, `Options/Layout.lua:210-211`
 - **Flags:** DUPLICATE (of `achievement.IsExcluded`, `Objects/Achievement.lua:138,146`)
 - **Notes:** Account-wide: excluding on one character excludes everywhere. The Special-categories slice may also list this variable.
+- **See also:** DATA-049
 
 ### ROOT-144 KrowiAF_SavedData.Tabs
 - **Category:** PERSISTED
@@ -158,6 +159,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** `settings.Get`, `GetEntry`, `Entries`, `GetObject` (`Settings/Store.lua:173-358`)
 - **Flags:** none
 - **Notes:** only what differs from a default is saved (`Settings/Store.lua:190-195,250-259,361-373`). `KrowiAF_Options` versus `KrowiAF_Settings`: `KrowiAF_Options` is the old AceDB options database, read only during migration 1 by `Settings/Check.lua:81-131` (in this slice) and `Settings/Migrations.lua:115`; no option row or runtime code reads it. Its shape as Check reads it: `{ profiles = { [profileName] = { <old nested option paths> = value } }, profileKeys = { ["<name> - <realm>"] = profileName } }`; any other leaf (an AceDB `global` or `char` section, a profile that is not a table) is an "unread" record that fails the migration (`Settings/Check.lua:102-123,154-156,211`). `KrowiAF_Filters` has the same `profiles`/`profileKeys` shape, and `KrowiAF_SearchOptions` is read only at `profiles.Default` (`Settings/Check.lua:86-92,124-129`). A passed migration sets all three to nil (`Settings/Migrations.lua:131,397`). It stays declared on the .toc so a player who returns late is still migrated (`Settings/Migrations.lua:16-19`). Features and plugins declare more keys into the same table (`Features.lua:89,146-148`, `Filters.lua:51`, `SearchOptions.lua:17`, `Plugins/AchievementsTabFixes.lua:29`, `Plugins/InstanceAchievementTracker.lua:13`).
+- **See also:** SV-002
 
 ### SV-001 KrowiAF_DebugTable
 - **Category:** PERSISTED
@@ -281,6 +283,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
   - An object is saved only if it was built this session (`Settings/Store.lua:361-364`). Its stored diff is replaced by `Diff(object, default)`, which can be nil and then removes the key (`:366`).
   - `filters.SortBy.Criteria` defaults to the localised `addon.L["Default"]` (`Filters.lua:36`), so the saved diff depends on the client language.
   - Migration 1 rewrites `eventReminders.worldEvents[5175]` as `true` even when that equals the default (`Settings/Migrations.lua:63`), and raw `check.Move` writes bypass the store's default-pruning (`Settings/Check.lua:201-206`).
+- **See also:** SET-171
 
 ### SV-003 KrowiAF_Options
 - **Category:** PERSISTED
@@ -474,6 +477,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
   - **Watch list visibility.** Which list shows depends on the profile setting `categories.watchList.characterSpecific` (`Data/SavedData/AchievementData.lua:233-237,268-276`), so switching options profile changes the shown Watch List.
   - **Watched clean-up timing.** `LoadAchievements` deletes any watched id not in `addon.Data.Achievements` when it runs (`Data/SavedData/AchievementData.lua:277-279`). Whether ids the cache adds later as uncategorized (`Data/AchievementCache.lua:57-60`) are present then was not verified.
   - **Import dates.** Import writes earn dates with `wasEarnedByMe = true`; the account-wide flag comes from the importing client (`Features/DataManager/Transfer.lua:119-127`).
+- **See also:** DATA-042
 
 ### SV-008 KrowiAF_MapVerifier
 - **Category:** PERSISTED
@@ -493,6 +497,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** `BuildValidIdsCache`, `FindNext` and `UpdateDisplay` (`MapVerifierMixin.lua:97-320`); `BuildExportCSV` (`MapVerifierMixin.lua:396-429`)
 - **Flags:** none
 - **Notes:** Its canonical copy is a repo file, which the import replaces it with and the export writes back (`MapVerifierMixin.lua:373-376`). It is never created for a player who does not open the tool.
+- **See also:** GUI-053
 
 ### DATA-042 KrowiAF_Achievements
 - **Category:** PERSISTED
@@ -513,6 +518,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** see sub-tables
 - **Flags:** none
 - **Notes:** `Settings/Migrations.lua:72-104` (Settings slice) rewrites parts of it once (account-wide records out of the per-character data on Retail).
+- **See also:** SV-007
 
 ### DATA-043 KrowiAF_Achievements.Completed
 - **Category:** PERSISTED
@@ -629,6 +635,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** `specialCategories.LoadExcludedAchievements` (`Data/SpecialCategories.lua:25-27`); `Options/Layout.lua:210-211`
 - **Flags:** none
 - **Notes:** listed here because this slice loads and empties it; the per-id writer is in the Objects slice. There is no per-character variant, unlike the Watch List. Same category rule as DATA-046.
+- **See also:** ROOT-061
 
 ### DATA-091 KrowiAF_SavedData.FirstTimeSetUp
 - **Category:** PERSISTED
@@ -691,6 +698,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `PERSISTED`.
 - **Readers:** `FindNext` / `FindPrev` / `FindLastTaggedPrimary` / `GetReviewedCount` (`:112-176`); `UpdateDisplay` (`:183-326`); `BuildExportCSV` (`:396-430`); `ImportCSV` (`:624-635`). No shipped code outside this file reads it (grep: only `.claude/skills/sync-mapverifier/` and docs).
 - **Flags:** none
 - **Notes:** The tool is debug-gated: `mapVerifier.Open()` refuses unless `advanced.debugInfo` is on (`:1274-1278`). It opens from `/kafmapverify` (`Globals.lua:136-139`) and from the Debug section of the General options (`Options/General.lua:541-546`). Players can therefore create it only by turning on debug mode. The data feeds the maintainer's offline zone-data work through the CSV, not the shipped addon at run time. `docs/work/2026-11-25-settings-store/spec.md:142` records the decision to keep it outside the migration runner.
+- **See also:** SV-008
 
 ### ER-018 KrowiAF_SavedData.ActiveEventPopUpsShown
 - **Category:** PERSISTED

@@ -124,6 +124,7 @@
   - An object is saved only if it was built this session (`Settings/Store.lua:361-364`). Its stored diff is replaced by `Diff(object, default)`, which can be nil and then removes the key (`:366`).
   - `filters.SortBy.Criteria` defaults to the localised `addon.L["Default"]` (`Filters.lua:36`), so the saved diff depends on the client language.
   - Migration 1 rewrites `eventReminders.worldEvents[5175]` as `true` even when that equals the default (`Settings/Migrations.lua:63`), and raw `check.Move` writes bypass the store's default-pruning (`Settings/Check.lua:201-206`).
+- **See also:** SET-171
 
 ### SV-003 KrowiAF_Options
 - **Category:** PERSISTED
@@ -317,6 +318,7 @@
   - **Watch list visibility.** Which list shows depends on the profile setting `categories.watchList.characterSpecific` (`Data/SavedData/AchievementData.lua:233-237,268-276`), so switching options profile changes the shown Watch List.
   - **Watched clean-up timing.** `LoadAchievements` deletes any watched id not in `addon.Data.Achievements` when it runs (`Data/SavedData/AchievementData.lua:277-279`). Whether ids the cache adds later as uncategorized (`Data/AchievementCache.lua:57-60`) are present then was not verified.
   - **Import dates.** Import writes earn dates with `wasEarnedByMe = true`; the account-wide flag comes from the importing client (`Features/DataManager/Transfer.lua:119-127`).
+- **See also:** DATA-042
 
 ### SV-008 KrowiAF_MapVerifier
 - **Category:** PERSISTED
@@ -336,6 +338,7 @@
 - **Readers:** `BuildValidIdsCache`, `FindNext` and `UpdateDisplay` (`MapVerifierMixin.lua:97-320`); `BuildExportCSV` (`MapVerifierMixin.lua:396-429`)
 - **Flags:** none
 - **Notes:** Its canonical copy is a repo file, which the import replaces it with and the export writes back (`MapVerifierMixin.lua:373-376`). It is never created for a player who does not open the tool.
+- **See also:** GUI-053
 
 ### SV-009 migrations.ClearOld
 - **Category:** STATIC

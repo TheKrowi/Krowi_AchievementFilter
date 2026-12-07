@@ -167,6 +167,7 @@
 - **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`
 - **Flags:** none
 - **Notes:** `MarkEarnedInWindow` also marks the earned achievement's categories dirty and every flexible special category of every tab (`Data/AchievementCache.lua:251-264`).
+- **See also:** WIN-034, WIN-098
 
 ### DATA-012 ACHIEVEMENT_EARNED handling (addon.OnAchievementEarned)
 - **Category:** EXTERNAL
@@ -243,6 +244,7 @@
 - **Readers:** `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:24`, `:28`
 - **Flags:** DUPLICATE (re-keyed view of `KrowiAF.BuildVersionData`, `Api/BuildVersionDataApi.lua:18`)
 - **Notes:** none
+- **See also:** ROOT-119
 
 ### DATA-017 data.ContentTimeline
 - **Category:** RUNTIME
@@ -255,6 +257,7 @@
 - **Readers:** `KrowiAF.ResolveVersionAnchor` (`Api/BuildVersionDataApi.lua:85`), used by `Data/TemporaryObtainable.lua:302`, `:529`, `:610`
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-120
 
 ### DATA-018 data.Achievements
 - **Category:** RUNTIME
@@ -346,6 +349,7 @@
 - **Readers:** `addon.GetAchievementsInZone` (`Globals.lua:40-54`), used by `Data/Data.lua:233` and `Gui/WorldMapButton/WorldMapButtonMixin.lua:79`, `:92`, `:95`
 - **Flags:** none
 - **Notes:** linked map ids share entries per the zone data; ids not registered on this client are dropped and reported (`Api/ZoneDataApi.lua:18`).
+- **See also:** ROOT-158
 
 ### DATA-024 data.Events
 - **Category:** RUNTIME
@@ -615,6 +619,7 @@
 - **Readers:** see sub-tables
 - **Flags:** none
 - **Notes:** `Settings/Migrations.lua:72-104` (Settings slice) rewrites parts of it once (account-wide records out of the per-character data on Retail).
+- **See also:** SV-007
 
 ### DATA-043 KrowiAF_Achievements.Completed
 - **Category:** PERSISTED
@@ -743,6 +748,7 @@
 - **Readers:** `specialCategories.LoadExcludedAchievements` (`Data/SpecialCategories.lua:25-27`); `Options/Layout.lua:210-211`
 - **Flags:** none
 - **Notes:** listed here because this slice loads and empties it; the per-id writer is in the Objects slice. There is no per-character variant, unlike the Watch List. Same category rule as DATA-046.
+- **See also:** ROOT-061
 
 ### DATA-050 specialCategoriesMatrix
 - **Category:** STATIC
@@ -962,6 +968,7 @@
 - **Readers:** `ProcessUnit` (`Data/TooltipData.lua:88`), `ProcessItem` (`:120`), `ProcessSpell` (`:152`), all reachable only through the hooks of DATA-065, which are never installed
 - **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:52`)
 - **Notes:** an NPC, an item and a spell with the same numeric id share one list; the `ObjectType` check per line keeps them apart (`:94`, `:126`, `:158`). Lines: green check icon `136814` when the criterion is done, red cross `136813` when not (`:52-58`); shown per the four `unitTooltips.criteria.*` settings (`:25-49`, `:70`).
+- **See also:** ROOT-154
 
 ### DATA-065 Unit/item/spell tooltip hooks (addon.TooltipData.Load)
 - **Category:** EXTERNAL

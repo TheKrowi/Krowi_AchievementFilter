@@ -336,6 +336,7 @@
 - **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:48-58`), the dropdown's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:194`)
 - **Flags:** none
 - **Notes:** injected at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:33`). The live table is changed in place, so no settings change event fires (`Settings/Store.lua:348-349`).
+- **See also:** SET-158
 
 ### WIN-020 Points tooltip reverse sort per slot (options Reverse1..Reverse5)
 - **Category:** SETTING
@@ -348,6 +349,7 @@
 - **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:49-52`), the toggle's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:205`)
 - **Flags:** none
 - **Notes:** default slot 1 (Points) reversed: most points first.
+- **See also:** SET-159
 
 ### WIN-021 Header points text hook (processHook, Points:SetText)
 - **Category:** EXTERNAL
@@ -537,6 +539,7 @@
 - **Readers:** `OnShow` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`)
 - **Flags:** none
 - **Notes:** on show, a Current Zone category always forces a rebuild (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:142-144`).
+- **See also:** DATA-011
 
 ### WIN-035 highlightedButton
 - **Category:** RUNTIME
@@ -766,6 +769,7 @@
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:117`), `KrowiAF_SelectAchievement` (`Api/API.lua:36`); other readers outside this slice not listed
 - **Flags:** none
 - **Notes:** called with no checkTabs, so it is not copied to tabs (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:71-73`).
+- **See also:** ROOT-090
 
 ### WIN-052 Filter: Completed
 - **Category:** SETTING
@@ -783,6 +787,7 @@
 - **Readers:** `addon.Filters.Validate` rule 1 (`Filters.lua:174`)
 - **Flags:** none
 - **Notes:** the same five scopes apply to WIN-053 to WIN-068.
+- **See also:** ROOT-069
 
 ### WIN-053 Filter: Not Completed
 - **Category:** SETTING
@@ -795,6 +800,7 @@
 - **Readers:** `addon.Filters.Validate` rule 2 (`Filters.lua:176`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-070
 
 ### WIN-054 Filter: Past Obtainable
 - **Category:** SETTING
@@ -807,6 +813,7 @@
 - **Readers:** `addon.Filters.Validate` rule 4 (`Filters.lua:186-192`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-072
 
 ### WIN-055 Filter: Current Obtainable
 - **Category:** SETTING
@@ -819,6 +826,7 @@
 - **Readers:** `addon.Filters.Validate` rule 3 (`Filters.lua:178-184`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-073
 
 ### WIN-056 Filter: Future Obtainable
 - **Category:** SETTING
@@ -831,6 +839,7 @@
 - **Readers:** `addon.Filters.Validate` rule 5 (`Filters.lua:194-200`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-074
 
 ### WIN-057 Filter: Has Reward (Yes / No)
 - **Category:** SETTING
@@ -843,6 +852,7 @@
 - **Readers:** `addon.Filters.Validate` rules 6-7 (`Filters.lua:202-224`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-078, ROOT-079
 
 ### WIN-058 Filter: reward types (RewardType[n])
 - **Category:** SETTING
@@ -855,6 +865,7 @@
 - **Readers:** `addon.Filters.Validate` rule 6 (`Filters.lua:211-221`)
 - **Flags:** none
 - **Notes:** an achievement with a reward but no reward type passes only when `RewardType[NotCategorized]` is on (`Filters.lua:221`).
+- **See also:** ROOT-080
 
 ### WIN-059 Filter: Version (BuildVersion[id])
 - **Category:** SETTING
@@ -867,6 +878,7 @@
 - **Readers:** `IsPatchChecked` (`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:71-73`), `addon.Filters.Validate` rule 18 (`Filters.lua:281-286`)
 - **Flags:** none
 - **Notes:** "Select All" acts only on the listed (in use) patches (`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:162-168`).
+- **See also:** ROOT-089
 
 ### WIN-060 Filter: Faction (Neutral / Alliance / Horde)
 - **Category:** SETTING
@@ -879,6 +891,7 @@
 - **Readers:** `addon.Filters.Validate` rules 8-10 (`Filters.lua:226-245`)
 - **Flags:** none
 - **Notes:** a category's `IgnoreFilters.FactionFilter` skips these rules (`Filters.lua:227`).
+- **See also:** ROOT-075, ROOT-076, ROOT-077
 
 ### WIN-061 Filter: Realm First!
 - **Category:** SETTING
@@ -891,6 +904,7 @@
 - **Readers:** `addon.Filters.Validate` rule 14 (`Filters.lua:273`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-081
 
 ### WIN-062 Filter: Feats of Strength
 - **Category:** SETTING
@@ -903,6 +917,7 @@
 - **Readers:** `addon.Filters.Validate` rule 15 (`Filters.lua:275`)
 - **Flags:** none
 - **Notes:** rule 15 treats any 0-point achievement that is not Realm First or tracking as a Feat of Strength.
+- **See also:** ROOT-082
 
 ### WIN-063 Filter: PvP
 - **Category:** SETTING
@@ -915,6 +930,7 @@
 - **Readers:** `addon.Filters.Validate` rule 17 (`Filters.lua:279`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-083
 
 ### WIN-064 Filter: Collapse Chain
 - **Category:** SETTING
@@ -927,6 +943,7 @@
 - **Readers:** `addon.Filters.Validate` rule 11 (`Filters.lua:247-262`), `filters.GetHighestAchievementWhenCollapseSeries` (`Filters.lua:362-382`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-084
 
 ### WIN-065 Filter: Tracking
 - **Category:** SETTING
@@ -939,6 +956,7 @@
 - **Readers:** `addon.Filters.Validate` rule 16 (`Filters.lua:277`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-086
 
 ### WIN-066 Filter: Excluded
 - **Category:** SETTING
@@ -951,6 +969,7 @@
 - **Readers:** `addon.Filters.Validate` rule 12 (`Filters.lua:264`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-085
 
 ### WIN-067 Filter: Always Show Completed
 - **Category:** SETTING
@@ -963,6 +982,7 @@
 - **Readers:** `addon.Filters.Validate` (`Filters.lua:304-306`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-071
 
 ### WIN-068 Filter: Sort By (Criteria, Reverse Sort)
 - **Category:** SETTING
@@ -975,6 +995,7 @@
 - **Readers:** `filters:Sort` (`Filters.lua:473-502`), `SortByValueIsIndeterminate` (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:144-155`)
 - **Flags:** none
 - **Notes:** the default is the translated text of "Default" while the radio writes the English string 'Default' (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:194`). Outside English clients no radio shows as picked until the player picks one; the list still sorts in default order because `filters:Sort` treats any unknown value as Default (`Filters.lua:487`). A radio pick from the root writes every tab's Criteria without marking the tabs for a recount (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:82-84` needs refresh, which a radio does not pass); a pick in the submenu of a tab other than the selected one marks that tab's table (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:74-76`).
+- **See also:** ROOT-087, ROOT-088
 
 ### WIN-069 Filter: Earned By
 - **Category:** SETTING
@@ -987,6 +1008,7 @@
 - **Readers:** `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460`), `trackingSlots` `GetEarnedByFilter` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24`), `filters.IsEarned` (`Filters.lua:161-166`)
 - **Flags:** none
 - **Notes:** a change marks every tab for a recount and redraws tree, list and Summary (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:125-130`).
+- **See also:** ROOT-091
 
 ### WIN-070 Filter: Show placeholders
 - **Category:** SETTING
@@ -999,6 +1021,7 @@
 - **Readers:** `addon.Filters.Validate` rule 13 (`Filters.lua:266-271`), `GetSearchResults` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:230`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-092
 
 ### WIN-071 rewardTypeSpecialCases
 - **Category:** STATIC
@@ -1113,6 +1136,7 @@
 - **Readers:** `Focus` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:307`)
 - **Flags:** none
 - **Notes:** never reset, so after the first toggle every focus re-runs the search.
+- **See also:** ROOT-105
 
 ### WIN-079 KrowiAF_SearchOptionsMenuButton (search options menu)
 - **Category:** UI
@@ -1137,6 +1161,7 @@
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:109`)
 - **Flags:** none
 - **Notes:** "#" queries search ids whatever this says (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:232-233`).
+- **See also:** ROOT-100
 
 ### WIN-081 Search option: Search Names
 - **Category:** SETTING
@@ -1149,6 +1174,7 @@
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:110`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-101
 
 ### WIN-082 Search option: Search Descriptions
 - **Category:** SETTING
@@ -1161,6 +1187,7 @@
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:111`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-102
 
 ### WIN-083 Search option: Search Criteria (@)
 - **Category:** SETTING
@@ -1173,6 +1200,7 @@
 - **Readers:** `GetSearchResults` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:238-240`)
 - **Flags:** none
 - **Notes:** "@" queries search criteria whatever this says (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:234-235`).
+- **See also:** ROOT-103
 
 ### WIN-084 Search option: Search Rewards
 - **Category:** SETTING
@@ -1185,6 +1213,7 @@
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:112`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-104
 
 ### WIN-085 KrowiAF_SearchPreviewContainer (search preview)
 - **Category:** UI
@@ -1353,6 +1382,7 @@
 - **Readers:** `OnEvent` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:96-98`), `OnShow` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** DATA-011
 
 ### WIN-099 Summary bar look (textures and colours)
 - **Category:** STATIC

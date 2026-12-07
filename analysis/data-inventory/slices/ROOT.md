@@ -72,6 +72,7 @@
 - **Readers:** the game's addon compartment
 - **Flags:** UNCLEAR (Hypothesis: the compartment shows only on Retail; not verified for Mists Classic)
 - **Notes:** The tooltip is the same content as the minimap icon's (ROOT-052).
+- **See also:** LIBS-019
 
 ### ROOT-005 Key bindings (Bindings.xml)
 - **Category:** EXTERNAL
@@ -722,6 +723,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`) at StartAll and in the greyed-out rows
 - **Flags:** none
 - **Notes:** Takes effect after a reload. The Features slice may list this switch too.
+- **See also:** ER-069
 
 ### ROOT-049 popOut.enabled
 - **Category:** SETTING
@@ -734,6 +736,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-054
 
 ### ROOT-050 rewardPreview.enabled
 - **Category:** SETTING
@@ -746,6 +749,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** While off, the builder's reward preview ids are dropped (ROOT-026). Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-073
 
 ### ROOT-051 rightClickMenu.enabled
 - **Category:** SETTING
@@ -758,6 +762,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** While off, `Slots.AchievementMenu.Open` does nothing (no opener). Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-098
 
 ### ROOT-052 Minimap icon / LibDataBroker launcher
 - **Category:** EXTERNAL
@@ -926,6 +931,7 @@
 - **Readers:** `Data/SpecialCategories.lua:26`, `Data/SpecialCategoryAchievements.lua:244-245`, `Options/Layout.lua:210-211`
 - **Flags:** DUPLICATE (of `achievement.IsExcluded`, `Objects/Achievement.lua:138,146`)
 - **Notes:** Account-wide: excluding on one character excludes everywhere. The Special-categories slice may also list this variable.
+- **See also:** DATA-049
 
 ### ROOT-062 Category object
 - **Category:** RUNTIME
@@ -1074,6 +1080,7 @@
 - **Readers:** `Filters.lua:174`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-052
 
 ### ROOT-070 Filter: Not Completed
 - **Category:** SETTING
@@ -1086,6 +1093,7 @@
 - **Readers:** `Filters.lua:176`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-053
 
 ### ROOT-071 Filter: Always Show Completed
 - **Category:** SETTING
@@ -1098,6 +1106,7 @@
 - **Readers:** `Filters.lua:304`
 - **Flags:** none
 - **Notes:** Checked after `Ignore` and `AlwaysVisible`, before the 18 rules.
+- **See also:** WIN-067
 
 ### ROOT-072 Filter: Past Obtainable
 - **Category:** SETTING
@@ -1110,6 +1119,7 @@
 - **Readers:** `Filters.lua:187`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-054
 
 ### ROOT-073 Filter: Current Obtainable
 - **Category:** SETTING
@@ -1122,6 +1132,7 @@
 - **Readers:** `Filters.lua:179`
 - **Flags:** none
 - **Notes:** An achievement with no obtainability data (state nil) is never hidden by rules 3-5.
+- **See also:** WIN-055
 
 ### ROOT-074 Filter: Future Obtainable
 - **Category:** SETTING
@@ -1134,6 +1145,7 @@
 - **Readers:** `Filters.lua:195`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-056
 
 ### ROOT-075 Filter: Faction Neutral
 - **Category:** SETTING
@@ -1146,6 +1158,7 @@
 - **Readers:** `Filters.lua:230`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-060
 
 ### ROOT-076 Filter: Faction Alliance
 - **Category:** SETTING
@@ -1158,6 +1171,7 @@
 - **Readers:** `Filters.lua:237`
 - **Flags:** none
 - **Notes:** With the reset on, a player's own choice here lasts only until the next session's first window load.
+- **See also:** WIN-060
 
 ### ROOT-077 Filter: Faction Horde
 - **Category:** SETTING
@@ -1170,6 +1184,7 @@
 - **Readers:** `Filters.lua:244`
 - **Flags:** none
 - **Notes:** as ROOT-076
+- **See also:** WIN-060
 
 ### ROOT-078 Filter: Has Reward Yes
 - **Category:** SETTING
@@ -1182,6 +1197,7 @@
 - **Readers:** `Filters.lua:207`
 - **Flags:** none
 - **Notes:** "Has a reward" means the game's reward text is not empty, not the addon's RewardType data.
+- **See also:** WIN-057
 
 ### ROOT-079 Filter: Has Reward No
 - **Category:** SETTING
@@ -1194,6 +1210,7 @@
 - **Readers:** `Filters.lua:224`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-057
 
 ### ROOT-080 Filter: Reward types
 - **Category:** SETTING
@@ -1206,6 +1223,7 @@
 - **Readers:** `Filters.lua:214,221`
 - **Flags:** none
 - **Notes:** Saved by number: a new reward type is appended to the enum so old saved numbers keep their meaning (`Api/AchievementDataApi.lua:27`). A type added later defaults to on for existing profiles (only differences are saved).
+- **See also:** WIN-058
 
 ### ROOT-081 Filter: Realm First!
 - **Category:** SETTING
@@ -1218,6 +1236,7 @@
 - **Readers:** `Filters.lua:273`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-061
 
 ### ROOT-082 Filter: Feats of Strength
 - **Category:** SETTING
@@ -1230,6 +1249,7 @@
 - **Readers:** `Filters.lua:275`
 - **Flags:** none
 - **Notes:** Defined by 0 points, not by Blizzard's Feats of Strength category.
+- **See also:** WIN-062
 
 ### ROOT-083 Filter: PvP
 - **Category:** SETTING
@@ -1242,6 +1262,7 @@
 - **Readers:** `Filters.lua:279`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-063
 
 ### ROOT-084 Filter: Collapse Chain
 - **Category:** SETTING
@@ -1254,6 +1275,7 @@
 - **Readers:** `Filters.lua:248,367`; `Api/API.lua:55`
 - **Flags:** none
 - **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:251`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
+- **See also:** WIN-064
 
 ### ROOT-085 Filter: Excluded
 - **Category:** SETTING
@@ -1266,6 +1288,7 @@
 - **Readers:** `Filters.lua:264`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-066
 
 ### ROOT-086 Filter: Tracking
 - **Category:** SETTING
@@ -1278,6 +1301,7 @@
 - **Readers:** `Filters.lua:277`
 - **Flags:** UNCLEAR (Hypothesis: Tracking = true in the two zone categories is an accident of the shared default table, `Filters.lua:64-73`)
 - **Notes:** none
+- **See also:** WIN-065
 
 ### ROOT-087 Filter: Sort By
 - **Category:** SETTING
@@ -1290,6 +1314,7 @@
 - **Readers:** `Filters.lua:475`; indeterminate marker `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:190`; a radio shows checked when the saved value equals its key (`Libs/Krowi_Menu/Krowi_MenuBuilder.lua:40-43,195`)
 - **Flags:** UNCLEAR (Hypothesis: the default was meant to be the key `'Default'`; where `CHAT_DEFAULT` is not the English word "Default", the untouched default sorts as Default but no Sort By radio shows checked)
 - **Notes:** Sorting by default order with ReverseSort builds a reversed copy (`Filters.lua:487-494`); the others sort in place.
+- **See also:** WIN-068
 
 ### ROOT-088 Filter: Reverse Sort
 - **Category:** SETTING
@@ -1302,6 +1327,7 @@
 - **Readers:** `Filters.lua:476`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-068
 
 ### ROOT-089 Filter: Build versions
 - **Category:** SETTING
@@ -1314,6 +1340,7 @@
 - **Readers:** `Filters.lua:285`, `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:72`
 - **Flags:** none
 - **Notes:** A patch added in a later version defaults to on. An unchecked patch that a later version no longer registers stays saved (ROOT-M11).
+- **See also:** WIN-059
 
 ### ROOT-090 Filter: Merge Small Categories
 - **Category:** SETTING
@@ -1326,6 +1353,7 @@
 - **Readers:** `Objects/Category.lua:183,228`, `Api/API.lua:36`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:117`
 - **Flags:** none
 - **Notes:** The threshold is an options setting (`Settings/Declarations.lua:38`), the switch a filter-profile value.
+- **See also:** WIN-051
 
 ### ROOT-091 Filter: Earned By
 - **Category:** SETTING
@@ -1338,6 +1366,7 @@
 - **Readers:** `Filters.lua:162`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460-473`, `Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24,61`
 - **Flags:** none
 - **Notes:** Saved as a string, not a number by name like other dropdowns.
+- **See also:** WIN-069
 
 ### ROOT-092 Filter: Show placeholders
 - **Category:** SETTING
@@ -1350,6 +1379,7 @@
 - **Readers:** `Filters.lua:270`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:230`
 - **Flags:** none
 - **Notes:** Two switches gate one behaviour: an account setting and a filter-profile value.
+- **See also:** WIN-070
 
 ### ROOT-093 waitingForRecount
 - **Category:** RUNTIME
@@ -1456,6 +1486,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:109`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-080
 
 ### ROOT-101 Search: Names
 - **Category:** SETTING
@@ -1468,6 +1499,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:110`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-081
 
 ### ROOT-102 Search: Descriptions
 - **Category:** SETTING
@@ -1480,6 +1512,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:111`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-082
 
 ### ROOT-103 Search: Criteria
 - **Category:** SETTING
@@ -1492,6 +1525,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:238`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-083
 
 ### ROOT-104 Search: Rewards
 - **Category:** SETTING
@@ -1504,6 +1538,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:112`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-084
 
 ### ROOT-105 addon.SearchOptions.Changed
 - **Category:** RUNTIME
@@ -1516,6 +1551,7 @@
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:307`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-078
 
 ### ROOT-106 KrowiAF (public namespace)
 - **Category:** EXTERNAL
@@ -1616,6 +1652,7 @@
 - **Readers:** `Data/Data.lua` (other slice)
 - **Flags:** none
 - **Notes:** none
+- **See also:** BULK-001
 
 ### ROOT-112 achievementPatch
 - **Category:** RUNTIME
@@ -1704,6 +1741,7 @@
 - **Readers:** `KrowiAF.CreateBuildVersions`, `GroupBuildVersions`, `InjectDynamicBuildVersionFilters` (`Api/BuildVersionDataApi.lua:16-79`)
 - **Flags:** none
 - **Notes:** `Name` is the patch's display name (becomes BuildVersion.Description).
+- **See also:** BULK-002
 
 ### ROOT-118 registeredBuildVersionIds
 - **Category:** RUNTIME
@@ -1728,6 +1766,7 @@
 - **Readers:** `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:24-28`
 - **Flags:** DUPLICATE (initialized twice: `Data/Data.lua:13` and `Api/BuildVersionDataApi.lua:17`; also a second view of `KrowiAF.BuildVersionData`)
 - **Notes:** Two expansion records with the same major would overwrite each other. Iterated with `next`, so the key offset does not matter to the reader.
+- **See also:** DATA-016
 
 ### ROOT-120 addon.Data.ContentTimeline
 - **Category:** RUNTIME
@@ -1740,6 +1779,7 @@
 - **Readers:** `KrowiAF.ResolveVersionAnchor` (`Api/BuildVersionDataApi.lua:84-90`), used by `Objects/Achievement.lua:187`
 - **Flags:** none
 - **Notes:** A Retail anchor absent from the timeline resolves to nil on Classic (the window is "not reached yet").
+- **See also:** DATA-017
 
 ### ROOT-121 KrowiAF.CategoryData
 - **Category:** STATIC
@@ -1752,6 +1792,7 @@
 - **Readers:** `KrowiAF.CreateCategoryTree`, `CreatePluginCategoryTrees`, `CreateCategories` (`Api/CategoryDataApi.lua:212-252`)
 - **Flags:** none
 - **Notes:** The V1 format stays only for plugins.
+- **See also:** BULK-005
 
 ### ROOT-122 nextCategoryId
 - **Category:** RUNTIME
@@ -1871,6 +1912,7 @@
 - **Readers:** the loaders
 - **Flags:** none
 - **Notes:** An unregistered achievement is reported and skipped (`:6-9`).
+- **See also:** BULK-016
 
 ### ROOT-131 KrowiAF_orig* globals
 - **Category:** RUNTIME
@@ -1931,6 +1973,7 @@
 - **Readers:** the loaders
 - **Flags:** UNCLEAR (`eventGroup`, `groupOrder`, `expansionId`, `hideByDefault` are accepted and dropped, `Api/EventDataApi.lua:23,38`; Hypothesis: read by the Event reminders per-event options from the raw data instead)
 - **Notes:** A category id no file declares is reported (`:31-34`) and the event is still made with a nil category.
+- **See also:** BULK-010
 
 ### ROOT-136 KrowiAF.EventSchedules
 - **Category:** STATIC
@@ -1943,6 +1986,7 @@
 - **Readers:** `Features/EventReminders/Data/EventObserver.lua:60,231,273,286`, `Features/EventReminders/Data/EventSchedules.lua:35`
 - **Flags:** none
 - **Notes:** none
+- **See also:** BULK-011
 
 ### ROOT-137 KrowiAF.GuideData and guide steps
 - **Category:** STATIC
@@ -1966,6 +2010,7 @@
 - **Readers:** `Gui/Guide/Guide.lua:19,299-300`, `Gui/Guide/Content.lua:214`, `Gui/Guide/MenuEntry.lua:12`, `Gui/AchievementTooltip/Guide.lua:6`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:197`
 - **Flags:** none
 - **Notes:** A second guide for one achievement asserts (`Api/GuideDataApi.lua:11`). Coordinates are percent measured with `/kafwhere` (ROOT-018).
+- **See also:** BULK-017
 
 ### ROOT-138 KrowiAF.PetBattleLinkData
 - **Category:** STATIC
@@ -1978,6 +2023,7 @@
 - **Readers:** the loaders
 - **Flags:** none
 - **Notes:** none
+- **See also:** BULK-013
 
 ### ROOT-139 addon.Data.PetBattleLinkData records
 - **Category:** RUNTIME
@@ -2060,6 +2106,7 @@
 - **Readers:** `KrowiAF.InjectTabDataDynamicOptions`, `KrowiAF.LoadTabs` (`Api/TabDataApi.lua:5-21,187-199`)
 - **Flags:** none
 - **Notes:** Blizzard's Achievements tab is hidden by default; KAF's Achievements tab takes its place.
+- **See also:** BULK-018
 
 ### ROOT-144 KrowiAF_SavedData.Tabs
 - **Category:** PERSISTED
@@ -2099,6 +2146,7 @@
 - **Readers:** `Api/TabDataApi.lua:149`; the GUI (other slice)
 - **Flags:** none
 - **Notes:** The Settings slice may list the declaration too.
+- **See also:** SET-155
 
 ### ROOT-147 tabs.order defaults
 - **Category:** SETTING
@@ -2111,6 +2159,7 @@
 - **Readers:** `GetOrder` (`Api/TabDataApi.lua:85-98`); the GUI
 - **Flags:** none
 - **Notes:** The order rows show one dropdown per position, each listing every tab label (ROOT-145).
+- **See also:** SET-156
 
 ### ROOT-148 Tab options rows
 - **Category:** UI
@@ -2198,6 +2247,7 @@
 - **Readers:** the loaders
 - **Flags:** none
 - **Notes:** none
+- **See also:** BULK-012
 
 ### ROOT-154 addon.Data.TooltipData records
 - **Category:** RUNTIME
@@ -2213,6 +2263,7 @@
 - **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:52`)
 - **Flags:** UNCLEAR (built at every login but never read while `addon.TooltipData.Load()` stays disabled for issue #300; Hypothesis: kept for when the tooltip feature returns)
 - **Notes:** Object ids of different types (unit, item, spell) share one key space.
+- **See also:** DATA-064
 
 ### ROOT-155 KrowiAF.TransmogSetData
 - **Category:** STATIC
@@ -2225,6 +2276,7 @@
 - **Readers:** the loaders; `TransmogSetIds` read by `Gui/AchievementTooltip/Objectives.lua:7`, `Gui/AchievementTooltip/TransmogObjectives.lua:30-40`, `Features/RightClickMenu/TransmogSets.lua:35-41` (filtered by `addon.GetUsableSets`, `Globals.lua:272-287`, to the player's class and faction)
 - **Flags:** none
 - **Notes:** A second call replaces the first list.
+- **See also:** BULK-015
 
 ### ROOT-156 KrowiAF.UtilApi
 - **Category:** EXTERNAL
@@ -2249,6 +2301,7 @@
 - **Readers:** the loaders
 - **Flags:** none
 - **Notes:** none
+- **See also:** BULK-008
 
 ### ROOT-158 addon.Data.Maps records
 - **Category:** RUNTIME
@@ -2265,6 +2318,7 @@
 - **Readers:** `addon.GetAchievementsInZone` (`Globals.lua:40-55`)
 - **Flags:** none
 - **Notes:** One map may be registered by several expansions' zone files; the lists are appended, not replaced (`Api/ZoneDataApi.lua:39-47`). Duplicate ids are not removed.
+- **See also:** DATA-023
 
 ### ROOT-159 Benchmark constants and scenarios
 - **Category:** STATIC

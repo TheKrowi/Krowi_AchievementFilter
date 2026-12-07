@@ -183,6 +183,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `UI`. Genera
 - **Readers:** LibDBIcon (registered with this table, `Libs/Krowi_Util/Icon.lua:54`)
 - **Flags:** DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:44-49`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
+- **See also:** LIBS-045
 
 ### DATA-072 addon.Gui.BrowsingHistory.Frame
 - **Category:** UI
@@ -2126,6 +2127,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `UI`. Genera
 - **Readers:** LibDBIcon `createButton` (`:252`, `:271-272`), login frame (`:296-297`), `Show` (`:357`), `Refresh` (`:371-377`)
 - **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:47-48`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
 - **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:47-48`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
+- **See also:** SET-160
 
 ### LIBS-047 LibDBIconTooltip
 - **Category:** UI

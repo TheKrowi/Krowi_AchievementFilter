@@ -1938,6 +1938,7 @@
 - **Readers:** `Gui/Gui.lua:243,256-257`; `Options/Window/Help/ShowMe.lua:32,36`; `Api/TabDataApi.lua:149`
 - **Flags:** none
 - **Notes:** the tab clean-up `AssignProperTabsOrder` runs once per session, at the first `gui:TabsOrderGetActiveKeys` call (`Gui/Gui.lua:384-401`), which is `general.PostLoad` during this addon's own ADDON_LOADED (`Options/General.lua:18`, `Options/Options.lua:28-30`, `Krowi_AchievementFilter.lua:36`). A tab addon not loaded by then (other than Blizzard_AchievementUI) loses its show and order entries in the current profile and its tab record (`Gui/Gui.lua:328-346`). Hypothesis: a separate tab-providing addon that loads after this one is treated as not loaded.
+- **See also:** ROOT-146
 
 ### SET-156 tabs.order
 - **Category:** SETTING
@@ -1950,6 +1951,7 @@
 - **Readers:** `Api/TabDataApi.lua:87-88,107,111-112`; `Gui/Gui.lua:261,328-330`
 - **Flags:** none
 - **Notes:** the first-time swap (once per account, `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched`, `Gui/Gui.lua:392-397`) writes only into the profile current at that time; other profiles keep the registered order.
+- **See also:** ROOT-147
 
 ### SET-157 categories.shownOnTab
 - **Category:** SETTING
@@ -1977,6 +1979,7 @@
 - **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:48,168,194`
 - **Flags:** none
 - **Notes:** in-place edits fire no change event (`Settings/Store.lua:331-358`).
+- **See also:** WIN-019
 
 ### SET-159 tooltips.points.sortReverse
 - **Category:** SETTING
@@ -1989,6 +1992,7 @@
 - **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:49,169,205`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-020
 
 ### SET-160 minimap.icon
 - **Category:** UI
@@ -2001,6 +2005,7 @@
 - **Readers:** LibDBIcon (registered with this table, `Libs/Krowi_Util/Icon.lua:54`)
 - **Flags:** DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:44-49`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
+- **See also:** LIBS-045
 
 ### SET-161 addon.Enum
 - **Category:** STATIC
@@ -2165,6 +2170,7 @@
 - **Readers:** `settings.Get`, `GetEntry`, `Entries`, `GetObject` (`Settings/Store.lua:173-358`)
 - **Flags:** none
 - **Notes:** only what differs from a default is saved (`Settings/Store.lua:190-195,250-259,361-373`). `KrowiAF_Options` versus `KrowiAF_Settings`: `KrowiAF_Options` is the old AceDB options database, read only during migration 1 by `Settings/Check.lua:81-131` (in this slice) and `Settings/Migrations.lua:115`; no option row or runtime code reads it. Its shape as Check reads it: `{ profiles = { [profileName] = { <old nested option paths> = value } }, profileKeys = { ["<name> - <realm>"] = profileName } }`; any other leaf (an AceDB `global` or `char` section, a profile that is not a table) is an "unread" record that fails the migration (`Settings/Check.lua:102-123,154-156,211`). `KrowiAF_Filters` has the same `profiles`/`profileKeys` shape, and `KrowiAF_SearchOptions` is read only at `profiles.Default` (`Settings/Check.lua:86-92,124-129`). A passed migration sets all three to nil (`Settings/Migrations.lua:131,397`). It stays declared on the .toc so a player who returns late is still migrated (`Settings/Migrations.lua:16-19`). Features and plugins declare more keys into the same table (`Features.lua:89,146-148`, `Filters.lua:51`, `SearchOptions.lua:17`, `Plugins/AchievementsTabFixes.lua:29`, `Plugins/InstanceAchievementTracker.lua:13`).
+- **See also:** SV-002
 
 ## Migrations
 

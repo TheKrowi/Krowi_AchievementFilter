@@ -37,6 +37,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `EXTERNAL`. 
 - **Readers:** the game's addon compartment
 - **Flags:** UNCLEAR (Hypothesis: the compartment shows only on Retail; not verified for Mists Classic)
 - **Notes:** The tooltip is the same content as the minimap icon's (ROOT-052).
+- **See also:** LIBS-019
 
 ### ROOT-005 Key bindings (Bindings.xml)
 - **Category:** EXTERNAL
@@ -822,6 +823,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `EXTERNAL`. 
 - **Readers:** `OnEvent` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:96-98`), `OnShow` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** DATA-011
 
 ### GUI-003 AchievementFrame OnShow hook (calendar button date)
 - **Category:** EXTERNAL
@@ -1602,6 +1604,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `EXTERNAL`. 
 - **Readers:** the game client, through `Krowi_AchievementFilter.toc:10-12`
 - **Flags:** none
 - **Notes:** Shown regardless of the `minimap.showIcon` setting.
+- **See also:** ROOT-004
 
 ### LIBS-024 ToggleDropDownMenu off-screen hook
 - **Category:** EXTERNAL

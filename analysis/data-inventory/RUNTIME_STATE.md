@@ -499,6 +499,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:307`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-078
 
 ### ROOT-112 achievementPatch
 - **Category:** RUNTIME
@@ -535,6 +536,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:24-28`
 - **Flags:** DUPLICATE (initialized twice: `Data/Data.lua:13` and `Api/BuildVersionDataApi.lua:17`; also a second view of `KrowiAF.BuildVersionData`)
 - **Notes:** Two expansion records with the same major would overwrite each other. Iterated with `next`, so the key offset does not matter to the reader.
+- **See also:** DATA-016
 
 ### ROOT-120 addon.Data.ContentTimeline
 - **Category:** RUNTIME
@@ -547,6 +549,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `KrowiAF.ResolveVersionAnchor` (`Api/BuildVersionDataApi.lua:84-90`), used by `Objects/Achievement.lua:187`
 - **Flags:** none
 - **Notes:** A Retail anchor absent from the timeline resolves to nil on Classic (the window is "not reached yet").
+- **See also:** DATA-017
 
 ### ROOT-122 nextCategoryId
 - **Category:** RUNTIME
@@ -727,6 +730,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:52`)
 - **Flags:** UNCLEAR (built at every login but never read while `addon.TooltipData.Load()` stays disabled for issue #300; Hypothesis: kept for when the tooltip feature returns)
 - **Notes:** Object ids of different types (unit, item, spell) share one key space.
+- **See also:** DATA-064
 
 ### ROOT-158 addon.Data.Maps records
 - **Category:** RUNTIME
@@ -743,6 +747,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `addon.GetAchievementsInZone` (`Globals.lua:40-55`)
 - **Flags:** none
 - **Notes:** One map may be registered by several expansions' zone files; the lists are appended, not replaced (`Api/ZoneDataApi.lua:39-47`). Duplicate ids are not removed.
+- **See also:** DATA-023
 
 ### SET-006 KrowiAF_ExportedCriteria
 - **Category:** RUNTIME
@@ -1115,6 +1120,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`
 - **Flags:** none
 - **Notes:** `MarkEarnedInWindow` also marks the earned achievement's categories dirty and every flexible special category of every tab (`Data/AchievementCache.lua:251-264`).
+- **See also:** WIN-034, WIN-098
 
 ### DATA-013 data.Tabs / data.TabsOrder
 - **Category:** RUNTIME
@@ -1179,6 +1185,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:24`, `:28`
 - **Flags:** DUPLICATE (re-keyed view of `KrowiAF.BuildVersionData`, `Api/BuildVersionDataApi.lua:18`)
 - **Notes:** none
+- **See also:** ROOT-119
 
 ### DATA-017 data.ContentTimeline
 - **Category:** RUNTIME
@@ -1191,6 +1198,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `KrowiAF.ResolveVersionAnchor` (`Api/BuildVersionDataApi.lua:85`), used by `Data/TemporaryObtainable.lua:302`, `:529`, `:610`
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-120
 
 ### DATA-018 data.Achievements
 - **Category:** RUNTIME
@@ -1282,6 +1290,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `addon.GetAchievementsInZone` (`Globals.lua:40-54`), used by `Data/Data.lua:233` and `Gui/WorldMapButton/WorldMapButtonMixin.lua:79`, `:92`, `:95`
 - **Flags:** none
 - **Notes:** linked map ids share entries per the zone data; ids not registered on this client are dropped and reported (`Api/ZoneDataApi.lua:18`).
+- **See also:** ROOT-158
 
 ### DATA-024 data.Events
 - **Category:** RUNTIME
@@ -1631,6 +1640,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `ProcessUnit` (`Data/TooltipData.lua:88`), `ProcessItem` (`:120`), `ProcessSpell` (`:152`), all reachable only through the hooks of DATA-065, which are never installed
 - **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:52`)
 - **Notes:** an NPC, an item and a spell with the same numeric id share one list; the `ObjectType` check per line keeps them apart (`:94`, `:126`, `:158`). Lines: green check icon `136814` when the criterion is done, red cross `136813` when not (`:52-58`); shown per the four `unitTooltips.criteria.*` settings (`:25-49`, `:70`).
+- **See also:** ROOT-154
 
 ### DATA-067 hookedButtons (Blizzard category button tooltip)
 - **Category:** RUNTIME
@@ -1907,6 +1917,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `OnShow` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`)
 - **Flags:** none
 - **Notes:** on show, a Current Zone category always forces a rebuild (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:142-144`).
+- **See also:** DATA-011
 
 ### WIN-035 highlightedButton
 - **Category:** RUNTIME
@@ -2068,6 +2079,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `RUNTIME`. G
 - **Readers:** `Focus` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:307`)
 - **Flags:** none
 - **Notes:** never reset, so after the first toggle every focus re-runs the search.
+- **See also:** ROOT-105
 
 ### WIN-087 Preview keyboard selection (IsSelected)
 - **Category:** RUNTIME

@@ -893,6 +893,7 @@
 - **Readers:** registry start (`Features.lua:75`); `Features/EventReminders/AlertSystem.lua:212,699,727,757`; `Features/EventReminders/Data/EventScheduler.lua:181`; `Features/EventReminders/Data/EventObserver.lua:205,239`; `Features/EventReminders/SideButtonSystem.lua:128`
 - **Flags:** none
 - **Notes:** off at load: nothing of the feature starts (no frames, listeners, tickers). Turned off within the session: the watcher, scheduler, refresh ticker start and side buttons check it again at their next call. Old key `EventReminders.Enabled` renamed by `Settings/Renames.lua:86`.
+- **See also:** ROOT-048
 
 ### ER-070 Help pages "events" and "eventlist"
 - **Category:** STATIC

@@ -768,6 +768,7 @@ Premises from the task prompt that the code does not match:
 - **Readers:** `FindNext` / `FindPrev` / `FindLastTaggedPrimary` / `GetReviewedCount` (`:112-176`); `UpdateDisplay` (`:183-326`); `BuildExportCSV` (`:396-430`); `ImportCSV` (`:624-635`). No shipped code outside this file reads it (grep: only `.claude/skills/sync-mapverifier/` and docs).
 - **Flags:** none
 - **Notes:** The tool is debug-gated: `mapVerifier.Open()` refuses unless `advanced.debugInfo` is on (`:1274-1278`). It opens from `/kafmapverify` (`Globals.lua:136-139`) and from the Debug section of the General options (`Options/General.lua:541-546`). Players can therefore create it only by turning on debug mode. The data feeds the maintainer's offline zone-data work through the CSV, not the shipped addon at run time. `docs/work/2026-11-25-settings-store/spec.md:142` records the decision to keep it outside the migration runner.
+- **See also:** SV-008
 
 ### GUI-054 Map Verifier valid-id cache (validIds, cachedRangeStart, cachedRangeEnd)
 - **Category:** RUNTIME

@@ -15,6 +15,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`) at StartAll and in the greyed-out rows
 - **Flags:** none
 - **Notes:** Takes effect after a reload. The Features slice may list this switch too.
+- **See also:** ER-069
 
 ### ROOT-049 popOut.enabled
 - **Category:** SETTING
@@ -27,6 +28,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-054
 
 ### ROOT-050 rewardPreview.enabled
 - **Category:** SETTING
@@ -39,6 +41,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** While off, the builder's reward preview ids are dropped (ROOT-026). Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-073
 
 ### ROOT-051 rightClickMenu.enabled
 - **Category:** SETTING
@@ -51,6 +54,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`)
 - **Flags:** none
 - **Notes:** While off, `Slots.AchievementMenu.Open` does nothing (no opener). Takes effect after a reload. The Features slice may list it too.
+- **See also:** FEAT-098
 
 ### ROOT-068 filters (the filter profile object)
 - **Category:** SETTING
@@ -83,6 +87,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:174`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-052
 
 ### ROOT-070 Filter: Not Completed
 - **Category:** SETTING
@@ -95,6 +100,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:176`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-053
 
 ### ROOT-071 Filter: Always Show Completed
 - **Category:** SETTING
@@ -107,6 +113,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:304`
 - **Flags:** none
 - **Notes:** Checked after `Ignore` and `AlwaysVisible`, before the 18 rules.
+- **See also:** WIN-067
 
 ### ROOT-072 Filter: Past Obtainable
 - **Category:** SETTING
@@ -119,6 +126,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:187`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-054
 
 ### ROOT-073 Filter: Current Obtainable
 - **Category:** SETTING
@@ -131,6 +139,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:179`
 - **Flags:** none
 - **Notes:** An achievement with no obtainability data (state nil) is never hidden by rules 3-5.
+- **See also:** WIN-055
 
 ### ROOT-074 Filter: Future Obtainable
 - **Category:** SETTING
@@ -143,6 +152,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:195`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-056
 
 ### ROOT-075 Filter: Faction Neutral
 - **Category:** SETTING
@@ -155,6 +165,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:230`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-060
 
 ### ROOT-076 Filter: Faction Alliance
 - **Category:** SETTING
@@ -167,6 +178,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:237`
 - **Flags:** none
 - **Notes:** With the reset on, a player's own choice here lasts only until the next session's first window load.
+- **See also:** WIN-060
 
 ### ROOT-077 Filter: Faction Horde
 - **Category:** SETTING
@@ -179,6 +191,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:244`
 - **Flags:** none
 - **Notes:** as ROOT-076
+- **See also:** WIN-060
 
 ### ROOT-078 Filter: Has Reward Yes
 - **Category:** SETTING
@@ -191,6 +204,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:207`
 - **Flags:** none
 - **Notes:** "Has a reward" means the game's reward text is not empty, not the addon's RewardType data.
+- **See also:** WIN-057
 
 ### ROOT-079 Filter: Has Reward No
 - **Category:** SETTING
@@ -203,6 +217,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:224`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-057
 
 ### ROOT-080 Filter: Reward types
 - **Category:** SETTING
@@ -215,6 +230,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:214,221`
 - **Flags:** none
 - **Notes:** Saved by number: a new reward type is appended to the enum so old saved numbers keep their meaning (`Api/AchievementDataApi.lua:27`). A type added later defaults to on for existing profiles (only differences are saved).
+- **See also:** WIN-058
 
 ### ROOT-081 Filter: Realm First!
 - **Category:** SETTING
@@ -227,6 +243,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:273`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-061
 
 ### ROOT-082 Filter: Feats of Strength
 - **Category:** SETTING
@@ -239,6 +256,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:275`
 - **Flags:** none
 - **Notes:** Defined by 0 points, not by Blizzard's Feats of Strength category.
+- **See also:** WIN-062
 
 ### ROOT-083 Filter: PvP
 - **Category:** SETTING
@@ -251,6 +269,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:279`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-063
 
 ### ROOT-084 Filter: Collapse Chain
 - **Category:** SETTING
@@ -263,6 +282,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:248,367`; `Api/API.lua:55`
 - **Flags:** none
 - **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:251`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
+- **See also:** WIN-064
 
 ### ROOT-085 Filter: Excluded
 - **Category:** SETTING
@@ -275,6 +295,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:264`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-066
 
 ### ROOT-086 Filter: Tracking
 - **Category:** SETTING
@@ -287,6 +308,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:277`
 - **Flags:** UNCLEAR (Hypothesis: Tracking = true in the two zone categories is an accident of the shared default table, `Filters.lua:64-73`)
 - **Notes:** none
+- **See also:** WIN-065
 
 ### ROOT-087 Filter: Sort By
 - **Category:** SETTING
@@ -299,6 +321,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:475`; indeterminate marker `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:190`; a radio shows checked when the saved value equals its key (`Libs/Krowi_Menu/Krowi_MenuBuilder.lua:40-43,195`)
 - **Flags:** UNCLEAR (Hypothesis: the default was meant to be the key `'Default'`; where `CHAT_DEFAULT` is not the English word "Default", the untouched default sorts as Default but no Sort By radio shows checked)
 - **Notes:** Sorting by default order with ReverseSort builds a reversed copy (`Filters.lua:487-494`); the others sort in place.
+- **See also:** WIN-068
 
 ### ROOT-088 Filter: Reverse Sort
 - **Category:** SETTING
@@ -311,6 +334,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:476`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-068
 
 ### ROOT-089 Filter: Build versions
 - **Category:** SETTING
@@ -323,6 +347,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:285`, `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:72`
 - **Flags:** none
 - **Notes:** A patch added in a later version defaults to on. An unchecked patch that a later version no longer registers stays saved (ROOT-M11).
+- **See also:** WIN-059
 
 ### ROOT-090 Filter: Merge Small Categories
 - **Category:** SETTING
@@ -335,6 +360,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Objects/Category.lua:183,228`, `Api/API.lua:36`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:117`
 - **Flags:** none
 - **Notes:** The threshold is an options setting (`Settings/Declarations.lua:38`), the switch a filter-profile value.
+- **See also:** WIN-051
 
 ### ROOT-091 Filter: Earned By
 - **Category:** SETTING
@@ -347,6 +373,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:162`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460-473`, `Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24,61`
 - **Flags:** none
 - **Notes:** Saved as a string, not a number by name like other dropdowns.
+- **See also:** WIN-069
 
 ### ROOT-092 Filter: Show placeholders
 - **Category:** SETTING
@@ -359,6 +386,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Filters.lua:270`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:230`
 - **Flags:** none
 - **Notes:** Two switches gate one behaviour: an account setting and a filter-profile value.
+- **See also:** WIN-070
 
 ### ROOT-099 search (the search toggles object)
 - **Category:** SETTING
@@ -387,6 +415,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:109`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-080
 
 ### ROOT-101 Search: Names
 - **Category:** SETTING
@@ -399,6 +428,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:110`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-081
 
 ### ROOT-102 Search: Descriptions
 - **Category:** SETTING
@@ -411,6 +441,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:111`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-082
 
 ### ROOT-103 Search: Criteria
 - **Category:** SETTING
@@ -423,6 +454,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:238`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-083
 
 ### ROOT-104 Search: Rewards
 - **Category:** SETTING
@@ -435,6 +467,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:112`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-084
 
 ### ROOT-146 tabs.show defaults
 - **Category:** SETTING
@@ -447,6 +480,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Api/TabDataApi.lua:149`; the GUI (other slice)
 - **Flags:** none
 - **Notes:** The Settings slice may list the declaration too.
+- **See also:** SET-155
 
 ### ROOT-147 tabs.order defaults
 - **Category:** SETTING
@@ -459,6 +493,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `GetOrder` (`Api/TabDataApi.lua:85-98`); the GUI
 - **Flags:** none
 - **Notes:** The order rows show one dropdown per position, each listing every tab label (ROOT-145).
+- **See also:** SET-156
 
 ### SET-009 Open Current Zone Category key binding (two key slots)
 - **Category:** SETTING
@@ -1760,6 +1795,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/Gui.lua:243,256-257`; `Options/Window/Help/ShowMe.lua:32,36`; `Api/TabDataApi.lua:149`
 - **Flags:** none
 - **Notes:** the tab clean-up `AssignProperTabsOrder` runs once per session, at the first `gui:TabsOrderGetActiveKeys` call (`Gui/Gui.lua:384-401`), which is `general.PostLoad` during this addon's own ADDON_LOADED (`Options/General.lua:18`, `Options/Options.lua:28-30`, `Krowi_AchievementFilter.lua:36`). A tab addon not loaded by then (other than Blizzard_AchievementUI) loses its show and order entries in the current profile and its tab record (`Gui/Gui.lua:328-346`). Hypothesis: a separate tab-providing addon that loads after this one is treated as not loaded.
+- **See also:** ROOT-146
 
 ### SET-156 tabs.order
 - **Category:** SETTING
@@ -1772,6 +1808,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Api/TabDataApi.lua:87-88,107,111-112`; `Gui/Gui.lua:261,328-330`
 - **Flags:** none
 - **Notes:** the first-time swap (once per account, `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched`, `Gui/Gui.lua:392-397`) writes only into the profile current at that time; other profiles keep the registered order.
+- **See also:** ROOT-147
 
 ### SET-157 categories.shownOnTab
 - **Category:** SETTING
@@ -1799,6 +1836,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:48,168,194`
 - **Flags:** none
 - **Notes:** in-place edits fire no change event (`Settings/Store.lua:331-358`).
+- **See also:** WIN-019
 
 ### SET-159 tooltips.points.sortReverse
 - **Category:** SETTING
@@ -1811,6 +1849,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:49,169,205`
 - **Flags:** none
 - **Notes:** none
+- **See also:** WIN-020
 
 ### WIN-019 Points tooltip sort priority (options Priority1..Priority5)
 - **Category:** SETTING
@@ -1827,6 +1866,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:48-58`), the dropdown's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:194`)
 - **Flags:** none
 - **Notes:** injected at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:33`). The live table is changed in place, so no settings change event fires (`Settings/Store.lua:348-349`).
+- **See also:** SET-158
 
 ### WIN-020 Points tooltip reverse sort per slot (options Reverse1..Reverse5)
 - **Category:** SETTING
@@ -1839,6 +1879,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:49-52`), the toggle's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:205`)
 - **Flags:** none
 - **Notes:** default slot 1 (Points) reversed: most points first.
+- **See also:** SET-159
 
 ### WIN-051 Filter: Merge Small Categories
 - **Category:** SETTING
@@ -1851,6 +1892,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:117`), `KrowiAF_SelectAchievement` (`Api/API.lua:36`); other readers outside this slice not listed
 - **Flags:** none
 - **Notes:** called with no checkTabs, so it is not copied to tabs (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:71-73`).
+- **See also:** ROOT-090
 
 ### WIN-052 Filter: Completed
 - **Category:** SETTING
@@ -1868,6 +1910,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 1 (`Filters.lua:174`)
 - **Flags:** none
 - **Notes:** the same five scopes apply to WIN-053 to WIN-068.
+- **See also:** ROOT-069
 
 ### WIN-053 Filter: Not Completed
 - **Category:** SETTING
@@ -1880,6 +1923,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 2 (`Filters.lua:176`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-070
 
 ### WIN-054 Filter: Past Obtainable
 - **Category:** SETTING
@@ -1892,6 +1936,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 4 (`Filters.lua:186-192`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-072
 
 ### WIN-055 Filter: Current Obtainable
 - **Category:** SETTING
@@ -1904,6 +1949,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 3 (`Filters.lua:178-184`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-073
 
 ### WIN-056 Filter: Future Obtainable
 - **Category:** SETTING
@@ -1916,6 +1962,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 5 (`Filters.lua:194-200`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-074
 
 ### WIN-057 Filter: Has Reward (Yes / No)
 - **Category:** SETTING
@@ -1928,6 +1975,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rules 6-7 (`Filters.lua:202-224`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-078, ROOT-079
 
 ### WIN-058 Filter: reward types (RewardType[n])
 - **Category:** SETTING
@@ -1940,6 +1988,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 6 (`Filters.lua:211-221`)
 - **Flags:** none
 - **Notes:** an achievement with a reward but no reward type passes only when `RewardType[NotCategorized]` is on (`Filters.lua:221`).
+- **See also:** ROOT-080
 
 ### WIN-059 Filter: Version (BuildVersion[id])
 - **Category:** SETTING
@@ -1952,6 +2001,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsPatchChecked` (`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:71-73`), `addon.Filters.Validate` rule 18 (`Filters.lua:281-286`)
 - **Flags:** none
 - **Notes:** "Select All" acts only on the listed (in use) patches (`Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:162-168`).
+- **See also:** ROOT-089
 
 ### WIN-060 Filter: Faction (Neutral / Alliance / Horde)
 - **Category:** SETTING
@@ -1964,6 +2014,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rules 8-10 (`Filters.lua:226-245`)
 - **Flags:** none
 - **Notes:** a category's `IgnoreFilters.FactionFilter` skips these rules (`Filters.lua:227`).
+- **See also:** ROOT-075, ROOT-076, ROOT-077
 
 ### WIN-061 Filter: Realm First!
 - **Category:** SETTING
@@ -1976,6 +2027,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 14 (`Filters.lua:273`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-081
 
 ### WIN-062 Filter: Feats of Strength
 - **Category:** SETTING
@@ -1988,6 +2040,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 15 (`Filters.lua:275`)
 - **Flags:** none
 - **Notes:** rule 15 treats any 0-point achievement that is not Realm First or tracking as a Feat of Strength.
+- **See also:** ROOT-082
 
 ### WIN-063 Filter: PvP
 - **Category:** SETTING
@@ -2000,6 +2053,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 17 (`Filters.lua:279`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-083
 
 ### WIN-064 Filter: Collapse Chain
 - **Category:** SETTING
@@ -2012,6 +2066,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 11 (`Filters.lua:247-262`), `filters.GetHighestAchievementWhenCollapseSeries` (`Filters.lua:362-382`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-084
 
 ### WIN-065 Filter: Tracking
 - **Category:** SETTING
@@ -2024,6 +2079,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 16 (`Filters.lua:277`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-086
 
 ### WIN-066 Filter: Excluded
 - **Category:** SETTING
@@ -2036,6 +2092,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 12 (`Filters.lua:264`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-085
 
 ### WIN-067 Filter: Always Show Completed
 - **Category:** SETTING
@@ -2048,6 +2105,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` (`Filters.lua:304-306`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-071
 
 ### WIN-068 Filter: Sort By (Criteria, Reverse Sort)
 - **Category:** SETTING
@@ -2060,6 +2118,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `filters:Sort` (`Filters.lua:473-502`), `SortByValueIsIndeterminate` (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:144-155`)
 - **Flags:** none
 - **Notes:** the default is the translated text of "Default" while the radio writes the English string 'Default' (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:194`). Outside English clients no radio shows as picked until the player picks one; the list still sorts in default order because `filters:Sort` treats any unknown value as Default (`Filters.lua:487`). A radio pick from the root writes every tab's Criteria without marking the tabs for a recount (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:82-84` needs refresh, which a radio does not pass); a pick in the submenu of a tab other than the selected one marks that tab's table (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:74-76`).
+- **See also:** ROOT-087, ROOT-088
 
 ### WIN-069 Filter: Earned By
 - **Category:** SETTING
@@ -2072,6 +2131,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460`), `trackingSlots` `GetEarnedByFilter` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24`), `filters.IsEarned` (`Filters.lua:161-166`)
 - **Flags:** none
 - **Notes:** a change marks every tab for a recount and redraws tree, list and Summary (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:125-130`).
+- **See also:** ROOT-091
 
 ### WIN-070 Filter: Show placeholders
 - **Category:** SETTING
@@ -2084,6 +2144,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `addon.Filters.Validate` rule 13 (`Filters.lua:266-271`), `GetSearchResults` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:230`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-092
 
 ### WIN-080 Search option: Search Ids (#)
 - **Category:** SETTING
@@ -2096,6 +2157,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:109`)
 - **Flags:** none
 - **Notes:** "#" queries search ids whatever this says (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:232-233`).
+- **See also:** ROOT-100
 
 ### WIN-081 Search option: Search Names
 - **Category:** SETTING
@@ -2108,6 +2170,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:110`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-101
 
 ### WIN-082 Search option: Search Descriptions
 - **Category:** SETTING
@@ -2120,6 +2183,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:111`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-102
 
 ### WIN-083 Search option: Search Criteria (@)
 - **Category:** SETTING
@@ -2132,6 +2196,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `GetSearchResults` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:238-240`)
 - **Flags:** none
 - **Notes:** "@" queries search criteria whatever this says (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:234-235`).
+- **See also:** ROOT-103
 
 ### WIN-084 Search option: Search Rewards
 - **Category:** SETTING
@@ -2144,6 +2209,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `SearchAchievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:112`)
 - **Flags:** none
 - **Notes:** none
+- **See also:** ROOT-104
 
 ### ER-069 eventReminders.enabled (feature switch)
 - **Category:** SETTING
@@ -2156,6 +2222,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** registry start (`Features.lua:75`); `Features/EventReminders/AlertSystem.lua:212,699,727,757`; `Features/EventReminders/Data/EventScheduler.lua:181`; `Features/EventReminders/Data/EventObserver.lua:205,239`; `Features/EventReminders/SideButtonSystem.lua:128`
 - **Flags:** none
 - **Notes:** off at load: nothing of the feature starts (no frames, listeners, tickers). Turned off within the session: the watcher, scheduler, refresh ticker start and side buttons check it again at their next call. Old key `EventReminders.Enabled` renamed by `Settings/Renames.lua:86`.
+- **See also:** ROOT-048
 
 ### ER-074 eventReminders.chatMessages.onEventStart.show
 - **Category:** SETTING
@@ -3059,6 +3126,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:34`
 - **Flags:** none
 - **Notes:** on: Start adds the menu entry, the row modifier and the lifecycle log (`Features/PopOut/PopOut.lua:11-16`); after the data load it restores saved Pop Outs (`Features/PopOut/PopOut.lua:19-21`). Renamed from `Features.PopOut` (`Settings/Renames.lua:118`).
+- **See also:** ROOT-049
 
 ### FEAT-066 rewardPreview.showIcon (Show Icon on Achievements)
 - **Category:** SETTING
@@ -3143,6 +3211,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:31`
 - **Flags:** none
 - **Notes:** Start creates the window, takes the queue, adds the row-icon provider (Order 1000) and the menu entry (`Features/RewardPreview/RewardPreview.lua:11-16`). Renamed from `Features.RewardPreview` (`Settings/Renames.lua:119`).
+- **See also:** ROOT-050
 
 ### FEAT-090 rightClickMenu.showButtonOnAchievement (Show Menu Button)
 - **Category:** SETTING
@@ -3203,6 +3272,7 @@ Inventory of Krowi_AchievementFilter at commit `71729da4`, category `SETTING`. G
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:33`
 - **Flags:** none
 - **Notes:** off: no opener is set, so right click, the menu button, objectives rows, Pop Out rows and the chat-link tooltip open nothing (`Slots.lua:190-195`); Pop Out and Preview Reward entries then never show. Renamed from `Features.RightClickMenu` (`Settings/Renames.lua:120`).
+- **See also:** ROOT-051
 
 ### FEAT-105 plugins.achievementsTabFixes.renameExplorationDragonIslesCategory
 - **Category:** SETTING

@@ -698,6 +698,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:34`
 - **Flags:** none
 - **Notes:** on: Start adds the menu entry, the row modifier and the lifecycle log (`Features/PopOut/PopOut.lua:11-16`); after the data load it restores saved Pop Outs (`Features/PopOut/PopOut.lua:19-21`). Renamed from `Features.PopOut` (`Settings/Renames.lua:118`).
+- **See also:** ROOT-049
 
 ### FEAT-055 DEFAULT_THRESHOLD
 - **Category:** STATIC
@@ -937,6 +938,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:31`
 - **Flags:** none
 - **Notes:** Start creates the window, takes the queue, adds the row-icon provider (Order 1000) and the menu entry (`Features/RewardPreview/RewardPreview.lua:11-16`). Renamed from `Features.RewardPreview` (`Settings/Renames.lua:119`).
+- **See also:** ROOT-050
 
 ### FEAT-074 Reward preview row icons
 - **Category:** UI
@@ -1241,6 +1243,7 @@
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:33`
 - **Flags:** none
 - **Notes:** off: no opener is set, so right click, the menu button, objectives rows, Pop Out rows and the chat-link tooltip open nothing (`Slots.lua:190-195`); Pop Out and Preview Reward entries then never show. Renamed from `Features.RightClickMenu` (`Settings/Renames.lua:120`).
+- **See also:** ROOT-051
 
 ### FEAT-099 Right-click menu slot registrations (opener and row part)
 - **Category:** RUNTIME

@@ -75,6 +75,7 @@
   From Version..Before Version 5/5
   ```
   Examples: Mount with preview id and season `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:27`; two mount ids `DataAddons/Retail/06_WarlordsOfDaenor/AchievementData.lua:482`; CreatureDisplay `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:1102`; Weeks `DataAddons/Retail/12_Midnight/AchievementData.lua:803`; Event with `false` `DataAddons/Retail/10_Dragonflight/AchievementData.lua:881`; full window `DataAddons/Retail/07_Legion/AchievementData.lua:192`; Anniv20 shorthand `DataAddons/Retail/03_WrathOfTheLichKing/AchievementData.lua:30` (expands to From Date 2024-11-04 Until Date 2025-01-07, `Api/AchievementDataBuilder.lua:149-151`). A duplicate id hits the assert at `Api/AchievementDataApi.lua:38`; the task runner catches it, hands it to the error handler, reports `TaskFailed` and skips only that entry (`Data/TaskRunner.lua:3-29`). No id is in both a Shared file and a client file, nor twice anywhere, on either client (inv.lua duplicate check over every entry the client loads: 0; load-data.lua: 0 problems). The twin pairs include faction splits written two ways: 4894 is `FactionSplit` with AltId 12455 on Retail but `AutoFactionSplit` with AltId 4903 on Classic (inv2.lua). Classic run: 331 Version anchors (323 ids) name a Retail patch Classic has not reached (`Objects/Achievement.lua:184-193`, LoadDiagnostics `UnscheduledVersion`); 322 achievements are then obtainable with no end scheduled (load-data.lua summary).
+- **See also:** ROOT-111
 
 ### BULK-002 KrowiAF.BuildVersionData (patch registry)
 - **Category:** STATIC
@@ -102,6 +103,7 @@
   Classic (3 keys, 33 patches; 31 in use): WrathOfTheLichKing 11, Cataclysm 11, MistsOfPandaria 11
   ```
   `GroupBuildVersions` keys the groups by `Major - 2` (`Api/BuildVersionDataApi.lua:19`), so WotLK (3) is group 1. Several patches share a name (three "Siege of Orgrimmar", `DataAddons/Classic/05_MistsOfPandaria/BuildVersionData.lua:13-15`). The key `WarlordsOfDaenor` is misspelled (Draenor) in the key and folder names, `DataAddons/Retail/06_WarlordsOfDaenor/BuildVersionData.lua:3`.
+- **See also:** ROOT-117
 
 ### BULK-003 KrowiAF.ContentTimeline
 - **Category:** STATIC
@@ -198,6 +200,7 @@
   Specials                           108 / 837                             112 / 257
   ```
   An id a tree lists but the client does not register is dropped with a LoadDiagnostics `UnregisteredAchievement` report (`Api/CategoryDataApi.lua:11-21`): Retail 171 such reports from the Shared trees (Classic-only ids), Classic 2639 (Retail-only ids in the Shared trees, e.g. the Events tab keeps 205 of 1070 refs). No id is listed twice inside one node (0 on both clients). Names that depend on the client or the character are computed once at file load: "The Entitled" plus `UnitName("player")` (`DataAddons/Shared/CategoryData_Specials.lua:8`), `UnitName("player") .. GetTitleName(334)` (`:322`), Undercity's map 90 on Retail and 998 on Classic (`DataAddons/Shared/01_Vanilla/CategoryData.lua:37`), a " (Legacy)" suffix on Retail only (`DataAddons/Shared/CategoryData.lua:518-568`, `DataAddons/Shared/CategoryData_PvP.lua:317`, `DataAddons/Shared/01_Vanilla/CategoryData.lua:589`, `DataAddons/Shared/03_WrathOfTheLichKing/CategoryData.lua:494,566`). Classic attaches "Ta's Pet Collection" last in Specials through `KrowiAF.NewInjection(971)` because Retail registers most of its ids (`DataAddons/Classic/CategoryData_Specials.lua:5-29`). Declared ids that event rows bind to: e.g. 2571 Curse Surges (`DataAddons/Retail/12_Midnight/CategoryData.lua:897`), 885 Lunar Festival (`DataAddons/Shared/CategoryData_Events.lua:31`).
+- **See also:** ROOT-121
 
 ### BULK-006 addon.Data.CategoryData.Shared.CT (category title table)
 - **Category:** STATIC
@@ -267,6 +270,7 @@
   Classic: 7 groups, 228 rows, 476 map ids, 5216 refs -> 470 maps (27 with 10/25 lists)
   ```
   No map lists the same achievement twice after flattening (0 on both clients). Unregistered ids are dropped with a report: Retail 115 reports from the Shared groups, Classic 1886 (mostly Retail-only ids in Shared groups). `VanillaClassic` keeps Upper Blackrock Spire on the Blackrock Spire maps 250-255, where Retail moved it to 616-618 (`DataAddons/Classic/01_Vanilla/ZoneData.lua:3`).
+- **See also:** ROOT-157
 
 ### BULK-009 addon.Data.ZoneData.Shared lists (OldWorldPetAchievements, CrossExpansionDelves, GenericBattleground)
 - **Category:** STATIC
@@ -331,6 +335,7 @@
   Classic: 12 rows (Shared only), 13 Calendar events; positions 8-12 never filled
   ```
   No row has a nil hole (inv3.lua). Every id of a multi-id row becomes its own Event object sharing the same linked id list. Five Midnight rows are built by a local helper `CurseSurge` (`DataAddons/Retail/12_Midnight/EventData.lua:12-26,37-41`). A category id no category file declares is reported (`Api/EventDataApi.lua:31-34`); none was reported.
+- **See also:** ROOT-135
 
 ### BULK-011 KrowiAF.EventSchedules (fixed event schedules)
 - **Category:** STATIC
@@ -363,6 +368,7 @@
 - **Readers:** `Features/EventReminders/Data/EventSchedules.lua:30-47,84-86`, `Features/EventReminders/Data/EventObserver.lua:60,130-144,231,273,286`
 - **Flags:** none
 - **Notes:** families: LegionAssaults, FactionAssaults, NzothMajorAssaults, NzothMinorAssaults, CovenantAssaults, SiegeOnDragonbaneKeep, TimeRift, Superbloom, BigDig, GrandHunts, ResearchersUnderFire, Dreamsurges, FyrakkAssaults, PrimalStorms, TheaterTroupe. Families without `Fixed` are only watched. Not processed by the task groups; read directly.
+- **See also:** ROOT-136
 
 ### BULK-012 KrowiAF.TooltipData (criteria on unit, item and spell tooltips)
 - **Category:** STATIC
@@ -398,6 +404,7 @@
   Retail: 1842 object ids, 3515 tooltip lines; Classic: 992 object ids, 1521 lines
   ```
   `addon.Data.TooltipData` holds the object ids and also the key `Shared` (the empty namespace table from `DataAddons/Shared/TooltipData.lua:2-3`), so a raw key count is one too high. Item, unit and spell ids share one table and are told apart by `ObjectType` at read time (`Data/TooltipData.lua:94,126,158`). The row-level `Faction` uses `PLAYER_FACTION_GROUP` (Alliance 1, Horde 0), not `KrowiAF.Enum.Faction` (Alliance 1, Horde 2), consistently with its reader (`Data/TooltipData.lua:12-14`). Ids of unregistered achievements are stored anyway (`Api/TooltipDataApi.lua:19-21`).
+- **See also:** ROOT-153
 
 ### BULK-013 KrowiAF.PetBattleLinkData (Xu-Fu pet battle guide links)
 - **Category:** STATIC
@@ -429,6 +436,7 @@
   Retail: 7 keys, 110 rows (one achievement each), 1166 criteria; Classic: 1 key, 6 rows, 34 criteria
   ```
   `addon.Data.PetBattleLinkData` also holds the key `Shared` with the URL bases (BULK-014). `Gui/PetBattleLinks/MenuEntry.lua:94` reads `.Text` on the per-achievement record, a field `AddPetBattleLinkData` never sets (`Api/PetBattleLinkDataApi.lua:37-40`), so the menu always falls back to "Xu-Fu's Pet Guides" (`Gui/PetBattleLinks/MenuEntry.lua:81`). A link for an unregistered achievement is kept (`Api/PetBattleLinkDataApi.lua:34-36`).
+- **See also:** ROOT-138
 
 ### BULK-014 addon.Data.PetBattleLinkData.Shared URL bases
 - **Category:** STATIC
@@ -458,6 +466,7 @@
 - **Readers:** `Data.RegisterTransmogSetDataTasks`; `achievement.TransmogSetIds` by `Gui/AchievementTooltip/Objectives.lua:7`, `Gui/AchievementTooltip/TransmogObjectives.lua:30,40`
 - **Flags:** none
 - **Notes:** Legion 45 rows / 1319 set ids, BattleForAzeroth 8 / 164, Shadowlands 6 / 132, Dragonflight 6 / 246, TheWarWithin 6 / 246; 71 achievements get sets.
+- **See also:** ROOT-155
 
 ### BULK-016 KrowiAF.CustomCriteriaData
 - **Category:** STATIC
@@ -478,6 +487,7 @@
 - **Readers:** `Data.RegisterCustomCriteriaDataTasks`; `GetCustomCriteria` by the tooltip pre-call `Api/CustomCriteriaApi.lua:72-98` and other slices
 - **Flags:** none
 - **Notes:** 19 rows (Legion 3, Shadowlands 4, Dragonflight 1, TheWarWithin 10, Midnight 1); field use NumCriteria 19, QuantityFunc 17, ReqQuantity 17, ReturnFunc 2. The rows hold functions that call game APIs (`C_Reputation`, `C_CurrencyInfo`, `C_GossipInfo`) when a tooltip is drawn; ReqQuantity 8400 for Captain Tokka's Crew is hand-summed because no API exposes it (`DataAddons/Retail/12_Midnight/CustomCriteriaData.lua:14`).
+- **See also:** ROOT-130
 
 ### BULK-017 KrowiAF.GuideData (achievement guides)
 - **Category:** STATIC
@@ -500,6 +510,7 @@
 - **Readers:** `Data.RegisterGuideDataTasks`; `achievement.Guide` by `Gui/Guide/Guide.lua:19,299`, `Gui/Guide/Content.lua:214`, `Gui/Guide/MenuEntry.lua:12`, `Gui/AchievementTooltip/Guide.lua:6`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:197`; NPC names requested at the end of the load (`Data/Data.lua:169-171`)
 - **Flags:** none
 - **Notes:** 12 guides (the Legendary Research achievements 60962-60973), 39 steps: Npc 12, Criteria 12, Poi 8 (4 with Faction), Travel 4, Area 3. A second guide for one achievement asserts (`Api/GuideDataApi.lua:11`).
+- **See also:** ROOT-137
 
 ### BULK-018 KrowiAF.TabData.Base
 - **Category:** STATIC
@@ -520,6 +531,7 @@
 - **Readers:** `KrowiAF.InjectTabDataDynamicOptions` (`Api/TabDataApi.lua:11-20`), `KrowiAF.LoadTabs` (`Api/TabDataApi.lua:187-199`); called at `Krowi_AchievementFilter.lua:27,32`
 - **Flags:** none
 - **Notes:** `Base` is itself a key of `KrowiAF.TabData`, so the plugin loop (`Api/TabDataApi.lua:16,194`) visits it a second time; the `IsRegistered`/`IsLoaded` guards make that a no-op. `DataAddons/Loaders/TabData.lua` is entirely commented out. The binding names and the Blizzard tabs (`Api/TabDataApi.lua:6-8`) are other slices' objects.
+- **See also:** ROOT-143
 
 ### BULK-019 addon.Data.<Kind>Data.Shared namespace stubs
 - **Category:** STATIC
