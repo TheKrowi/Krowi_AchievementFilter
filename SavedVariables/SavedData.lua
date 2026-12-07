@@ -1,0 +1,65 @@
+local _, addon = ...
+
+-- KrowiAF_SavedData's owner (docs/work/2026-12-07-saved-data-owners; first made in docs/work/2026-12-07-saveddata-owner):
+-- the account-wide table for what is not a setting: the characters, the excluded achievements, the registered tabs,
+-- window places and the features' own records. The core's keys are declared here with the file that may write each; a
+-- feature declares its own while its files load (DeclareKey), not in Start, so a switched-off feature's data stays known.
+-- Files that still name KrowiAF_SavedData directly are listed in .claude/tools/Check-Repo.ignore (the saved-data rule)
+-- until their area moves to the owner.
+local savedData = addon.SavedVariables.New({
+    Name = "KrowiAF_SavedData",
+    Label = "saved data",
+    FormatVersion = 1,
+    RunnerVersion = true,
+    Create = true,
+    Global = function() return KrowiAF_SavedData end,
+    Assign = function(t) KrowiAF_SavedData = t end,
+    Defaults = function(sv) sv.CharacterList = sv.CharacterList or {} end,
+    Keys = {
+        CharacterList = "SavedVariables/SavedData.lua", -- each character's name, realm, class, faction, points and Ignore flag
+        ExcludedAchievements = "Data/SpecialCategories.lua", -- the achievements the player excluded, by id; nil while none
+        -- every tab ever registered ({ AddonName, Name, BindingName }) and its display name, by the same index, which
+        -- the settings window.microButtonTab, window.tabPriority.tab and tabs.order store
+        Tabs = "Api/TabDataApi.lua",
+        TabKeys = "Api/TabDataApi.lua",
+        RememberLastPosition = "Gui/Gui.lua", -- the windows' last places, by window (achievement window, calendar, text frames)
+        FirstTimeSetUp = "Gui/Gui.lua", -- the one-time steps done
+        OptionsWindow = "Options/Window/Window.lua", -- the options window's place and seen pages, handed to Krowi_Options
+    },
+    -- Keys only the migration runner reads and clears: the old data integrity manager's marks (Migrations.lua, Clear)
+    Runner = { Build = true, Version = true, Fixes = true, Verifications = true },
+    -- Keys no code reads any more. Migration 1 deletes the first eleven (its deadSavedDataKeys, and AlertSystem); a later
+    -- numbered migration deletes the rest: Characters, from KAF's first versions, and BrowsingHistory, which
+    -- BrowsingHistory.lua clears at every load since 100.3
+    Retired = {
+        CalendarEventsCache = true, CalendarEventsCacheTest = true, DFHashVerify = true, VerifyHash = true, ElvUISkin = true,
+        GW2_UISkin = true, FeaturesTutorial = true, WatchedAchievements = true, ActiveEvents = true, DebugTable = true,
+        AlertSystem = true, Characters = true, BrowsingHistory = true,
+    },
+})
+addon.SavedVariables.SavedData = savedData
+
+-- The logged-in character's record, made or refreshed at login with its name, realm, class and faction
+savedData.Write("Upsert", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid)
+    local list = savedData.Get("CharacterList") -- made by the load (Defaults)
+    local character = list[characterGuid]
+    if not character then
+        character = {}
+        list[characterGuid] = character
+    end
+    character.Name = (UnitFullName("player"))
+    character.Realm = (select(2, UnitFullName("player")))
+    character.Class = (select(2, UnitClass("player")))
+    character.Faction = KrowiAF.Enum.Faction[(UnitFactionGroup("player"))]
+    character.Points = character.Points or -1
+    return character
+end)
+
+savedData.Write("AddPoints", function(characterGuid) return { { "CharacterList", characterGuid, "Points" } } end, function(characterGuid, points)
+    local character = savedData.Get("CharacterList")[characterGuid]
+    character.Points = character.Points + points
+end)
+
+savedData.Write("Delete", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid)
+    savedData.Get("CharacterList")[characterGuid] = nil
+end)

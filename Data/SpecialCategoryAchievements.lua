@@ -165,7 +165,7 @@ function addon.ClearWatchAchievement(achievement, update)
     end
     for i = 1, #addon.SpecialCategories.WatchList do
         if (addon.SpecialCategories.WatchList[i].Achievements and #addon.SpecialCategories.WatchList[i].Achievements == 0) or (addon.SpecialCategories.WatchList[i].Children and #addon.SpecialCategories.WatchList[i].Children == 0) then
-            addon.Data.SavedData.AchievementData:ClearWatchedAchievements()
+            addon.SpecialCategories.ClearWatchedAchievements()
             addon.SpecialCategories.WatchList[i].Achievements = nil
         end
     end

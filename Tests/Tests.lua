@@ -121,6 +121,22 @@ local function Report(name, results, observations, argument)
     end
 end
 
+-- fn run as a coroutine resumed once a frame until it returns; onDone(result) or onDone(nil, err) when it raised
+local function Sliced(fn, onDone)
+    local co = coroutine.create(fn)
+    local function Resume()
+        local ok, result = coroutine.resume(co)
+        if not ok then
+            onDone(nil, tostring(result) .. "\n" .. tostring(debugstack(co)))
+        elseif coroutine.status(co) == "dead" then
+            onDone(result)
+        else
+            C_Timer.After(0, Resume)
+        end
+    end
+    Resume()
+end
+
 -- waitSeconds: how long to keep retrying the suite's Ready check (login runs); nil runs once
 -- onDone(ran, reason): called once the suite reported, or could not run and why
 -- requested: part of a /kaftest run (RunEntries below), which settled debug mode before its first suite, so a suite
@@ -163,20 +179,54 @@ function tests.Run(name, waitSeconds, onDone, requested, argument)
         end
     end
 
-    if tests.Async[name] then
-        suite(function(results, observations)
+    -- The write check around the suite (Tests/SavedWrites.lua): the owned saved variables copied before and compared
+    -- after, each sliced over frames, so Krowi's 6.5 MB file stays under the game's script time limit; a path that changed
+    -- without an owner write adds one FAIL line, a clean check only an observation
+    local session
+    local function Finish(results, observations)
+        results, observations = results or {}, observations or {}
+        if not session then
+            tinsert(observations, "saved-writes: no check, the copy before the suite did not run")
             Report(name, results, observations, argument)
             if onDone then
                 onDone(true)
             end
-        end, argument)
-        return
+            return
+        end
+        Sliced(function() return addon.SavedWrites.Check(session) end, function(result, err)
+            if result then
+                local failLine, observation = addon.SavedWrites.Report(name, result)
+                if failLine then
+                    tinsert(results, failLine)
+                end
+                tinsert(observations, observation)
+            else
+                tinsert(observations, "saved-writes: the check did not run: " .. tostring(err))
+            end
+            Report(name, results, observations, argument)
+            if onDone then
+                onDone(true)
+            end
+        end)
     end
-    local results, observations = suite(argument)
-    Report(name, results, observations, argument)
-    if onDone then
-        onDone(true)
-    end
+    Sliced(addon.SavedWrites.Start, function(started, err)
+        session = started
+        if not session then
+            addon.SavedVariables.StopWriteLog()
+            print(prefix .. "saved-writes: the copy did not run: " .. tostring(err))
+        end
+        if tests.Async[name] then
+            suite(Finish, argument)
+            return
+        end
+        -- a suite that raises stops the log, so the owners' plain functions are back; the run stops there as before
+        local ok, results, observations = xpcall(function() return suite(argument) end, CallErrorHandler)
+        if not ok then
+            addon.SavedVariables.StopWriteLog()
+            return
+        end
+        Finish(results, observations)
+    end)
 end
 
 -- [[ Several suites in one go: /kaftest run ]] --

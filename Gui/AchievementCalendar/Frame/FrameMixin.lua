@@ -461,7 +461,7 @@ end
 local function GetEarnedAchievementsInRange(self)
     local firstDate = self.DayButtons[1]:GetSecondsSince()
     local lastDate = self.DayButtons[self.MaxDaysPerMonth]:GetSecondsSince()
-	return addon.Data.SavedData.AchievementData.GetEarnedByCharacterWithinDateRange(UnitGUID("player"), firstDate, lastDate)
+	return addon.SavedVariables.Achievements.GetEarnedByCharacterWithinDateRange(UnitGUID("player"), firstDate, lastDate)
 end
 
 local function SetAchievementsAndPoints(self, numAchievements, points)

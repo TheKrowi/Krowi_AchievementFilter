@@ -21,8 +21,7 @@ loadHelper:RegisterEvent("ACHIEVEMENT_EARNED")
 local function LoadKrowi_AchievementFilter()
     -- The saved variables' migrations, then the settings store on their result, before anything reads a setting
     -- (Settings/Migrations.lua, docs/work/2026-11-25-settings-store)
-    addon.Settings.Migrations.Load()
-    addon.SavedData.Load() -- KrowiAF_SavedData's owner (Settings/SavedData.lua), before anything reads that table
+    addon.Settings.Migrations.Load() -- also hands each saved variable to its owner (SavedVariables/)
     addon.Diagnostics.Load()
 
     KrowiAF.LoadTabs()
@@ -38,8 +37,6 @@ local function LoadKrowi_AchievementFilter()
     addon.Features.StartAll() -- the features that are on in this profile (Features.lua), before the rows or the data load
 
     KrowiAF.PluginsApi:LoadPlugins()
-
-    addon.Data.SavedData.Load()
 
     addon.Gui:LoadWithAddon()
 

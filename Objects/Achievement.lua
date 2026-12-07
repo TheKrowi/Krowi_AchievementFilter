@@ -149,11 +149,11 @@ function achievement:Exclude()
 end
 
 function achievement:ClearWatch()
-    addon.Data.SavedData.AchievementData.SetWatched(self, false)
+    addon.SavedVariables.Achievements.SetWatched(self, false)
 end
 
 function achievement:Watch()
-    addon.Data.SavedData.AchievementData.SetWatched(self, true)
+    addon.SavedVariables.Achievements.SetWatched(self, true)
 end
 
 function achievement:AddPrevious(ach, addBack)

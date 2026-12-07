@@ -5,10 +5,6 @@ addon.Gui = {
 }
 local gui = addon.Gui
 
--- the windows' last places, by window (achievement window, calendar, text frames), and the one-time steps done
-addon.SavedData.DeclareKey("RememberLastPosition", "the window shell (Gui/Gui.lua)")
-addon.SavedData.DeclareKey("FirstTimeSetUp", "the window shell (Gui/Gui.lua)")
-
 function gui:LoadWithAddon()
     self.WorldMapButton:Load()
     self.FloatingAchievementTooltip:Load()

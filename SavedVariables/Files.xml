@@ -1,0 +1,8 @@
+<Ui>
+    <Script file="Owner.lua" />
+    <Script file="SavedData.lua" />
+    <Script file="Achievements.lua" />
+    <Script file="DebugTable.lua" />
+    <Script file="MapVerifier.lua" />
+    <Script file="Legacy.lua" />
+</Ui>

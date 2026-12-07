@@ -41,9 +41,11 @@ function diagnostics.Load() -- Load the diagnostics
     for _, line in ipairs(addon.Settings.Migrations.Log) do
         diagnostics.Debug(line)
     end
-    -- and the saved data's undeclared and retired keys (Settings/SavedData.lua)
-    for _, line in ipairs(addon.SavedData.Log) do
-        diagnostics.Debug(line)
+    -- and each owner's report: a newer version's file, keys nothing declares, retired keys still saved (SavedVariables/)
+    for _, owner in addon.SavedVariables.Owners() do
+        for _, line in ipairs(owner.Log) do
+            diagnostics.Debug(line)
+        end
     end
 end
 

@@ -343,7 +343,7 @@ local function BuildLastCompleted(event)
     if type(lastCompleted) == "table" and #lastCompleted == numLastCompleted and event ~= "ACHIEVEMENT_EARNED" and buildAtLeastOnce then
         return -- Doesn't require an update
     end
-    addon.Data.SavedData.AchievementData.RefreshLastCompleted(UnitGUID("player"))
+    addon.SavedVariables.Achievements.RefreshLastCompleted(UnitGUID("player"))
     buildAtLeastOnce = true
 end
 

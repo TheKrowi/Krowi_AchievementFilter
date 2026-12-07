@@ -2,6 +2,22 @@ local _, addon = ...
 
 local trackingFlag = 0x00100000 -- the game's flag of a tracking achievement; Blizzard has no constant for it
 
+-- Achievements the client DB still carries but that were never obtainable; they are neither statistics nor
+-- negative-point entries, so without this list the cache would count them as regular achievements
+local ignoreAchievementIds = {}
+ignoreAchievementIds[7268] = true -- The Temple of Kotmogu: Mists of Pandaria beta scenario, never released
+ignoreAchievementIds[7269] = true -- Stay Off the Grass: same scenario
+ignoreAchievementIds[7270] = true -- For Display Only: same scenario
+if addon.Util.IsMainline then
+    ignoreAchievementIds[40910] = true -- Successfully Stress Test CN Realms
+else
+    ignoreAchievementIds[40821] = true -- Successfully Stress Test CN Realms
+end
+
+local function IgnoreAchievement(achievementId, points, isGuild, isStatistic)
+    return points < 0 or isStatistic or isGuild or ignoreAchievementIds[achievementId]
+end
+
 addon.UncategorizedAchievements = {}
 local function AddToUncategorizedCategories(achievementId)
     addon.Data.Achievements[achievementId].Uncategorized = true
@@ -34,7 +50,7 @@ local function AddToCriteriaCache(achievementId)
 end
 
 local function HandleNotCompletedAchievement(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
-    local achievementData = addon.Data.SavedData.AchievementData
+    local achievementData = addon.SavedVariables.Achievements
     achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
     for i = 1, numCriteria do
         local _, _, criteriaIsCompleted, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementId, i)
@@ -44,8 +60,8 @@ end
 
 -- An id the game knows, with the game's values
 local function HandleAchievement(characterGuid, id, points, completed, month, day, year, flags, isGuild, wasEarnedByMe, isStatistic)
-    local savedData = addon.Data.SavedData
-    if savedData.AchievementData.IgnoreAchievement(id, points, isGuild, isStatistic) then
+    local savedVariables = addon.SavedVariables
+    if IgnoreAchievement(id, points, isGuild, isStatistic) then
         return
     end
 
@@ -61,9 +77,9 @@ local function HandleAchievement(characterGuid, id, points, completed, month, da
 
     local isAccountWide = bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
     if completed then
-        savedData.AchievementData.SetEarnedBy(characterGuid, id, isAccountWide, wasEarnedByMe, year, month, day)
+        savedVariables.Achievements.SetEarnedBy(characterGuid, id, isAccountWide, wasEarnedByMe, year, month, day)
         if wasEarnedByMe then
-            savedData.CharacterData.AddPoints(characterGuid, points)
+            savedVariables.SavedData.AddPoints(characterGuid, points)
         end
     end
 
@@ -90,7 +106,7 @@ local function ReadAndHandle(characterGuid, id)
         return
     end
     local achievement = addon.Data.Achievements[id]
-    if achievement and not addon.Data.SavedData.AchievementData.IgnoreAchievement(id, 0, false, false) then
+    if achievement and not IgnoreAchievement(id, 0, false, false) then
         achievement.DoesNotExist = true
     end
 end
@@ -219,7 +235,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     local characterGuid = UnitGUID("player")
     criteriaCache = {}
     local gapSize, i = 0, 1
-    local character = addon.Data.SavedData.CharacterData.Upsert(characterGuid)
+    local character = addon.SavedVariables.SavedData.Upsert(characterGuid)
     character.Points = 0
     addon.Data.SortAchievementIds() -- Sort beforehand to make sure the highest id is at the end
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
@@ -271,5 +287,5 @@ function addon.OnAchievementEarned(achievementId)
     end
 
     ReadAndHandle(UnitGUID("player"), achievementId)
-    addon.Data.SavedData.AchievementData.RegisterNewAchievementEarned(achievementId)
+    addon.SavedVariables.Achievements.RegisterNewAchievementEarned(achievementId)
 end

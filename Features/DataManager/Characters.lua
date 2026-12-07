@@ -108,7 +108,7 @@ function characters.SetIgnored(guid, ignored, onRebuilt)
         for _, key in next, characters.Flags do
             character[key] = true
         end
-        addon.Data.SavedData.AchievementData.ClearNotCompletedForCharacter(guid)
+        addon.SavedVariables.Achievements.ClearNotCompletedForCharacter(guid)
         return
     end
     character.Ignore = nil
@@ -131,7 +131,7 @@ end
 -- logged-in character.
 function characters.Delete(guid)
     if not characters.CanDelete(guid) then return false end
-    addon.Data.SavedData.CharacterData.Delete(guid)
-    addon.Data.SavedData.AchievementData.DeleteForCharacter(guid)
+    addon.SavedVariables.SavedData.Delete(guid)
+    addon.SavedVariables.Achievements.DeleteForCharacter(guid)
     return true
 end
