@@ -4,6 +4,7 @@ addon.Gui = {
     SubFrames = {}
 }
 local gui = addon.Gui
+local savedData = addon.SavedVariables.SavedData
 
 function gui:LoadWithAddon()
     self.WorldMapButton:Load()
@@ -11,11 +12,10 @@ function gui:LoadWithAddon()
 end
 
 local function ResetAchievementWindowPosition()
-    KrowiAF_SavedData.RememberLastPosition = KrowiAF_SavedData.RememberLastPosition or {}
-    KrowiAF_SavedData.RememberLastPosition["AchievementWindow"] = {
+    savedData.SetPosition("AchievementWindow", {
         X = 96,
         Y = -116
-    }
+    })
 	addon.Gui:SetFrameToLastPosition(AchievementFrame, "AchievementWindow")
 end
 
@@ -337,12 +337,7 @@ local function AssignProperTabsOrder()
         else
             addon.Settings.RemoveEntries("tabs.order", tabsAddonName)
             addon.Settings.RemoveEntries("tabs.show", tabsAddonName)
-            for i = #KrowiAF_SavedData.Tabs, 1, -1 do
-                if KrowiAF_SavedData.Tabs[i].AddonName == tabsAddonName then
-                    tremove(KrowiAF_SavedData.Tabs, i)
-                    tremove(KrowiAF_SavedData.TabKeys, i)
-                end
-            end
+            savedData.RemoveAddonTabs(tabsAddonName)
         end
     end
 
@@ -361,11 +356,12 @@ end
 
 local function SwitchAchievementTabs()
     local blizzAchId, addonAchId = 1, 1
-    for i, _ in next, KrowiAF_SavedData.Tabs do
-        if KrowiAF_SavedData.Tabs[i].AddonName == "Blizzard_AchievementUI" and KrowiAF_SavedData.Tabs[i].Name == "Achievements" then
+    local tabs = savedData.Get("Tabs")
+    for i, _ in next, tabs do
+        if tabs[i].AddonName == "Blizzard_AchievementUI" and tabs[i].Name == "Achievements" then
             blizzAchId = i
         end
-        if KrowiAF_SavedData.Tabs[i].AddonName == addonName and KrowiAF_SavedData.Tabs[i].Name == "Achievements" then
+        if tabs[i].AddonName == addonName and tabs[i].Name == "Achievements" then
             addonAchId = i
         end
     end
@@ -384,29 +380,29 @@ end
 local needsCleanup = true
 function gui:TabsOrderGetActiveKeys()
     if not needsCleanup then
-        return KrowiAF_SavedData.TabKeys
+        return savedData.Get("TabKeys")
     end
 
     AssignProperTabsOrder()
 
-    KrowiAF_SavedData.FirstTimeSetUp = KrowiAF_SavedData.FirstTimeSetUp or {}
+    local setUp = savedData.Table("FirstTimeSetUp")
 
-    if not KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched then
+    if not setUp.AchievementTabsSwitched then
         SafeSwitchAchievementTabs()
-        KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched = true
-        KrowiAF_SavedData.FirstTimeSetUp.YBindingPending = true -- moved at login, once the key bindings are loaded (gui:MoveYToMicroButtonTab)
+        setUp.AchievementTabsSwitched = true
+        setUp.YBindingPending = true -- moved at login, once the key bindings are loaded (gui:MoveYToMicroButtonTab)
     end
 
     needsCleanup = nil
-    return KrowiAF_SavedData.TabKeys
+    return savedData.Get("TabKeys")
 end
 
 -- What the move of Y reads and writes in the game. The options suite swaps in a model (Tests/Options.lua,
 -- UseBindingsForTest), so its scenarios never touch the player's key bindings.
 local game = {
-    FirstTimeSetUp = function() return KrowiAF_SavedData.FirstTimeSetUp end,
+    FirstTimeSetUp = function() return savedData.Get("FirstTimeSetUp") end,
     MicroButtonCommand = function()
-        local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
+        local tab = savedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
         return tab and tab.BindingName
     end,
     BindingSet = function() return GetCurrentBindingSet() end,
@@ -445,13 +441,12 @@ function gui:SetFrameToLastPosition(frame, rememberLastPositionOption)
         return
     end
 
-    KrowiAF_SavedData.RememberLastPosition = KrowiAF_SavedData.RememberLastPosition or {}
-    if not KrowiAF_SavedData.RememberLastPosition[rememberLastPositionOption] then
+    local pos = savedData.Table("RememberLastPosition")[rememberLastPositionOption] -- made on the first read, as before
+    if not pos then
         frame:ResetPosition()
         return
     end
 
-    local pos = KrowiAF_SavedData.RememberLastPosition[rememberLastPositionOption]
 	frame:ClearAllPoints()
 	frame:SetPoint(pos.Point or "TOPLEFT", pos.X, pos.Y)
 end

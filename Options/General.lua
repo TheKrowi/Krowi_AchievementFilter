@@ -47,7 +47,7 @@ addon.Settings.OnChange("worldMap.showIcon", function()
 end)
 
 local function MicroButtonSetKeybindFunc()
-    local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
+    local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
     if tab.BindingName then
         SetBinding("Y", tab.BindingName)
         SaveBindings(GetCurrentBindingSet())

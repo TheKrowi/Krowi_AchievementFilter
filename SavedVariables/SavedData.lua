@@ -129,6 +129,30 @@ savedData.Write("ClearExcluded", function() return { { "ExcludedAchievements" } 
     savedData.Data().ExcludedAchievements = nil
 end)
 
+-- [[ Tabs and windows ]] --
+
+-- Every registered tab of an addon that is no longer loaded, with its display name (Tabs and TabKeys stay index for
+-- index; Gui/Gui.lua's tab order clean-up)
+savedData.Write("RemoveAddonTabs", function() return { { "Tabs" }, { "TabKeys" } } end, function(tabsAddonName)
+    local tabs, tabKeys = savedData.Get("Tabs"), savedData.Get("TabKeys")
+    for i = #tabs, 1, -1 do
+        if tabs[i].AddonName == tabsAddonName then
+            tremove(tabs, i)
+            tremove(tabKeys, i)
+        end
+    end
+end)
+
+-- A window's place (key: "AchievementWindow", "Calendar", "TextFrame", ...): { X, Y, Point }
+savedData.Write("SetPosition", function() return { { "RememberLastPosition" } } end, function(key, position)
+    local positions = savedData.Get("RememberLastPosition")
+    if not positions then
+        positions = {}
+        savedData.Data().RememberLastPosition = positions
+    end
+    positions[key] = position
+end)
+
 -- A copy of the exclusions put back as it was, nil for none (the special suite's teardown)
 savedData.Write("RestoreExcluded", function() return { { "ExcludedAchievements" } } end, function(excluded)
     savedData.Data().ExcludedAchievements = excluded

@@ -272,11 +272,10 @@ function KrowiAF_AchievementCalendarFrameMixin:OnMouseWheel(value)
 end
 
 function KrowiAF_AchievementCalendarFrameMixin:ResetPosition()
-    KrowiAF_SavedData.RememberLastPosition = KrowiAF_SavedData.RememberLastPosition or {}
-    KrowiAF_SavedData.RememberLastPosition["Calendar"] = {
+    addon.SavedVariables.SavedData.SetPosition("Calendar", {
         X = 150,
         Y = -80
-    }
+    })
 	addon.Gui:SetFrameToLastPosition(self, "Calendar")
 end
 

@@ -341,7 +341,7 @@ OnChange(function()
 end, "window.movable")
 
 -- Remember Position stays with its row, not the change event (Krowi, 2026-12-06): a settings-profile switch leaves the
--- window where it is. Turning it off resets the place, which is kept account-wide (KrowiAF_SavedData.RememberLastPosition,
+-- window where it is. Turning it off resets the place, which is kept account-wide (RememberLastPosition in KrowiAF_SavedData,
 -- Gui/Gui.lua SetFrameToLastPosition), so a switch would move it for every character and profile, and the reset loads
 -- Blizzard's window when it is not loaded yet. Only the player's own click on the row does that.
 local function RememberPositionSet(key, value)
@@ -1063,8 +1063,8 @@ local achievementsOptions = {
                         TabPriority = addon.Settings.Row("window.tabPriority.tab", {
                             order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
                             name = addon.L["Tab Priority"],
-                            desc = function() return addon.L["Tab Priority Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("window.tabPriority.tab", KrowiAF_SavedData.TabKeys) end,
-                            values = function() return KrowiAF_SavedData.TabKeys; end,
+                            desc = function() return addon.L["Tab Priority Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("window.tabPriority.tab", addon.SavedVariables.SavedData.Get("TabKeys")) end,
+                            values = function() return addon.SavedVariables.SavedData.Get("TabKeys"); end,
                             set = function (_, value) addon.Settings.Set("window.tabPriority.tab", value); end
                         })
                     }

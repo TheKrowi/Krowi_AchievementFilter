@@ -402,7 +402,7 @@ local function TabList(group)
     table.sort(slots, function(a, b) return (tonumber(a.Info[#a.Info]) or 0) < (tonumber(b.Info[#b.Info]) or 0) end)
     for position, slot in ipairs(slots) do
         local index = slot:Get()
-        local tab = index and KrowiAF_SavedData.Tabs[index]
+        local tab = index and addon.SavedVariables.SavedData.Get("Tabs")[index]
         local show = tab and source.OptionAt(Join(group.Show, tab.AddonName .. tab.Name))
         items[#items + 1] = {
             Position = position,

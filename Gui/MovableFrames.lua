@@ -48,12 +48,11 @@ function addon.MakeMovable(frame, rememberLastPositionOption, target, point)
         -- remembers nothing, as before
         local key = "window.rememberPosition." .. rememberLastPositionOption:sub(1, 1):lower() .. rememberLastPositionOption:sub(2)
         if addon.Settings.Declaration(key) and addon.Settings.Get(key) then
-            KrowiAF_SavedData.RememberLastPosition = KrowiAF_SavedData.RememberLastPosition or {}
-            KrowiAF_SavedData.RememberLastPosition[rememberLastPositionOption] = {
+            addon.SavedVariables.SavedData.SetPosition(rememberLastPositionOption, {
                 X = target:GetLeft(),
                 Y = target:GetTop() - UIParent:GetTop(),
                 Point = point
-            }
+            })
         end
     end)
 end

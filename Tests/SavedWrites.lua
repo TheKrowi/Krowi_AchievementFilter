@@ -18,12 +18,6 @@ local skipped = { ["KrowiAF_DebugTable.Tests"] = true }
 
 -- Keys still written directly, by path; stage 2 empties this list area by area
 savedWrites.Pending = {
-    -- tabs (Api/, Gui/Gui.lua), windows (Gui/), the options window
-    ["KrowiAF_SavedData.Tabs"] = true,
-    ["KrowiAF_SavedData.TabKeys"] = true,
-    ["KrowiAF_SavedData.RememberLastPosition"] = true,
-    ["KrowiAF_SavedData.FirstTimeSetUp"] = true,
-    ["KrowiAF_SavedData.OptionsWindow"] = true,
     -- Event reminders and the Pop Out (Features/)
     ["KrowiAF_SavedData.ActiveEventPopUpsShown"] = true,
     ["KrowiAF_SavedData.ActiveEventChatMessagesShown"] = true,

@@ -288,14 +288,14 @@ end
 
 function addon.ChangeAchievementMicroButtonOnClick()
     addon.Gui:TabsOrderGetActiveKeys() -- Cleanup unused tabs
-    if addon.Settings.Get("window.microButtonTab") > #KrowiAF_SavedData.Tabs then
-        for i, _ in next, KrowiAF_SavedData.Tabs do
-            if KrowiAF_SavedData.Tabs[i].AddonName == addonName and KrowiAF_SavedData.Tabs[i].Name == "Achievements" then
+    if addon.Settings.Get("window.microButtonTab") > #addon.SavedVariables.SavedData.Get("Tabs") then
+        for i, _ in next, addon.SavedVariables.SavedData.Get("Tabs") do
+            if addon.SavedVariables.SavedData.Get("Tabs")[i].AddonName == addonName and addon.SavedVariables.SavedData.Get("Tabs")[i].Name == "Achievements" then
                 addon.Settings.Set("window.microButtonTab", i)
             end
         end
     end
-    local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
+    local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
     AchievementMicroButton:SetScript("OnClick", function(self)
         KrowiAF_ToggleAchievementFrame(tab.AddonName, tab.Name)
     end)

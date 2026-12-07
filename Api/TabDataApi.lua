@@ -1,6 +1,7 @@
 local _, addon = ...
 
 KrowiAF.TabData = {}
+local savedData = addon.SavedVariables.SavedData
 
 function KrowiAF.InjectTabDataDynamicOptions()
     KrowiAF.RegisterTabDataOptions{"Blizzard_AchievementUI", addon.L["Blizzard"], "Achievements", addon.L["Achievements"], "TOGGLEACHIEVEMENT", false}
@@ -22,15 +23,16 @@ end
 
 local function GetIndexOrInsertTab(addonName, addonDisplayName, tabName, tabDisplayName, bindingName)
     local index
-    for i, tab in next, KrowiAF_SavedData.Tabs do
+    local tabs, tabKeys = savedData.Table("Tabs"), savedData.Table("TabKeys")
+    for i, tab in next, tabs do
         if tab.AddonName == addonName and tab.Name == tabName then
             index = i
         end
     end
     if index == nil then
-        tinsert(KrowiAF_SavedData.Tabs, {AddonName = addonName, Name = tabName, BindingName = bindingName})
-        tinsert(KrowiAF_SavedData.TabKeys, addonDisplayName .. " - " .. tabDisplayName)
-        index = #KrowiAF_SavedData.TabKeys
+        tinsert(tabs, {AddonName = addonName, Name = tabName, BindingName = bindingName})
+        tinsert(tabKeys, addonDisplayName .. " - " .. tabDisplayName)
+        index = #tabKeys
     end
     return index
 end
@@ -87,7 +89,7 @@ local function GetOrder(index)
     for addonName2 in addon.Settings.Entries("tabs.order") do
         for tabName, order in addon.Settings.Entries("tabs.order", addonName2) do
             if order == index then
-                for i, tab2 in next, KrowiAF_SavedData.Tabs do
+                for i, tab2 in next, savedData.Get("Tabs") do
                     if tab2.AddonName == addonName2 and tab2.Name == tabName then
                         return i
                     end
@@ -101,7 +103,7 @@ local function SetOrder(index, value)
     addon.Gui:TabsOrderGetActiveKeys() -- Just to make sure the list is cleaned up
 
     -- We get the addon name and tab name for the selected tab
-    local tab = KrowiAF_SavedData.Tabs[value]
+    local tab = savedData.Get("Tabs")[value]
 
     -- Get the current order
     local order = addon.Settings.GetEntry("tabs.order", tab.AddonName, tab.Name)
@@ -161,11 +163,6 @@ function KrowiAF.RegisterTabDataOptions(tab)
     if tab.IsRegistered then
         return
     end
-
-    -- Make sure all tables exist
-    KrowiAF_SavedData = KrowiAF_SavedData or {}
-    KrowiAF_SavedData.TabKeys = KrowiAF_SavedData.TabKeys or {}
-    KrowiAF_SavedData.Tabs = KrowiAF_SavedData.Tabs or {}
 
     local addonName, addonDisplayName, tabName, tabDisplayName, bindingName, showByDefault = unpack(tab)
 
