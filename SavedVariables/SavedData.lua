@@ -17,7 +17,7 @@ local savedData = addon.SavedVariables.New({
     Defaults = function(sv) sv.CharacterList = sv.CharacterList or {} end,
     Keys = {
         CharacterList = "SavedVariables/SavedData.lua", -- each character's name, realm, class, faction, points and Ignore flag
-        ExcludedAchievements = "Data/SpecialCategories.lua", -- the achievements the player excluded, by id; nil while none
+        ExcludedAchievements = "SavedVariables/SavedData.lua", -- the achievements the player excluded, by id; nil while none
         -- every tab ever registered ({ AddonName, Name, BindingName }) and its display name, by the same index, which
         -- the settings window.microButtonTab, window.tabPriority.tab and tabs.order store
         Tabs = "Api/TabDataApi.lua",

@@ -5759,10 +5759,11 @@ local ownersScenarios = {
     -- KAF's file detaches the owner, leaves the table as it is and logs it; a number in KrowiAF_SavedData.Version
     -- before migration 1 ran is the old integrity manager's mark, not a format version
     {Name = "owners-format", Recorded = "absent=live equal=live higher=4/4 runner-version=live/live/live", Target = "absent=live equal=live higher=4/4 runner-version=live/live/live"},
-    -- the test write log (Done when 2): a change made through an owner write is covered; a direct write and a write into
-    -- a record the owner handed out for reading are each named
-    {Name = "write-log-foreign", Recorded = "owner=covered planted=KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name,KrowiAF_SavedData.Tabs[1]",
-        Target = "owner=covered planted=KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name,KrowiAF_SavedData.Tabs[1]"},
+    -- the test write log (Done when 2): a change made through an owner write is covered; a direct write into a key only
+    -- its owner writes and a write into a record the owner handed out for reading are each named (a key another file
+    -- owns, such as Tabs, is that file's to write, and the lint's to guard)
+    {Name = "write-log-foreign", Recorded = "owner=covered planted=KrowiAF_Achievements.Watched[6],KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name",
+        Target = "owner=covered planted=KrowiAF_Achievements.Watched[6],KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name"},
 }
 
 -- All eight saved variables shaped like the census: KrowiAF_SavedData as CensusSavedData, KrowiAF_Achievements with an
@@ -5910,8 +5911,7 @@ suites.owners = function(c)
             owners.SavedData.AddPoints("Player-1-0000000A", 5)
             local owner = savedWrites.Check(session, { Strict = true })
             session = savedWrites.Start()
-            local sv = rawget(ctx.env, "KrowiAF_SavedData")
-            sv.Tabs[1] = nil
+            rawget(ctx.env, "KrowiAF_Achievements").Watched[6] = nil
             owners.SavedData.Get("CharacterList")["Player-1-0000000A"].Name = "Planted"
             local planted = savedWrites.Check(session, { Strict = true })
             return ("owner=%s planted=%s"):format(#owner.Unlogged == 0 and "covered" or table.concat(owner.Unlogged, ","),

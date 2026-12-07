@@ -93,6 +93,16 @@ function savedWrites.Check(session, opts)
     for _, path in next, session.Log.Paths do
         out.Logged[path] = true
     end
+    -- A key whose module is not its owner file is that module's to write, through the table it took with Table, maybe
+    -- before the suite began (the watcher's store, the options window, the taint probe's sessions): a change under it
+    -- counts as the module's; a write into it from any other file is the saved-data-writes lint rule's to catch
+    for _, owner in savedVariables.Owners() do
+        for key, module in owner.Declared() do
+            if not module:match("^SavedVariables/") then
+                out.Logged[owner.Name .. PathPart(key)] = true
+            end
+        end
+    end
     for _, owner in savedVariables.Owners() do
         local before, now = session.Before[owner.Name], owner.Data()
         if before ~= nil or now ~= nil then

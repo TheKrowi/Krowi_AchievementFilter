@@ -72,6 +72,11 @@ function savedVariables.New(spec)
         return next, keys, nil
     end
 
+    -- The file that may write key through Table or Set, nil for an undeclared key
+    function owner.ModuleOf(key)
+        return keys[key]
+    end
+
     -- The table the owner works on: the global, or the stand-in while detached; nil while the variable is not saved
     function owner.Data()
         return standIn or spec.Global()
