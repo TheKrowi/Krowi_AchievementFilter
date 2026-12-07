@@ -1083,7 +1083,8 @@ Write-Timing 'settings-keys'
 
 # --- saved-data: KrowiAF_SavedData goes through its owner, every key is declared -----------------------------------
 # docs/work/2026-12-07-saveddata-owner: each top-level key of the account table is declared once by its owner
-# (DeclareKey("<key>", ...); Settings/SavedData.lua), and code reaches it through addon.SavedData's Get, Table and Set.
+# (DeclareKey("<key>", ...); Settings/SavedData.lua), and code reaches it through addon.SavedData's Get, Table and Set
+# (also through a local savedData alias).
 # Found: KrowiAF_SavedData named outside the owner and Settings/Migrations.lua (which works on the raw tables), with a key
 # (KrowiAF_SavedData.<key>, the finding names the key) or bare (an alias or a creation, the finding names the table); a
 # key an owner call names that nothing declares; a declared key nothing names. The files that still name the table
@@ -1103,7 +1104,7 @@ foreach ($rel in $ownLuaFiles) {
         $lineNo++
         $code = $line -replace '--.*$', ''
         foreach ($m in [regex]::Matches($code, '\bDeclareKey\(\s*"([^"]+)"')) { $savedDataDeclared[$m.Groups[1].Value] = "${rel}:$lineNo" }
-        foreach ($m in [regex]::Matches($code, '\bSavedData\.(?:Get|Table|Set)\(\s*"([^"]+)"')) {
+        foreach ($m in [regex]::Matches($code, '\b[Ss]avedData\.(?:Get|Table|Set)\(\s*"([^"]+)"')) {
             $savedDataNamed[$m.Groups[1].Value] = $true
             $savedDataUses += @{ Key = $m.Groups[1].Value; Rel = $rel; Line = $lineNo }
         }

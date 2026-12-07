@@ -37,10 +37,6 @@ function savedData.Declared()
     return next, owners, nil
 end
 
-function savedData.Owner(key)
-    return owners[key]
-end
-
 local function Check(key)
     if not owners[key] then
         error("addon.SavedData: the undeclared key " .. tostring(key), 3)
