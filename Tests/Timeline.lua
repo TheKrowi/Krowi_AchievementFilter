@@ -129,11 +129,12 @@ timelineTests.Scenarios = {
         Target = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938; left the island: line 8938, 8938 lit, pin 8938; back, nothing listed: line 8938, 8938 lit, pin 8938; seen up again: line 8938, 8938 lit, pin 8938; after a loading screen: line 8938, 8938 lit, pin 8938"},
     -- docs/work/2026-12-07-timeline-vignettes-mists: the window's hide and show scripts, each called under pcall, since
     -- the game hands a script's error to the error handler, not to whoever hid the window. Mists has no
-    -- VIGNETTES_UPDATED: the hide script unregistered it on every client, which raised there
+    -- VIGNETTES_UPDATED: the hide script unregistered it on every client, which raised there ("hide: Attempt to
+    -- unregister unknown event "VIGNETTES_UPDATED"; show: ok" before the fix)
     {Name = "show-hide", Kind = "ShowHide", RetailOnly = true,
         Recorded = "hide: ok; show: ok", Target = "hide: ok; show: ok"},
     {Name = "show-hide-classic", Kind = "ShowHide", ClassicOnly = true,
-        Recorded = "hide: Attempt to unregister unknown event \"VIGNETTES_UPDATED\"; show: ok", Target = "hide: ok; show: ok"},
+        Recorded = "hide: ok; show: ok", Target = "hide: ok; show: ok"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",

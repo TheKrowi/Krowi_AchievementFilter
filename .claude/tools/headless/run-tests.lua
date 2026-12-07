@@ -3829,14 +3829,18 @@ suites.timeline = function(c)
                 if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
             end
         end
-        -- the game's live-lua-errors step, which BugGrabber feeds there
+        -- the game's live-lua-errors step, which BugGrabber feeds there: a FAIL line for the errors of the window's scripts
         local seen, distinct = {}, {}
         for _, err in ipairs(scriptErrors) do
             local text = err:gsub("^.-:%d+: ", "")
             if not seen[text] then seen[text] = true distinct[#distinct + 1] = text end
         end
-        observations[#observations + 1] = ("%s: script errors: %s"):format(state, #scriptErrors == 0 and "none"
-            or ("%d (%s)"):format(#scriptErrors, table.concat(distinct, "; ")))
+        if #scriptErrors > 0 then
+            results[#results + 1] = { Name = state .. "/script-errors", Status = "FAIL", TargetMet = false,
+                Line = ("timeline/%s/script-errors: FAIL %d (%s)"):format(state, #scriptErrors, table.concat(distinct, "; ")) }
+        else
+            observations[#observations + 1] = state .. ": script errors: none"
+        end
     end
     return results, "Tests/Timeline.lua", observations
 end

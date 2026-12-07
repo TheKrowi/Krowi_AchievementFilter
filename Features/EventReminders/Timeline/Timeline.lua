@@ -1843,8 +1843,10 @@ local function Make()
             confirmTimer:Cancel()
             confirmTimer = nil
         end
-        frame:UnregisterEvent("VIGNETTES_UPDATED")
-        frame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        if addon.Util.IsMainline then -- as OnShow registers them: Mists has no VIGNETTES_UPDATED, and unregistering it raises
+            frame:UnregisterEvent("VIGNETTES_UPDATED")
+            frame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        end
         wipe(seenUp) -- closed, the window sees nothing: its next open may come after the player left and came back
         addon.Gui.EventReminderAlertSystem:HoldBack(false) -- the pop-ups that waited show now
     end) -- a bar under the mouse hides its own tooltip in its OnLeave
