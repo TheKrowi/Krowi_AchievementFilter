@@ -1,6 +1,6 @@
 # Brief: a lint for the addon's reach into Blizzard's code
 Asked by Krowi (maintainer), 2026-12-07, after the explanation in this session ("yes"). Source: idea, ranked finding 16 of the deep dive of 2026-12-04 (the Claude Doc [KAF deep dive: how it is built](https://claude.ai/artifact/FV26C1TdnAtb4xPpuGegKe)), row 56 of [docs/codebase-analysis.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/codebase-analysis.md).
-Status: signed (Krowi, 2026-12-07: "sign")
+Status: done (2026-12-07; signed by Krowi, 2026-12-07: "sign"; merged in PR #512, no dated follow-ups)
 
 ## What you want and why
 Most of KAF's fixes are taint: addon code that reaches into Blizzard's code, after which Blizzard's code runs tainted and something breaks later, often far from the cause. The rules against it are written down ([.claude/rules/taint.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/.claude/rules/taint.md), the workspace's *WoW facts that bite*), but only a few of them are checked, each added after its own bug (`collections-journal`, `settings-panel-close`, `globals`). The rest rely on `krowi:taint-reviewer` remembering them at review, which is late and not every turn.

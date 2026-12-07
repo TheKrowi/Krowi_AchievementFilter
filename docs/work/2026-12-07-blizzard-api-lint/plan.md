@@ -1,5 +1,5 @@
 # Plan: a lint for the addon's reach into Blizzard's code
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: done
 
 The agent's working file. No gate unless a layer adds one; this is harness work, and the signature covers this plan (`WowPlaybook.md`, Stricter rules).
 
