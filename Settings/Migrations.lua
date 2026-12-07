@@ -330,6 +330,16 @@ end
 migrations.Skipped = nil
 local function ConvertSavedData(sv)
     local conversion = addon.Settings.Conversion
+    -- Already converted (the settings store gone while the data stayed, so the runner runs every migration again):
+    -- nothing to convert, as every migration is safe to run twice. KrowiAF_Achievements' version says so; migration 1
+    -- clears KrowiAF_SavedData.Version again (the old integrity manager's key), so it is stamped back
+    if type(sv.Achievements) == "table" and sv.Achievements.Version == 2 then
+        if type(sv.SavedData) == "table" then
+            sv.SavedData.Version = 1
+        end
+        Log("migration 4: the saved data is converted already")
+        return 0
+    end
     local result = conversion.RoundTrip(sv.SavedData, sv.Achievements)
     if #result.Differences > 0 then
         error(("the conversion's check found %d differences, the first at %s"):format(#result.Differences, result.Differences[1]))

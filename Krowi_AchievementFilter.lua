@@ -74,6 +74,10 @@ local function LoadBlizzard_AchievementUI()
 end
 
 local function LoadPlayerLogin()
+    -- The logged-in character's record and id before anything the player can click: the login walk refreshes it later,
+    -- and a character new to the file has none until then (a watch made in the first seconds needs its id)
+    addon.SavedVariables.SavedData.Upsert(UnitGUID("player"))
+
     -- Once a session while the settings' move failed and waits for an update (Settings/Migrations.lua, requirement 15)
     if addon.Settings.Migrations.Failed then
         print(addon.Metadata.Title .. ": " .. addon.L["Settings Move Failed"])

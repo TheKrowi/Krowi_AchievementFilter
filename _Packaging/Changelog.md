@@ -7,7 +7,8 @@ All notable changes to this project will be documented in this file.
 - Open Collections Journal setting for the right-click menu's Transmog Sets, to print the set's link in chat instead of opening the window
 
 ### Changed
-- The saved data now stores each character once, so logging in takes less time and the addon uses less memory, the more so the more characters you have; it is converted the first time you log in with this version, and older versions of the addon can no longer read it
+- Logging in now takes less time and the addon uses less memory, more so the more characters you have
+- Your saved data is converted the first time you log in with this version, and older versions of the addon can no longer read it
 - Deleting a character in the Data Manager now also removes it from the Watch List
 - A filter change, a sort by Completion or Points and the data load after login now leave far less memory to clean up, so the addon's memory figure climbs less
 - Event reminders no longer remind you before the Community Feast, Time Rifts, the Superbloom, the Big Dig and Siege on Dragonbane Keep start; the Event Timeline shows when they come

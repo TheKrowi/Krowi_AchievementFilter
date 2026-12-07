@@ -5960,6 +5960,9 @@ local conversionScenarios = {
         Target = "unchanged=yes settings=3 standins=Achievements,SavedData.CharacterList line=yes player=ok failed=4"},
     -- the failure, then a load with the fault gone converts and clears the failure record
     {Name = "convert-retries", Recorded = "first=3/yes second=4/no failed=nil", Target = "first=3/yes second=4/no failed=nil"},
+    -- a converted file whose settings store is gone (the runner runs every migration again): nothing converted twice,
+    -- no failure, the records as they were
+    {Name = "convert-twice", Recorded = "settings=4 line=no unchanged=yes", Target = "settings=4 line=no unchanged=yes"},
     -- the stand-in Watch List while the conversion fails (Open questions 10): the account-wide watches and the logged-in
     -- character's, read from the old shape; nothing of them saved
     {Name = "convert-failed-watchlist", Recorded = "watched=6:AccountWide,9:player unchanged=yes", Target = "watched=6:AccountWide,9:player unchanged=yes"},
@@ -5990,10 +5993,12 @@ suites.conversion = function(c)
     local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
     local main, alt, third = "Player-1-0000000A", "Player-1-0000000B", "Player-1-0000000C"
     local earned = 1767225600
-    local function Boot(saved, fault)
-        local ctx = optionsEnv.New(root, c.client, { SavedVariables = saved, BeforeLoad = fault and function(_, addon)
+    -- before: BeforeLoad(env, addon) of the scenario's own, after the fault is set
+    local function Boot(saved, fault, before)
+        local ctx = optionsEnv.New(root, c.client, { SavedVariables = saved, BeforeLoad = (fault or before) and function(env, addon)
             local conversion = addon.Settings and addon.Settings.Conversion
-            if conversion then conversion.Fault = fault end
+            if conversion and fault then conversion.Fault = fault end
+            if before then before(env, addon) end
         end })
         assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
         return ctx
@@ -6130,6 +6135,23 @@ suites.conversion = function(c)
             local second = Boot(saved)
             second.Logout()
             return ("first=%s second=%s/%s failed=%s"):format(firstState, SettingsVersion(second), Line(second), Failed(second))
+        end,
+        ["convert-twice"] = function()
+            local first = Boot(CensusAll())
+            first.Logout()
+            first.CheckWrites() -- its tables go on into the second boot
+            local saved = {}
+            for _, name in ipairs(savedVariableNames) do saved[name] = Raw(first, name) end
+            local before = Converted(first)
+            saved.KrowiAF_Settings = nil
+            -- migration 1 runs again, and on Retail asks the game which achievements are account-wide: none here
+            local second = Boot(saved, nil, function(env, addon)
+                rawset(env, "bit", { band = function(a, b) return (a % (2 * b) >= b) and b or 0 end })
+                rawset(env, "ACHIEVEMENT_FLAGS_ACCOUNT", 0x20000)
+                addon.GetAchievementInfo = function(id) return id, "", 10, false, 1, 1, 26, "", 0 end
+            end)
+            second.Logout()
+            return ("settings=%s line=%s unchanged=%s"):format(SettingsVersion(second), Line(second), Converted(second) == before and "yes" or "no")
         end,
         ["convert-failed-watchlist"] = function()
             local saved = CensusAll()

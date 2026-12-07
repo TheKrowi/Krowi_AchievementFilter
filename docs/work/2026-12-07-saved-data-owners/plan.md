@@ -355,6 +355,14 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   against 144-151 ms) and the Watch List load (72-79 against 67-73 ms): `IdOf` went through the owner's `Get` and the
   list on every call; it is now one lookup in a GUID-to-id table the registry keeps (measured again below).
 - Stage 3, `krowi:taint-reviewer`: nothing found.
+- Stage 3, Done when 10, the loading-screen timer (the spike's Start, DataStart, DataEnd and End files on throwaway
+  worktrees of `main` and the branch, never committed; Retail, Krowi on Frostmane, only KAF, BugGrabber, BugSack and
+  KrowiGameInput on; files backed up and restored, hashes equal), 2026-12-07 23:37-23:40. A first try at 23:22 stopped
+  at the world entry: the character was in Talebound, where the kit's marker does not show; Krowi closed the client and
+  logged into the normal world. `SavedVarsToAddonLoaded`, `main`: 108 login, 102-119 reloads; branch: 113 login (the
+  old file), 67-76 reloads (the converted one), about 35 % less, short of the brief's about 50 ms. The conversion
+  itself, once, in the first login's `ADDON_LOADED` handlers: 587 ms (the brief guessed about 250). Addon memory after
+  the load: 79.4 MB on `main`, 60.7 MB on the branch (about 19 MB less). No error of KAF's in either.
 
 ## Follow-ups
 
