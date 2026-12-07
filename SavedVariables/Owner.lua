@@ -196,14 +196,25 @@ function savedVariables.New(spec)
                 return fn(...)
             end
         end
+        -- Table and Set name a whole key: its path made once, so a background job that takes its table on every run (Event
+        -- reminders' refresh) allocates nothing under the log either (the memory suite measures it)
+        local keyPaths = {}
+        local function AddKey(key)
+            local path = keyPaths[key]
+            if not path then
+                path = savedVariables.Path(spec.Name, key)
+                keyPaths[key] = path
+            end
+            add(path)
+        end
         local plainTable, plainSet = owner.Table, owner.Set
         originals.Table, originals.Set = plainTable, plainSet
         owner.Table = function(key)
-            Add(key)
+            AddKey(key)
             return plainTable(key)
         end
         owner.Set = function(key, value)
-            Add(key)
+            AddKey(key)
             return plainSet(key, value)
         end
     end
@@ -233,12 +244,16 @@ end
 local activeLogs = {}
 local function AddToLogs(path)
     for log in next, activeLogs do
-        log.Paths[#log.Paths + 1] = path
+        if not log.Seen[path] then -- each path once: a log grows with the paths written, not with the writes
+            log.Seen[path] = true
+            log.Paths[#log.Paths + 1] = path
+        end
     end
 end
 
 function savedVariables.StartWriteLog(log)
     log.Paths = log.Paths or {}
+    log.Seen = log.Seen or {}
     activeLogs[log] = true
     for _, owner in next, owners do
         owner.StartWriteLog(AddToLogs)

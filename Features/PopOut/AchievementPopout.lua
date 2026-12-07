@@ -3,6 +3,7 @@ addon.Gui.AchievementPopout = {
 	OpenPopouts = {} -- [achievementId] = popout frame
 }
 local achievementPopout = addon.Gui.AchievementPopout
+local savedData = addon.SavedVariables.SavedData
 
 -- the open pop-outs, the last place and two debug logs; declared while the file loads, so they stay known while the
 -- feature is off
@@ -14,7 +15,7 @@ addon.SavedVariables.SavedData.DeclareKey("PopoutLifecycleLog", "Features/PopOut
 -- Cross-session forensic log for the "AchievementPopouts randomly empty" bug - describes state
 -- rather than dumping full saved data, and is capped so it can't grow the SavedVariables file forever
 local function DescribePopoutState()
-	local t = KrowiAF_SavedData and KrowiAF_SavedData.AchievementPopouts
+	local t = savedData.Get("AchievementPopouts")
 	if t == nil then
 		return "nil"
 	end
@@ -28,15 +29,9 @@ local function DescribePopoutState()
 	return "ids=" .. table.concat(ids, ",")
 end
 
--- Runs from Start on, when the saved variables are read: a first session has no saved data yet and logs nothing (the
--- saved data load makes the table later)
+-- Runs from Start on, when the saved variables are read and handed to their owners (Settings/Migrations.lua)
 local function LogPopoutLifecycle(event)
-	local savedData = KrowiAF_SavedData
-	if not savedData then
-		return
-	end
-	savedData.PopoutLifecycleLog = savedData.PopoutLifecycleLog or {}
-	local log = savedData.PopoutLifecycleLog
+	local log = savedData.Table("PopoutLifecycleLog")
 	tinsert(log, date("%Y-%m-%d %H:%M:%S") .. " " .. event .. " " .. DescribePopoutState())
 	while #log > 40 do
 		tremove(log, 1)
@@ -67,8 +62,7 @@ local function RememberLastPositionEnabled()
 end
 
 local function SavedPopouts()
-	KrowiAF_SavedData.AchievementPopouts = KrowiAF_SavedData.AchievementPopouts or {}
-	return KrowiAF_SavedData.AchievementPopouts
+	return savedData.Table("AchievementPopouts")
 end
 
 local function CreatePopout(achievement)
@@ -146,7 +140,8 @@ function achievementPopout:Open(achievement)
 	else
 		-- Opening a new one while others are already up stacks it onto the end of a chain instead of
 		-- reopening dead-center: prefer the chain most recently moved, else any other currently open chain
-		local lastRootId = KrowiAF_SavedData.LastPopoutPosition and KrowiAF_SavedData.LastPopoutPosition.AchievementId
+		local lastPopoutPosition = savedData.Get("LastPopoutPosition")
+		local lastRootId = lastPopoutPosition and lastPopoutPosition.AchievementId
 		local lastRoot = lastRootId ~= achievement.Id and self.OpenPopouts[lastRootId]
 		-- Guards against stale saved data: the tracked id may have since been snapped under another chain
 		if lastRoot and lastRoot.SnappedParent then
@@ -159,7 +154,7 @@ function achievementPopout:Open(achievement)
 			popout:SnapFrame_AttachTo(attachTarget, true) -- also force-matches the chain's width
 			self:OnSnapped(popout, attachTarget)
 		else
-			local lastPosition = isFirstPopout and RememberLastPositionEnabled() and KrowiAF_SavedData.LastPopoutPosition
+			local lastPosition = isFirstPopout and RememberLastPositionEnabled() and savedData.Get("LastPopoutPosition")
 			if lastPosition and lastPosition.Point then
 				popout:SetPoint(lastPosition.Point, UIParent, lastPosition.RelativePoint, lastPosition.X, lastPosition.Y)
 			else
@@ -204,7 +199,7 @@ function achievementPopout:OnSnapped(popout, parent)
 
 	-- popout just lost its root status; if the saved "last position" was still tracking it, retarget
 	-- that tracking to the merged chain's actual new root instead of leaving a stale mid-chain reference
-	local lastPosition = KrowiAF_SavedData.LastPopoutPosition
+	local lastPosition = savedData.Get("LastPopoutPosition")
 	if lastPosition and lastPosition.AchievementId == popout.AchievementId then
 		self:SaveLastPosition(GetChainRoot(parent))
 	end
@@ -225,8 +220,7 @@ function achievementPopout:OnSnapClosed(_, oldParent, oldChild)
 end
 
 function achievementPopout:OnPopoutHide(popout)
-	KrowiAF_SavedData.PopoutHideDebug = KrowiAF_SavedData.PopoutHideDebug or {}
-	KrowiAF_SavedData.PopoutHideDebug[popout.AchievementId] = debugstack(2, 3, 0) -- for debugging unexpected popout closes
+	savedData.Table("PopoutHideDebug")[popout.AchievementId] = debugstack(2, 3, 0) -- for debugging unexpected popout closes
 	self.OpenPopouts[popout.AchievementId] = nil
 	if not popout.UserClosed then
 		return -- Hidden for any reason other than an explicit close (logout/reload teardown, a full game
@@ -262,7 +256,7 @@ function achievementPopout:SaveLastPosition(popout)
 		return
 	end
 	local point, _, relativePoint, x, y = popout:GetPoint(1)
-	KrowiAF_SavedData.LastPopoutPosition = {Point = point, RelativePoint = relativePoint, X = x, Y = y, AchievementId = popout.AchievementId}
+	savedData.Set("LastPopoutPosition", {Point = point, RelativePoint = relativePoint, X = x, Y = y, AchievementId = popout.AchievementId})
 end
 
 function achievementPopout:RefreshAllChrome()
