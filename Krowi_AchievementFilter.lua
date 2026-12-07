@@ -83,7 +83,7 @@ local function LoadPlayerLogin()
     local conversionFailed = addon.Settings.Migrations.ConversionFailed
     if conversionFailed then
         print(addon.Metadata.Title .. ": " .. addon.L["Saved Data Conversion Failed"])
-        geterrorhandler()("Krowi's Achievement Filter: converting the saved data failed: " .. tostring(conversionFailed.Error))
+        CallErrorHandler("Krowi's Achievement Filter: converting the saved data failed: " .. tostring(conversionFailed.Error))
     end
     -- Entries the conversion left out, for the load's debug summary
     for _, path in ipairs(addon.Settings.Migrations.Skipped or {}) do
