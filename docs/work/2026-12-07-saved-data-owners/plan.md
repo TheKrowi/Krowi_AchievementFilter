@@ -292,6 +292,20 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   saved file as garbage, which the first paths timed (the tooltips) paid for while frozen `main`'s boot has no such
   copy; the script now collects after the boot. Final pairs in both orders (branch-main, main-branch): every path's
   median inside the other's range or faster, the load of the PC moving `main` itself by up to 20 % between runs.
+- Stage 2, `/code-review` (high): 3 findings; fixed: a key another file owns now counts as that file's write in the
+  check (a module that took its table through `Table` before a suite began, such as the watcher's store, would have
+  failed the strict check in game), `ExcludedAchievements`' module is its owner; stated in the PR: the in-game runs.
+  Rebased on `main` (the Mists timeline fix); the force-push was refused, so the PR is
+  [#518](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/518) from `feature/2026-12-07-saved-data-owners-2b`.
+- 2026-12-07 18:25, Krowi: "run the tests now, you have prio, wowgate has to wait". Files of both clients backed up.
+  Retail (Krowi on Frostmane): `main` (fe0e9fee) `datamanager, special, tooltip, options, earned, memory, events, popups,
+  timeline, features` all pass (its observation: `EventObservations` written directly, as on stage 1); the branch the
+  same, all pass but `timeline/live-untracked-click`, the step #517 fixed on `main` after the branch was cut; no
+  `saved-writes` FAIL, nothing pending, no Lua error, census identical to `main`'s. Matrix: 1840 passed, 2 failed, both
+  that step. Retail files restored (hashes equal), `main` redeployed.
+- 19:12: Krowi stopped the Mists run ("stopping your run, i need the pc") while its `main` pass was entering the world:
+  no suite ran on Mists. Mists files restored (hashes equal), `main` on both clients. Owed: stage 2 on Mists (the same
+  suites on `main` and the branch, and the matrix).
 
 ## Follow-ups
 
