@@ -122,10 +122,11 @@ timelineTests.Scenarios = {
     -- docs/work/2026-12-07-surge-end-delay: how soon the window shows the surge over. Before the change it saw only its
     -- own 30 s draws and ended a surge on a second miss 30 s after the first, so 30 to 60 s after the kill with the
     -- window open. Target (Krowi, 2026-12-07, "(1) At once"): over at once when the window saw the boss alive or the
-    -- game lists the island's other vignettes; the 30 s second check only on arriving; an end taken back if the boss shows
+    -- game lists the island's other vignettes; the 30 s second check only on arriving; an end taken back if the boss shows.
+    -- Leaving the island or a loading screen counts as arriving again (the code review, 2026-12-07)
     {Name = "fast-end", Kind = "FastEnd", RetailOnly = true,
-        Recorded = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938",
-        Target = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938"},
+        Recorded = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938; left the island: line 8938, 8938 lit, pin 8938; back, nothing listed: line 8938, 8938 lit, pin 8938; seen up again: line 8938, 8938 lit, pin 8938; after a loading screen: line 8938, 8938 lit, pin 8938",
+        Target = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938; left the island: line 8938, 8938 lit, pin 8938; back, nothing listed: line 8938, 8938 lit, pin 8938; seen up again: line 8938, 8938 lit, pin 8938; after a loading screen: line 8938, 8938 lit, pin 8938"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
@@ -713,6 +714,22 @@ function describe.FastEnd()
         -- the boss shows again after KAF ended its surge: the end is taken back
         bossUp = true
         Look("boss back")
+        -- seen alive, then off the island and back before its vignettes are in: arriving again, so no end at once
+        onIsland = false
+        Look("left the island")
+        onIsland, bossUp = true, false
+        Look("back, nothing listed")
+        -- seen alive, then a loading screen between two checks: arriving again too
+        ClearEnded()
+        clockOffset, bossUp = 400, true
+        Look("seen up again")
+        local frame = State().Frame
+        local onEvent = frame:GetScript("OnEvent")
+        if onEvent then
+            onEvent(frame, "PLAYER_ENTERING_WORLD")
+        end
+        bossUp = false
+        Look("after a loading screen")
     end)
     clockOffset, onIsland, bossUp, othersListed, shiftDown = 0, false, true, false, false
     watch.Done()

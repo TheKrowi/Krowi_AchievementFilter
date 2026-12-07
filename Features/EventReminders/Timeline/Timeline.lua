@@ -58,15 +58,13 @@ local game = {
         return false
     end,
     -- Whether a vignette of one of these ids is known; one whose id is secret counts as up, so nothing ends on a guess.
-    -- The second value: whether the game lists any vignette, so the island's vignettes are in
-    BossUp = function(vignetteIds)
+    -- The second value: whether the game lists another vignette on mapId, so the island's vignettes are in
+    BossUp = function(vignetteIds, mapId)
         local guids = C_VignetteInfo.GetVignettes()
-        if not guids then
+        if not guids or (canaccesstable and not canaccesstable(guids)) then
             return true
         end
-        if #guids == 0 then
-            return false, false
-        end
+        local listed = false
         for _, guid in ipairs(guids) do
             if issecretvalue and issecretvalue(guid) then -- probed before use: GetVignetteInfo takes no secret from addon code
                 return true
@@ -84,8 +82,12 @@ local game = {
                     return true
                 end
             end
+            if not listed then -- one left from the zone just left is no sign: only one on the island
+                local position = C_VignetteInfo.GetVignettePosition(guid, mapId)
+                listed = not (issecretvalue and issecretvalue(position)) and position ~= nil -- probed before the test
+            end
         end
-        return false, true
+        return false, listed
     end,
     MapName = function(mapId)
         local info = C_Map.GetMapInfo(mapId)
@@ -553,11 +555,14 @@ local function CheckOccurrence(s, e, _, _, id)
         return
     end
     if not source.OnMap(place.MapId) then
+        if seenUp[id] then
+            seenUp[id][s] = nil -- off the island: coming back is arriving again, before the game resends its vignettes
+        end
         return
     end
     local pending = missingSince[id]
     local since = pending and pending[s]
-    local up, listed = source.BossUp(place.BossVignettes)
+    local up, listed = source.BossUp(place.BossVignettes, place.MapId)
     if up then
         if since then
             pending[s] = nil -- seen again: a first check that found it missing came too early
@@ -615,7 +620,7 @@ local confirmTimer -- the second check of a boss missed once, while the window i
 local current -- the lane whose times Collect is adding
 local viewStart, trackWidth, renderNow
 local tones = {1, 0.78, 0.9, 0.68, 0.84, 0.74} -- one shade per label within a lane, so back-to-back bars (the Curse Surges) stay apart
-local Render, Draw
+local Render, Draw, ScheduleConfirm
 local menuBuilder -- made at the first right-click
 local holidayKey = "Holidays" -- the holiday lanes' Expansion: their header is the first
 local preferredHeight = frameHeight -- the height the player last dragged the window to, remembered; lanes coming back restore it
@@ -1581,6 +1586,19 @@ function Draw() -- the local declared with the window's state
     weekText:SetText(WeekText(now))
 end
 
+-- A miss waiting for its second check gets it on time, not at the ticker's next 30 s; one more second, since the
+-- realm's clock counts whole seconds
+local function ConfirmDue()
+    confirmTimer = nil
+    Render()
+end
+
+function ScheduleConfirm(pending)
+    if pending and not confirmTimer and frame:IsShown() then
+        confirmTimer = C_Timer.NewTimer(confirmAfter + 1, ConfirmDue)
+    end
+end
+
 function Render() -- the local declared with the window's state
     local now = source.Now()
     renderNow = now
@@ -1598,21 +1616,21 @@ function Render() -- the local declared with the window's state
         end
     end
     Draw()
-    -- a miss waiting for its second check gets it on time, not at the ticker's next 30 s; one more second, since the
-    -- realm's clock counts whole seconds
-    if pending and not confirmTimer and frame:IsShown() then
-        confirmTimer = C_Timer.NewTimer(confirmAfter + 1, function()
-            confirmTimer = nil
-            Render()
-        end)
-    end
+    ScheduleConfirm(pending)
 end
 
 -- The game's vignette update while the window is shown: a boss gone or back shows at once; a draw only when the
--- check changed something
-local function VignettesUpdated()
-    if CheckEnded(lanes, source.Now()) then
+-- check changed something. A loading screen is arriving again: the bosses seen alive are forgotten until seen anew.
+local function OnEvent(_, event)
+    if event == "PLAYER_ENTERING_WORLD" then
+        wipe(seenUp)
+        return
+    end
+    local changed, pending = CheckEnded(lanes, source.Now())
+    if changed then
         Render()
+    else
+        ScheduleConfirm(pending)
     end
 end
 
@@ -1812,9 +1830,10 @@ local function Make()
         ticker = C_Timer.NewTicker(30, Render)
         if addon.Util.IsMainline then -- the Curse Surges' bosses: heard only while the window is shown
             frame:RegisterEvent("VIGNETTES_UPDATED")
+            frame:RegisterEvent("PLAYER_ENTERING_WORLD")
         end
     end)
-    frame:SetScript("OnEvent", VignettesUpdated)
+    frame:SetScript("OnEvent", OnEvent)
     frame:SetScript("OnHide", function()
         if ticker then
             ticker:Cancel()
@@ -1825,6 +1844,8 @@ local function Make()
             confirmTimer = nil
         end
         frame:UnregisterEvent("VIGNETTES_UPDATED")
+        frame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+        wipe(seenUp) -- closed, the window sees nothing: its next open may come after the player left and came back
         addon.Gui.EventReminderAlertSystem:HoldBack(false) -- the pop-ups that waited show now
     end) -- a bar under the mouse hides its own tooltip in its OnLeave
     frame.CloseButton:SetScript("OnClick", function() frame:Hide() end) -- a plain hide, not the panel manager's HideUIPanel, as every KAF window
