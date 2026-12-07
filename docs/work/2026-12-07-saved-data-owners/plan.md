@@ -319,11 +319,11 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   them only after migration 1 passes.
 - Stage 3, step 1, Open questions 6 (main's code on a copy of Krowi's Retail file, each of the 34 characters exported,
   imported into a file without it, exported again): byte-equal 0 of 34, because `GatherCharacter` fills its lists in
-  `next` order, which the importing file's tables do not keep; with the lists sorted by id, 16 equal, and the other 18
-  are characters whose saved record has no name or realm, which the import fills from the GUID (today's behaviour,
-  kept). So, as proposed: the export sorts its lists by id (the text is then the same for the same data), the record
-  goes out without `Id`, and `export-unchanged` compares a `main` export with the branch's export of the imported
-  character on the decoded data with the lists sorted by id, the name fill allowed.
+  `next` order and LibSerialize writes a map's keys in `next` order too (its `stable` option is off), neither of which
+  the importing file's tables keep; decoded and compared field by field, with the two lists sorted by id, 34 of 34
+  equal. So, as proposed: the export keeps its code (no sort, no stable mode), the record goes out without `Id`, and
+  `export-unchanged` compares a `main` export with the branch's export of the imported character on the decoded data,
+  deep, the lists sorted by id; the PR says the text itself is not byte-stable, on `main` either.
 
 ## Follow-ups
 
