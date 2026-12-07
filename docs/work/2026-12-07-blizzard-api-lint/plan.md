@@ -46,7 +46,7 @@ The agent's working file. No gate unless a layer adds one; this is harness work,
 ## Follow-ups
 None that need a date: everything is proven before the merge. Work items that follow (not dated checks):
 - The kit version of these rules for the other addons and libraries (decision 1, A), with KAF's rules as the proven version.
-- The playbook write-back: `docs/sdlc-playbook.md` and the kit's `WowPlaybook.md` name "Nothing" as what enforces hooks on Blizzard frames being brief decisions; now the `blizzard-frames` rules do, for direct uses. Its own PR (`WowPlaybook.md`, stage 5).
+- The playbook write-back: `docs/sdlc-playbook.md` and the kit's `WowPlaybook.md` name "Nothing" as what enforces hooks on Blizzard frames being brief decisions; now the `blizzard-frames` rules do, for direct uses. Its own PR (`WowPlaybook.md`, stage 5). Done 2026-12-07: [#513](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/513) and [kit #56](https://github.com/TheKrowi/Krowi_ClaudeKit/pull/56), both merged.
 
 ## Record
 - **Design change at step 2 (decided by the session):** the tracker is Lua (`.claude/tools/headless/blizzard-api.lua`, run by the kit's `lua.exe` on the listing file `Check-Repo.ps1` writes), not PowerShell. The tree's listing is 12.8 MB, 300,369 instructions; a PowerShell regex loop over the 235 non-data files alone took 1,031 ms, past Done when 4's budget. Baseline on `main` e106db43: `Check-Repo.ps1 -ChangedOnly -Verbose` globals section 1,252 ms.
