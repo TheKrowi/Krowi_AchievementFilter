@@ -70,10 +70,13 @@
       settings-keys    [Error]   every setting key a call to addon.Settings or KAF_AddDefaultValueText names is
                                  declared, and every declared key is used (literally, or through a prefix the rule
                                  lists); always tree-wide
-      saved-data       [Error]   KrowiAF_SavedData only through addon.SavedData (Settings/SavedData.lua; the raw
-                                 tables in Settings/Migrations.lua), every key an owner call names is declared
-                                 (DeclareKey), every declared key is named; today's direct uses are in
-                                 Check-Repo.ignore by file and key; Tests/ and comments left out; always tree-wide
+      saved-data       [Error]   KrowiAF_SavedData, KrowiAF_Achievements, KrowiAF_DebugTable and KrowiAF_MapVerifier
+                                 only through their owners (SavedVariables/; the raw tables in Settings/Migrations.lua),
+                                 every key an owner call names is declared (Keys, DeclareKey), every declared key is
+                                 named in its module; today's direct uses are in Check-Repo.ignore by file and key;
+                                 Tests/ and comments left out; always tree-wide
+      saved-data-writes [Error]  no assignment, tinsert, tremove or wipe into a record an owner handed out (Get, or
+                                 what an owner function returned) outside the key's module; always tree-wide
       settings-choices [Error]   a dropdown's numbers go by name: no setting compared with a bare number, no bare
                                  number default that is no slider's (Min) unless its key is in $settingsIndexes;
                                  always tree-wide
@@ -1066,7 +1069,7 @@ Write-Timing 'util-flags'
 # Settings/. Whole words, since frame names such as KrowiAF_SearchOptionsMenuButton contain one; comments are left out.
 # Always tree-wide.
 foreach ($rel in $ownLuaFiles) {
-    if ($rel.StartsWith('Settings/')) { continue }
+    if ($rel.StartsWith('Settings/') -or $rel -eq 'SavedVariables/Legacy.lua') { continue } # Legacy.lua: the old ones' owner, names only
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
     if (-not ($text.Contains('db.profile') -or $text.Contains('KrowiAF_'))) { continue }
     $lineNo = 0
@@ -1138,56 +1141,181 @@ foreach ($key in $settingsDeclared.Keys) {
 }
 Write-Timing 'settings-keys'
 
-# --- saved-data: KrowiAF_SavedData goes through its owner, every key is declared -----------------------------------
-# docs/work/2026-12-07-saveddata-owner: each top-level key of the account table is declared once by its owner
-# (DeclareKey("<key>", ...); Settings/SavedData.lua), and code reaches it through addon.SavedData's Get, Table and Set
-# (also through a local savedData alias).
-# Found: KrowiAF_SavedData named outside the owner and Settings/Migrations.lua (which works on the raw tables), with a key
-# (KrowiAF_SavedData.<key>, the finding names the key) or bare (an alias or a creation, the finding names the table); a
-# key an owner call names that nothing declares; a declared key nothing names. The files that still name the table
-# directly are in Check-Repo.ignore by file and key, and leave it when their area is rebuilt. A key added through a bare
-# reference is not found here; the owner's debug report at load names it. Tests/ and comments are left out. Always
-# tree-wide.
-$savedDataDeclared = [hashtable]::new([StringComparer]::Ordinal)
-$savedDataNamed = [hashtable]::new([StringComparer]::Ordinal)
-$savedDataUses = @()
+# --- saved-data: each owned saved variable goes through its owner, every key is declared ---------------------------
+# docs/work/2026-12-07-saved-data-owners (first docs/work/2026-12-07-saveddata-owner): KrowiAF_SavedData,
+# KrowiAF_Achievements, KrowiAF_DebugTable and KrowiAF_MapVerifier each have one owner file in SavedVariables/, the only
+# code besides Settings/Migrations.lua (which works on the raw tables) that names the variable. The owner declares each
+# key with its module (Keys = { Key = "<module path>" }); a feature declares its own (<owner>.DeclareKey("<key>",
+# "<module path>")). Code reaches a key through the owner's Get, Table and Set, by addon.SavedVariables.<Owner> or a local
+# alias of it.
+# Found: a variable named outside its owner and Migrations.lua, with a key (the finding names the key) or bare (an alias or
+# a creation, the finding names the variable); a key an owner call names that the owner does not declare; a declared key
+# its module never names. The files that still name a variable directly are in Check-Repo.ignore by file and key, and
+# leave it when their area moves to the owner. A key added through a bare reference is not found here; the owner's debug
+# report at load names it. Tests/ is out of the lint (its keys count as named), comments are left out. Always tree-wide.
+#
+# saved-data-writes: no assignment, tinsert, tremove or wipe into a record an owner handed out, outside the key's module:
+# what Get("<key>") returned, what an owner function returned (Upsert's record), and a local taken from either by index
+# or by a for loop over it. Local tracking within a file, by name; an alias passed through a function is not seen.
+$ownedVariables = [ordered]@{
+    KrowiAF_SavedData    = @{ Owner = 'SavedData';    File = 'SavedVariables/SavedData.lua' }
+    KrowiAF_Achievements = @{ Owner = 'Achievements'; File = 'SavedVariables/Achievements.lua' }
+    KrowiAF_DebugTable   = @{ Owner = 'DebugTable';   File = 'SavedVariables/DebugTable.lua' }
+    KrowiAF_MapVerifier  = @{ Owner = 'MapVerifier';  File = 'SavedVariables/MapVerifier.lua' }
+}
+$ownerOfName = @{}
+foreach ($v in $ownedVariables.Keys) { $ownerOfName[$ownedVariables[$v].Owner] = $v }
+$ownedPattern = '\b(' + (($ownedVariables.Keys) -join '|') + ')\b(?:\s*\.\s*([A-Za-z_]\w*))?'
+# owner -> key -> @{ Module; At } and the uses an owner call makes
+$ownedDeclared = @{}
+foreach ($v in $ownedVariables.Keys) { $ownedDeclared[$ownedVariables[$v].Owner] = [hashtable]::new([StringComparer]::Ordinal) }
+$ownedUses = @()
+$ownedTexts = @{}
+foreach ($rel in $ownLuaFiles) {
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    $ownedTexts[$rel] = $text
+}
+# The owners' own declarations: the Keys block of each owner file, a local naming one module once (MapVerifier.lua)
+foreach ($v in $ownedVariables.Keys) {
+    $spec = $ownedVariables[$v]
+    $text = $ownedTexts[$spec.File]
+    if (-not $text) { continue }
+    $locals = @{}
+    foreach ($m in [regex]::Matches($text, '(?m)^local\s+(\w+)\s*=\s*"([^"]+)"')) { $locals[$m.Groups[1].Value] = $m.Groups[2].Value }
+    $block = [regex]::Match($text, '(?ms)^\s*Keys\s*=\s*\{(.*?)^\s*\},')
+    if (-not $block.Success) { continue }
+    $blockStart = ($text.Substring(0, $block.Groups[1].Index) -split "`n").Count
+    $lines = $block.Groups[1].Value -split "`r?`n"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $code = $lines[$i] -replace '--.*$', ''
+        foreach ($m in [regex]::Matches($code, '\b([A-Za-z_]\w*)\s*=\s*(?:"([^"]+)"|([A-Za-z_]\w*))')) {
+            $module = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $locals[$m.Groups[3].Value] }
+            $ownedDeclared[$spec.Owner][$m.Groups[1].Value] = @{ Module = $module; At = "$($spec.File):$($blockStart + $i)" }
+        }
+    }
+}
 foreach ($rel in $ownLuaFiles) {
     if ($rel.StartsWith('Tests/')) { continue }
-    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
-    if (-not ($text.Contains('KrowiAF_SavedData') -or $text.Contains('SavedData.'))) { continue }
-    $savedDataOwnerFile = $rel -eq 'Settings/SavedData.lua' -or $rel -eq 'Settings/Migrations.lua'
+    $text = $ownedTexts[$rel]
+    if (-not ($text.Contains('KrowiAF_') -or $text.Contains('SavedVariables'))) { continue }
+    $ownFile = $null
+    foreach ($v in $ownedVariables.Keys) { if ($ownedVariables[$v].File -eq $rel) { $ownFile = $v } }
+    # local aliases of an owner in this file: local x = addon.SavedVariables.<Owner>, or the owner file's own New
+    $aliases = @{}
+    foreach ($m in [regex]::Matches($text, 'local\s+(\w+)\s*=\s*addon\.SavedVariables\.(\w+)\b(?!\s*\()')) {
+        if ($ownerOfName.ContainsKey($m.Groups[2].Value)) { $aliases[$m.Groups[1].Value] = $m.Groups[2].Value }
+    }
+    if ($ownFile) {
+        foreach ($m in [regex]::Matches($text, 'local\s+(\w+)\s*=\s*addon\.SavedVariables\.New\(')) { $aliases[$m.Groups[1].Value] = $ownedVariables[$ownFile].Owner }
+    }
+    $ownerExpr = '(?:addon\.SavedVariables\.(\w+)|\b(' + $(if ($aliases.Count) { ($aliases.Keys) -join '|' } else { '__no_alias__' }) + '))'
     $lineNo = 0
     foreach ($line in ($text -split "`r?`n")) {
         $lineNo++
         $code = $line -replace '--.*$', ''
-        foreach ($m in [regex]::Matches($code, '\bDeclareKey\(\s*"([^"]+)"')) { $savedDataDeclared[$m.Groups[1].Value] = "${rel}:$lineNo" }
-        foreach ($m in [regex]::Matches($code, '\b[Ss]avedData\.(?:Get|Table|Set)\(\s*"([^"]+)"')) {
-            $savedDataNamed[$m.Groups[1].Value] = $true
-            $savedDataUses += @{ Key = $m.Groups[1].Value; Rel = $rel; Line = $lineNo }
+        foreach ($m in [regex]::Matches($code, $ownerExpr + '\.DeclareKey\(\s*"([^"]+)"\s*,\s*"([^"]+)"')) {
+            $owner = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $aliases[$m.Groups[2].Value] }
+            if ($ownedDeclared.ContainsKey($owner)) { $ownedDeclared[$owner][$m.Groups[3].Value] = @{ Module = $m.Groups[4].Value; At = "${rel}:$lineNo" } }
         }
-        if ($savedDataOwnerFile) { continue }
-        foreach ($m in [regex]::Matches($code, '\bKrowiAF_SavedData\b(?:\s*\.\s*([A-Za-z_]\w*))?')) {
-            $savedDataKey = $m.Groups[1].Value
-            if ($savedDataKey) {
-                $savedDataNamed[$savedDataKey] = $true
-                Add-Finding 'saved-data' 'Error' $rel $lineNo "names the saved-data key '$savedDataKey' directly: reach it through addon.SavedData's Get, Table or Set (Settings/SavedData.lua; docs/work/2026-12-07-saveddata-owner)"
+        foreach ($m in [regex]::Matches($code, $ownerExpr + '\.(?:Get|Table|Set)\(\s*"([^"]+)"')) {
+            $owner = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $aliases[$m.Groups[2].Value] }
+            if ($ownedDeclared.ContainsKey($owner)) { $ownedUses += @{ Owner = $owner; Key = $m.Groups[3].Value; Rel = $rel; Line = $lineNo } }
+        }
+        if ($rel -eq 'Settings/Migrations.lua') { continue }
+        foreach ($m in [regex]::Matches($code, $ownedPattern)) {
+            $variable = $m.Groups[1].Value
+            if ($variable -eq $ownFile) { continue }
+            $owner = $ownedVariables[$variable]
+            $key = $m.Groups[2].Value
+            if ($key) {
+                Add-Finding 'saved-data' 'Error' $rel $lineNo "names the $variable key '$key' directly: reach it through addon.SavedVariables.$($owner.Owner) ($($owner.File); docs/work/2026-12-07-saved-data-owners)"
             } else {
-                Add-Finding 'saved-data' 'Error' $rel $lineNo "names 'KrowiAF_SavedData' without a key (an alias or a creation): reach its keys through addon.SavedData (Settings/SavedData.lua; docs/work/2026-12-07-saveddata-owner)"
+                Add-Finding 'saved-data' 'Error' $rel $lineNo "names '$variable' without a key (an alias or a creation): reach its keys through addon.SavedVariables.$($owner.Owner) ($($owner.File); docs/work/2026-12-07-saved-data-owners)"
             }
         }
     }
 }
-foreach ($use in $savedDataUses) {
-    if (-not $savedDataDeclared.ContainsKey($use.Key)) {
-        Add-Finding 'saved-data' 'Error' $use.Rel $use.Line "names the saved-data key '$($use.Key)', which nothing declares (DeclareKey, in the file that owns it)"
+foreach ($use in $ownedUses) {
+    if (-not $ownedDeclared[$use.Owner].ContainsKey($use.Key)) {
+        Add-Finding 'saved-data' 'Error' $use.Rel $use.Line "names the $($ownerOfName[$use.Owner]) key '$($use.Key)', which its owner does not declare (Keys, or DeclareKey in the file that owns it)"
     }
 }
-foreach ($key in $savedDataDeclared.Keys) {
-    if ($savedDataNamed.ContainsKey($key)) { continue }
-    $at = $savedDataDeclared[$key] -split ':'
-    Add-Finding 'saved-data' 'Error' $at[0] ([int]$at[1]) "declares the saved-data key '$key', which no code names; remove the declaration, or retire the key in Settings/SavedData.lua"
+# A declared key its module never names: the module file must name it (as a word, outside comments) besides the
+# declaration; Tests/ modules are out of the lint
+foreach ($owner in $ownedDeclared.Keys) {
+    foreach ($key in $ownedDeclared[$owner].Keys) {
+        $entry = $ownedDeclared[$owner][$key]
+        if ($entry.Module.StartsWith('Tests/')) { continue }
+        $moduleText = $ownedTexts[$entry.Module]
+        $count = 0
+        if ($moduleText) {
+            $code = (($moduleText -split "`r?`n") | ForEach-Object { $_ -replace '--.*$', '' }) -join "`n"
+            $count = [regex]::Matches($code, '\b' + [regex]::Escape($key) + '\b').Count
+        }
+        $declaredInModule = ($entry.At -split ':')[0] -eq $entry.Module
+        if ($count -gt [int]$declaredInModule) { continue }
+        $at = $entry.At -split ':'
+        Add-Finding 'saved-data' 'Error' $at[0] ([int]$at[1]) "declares the $($ownerOfName[$owner]) key '$key' for $($entry.Module), which never names it; fix the module, or retire the key in its owner"
+    }
 }
 Write-Timing 'saved-data'
+
+# --- saved-data-writes: no write into a record an owner handed out, outside the key's module -----------------------
+foreach ($rel in $ownLuaFiles) {
+    if ($rel.StartsWith('Tests/') -or $rel.StartsWith('SavedVariables/')) { continue }
+    $text = $ownedTexts[$rel]
+    if (-not $text.Contains('SavedVariables')) { continue }
+    $aliases = @{}
+    foreach ($m in [regex]::Matches($text, 'local\s+(\w+)\s*=\s*addon\.SavedVariables\.(\w+)\b(?!\s*\()')) {
+        if ($ownerOfName.ContainsKey($m.Groups[2].Value)) { $aliases[$m.Groups[1].Value] = $m.Groups[2].Value }
+    }
+    $ownerExpr = '(?:addon\.SavedVariables\.(\w+)|\b(' + $(if ($aliases.Count) { ($aliases.Keys) -join '|' } else { '__no_alias__' }) + '))'
+    $handed = @{} # local name -> what it holds, for the message
+    $lineNo = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        $lineNo++
+        $code = $line -replace '--.*$', ''
+        # a record from an owner: local x = <owner>.Get("<key>")..., or local x = <owner>.<Function>(...) (not Table: the
+        # module's own), unless this file is the key's module
+        if ([regex]::IsMatch($code, $ownerExpr + '\.Data\(')) {
+            Add-Finding 'saved-data' 'Error' $rel $lineNo "calls an owner's Data(), the raw table, which only SavedVariables/ and the test write check use: use Get, or an owner function"
+        }
+        $m = [regex]::Match($code, '^\s*local\s+(\w+)\s*=\s*' + $ownerExpr + '\.(\w+)\(\s*(?:"([^"]+)")?')
+        if ($m.Success -and $m.Groups[4].Value -ne 'Table' -and $m.Groups[4].Value -ne 'Data') {
+            $local, $fn, $key = $m.Groups[1].Value, $m.Groups[4].Value, $m.Groups[5].Value
+            $owner = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $aliases[$m.Groups[3].Value] }
+            $module = if ($key -and $ownedDeclared.ContainsKey($owner) -and $ownedDeclared[$owner].ContainsKey($key)) { $ownedDeclared[$owner][$key].Module } else { $null }
+            if ($fn -eq 'Get' -and $module -eq $rel) { $handed.Remove($local) }
+            elseif ($ownedDeclared.ContainsKey($owner)) { $handed[$local] = "$owner.$fn" }
+        }
+        # a local taken from a handed record by index, or a for loop's value over one
+        if ($handed.Count) {
+            $names = '(' + (($handed.Keys | ForEach-Object { [regex]::Escape($_) }) -join '|') + ')'
+            $d = [regex]::Match($code, '^\s*local\s+(\w+)\s*=\s*' + $names + '\s*(?:\[|\.)')
+            if ($d.Success) { $handed[$d.Groups[1].Value] = $handed[$d.Groups[2].Value] }
+            $f = [regex]::Match($code, '^\s*for\s+\w+\s*,\s*(\w+)\s+in\s+(?:next\s*,\s*|pairs\(\s*|ipairs\(\s*)' + $names + '\b')
+            if ($f.Success) { $handed[$f.Groups[1].Value] = $handed[$f.Groups[2].Value] }
+            $w = [regex]::Match($code, '^\s*' + $names + '\s*(?:\[[^\]]*\]|\.\w+)+\s*=(?!=)')
+            if (-not $w.Success) { $w = [regex]::Match($code, '\b(?:tinsert|tremove|table\.insert|table\.remove|wipe)\(\s*' + $names + '\b') }
+            if ($w.Success) {
+                $name = $w.Groups[1].Value
+                Add-Finding 'saved-data-writes' 'Error' $rel $lineNo "writes into '$name', a record from $($handed[$name]): write it through an owner function (SavedVariables/; docs/work/2026-12-07-saved-data-owners)"
+            }
+        }
+        # straight into a Get: <owner>.Get("<key>")[...] = or .x =, or tinsert(<owner>.Get(...
+        $g = [regex]::Match($code, $ownerExpr + '\.Get\(\s*"([^"]+)"\s*\)\s*(?:\[[^\]]*\]|\.\w+)+\s*=(?!=)')
+        if (-not $g.Success) { $g = [regex]::Match($code, '\b(?:tinsert|tremove|table\.insert|table\.remove|wipe)\(\s*' + $ownerExpr + '\.Get\(\s*"([^"]+)"') }
+        if ($g.Success) {
+            $owner = if ($g.Groups[1].Success) { $g.Groups[1].Value } else { $aliases[$g.Groups[2].Value] }
+            $key = $g.Groups[3].Value
+            $module = if ($ownedDeclared.ContainsKey($owner) -and $ownedDeclared[$owner].ContainsKey($key)) { $ownedDeclared[$owner][$key].Module } else { $null }
+            if ($module -ne $rel) {
+                Add-Finding 'saved-data-writes' 'Error' $rel $lineNo "writes into '$key', a record from $owner.Get: write it through an owner function (SavedVariables/; docs/work/2026-12-07-saved-data-owners)"
+            }
+        }
+    }
+}
+Write-Timing 'saved-data-writes'
 
 # --- settings-choices: a dropdown's numbers go by name ----------------------------------------------------------------
 # Krowi 2026-11-27, Blizzard's way: each number a dropdown saves is written once, in a names table (addon.Enum in
@@ -1551,7 +1679,7 @@ if (Test-Path $ignoreFile) {
         if ($t -match '^(\S+)\s+(\S+)(?:\s+(\S+))?$') { $ignore += @{ Rule = $Matches[1]; Path = $Matches[2]; Name = $Matches[3] } }
     }
 }
-$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices', 'saved-data')
+$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices', 'saved-data', 'saved-data-writes')
 $report = $findings | Where-Object {
     $f = $_
     -not ($ignore | Where-Object { ($_.Rule -eq '*' -or $_.Rule -eq $f.Rule) -and $f.Path -like $_.Path -and (-not $_.Name -or $f.Message.Contains("'$($_.Name)'")) })
