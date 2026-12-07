@@ -45,7 +45,7 @@ The agent's working file. No gate unless a layer adds one; this is harness work,
 
 ## Follow-ups
 None that need a date: everything is proven before the merge. Work items that follow (not dated checks):
-- The kit version of these rules for the other addons and libraries (decision 1, A), with KAF's rules as the proven version.
+- The kit version of these rules for the other addons and libraries (decision 1, A), with KAF's rules as the proven version. Done in Krowi_ClaudeKit's `docs/work/2026-12-07-blizzard-api-rules`: the tracker, its test and the `C_X.Y` list are the kit's now, the allowlist is `.claude/blizzard-api.allow`, and `Update-CApi.ps1` and `Check-Repo.c-api` are gone.
 - The playbook write-back: `docs/sdlc-playbook.md` and the kit's `WowPlaybook.md` name "Nothing" as what enforces hooks on Blizzard frames being brief decisions; now the `blizzard-frames` rules do, for direct uses. Its own PR (`WowPlaybook.md`, stage 5). Done 2026-12-07: [#513](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/513) and [kit #56](https://github.com/TheKrowi/Krowi_ClaudeKit/pull/56), both merged.
 
 ## Record

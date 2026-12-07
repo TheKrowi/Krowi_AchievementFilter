@@ -1,6 +1,7 @@
-# The addon's existing reach into Blizzard's code, for the Check-Repo.ps1 rules set-cvar, c-namespace-write,
-# blizzard-frames and c-api (docs/work/2026-12-07-blizzard-api-lint). Each case is listed with its reason, so only a new
-# one fails; a new line needs krowi:taint-reviewer and a reason that names the work item or backlog entry behind it.
+# The addon's existing reach into Blizzard's code, for the kit's Blizzard-API rules set-cvar, c-namespace-write,
+# blizzard-frames and c-api (Krowi_ClaudeKit tools/BlizzardApi.ps1; run by the kit's edit hook and by Check-Repo.ps1;
+# docs/work/2026-12-07-blizzard-api-lint). Each case is listed with its reason, so only a new one fails; a new line needs
+# krowi:taint-reviewer and a reason that names the work item or backlog entry behind it.
 # A line that matches no finding any more is reported: remove it.
 #
 # "<path glob> <kind> <name>  # reason", kinds: cvar (the CVar's name), cwrite and capi (C_X.Y), field (Frame.path.key),
