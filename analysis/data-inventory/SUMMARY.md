@@ -734,6 +734,14 @@ The locale tables of `Libs/Krowi_Options/Localization/`, `Libs/Krowi_Util/Locali
 
 The six category files and `work/` are generated from the slices by `Merge-Inventory.ps1`; edit the slices and re-run it. It was re-run after the 119 See-also lines were added to the slices, so the category files show them.
 
+### Checks run by the coordinator after consolidation
+
+- **Flag counts are per entry.** The flag tables hold every entry whose Flags field names the flag (26 LEAK, 77 DUPLICATE, 43 UNCLEAR, counted from the whole field in the slice files). The workers' own reports counted flag mentions, which is higher where one entry lists several dead keys (SV's saved-variable entries).
+- **Distinct objects:** 1105 entries describe 1043 distinct objects; the rest are the same object seen from two slices, joined by See-also. Every See-also pair carries the same category, except DATA-011 (RUNTIME, the redraw flag) and WIN-098 (EXTERNAL, the `ACHIEVEMENT_EARNED` registration that sets it), which are two objects that overlap.
+- **Migration probe:** the if-nil-then-set fills at `Settings/Store.lua:542-551`, `Data/SavedData/AchievementData.lua:23`, `Data/SavedData/CharacterData.lua:7,11` and `Features/PopOut/AchievementPopout.lua:31` are all in `MIGRATIONS.md`.
+- **Name at the cited line:** for 1341 citations of the form `` `name` (`file:line`) ``, the name occurs at the cited lines or the line lies inside the named function, except 20 (1.5%), listed in `work/name-mismatches.tsv`; samples are call sites, not wrong files, but they were not checked one by one.
+- **Not checked by script:** shorthand citations (`:N` after an earlier path, `a,b-c` lists) are not resolved by `Merge-Inventory.ps1`; the fixer pass read them by hand only where it touched an entry.
+
 ### Line numbers
 
 All line numbers are those of `71729da4`, and drift as `main` moves.
