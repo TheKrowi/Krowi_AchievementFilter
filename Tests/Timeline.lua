@@ -1237,6 +1237,9 @@ steps = {
                 return "no Siege on Dragonbane Keep lane"
             end
             addon.Settings.Set("eventReminders.timeline.showUntracked", false)
+            -- the player's Hide completed would keep the lane hidden after the click: its achievements are often all
+            -- earned (live-restore puts the setting back)
+            addon.Settings.Set("eventReminders.timeline.hideCompleted", false)
             addon.EventReminders.Timeline.ApplySettingsForTest()
             SetLaneTracked(lane, false)
             State().Render()
