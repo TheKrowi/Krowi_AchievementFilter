@@ -77,15 +77,15 @@ function savedVariables.New(spec)
         return standIn or spec.Global()
     end
 
-    local function Check(key)
-        if not keys[key] then
-            error(spec.Name .. ": the undeclared key " .. tostring(key), 3)
-        end
-    end
+    -- The check is written out in each accessor rather than called: Get runs in the tooltips and the login walk, where one
+    -- more call per read shows (bench-playtime.lua)
+    local undeclared = spec.Name .. ": the undeclared key "
 
     -- The key's live value, for reading; nil when it was never written; creates nothing
     function owner.Get(key)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         return sv and sv[key]
     end
@@ -93,7 +93,9 @@ function savedVariables.New(spec)
     -- The key's live table, made in place when absent (the variable too). For the key's own module; fetch it once per
     -- operation, never across a Set that replaces it
     function owner.Table(key)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         if sv == nil then
             sv = {}
@@ -109,7 +111,9 @@ function savedVariables.New(spec)
 
     -- Replaces the key's value; nil clears it. For the key's own module
     function owner.Set(key, value)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         if sv == nil then
             if value == nil then

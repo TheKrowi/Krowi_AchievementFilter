@@ -16,12 +16,12 @@ function section:CheckAdd(achievement)
 	return numCriteria > 0
 end
 
-local function GetProgressScore(character, guid, achievementId)
+-- row: the achievement's progress by character (KrowiAF_Achievements.NotCompleted[id]), read once per tooltip
+local function GetProgressScore(character, guid, row)
 	if character.ExcludeFromMostProgressAchievementTooltip then
 		return
 	end
-	local row = achievements.Get("NotCompleted")[achievementId]
-	local achievementProgress = row and row[guid]
+	local achievementProgress = row[guid]
 	if not achievementProgress then
 		return
 	end
@@ -84,8 +84,12 @@ end
 
 local function BuildCharacterList(achievement)
 	local characters = {}
+	local row = achievements.Get("NotCompleted")[achievement.Id]
+	if not row then -- no character has progress on it
+		return characters
+	end
 	for guid, character in next, savedData.Get("CharacterList") do
-		local score = GetProgressScore(character, guid, achievement.Id)
+		local score = GetProgressScore(character, guid, row)
 		if score then
 			tinsert(characters, {
 				Name = character.Name,

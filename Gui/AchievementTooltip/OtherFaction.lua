@@ -14,7 +14,8 @@ local function IsOtherFactionAchievementCompleted(achievement)
 	if not achievement.OtherFactionAchievementId then
 		return false
 	end
-	if achievements.Get("Completed")[achievement.OtherFactionAchievementId] and achievements.Get("Completed")[achievement.OtherFactionAchievementId].FirstCompletedOn then
+	local record = achievements.Get("Completed")[achievement.OtherFactionAchievementId]
+	if record and record.FirstCompletedOn then
 		return true
 	end
 end

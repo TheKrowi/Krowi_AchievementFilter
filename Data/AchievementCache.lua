@@ -1,5 +1,7 @@
 local _, addon = ...
 
+local savedData = addon.SavedVariables.SavedData
+
 local trackingFlag = 0x00100000 -- the game's flag of a tracking achievement; Blizzard has no constant for it
 
 -- Achievements the client DB still carries but that were never obtainable; they are neither statistics nor
@@ -85,7 +87,7 @@ local function HandleAchievement(characterGuid, id, points, completed, month, da
 
     local numCriteria = AddToCriteriaCache(id)
 
-    if wasEarnedByMe or isAccountWide or savedVariables.SavedData.Get("CharacterList")[characterGuid].Ignore then
+    if wasEarnedByMe or isAccountWide or savedData.Get("CharacterList")[characterGuid].Ignore then
         return
     end
 
