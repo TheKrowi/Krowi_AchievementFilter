@@ -1,6 +1,6 @@
 # Brief: no Lua error on Mists when the Event Timeline closes
 Asked by Krowi (maintainer), 2026-12-07, through the saved-data owners session, whose in-game matrix on Mists found it. Source: `Read-GameErrors.ps1` on Mists after the [2026-12-07-saved-data-owners](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-07-saved-data-owners) runs; a regression of [#510](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/510) ([2026-12-07-surge-end-delay](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-07-surge-end-delay)), on `main`, not released.
-Status: signed (Krowi, 2026-12-07: "Sign")
+Status: done (2026-12-07; signed by Krowi, 2026-12-07: "Sign")
 
 ## What you want and why
 On Mists every close of the Event Timeline window gives a Lua error, `Attempt to unregister unknown event "VIGNETTES_UPDATED"` (BugGrabber counted 26 during the matrix run), and the in-game `timeline` and `tracking` suites fail on their `live-lua-errors` step for it. The outcome: on Mists the window opens and closes without an error; Retail behaves as today.
