@@ -7,19 +7,20 @@ The rules (the two namespaces, the three-phase boot, background jobs, a stub on 
 The WoW client reads `Krowi_AchievementFilter.toc`, which defines the **exact load order**. Files load sequentially in the order listed in the `.toc` and the nested `Files.xml` manifests, and a file can only use what earlier files defined. Every new `.lua` file must be added to the right `Files.xml` or it silently never loads (the `files-xml` rule). The order is:
 
 1. `Libs/Files.xml` — bundled libraries, the options window's `Krowi_Options` among them
-2. `Settings/Files.xml` — the settings store (`Store.lua`), the owner of `KrowiAF_SavedData` (`SavedData.lua`), the rename table, the migration runner and its check, the core's declarations; first after the libraries, so every later file can declare and read settings
-3. `Api/Files.xml` — public API (`KrowiAF`), enums, data registration functions and builders
-4. `Plugins/Files.xml` — plugin integrations (BetterWardrobe, ElvUI, GW2_UI, InstanceAchievementTracker, ZygorGuidesViewer, AchievementsTabFixes, EllesmereUI)
-5. `Localization/Files.xml` — enUS first, then the other locales, then `Shared.lua`
-6. `Krowi_AchievementFilter.lua`, `Globals.lua`, `Slots.lua` — the core's extension points for the features
-7. `Diagnostics.lua`, `TaintDiagnostics.lua`, `Options/Files.xml`, `Features.lua` (the feature registry), `Libs/Krowi_Util/Icon.lua`, `Icon.lua`, `BrowsingHistory.lua`
-8. `Objects/Files.xml`
-9. `Filters.lua`, `SearchOptions.lua`
-10. `Gui/FilesModern.xml` (Retail) or `Gui/FilesClassic.xml` (Classic), then `Features/Files.xml` — one folder per switchable feature
-11. `Data/Files.xml`
-12. `DataAddons/Shared/Files.xml`, then `DataAddons/Retail/Files.xml` or `DataAddons/Classic/Files.xml`
-13. `DataAddons/Loaders/Files.xml` — post-processing loaders that wire the data tables to their processors
-14. `Tests/Files.xml`
+2. `Settings/Files.xml` — the settings store (`Store.lua`), the rename table, the migration runner and its check, the core's declarations; first after the libraries, so every later file can declare and read settings
+3. `SavedVariables/Files.xml` — one owner per saved variable (docs/work/2026-12-07-saved-data-owners): `Owner.lua` (the constructor the owners share: declared keys, `Get`, `Table`, `Set`, the format check at load, the test write log), then the owners of `KrowiAF_SavedData` (`SavedData.lua`: characters, excluded achievements, tabs, window places, the features' records), `KrowiAF_Achievements` (`Achievements.lua`: earned dates, progress, the Summary's list, the Watch List), `KrowiAF_DebugTable`, `KrowiAF_MapVerifier`, and `Legacy.lua` naming the three settings variables only migration 1 reads; before `Api/`, whose tab registry and the features declare their keys while they load. `Settings/Migrations.lua` hands each owner its variable at `ADDON_LOADED`
+4. `Api/Files.xml` — public API (`KrowiAF`), enums, data registration functions and builders
+5. `Plugins/Files.xml` — plugin integrations (BetterWardrobe, ElvUI, GW2_UI, InstanceAchievementTracker, ZygorGuidesViewer, AchievementsTabFixes, EllesmereUI)
+6. `Localization/Files.xml` — enUS first, then the other locales, then `Shared.lua`
+7. `Krowi_AchievementFilter.lua`, `Globals.lua`, `Slots.lua` — the core's extension points for the features
+8. `Diagnostics.lua`, `TaintDiagnostics.lua`, `Options/Files.xml`, `Features.lua` (the feature registry), `Libs/Krowi_Util/Icon.lua`, `Icon.lua`, `BrowsingHistory.lua`
+9. `Objects/Files.xml`
+10. `Filters.lua`, `SearchOptions.lua`
+11. `Gui/FilesModern.xml` (Retail) or `Gui/FilesClassic.xml` (Classic), then `Features/Files.xml` — one folder per switchable feature
+12. `Data/Files.xml`
+13. `DataAddons/Shared/Files.xml`, then `DataAddons/Retail/Files.xml` or `DataAddons/Classic/Files.xml`
+14. `DataAddons/Loaders/Files.xml` — post-processing loaders that wire the data tables to their processors
+15. `Tests/Files.xml`
 
 Game-version-conditional loading uses `[AllowLoadGameType mainline]` and `[AllowLoadGameType wrath, cata, mists]` directives in the `.toc`.
 
@@ -42,7 +43,8 @@ Game-version-conditional loading uses `[AllowLoadGameType mainline]` and `[Allow
 | `Api/` | Public API (`KrowiAF`, created in `API.lua`): enums, data registration functions, fluent builders, `PluginsApi`; `ApiDocumentation.lua` holds example data structures |
 | `Objects/` | Metatable classes: `Achievement`, `Category`, `Event`, `Tab`, `BuildVersion`, `Flags`, `CompareFunc`, `SaturationStyle` |
 | `Gui/` | All UI code (`FilesModern.xml` Retail, `FilesClassic.xml` Classic), one sub-folder per feature; `BlizzardOverrides.lua` holds every FrameXML override, API polyfill and hook on Blizzard's frame |
-| `Data/` | Runtime data: task runner, registry (`Data.lua`), `LoadDiagnostics`, achievement cache, temporary obtainability, events, tooltips, special categories, `SavedData/` |
+| `Data/` | Runtime data: task runner, registry (`Data.lua`), `LoadDiagnostics`, achievement cache, temporary obtainability, events, tooltips, special categories |
+| `SavedVariables/` | One owner per saved variable besides the settings (`addon.SavedVariables.<Owner>`, docs/work/2026-12-07-saved-data-owners): the declared keys and their modules, the write functions, the format check at load, the test write log |
 | `DataAddons/` | All **data definitions** (achievement, category, zone, tooltip, transmog set, pet battle link, guide, build version, event, custom criteria) per expansion (`01_Vanilla/` to `12_Midnight/`): `Shared/` identical on both clients, `Retail/` and `Classic/` client-specific, `Loaders/` the post-processing that wires them into the runtime |
 | `Settings/` | The settings store (`addon.Settings`, docs/work/2026-11-25-settings-store): every setting declared once and read and written by key, two profile systems (options, filters), the account scope, the logout save; the migration runner for every saved variable (`Migrations.lua`, which replaced `Data/DataIntegrityManager.lua`) with its rename table and check; the core dropdowns' saved numbers by name (`Enum.lua`, `addon.Enum`) |
 | `Options/` | The option rows, as tables in AceConfig's shape, held by name in `options.Registry`; `Window/` maps them onto the options window's 22 feature sections and wires the window (`/kaf`, `addon.Options.Open`, the Settings > AddOns stub) |
@@ -101,9 +103,10 @@ Runtime data management.
 | `TemporaryObtainable.lua` | resolves an achievement's temporary-obtainable records to Past/Current/Future |
 | `EventData.lua` | the calendar cache, each event's next occurrence and the realm's UTC offset, which the achievement tooltip and Event reminders read |
 | `TooltipData.lua` | tooltip data |
-| `SpecialCategories.lua` | the special category matrix: Summary, Watch List, Excluded, ... |
+| `SpecialCategories.lua` | the special category matrix: Summary, Watch List, Excluded, ...; the Watch List's loading from `KrowiAF_Achievements.Watched` |
 | `SpecialCategoryAchievements.lua` | `addon.WatchAchievement`, `ExcludeAchievement`, `IncludeAchievement`, ...: adding achievements to the special categories and building their mirrored sub-category trees |
-| `SavedData/` | persistence |
+
+The saved variables themselves are kept by their owners in `SavedVariables/` (load order, 3), which `Data/SavedData/` held before 2026-12-07.
 
 The cache build, the special category trees, the task runner, the Blizzard overrides and the movable-window helpers lived in `Globals.lua` until 2026-09-19 (`docs/codebase-analysis.md`, THE UGLY §3).
 

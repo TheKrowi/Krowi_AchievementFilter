@@ -396,5 +396,12 @@ function migrations.Load()
     KrowiAF_Settings = sv.Settings or {}
     KrowiAF_Options, KrowiAF_Filters, KrowiAF_SearchOptions = sv.Options, sv.Filters, sv.SearchOptions
     addon.Settings.Load(KrowiAF_Settings)
+    -- Every owner on its saved variable, before anything reads one (SavedVariables/, docs/work/2026-12-07-saved-data-owners):
+    -- its format check, the defaults it makes and its report of keys nothing declares
+    local owners, version = addon.SavedVariables, KrowiAF_Settings.Version
+    owners.SavedData.Load(KrowiAF_SavedData, version)
+    owners.Achievements.Load(KrowiAF_Achievements, version)
+    owners.DebugTable.Load(KrowiAF_DebugTable, version)
+    owners.MapVerifier.Load(KrowiAF_MapVerifier, version)
     return result
 end

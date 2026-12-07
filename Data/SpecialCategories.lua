@@ -3,8 +3,7 @@ local data = addon.Data
 addon.SpecialCategories = {}
 local specialCategories = addon.SpecialCategories
 
--- the achievements the player excluded, by id; nil while there are none
-addon.SavedData.DeclareKey("ExcludedAchievements", "the data layer (Data/SpecialCategories.lua)")
+local savedAchievements = addon.SavedVariables.Achievements
 
 local function LoadAchievements(sourceTable, func)
     if sourceTable == nil or type(sourceTable) ~= "table" then
@@ -27,6 +26,66 @@ end
 
 function specialCategories.LoadExcludedAchievements()
     LoadAchievements(KrowiAF_SavedData.ExcludedAchievements, addon.ExcludeAchievement)
+end
+
+-- The Watch List from KrowiAF_Achievements.Watched (moved from Data/SavedData/AchievementData.lua): the account-wide
+-- watches, or this character's when the list is per character; an id the data no longer has is dropped from the file
+function specialCategories.LoadWatchedAchievements()
+    local watched = savedAchievements.Get("Watched")
+    if type(watched) ~= "table" then
+        return
+    end
+    local characterSpecific = addon.Settings.Get("categories.watchList.characterSpecific")
+    local guid = UnitGUID("player")
+    for achievementId, watch in next, watched do
+        local achievement = data.Achievements[achievementId]
+        if achievement then
+            if characterSpecific then
+                if watch[guid] then
+                    addon.WatchAchievement(achievement, false)
+                end
+            elseif watch.AccountWide then
+                addon.WatchAchievement(achievement, false)
+            end
+        else -- This is to clean up achievements that are no longer in the dataset
+            savedAchievements.DropUnknownWatched(achievementId)
+        end
+    end
+end
+
+function specialCategories.ReloadWatchedAchievements()
+    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+        addon.LoadState.StillLoading(addon.L["Still loading try again"])
+        return
+    end
+    addon.ResetWatchListCategories()
+    if addon.Gui.SelectedTab ~= nil then -- If nil, not yet loaded
+        KrowiAF_CategoriesFrame:Update(true)
+        KrowiAF_AchievementsFrame:ForceUpdate()
+    end
+
+    specialCategories.LoadWatchedAchievements()
+
+    if AchievementFrame and AchievementFrame:IsShown() then
+        addon.Gui:RefreshViewAfterPlayerLogin()
+    end
+end
+
+-- Every watch off: each watched achievement the data has
+function specialCategories.ClearWatchedAchievements()
+    for achievementId in next, savedAchievements.Get("Watched") do
+        savedAchievements.SetWatched(data.Achievements[achievementId], false)
+    end
+end
+
+-- The Watch List's Copy option: every account-wide watch also for this character, then the list again
+function specialCategories.CopyAccountWideToCharacter()
+    local characterGuid = UnitGUID("player")
+    if not characterGuid then
+        return
+    end
+    savedAchievements.CopyWatchedToCharacter(characterGuid)
+    specialCategories.ReloadWatchedAchievements()
 end
 
 -- listed: achievements already in Time Limited, which every tab's category holds alike
@@ -101,7 +160,7 @@ local specialCategoriesMatrix = { -- Order of this list is important
             category.IsWatchList = true
         end,
         LoadData = function()
-            addon.Data.SavedData.AchievementData.LoadWatchedAchievements()
+            specialCategories.LoadWatchedAchievements()
             addon.Diagnostics.Trace("Watched achievements loaded")
         end
     },

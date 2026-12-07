@@ -29,7 +29,7 @@ local function AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarn
 		name = name .. " - " .. character.Realm
 	end
 	name = name .. "|r"
-	if addon.Data.SavedData.AchievementData.IsEarnedByCharacter(guid, achievement) or (achievement.OtherFactionAchievementId and addon.Data.SavedData.AchievementData.IsEarnedByCharacter(guid, addon.Data.Achievements[achievement.OtherFactionAchievementId])) then
+	if addon.SavedVariables.Achievements.IsEarnedByCharacter(guid, achievement) or (achievement.OtherFactionAchievementId and addon.SavedVariables.Achievements.IsEarnedByCharacter(guid, addon.Data.Achievements[achievement.OtherFactionAchievementId])) then
 		if numEarnedBy < addon.Settings.Get("tooltips.earnedBy.characters") then
 			earnedBy = earnedBy == "" and name or earnedBy .. ", " .. name
 			numEarnedBy = numEarnedBy + 1
@@ -70,7 +70,7 @@ function section:Add(achievement)
 		return
 	end
 
-	local earnedByThisCharacter = addon.Data.SavedData.AchievementData.IsEarnedByCharacter(UnitGUID("player"), achievement)
+	local earnedByThisCharacter = addon.SavedVariables.Achievements.IsEarnedByCharacter(UnitGUID("player"), achievement)
 	local earnedBy, notEarnedBy = EvaluateCharacters(achievement)
 	if earnedBy ~= "" then
 		Krowi_Tooltip:AddLine(format(ACHIEVEMENT_EARNED_BY, earnedBy), nil, nil, nil, true)

@@ -13,7 +13,7 @@ local special = addon.Tests.SpecialCategories
 -- line identical to the headless run); Target the desired behaviour.
 -- The same scenarios run in game (/kaftest special) through the real option setters in Options/Layout.lua,
 -- and headlessly (.claude/tools/headless/run-tests.lua) against the real Objects/, Data/SpecialCategories.lua,
--- Data/SpecialCategoryAchievements.lua and Data/SavedData/AchievementData.lua with the frames stubbed; there
+-- Data/SpecialCategoryAchievements.lua and SavedVariables/Achievements.lua with the frames stubbed; there
 -- the rebuild is the reset-and-reload pair the option setters call, without the frame updates.
 --
 -- The fakes are three Achievement objects with ids no client has, registered in addon.Data.Achievements
@@ -137,7 +137,7 @@ local kinds = {
         Remove = function(achievement) addon.ClearWatchAchievement(achievement, false) end,
         Saved = function(achievement) return KrowiAF_Achievements.Watched[achievement.Id] ~= nil end,
         Flag = function(achievement) return achievement.IsWatched == true end,
-        Fill = function() addon.Data.SavedData.AchievementData.LoadWatchedAchievements() end
+        Fill = function() addon.SpecialCategories.LoadWatchedAchievements() end
     },
     Excluded = {
         Roots = function() return addon.SpecialCategories.Excluded end,
@@ -380,7 +380,7 @@ local function RunStep(env, kindName, step)
     elseif verb == "rebuild" then
         env.Rebuild(kindName)
     elseif verb == "reload" then
-        addon.Data.SavedData.AchievementData.ReloadWatchedAchievements()
+        addon.SpecialCategories.ReloadWatchedAchievements()
     else
         error("unknown step " .. step)
     end

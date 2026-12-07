@@ -2,7 +2,7 @@ local _, addon = ...
 addon.EventReminders.EventObserver = {}
 local eventObserver = addon.EventReminders.EventObserver
 
-addon.SavedData.DeclareKey("EventObservations", "Event reminders (Features/EventReminders/Data/EventObserver.lua)")
+addon.SavedVariables.SavedData.DeclareKey("EventObservations", "Features/EventReminders/Data/EventObserver.lua")
 
 -- What the addon learns from the POIs it sees (docs/work/2026-10-21-fixed-event-schedules): every 300 s it reads the
 -- seconds left of the POIs of the families marked Observe in KrowiAF.EventSchedules, a number per POI. When one appears,

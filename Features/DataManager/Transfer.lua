@@ -114,7 +114,7 @@ function dataManager.ImportCharacter(text, replace)
         data.Character.Name = data.Character.Name or name
         data.Character.Realm = data.Character.Realm or realm
     end
-    local achievementData = addon.Data.SavedData.AchievementData
+    local achievementData = addon.SavedVariables.Achievements
     -- Only whether it is account-wide comes from the game; the rest from the export
     local function IsAccountWide(id)
         local flags = select(9, addon.GetAchievementInfo(id))

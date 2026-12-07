@@ -73,7 +73,7 @@ end
 
 -- say: true from the option's own setter, so a toggle in the load's first seconds says so
 local function DrawWatchListSubCategories(say)
-    DrawSubCategories(addon.ResetWatchListCategories, addon.Data.SavedData.AchievementData.LoadWatchedAchievements, say and addon.L["Watch List"])
+    DrawSubCategories(addon.ResetWatchListCategories, addon.SpecialCategories.LoadWatchedAchievements, say and addon.L["Watch List"])
 end
 
 local function DrawExcludedSubCategories(say)
@@ -94,7 +94,7 @@ local function WatchListClearAllFunc()
         KrowiAF_CategoriesFrame:Update(true)
         KrowiAF_AchievementsFrame:ForceUpdate()
     end
-    addon.Data.SavedData.AchievementData:ClearWatchedAchievements()
+    addon.SpecialCategories.ClearWatchedAchievements()
 end
 
 local function InjectDynamicFixedWatchListOptions()
@@ -144,7 +144,7 @@ local function InjectDynamicFixedWatchListOptions()
         desc = addon.L["Character Specific Desc"]:K_ReplaceVars(addon.L["Watch List"]):KAF_AddDefaultValueText("categories.watchList.characterSpecific"),
         set = function (_, value)
             addon.Settings.Set("categories.watchList.characterSpecific", value)
-            addon.Data.SavedData.AchievementData.ReloadWatchedAchievements()
+            addon.SpecialCategories.ReloadWatchedAchievements()
         end
     }))
     addon.InjectOptions:AddTable("Layout.args.AdjustableCategories.args.WatchList.args", "Blank3", {
@@ -154,7 +154,7 @@ local function InjectDynamicFixedWatchListOptions()
         order = OrderPP(), type = "execute", width = AdjustedWidth(),
         name = addon.L["Copy Account Wide to Character"],
         desc = addon.L["Copy Account Wide to Character Desc"]:K_ReplaceVars(addon.L["Watch List"]),
-        func = addon.Data.SavedData.AchievementData.CopyAccountWideToCharacter,
+        func = addon.SpecialCategories.CopyAccountWideToCharacter,
         disabled = function() return not addon.Settings.Get("categories.watchList.characterSpecific"); end
     })
 end

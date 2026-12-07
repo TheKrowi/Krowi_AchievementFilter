@@ -29,6 +29,7 @@
 Libs\Files.xml
 
 Settings\Files.xml
+SavedVariables\Files.xml
 
 Api\Files.xml
 

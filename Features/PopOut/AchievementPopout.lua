@@ -6,10 +6,10 @@ local achievementPopout = addon.Gui.AchievementPopout
 
 -- the open pop-outs, the last place and two debug logs; declared while the file loads, so they stay known while the
 -- feature is off
-addon.SavedData.DeclareKey("AchievementPopouts", "Pop Out (Features/PopOut/AchievementPopout.lua)")
-addon.SavedData.DeclareKey("LastPopoutPosition", "Pop Out (Features/PopOut/AchievementPopout.lua)")
-addon.SavedData.DeclareKey("PopoutHideDebug", "Pop Out (Features/PopOut/AchievementPopout.lua)")
-addon.SavedData.DeclareKey("PopoutLifecycleLog", "Pop Out (Features/PopOut/AchievementPopout.lua)")
+addon.SavedVariables.SavedData.DeclareKey("AchievementPopouts", "Features/PopOut/AchievementPopout.lua")
+addon.SavedVariables.SavedData.DeclareKey("LastPopoutPosition", "Features/PopOut/AchievementPopout.lua")
+addon.SavedVariables.SavedData.DeclareKey("PopoutHideDebug", "Features/PopOut/AchievementPopout.lua")
+addon.SavedVariables.SavedData.DeclareKey("PopoutLifecycleLog", "Features/PopOut/AchievementPopout.lua")
 
 -- Cross-session forensic log for the "AchievementPopouts randomly empty" bug - describes state
 -- rather than dumping full saved data, and is capped so it can't grow the SavedVariables file forever

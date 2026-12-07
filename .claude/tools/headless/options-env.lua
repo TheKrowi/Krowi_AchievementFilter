@@ -411,9 +411,9 @@ local function New(root, client, opts)
     if opts.Profile then
         rawset(env, "KrowiAF_Options", { profileKeys = { ["Player - Realm"] = "Default" }, profiles = { Default = opts.Profile } })
     end
-    -- The saved variables' migrations and the settings store on their result, first (Settings/Migrations.lua)
+    -- The saved variables' migrations, the settings store on their result and each saved variable's owner, first
+    -- (Settings/Migrations.lua, SavedVariables/)
     Step("Settings.Migrations.Load", function() addon.Settings.Migrations.Load() end)
-    if addon.SavedData then Step("SavedData.Load", function() addon.SavedData.Load() end) end
     Step("Diagnostics.Load", function() addon.Diagnostics.Load() end)
     Step("LoadTabs", function() KrowiAF.LoadTabs() end)
     Step("SpecialCategories.InjectDynamicOptions", function() addon.SpecialCategories.InjectDynamicOptions() end)
@@ -488,6 +488,23 @@ local function New(root, client, opts)
     -- never registered
     function ctx.Logout()
         addon.Settings.Save()
+    end
+
+    -- The test write check (Tests/SavedWrites.lua, the file the game's runner loads) from the end of the boot on: the
+    -- run loop of run-tests.lua checks every boot a suite made once the suite is done (ctx.CheckWrites), so a change to a
+    -- saved variable that no owner write names fails that suite. KrowiAF_HeadlessBoots is the run loop's list
+    local writesChunk = loadstring(readFile(root .. "/Tests/SavedWrites.lua") or "", "@Tests/SavedWrites.lua")
+    if writesChunk and addon.SavedVariables then
+        setfenv(writesChunk, env)
+        writesChunk("Krowi_AchievementFilter", addon)
+        ctx.WriteSession = addon.SavedWrites.Start()
+        function ctx.CheckWrites()
+            local session = ctx.WriteSession
+            ctx.WriteSession = nil
+            return session and addon.SavedWrites.Check(session)
+        end
+        local boots = rawget(_G, "KrowiAF_HeadlessBoots")
+        if boots then boots[#boots + 1] = ctx end
     end
     return ctx
 end
