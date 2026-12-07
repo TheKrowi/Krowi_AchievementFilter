@@ -94,7 +94,7 @@ Today about 125 lines in 30 files read or write the table directly. The question
 
 Recommendation: 1. It stops the problem from growing now at almost no client time, and leaves the conversions to the areas that reshape their keys anyway.
 
-Answer: _(open)_
+Answer: option 1 (Krowi, 2026-12-07: "Yes, option 1").
 
 ### Decision 3: the retired keys (decided by the session)
 
