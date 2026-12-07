@@ -1,7 +1,7 @@
 # Brief: one owner per saved variable, and a leaner saved file
 Asked by Krowi (maintainer), 2026-12-07, on a voice call in the session that made the data inventory (branch `analysis/2026-12-07-data-inventory`) and the data-load benchmark (spike branch `spike/2026-12-07-data-load-bench`, never merged; its `docs/work/2026-12-07-data-load-bench/plan.md` holds every measurement quoted here). Builds on [#511](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/511) (an owner for `KrowiAF_SavedData`) and [#508](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/508) (the migrations as one ordered list).
 Source: idea.
-Status: draft
+Status: signed (Krowi, 2026-12-07: "Signed.")
 
 ## What you want and why
 
