@@ -3635,7 +3635,12 @@ end
 -- covers the hold). The achievements of Siege on Dragonbane Keep's categories read as earned, so a lane is complete.
 -- The scheduler's names come from the suite's model (options-env.lua stubs them out for the options), so its file runs
 -- again. The off boot runs entry-points-off alone; the on boot every other scenario.
-local function TimelineFrameModel(env)
+-- Events and script errors as the game has them (docs/work/2026-12-07-timeline-vignettes-mists): RegisterEvent and
+-- UnregisterEvent raise the game's message for an event the client does not know, and Show and Hide run the frame's
+-- script protected, as the game hands a script's error to the error handler and goes on; the errors are kept in
+-- scriptErrors, which the suite reports.
+local retailOnlyEvents = { VIGNETTES_UPDATED = true } -- Mists' 5.5.x API docs list no vignette event
+local function TimelineFrameModel(env, isRetail, scriptErrors)
     local Frame = {}
     local mt = { __index = Frame }
     local ui
@@ -3652,8 +3657,20 @@ local function TimelineFrameModel(env)
         "RegisterForDrag", "SetTitle", "SetPortraitToAsset", "SetJustifyH", "SetWordWrap", "SetShadowOffset", "SetAllPoints",
         "EnableMouseWheel", "SetColorTexture", "SetTexture", "SetTexCoord", "SetAtlas", "SetDesaturated", "SetAlpha",
         "RegisterForClicks", "SetResizeBounds", "StartMoving", "StopMovingOrSizing", "SetHighlightTexture", "SetNormalTexture",
-        "SetPushedTexture", "AddMaskTexture", "RemoveMaskTexture", "SetBlendMode", "SetUserPlaced", "Raise", "RegisterEvent", "UnregisterEvent" }) do
+        "SetPushedTexture", "AddMaskTexture", "RemoveMaskTexture", "SetBlendMode", "SetUserPlaced", "Raise" }) do
         Frame[method] = noop
+    end
+    function Frame:RegisterEvent(event)
+        if retailOnlyEvents[event] and not isRetail then error(('Attempt to register unknown event "%s"'):format(event), 2) end
+    end
+    function Frame:UnregisterEvent(event)
+        if retailOnlyEvents[event] and not isRetail then error(('Attempt to unregister unknown event "%s"'):format(event), 2) end
+    end
+    local function RunScript(self, kind)
+        local script = self._scripts[kind]
+        if not script then return end
+        local ok, err = pcall(script, self)
+        if not ok then scriptErrors[#scriptErrors + 1] = tostring(err) end
     end
     function Frame:SetSize(w, h) self._w, self._h = w, h end
     function Frame:SetWidth(w) self._w = w end
@@ -3700,12 +3717,12 @@ local function TimelineFrameModel(env)
     function Frame:Show()
         local was = self._shown
         self._shown = true
-        if not was and self._scripts.OnShow then self._scripts.OnShow(self) end
+        if not was then RunScript(self, "OnShow") end
     end
     function Frame:Hide()
         local was = self._shown
         self._shown = false
-        if was and self._scripts.OnHide then self._scripts.OnHide(self) end
+        if was then RunScript(self, "OnHide") end
     end
     function Frame:SetShown(shown) if shown then self:Show() else self:Hide() end end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
@@ -3743,7 +3760,8 @@ suites.timeline = function(c)
             results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/load-error: FAIL %s"):format(state, err) }
         end
         local env, addon = ctx.env, ctx.addon
-        local New = TimelineFrameModel(env)
+        local scriptErrors = {}
+        local New = TimelineFrameModel(env, c.isRetail, scriptErrors)
         local owner
         env.GameTooltip = {
             SetOwner = function(_, frame) owner = frame end, IsOwned = function(_, frame) return owner == frame end,
@@ -3811,6 +3829,14 @@ suites.timeline = function(c)
                 if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
             end
         end
+        -- the game's live-lua-errors step, which BugGrabber feeds there
+        local seen, distinct = {}, {}
+        for _, err in ipairs(scriptErrors) do
+            local text = err:gsub("^.-:%d+: ", "")
+            if not seen[text] then seen[text] = true distinct[#distinct + 1] = text end
+        end
+        observations[#observations + 1] = ("%s: script errors: %s"):format(state, #scriptErrors == 0 and "none"
+            or ("%d (%s)"):format(#scriptErrors, table.concat(distinct, "; ")))
     end
     return results, "Tests/Timeline.lua", observations
 end
