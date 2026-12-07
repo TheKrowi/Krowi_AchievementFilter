@@ -15,7 +15,7 @@ The outcome you want: every key of `KrowiAF_SavedData` has one declared owner, w
 
 ### The keys and their owners
 
-What today's code writes (`grep` plus the two aliases), and where each key belongs. "Files" counts the non-test files that name it.
+What today's code writes (`Find-Symbol.ps1 KrowiAF_SavedData` and a sweep for bare references, which found the two aliases), and where each key belongs. "Files" counts the non-test files that name it.
 
 | Key | Files | What it holds | Owner |
 |---|---|---|---|
@@ -41,14 +41,15 @@ For the recommended options; a different answer changes this list before the sig
 1. **One owner declares every key.** A new file, `Settings/SavedData.lua`, loaded right after the settings store, holds the account table's owner: each key declared once with its owner, the migration runner's keys and the retired keys listed. A feature declares its own keys while its files load, not in `Start`, so a switched-off feature's data is still known. Shown by a headless scenario: the declared keys equal the 17 the code writes, and Event reminders' and Pop Out's keys are declared with both features off.
 2. **A lint rule keeps it so.** `saved-data`, modelled on `settings-direct` and `settings-keys`:
    - no `KrowiAF_SavedData` outside the owner, `Settings/Migrations.lua` (which works on raw tables by design), `Tests/` and `.claude/`;
-   - every key named through the owner is declared, every declared key is used;
-   - today's direct accesses are listed in `.claude/tools/Check-Repo.ignore`, one entry per file and key, so a new key in an old file fails too.
+   - every key named through the owner is declared; every declared key has an owner use or an ignore entry;
+   - today's direct accesses are listed in `.claude/tools/Check-Repo.ignore`, one entry per file and key, so a new `KrowiAF_SavedData.<key>` in an old file fails too;
+   - the bare references, where no key is written next to the name, are entries of their own: the two lazy creations (`Api/TabDataApi.lua:166`, `BrowsingHistory.lua:10`), the Pop Out's aliases (`AchievementPopout.lua:10`, `:27`) and the event watcher's (`EventObserver.lua:229`). A key added through one of them escapes the rule, as `PopoutLifecycleLog` did; the debug report (3) is the backstop for that.
 
-   Shown by the rule passing on the tree and failing on a planted access (run in the scratchpad, not committed), and by its line in `.claude/tools/README.md`.
+   The owner's accessor ships now with its tests and no callers; the first conversion is its first caller. Shown by the rule passing on the tree and failing on a planted access (run in the scratchpad, not committed), and by its line in `.claude/tools/README.md`.
 3. **A key nobody declared is reported, never deleted.** With debug info on, the load prints each undeclared top-level key once. Shown by a headless scenario on a saved table holding `Characters`: the log names it, and the key is still there after the logout save. Deleting needs a numbered migration (decision 3).
-4. **The player notices nothing.** No access changes its behaviour in this step.
-   - Headless: a boot and logout save on a model of the census' 17 keys leaves the same keys with the same values (`store` or `settings` suite, Retail and Classic).
-   - In game, Retail and Mists: deploy, `/reload`, `Read-GameErrors.ps1` shows no new row, and the census script gives the same top-level key set before and after.
+4. **The player notices nothing.** No access changes its behaviour in this step. Today's code already changes the table at every load (`BrowsingHistory.lua:11` drops its key, the Pop Out's log adds a line, the shown-lists are pruned, migration 1 clears an unmigrated file), so the proofs compare `main` with the branch, not before with after:
+   - Headless: the same saved input, a model of the census' keys, booted and logout-saved on `main` and on the branch gives the same table (Retail and Classic).
+   - In game, Retail and Mists, the same character: a `/reload` on the `main` build and then on the branch build gives the same top-level key set (the census script, counts only), and `Read-GameErrors.ps1` shows no new row.
 5. **The docs follow:** the `saved-data` rule in `.claude/tools/README.md`; the *Saved variables* section of `CLAUDE.md` gets one line naming the owner; `docs/architecture.md`'s load order names the new file; the deep dive's finding gets a row in `docs/codebase-analysis.md` with its status, and the grandfathered files a backlog line for the rebuild areas.
 6. **Checks:** `Check-Repo.ps1` (whole tree, since the rule is new) clean; the headless suites the change can reach, green on Retail and Classic (`store`, `settings`, `features`); `/code-review` findings fixed or listed in the PR.
 
@@ -101,7 +102,7 @@ Answer: _(open)_
 
 ### Mechanics (decided by the session)
 
-- **The table is created in one place:** the owner's load at `ADDON_LOADED`, right after the migrations, before the tab registry's and the features' first use. Every session already creates it at that point today (`KrowiAF.RegisterTabDataOptions` runs at `ADDON_LOADED` for every player), so no file changes shape.
+- **Where the table is created:** the owner's load at `ADDON_LOADED`, right after the migrations, before the tab registry's and the features' first use. Every session already creates it at that point today (`KrowiAF.RegisterTabDataOptions` runs at `ADDON_LOADED` for every player), so no file changes shape. The two lazy creations (`Api/TabDataApi.lua:166`, `BrowsingHistory.lua:10`) stay, since suites that load one module without a whole boot rely on them; each goes when its file converts.
 - **The owner hands out the live table, it does not wrap each read.** `CharacterList[guid].Ignore` is read per achievement while the login cache is built (`Data/AchievementCache.lua:72`, `Data/SavedData/AchievementData.lua:71,79`) and iterated on every tooltip hover. A getter per read would add a call on a hot path and would be a layer that only renames (`CLAUDE.md`, *Call the game directly*). Callers fetch the table once per operation, never across a `Set` that replaces it (`ExcludedAchievements` is cleared by setting it to nil).
 - **A key absent today stays absent** until the moment today's code writes it: the owner does not create declared tables up front (the excluded list and the Pop Out's position are nil until first used, and the tests check that).
 - **Tests are exempt from the rule**, as from `feature-boundary`: the in-game suites and the headless runner set and inspect the global directly to build their states (about 20 places in `run-tests.lua`).
@@ -109,7 +110,7 @@ Answer: _(open)_
 
 ## Rollout
 
-1. Branch `feature/2026-12-07-saveddata-owner` (this one), `plan.md` from the signed brief.
+1. Branch `feature/2026-12-07-saveddata-owner` (this one), built in a kit worktree (`New-Worktree.ps1`): the worktree this brief was drafted in has no `Libs/`, so the headless pipeline cannot run there. `plan.md` from the signed brief.
 2. The owner file, the declarations, the debug report of undeclared keys, the headless scenarios.
 3. The `saved-data` rule, its ignore entries, the docs.
 4. Checks: `Check-Repo.ps1`, the headless suites, `/code-review`.
@@ -144,13 +145,14 @@ No release gate: nothing a player sees changes, so no changelog line.
 - A grandfathered file is converted when its area is rebuilt (decision 2): the ignore list shows what is left, nothing forces the pace.
 - A key is deleted only by a numbered migration: the owner never deletes, but nothing stops a future file under `Settings/` from doing so; review checks it.
 - Callers do not keep the table across a `Set` that replaces it: a review checks it.
+- A key added through one of the grandfathered bare references is not caught by the lint rule; only the debug report shows it, and only to someone with debug info on.
 
 ## Needs you
 
 - The signature, after decisions 1 and 2.
 - Nothing after that unless a client start falls in a time you were at the PC (the kit's 5-minute rule): then one question before the in-game `/reload` runs.
 
-The signature covers: the branch and its pushes, the files above, the headless and in-game runs named, the PR and its merge, and the worktree's removal after.
+The signature covers: the branch and its pushes, the files above, the headless and in-game runs named, the PR and its merge, and the worktree's removal after. It also approves the harness part of the build plan (the kit's rule for harness work): the `saved-data` lint rule in `.claude/tools/Check-Repo.ps1`, its entries in `Check-Repo.ignore`, its line in `.claude/tools/README.md` and the one line in `CLAUDE.md`, exactly as Done when 2 and 5 describe them.
 
 ## Out of scope
 
