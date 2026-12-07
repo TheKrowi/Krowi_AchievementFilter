@@ -5748,9 +5748,10 @@ local ownersScenarios = {
         Recorded = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={}} CharacterList={}]==],
         Target = [==[KrowiAF_Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={}} CharacterList={}]==]},
     -- per owner, the keys it declares, Event reminders and the Pop Out switched off (a feature declares its keys while
-    -- its files load, so a switched-off feature's data is still known); Legacy names the three old variables
+    -- its files load, so a switched-off feature's data is still known); Legacy names the three old variables. Stage 3:
+    -- LastCompleted, the four reminder lists and the two Pop Out logs no longer saved, the registry's counter declared
     {Name = "owners-declared", Recorded = "Achievements=Completed,LastCompleted,NotCompleted,Watched DebugTable=Pictures,PicturesRestore,PicturesRestoreProfile,TaintDiagnostics,TestRequest,Tests,Where Legacy=KrowiAF_Filters,KrowiAF_Options,KrowiAF_SearchOptions MapVerifier=Comments,Cursor,Expansions,Links,Maps,NameOverrides,ParentOverrides,RangeEnd,RangeStart SavedData=AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown",
-        Target = "Achievements=Completed,LastCompleted,NotCompleted,Watched DebugTable=Pictures,PicturesRestore,PicturesRestoreProfile,TaintDiagnostics,TestRequest,Tests,Where Legacy=KrowiAF_Filters,KrowiAF_Options,KrowiAF_SearchOptions MapVerifier=Comments,Cursor,Expansions,Links,Maps,NameOverrides,ParentOverrides,RangeEnd,RangeStart SavedData=AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown"},
+        Target = "Achievements=Completed,NotCompleted,Watched DebugTable=Pictures,PicturesRestore,PicturesRestoreProfile,TaintDiagnostics,TestRequest,Tests,Where Legacy=KrowiAF_Filters,KrowiAF_Options,KrowiAF_SearchOptions MapVerifier=Comments,Cursor,Expansions,Links,Maps,NameOverrides,ParentOverrides,RangeEnd,RangeStart SavedData=AchievementPopouts,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,NextCharacterId,OptionsWindow,RememberLastPosition,TabKeys,Tabs"},
     -- the debug report's lines on the census file: keys nothing declares and retired keys still saved, per owner; the
     -- logout leaves them all in place (deleting is a numbered migration's job)
     {Name = "owners-log", Recorded = "DebugTable=[debug table: retired keys still saved: jsonString] SavedData=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] kept=yes",
@@ -5926,6 +5927,413 @@ suites.owners = function(c)
         local targetMet = got == scenario.Target
         results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
             Line = ("owners/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- The saved-file conversion (docs/work/2026-12-07-saved-data-owners, stage 3; Settings/Conversion.lua, migration 4):
+-- headless only. Whole-addon boots on census-shaped files (the logout's result), forced failures at each step of the
+-- conversion, the conversion's own round trip on synthetic and generated broken files, the character registry and the
+-- Data Manager's exchange format on the new shape, the format versions and /kafwhere clear.
+local conversionScenarios = {
+    -- the census file booted and saved: KrowiAF_Achievements by character id, LastCompleted gone, the registry, the
+    -- versions stamped, the dropped keys gone; Player-1-0000000B is in NotCompleted only (an orphan), so it goes
+    {Name = "convert-census",
+        Recorded = [==[Achievements={Completed={[6]={EarnedBy={["Player-1-0000000A"]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},LastCompleted={["Player-1-0000000A"]={[1]=6}},NotCompleted={[8]={["Player-1-0000000A"]={},["Player-1-0000000B"]={[1]=3,[2]=1}}},Watched={[6]={AccountWide=true},[8]={["Player-1-0000000A"]=true}}} CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Name="Alt",Points=120,Realm="Realm"}} next=nil versions=nil/nil/nil/nil settings=3 dropped=ActiveEventChatMessagesShown,ActiveEventPopUpsShown,Characters,PopoutHideDebug,PopoutLifecycleLog,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown standins=none line=no]==],
+        Target = [==[Achievements={Completed={[6]={EarnedBy={[1]=1767225600},FirstCompletedOn=1767225600},[7]={FirstCompletedOn=1767225600,IsAccountWide=true}},NotCompleted={[8]={[1]=true}},Version=2,Watched={[6]={AccountWide=true},[8]={[1]=true}}} CharacterList={["Player-1-0000000A"]={Class="MAGE",Faction=1,Id=1,Name="Alt",Points=120,Realm="Realm"}} next=2 versions=1/2/1/1 settings=4 dropped= standins=none line=no]==]},
+    -- a first install: both made at the current version, no stand-ins, no line
+    {Name = "convert-first-install", Recorded = "versions=nil/nil/nil/nil settings=3 standins=none line=no",
+        Target = "versions=1/2/nil/nil settings=4 standins=none line=no"},
+    -- a file whose migration 1 failed under this version and waits for the next update: migration 4 never runs; the
+    -- cross-character data stands in (nothing read from or written to the old shape), only the settings line
+    {Name = "convert-migration1-waiting", Recorded = "unchanged=yes settings=nil standins=none line=no settingsLine=yes",
+        Target = "unchanged=yes settings=nil standins=Achievements,SavedData.CharacterList line=no settingsLine=yes"},
+    -- a forced failure at each step: the converted keys unchanged byte for byte after the logout, the line, the stand-ins,
+    -- the logged-in character's records written and read on the stand-ins, the failure recorded for the retry
+    {Name = "convert-fails-at-build", Recorded = "unchanged=no settings=3 standins=none line=no player=ok failed=nil",
+        Target = "unchanged=yes settings=3 standins=Achievements,SavedData.CharacterList line=yes player=ok failed=4"},
+    {Name = "convert-fails-at-compare", Recorded = "unchanged=no settings=3 standins=none line=no player=ok failed=nil",
+        Target = "unchanged=yes settings=3 standins=Achievements,SavedData.CharacterList line=yes player=ok failed=4"},
+    {Name = "convert-fails-at-place", Recorded = "unchanged=no settings=3 standins=none line=no player=ok failed=nil",
+        Target = "unchanged=yes settings=3 standins=Achievements,SavedData.CharacterList line=yes player=ok failed=4"},
+    -- the failure, then a load with the fault gone converts and clears the failure record
+    {Name = "convert-retries", Recorded = "first=3/no second=3/no failed=nil", Target = "first=3/yes second=4/no failed=nil"},
+    -- the stand-in Watch List while the conversion fails (Open questions 10): the account-wide watches and the logged-in
+    -- character's, read from the old shape; nothing of them saved
+    {Name = "convert-failed-watchlist", Recorded = "watched=old", Target = "watched=6:AccountWide,9:player unchanged=yes"},
+    -- the conversion's own round trip: converted, converted back and compared entry by entry, empty and absent kept apart
+    {Name = "convert-roundtrip-synthetic", Recorded = "no conversion",
+        Target = "classic=ok empty=ok missing-keys=ok pre-migration-1=ok strings=ok skipped=4 many=ok characters=120 orphans=ok dropped=3"},
+    -- generated broken data: never raises, every planted entry reported as skipped, the rest equal
+    {Name = "convert-roundtrip-broken", Recorded = "no conversion", Target = "variants=200 raised=0 unreported=0 differ=0"},
+    -- the registry: a new character gets the next id; a deleted one leaves no entry and moves no other id; an import of
+    -- a known character keeps its id, of a new one takes the next
+    {Name = "registry-add", Recorded = "id=nil next=nil others=nil", Target = "id=3 next=4 others=1,2"},
+    {Name = "registry-delete", Recorded = "others=nil left=1", Target = "others=2 left=0"},
+    {Name = "registry-import-known", Recorded = "id=nil->nil next=nil", Target = "id=2->2 next=3"},
+    {Name = "registry-import-new", Recorded = "id=nil next=nil", Target = "id=3 next=4"},
+    -- the Data Manager's exchange format (Done when 11): an export as main writes it imports and exports again equal,
+    -- decoded, the lists sorted by id; the record goes out without its Id
+    {Name = "export-unchanged", Recorded = "equal=yes id=no", Target = "equal=yes id=no"},
+    -- the format version per owner (Done when 8): stamped by the conversion; an owner whose own version is below the one
+    -- it reads stands in (SavedData only for the converted keys), a newer one detaches
+    {Name = "format-versions", Recorded = "stamped=nil/nil/nil/nil unconverted=live/live newer=detached/detached",
+        Target = "stamped=1/2/1/1 unconverted=CharacterList/Achievements newer=detached/detached"},
+    -- /kafwhere clear empties Where in debug mode only
+    {Name = "kafwhere-clear", Recorded = "off=1 on=2", Target = "off=1 on=0"},
+}
+
+suites.conversion = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local main, alt, third = "Player-1-0000000A", "Player-1-0000000B", "Player-1-0000000C"
+    local earned = 1767225600
+    local function Boot(saved, fault)
+        local ctx = optionsEnv.New(root, c.client, { SavedVariables = saved, BeforeLoad = fault and function(_, addon)
+            local conversion = addon.Settings and addon.Settings.Conversion
+            if conversion then conversion.Fault = fault end
+        end })
+        assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
+        return ctx
+    end
+    -- CensusAll with alt in the registry too (two characters, ids 1 and 2 once converted)
+    local function TwoCharacters()
+        local saved = CensusAll()
+        saved.KrowiAF_SavedData.CharacterList[alt] = { Name = "Second", Realm = "Realm", Class = "PRIEST", Faction = 2, Points = 10 }
+        saved.KrowiAF_Achievements.Completed[6].EarnedBy[alt] = earned
+        saved.KrowiAF_Achievements.Watched[8][alt] = true
+        return saved
+    end
+    local function Raw(ctx, name) return rawget(ctx.env, name) end
+    local function Versions(ctx)
+        local parts = {}
+        for _, name in ipairs({ "KrowiAF_SavedData", "KrowiAF_Achievements", "KrowiAF_DebugTable", "KrowiAF_MapVerifier" }) do
+            local t = Raw(ctx, name)
+            parts[#parts + 1] = tostring(type(t) == "table" and t.Version or nil)
+        end
+        return table.concat(parts, "/")
+    end
+    local function SettingsVersion(ctx)
+        local settings = Raw(ctx, "KrowiAF_Settings")
+        return tostring(type(settings) == "table" and settings.Version or nil)
+    end
+    -- which owners stand in: a detached owner, or SavedData's converted keys
+    local function StandIns(ctx)
+        local owners, names = ctx.addon.SavedVariables, {}
+        if owners.Achievements.Detached then names[#names + 1] = "Achievements" end
+        if owners.SavedData.Unconverted then names[#names + 1] = "SavedData.CharacterList" end
+        return #names > 0 and table.concat(names, ",") or "none"
+    end
+    local function Line(ctx)
+        local migrations = ctx.addon.Settings.Migrations
+        return migrations.ConversionFailed and "yes" or "no"
+    end
+    local function Failed(ctx)
+        local settings = Raw(ctx, "KrowiAF_Settings")
+        local failed = type(settings) == "table" and settings.MigrationFailed
+        return tostring(type(failed) == "table" and failed.Step or nil)
+    end
+    -- the logged-in character's records through the owners: made, read back, no error
+    local function Player(ctx)
+        local owners = ctx.addon.SavedVariables
+        local ok = pcall(function()
+            owners.SavedData.Upsert("Player-1-00000001")
+            owners.Achievements.SetNotEarnedBy("Player-1-00000001", 8, false, false)
+            owners.Achievements.SetEarnedBy("Player-1-00000001", 6, false, true, 26, 1, 1)
+            assert(owners.Achievements.IsEarnedByCharacter("Player-1-00000001", { Id = 6 }))
+        end)
+        return ok and "ok" or "error"
+    end
+    local function Converted(ctx)
+        return Compact(Raw(ctx, "KrowiAF_Achievements")) .. " " .. Compact(Raw(ctx, "KrowiAF_SavedData").CharacterList)
+    end
+    local function FailedBoot(fault)
+        local saved = CensusAll()
+        local before = Compact(saved.KrowiAF_Achievements) .. " " .. Compact(saved.KrowiAF_SavedData.CharacterList)
+        local ctx = Boot(saved, fault)
+        ctx.CheckWrites() -- a stand-in boot: the write check's copy is of the old tables
+        local player = Player(ctx)
+        ctx.Logout()
+        local unchanged = Converted(ctx) == before
+        return ("unchanged=%s settings=%s standins=%s line=%s player=%s failed=%s"):format(unchanged and "yes" or "no",
+            SettingsVersion(ctx), StandIns(ctx), Line(ctx), player, Failed(ctx))
+    end
+    local dropKeys = { "ActiveEventChatMessagesShown", "ActiveEventPopUpsShown", "Characters", "BrowsingHistory", "PopoutHideDebug",
+        "PopoutLifecycleLog", "UpcomingCalendarEventChatMessagesShown", "UpcomingCalendarEventPopUpsShown" }
+    local function Dropped(savedData)
+        local present = {}
+        for _, key in ipairs(dropKeys) do
+            if savedData[key] ~= nil then present[#present + 1] = key end
+        end
+        table.sort(present)
+        return table.concat(present, ",")
+    end
+    local function Conversion(ctx) return ctx.addon.Settings.Conversion end
+    local function Deep(a, b)
+        if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+        for k, v in next, a do if not Deep(v, b[k]) then return false end end
+        for k in next, b do if a[k] == nil then return false end end
+        return true
+    end
+    -- An export as main writes it, through the real LibSerialize and LibDeflate
+    local function ExportText(ctx, data) return ctx.addon.DataManager.EncodeCharacter(data) end
+    -- the real serializers (the boot leaves them out) and the game's achievement info: nothing earned, none account-wide
+    local function Importable(ctx)
+        ctx.addon.GetAchievementInfo = function(id) return id, "Achievement " .. id, 10, false, 1, 1, 26, "", 0 end
+        rawset(ctx.env, "date", os.date)
+        rawset(ctx.env, "bit", { band = function(a, b) return (a % (2 * b) >= b) and b or 0 end })
+        rawset(ctx.env, "ACHIEVEMENT_FLAGS_ACCOUNT", 0x20000)
+        for _, file in ipairs({ "Libs/LibDeflate/LibDeflate.lua", "Libs/LibSerialize/LibSerialize.lua" }) do
+            local chunk = assert(loadfile(root .. "/" .. file))
+            setfenv(chunk, ctx.env)
+            chunk()
+        end
+    end
+
+    local reads = {
+        ["convert-census"] = function()
+            local ctx = Boot(CensusAll())
+            ctx.Logout()
+            local savedData = Raw(ctx, "KrowiAF_SavedData")
+            return ("Achievements=%s CharacterList=%s next=%s versions=%s settings=%s dropped=%s standins=%s line=%s"):format(
+                Compact(Raw(ctx, "KrowiAF_Achievements")), Compact(savedData.CharacterList), tostring(savedData.NextCharacterId),
+                Versions(ctx), SettingsVersion(ctx), Dropped(savedData), StandIns(ctx), Line(ctx))
+        end,
+        ["convert-first-install"] = function()
+            local ctx = Boot({})
+            ctx.Logout()
+            return ("versions=%s settings=%s standins=%s line=%s"):format(Versions(ctx), SettingsVersion(ctx), StandIns(ctx), Line(ctx))
+        end,
+        ["convert-migration1-waiting"] = function()
+            local saved = CensusAll()
+            local version = optionsEnv.New(root, c.client, {}).addon.Metadata.Version
+            saved.KrowiAF_Settings = { MigrationFailed = { AddonVersion = version, Paths = {}, Touched = {} } }
+            local before = Compact(saved.KrowiAF_Achievements) .. " " .. Compact(saved.KrowiAF_SavedData.CharacterList)
+            local ctx = Boot(saved)
+            ctx.CheckWrites()
+            ctx.Logout()
+            return ("unchanged=%s settings=%s standins=%s line=%s settingsLine=%s"):format(Converted(ctx) == before and "yes" or "no",
+                SettingsVersion(ctx), StandIns(ctx), Line(ctx), ctx.addon.Settings.Migrations.Failed and "yes" or "no")
+        end,
+        ["convert-fails-at-build"] = function() return FailedBoot("build") end,
+        ["convert-fails-at-compare"] = function() return FailedBoot("compare") end,
+        ["convert-fails-at-place"] = function() return FailedBoot("place") end,
+        ["convert-retries"] = function()
+            local first = Boot(CensusAll(), "build")
+            first.CheckWrites()
+            first.Logout()
+            local saved = {}
+            for _, name in ipairs(savedVariableNames) do saved[name] = Raw(first, name) end
+            local firstState = SettingsVersion(first) .. "/" .. Line(first)
+            local second = Boot(saved)
+            second.Logout()
+            return ("first=%s second=%s/%s failed=%s"):format(firstState, SettingsVersion(second), Line(second), Failed(second))
+        end,
+        ["convert-failed-watchlist"] = function()
+            local saved = CensusAll()
+            saved.KrowiAF_Achievements.Watched[9] = { ["Player-1-00000001"] = true }
+            local before = Compact(saved.KrowiAF_Achievements.Watched)
+            local ctx = Boot(saved, "build")
+            ctx.CheckWrites()
+            local owners = ctx.addon.SavedVariables
+            if not owners.Achievements.Detached then return "watched=old" end
+            local watched, parts = owners.Achievements.Get("Watched"), {}
+            local playerId = owners.SavedData.IdOf("Player-1-00000001")
+            for id, entry in pairs(watched) do
+                for key in pairs(entry) do parts[#parts + 1] = id .. ":" .. (key == playerId and "player" or tostring(key)) end
+            end
+            table.sort(parts)
+            ctx.Logout()
+            return ("watched=%s unchanged=%s"):format(table.concat(parts, ","), Compact(Raw(ctx, "KrowiAF_Achievements").Watched) == before and "yes" or "no")
+        end,
+        ["convert-roundtrip-synthetic"] = function()
+            local ctx = Boot({})
+            ctx.CheckWrites()
+            local conversion = Conversion(ctx)
+            if not conversion then return "no conversion" end
+            local function Character(n) return { Name = "C" .. n, Realm = "Realm", Class = "MAGE", Faction = 1, Points = n } end
+            local files = {
+                empty = { {}, {} },
+                ["missing-keys"] = { { CharacterList = { [main] = Character(1) } }, { Completed = { [6] = { FirstCompletedOn = earned } } } },
+                ["pre-migration-1"] = { { CharacterList = { [main] = Character(1) }, Version = "107.0", Build = "x", Fixes = {} },
+                    { Completed = { [6] = { FirstCompletedOn = earned, EarnedBy = { [main] = earned } } }, NotCompleted = { [8] = { [main] = { 1, false, true } } },
+                        LastCompleted = { [main] = { 6 } } } },
+                classic = { { CharacterList = { [main] = Character(1), [alt] = Character(2) } },
+                    { Completed = { [6] = { FirstCompletedOn = earned, EarnedBy = { [main] = earned, [alt] = earned } }, [7] = { FirstCompletedOn = earned, EarnedBy = {} } },
+                        NotCompleted = { [8] = { [main] = {}, [alt] = { 5, true } }, [9] = {} }, Watched = { [6] = { AccountWide = true, [alt] = true }, [10] = {} } } },
+            }
+            files.strings = { { CharacterList = { [main] = Character(1), [alt] = "x" } },
+                { Completed = { [6] = "x", [7] = { FirstCompletedOn = earned, EarnedBy = "x" } }, NotCompleted = { [8] = "x", [9] = { [main] = "x" } }, Watched = "x" } }
+            local list, achievements = {}, { Completed = {}, NotCompleted = {}, Watched = {} }
+            for n = 1, 120 do
+                local guid = ("Player-1-%08X"):format(n)
+                list[guid] = Character(n)
+                if n % 3 == 0 then achievements.Completed[n] = { FirstCompletedOn = earned, EarnedBy = { [guid] = earned + n } } end
+                achievements.NotCompleted[1000 + n % 7] = achievements.NotCompleted[1000 + n % 7] or {}
+                achievements.NotCompleted[1000 + n % 7][guid] = n % 2 == 0 and {} or { n, false }
+                if n % 10 == 0 then achievements.Watched[n] = { [guid] = true } end
+            end
+            -- orphans: progress, an earned-by and a watch of a character the registry does not know
+            achievements.NotCompleted[1001]["Player-1-FFFFFFFF"] = {}
+            achievements.Completed[3].EarnedBy["Player-1-FFFFFFFF"] = earned
+            achievements.Watched[10]["Player-1-FFFFFFFF"] = true
+            files.many = { { CharacterList = list }, achievements }
+            local names, parts = {}, {}
+            for name in pairs(files) do names[#names + 1] = name end
+            table.sort(names)
+            for _, name in ipairs(names) do
+                local file = files[name]
+                local ok, result = pcall(conversion.RoundTrip, file[1], file[2])
+                local state = not ok and "raised" or (#result.Differences == 0 and "ok" or ("differ" .. #result.Differences))
+                parts[#parts + 1] = name .. "=" .. state
+                if ok and name == "strings" then parts[#parts + 1] = "skipped=" .. #result.Skipped end
+                if ok and name == "many" then
+                    local n = 0
+                    for _ in pairs(result.New.CharacterList) do n = n + 1 end
+                    parts[#parts + 1] = "characters=" .. n
+                    parts[#parts + 1] = "orphans=" .. (result.Orphans == 3 and "ok" or tostring(result.Orphans))
+                    parts[#parts + 1] = "dropped=" .. result.Orphans
+                end
+            end
+            return table.concat(parts, " ")
+        end,
+        ["convert-roundtrip-broken"] = function()
+            local ctx = Boot({})
+            ctx.CheckWrites()
+            local conversion = Conversion(ctx)
+            if not conversion then return "no conversion" end
+            local seed = 12345
+            local function Random(n)
+                seed = (seed * 1103515245 + 12345) % 2147483648
+                return seed % n + 1
+            end
+            -- each variant: a valid file of 5 characters, then 1 to 6 entries broken in one of seven ways
+            local plants = {
+                function(sv, a, id) a.NotCompleted[id] = "x" end,
+                function(sv, a, id, guid) a.NotCompleted[id] = { [guid] = "x" } end,
+                function(sv, a, id) a.Completed[id] = "x" end,
+                function(sv, a, id) a.Completed[id] = { FirstCompletedOn = earned, EarnedBy = "x" } end,
+                function(sv, a, id, guid) a.Completed[id] = { FirstCompletedOn = earned, EarnedBy = { [guid] = "x" } } end,
+                function(sv, a, id) a.Watched[id] = "x" end,
+                function(sv, a, id, guid) a.NotCompleted[id] = { [guid] = { 1, {} } } end,
+            }
+            local raised, unreported, differ = 0, 0, 0
+            for _ = 1, 200 do
+                local list, guids = {}, {}
+                for n = 1, 5 do
+                    guids[n] = ("Player-1-%08X"):format(n)
+                    list[guids[n]] = { Name = "C" .. n }
+                end
+                local a = { Completed = { [1] = { FirstCompletedOn = earned, EarnedBy = { [guids[1]] = earned } } },
+                    NotCompleted = { [2] = { [guids[2]] = {} } }, Watched = { [3] = { AccountWide = true } } }
+                local planted = Random(6)
+                for p = 1, planted do plants[Random(#plants)]({ CharacterList = list }, a, 100 + p, guids[Random(5)]) end
+                local ok, result = pcall(conversion.RoundTrip, { CharacterList = list }, a)
+                if not ok then
+                    raised = raised + 1
+                else
+                    if #result.Skipped ~= planted then unreported = unreported + 1 end
+                    if #result.Differences > 0 then differ = differ + 1 end
+                end
+            end
+            return ("variants=200 raised=%d unreported=%d differ=%d"):format(raised, unreported, differ)
+        end,
+        ["registry-add"] = function()
+            local ctx = Boot(TwoCharacters())
+            local savedData = ctx.addon.SavedVariables.SavedData
+            savedData.Upsert(third)
+            local list = savedData.Get("CharacterList")
+            return ("id=%s next=%s others=%s,%s"):format(tostring(list[third].Id), tostring(Raw(ctx, "KrowiAF_SavedData").NextCharacterId),
+                tostring(list[main].Id), tostring(list[alt].Id)):gsub("others=nil,nil", "others=nil")
+        end,
+        ["registry-delete"] = function()
+            local ctx = Boot(TwoCharacters())
+            local savedData = ctx.addon.SavedVariables.SavedData
+            local mainId = savedData.Get("CharacterList")[main].Id
+            ctx.addon.DataManager.Characters.Delete(main)
+            -- entries left keyed by the deleted character, by GUID or by its id
+            local left = 0
+            local a = Raw(ctx, "KrowiAF_Achievements")
+            local function Count(t)
+                if type(t) ~= "table" then return end
+                if t[main] ~= nil or (mainId and t[mainId] ~= nil and t[mainId] ~= false) then left = left + 1 end
+            end
+            for _, row in pairs(a.NotCompleted) do Count(row) end
+            for _, record in pairs(a.Completed) do Count(record.EarnedBy) end
+            for _, entry in pairs(a.Watched) do Count(entry) end
+            return ("others=%s left=%d"):format(tostring(savedData.Get("CharacterList")[alt].Id), left)
+        end,
+        ["registry-import-known"] = function()
+            local ctx = Boot(TwoCharacters())
+            Importable(ctx)
+            local savedData = ctx.addon.SavedVariables.SavedData
+            local before = savedData.Get("CharacterList")[alt].Id
+            local text = ExportText(ctx, { Guid = alt, Character = { Name = "Second", Realm = "Realm" }, Completed = { { Id = 9, Date = earned } },
+                NotCompleted = { { Id = 10, Progress = { 2 } } } })
+            assert(ctx.addon.DataManager.ImportCharacter(text, true))
+            return ("id=%s->%s next=%s"):format(tostring(before), tostring(savedData.Get("CharacterList")[alt].Id),
+                tostring(Raw(ctx, "KrowiAF_SavedData").NextCharacterId))
+        end,
+        ["registry-import-new"] = function()
+            local ctx = Boot(TwoCharacters())
+            Importable(ctx)
+            local savedData = ctx.addon.SavedVariables.SavedData
+            local text = ExportText(ctx, { Guid = third, Character = { Name = "Third", Realm = "Realm" }, Completed = { { Id = 9, Date = earned } },
+                NotCompleted = { { Id = 10, Progress = { 2 } } } })
+            assert(ctx.addon.DataManager.ImportCharacter(text))
+            return ("id=%s next=%s"):format(tostring(savedData.Get("CharacterList")[third].Id), tostring(Raw(ctx, "KrowiAF_SavedData").NextCharacterId))
+        end,
+        ["export-unchanged"] = function()
+            local ctx = Boot(TwoCharacters())
+            Importable(ctx)
+            local data = { Guid = third, Character = { Name = "Third", Realm = "Realm", Class = "MAGE", Faction = 1, Points = 30 },
+                Completed = { { Id = 9, Date = os.time({ year = 2026, month = 1, day = 1, hour = 12 }) } },
+                NotCompleted = { { Id = 10, Progress = { 2, false } }, { Id = 11, Progress = {} } } }
+            assert(ctx.addon.DataManager.ImportCharacter(ExportText(ctx, data)))
+            local again = ctx.addon.DataManager.GatherCharacter(third)
+            local function Sort(list) table.sort(list, function(x, y) return x.Id < y.Id end) return list end
+            Sort(data.Completed); Sort(data.NotCompleted); Sort(again.Completed); Sort(again.NotCompleted)
+            return ("equal=%s id=%s"):format(Deep(data, again) and "yes" or "no", again.Character.Id ~= nil and "yes" or "no")
+        end,
+        ["format-versions"] = function()
+            local ctx = Boot(CensusAll())
+            ctx.CheckWrites() -- the owners are loaded again by hand below
+            local stamped = Versions(ctx)
+            local owners = ctx.addon.SavedVariables
+            owners.SavedData.Load({ CharacterList = {} }, 4)
+            owners.Achievements.Load({ Completed = {} }, 4)
+            local unconverted = (owners.SavedData.Unconverted and "CharacterList" or "live") .. "/" .. (owners.Achievements.Detached and "Achievements" or "live")
+            owners.SavedData.Load({ Version = 9 }, 4)
+            owners.Achievements.Load({ Version = 9 }, 4)
+            local newer = (owners.SavedData.Detached and "detached" or "live") .. "/" .. (owners.Achievements.Detached and "detached" or "live")
+            return ("stamped=%s unconverted=%s newer=%s"):format(stamped, unconverted, newer)
+        end,
+        ["kafwhere-clear"] = function()
+            local ctx = Boot(CensusAll())
+            local slash = rawget(ctx.env, "SlashCmdList").KAFWHERE
+            local settings = ctx.addon.Settings
+            local function Count()
+                local where = Raw(ctx, "KrowiAF_DebugTable").Where
+                return where and #where or 0
+            end
+            settings.Set("advanced.debugInfo", false)
+            pcall(slash, "clear")
+            local off = Count()
+            settings.Set("advanced.debugInfo", true)
+            pcall(slash, "clear")
+            local on = Count()
+            settings.Set("advanced.debugInfo", false)
+            return ("off=%d on=%d"):format(off, on)
+        end,
+    }
+    local results = {}
+    for _, scenario in ipairs(conversionScenarios) do
+        local ok, got = pcall(reads[scenario.Name])
+        if not ok then got = "error: " .. tostring(got) end
+        local status = got == scenario.Recorded and "PASS" or "FAIL"
+        local targetMet = got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("conversion/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
     end
     return results, ".claude/tools/headless/run-tests.lua", {}
 end
