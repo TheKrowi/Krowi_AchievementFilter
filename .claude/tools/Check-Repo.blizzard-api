@@ -27,7 +27,7 @@ Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.RightD
 Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.Title  # the same
 
 # --- Scripts set on Blizzard's frames ----------------------------------------------------------------------------------
-Globals.lua setscript AchievementMicroButton:OnClick  # opens the addon's chosen tab from the micro button; breaks the rule, docs/codebase-analysis.md row 62
+Globals.lua setscript AchievementMicroButton:OnClick  # opens the addon's chosen tab from the micro button; breaks the rule, docs/codebase-analysis.md row 63
 
 # --- Script hooks on Blizzard's frames ---------------------------------------------------------------------------------
 Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetItem  # clients before 10.0.2 only, and TooltipData.Load stays off (docs/codebase-analysis.md row 22)
