@@ -1,6 +1,6 @@
 # Brief: the settings migrations as one list
 Asked by Krowi (maintainer), 2026-12-07. Source: idea, Krowi's comment on the deep dive of 2026-12-04 (ranked finding 15, its *Settings store* findings: "the runner knows one migration").
-Status: draft
+Status: signed (Krowi, 2026-12-07: "Sign")
 
 ## What you want and why
 `Settings/Migrations.lua` now holds three migrations, chained by hand: each new one is a `RunN` function plus an `if Version == N-1` line in `migrations.Run`. Only migration 1 records a failure in the saved file; 2 and 3 only log it, so a failure in a player's file leaves no trace, and no failure carries a stack (`Traceback` returns the message alone). The outcome: the migrations as one ordered list walked in a loop; a step that errors stops the chain and leaves its error with a stack in one failure record; migration 1's retry after the next update works exactly as today; migration 4 is one list entry. Players see nothing new.
@@ -19,6 +19,7 @@ Status: draft
   - *Recommended:* the same `MigrationFailed` record, with a new field `Step` (the step's number; absent means 1, as every record already in players' files has none). A file a player sends then shows which step failed and where. The field exists only while a step is failing; migration 1's other fields stay as they are.
   - *Instead:* a later step's failure only in the session's debug log, with the stack; the saved file stays exactly as today. A failure reported from a player's file then still shows nothing.
   - Without a decision: the restructure can't give the later steps any record that survives the session.
+  - Answer (Krowi, 2026-12-07: "Same record, add Step"): the same `MigrationFailed` record with `Step`.
 - **A later step that fails runs again at the next load** (decided by the session; the task keeps the wait-for-update for migration 1 only): as today for 2 and 3. Their steps are safe to run twice, so trying again costs nothing.
 - **No chat line for a later step** (decided by the session): the line "Some of your settings could not be moved to the new format..." is about migration 1 and would be false for the others, so only migration 1's failure sets `migrations.Failed`. A later step's record carries no `Touched`, so the store does not start tracking the player's changes for it (`Settings/Store.lua`, `Load`).
 - **The stack** (decided by the session): taken in the `xpcall` handler with `debugstack`, as `Data/AchievementCache.lua` does; the debug log keeps the message only, the record holds the stack. Headless, the runner's files get a `debugstack` stub in `settings-store.lua`, not a branch in the shipped code.
