@@ -262,6 +262,36 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   `feature/2026-12-07-saved-data-owners-2`; Krowi: "start stage 2, do not take control of the pc": no game client,
   deploy or input from this session during stage 2, so its in-game steps (Order of work, stage 2, steps 1 and 5) wait
   for Krowi's word; everything headless runs.
+- Stage 2, areas in commits: characters and achievements (one commit, they share the Data Manager and the tooltips),
+  excluded, tabs and windows (one commit, both go through `Gui/Gui.lua`), the features (Pop Out, Event reminders), then
+  debug tools, the Map Verifier and the tests. Departures from the plan's table, all owner-side:
+  - writes added: `ResetPoints`, `SetCharacterShown`, `SetCharacterIgnored`, `PutImportedCharacter`, `Exclude`,
+    `Include`, `DropUnknownExcluded`, `ClearExcluded`, `RemoveAddonTabs`, `SetPosition`, `AddWhere`; `DropUnknownWatched`
+    renamed `DropWatched`; for the suites' put-backs `RestoreWatched`, `RestoreExcluded`, `RestoreCharacter`,
+    `RestoreRecord`;
+  - the tab registry (`Api/TabDataApi.lua`), the window shell (`Gui/Gui.lua`), the options window and the features
+    take their own keys through `Table` and `Set` rather than through new owner writes (they are the keys' modules);
+  - the Map Verifier owns every key of its variable and writes them in place, so its owner has `Whole()`, the
+    module's handle on the whole table (the lint treats it as `Table`); `Where`'s module is now its owner, as only
+    `AddWhere` writes it;
+  - the write log names the shallowest table a write may make (`Exclude` the whole key, `SetNotEarnedBy` the row):
+    the strict check caught both; `Table` and `Set` make each key's path once and a log keeps each path once, so the
+    Event reminders' refresh allocates nothing more under a test;
+  - headless rigs: `client-env.lua` loads `SavedVariables/` (its addon table answers a missing field with a stub, so the
+    Event reminders' records went into a stub); the memory, earned, isolation and runner rigs load or stub the owners;
+    the boot scenarios count the Pop Out log on a copy, not in the saved table (the check caught that write).
+  - Result: `Check-Repo.ignore` keeps only `BrowsingHistory.lua`'s two `saved-data` entries (stage 3); `Pending` is
+    empty; every headless suite green on both clients with no `saved-writes` FAIL; whole-tree lint clean;
+    `krowi:taint-reviewer` found nothing.
+- Stage 2, play-time: the PC was under load (the wowgate run on its VM), so `main` and the branch ran alternated, two
+  pairs at a time. Outputs byte-identical every time. The Most Progress tooltip read the progress table once per
+  character and the other-faction tooltip twice per tooltip: both now read it once, and `Get`, `Table` and `Set` check
+  the key inline (one call fewer per read). The Watch List load stays faster (about 70 against 105 ms). Two traps
+  found in the benchmark itself, both fixed in `bench-playtime.lua`: the branch always ran second (a reverse pair
+  showed the watch toggle's 12 % was run order), and a headless boot now leaves the write check's copy of the whole
+  saved file as garbage, which the first paths timed (the tooltips) paid for while frozen `main`'s boot has no such
+  copy; the script now collects after the boot. Final pairs in both orders (branch-main, main-branch): every path's
+  median inside the other's range or faster, the load of the PC moving `main` itself by up to 20 % between runs.
 
 ## Follow-ups
 

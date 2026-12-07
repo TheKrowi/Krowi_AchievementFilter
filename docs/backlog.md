@@ -4,8 +4,7 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 
 ## From the SavedData owner (2026-12-07, docs/work/2026-12-07-saveddata-owner)
 
-- **The grandfathered files reach `KrowiAF_SavedData` through its owner** as their areas are rebuilt (Krowi, 2026-12-07, decision 2): the `saved-data` entries in `.claude/tools/Check-Repo.ignore` list them by file and key, 30 files at the start. The five keys with many files are the work: `CharacterList` (10 files), `Tabs` (8), `RememberLastPosition` (5), `ExcludedAchievements` (4), `TabKeys` (3). The window shell's rebuild decides the shape of `Tabs`, `TabKeys` and `RememberLastPosition`. `Data/SavedData/` already names `addon.Data.SavedData` `local savedData`: a converted file there gives the owner another local name, so `savedData.Get` never reaches the wrong module.
-- **The retired keys leave players' files** with the next work item that needs a numbered migration, on the list runner: `Characters` and `BrowsingHistory` (`Settings/SavedData.lua`, `retiredKeys`), and `BrowsingHistory.lua`'s nil at every load goes into that migration.
+- **The retired keys leave players' files** in stage 3 of docs/work/2026-12-07-saved-data-owners: its numbered migration deletes `Characters` and `BrowsingHistory` (`SavedVariables/SavedData.lua`, `Retired`), and `BrowsingHistory.lua`'s nil at every load goes into it. (The grandfathered files moved to the owners in its stage 2.)
 - **`TabKeys` keeps the tab names in the language they were first registered in** (`Api/TabDataApi.lua`, `GetIndexOrInsertTab`: only a new tab is added), so the tab priority dropdown may show old names after the game's language changes. Seen while mapping the keys, not checked in game.
 
 ## From the translation sweep (2026-12-06, docs/work/2026-12-06-translation-sweep)
