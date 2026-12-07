@@ -16,31 +16,9 @@ local PathPart = savedVariables.PathPart
 -- The runner's own records, written by the runner around every suite
 local skipped = { ["KrowiAF_DebugTable.Tests"] = true }
 
--- Keys still written directly, by path; stage 2 empties this list area by area
-savedWrites.Pending = {
-    -- characters: the Data Manager's flags and Ignore (Features/DataManager/Characters.lua)
-    ["KrowiAF_SavedData.CharacterList"] = true,
-    -- excluded (Objects/Achievement.lua, Data/SpecialCategories.lua), tabs (Api/, Gui/Gui.lua), windows (Gui/), the options window
-    ["KrowiAF_SavedData.ExcludedAchievements"] = true,
-    ["KrowiAF_SavedData.Tabs"] = true,
-    ["KrowiAF_SavedData.TabKeys"] = true,
-    ["KrowiAF_SavedData.RememberLastPosition"] = true,
-    ["KrowiAF_SavedData.FirstTimeSetUp"] = true,
-    ["KrowiAF_SavedData.OptionsWindow"] = true,
-    -- Event reminders and the Pop Out (Features/)
-    ["KrowiAF_SavedData.ActiveEventPopUpsShown"] = true,
-    ["KrowiAF_SavedData.ActiveEventChatMessagesShown"] = true,
-    ["KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown"] = true,
-    ["KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown"] = true,
-    ["KrowiAF_SavedData.EventObservations"] = true,
-    ["KrowiAF_SavedData.AchievementPopouts"] = true,
-    ["KrowiAF_SavedData.LastPopoutPosition"] = true,
-    ["KrowiAF_SavedData.PopoutHideDebug"] = true,
-    ["KrowiAF_SavedData.PopoutLifecycleLog"] = true,
-    -- the debug tools and the map verifier
-    ["KrowiAF_DebugTable"] = true,
-    ["KrowiAF_MapVerifier"] = true,
-}
+-- Keys still written directly, by path: none since stage 2 of docs/work/2026-12-07-saved-data-owners; a key added here
+-- while its area moves to its owner is reported, not failed
+savedWrites.Pending = {}
 
 local yieldEvery = 2000 -- tables copied or compared between two yields, inside a coroutine
 local visited = 0
@@ -114,6 +92,16 @@ function savedWrites.Check(session, opts)
     local out ={ Logged = {}, Strict = opts and opts.Strict, Unlogged = {}, Pending = {}, PendingKeys = {}, Covered = 0 }
     for _, path in next, session.Log.Paths do
         out.Logged[path] = true
+    end
+    -- A key whose module is not its owner file is that module's to write, through the table it took with Table, maybe
+    -- before the suite began (the watcher's store, the options window, the taint probe's sessions): a change under it
+    -- counts as the module's; a write into it from any other file is the saved-data-writes lint rule's to catch
+    for _, owner in savedVariables.Owners() do
+        for key, module in owner.Declared() do
+            if not module:match("^SavedVariables/") then
+                out.Logged[owner.Name .. PathPart(key)] = true
+            end
+        end
     end
     for _, owner in savedVariables.Owners() do
         local before, now = session.Before[owner.Name], owner.Data()

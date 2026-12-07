@@ -110,7 +110,7 @@ local function ObserveSchedules(observations)
         return
     end
     local now, region = GetServerTime(), GetCurrentRegion()
-    local regions = KrowiAF_SavedData.EventObservations
+    local regions = addon.SavedVariables.SavedData.Get("EventObservations")
     for _, key in ipairs(SortedIds(KrowiAF.EventSchedules)) do
         local family = KrowiAF.EventSchedules[key]
         local ids = {}

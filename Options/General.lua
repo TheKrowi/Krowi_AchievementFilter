@@ -47,7 +47,7 @@ addon.Settings.OnChange("worldMap.showIcon", function()
 end)
 
 local function MicroButtonSetKeybindFunc()
-    local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
+    local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
     if tab.BindingName then
         SetBinding("Y", tab.BindingName)
         SaveBindings(GetCurrentBindingSet())
@@ -206,7 +206,8 @@ end
 
 local function ExportTaintDiagnostics()
     local frame = addon.Gui.TextFrame:Get(addon.L["Export Taint Diagnostics"])
-    local sessions = KrowiAF_DebugTable and KrowiAF_DebugTable.TaintDiagnostics and KrowiAF_DebugTable.TaintDiagnostics.Sessions
+    local diagnosticsDb = addon.SavedVariables.DebugTable.Get("TaintDiagnostics")
+    local sessions = diagnosticsDb and diagnosticsDb.Sessions
     frame.Input:SetText(sessions and TableToString(sessions, 100) or "")
     frame:Show()
 end

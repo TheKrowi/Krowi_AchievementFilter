@@ -164,7 +164,7 @@ function KrowiAF_Collections_AchievementFrameMixin:SetTab(tabId)
 end
 
 function KrowiAF_Collections_AchievementFrameMixin:UpdateProgressBar()
-    local value = KrowiAF_SavedData.CharacterList[UnitGUID("player")].Points or -1
+    local value = addon.SavedVariables.SavedData.Get("CharacterList")[UnitGUID("player")].Points or -1
     local max = GetTotalAchievementPoints() or -1
 	self.ProgressBar:SetMinMaxValues(0, max)
 	self.ProgressBar:SetValue(value)

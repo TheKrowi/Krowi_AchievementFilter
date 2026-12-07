@@ -72,20 +72,25 @@ function savedVariables.New(spec)
         return next, keys, nil
     end
 
+    -- The file that may write key through Table or Set, nil for an undeclared key
+    function owner.ModuleOf(key)
+        return keys[key]
+    end
+
     -- The table the owner works on: the global, or the stand-in while detached; nil while the variable is not saved
     function owner.Data()
         return standIn or spec.Global()
     end
 
-    local function Check(key)
-        if not keys[key] then
-            error(spec.Name .. ": the undeclared key " .. tostring(key), 3)
-        end
-    end
+    -- The check is written out in each accessor rather than called: Get runs in the tooltips and the login walk, where one
+    -- more call per read shows (bench-playtime.lua)
+    local undeclared = spec.Name .. ": the undeclared key "
 
     -- The key's live value, for reading; nil when it was never written; creates nothing
     function owner.Get(key)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         return sv and sv[key]
     end
@@ -93,7 +98,9 @@ function savedVariables.New(spec)
     -- The key's live table, made in place when absent (the variable too). For the key's own module; fetch it once per
     -- operation, never across a Set that replaces it
     function owner.Table(key)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         if sv == nil then
             sv = {}
@@ -109,7 +116,9 @@ function savedVariables.New(spec)
 
     -- Replaces the key's value; nil clears it. For the key's own module
     function owner.Set(key, value)
-        Check(key)
+        if not keys[key] then
+            error(undeclared .. tostring(key), 2)
+        end
         local sv = standIn or spec.Global()
         if sv == nil then
             if value == nil then
@@ -122,7 +131,8 @@ function savedVariables.New(spec)
     end
 
     -- An owner write: name is the function's name on the owner, describe(...) returns the key paths a call with those
-    -- arguments changes ({ key, subkey, ... } each), which only the test write log reads
+    -- arguments changes ({ key, subkey, ... } each), which only the test write log reads. A path is the shallowest table
+    -- the call may make or remove: a write that makes a key's table names the key, not the entry it puts in it
     function owner.Write(name, describe, fn)
         writes[name] = describe
         owner[name] = fn
@@ -195,14 +205,25 @@ function savedVariables.New(spec)
                 return fn(...)
             end
         end
+        -- Table and Set name a whole key: its path made once, so a background job that takes its table on every run (Event
+        -- reminders' refresh) allocates nothing under the log either (the memory suite measures it)
+        local keyPaths = {}
+        local function AddKey(key)
+            local path = keyPaths[key]
+            if not path then
+                path = savedVariables.Path(spec.Name, key)
+                keyPaths[key] = path
+            end
+            add(path)
+        end
         local plainTable, plainSet = owner.Table, owner.Set
         originals.Table, originals.Set = plainTable, plainSet
         owner.Table = function(key)
-            Add(key)
+            AddKey(key)
             return plainTable(key)
         end
         owner.Set = function(key, value)
-            Add(key)
+            AddKey(key)
             return plainSet(key, value)
         end
     end
@@ -232,12 +253,16 @@ end
 local activeLogs = {}
 local function AddToLogs(path)
     for log in next, activeLogs do
-        log.Paths[#log.Paths + 1] = path
+        if not log.Seen[path] then -- each path once: a log grows with the paths written, not with the writes
+            log.Seen[path] = true
+            log.Paths[#log.Paths + 1] = path
+        end
     end
 end
 
 function savedVariables.StartWriteLog(log)
     log.Paths = log.Paths or {}
+    log.Seen = log.Seen or {}
     activeLogs[log] = true
     for _, owner in next, owners do
         owner.StartWriteLog(AddToLogs)

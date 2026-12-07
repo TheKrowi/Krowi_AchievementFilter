@@ -135,7 +135,7 @@ local kinds = {
         ListName = "WatchListCategories",
         Add = function(achievement) addon.WatchAchievement(achievement, false) end,
         Remove = function(achievement) addon.ClearWatchAchievement(achievement, false) end,
-        Saved = function(achievement) return KrowiAF_Achievements.Watched[achievement.Id] ~= nil end,
+        Saved = function(achievement) return addon.SavedVariables.Achievements.Get("Watched")[achievement.Id] ~= nil end,
         Flag = function(achievement) return achievement.IsWatched == true end,
         Fill = function() addon.SpecialCategories.LoadWatchedAchievements() end
     },
@@ -146,7 +146,10 @@ local kinds = {
         ListName = "ExcludedCategories",
         Add = function(achievement) addon.ExcludeAchievement(achievement, false) end,
         Remove = function(achievement) addon.IncludeAchievement(achievement, false) end,
-        Saved = function(achievement) return KrowiAF_SavedData.ExcludedAchievements ~= nil and KrowiAF_SavedData.ExcludedAchievements[achievement.Id] ~= nil end,
+        Saved = function(achievement)
+            local excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements")
+            return excluded ~= nil and excluded[achievement.Id] ~= nil
+        end,
         Flag = function(achievement) return achievement.IsExcluded == true end,
         Fill = function() addon.SpecialCategories.LoadExcludedAchievements() end
     },
@@ -194,10 +197,8 @@ local function ResetFake(achievement)
     achievement.IsWatched, achievement.IsExcluded = nil, nil
     achievement.WatchListCategories, achievement.ExcludedCategories, achievement.MoreCategories = nil, nil, nil
     achievement.Category = achievement ~= fakes.N and fakeCategories[3] or nil
-    KrowiAF_Achievements.Watched[achievement.Id] = nil
-    if KrowiAF_SavedData.ExcludedAchievements then
-        KrowiAF_SavedData.ExcludedAchievements[achievement.Id] = nil
-    end
+    addon.SavedVariables.Achievements.DropWatched(achievement.Id)
+    addon.SavedVariables.SavedData.Include(achievement.Id)
     addon.TrackingAchievements[achievement.Id] = nil
 end
 
@@ -547,8 +548,8 @@ function gameEnv.Setup()
     end
     local settings = addon.Settings
     snapshot = {
-        Watched = CopyTable(KrowiAF_Achievements.Watched),
-        Excluded = KrowiAF_SavedData.ExcludedAchievements and CopyTable(KrowiAF_SavedData.ExcludedAchievements) or nil,
+        Watched = CopyTable(addon.SavedVariables.Achievements.Get("Watched")),
+        Excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements") and CopyTable(addon.SavedVariables.SavedData.Get("ExcludedAchievements")) or nil,
         WatchListSub = settings.Get("categories.watchList.showSubCategories"),
         ExcludedSub = settings.Get("categories.excluded.showSubCategories"),
         ExcludedShow = settings.Get("categories.excluded.show"),
@@ -562,8 +563,8 @@ function gameEnv.Setup()
 end
 
 function gameEnv.Teardown()
-    KrowiAF_Achievements.Watched = snapshot.Watched
-    KrowiAF_SavedData.ExcludedAchievements = snapshot.Excluded
+    addon.SavedVariables.Achievements.RestoreWatched(snapshot.Watched)
+    addon.SavedVariables.SavedData.RestoreExcluded(snapshot.Excluded)
     gameEnv.SetSubCategories("WatchList", snapshot.WatchListSub)
     gameEnv.SetSubCategories("TrackingAchievements", snapshot.TrackingSub)
     gameEnv.SetExcludedShown(snapshot.ExcludedShow)

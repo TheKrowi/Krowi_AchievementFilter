@@ -267,8 +267,9 @@ function M.New(root, client)
     end
     local selected = {}
     for _, rel in ipairs(files) do
-        -- Slots.lua and each feature's Api.lua (its public API and the data fields it takes) carry data, as Api/ does
-        if rel:match("^Api/") or rel:match("^Objects/") or rel == "Data/Data.lua" or rel == "Data/LoadDiagnostics.lua" or rel == "Data/LoadState.lua" or rel:match("^DataAddons/")
+        -- Slots.lua and each feature's Api.lua (its public API and the data fields it takes) carry data, as Api/ does; the
+        -- saved variables' owners (SavedVariables/) come first, as Api/'s tab registry names its owner while it loads
+        if rel:match("^SavedVariables/") or rel:match("^Api/") or rel:match("^Objects/") or rel == "Data/Data.lua" or rel == "Data/LoadDiagnostics.lua" or rel == "Data/LoadState.lua" or rel:match("^DataAddons/")
             or rel == "Slots.lua" or rel:match("^Features/[^/]+/Api%.lua$") then
             selected[#selected + 1] = rel
         end

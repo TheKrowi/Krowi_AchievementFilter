@@ -88,11 +88,11 @@ function observe.ImportRoundtrip(observations)
         return nil, "no earned, non account-wide achievement on this character to import"
     end
     local saved = {
-        Character = KrowiAF_SavedData.CharacterList[testGuid],
-        Completed = DeepCopy(KrowiAF_Achievements.Completed[earnedId]),
-        NotCompleted = DeepCopy(KrowiAF_Achievements.NotCompleted[unearnedId]),
+        Character = addon.SavedVariables.SavedData.Get("CharacterList")[testGuid],
+        Completed = DeepCopy(addon.SavedVariables.Achievements.Get("Completed")[earnedId]),
+        NotCompleted = DeepCopy(addon.SavedVariables.Achievements.Get("NotCompleted")[unearnedId]),
     }
-    local own = KrowiAF_SavedData.CharacterList[UnitGUID("player")]
+    local own = addon.SavedVariables.SavedData.Get("CharacterList")[UnitGUID("player")]
     local character = DeepCopy(own) or {}
     character.Guid, character.Name, character.Realm, character.Ignore = testGuid, "KAF Test", "Test", nil
     local text = addon.DataManager.EncodeCharacter({
@@ -107,9 +107,9 @@ function observe.ImportRoundtrip(observations)
     frame.Input:SetText("")
     frame:Hide()
 
-    local list = KrowiAF_SavedData.CharacterList[testGuid]
-    local completed = KrowiAF_Achievements.Completed[earnedId]
-    local notCompleted = KrowiAF_Achievements.NotCompleted[unearnedId]
+    local list = addon.SavedVariables.SavedData.Get("CharacterList")[testGuid]
+    local completed = addon.SavedVariables.Achievements.Get("Completed")[earnedId]
+    local notCompleted = addon.SavedVariables.Achievements.Get("NotCompleted")[unearnedId]
     local got = ("imported=%s list=%s earned=%s progress=%s"):format(
         ok and imported and "yes" or "no",
         list and list.Name == "KAF Test" and "yes" or "no",
@@ -117,9 +117,9 @@ function observe.ImportRoundtrip(observations)
         notCompleted and notCompleted[testGuid] and notCompleted[testGuid][1] == 7 and "yes" or "no")
 
     -- Every entry the import touched goes back as it was before
-    KrowiAF_SavedData.CharacterList[testGuid] = saved.Character
-    KrowiAF_Achievements.Completed[earnedId] = saved.Completed
-    KrowiAF_Achievements.NotCompleted[unearnedId] = saved.NotCompleted
+    addon.SavedVariables.SavedData.RestoreCharacter(testGuid, saved.Character)
+    addon.SavedVariables.Achievements.RestoreRecord("Completed", earnedId, saved.Completed)
+    addon.SavedVariables.Achievements.RestoreRecord("NotCompleted", unearnedId, saved.NotCompleted)
     tinsert(observations, ("import-roundtrip: achievements %d (earned) and %d (unearned), %d characters%s"):format(
         earnedId, unearnedId, #text, ok and "" or (", import error: " .. tostring(imported))))
     return got

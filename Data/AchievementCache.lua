@@ -1,5 +1,7 @@
 local _, addon = ...
 
+local savedData = addon.SavedVariables.SavedData
+
 local trackingFlag = 0x00100000 -- the game's flag of a tracking achievement; Blizzard has no constant for it
 
 -- Achievements the client DB still carries but that were never obtainable; they are neither statistics nor
@@ -85,7 +87,7 @@ local function HandleAchievement(characterGuid, id, points, completed, month, da
 
     local numCriteria = AddToCriteriaCache(id)
 
-    if wasEarnedByMe or isAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
+    if wasEarnedByMe or isAccountWide or savedData.Get("CharacterList")[characterGuid].Ignore then
         return
     end
 
@@ -235,8 +237,8 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     local characterGuid = UnitGUID("player")
     criteriaCache = {}
     local gapSize, i = 0, 1
-    local character = addon.SavedVariables.SavedData.Upsert(characterGuid)
-    character.Points = 0
+    addon.SavedVariables.SavedData.Upsert(characterGuid)
+    addon.SavedVariables.SavedData.ResetPoints(characterGuid)
     addon.Data.SortAchievementIds() -- Sort beforehand to make sure the highest id is at the end
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
     co = coroutine.create(HandleAchievements)

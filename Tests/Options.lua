@@ -776,9 +776,9 @@ end
 
 local wipeCases = {
     { Name = "Clear all", Section = "categories", Id = clearAllPath,
-        Count = function() return CountLeaves(KrowiAF_Achievements and KrowiAF_Achievements.Watched) end },
+        Count = function() return CountLeaves(addon.SavedVariables.Achievements.Get("Watched")) end },
     { Name = "Include all", Section = "categories", Id = includeAllPath,
-        Count = function() return CountLeaves(KrowiAF_SavedData and KrowiAF_SavedData.ExcludedAchievements) end },
+        Count = function() return CountLeaves(addon.SavedVariables.SavedData.Get("ExcludedAchievements")) end },
     -- the options that differ from their default, over every section: Reset Profile would bring them to 0, so on a profile
     -- already at its defaults this count cannot tell (the question and No are still checked); headlessly profile-rows-act
     -- proves what Reset does, for both sets

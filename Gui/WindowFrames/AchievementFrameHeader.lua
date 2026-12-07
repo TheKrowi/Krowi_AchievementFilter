@@ -1,6 +1,7 @@
 local _, addon = ...
 addon.Gui.AchievementFrameHeader = {}
 local header = addon.Gui.AchievementFrameHeader
+local savedData = addon.SavedVariables.SavedData
 
 local function LoadIfIsClassicWithAchievements()
     if not addon.Util.IsClassicWithAchievements then
@@ -33,7 +34,7 @@ local sortFuncs = {
 
 local function GetSortedCharacters()
     local characters = {}
-    for guid, character in next, KrowiAF_SavedData.CharacterList do
+    for guid, character in next, savedData.Get("CharacterList") do
         tinsert(characters, {
             Name = character.Name,
             Realm = character.Realm,
@@ -230,7 +231,7 @@ function header:HookSetPointsText()
         end
 
         processHook = false
-        local points = KrowiAF_SavedData.CharacterList[UnitGUID("player")].Points
+        local points = savedData.Get("CharacterList")[UnitGUID("player")].Points
         local pointsFormat = addon.Enum.PointsFormat
         if addon.Settings.Get("window.pointsFormat") == pointsFormat.Account then
         elseif addon.Settings.Get("window.pointsFormat") == pointsFormat.CharacterAndAccount then

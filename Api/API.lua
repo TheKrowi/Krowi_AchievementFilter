@@ -41,7 +41,7 @@ function KrowiAF_SelectAchievement(achievement)
 
 	if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
 		for _, moreCategory in next, achievement.MoreCategories do
-			if moreCategory:GetTree()[1].TabName == KrowiAF_SavedData.Tabs[addon.Settings.Get("window.tabPriority.tab")].Name then
+			if moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
 				category = moreCategory
 			end
 		end

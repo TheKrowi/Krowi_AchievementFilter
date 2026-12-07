@@ -257,6 +257,56 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   branch does not touch that file); no `saved-writes` FAIL. Krowi's files restored on both clients (hashes equal),
   `main` deployed to both, the other sessions told the account is free.
 
+- 2026-12-07: stage 1 merged ([#514](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/514)). The Mists timeline
+  error went to a session of its own (Krowi: "move mists timeline error in a separate session"). Stage 2 started on
+  `feature/2026-12-07-saved-data-owners-2`; Krowi: "start stage 2, do not take control of the pc": no game client,
+  deploy or input from this session during stage 2, so its in-game steps (Order of work, stage 2, steps 1 and 5) wait
+  for Krowi's word; everything headless runs.
+- Stage 2, areas in commits: characters and achievements (one commit, they share the Data Manager and the tooltips),
+  excluded, tabs and windows (one commit, both go through `Gui/Gui.lua`), the features (Pop Out, Event reminders), then
+  debug tools, the Map Verifier and the tests. Departures from the plan's table, all owner-side:
+  - writes added: `ResetPoints`, `SetCharacterShown`, `SetCharacterIgnored`, `PutImportedCharacter`, `Exclude`,
+    `Include`, `DropUnknownExcluded`, `ClearExcluded`, `RemoveAddonTabs`, `SetPosition`, `AddWhere`; `DropUnknownWatched`
+    renamed `DropWatched`; for the suites' put-backs `RestoreWatched`, `RestoreExcluded`, `RestoreCharacter`,
+    `RestoreRecord`;
+  - the tab registry (`Api/TabDataApi.lua`), the window shell (`Gui/Gui.lua`), the options window and the features
+    take their own keys through `Table` and `Set` rather than through new owner writes (they are the keys' modules);
+  - the Map Verifier owns every key of its variable and writes them in place, so its owner has `Whole()`, the
+    module's handle on the whole table (the lint treats it as `Table`); `Where`'s module is now its owner, as only
+    `AddWhere` writes it;
+  - the write log names the shallowest table a write may make (`Exclude` the whole key, `SetNotEarnedBy` the row):
+    the strict check caught both; `Table` and `Set` make each key's path once and a log keeps each path once, so the
+    Event reminders' refresh allocates nothing more under a test;
+  - headless rigs: `client-env.lua` loads `SavedVariables/` (its addon table answers a missing field with a stub, so the
+    Event reminders' records went into a stub); the memory, earned, isolation and runner rigs load or stub the owners;
+    the boot scenarios count the Pop Out log on a copy, not in the saved table (the check caught that write).
+  - Result: `Check-Repo.ignore` keeps only `BrowsingHistory.lua`'s two `saved-data` entries (stage 3); `Pending` is
+    empty; every headless suite green on both clients with no `saved-writes` FAIL; whole-tree lint clean;
+    `krowi:taint-reviewer` found nothing.
+- Stage 2, play-time: the PC was under load (the wowgate run on its VM), so `main` and the branch ran alternated, two
+  pairs at a time. Outputs byte-identical every time. The Most Progress tooltip read the progress table once per
+  character and the other-faction tooltip twice per tooltip: both now read it once, and `Get`, `Table` and `Set` check
+  the key inline (one call fewer per read). The Watch List load stays faster (about 70 against 105 ms). Two traps
+  found in the benchmark itself, both fixed in `bench-playtime.lua`: the branch always ran second (a reverse pair
+  showed the watch toggle's 12 % was run order), and a headless boot now leaves the write check's copy of the whole
+  saved file as garbage, which the first paths timed (the tooltips) paid for while frozen `main`'s boot has no such
+  copy; the script now collects after the boot. Final pairs in both orders (branch-main, main-branch): every path's
+  median inside the other's range or faster, the load of the PC moving `main` itself by up to 20 % between runs.
+- Stage 2, `/code-review` (high): 3 findings; fixed: a key another file owns now counts as that file's write in the
+  check (a module that took its table through `Table` before a suite began, such as the watcher's store, would have
+  failed the strict check in game), `ExcludedAchievements`' module is its owner; stated in the PR: the in-game runs.
+  Rebased on `main` (the Mists timeline fix); the force-push was refused, so the PR is
+  [#518](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/518) from `feature/2026-12-07-saved-data-owners-2b`.
+- 2026-12-07 18:25, Krowi: "run the tests now, you have prio, wowgate has to wait". Files of both clients backed up.
+  Retail (Krowi on Frostmane): `main` (fe0e9fee) `datamanager, special, tooltip, options, earned, memory, events, popups,
+  timeline, features` all pass (its observation: `EventObservations` written directly, as on stage 1); the branch the
+  same, all pass but `timeline/live-untracked-click`, the step #517 fixed on `main` after the branch was cut; no
+  `saved-writes` FAIL, nothing pending, no Lua error, census identical to `main`'s. Matrix: 1840 passed, 2 failed, both
+  that step. Retail files restored (hashes equal), `main` redeployed.
+- 19:12: Krowi stopped the Mists run ("stopping your run, i need the pc") while its `main` pass was entering the world:
+  no suite ran on Mists. Mists files restored (hashes equal), `main` on both clients. Owed: stage 2 on Mists (the same
+  suites on `main` and the branch, and the matrix).
+
 ## Follow-ups
 
 Check after: 2026-12-21 | Done when 13 | the release (stage 4) gate's in-game runs on WoW Forever, once KAF loads there (no 16001 in the `.toc` yet), or noted as not yet: a converted file logs in with no new `Read-GameErrors.ps1` row

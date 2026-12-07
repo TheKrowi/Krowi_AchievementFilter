@@ -8,6 +8,7 @@ addon.SavedVariables.SavedData.DeclareKey("ActiveEventPopUpsShown", "Features/Ev
 addon.SavedVariables.SavedData.DeclareKey("ActiveEventChatMessagesShown", "Features/EventReminders/AlertSystem.lua")
 addon.SavedVariables.SavedData.DeclareKey("UpcomingCalendarEventPopUpsShown", "Features/EventReminders/AlertSystem.lua")
 addon.SavedVariables.SavedData.DeclareKey("UpcomingCalendarEventChatMessagesShown", "Features/EventReminders/AlertSystem.lua")
+local savedData = addon.SavedVariables.SavedData
 
 -- Where the pop-ups live (issue #188, docs/work/188-event-reminder-popups). They are a queued alert system in an alert
 -- container of the addon's own, the holder, so Blizzard's AlertFrame never holds or calls the addon's code. Position
@@ -468,17 +469,17 @@ local function ShowActiveEventPopUp(self, event, canShow, canShowWithTimeDataOnl
     if not canShow then
         return
     end
-    if KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] then
-        if KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] == placeholderEpoch then
-            KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+    if savedData.Table("ActiveEventPopUpsShown")[event.Id] then
+        if savedData.Table("ActiveEventPopUpsShown")[event.Id] == placeholderEpoch then
+            savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
         return
     end
     if not canShowWithTimeDataOnly or (canShowWithTimeDataOnly and event.EventDetails and event.EventDetails.EndTime) then
-        KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
-        if KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] >= currentTime then
+        savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+        if savedData.Table("ActiveEventPopUpsShown")[event.Id] >= currentTime then
             if not self:AddAlert(event, addon.Settings.Get("eventReminders.popUps.fadeDelay")) then
-                KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] = nil
+                savedData.Table("ActiveEventPopUpsShown")[event.Id] = nil
             end
         end
     end
@@ -495,9 +496,9 @@ local function ShowActiveEventChatMessage(self, event, canShow, canShowWithTimeD
     if not canShow then
         return
     end
-    if KrowiAF_SavedData.ActiveEventChatMessagesShown[event.Id] then
-        if KrowiAF_SavedData.ActiveEventChatMessagesShown[event.Id] == placeholderEpoch then
-            KrowiAF_SavedData.ActiveEventChatMessagesShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+    if savedData.Table("ActiveEventChatMessagesShown")[event.Id] then
+        if savedData.Table("ActiveEventChatMessagesShown")[event.Id] == placeholderEpoch then
+            savedData.Table("ActiveEventChatMessagesShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
         return
     end
@@ -508,7 +509,7 @@ local function ShowActiveEventChatMessage(self, event, canShow, canShowWithTimeD
             -- header printed for it came back on every refresh (docs/work/2026-10-28-active-events-chat-repeat)
             return
         end
-        KrowiAF_SavedData.ActiveEventChatMessagesShown[event.Id] = endTime
+        savedData.Table("ActiveEventChatMessagesShown")[event.Id] = endTime
         local runtime = self:GetRuntimeText(event, true) -- before the header, so an error leaves no header without a line
         if not printOnceActiveEvents then
             self.Print(addon.Metadata.Title, "-", addon.L["Active events"] .. ":")
@@ -544,17 +545,17 @@ local function ShowUpcomingCalendarEventPopUp(self, event, canShow, currentTime)
     if not canShow then
         return
     end
-    if KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown[event.Id] then
+    if savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] then
         return
     end
     local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
     if not (occurrence and occurrence.StartTime) then
         return
     end
-    KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown[event.Id] = occurrence.StartTime
-    if KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
+    savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = occurrence.StartTime
+    if savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
         if not self:AddAlert(event, addon.Settings.Get("eventReminders.popUps.fadeDelay")) then
-            KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown[event.Id] = nil
+            savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = nil
         end
     end
 end
@@ -564,7 +565,7 @@ local function ShowUpcomingCalendarEventChatMessage(self, event, canShow, curren
     if not canShow then
         return
     end
-    if KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown[event.Id] then
+    if savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] then
         return
     end
     if not printOnceUpcomingCalendarEvents then
@@ -575,8 +576,8 @@ local function ShowUpcomingCalendarEventChatMessage(self, event, canShow, curren
     if not (occurrence and occurrence.StartTime) then
         return
     end
-    KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown[event.Id] = occurrence.StartTime
-    if KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
+    savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] = occurrence.StartTime
+    if savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
         self.Print("    -", occurrence.Name, "(In " .. GetSecondsLeftFormattedText(occurrence.StartTime - currentTime) .. ")")
     end
 end
@@ -641,8 +642,8 @@ end
 -- The records of the active events' reminders whose event has ended, dropped on every refresh; the events suite runs
 -- the same step (Tests/Events.lua)
 function eventReminderAlertSystem:ForgetEndedReminders(currentTime)
-    ForgetEnded(KrowiAF_SavedData.ActiveEventPopUpsShown, currentTime)
-    ForgetEnded(KrowiAF_SavedData.ActiveEventChatMessagesShown, currentTime)
+    ForgetEnded(savedData.Table("ActiveEventPopUpsShown"), currentTime)
+    ForgetEnded(savedData.Table("ActiveEventChatMessagesShown"), currentTime)
 end
 
 local Refresh
@@ -735,21 +736,21 @@ function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOp
         return
     end
 
-    KrowiAF_SavedData.ActiveEventPopUpsShown = {}
-    KrowiAF_SavedData.ActiveEventChatMessagesShown = {}
+    savedData.Set("ActiveEventPopUpsShown", {})
+    savedData.Set("ActiveEventChatMessagesShown", {})
 
     local currentTime = GetServerTime()
 
     if popUpsOptions and not TriggerOn(popUpsOptions, "Show") then
         local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
         for _, event in next, activeEvents do
-            KrowiAF_SavedData.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+            savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
     if chatMessagesOptions and not TriggerOn(chatMessagesOptions, "Show") then
         local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
         for _, event in next, activeEvents do
-            KrowiAF_SavedData.ActiveEventChatMessagesShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+            savedData.Table("ActiveEventChatMessagesShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
 
@@ -765,8 +766,8 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         return
     end
 
-    KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown = {}
-    KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown = {}
+    savedData.Set("UpcomingCalendarEventPopUpsShown", {})
+    savedData.Set("UpcomingCalendarEventChatMessagesShown", {})
 
     local currentTime = GetServerTime()
 
@@ -775,7 +776,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         for _, event in next, upcomingCalendarEvents do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
-                KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown[event.Id] = occurrence.StartTime
+                savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = occurrence.StartTime
             end
         end
     end
@@ -784,7 +785,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         for _, event in next, upcomingCalendarEvents do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
-                KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown[event.Id] = occurrence.StartTime
+                savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] = occurrence.StartTime
             end
         end
     end

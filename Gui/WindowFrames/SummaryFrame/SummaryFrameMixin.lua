@@ -339,7 +339,7 @@ end
 local buildAtLeastOnce
 local function BuildLastCompleted(event)
     local numLastCompleted = addon.Settings.Get("summary.numAchievements") or 25
-    local lastCompleted = KrowiAF_Achievements.LastCompleted[UnitGUID("player")]
+    local lastCompleted = addon.SavedVariables.Achievements.Get("LastCompleted")[UnitGUID("player")]
     if type(lastCompleted) == "table" and #lastCompleted == numLastCompleted and event ~= "ACHIEVEMENT_EARNED" and buildAtLeastOnce then
         return -- Doesn't require an update
     end
@@ -350,7 +350,7 @@ end
 local updateAchievementsOnNextShow
 local function UpdateAchievements(self, event)
     BuildLastCompleted(event)
-    return self.AchievementsFrame:Update(KrowiAF_Achievements.LastCompleted[UnitGUID("player")], updateAchievementsOnNextShow, addon.Settings.Get("summary.autoNumAchievements"))
+    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.Get("LastCompleted")[UnitGUID("player")], updateAchievementsOnNextShow, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
 function KrowiAF_SummaryFrameMixin:Update(event)

@@ -24,8 +24,20 @@ function specialCategories.LoadTrackingAchievements()
     LoadAchievements(addon.TrackingAchievements, addon.AddToTrackingAchievementsCategories)
 end
 
+-- The Excluded categories from the saved exclusions; an id the data no longer has is dropped from the file
 function specialCategories.LoadExcludedAchievements()
-    LoadAchievements(KrowiAF_SavedData.ExcludedAchievements, addon.ExcludeAchievement)
+    local excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements")
+    if type(excluded) ~= "table" then
+        return
+    end
+    for achievementId in next, excluded do
+        local achievement = data.Achievements[achievementId]
+        if achievement then
+            addon.ExcludeAchievement(achievement, false)
+        else
+            addon.SavedVariables.SavedData.DropUnknownExcluded(achievementId)
+        end
+    end
 end
 
 -- The Watch List from KrowiAF_Achievements.Watched (moved from Data/SavedData/AchievementData.lua): the account-wide
@@ -48,7 +60,7 @@ function specialCategories.LoadWatchedAchievements()
                 addon.WatchAchievement(achievement, false)
             end
         else -- This is to clean up achievements that are no longer in the dataset
-            savedAchievements.DropUnknownWatched(achievementId)
+            savedAchievements.DropWatched(achievementId)
         end
     end
 end

@@ -70,8 +70,8 @@ end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe, year, 
     end
 end)
 
-achievements.Write("SetNotEarnedBy", function(characterGuid, achievementId)
-    return { { "NotCompleted", achievementId, characterGuid } }
+achievements.Write("SetNotEarnedBy", function(_, achievementId)
+    return { { "NotCompleted", achievementId } } -- the achievement's row, which the first character not earning it makes
 end, function(characterGuid, achievementId, isAccountWide, wasEarnedByMe)
     if wasEarnedByMe or isAccountWide or IsIgnored(characterGuid) then
         return
@@ -241,7 +241,19 @@ end, function(achievement, isWatched)
     watched[achievement.Id] = nil
 end)
 
--- An id the data no longer has, found while the Watch List loads
-achievements.Write("DropUnknownWatched", function(achievementId) return { { "Watched", achievementId } } end, function(achievementId)
+-- Every watch of one id gone: an id the data no longer has, found while the Watch List loads
+achievements.Write("DropWatched", function(achievementId) return { { "Watched", achievementId } } end, function(achievementId)
     achievements.Data().Watched[achievementId] = nil
+end)
+
+-- One achievement's record put back as it was, nil for none (key: "Completed" or "NotCompleted"; the datamanager
+-- suite's import round trip)
+achievements.Write("RestoreRecord", function(key, achievementId) return { { key, achievementId } } end, function(key, achievementId, record)
+    assert(key == "Completed" or key == "NotCompleted", "achievements.RestoreRecord: Completed or NotCompleted")
+    achievements.Data()[key][achievementId] = record
+end)
+
+-- A copy of the Watch List put back as it was (the special suite's teardown)
+achievements.Write("RestoreWatched", function() return { { "Watched" } } end, function(watched)
+    achievements.Data().Watched = watched
 end)

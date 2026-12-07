@@ -1930,7 +1930,9 @@ suites.memory = function(c)
     end
 
     addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
-    for _, rel in ipairs({ "TaintDiagnostics.lua", "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
+    -- the saved variables' owners first: the watcher and the taint probe keep their records through them
+    for _, rel in ipairs({ "SavedVariables/Owner.lua", "SavedVariables/SavedData.lua", "SavedVariables/Achievements.lua", "SavedVariables/DebugTable.lua",
+        "TaintDiagnostics.lua", "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
         "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventSchedules.lua", "Features/EventReminders/Data/EventObserver.lua",
         "Features/EventReminders/Data/EventData.lua", "Tests/Memory.lua" }) do
         c.loadAddonFile(rel)
@@ -2470,10 +2472,14 @@ suites.earned = function(c)
     function util.ConcatTables(t1, t2) if t2 then for _, e in next, t2 do table.insert(t1, e) end end return t1 end
     function util.DelayFunction(_, _, func, ...) func(...) end -- the earn refresh runs at once instead of a second later
     addon.Data.TemporaryObtainable = { GetObtainableState = function() return nil end }
-    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement (the saved table is not modelled)
-    addon.SavedVariables = { Achievements = { SetWatched = function(achievement, isWatched)
-        achievement.IsWatched = (isWatched or isWatched == nil) or nil
-    end } }
+    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude and Include,
+    -- which change only the saved table (not modelled)
+    addon.SavedVariables = {
+        Achievements = { SetWatched = function(achievement, isWatched)
+            achievement.IsWatched = (isWatched or isWatched == nil) or nil
+        end },
+        SavedData = { Exclude = function() end, Include = function() end },
+    }
     addon.Options = { db = { profile = { -- Options/Defaults.lua, the keys these files read
         Achievements = { EnableTabPriority = false },
         Categories = { WatchList = { IgnoreFilters = true } },
@@ -3342,7 +3348,7 @@ suites.isolation = function(c)
         env.debugstack = function() return "stack" end
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         addon.Diagnostics = { Trace = function() end, Debug = function() end }
-        addon.SavedVariables = { SavedData = { Upsert = function() return {} end } }
+        addon.SavedVariables = { SavedData = { Upsert = function() return {} end, ResetPoints = function() end } }
         addon.Data = {
             SortAchievementIds = function() end,
             Achievements = {},
@@ -3912,7 +3918,19 @@ suites.runner = function(c)
         Diagnostics = { DebugEnabled = function() return true end },
         Options = { db = { profile = {} } },
         Metadata = { Version = "0.0" },
-        SavedVariables = { StopWriteLog = function() end },
+        -- the debug table's owner on the rig's own KrowiAF_DebugTable, which starts empty (SavedVariables/DebugTable.lua)
+        SavedVariables = { StopWriteLog = function() end, DebugTable = {
+            Get = function(key) return env.KrowiAF_DebugTable and env.KrowiAF_DebugTable[key] end,
+            Table = function(key)
+                env.KrowiAF_DebugTable = env.KrowiAF_DebugTable or {}
+                env.KrowiAF_DebugTable[key] = env.KrowiAF_DebugTable[key] or {}
+                return env.KrowiAF_DebugTable[key]
+            end,
+            Set = function(key, value)
+                env.KrowiAF_DebugTable = env.KrowiAF_DebugTable or {}
+                env.KrowiAF_DebugTable[key] = value
+            end,
+        } },
         SavedWrites = {
             Start = function() return { Log = { Paths = {} }, Before = {} } end,
             Check = function() return { Unlogged = {}, Pending = {}, PendingKeys = {}, Covered = 0 } end,
@@ -4909,7 +4927,8 @@ suites.settings = function(c)
         ["saveddata-boot-same"] = function()
             local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(), KrowiAF_SavedData = CensusSavedData() } })
             ctx.Logout()
-            local after = rawget(ctx.env, "KrowiAF_SavedData")
+            local after = {} -- a copy, so the write check sees the saved table as the addon left it
+            for key, value in pairs(rawget(ctx.env, "KrowiAF_SavedData")) do after[key] = value end
             local log = after.PopoutLifecycleLog
             after.PopoutLifecycleLog = type(log) == "table" and #log or log
             return Compact(after)
@@ -5740,10 +5759,11 @@ local ownersScenarios = {
     -- KAF's file detaches the owner, leaves the table as it is and logs it; a number in KrowiAF_SavedData.Version
     -- before migration 1 ran is the old integrity manager's mark, not a format version
     {Name = "owners-format", Recorded = "absent=live equal=live higher=4/4 runner-version=live/live/live", Target = "absent=live equal=live higher=4/4 runner-version=live/live/live"},
-    -- the test write log (Done when 2): a change made through an owner write is covered; a direct write and a write into
-    -- a record the owner handed out for reading are each named
-    {Name = "write-log-foreign", Recorded = "owner=covered planted=KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name,KrowiAF_SavedData.Tabs[1]",
-        Target = "owner=covered planted=KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name,KrowiAF_SavedData.Tabs[1]"},
+    -- the test write log (Done when 2): a change made through an owner write is covered; a direct write into a key only
+    -- its owner writes and a write into a record the owner handed out for reading are each named (a key another file
+    -- owns, such as Tabs, is that file's to write, and the lint's to guard)
+    {Name = "write-log-foreign", Recorded = "owner=covered planted=KrowiAF_Achievements.Watched[6],KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name",
+        Target = "owner=covered planted=KrowiAF_Achievements.Watched[6],KrowiAF_SavedData.CharacterList[\"Player-1-0000000A\"].Name"},
 }
 
 -- All eight saved variables shaped like the census: KrowiAF_SavedData as CensusSavedData, KrowiAF_Achievements with an
@@ -5807,7 +5827,10 @@ suites.owners = function(c)
         for _, name in ipairs(savedVariableNames) do
             local after = rawget(ctx.env, name)
             if name == "KrowiAF_SavedData" and type(after) == "table" and type(after.PopoutLifecycleLog) == "table" then
-                after.PopoutLifecycleLog = #after.PopoutLifecycleLog
+                local copy = {} -- a copy, so the write check sees the saved table as the addon left it
+                for key, value in pairs(after) do copy[key] = value end
+                copy.PopoutLifecycleLog = #after.PopoutLifecycleLog
+                after = copy
             end
             parts[#parts + 1] = name .. "=" .. (after == nil and "nil" or Compact(after))
         end
@@ -5888,8 +5911,7 @@ suites.owners = function(c)
             owners.SavedData.AddPoints("Player-1-0000000A", 5)
             local owner = savedWrites.Check(session, { Strict = true })
             session = savedWrites.Start()
-            local sv = rawget(ctx.env, "KrowiAF_SavedData")
-            sv.Tabs[1] = nil
+            rawget(ctx.env, "KrowiAF_Achievements").Watched[6] = nil
             owners.SavedData.Get("CharacterList")["Player-1-0000000A"].Name = "Planted"
             local planted = savedWrites.Check(session, { Strict = true })
             return ("owner=%s planted=%s"):format(#owner.Unlogged == 0 and "covered" or table.concat(owner.Unlogged, ","),

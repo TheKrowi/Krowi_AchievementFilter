@@ -1,6 +1,7 @@
 local _, addon = ...
 local section = {}
 tinsert(addon.Gui.AchievementTooltip.Sections, section)
+local savedData = addon.SavedVariables.SavedData
 
 function section:CheckAdd()
     return true
@@ -47,12 +48,12 @@ local function EvaluateCharacters(achievement)
 	local numEarnedBy, numNotEarnedBy = 0, 0
 	local earnedBy, notEarnedBy = "", ""
 	local thisGuid = UnitGUID("player")
-	local thisCharacter = KrowiAF_SavedData.CharacterList[thisGuid]
+	local thisCharacter = savedData.Get("CharacterList")[thisGuid]
 	local thisRealm = thisCharacter.Realm
 	local numEarnedByChar = addon.Settings.Get("tooltips.earnedBy.characters")
 	local numNotEarnedByChar = addon.Settings.Get("tooltips.earnedBy.notCharacters")
 	numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, thisCharacter, thisGuid)
-	for guid, character in next, KrowiAF_SavedData.CharacterList do
+	for guid, character in next, savedData.Get("CharacterList") do
 		if guid ~= thisGuid and (numEarnedBy < numEarnedByChar or numNotEarnedBy < numNotEarnedByChar) then
 			numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy = AddName(achievement, thisRealm, numEarnedBy, earnedBy, numNotEarnedBy, notEarnedBy, character, guid)
 		end

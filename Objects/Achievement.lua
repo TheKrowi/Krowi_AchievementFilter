@@ -136,16 +136,12 @@ end
 
 function achievement:Include()
     self.IsExcluded = nil
-    if KrowiAF_SavedData.ExcludedAchievements == nil then
-        return
-    end
-    KrowiAF_SavedData.ExcludedAchievements[self.Id] = nil
+    addon.SavedVariables.SavedData.Include(self.Id)
 end
 
 function achievement:Exclude()
     self.IsExcluded = true
-    KrowiAF_SavedData.ExcludedAchievements = KrowiAF_SavedData.ExcludedAchievements or {}
-    KrowiAF_SavedData.ExcludedAchievements[self.Id] = true
+    addon.SavedVariables.SavedData.Exclude(self.Id)
 end
 
 function achievement:ClearWatch()

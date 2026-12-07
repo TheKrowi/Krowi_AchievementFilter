@@ -1,6 +1,7 @@
 local _, addon = ...
 local section = {}
 tinsert(addon.Gui.AchievementTooltip.Sections, section)
+local achievements = addon.SavedVariables.Achievements
 
 function section:CheckAdd(achievement)
 	if not addon.Settings.Get("tooltips.showOtherFaction") then
@@ -13,7 +14,8 @@ local function IsOtherFactionAchievementCompleted(achievement)
 	if not achievement.OtherFactionAchievementId then
 		return false
 	end
-	if KrowiAF_Achievements.Completed[achievement.OtherFactionAchievementId] and KrowiAF_Achievements.Completed[achievement.OtherFactionAchievementId].FirstCompletedOn then
+	local record = achievements.Get("Completed")[achievement.OtherFactionAchievementId]
+	if record and record.FirstCompletedOn then
 		return true
 	end
 end

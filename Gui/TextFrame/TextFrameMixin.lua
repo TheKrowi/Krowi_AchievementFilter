@@ -51,11 +51,10 @@ function KrowiAF_TextFrameMixin:Init(title, newButton1Text, newButton1OnClickFun
 end
 
 function KrowiAF_TextFrameMixin:ResetPosition()
-    KrowiAF_SavedData.RememberLastPosition = KrowiAF_SavedData.RememberLastPosition or {}
-    KrowiAF_SavedData.RememberLastPosition["TextFrame"] = {
+    addon.SavedVariables.SavedData.SetPosition("TextFrame", {
         X = 0,
         Y = 0,
         Point = "CENTER"
-    }
+    })
 	addon.Gui:SetFrameToLastPosition(self, "TextFrame")
 end

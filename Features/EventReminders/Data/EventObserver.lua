@@ -7,7 +7,7 @@ addon.SavedVariables.SavedData.DeclareKey("EventObservations", "Features/EventRe
 -- What the addon learns from the POIs it sees (docs/work/2026-10-21-fixed-event-schedules): every 300 s it reads the
 -- seconds left of the POIs of the families marked Observe in KrowiAF.EventSchedules, a number per POI. When one appears,
 -- the start of its cycle (now plus its seconds left minus its window's end) goes into the account's saved data, per
--- region (KrowiAF_SavedData.EventObservations). Two starts of a family a whole number of cycles apart, to within 120 s,
+-- region (the saved EventObservations). Two starts of a family a whole number of cycles apart, to within 120 s,
 -- confirm the region's start (and, in a rotation, where it stands), which Features/EventReminders/Data/EventSchedules.lua then uses where the
 -- addon ships none for the region or the game disagrees with the one it ships. In debug mode every new finding prints in
 -- chat; for families KAF does not run on a schedule yet, the order they came in prints too, for the maintainer. A run in
@@ -28,15 +28,14 @@ local game = {
     Report = function(message) addon.Diagnostics.Debug(message, true) end,
 }
 local source = game
-local store -- KrowiAF_SavedData.EventObservations, or a test's model of it
+local store -- the saved EventObservations (SavedVariables/SavedData.lua), or a test's model of it
 local present = {} -- [areaPoiID] = true while its POI is up
 local watched -- {Family, Id, From, To, MapId} per watched POI, gathered once the event data is loaded
 local ticker
 
 local function Store()
     if not store then
-        KrowiAF_SavedData.EventObservations = KrowiAF_SavedData.EventObservations or {}
-        store = KrowiAF_SavedData.EventObservations
+        store = addon.SavedVariables.SavedData.Table("EventObservations")
     end
     return store
 end
@@ -228,7 +227,7 @@ end
 -- The confirmed start of a family in a region, for Features/EventReminders/Data/EventSchedules.lua: {Anchor, RotationAnchor}, or nil; only one
 -- learned under the family's current schedule counts, so a release that corrects a schedule is not overruled
 function eventObserver.GetLearned(key, region)
-    local regions = store or (KrowiAF_SavedData and KrowiAF_SavedData.EventObservations)
+    local regions = store or addon.SavedVariables.SavedData.Get("EventObservations")
     local entry = regions and regions[region] and regions[region][key]
     local family = KrowiAF.EventSchedules[key]
     if entry and entry.Anchor and family and entry.Definition == addon.EventReminders.EventSchedules.GetDefinition(family) then
@@ -266,7 +265,7 @@ local function LearnedStatus(family, entry, region)
 end
 
 -- Per watched family: what was learned for the region, then what was seen, newest first; English, like the rest of the
--- debug output. regions: KrowiAF_SavedData.EventObservations, or a test's model of it.
+-- debug output. regions: the saved EventObservations, or a test's model of it.
 function eventObserver.FormatLog(regions, region)
     local lines = {("Event schedules: what this account's addon saw and learned in %s (times in UTC; it looks every %d minutes)"):format(
         regionNames[region] or ("region " .. tostring(region)), runEvery / 60)}

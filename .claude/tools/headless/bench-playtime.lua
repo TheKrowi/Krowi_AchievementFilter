@@ -307,6 +307,9 @@ local ctx = optionsEnv.New(root, "Retail", { SavedVariables = savedVariables })
 -- The test write log (Tests/SavedWrites.lua) a headless boot starts swaps the owners' writes for logging ones: stopped,
 -- so the paths time what a player runs
 if ctx.CheckWrites then ctx.CheckWrites() end
+-- and the boot's garbage collected (that check's copy of the whole saved file among it), so the first path timed does
+-- not pay for it while a checkout without the check does not
+collectgarbage("collect")
 local env, addon, KrowiAF = ctx.env, ctx.addon, ctx.KrowiAF
 local function Fail(where, err) ctx.Errors[#ctx.Errors + 1] = where .. ": " .. tostring(err) end
 

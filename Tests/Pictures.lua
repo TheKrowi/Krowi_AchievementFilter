@@ -358,10 +358,11 @@ end
 -- player's values wait in the saved variables by key, so a /reload mid-run still puts them back at login, with the
 -- profile they belong to.
 local function SetForRun(key, value)
-    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
-    KrowiAF_DebugTable.PicturesRestore = KrowiAF_DebugTable.PicturesRestore or {}
-    KrowiAF_DebugTable.PicturesRestoreProfile = KrowiAF_DebugTable.PicturesRestoreProfile or addon.Settings.CurrentProfile("options")
-    local saved = KrowiAF_DebugTable.PicturesRestore
+    local debugTable = addon.SavedVariables.DebugTable
+    local saved = debugTable.Table("PicturesRestore")
+    if debugTable.Get("PicturesRestoreProfile") == nil then
+        debugTable.Set("PicturesRestoreProfile", addon.Settings.CurrentProfile("options"))
+    end
     if saved[key] == nil then
         saved[key] = addon.Settings.Get(key)
     end
@@ -838,11 +839,11 @@ end
 -- own values: at the end of the run, or at the next login when a /reload cut the run short. A login on another profile
 -- leaves them waiting, so it does not get the run's player's values.
 local function RestoreOptions()
-    local saved = KrowiAF_DebugTable and KrowiAF_DebugTable.PicturesRestore
+    local saved = addon.SavedVariables.DebugTable.Get("PicturesRestore")
     if not saved then
         return
     end
-    local profile = KrowiAF_DebugTable.PicturesRestoreProfile
+    local profile = addon.SavedVariables.DebugTable.Get("PicturesRestoreProfile")
     if profile and profile ~= addon.Settings.CurrentProfile("options") then
         return
     end
@@ -856,7 +857,8 @@ local function RestoreOptions()
             addon.Settings.Set(key, value)
         end
     end
-    KrowiAF_DebugTable.PicturesRestore, KrowiAF_DebugTable.PicturesRestoreProfile = nil, nil
+    addon.SavedVariables.DebugTable.Set("PicturesRestore", nil)
+    addon.SavedVariables.DebugTable.Set("PicturesRestoreProfile", nil)
     if KrowiAF_SummaryFrame then
         KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow() -- as the options' own setters do (Options/Layout.lua)
     end
@@ -875,9 +877,7 @@ end)
 -- The run goes into the saved variables when it starts and each picture is added to it as it is taken, so a /reload
 -- in the middle of a run keeps what it took
 local function SaveRun()
-    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
-    KrowiAF_DebugTable.Pictures = KrowiAF_DebugTable.Pictures or {}
-    local runs = KrowiAF_DebugTable.Pictures
+    local runs = addon.SavedVariables.DebugTable.Table("Pictures")
     tinsert(runs, live.Run)
     while #runs > keepRuns do
         tremove(runs, 1)

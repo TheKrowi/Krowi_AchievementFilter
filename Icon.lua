@@ -17,7 +17,7 @@ function icon.OnLeftClick()
         entry.Run()
         return
     end
-    local tab = KrowiAF_SavedData.Tabs[addon.Settings.Get("window.microButtonTab")]
+    local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
     KrowiAF_ToggleAchievementFrame(tab.AddonName, tab.Name)
 end
 
