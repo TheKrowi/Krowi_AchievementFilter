@@ -235,6 +235,27 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
 - Stage 1, play-time on the branch against the pooled `main` band: every median at or under `main`'s, outputs
   byte-identical; the Watch List load faster (109 to 74 ms: the setting and the GUID read once per load, not per entry).
   A headless boot starts the write log, which wraps the owner writes, so the benchmark stops it right after its boot.
+- Stage 1, step 7: whole-tree lint clean; `krowi:taint-reviewer` found nothing for players, one test-only gap (combat
+  can start during the sliced copy), fixed; `/code-review` (high) gave 7 findings, 5 fixed (overlapping write checks,
+  combat after the copy, an async suite's error leaving the log on, the lint keeping a redeclared local, a luals
+  warning), 2 left: the walk's direct `Ignore` read (stage 2, characters), the snapshot's memory in game (measured
+  below).
+- 2026-12-07 15:58: the first before-run on `main` was logged out by the wowgate session's proof run on VM 127 (same
+  Battle.net account). Krowi gave this session the priority; every other session was asked to start no client until
+  this one is done. Krowi's files restored from the backup (hashes equal) before the runs started again.
+- Stage 1, step 8, Retail (Krowi on Frostmane, files backed up and restored, `main` redeployed after): `main`
+  `datamanager, special, tooltip, options, earned, memory` all pass; the branch the same plus `features`, all pass, no
+  `saved-writes` FAIL, pending keys none in every suite, no Lua error; the census after a `/reload` identical to
+  `main`'s (keys and counts of all eight). Matrix: 1838 passed, 2 failed, both `timeline/live-untracked-click` (the
+  kit's click changed nothing; `main`'s run of 2026-12-06 failed it the same way), no `saved-writes` FAIL. Memory: the
+  snapshot held around a suite shows as about 35 MB more live (105.7 against 70.6 MB); the idle minute is unchanged
+  (222 against 215 KB a minute) and the suite passes.
+- Stage 1, step 8, Mists: `main` and the branch the same suites, all pass, no `saved-writes` FAIL, pending none, no Lua
+  error, census identical. Matrix: 1518 passed, 4 failed, all `live-lua-errors` (tracking and timeline, two steps) on
+  one error `main` already has on Mists: `Features/EventReminders/Timeline/Timeline.lua:1846` unregisters
+  `VIGNETTES_UPDATED`, an event Mists does not have (from the surge-end-delay work, commits 54b6cc48 and fd77c6fa; this
+  branch does not touch that file); no `saved-writes` FAIL. Krowi's files restored on both clients (hashes equal),
+  `main` deployed to both, the other sessions told the account is free.
 
 ## Follow-ups
 
