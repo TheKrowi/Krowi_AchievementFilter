@@ -1,9 +1,12 @@
 local _, addon = ...
 
 -- The migration runner for every saved variable (docs/work/2026-11-25-settings-store, requirements 11-15), which
--- replaces Data/DataIntegrityManager.lua. KrowiAF_Settings.Version (absent is 0) counts the migrations run; migration
--- 1 moves AceDB's three databases into the settings store and carries the DataIntegrityManager's steps over; migration
--- 2 drops the values of the Data Manager's old window.
+-- replaces Data/DataIntegrityManager.lua. KrowiAF_Settings.Version (absent is 0) counts the migrations run, and
+-- migrations.Steps lists them in order (docs/work/2026-12-07-migration-runner): migration 1 moves AceDB's three
+-- databases into the settings store and carries the DataIntegrityManager's steps over; migration 2 drops the values of
+-- the Data Manager's old window; migration 3 drops the filters' old working flags. A new migration is one entry at the
+-- end of the list, { Name = <what its log line says it did>, Run = function(sv) ... return <count> end }: safe to run
+-- twice, since an error stops it midway and it runs again at the next load.
 -- It reads and writes raw tables only and calls nothing that reads a setting: Diagnostics is not loaded yet, and its
 -- debug switch is one of the values being moved. Its messages wait in Log until Diagnostics.Load prints them.
 addon.Settings.Migrations = {}
@@ -30,8 +33,14 @@ local function Copy(value)
     return copy
 end
 
+-- An error with the stack where it happened, for the failure record a player's saved file carries
 local function Traceback(err)
-    return tostring(err)
+    return tostring(err) .. "\n" .. tostring(debugstack(2))
+end
+
+-- An error's message without its stack, for the log
+local function Message(err)
+    return (tostring(err):match("^[^\n]*"))
 end
 
 -- Legion Assaults became one reminder on 5175 (docs/work/2026-10-21-fixed-event-schedules); today's solution 1 of the
@@ -201,7 +210,7 @@ local function RunFirst(sv, context)
     local savedData = type(sv.SavedData) == "table" and sv.SavedData or nil
     local legionMerged = savedData ~= nil and type(savedData.Fixes) == "table" and savedData.Fixes.MergeLegionAssaultToggles == true
     local okData, dataError = xpcall(function() SavedDataSteps(sv, context) end, Traceback)
-    if okData then dataError = nil else Log("migration 1: the saved-data steps failed: " .. tostring(dataError)) end
+    if okData then dataError = nil else Log("migration 1: the saved-data steps failed: " .. Message(dataError)) end
 
     local failed = settings and type(settings.MigrationFailed) == "table" and settings.MigrationFailed or nil
     if failed and migrations.ClearOld then
@@ -214,7 +223,7 @@ local function RunFirst(sv, context)
         if ok then return result end
         failed.AddonVersion, failed.Error = context.AddonVersion, result
         migrations.Failed = failed
-        Log("migration 1 again: error: " .. tostring(result))
+        Log("migration 1 again: error: " .. Message(result))
         return "error"
     end
 
@@ -229,7 +238,7 @@ local function RunFirst(sv, context)
         settings.MigrationFailed = { AddonVersion = context.AddonVersion, Error = err, Touched = {}, LegionMerged = legionMerged, Character = context.Character }
         sv.Settings = settings
         migrations.Failed = settings.MigrationFailed
-        Log("migration 1: error: " .. tostring(err))
+        Log("migration 1: error: " .. Message(err))
         return "error"
     end
 
@@ -247,7 +256,7 @@ local function RunFirst(sv, context)
         Touched = {}, LegionMerged = legionMerged, Character = context.Character }
     sv.Settings = new
     migrations.Failed = new.MigrationFailed
-    Log(("migration 1: check failed, %s"):format(ok and (#failures .. " records") or ("error: " .. tostring(err))))
+    Log(("migration 1: check failed, %s"):format(ok and (#failures .. " records") or ("error: " .. Message(err))))
     if ok then LogFailures(failures) end
     return "failed"
 end
@@ -282,18 +291,6 @@ local function DropDataManagerWindow(sv)
     return dropped
 end
 
--- Whether it ran; on an error Version stays 1 and it runs again at the next load
-local function RunSecond(sv)
-    local ok, result = xpcall(function() return DropDataManagerWindow(sv) end, Traceback)
-    if not ok then
-        Log("migration 2: error: " .. tostring(result))
-        return false
-    end
-    sv.Settings.Version = 2
-    Log(("migration 2: the Data Manager window's saved values dropped (%d)"):format(result))
-    return true
-end
-
 -- Migration 3 (docs/work/2026-12-05-filters-suite): Refresh (a tab waits for a recount) and Ignore (the Watch List
 -- ignores the filters) were working flags written on the live filter tables, so the logout save kept them in the filter
 -- profiles: Refresh on the all-tabs filters, the three special categories' and each tab's, Ignore on the all-tabs
@@ -326,32 +323,56 @@ local function DropFilterFlags(sv)
     return dropped
 end
 
--- Whether it ran; on an error Version stays 2 and it runs again at the next load
-local function RunThird(sv)
-    local ok, result = xpcall(function() return DropFilterFlags(sv) end, Traceback)
+-- The migrations in order; entry n sets Version n. Migration 1 keeps its own Version, failure record and retry after
+-- the next update (RunFirst, Own). Every later one is a Run(sv) that returns how many values it changed, run by RunStep.
+migrations.Steps = {
+    { Name = "the old settings moved into the settings store", Own = RunFirst },
+    { Name = "the Data Manager window's saved values dropped", Run = DropDataManagerWindow },
+    { Name = "the filters' working flags dropped", Run = DropFilterFlags },
+}
+
+-- Migration n (n > 1) on a store at Version n - 1. On an error the chain stops: Version stays n - 1, the failure goes in
+-- KrowiAF_Settings.MigrationFailed (Step, AddonVersion, Error with its stack; no Touched, so the store does not track
+-- the player's changes for it, and no migrations.Failed, so no chat line), and the step runs again at the next load.
+-- Migration 1's record has the same AddonVersion and Error, its own fields besides, and no Step (absent is 1).
+local function RunStep(sv, context, n, step)
+    local settings = sv.Settings
+    local ok, result = xpcall(function() return step.Run(sv) end, Traceback)
     if not ok then
-        Log("migration 3: error: " .. tostring(result))
-        return false
+        settings.MigrationFailed = { Step = n, AddonVersion = context.AddonVersion, Error = result }
+        Log(("migration %d: error: %s"):format(n, Message(result)))
+        return "error"
     end
-    sv.Settings.Version = 3
-    Log(("migration 3: the filters' working flags dropped (%d)"):format(result))
-    return true
+    settings.Version = n
+    if type(settings.MigrationFailed) == "table" and settings.MigrationFailed.Step == n then settings.MigrationFailed = nil end
+    Log(("migration %d: %s (%s)"):format(n, step.Name, tostring(result)))
+    return "migrated"
 end
 
 -- sv: the saved variables by short name (Settings, Options, Filters, SearchOptions, SavedData, Achievements), changed
 -- in place; the caller assigns them back. context: Character ("<name> - <realm>"), AddonVersion, IsMainline and
--- IsAccountWide(id). Returns what happened: "current", "migrated", "failed", "error" or "waiting" (a failure of
--- migration 1 under this addon version, retried after the next update). Migration 2 runs once migration 1 left
--- Version 1, in the same load or a later one, and migration 3 once Version is 2; "migrated" then, also when migration 1
--- was current.
+-- IsAccountWide(id). Walks migrations.Steps: each runs once the one before it left Version at its own number, in the
+-- same load or a later one, and the walk stops at the first that does not reach its number (with clearing off,
+-- migration 1 sets none, so no later one runs). Returns what happened: "current" (nothing to run), "migrated" (at
+-- least one ran, none failed), or the first failure: "failed", "error" or "waiting" (a failure of migration 1 under this
+-- addon version, retried after the next update), "error" also for a later migration.
 function migrations.Run(sv, context)
-    local result = RunFirst(sv, context)
-    local settings = type(sv.Settings) == "table" and sv.Settings or nil
-    if (result == "current" or result == "migrated") and settings and settings.Version == 1 and RunSecond(sv) then
-        result = "migrated"
-    end
-    if (result == "current" or result == "migrated") and settings and settings.Version == 2 and RunThird(sv) then
-        result = "migrated"
+    local result = "current"
+    for n, step in ipairs(migrations.Steps) do
+        local stepResult
+        if step.Own then
+            stepResult = step.Own(sv, context)
+        else
+            local settings = type(sv.Settings) == "table" and sv.Settings or nil
+            local version = settings and settings.Version or 0
+            if version < n - 1 then return result end
+            stepResult = version >= n and "current" or RunStep(sv, context, n, step)
+        end
+        if stepResult == "migrated" then
+            result = stepResult
+        elseif stepResult ~= "current" then
+            return stepResult
+        end
     end
     return result
 end
