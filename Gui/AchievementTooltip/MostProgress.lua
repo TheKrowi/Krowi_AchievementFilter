@@ -1,6 +1,7 @@
 local _, addon = ...
 local section = {}
 tinsert(addon.Gui.AchievementTooltip.Sections, section)
+local savedData, achievements = addon.SavedVariables.SavedData, addon.SavedVariables.Achievements
 
 local numCriteria
 function section:CheckAdd(achievement)
@@ -19,10 +20,8 @@ local function GetProgressScore(character, guid, achievementId)
 	if character.ExcludeFromMostProgressAchievementTooltip then
 		return
 	end
-	if not KrowiAF_Achievements.NotCompleted[achievementId] or not KrowiAF_Achievements.NotCompleted[achievementId][guid] then
-		return
-	end
-	local achievementProgress = KrowiAF_Achievements.NotCompleted[achievementId][guid]
+	local row = achievements.Get("NotCompleted")[achievementId]
+	local achievementProgress = row and row[guid]
 	if not achievementProgress then
 		return
 	end
@@ -39,10 +38,8 @@ local function GetProgressScore(character, guid, achievementId)
 end
 
 local function GetAchievementData(guid, achievementId)
-	if not KrowiAF_Achievements.NotCompleted[achievementId] or not KrowiAF_Achievements.NotCompleted[achievementId][guid] then
-		return
-	end
-	local achievementProgress = KrowiAF_Achievements.NotCompleted[achievementId][guid]
+	local row = achievements.Get("NotCompleted")[achievementId]
+	local achievementProgress = row and row[guid]
 	if not achievementProgress then
 		return
 	end
@@ -87,7 +84,7 @@ end
 
 local function BuildCharacterList(achievement)
 	local characters = {}
-	for guid, character in next, KrowiAF_SavedData.CharacterList do
+	for guid, character in next, savedData.Get("CharacterList") do
 		local score = GetProgressScore(character, guid, achievement.Id)
 		if score then
 			tinsert(characters, {
@@ -122,7 +119,7 @@ end
 
 local function GetNames(characters, achievement)
 	local thisGuid = UnitGUID("player")
-	local thisCharacter = KrowiAF_SavedData.CharacterList[thisGuid]
+	local thisCharacter = savedData.Get("CharacterList")[thisGuid]
 	local thisRealm = thisCharacter.Realm
 	local names = ""
 	local numberOfNames = 0

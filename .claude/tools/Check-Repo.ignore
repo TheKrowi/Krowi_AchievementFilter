@@ -20,12 +20,8 @@ saved-data Api/TabDataApi.lua TabKeys
 saved-data Api/TabDataApi.lua Tabs
 saved-data BrowsingHistory.lua BrowsingHistory
 saved-data BrowsingHistory.lua KrowiAF_SavedData
-saved-data Data/AchievementCache.lua CharacterList
 saved-data Data/SpecialCategories.lua ExcludedAchievements
 saved-data Data/SpecialCategoryAchievements.lua ExcludedAchievements
-saved-data Features/DataManager/Characters.lua CharacterList
-saved-data Features/DataManager/Options.lua CharacterList
-saved-data Features/DataManager/Transfer.lua CharacterList
 saved-data Features/EventReminders/AlertSystem.lua ActiveEventChatMessagesShown
 saved-data Features/EventReminders/AlertSystem.lua ActiveEventPopUpsShown
 saved-data Features/EventReminders/AlertSystem.lua UpcomingCalendarEventChatMessagesShown
@@ -38,16 +34,12 @@ saved-data Features/PopOut/AchievementPopout.lua LastPopoutPosition
 saved-data Features/PopOut/AchievementPopout.lua PopoutHideDebug
 saved-data Globals.lua Tabs
 saved-data Gui/AchievementCalendar/Frame/FrameMixin.lua RememberLastPosition
-saved-data Gui/AchievementTooltip/BlizzardDefault.lua CharacterList
-saved-data Gui/AchievementTooltip/MostProgress.lua CharacterList
-saved-data Gui/Collections/AchievementFrame/AchievementFrameMixin.lua CharacterList
 saved-data Gui/Gui.lua FirstTimeSetUp
 saved-data Gui/Gui.lua RememberLastPosition
 saved-data Gui/Gui.lua TabKeys
 saved-data Gui/Gui.lua Tabs
 saved-data Gui/MovableFrames.lua RememberLastPosition
 saved-data Gui/TextFrame/TextFrameMixin.lua RememberLastPosition
-saved-data Gui/WindowFrames/AchievementFrameHeader.lua CharacterList
 saved-data Icon.lua Tabs
 saved-data Objects/Achievement.lua ExcludedAchievements
 saved-data Options/General.lua Tabs
@@ -61,11 +53,6 @@ saved-data Options/Window/Window.lua OptionsWindow
 saved-data Features/PopOut/AchievementPopout.lua PopoutLifecycleLog
 # The other three owned variables (docs/work/2026-12-07-saved-data-owners, stage 1): the readers of KrowiAF_Achievements,
 # and the debug tools and the Map Verifier, which make and write their tables themselves
-saved-data Features/DataManager/Transfer.lua Completed
-saved-data Features/DataManager/Transfer.lua NotCompleted
-saved-data Gui/AchievementTooltip/MostProgress.lua NotCompleted
-saved-data Gui/AchievementTooltip/OtherFaction.lua Completed
-saved-data Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua LastCompleted
 saved-data Globals.lua KrowiAF_DebugTable
 saved-data Globals.lua Where
 saved-data Options/General.lua KrowiAF_DebugTable
@@ -73,6 +60,3 @@ saved-data Options/General.lua TaintDiagnostics
 saved-data TaintDiagnostics.lua KrowiAF_DebugTable
 saved-data TaintDiagnostics.lua TaintDiagnostics
 saved-data Gui/MapVerifier/MapVerifierMixin.lua KrowiAF_MapVerifier
-# A write into a record an owner handed out (saved-data-writes), today's: the login walk zeroes the points on the record
-# Upsert returns (Data/AchievementCache.lua); stage 2 gives SavedData an owner write for it
-saved-data-writes Data/AchievementCache.lua character

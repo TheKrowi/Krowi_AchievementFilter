@@ -1,5 +1,6 @@
 local _, addon = ...
 local dataManager = addon.DataManager
+local savedData, savedAchievements = addon.SavedVariables.SavedData, addon.SavedVariables.Achievements
 
 -- A character's export and import from the Data Manager's section, through the core's text window. The import's
 -- answers are popups (docs/work/2026-12-04-data-manager-import): a notice has one button, Okay (Krowi, 2026-12-04):
@@ -13,7 +14,7 @@ local dataManager = addon.DataManager
 -- of those it has not
 function dataManager.GatherCharacter(guid)
     local completed = {}
-    for achievementId, achievement in next, KrowiAF_Achievements.Completed do
+    for achievementId, achievement in next, savedAchievements.Get("Completed") do
         if achievement.EarnedBy and achievement.EarnedBy[guid] then
             tinsert(completed, {
                 Id = achievementId,
@@ -23,7 +24,7 @@ function dataManager.GatherCharacter(guid)
     end
 
     local notCompleted = {}
-    for achievementId, achievement in next, KrowiAF_Achievements.NotCompleted do
+    for achievementId, achievement in next, savedAchievements.Get("NotCompleted") do
         if achievement[guid] then
             tinsert(notCompleted, {
                 Id = achievementId,
@@ -34,7 +35,7 @@ function dataManager.GatherCharacter(guid)
 
     return {
         Guid = guid,
-        Character = KrowiAF_SavedData.CharacterList[guid],
+        Character = savedData.Get("CharacterList")[guid],
         Completed = completed,
         NotCompleted = notCompleted
     }
@@ -101,19 +102,12 @@ function dataManager.ImportCharacter(text, replace)
     if data.Guid == UnitGUID("player") then
         return false, "ownCharacter"
     end
-    local existing = KrowiAF_SavedData.CharacterList[data.Guid]
+    local existing = savedData.Get("CharacterList")[data.Guid]
     if existing and not replace then
         return false, "exists", existing.Name or data.Character.Name
     end
 
-    KrowiAF_SavedData.CharacterList[data.Guid] = data.Character
-    -- A character without a name or realm gets them from its GUID (Player-<server id>-<hex id>), as the saved-data check
-    -- did at every load until the settings store's migration took its place (docs/work/2026-11-25-settings-store)
-    if type(data.Character) == "table" and type(data.Guid) == "string" then
-        local _, realm, name = strsplit("-", data.Guid)
-        data.Character.Name = data.Character.Name or name
-        data.Character.Realm = data.Character.Realm or realm
-    end
+    savedData.PutImportedCharacter(data.Guid, data.Character)
     local achievementData = addon.SavedVariables.Achievements
     -- Only whether it is account-wide comes from the game; the rest from the export
     local function IsAccountWide(id)
@@ -202,7 +196,7 @@ end
 
 -- The text window with a character's export, to copy
 function dataManager.OpenExport(guid)
-    local character = KrowiAF_SavedData.CharacterList[guid]
+    local character = savedData.Get("CharacterList")[guid]
     if not character then return end
     local frame = addon.Gui.TextFrame:Get(addon.L["Export"] .. " " .. tostring(character.Name) .. " - " .. tostring(character.Realm))
     frame.Input:SetText(dataManager.EncodeCharacter(dataManager.GatherCharacter(guid)))

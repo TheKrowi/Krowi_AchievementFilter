@@ -2,8 +2,9 @@ local _, addon = ...
 local dataManager = addon.DataManager
 dataManager.Characters = {}
 local characters = dataManager.Characters
+local savedData = addon.SavedVariables.SavedData
 
--- The Data Manager's characters (KrowiAF_SavedData.CharacterList) and what the player does to them, apart from any
+-- The Data Manager's characters (the saved character list, SavedVariables/SavedData.lua) and what the player does to them, apart from any
 -- frame, so the headless characters suite can model them (docs/work/2026-12-05-data-manager). The list is read fresh on
 -- every call and keeps its sort until a title is clicked (row 39); Ignore deletes only the progress (decision 2C); the
 -- logged-in character cannot be deleted, as it cannot be imported.
@@ -48,7 +49,7 @@ function characters.Sorted(key)
     end
 
     local list = {}
-    for guid, character in next, KrowiAF_SavedData.CharacterList or {} do
+    for guid, character in next, savedData.Get("CharacterList") or {} do
         tinsert(list, {
             Name = character.Name,
             Realm = character.Realm,
@@ -87,33 +88,18 @@ end
 
 -- A tooltip box (flag: a key of characters.Flags) ticked (shown) or unticked; ticking one also unticks Ignore
 function characters.SetShown(guid, flag, shown)
-    local character = KrowiAF_SavedData.CharacterList[guid]
-    if not character then return end
-    if shown then
-        character[characters.Flags[flag]] = nil
-        character.Ignore = nil
-    else
-        character[characters.Flags[flag]] = true
-    end
+    savedData.SetCharacterShown(guid, characters.Flags[flag], shown)
 end
 
 -- Ignore ticked: the character leaves the three tooltips and its progress is deleted, which is never shown while it is
 -- ignored and comes back at the first login on it after Ignore is unticked; its earned dates and points stay (decision
 -- 2C). Unticked: back in the three; the logged-in character's data is read again (onRebuilt when done).
 function characters.SetIgnored(guid, ignored, onRebuilt)
-    local character = KrowiAF_SavedData.CharacterList[guid]
-    if not character then return end
+    if not (savedData.Get("CharacterList") or {})[guid] then return end
+    savedData.SetCharacterIgnored(guid, ignored, characters.Flags)
     if ignored then
-        character.Ignore = true
-        for _, key in next, characters.Flags do
-            character[key] = true
-        end
         addon.SavedVariables.Achievements.ClearNotCompletedForCharacter(guid)
         return
-    end
-    character.Ignore = nil
-    for _, key in next, characters.Flags do
-        character[key] = nil
     end
     if guid == UnitGUID("player") then
         addon.ResetCache()
@@ -131,7 +117,7 @@ end
 -- logged-in character.
 function characters.Delete(guid)
     if not characters.CanDelete(guid) then return false end
-    addon.SavedVariables.SavedData.Delete(guid)
+    savedData.Delete(guid)
     addon.SavedVariables.Achievements.DeleteForCharacter(guid)
     return true
 end

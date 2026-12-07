@@ -61,7 +61,7 @@ end
 local cellOptions = {}
 
 local function SavedCharacter(guid)
-    return KrowiAF_SavedData.CharacterList[guid]
+    return addon.SavedVariables.SavedData.Get("CharacterList")[guid]
 end
 
 local function FlagOption(guid, flag, label, description)

@@ -85,7 +85,7 @@ local function HandleAchievement(characterGuid, id, points, completed, month, da
 
     local numCriteria = AddToCriteriaCache(id)
 
-    if wasEarnedByMe or isAccountWide or KrowiAF_SavedData.CharacterList[characterGuid].Ignore then
+    if wasEarnedByMe or isAccountWide or savedVariables.SavedData.Get("CharacterList")[characterGuid].Ignore then
         return
     end
 
@@ -235,8 +235,8 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     local characterGuid = UnitGUID("player")
     criteriaCache = {}
     local gapSize, i = 0, 1
-    local character = addon.SavedVariables.SavedData.Upsert(characterGuid)
-    character.Points = 0
+    addon.SavedVariables.SavedData.Upsert(characterGuid)
+    addon.SavedVariables.SavedData.ResetPoints(characterGuid)
     addon.Data.SortAchievementIds() -- Sort beforehand to make sure the highest id is at the end
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
     co = coroutine.create(HandleAchievements)

@@ -257,6 +257,12 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   branch does not touch that file); no `saved-writes` FAIL. Krowi's files restored on both clients (hashes equal),
   `main` deployed to both, the other sessions told the account is free.
 
+- 2026-12-07: stage 1 merged ([#514](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/514)). The Mists timeline
+  error went to a session of its own (Krowi: "move mists timeline error in a separate session"). Stage 2 started on
+  `feature/2026-12-07-saved-data-owners-2`; Krowi: "start stage 2, do not take control of the pc": no game client,
+  deploy or input from this session during stage 2, so its in-game steps (Order of work, stage 2, steps 1 and 5) wait
+  for Krowi's word; everything headless runs.
+
 ## Follow-ups
 
 Check after: 2026-12-21 | Done when 13 | the release (stage 4) gate's in-game runs on WoW Forever, once KAF loads there (no 16001 in the `.toc` yet), or noted as not yet: a converted file logs in with no new `Read-GameErrors.ps1` row

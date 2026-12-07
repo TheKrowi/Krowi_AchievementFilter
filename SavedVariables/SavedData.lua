@@ -63,3 +63,47 @@ end)
 savedData.Write("Delete", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid)
     savedData.Get("CharacterList")[characterGuid] = nil
 end)
+
+-- The login walk counts the logged-in character's points from zero
+savedData.Write("ResetPoints", function(characterGuid) return { { "CharacterList", characterGuid, "Points" } } end, function(characterGuid)
+    savedData.Get("CharacterList")[characterGuid].Points = 0
+end)
+
+-- One of the Data Manager's tooltip boxes (key: the record's Exclude... key) ticked (shown) or unticked; ticking one also
+-- unticks Ignore
+savedData.Write("SetCharacterShown", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid, key, shown)
+    local character = savedData.Get("CharacterList")[characterGuid]
+    if not character then
+        return
+    end
+    if shown then
+        character[key] = nil
+        character.Ignore = nil
+    else
+        character[key] = true
+    end
+end)
+
+-- Ignore ticked or unticked, with the tooltip boxes (keys: the record's Exclude... keys) going along
+savedData.Write("SetCharacterIgnored", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid, ignored, keys)
+    local character = savedData.Get("CharacterList")[characterGuid]
+    if not character then
+        return
+    end
+    character.Ignore = ignored or nil
+    for _, key in next, keys do
+        character[key] = ignored or nil
+    end
+end)
+
+-- An imported character's record, put in the list as the export holds it; one without a name or realm gets them from
+-- its GUID (Player-<server id>-<hex id>), as the saved-data check did at every load until the settings store's
+-- migration took its place (docs/work/2026-11-25-settings-store)
+savedData.Write("PutImportedCharacter", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid, character)
+    savedData.Get("CharacterList")[characterGuid] = character
+    if type(character) == "table" and type(characterGuid) == "string" then
+        local _, realm, name = strsplit("-", characterGuid)
+        character.Name = character.Name or name
+        character.Realm = character.Realm or realm
+    end
+end)

@@ -3342,7 +3342,7 @@ suites.isolation = function(c)
         env.debugstack = function() return "stack" end
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         addon.Diagnostics = { Trace = function() end, Debug = function() end }
-        addon.SavedVariables = { SavedData = { Upsert = function() return {} end } }
+        addon.SavedVariables = { SavedData = { Upsert = function() return {} end, ResetPoints = function() end } }
         addon.Data = {
             SortAchievementIds = function() end,
             Achievements = {},
