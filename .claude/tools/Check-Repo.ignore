@@ -10,3 +10,53 @@ collections-journal Features/RightClickMenu/TransmogSets.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
+# KrowiAF_SavedData named directly (docs/work/2026-12-07-saveddata-owner, decision 2): today's files, by file and key,
+# or "KrowiAF_SavedData" for a bare reference (an alias or a creation). An entry goes when its file reaches the key
+# through addon.SavedData, as its area is rebuilt; a new key in one of these files still fails
+saved-data Api/API.lua Tabs
+saved-data Api/TabDataApi.lua KrowiAF_SavedData
+saved-data Api/TabDataApi.lua TabKeys
+saved-data Api/TabDataApi.lua Tabs
+saved-data BrowsingHistory.lua BrowsingHistory
+saved-data BrowsingHistory.lua KrowiAF_SavedData
+saved-data Data/AchievementCache.lua CharacterList
+saved-data Data/SavedData/AchievementData.lua CharacterList
+saved-data Data/SavedData/CharacterData.lua CharacterList
+saved-data Data/SpecialCategories.lua ExcludedAchievements
+saved-data Data/SpecialCategoryAchievements.lua ExcludedAchievements
+saved-data Features/DataManager/Characters.lua CharacterList
+saved-data Features/DataManager/Options.lua CharacterList
+saved-data Features/DataManager/Transfer.lua CharacterList
+saved-data Features/EventReminders/AlertSystem.lua ActiveEventChatMessagesShown
+saved-data Features/EventReminders/AlertSystem.lua ActiveEventPopUpsShown
+saved-data Features/EventReminders/AlertSystem.lua UpcomingCalendarEventChatMessagesShown
+saved-data Features/EventReminders/AlertSystem.lua UpcomingCalendarEventPopUpsShown
+saved-data Features/EventReminders/Data/EventObserver.lua EventObservations
+saved-data Features/EventReminders/Data/EventObserver.lua KrowiAF_SavedData
+saved-data Features/PopOut/AchievementPopout.lua AchievementPopouts
+saved-data Features/PopOut/AchievementPopout.lua KrowiAF_SavedData
+saved-data Features/PopOut/AchievementPopout.lua LastPopoutPosition
+saved-data Features/PopOut/AchievementPopout.lua PopoutHideDebug
+saved-data Globals.lua Tabs
+saved-data Gui/AchievementCalendar/Frame/FrameMixin.lua RememberLastPosition
+saved-data Gui/AchievementTooltip/BlizzardDefault.lua CharacterList
+saved-data Gui/AchievementTooltip/MostProgress.lua CharacterList
+saved-data Gui/Collections/AchievementFrame/AchievementFrameMixin.lua CharacterList
+saved-data Gui/Gui.lua FirstTimeSetUp
+saved-data Gui/Gui.lua RememberLastPosition
+saved-data Gui/Gui.lua TabKeys
+saved-data Gui/Gui.lua Tabs
+saved-data Gui/MovableFrames.lua RememberLastPosition
+saved-data Gui/TextFrame/TextFrameMixin.lua RememberLastPosition
+saved-data Gui/WindowFrames/AchievementFrameHeader.lua CharacterList
+saved-data Icon.lua Tabs
+saved-data Objects/Achievement.lua ExcludedAchievements
+saved-data Options/General.lua Tabs
+saved-data Options/Layout.lua ExcludedAchievements
+saved-data Options/Layout.lua TabKeys
+saved-data Options/Window/Help/ShowMe.lua Tabs
+saved-data Options/Window/Source.lua Tabs
+saved-data Options/Window/Window.lua OptionsWindow
+# The Pop Out writes its lifecycle log through an alias (AchievementPopout.lua, LogPopoutLifecycle), so no line names
+# the key; it goes with that file's entries
+saved-data Features/PopOut/AchievementPopout.lua PopoutLifecycleLog
