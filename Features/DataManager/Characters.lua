@@ -113,11 +113,10 @@ function characters.CanDelete(guid)
     return guid ~= UnitGUID("player")
 end
 
--- The character and everything saved for it; it comes back the next time the player logs in on it. False for the
--- logged-in character.
+-- The character and everything saved for it, its Watch List entries too (the registry clears every record keyed by
+-- its id); it comes back the next time the player logs in on it, with a new id. False for the logged-in character.
 function characters.Delete(guid)
     if not characters.CanDelete(guid) then return false end
     savedData.Delete(guid)
-    addon.SavedVariables.Achievements.DeleteForCharacter(guid)
     return true
 end

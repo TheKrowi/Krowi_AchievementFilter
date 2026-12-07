@@ -308,6 +308,11 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
   suites on `main` and the branch, and the matrix).
 - Stage 2 merged as [#518](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/518) (7d03f095). Stage 3 on
   `feature/2026-12-07-saved-data-owners-3`.
+- 2026-12-07 22:45, Krowi: "pc is free so you can finish off stage 2". Stage 2's owed Mists runs, after the merge
+  (Krowi on Frostmane, files backed up and restored, hashes equal): the code before stage 2 (fe0e9fee) and `main`
+  (7d03f095) each ran `datamanager, special, tooltip, options, earned, memory, events, popups, timeline, features`, every
+  suite passing on both; no `saved-writes` FAIL, nothing pending; census identical; the matrix on `main` 1524 passed, 0
+  failed; no new Lua error (the one row is the VIGNETTES_UPDATED error of 17:56, before #515). `main` stays deployed.
 - Stage 3, step 1 (facts; `Test-Conversion.ps1`, counts only, 14 KAF files: Retail 5 of two accounts, PTR 3, XPTR 2,
   beta 1, Mists 1 from its backup copy since its client ran, Mists PTR 2): 136 characters; `NotCompleted` 41,236 rows,
   445,927 slots, 335,102 of them empty `{}`, 50 empty rows; `Completed` 60,729 records, 39,604 earned-by entries.

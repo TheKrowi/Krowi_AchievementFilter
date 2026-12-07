@@ -323,6 +323,27 @@ local function DropFilterFlags(sv)
     return dropped
 end
 
+-- Migration 4 (docs/work/2026-12-07-saved-data-owners, stage 3): the character registry's ids, KrowiAF_Achievements by
+-- id, and the keys that live in memory since out of the file (Settings/Conversion.lua). Built apart, checked, then put
+-- in place all or nothing; a failed check raises, so nothing changes, Version stays 3, and it runs again at every load
+-- (Tell: the chat line at every login while it fails). Entries it skipped go to the load diagnostics at login.
+migrations.Skipped = nil
+local function ConvertSavedData(sv)
+    local conversion = addon.Settings.Conversion
+    local result = conversion.RoundTrip(sv.SavedData, sv.Achievements)
+    if #result.Differences > 0 then
+        error(("the conversion's check found %d differences, the first at %s"):format(#result.Differences, result.Differences[1]))
+    end
+    conversion.Place(sv, result)
+    migrations.Skipped = result.Skipped
+    local characters = 0
+    for _ in next, result.New.CharacterList do
+        characters = characters + 1
+    end
+    Log(("migration 4: %d characters, %d entries skipped, %d orphans dropped"):format(characters, #result.Skipped, result.Orphans))
+    return characters
+end
+
 -- The migrations in order; entry n sets Version n. Migration 1 keeps its own Version, failure record and retry after
 -- the next update (RunFirst, Own; only the first entry may be Own, since the walk does not gate it). Every later one is
 -- a Run(sv) that returns how many values it changed, run by RunStep.
@@ -330,17 +351,24 @@ migrations.Steps = {
     { Name = "the old settings moved into the settings store", Own = RunFirst },
     { Name = "the Data Manager window's saved values dropped", Run = DropDataManagerWindow },
     { Name = "the filters' working flags dropped", Run = DropFilterFlags },
+    { Name = "the saved data converted to character ids", Run = ConvertSavedData, Tell = true },
 }
+
+migrations.ConversionFailed = nil -- KrowiAF_Settings.MigrationFailed of a failing step with Tell: the chat line's cue
 
 -- Migration n (n > 1) on a store at Version n - 1. On an error the chain stops: Version stays n - 1, the failure goes in
 -- KrowiAF_Settings.MigrationFailed (Step, AddonVersion, Error with its stack; no Touched, so the store does not track
--- the player's changes for it, and no migrations.Failed, so no chat line), and the step runs again at the next load.
+-- the player's changes for it, and no migrations.Failed, so no settings line; a step with Tell sets
+-- migrations.ConversionFailed for its own line), and the step runs again at the next load.
 -- Migration 1's record has the same AddonVersion and Error, its own fields besides, and no Step (absent is 1).
 local function RunStep(sv, context, n, step)
     local ok, result = xpcall(function() return step.Run(sv) end, Traceback)
     local settings = sv.Settings -- read after the step, in case it put a new table in place
     if not ok then
         settings.MigrationFailed = { Step = n, AddonVersion = context.AddonVersion, Error = result }
+        if step.Tell then
+            migrations.ConversionFailed = settings.MigrationFailed
+        end
         Log(("migration %d: error: %s"):format(n, Message(result)))
         return "error"
     end
@@ -382,7 +410,8 @@ end
 -- place (the new store first, then the old variables, nil once cleared) and loads the store on it
 function migrations.Load()
     local sv = { Settings = KrowiAF_Settings, Options = KrowiAF_Options, Filters = KrowiAF_Filters,
-        SearchOptions = KrowiAF_SearchOptions, SavedData = KrowiAF_SavedData, Achievements = KrowiAF_Achievements }
+        SearchOptions = KrowiAF_SearchOptions, SavedData = KrowiAF_SavedData, Achievements = KrowiAF_Achievements,
+        DebugTable = KrowiAF_DebugTable, MapVerifier = KrowiAF_MapVerifier }
     local context = {
         Character = UnitName("player") .. " - " .. GetRealmName(),
         AddonVersion = addon.Metadata.Version,
@@ -395,6 +424,8 @@ function migrations.Load()
     local result = migrations.Run(sv, context)
     KrowiAF_Settings = sv.Settings or {}
     KrowiAF_Options, KrowiAF_Filters, KrowiAF_SearchOptions = sv.Options, sv.Filters, sv.SearchOptions
+    -- the conversion puts new tables in place, and makes both on a first install
+    KrowiAF_SavedData, KrowiAF_Achievements = sv.SavedData, sv.Achievements
     addon.Settings.Load(KrowiAF_Settings)
     -- Every owner on its saved variable, before anything reads one (SavedVariables/, docs/work/2026-12-07-saved-data-owners):
     -- its format check, the defaults it makes and its report of keys nothing declares
@@ -403,5 +434,12 @@ function migrations.Load()
     owners.Achievements.Load(KrowiAF_Achievements, version)
     owners.DebugTable.Load(KrowiAF_DebugTable, version)
     owners.MapVerifier.Load(KrowiAF_MapVerifier, version)
+    -- Not converted yet (the conversion failed, or migration 1 waits): the Watch List the player sees comes from the old
+    -- shape, the account-wide watches and this character's; changes to it are not saved
+    if owners.Achievements.Unconverted then
+        local guid = UnitGUID("player")
+        owners.Achievements.RestoreWatched(addon.Settings.Conversion.StandInWatched(KrowiAF_Achievements, guid,
+            guid and owners.SavedData.Register(guid)))
+    end
     return result
 end

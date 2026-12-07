@@ -30,3 +30,13 @@ debugTable.Write("AddWhere", function() return { { "Where" } } end, function(rec
     tinsert(where, record)
     return #where
 end)
+
+-- Every /kafwhere record gone (/kafwhere clear, once a guide is written from them); returns how many there were
+debugTable.Write("ClearWhere", function() return { { "Where" } } end, function()
+    local where = debugTable.Get("Where")
+    if where == nil then
+        return 0
+    end
+    debugTable.Set("Where", nil)
+    return #where
+end)

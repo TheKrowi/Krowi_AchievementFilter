@@ -2,13 +2,15 @@ local _, addon = ...
 addon.Gui.EventReminderAlertSystem = {}
 local eventReminderAlertSystem = addon.Gui.EventReminderAlertSystem
 
--- which reminders were shown, by event id, until the event ends or starts; declared while the file loads, so they stay
--- known while the feature is off
-addon.SavedVariables.SavedData.DeclareKey("ActiveEventPopUpsShown", "Features/EventReminders/AlertSystem.lua")
-addon.SavedVariables.SavedData.DeclareKey("ActiveEventChatMessagesShown", "Features/EventReminders/AlertSystem.lua")
-addon.SavedVariables.SavedData.DeclareKey("UpcomingCalendarEventPopUpsShown", "Features/EventReminders/AlertSystem.lua")
-addon.SavedVariables.SavedData.DeclareKey("UpcomingCalendarEventChatMessagesShown", "Features/EventReminders/AlertSystem.lua")
-local savedData = addon.SavedVariables.SavedData
+-- Which reminders were shown this session, by event id, until the event ends or starts. Emptied at every login and
+-- reload anyway, so they live in memory only (docs/work/2026-12-07-saved-data-owners, Decision 7; saved until then)
+local shown = {
+    ActiveEventPopUpsShown = {},
+    ActiveEventChatMessagesShown = {},
+    UpcomingCalendarEventPopUpsShown = {},
+    UpcomingCalendarEventChatMessagesShown = {},
+}
+eventReminderAlertSystem.Shown = shown -- the events suite's chat passes clear their test events from it
 
 -- Where the pop-ups live (issue #188, docs/work/188-event-reminder-popups). They are a queued alert system in an alert
 -- container of the addon's own, the holder, so Blizzard's AlertFrame never holds or calls the addon's code. Position
@@ -469,17 +471,17 @@ local function ShowActiveEventPopUp(self, event, canShow, canShowWithTimeDataOnl
     if not canShow then
         return
     end
-    if savedData.Table("ActiveEventPopUpsShown")[event.Id] then
-        if savedData.Table("ActiveEventPopUpsShown")[event.Id] == placeholderEpoch then
-            savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+    if shown.ActiveEventPopUpsShown[event.Id] then
+        if shown.ActiveEventPopUpsShown[event.Id] == placeholderEpoch then
+            shown.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
         return
     end
     if not canShowWithTimeDataOnly or (canShowWithTimeDataOnly and event.EventDetails and event.EventDetails.EndTime) then
-        savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
-        if savedData.Table("ActiveEventPopUpsShown")[event.Id] >= currentTime then
+        shown.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+        if shown.ActiveEventPopUpsShown[event.Id] >= currentTime then
             if not self:AddAlert(event, addon.Settings.Get("eventReminders.popUps.fadeDelay")) then
-                savedData.Table("ActiveEventPopUpsShown")[event.Id] = nil
+                shown.ActiveEventPopUpsShown[event.Id] = nil
             end
         end
     end
@@ -496,9 +498,9 @@ local function ShowActiveEventChatMessage(self, event, canShow, canShowWithTimeD
     if not canShow then
         return
     end
-    if savedData.Table("ActiveEventChatMessagesShown")[event.Id] then
-        if savedData.Table("ActiveEventChatMessagesShown")[event.Id] == placeholderEpoch then
-            savedData.Table("ActiveEventChatMessagesShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+    if shown.ActiveEventChatMessagesShown[event.Id] then
+        if shown.ActiveEventChatMessagesShown[event.Id] == placeholderEpoch then
+            shown.ActiveEventChatMessagesShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
         return
     end
@@ -509,7 +511,7 @@ local function ShowActiveEventChatMessage(self, event, canShow, canShowWithTimeD
             -- header printed for it came back on every refresh (docs/work/2026-10-28-active-events-chat-repeat)
             return
         end
-        savedData.Table("ActiveEventChatMessagesShown")[event.Id] = endTime
+        shown.ActiveEventChatMessagesShown[event.Id] = endTime
         local runtime = self:GetRuntimeText(event, true) -- before the header, so an error leaves no header without a line
         if not printOnceActiveEvents then
             self.Print(addon.Metadata.Title, "-", addon.L["Active events"] .. ":")
@@ -545,17 +547,17 @@ local function ShowUpcomingCalendarEventPopUp(self, event, canShow, currentTime)
     if not canShow then
         return
     end
-    if savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] then
+    if shown.UpcomingCalendarEventPopUpsShown[event.Id] then
         return
     end
     local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
     if not (occurrence and occurrence.StartTime) then
         return
     end
-    savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = occurrence.StartTime
-    if savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
+    shown.UpcomingCalendarEventPopUpsShown[event.Id] = occurrence.StartTime
+    if shown.UpcomingCalendarEventPopUpsShown[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
         if not self:AddAlert(event, addon.Settings.Get("eventReminders.popUps.fadeDelay")) then
-            savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = nil
+            shown.UpcomingCalendarEventPopUpsShown[event.Id] = nil
         end
     end
 end
@@ -565,7 +567,7 @@ local function ShowUpcomingCalendarEventChatMessage(self, event, canShow, curren
     if not canShow then
         return
     end
-    if savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] then
+    if shown.UpcomingCalendarEventChatMessagesShown[event.Id] then
         return
     end
     if not printOnceUpcomingCalendarEvents then
@@ -576,8 +578,8 @@ local function ShowUpcomingCalendarEventChatMessage(self, event, canShow, curren
     if not (occurrence and occurrence.StartTime) then
         return
     end
-    savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] = occurrence.StartTime
-    if savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
+    shown.UpcomingCalendarEventChatMessagesShown[event.Id] = occurrence.StartTime
+    if shown.UpcomingCalendarEventChatMessagesShown[event.Id] < currentTime + (addon.Settings.Get("eventReminders.upcomingCalendarEvents.days") * 24 * 60 * 60) then
         self.Print("    -", occurrence.Name, "(In " .. GetSecondsLeftFormattedText(occurrence.StartTime - currentTime) .. ")")
     end
 end
@@ -642,8 +644,8 @@ end
 -- The records of the active events' reminders whose event has ended, dropped on every refresh; the events suite runs
 -- the same step (Tests/Events.lua)
 function eventReminderAlertSystem:ForgetEndedReminders(currentTime)
-    ForgetEnded(savedData.Table("ActiveEventPopUpsShown"), currentTime)
-    ForgetEnded(savedData.Table("ActiveEventChatMessagesShown"), currentTime)
+    ForgetEnded(shown.ActiveEventPopUpsShown, currentTime)
+    ForgetEnded(shown.ActiveEventChatMessagesShown, currentTime)
 end
 
 local Refresh
@@ -736,21 +738,21 @@ function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOp
         return
     end
 
-    savedData.Set("ActiveEventPopUpsShown", {})
-    savedData.Set("ActiveEventChatMessagesShown", {})
+    wipe(shown.ActiveEventPopUpsShown)
+    wipe(shown.ActiveEventChatMessagesShown)
 
     local currentTime = GetServerTime()
 
     if popUpsOptions and not TriggerOn(popUpsOptions, "Show") then
         local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
         for _, event in next, activeEvents do
-            savedData.Table("ActiveEventPopUpsShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+            shown.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
     if chatMessagesOptions and not TriggerOn(chatMessagesOptions, "Show") then
         local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
         for _, event in next, activeEvents do
-            savedData.Table("ActiveEventChatMessagesShown")[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
+            shown.ActiveEventChatMessagesShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
 
@@ -766,8 +768,8 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         return
     end
 
-    savedData.Set("UpcomingCalendarEventPopUpsShown", {})
-    savedData.Set("UpcomingCalendarEventChatMessagesShown", {})
+    wipe(shown.UpcomingCalendarEventPopUpsShown)
+    wipe(shown.UpcomingCalendarEventChatMessagesShown)
 
     local currentTime = GetServerTime()
 
@@ -776,7 +778,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         for _, event in next, upcomingCalendarEvents do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
-                savedData.Table("UpcomingCalendarEventPopUpsShown")[event.Id] = occurrence.StartTime
+                shown.UpcomingCalendarEventPopUpsShown[event.Id] = occurrence.StartTime
             end
         end
     end
@@ -785,7 +787,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         for _, event in next, upcomingCalendarEvents do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
-                savedData.Table("UpcomingCalendarEventChatMessagesShown")[event.Id] = occurrence.StartTime
+                shown.UpcomingCalendarEventChatMessagesShown[event.Id] = occurrence.StartTime
             end
         end
     end

@@ -10,7 +10,3 @@ collections-journal Features/RightClickMenu/TransmogSets.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
-# An owned saved variable named directly (docs/work/2026-12-07-saved-data-owners): only BrowsingHistory.lua's clear of
-# the retired BrowsingHistory key, which the owner's Set refuses; stage 3's migration deletes the key and this entry goes
-saved-data BrowsingHistory.lua BrowsingHistory
-saved-data BrowsingHistory.lua KrowiAF_SavedData

@@ -155,7 +155,7 @@ end
 -- Debug only, for guide data (Api/GuideDataBuilder.lua): prints where the player stands as the arguments of a guide
 -- step and records it with the target and the map's area POIs in the debug table's Where (SavedVariables/DebugTable.lua), which the game writes to disk
 -- on the next /reload or logout. Stand on the NPC with it targeted; for an object, stand next to it and label the spot,
--- e.g. /kafwhere portal.
+-- e.g. /kafwhere portal. /kafwhere clear deletes every record, once a guide is written from them.
 local function Plain(value)
     if issecretvalue and issecretvalue(value) then
         return "<secret>"
@@ -194,8 +194,12 @@ SlashCmdList["KAFWHERE"] = function(msg)
         print("/kafwhere needs debug mode (Options > General > Debug)")
         return
     end
-    local _, classFile, classId = UnitClass("player")
     local note = strtrim(msg or "")
+    if note == "clear" then -- once a guide is written from the records (.claude/rules/data.md, GuideData)
+        print(("/kafwhere: %d records cleared"):format(addon.SavedVariables.DebugTable.ClearWhere()))
+        return
+    end
+    local _, classFile, classId = UnitClass("player")
     local record = {
         Note = note ~= "" and note or nil, -- what the spot is: an object cannot be targeted
         Time = date("%Y-%m-%d %H:%M:%S"),

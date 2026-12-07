@@ -28,7 +28,10 @@ loadDiagnostics.Kind = {
     UnregisteredCategory = "UnregisteredCategory",
     -- A task of the login load raised; the error went to the game's error handler and the load skipped the task and
     -- went on (Data/TaskRunner.lua). Its Detail is the error
-    TaskFailed = "TaskFailed"
+    TaskFailed = "TaskFailed",
+    -- An entry of the saved file in a shape no code writes, which the saved-data conversion left out (Settings/Conversion.lua,
+    -- migration 4); its Detail is the entry's path. Not a data defect: the file, not the data, held it
+    SavedDataEntrySkipped = "SavedDataEntrySkipped"
 }
 local kind = loadDiagnostics.Kind
 
@@ -89,6 +92,14 @@ function loadDiagnostics:Print()
     end
     if self.Counts[kind.UnscheduledVersion] then
         debug(("  %d Version anchors name a patch this game version has not reached; their achievements are obtainable here with no end scheduled"):format(self.Counts[kind.UnscheduledVersion]))
+    end
+    if self.Counts[kind.SavedDataEntrySkipped] then
+        debug(("  %d saved-file entries the conversion left out, of a shape no code writes:"):format(self.Counts[kind.SavedDataEntrySkipped]))
+        for _, entry in next, self.Entries do
+            if entry.Kind == kind.SavedDataEntrySkipped then
+                debug("    " .. tostring(entry.Detail))
+            end
+        end
     end
     for _, defectKind in next, defectKinds do
         if self.Counts[defectKind] then

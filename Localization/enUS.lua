@@ -6,6 +6,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Saved Data Conversion Failed"] = "Your saved data could not be converted to the new format. Your data is safe and kept as it was. Please report this on CurseForge or GitHub."
 L["Feature Failed Help"] = "The {feature} feature could not start. Please report this, with the Lua errors from BugSack."
 L["Open Collections Journal"] = true
 L["Open Collections Journal Desc"] = "Open the set in Blizzard's Collections window when you click it. Turn this off if you get errors after using it. The set's link is then printed in chat instead, and clicking it there opens the set without errors."

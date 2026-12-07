@@ -78,6 +78,17 @@ local function LoadPlayerLogin()
     if addon.Settings.Migrations.Failed then
         print(addon.Metadata.Title .. ": " .. addon.L["Settings Move Failed"])
     end
+    -- At every login while converting the saved data fails (Settings/Migrations.lua, migration 4): the player is told their
+    -- data is safe and where to report it, and the error goes to the game's error handler (BugSack)
+    local conversionFailed = addon.Settings.Migrations.ConversionFailed
+    if conversionFailed then
+        print(addon.Metadata.Title .. ": " .. addon.L["Saved Data Conversion Failed"])
+        geterrorhandler()("Krowi's Achievement Filter: converting the saved data failed: " .. tostring(conversionFailed.Error))
+    end
+    -- Entries the conversion left out, for the load's debug summary
+    for _, path in ipairs(addon.Settings.Migrations.Skipped or {}) do
+        addon.Data.LoadDiagnostics:Report(addon.Data.LoadDiagnostics.Kind.SavedDataEntrySkipped, nil, path)
+    end
 
     addon.Data:LoadOnPlayerLogin()
 

@@ -7,8 +7,6 @@ local browsingHistory = addon.BrowsingHistory
 local records = {}
 
 function browsingHistory:Load()
-    KrowiAF_SavedData = KrowiAF_SavedData or {}
-    KrowiAF_SavedData.BrowsingHistory = nil -- Versions up to 100.3 wrote the records here without ever reading them back
     self.Index = #records
 end
 

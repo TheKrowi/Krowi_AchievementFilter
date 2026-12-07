@@ -5,49 +5,9 @@ addon.Gui.AchievementPopout = {
 local achievementPopout = addon.Gui.AchievementPopout
 local savedData = addon.SavedVariables.SavedData
 
--- the open pop-outs, the last place and two debug logs; declared while the file loads, so they stay known while the
--- feature is off
+-- the open pop-outs and the last place; declared while the file loads, so they stay known while the feature is off
 addon.SavedVariables.SavedData.DeclareKey("AchievementPopouts", "Features/PopOut/AchievementPopout.lua")
 addon.SavedVariables.SavedData.DeclareKey("LastPopoutPosition", "Features/PopOut/AchievementPopout.lua")
-addon.SavedVariables.SavedData.DeclareKey("PopoutHideDebug", "Features/PopOut/AchievementPopout.lua")
-addon.SavedVariables.SavedData.DeclareKey("PopoutLifecycleLog", "Features/PopOut/AchievementPopout.lua")
-
--- Cross-session forensic log for the "AchievementPopouts randomly empty" bug - describes state
--- rather than dumping full saved data, and is capped so it can't grow the SavedVariables file forever
-local function DescribePopoutState()
-	local t = savedData.Get("AchievementPopouts")
-	if t == nil then
-		return "nil"
-	end
-	if next(t) == nil then
-		return "empty"
-	end
-	local ids = {}
-	for id in next, t do
-		tinsert(ids, tostring(id))
-	end
-	return "ids=" .. table.concat(ids, ",")
-end
-
--- Runs from Start on, when the saved variables are read and handed to their owners (Settings/Migrations.lua)
-local function LogPopoutLifecycle(event)
-	local log = savedData.Table("PopoutLifecycleLog")
-	tinsert(log, date("%Y-%m-%d %H:%M:%S") .. " " .. event .. " " .. DescribePopoutState())
-	while #log > 40 do
-		tremove(log, 1)
-	end
-end
-
--- From the feature's Start (PopOut.lua), at ADDON_LOADED: the first point where the saved variables are read, before the
--- data integrity manager and the saved data load can touch KrowiAF_SavedData, so the first line records what came off
--- disk this session (a line written while the file loaded went into a table the saved variables then replaced;
--- docs/work/2026-11-09-pop-out); then the log's line at logout
-function achievementPopout.StartLog()
-	LogPopoutLifecycle("Start")
-	local logoutLogFrame = CreateFrame("Frame")
-	logoutLogFrame:RegisterEvent("PLAYER_LOGOUT")
-	logoutLogFrame:SetScript("OnEvent", function() LogPopoutLifecycle("PLAYER_LOGOUT") end)
-end
 
 local function PersistenceEnabled()
 	return addon.Settings.Get("popOut.persistAcrossSessions")
@@ -220,7 +180,6 @@ function achievementPopout:OnSnapClosed(_, oldParent, oldChild)
 end
 
 function achievementPopout:OnPopoutHide(popout)
-	savedData.Table("PopoutHideDebug")[popout.AchievementId] = debugstack(2, 3, 0) -- for debugging unexpected popout closes
 	self.OpenPopouts[popout.AchievementId] = nil
 	if not popout.UserClosed then
 		return -- Hidden for any reason other than an explicit close (logout/reload teardown, a full game
@@ -266,7 +225,6 @@ function achievementPopout:RefreshAllChrome()
 end
 
 function achievementPopout:Load()
-	LogPopoutLifecycle("Load:start")
 	if not PersistenceEnabled() then
 		return
 	end

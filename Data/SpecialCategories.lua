@@ -48,12 +48,12 @@ function specialCategories.LoadWatchedAchievements()
         return
     end
     local characterSpecific = addon.Settings.Get("categories.watchList.characterSpecific")
-    local guid = UnitGUID("player")
+    local playerId = addon.SavedVariables.SavedData.IdOf(UnitGUID("player")) -- nil for a character not saved yet
     for achievementId, watch in next, watched do
         local achievement = data.Achievements[achievementId]
         if achievement then
             if characterSpecific then
-                if watch[guid] then
+                if playerId and watch[playerId] then
                     addon.WatchAchievement(achievement, false)
                 end
             elseif watch.AccountWide then
