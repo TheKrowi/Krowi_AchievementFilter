@@ -1,0 +1,75 @@
+# The addon's existing reach into Blizzard's code, for the Check-Repo.ps1 rules set-cvar, c-namespace-write,
+# blizzard-frames and c-api (docs/work/2026-12-07-blizzard-api-lint). Each case is listed with its reason, so only a new
+# one fails; a new line needs krowi:taint-reviewer and a reason that names the work item or backlog entry behind it.
+# A line that matches no finding any more is reported: remove it.
+#
+# "<path glob> <kind> <name>  # reason", kinds: cvar (the CVar's name), cwrite and capi (C_X.Y), field (Frame.path.key),
+# setscript and hookscript (Frame:Script), hook (Frame:Method, or a function's name).
+# "foreign <name>  # reason": another addon's global, not Blizzard's.
+#
+# Every case below was there when the rules came (2026-12-07); none is changed by listing it.
+
+foreign GW2_ADDON  # GW2_UI's own table: its skin plugin sets one background texture there
+
+# --- CVars -----------------------------------------------------------------------------------------------------------
+Tests/WorldMap.lua cvar miniWorldMap  # the worldmap suite sets and restores the map size; docs/backlog.md (the player's own click instead)
+
+# --- Fields on Blizzard's frames and tables --------------------------------------------------------------------------
+Gui/BlizzardOverrides.lua field AchievementFrame.wasShown  # Classic, inside Blizzard's AchievementFrame_DisplayComparison the addon replaces (Check-Repo.globals; docs/backlog.md, the #300 section)
+Gui/BlizzardOverrides.lua field AchievementTemplateMixin.ProcessClick  # replaces Blizzard's row click to insert the addon's chat link (Check-Repo.globals, the same reason)
+Gui/Gui.lua field AchievementFrame.ResetPosition  # the window's Reset position button calls it; docs/backlog.md, "A field on Blizzard's achievement frame"
+Gui/Gui.lua field AchievementFrame.SearchBox  # Retail 11.x moved the search box into HeaderDetails; the shared code reads Blizzard's old field
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header  # Classic: gives Blizzard's window the Header fields Retail has, so the shared code reads one shape
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.LeftDDLInset  # the same
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.PointBorder  # the same
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.Points  # the same
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.RightDDLInset  # the same
+Gui/WindowFrames/AchievementFrameHeader.lua field AchievementFrame.Header.Title  # the same
+
+# --- Scripts set on Blizzard's frames ----------------------------------------------------------------------------------
+Globals.lua setscript AchievementMicroButton:OnClick  # opens the addon's chosen tab from the micro button; breaks the rule, docs/codebase-analysis.md row 62
+
+# --- Script hooks on Blizzard's frames ---------------------------------------------------------------------------------
+Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetItem  # clients before 10.0.2 only, and TooltipData.Load stays off (docs/codebase-analysis.md row 22)
+Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetSpell  # the same
+Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetUnit  # the same
+Data/TooltipData.lua hookscript ItemRefTooltip:OnTooltipSetItem  # the same
+Gui/AchievementCalendar/Calendar.lua hookscript AchievementFrame:OnShow  # sets the calendar button's day when the window opens
+Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnHide  # Classic: moves the header's dropdown inset with Blizzard's filter dropdown
+Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnShow  # the same
+Gui/Gui.lua hookscript AchievementFrameComparison:OnHide  # restores the window's width after the comparison view
+Options/Window/Help/ShowMe.lua hookscript SettingsPanel:OnHide  # redraws Show me while Blizzard's Settings window opens or closes (#402)
+Options/Window/Help/ShowMe.lua hookscript SettingsPanel:OnShow  # the same
+Plugins/GW2_UI/GW2_UI.lua hookscript AchievementFrame:OnShow  # GW2_UI skin: shows or hides the addon's tabs
+
+# --- hooksecurefunc on Blizzard's frames and functions -----------------------------------------------------------------
+Features/EventReminders/AlertSystem.lua hook AlertFrame:ResetBaseAnchorFrame  # the pop-ups restack after Blizzard's own alerts (#188; WowAddons.md, the toasts)
+Features/EventReminders/AlertSystem.lua hook AlertFrame:SetAlertsEnabled  # the pop-ups wait while the game holds its own alerts back
+Features/EventReminders/AlertSystem.lua hook AlertFrame:SetBaseAnchorFrame  # the same as ResetBaseAnchorFrame
+Features/EventReminders/AlertSystem.lua hook AlertFrame:UpdateAnchors  # the same
+Features/EventReminders/Data/EventData.lua hook CalendarFrame:Hide  # the event data stops refreshing the calendar while Blizzard's calendar shows
+Features/EventReminders/Data/EventData.lua hook CalendarFrame:Show  # the same
+Gui/BlizzardOverrides.lua hook AchievementFrame_SetComparisonTabs  # shows or hides the addon's tabs
+Gui/BlizzardOverrides.lua hook AchievementFrame_SetRestrictedMode  # the same
+Gui/BlizzardOverrides.lua hook PanelTemplates_SetTab  # the same, for the achievement window only (docs/work/2026-12-06-client-fixes)
+Gui/Collections/Collections.lua hook CollectionsJournal_SetTab  # the Achievements tab in the Collections journal follows its tab
+Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.lua hook SetItemRef  # a clicked achievement link shows the addon's floating tooltip
+Gui/Gui.lua hook AchievementFrame_ShowSubFrame  # the addon's frames follow Blizzard's sub frames
+Gui/WindowFrames/AchievementFrameHeader.lua hook AchievementFrame.Header.Points:SetText  # lays out the points text the header shows
+Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook AchievementFrame_DisplayComparison  # the tabs' click handler follows the comparison view
+Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook AchievementFrame_UpdateTabs  # the addon's tabs follow Blizzard's
+Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook AchievementFrameBaseTab_OnClick  # the same; the Statistics tab does not refresh the view
+Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook PanelTemplates_SetTab  # Wrath Classic's tabs (docs/work/2026-12-06-client-fixes)
+Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua hook AchievementFrame_ForceUpdate  # the addon's list refreshes with Blizzard's
+Gui/WorldMapButton/WorldMapButton.lua hook WorldMapFrame:SetFrameStrata  # Classic: keeps the map button above the map (docs/codebase-analysis.md row 28)
+Krowi_AchievementFilter.lua hook WorldMapFrame:OnMapChanged  # prints the map's info, in debug mode or with advanced.printMapInfo only
+Options/General.lua hook WorldMapFrame:OnMapChanged  # the same, when the setting is turned on without a reload
+Plugins/ElvUI.lua hook AchievementFrame.Header.Points:SetText  # ElvUI skin: the points text's layout
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame.Header.Points:SetText  # GW2_UI skin: the same
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame_DisplayComparison  # GW2_UI skin: shows or hides the addon's tabs
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame_RefreshView  # the same
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame_ToggleAchievementFrame  # the same
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame_ToggleView  # the same
+Plugins/GW2_UI/GW2_UI.lua hook AchievementFrame_UpdateTabs  # the same
+Plugins/GW2_UI/GW2_UI.lua hook PanelTemplates_UpdateTabs  # the same
+Tests/PopUps.lua hook AlertFrame:UpdateAnchors  # the popups suite plays another addon that restacks Blizzard's alerts

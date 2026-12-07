@@ -49,3 +49,5 @@ None that need a date: everything is proven before the merge. Work items that fo
 - The playbook write-back: `docs/sdlc-playbook.md` and the kit's `WowPlaybook.md` name "Nothing" as what enforces hooks on Blizzard frames being brief decisions; now the `blizzard-frames` rules do, for direct uses. Its own PR (`WowPlaybook.md`, stage 5).
 
 ## Record
+- **Design change at step 2 (decided by the session):** the tracker is Lua (`.claude/tools/headless/blizzard-api.lua`, run by the kit's `lua.exe` on the listing file `Check-Repo.ps1` writes), not PowerShell. The tree's listing is 12.8 MB, 300,369 instructions; a PowerShell regex loop over the 235 non-data files alone took 1,031 ms, past Done when 4's budget. Baseline on `main` e106db43: `Check-Repo.ps1 -ChangedOnly -Verbose` globals section 1,252 ms.
+- **Test first (step 1), 2026-12-07:** `Test-BlizzardApi.ps1` against a stub `blizzard-api.lua` → `FAIL`, all 15 expected findings missing (14 cases in `fail/Cases.lua`, 1 stale allowlist line); commit c9a9d4bc.

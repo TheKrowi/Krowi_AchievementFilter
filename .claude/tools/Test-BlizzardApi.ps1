@@ -32,6 +32,9 @@ $expected = @(
     'fail/Cases.lua:15 c-api Error capi C_KafUnknown.Anything'
     'fail/Cases.lua:18 blizzard-frames Error hook WorldMapFrame:OnMapChanged'
     'fail/Cases.lua:24 blizzard-frames Error field CalendarFrame.KafField'
+    'fail/Cases.lua:28 blizzard-frames Error hook AchievementFrame_KafProbe'
+    'fail/Cases.lua:29 blizzard-frames Error field AchievementFrame.KafChoice'
+    'fail/Cases.lua:32 blizzard-frames Error field GameTooltip.KafAfterBranch'
     'allow.txt:5 blizzard-frames Error field AchievementFrame.Unused'
 )
 

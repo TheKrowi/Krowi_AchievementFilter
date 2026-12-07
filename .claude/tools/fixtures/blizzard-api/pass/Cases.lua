@@ -5,11 +5,9 @@ SlashCmdList.KAFPROBE = function() end                        -- Blizzard's tabl
 StaticPopupDialogs["KrowiAF_Probe"] = {}                      -- same
 KrowiAF_ProbeFrame.Field = 1                                  -- the addon's own frame
 KrowiAF_ProbeFrame:SetScript("OnShow", nil)
-KrowiAF_ProbeGlobal = {}                                      -- assigned by the addon, so its own
+KrowiAF_ProbeGlobal = {}                                      -- the addon's prefix
 KrowiAF_ProbeGlobal.Field = 1
-ProbeOwnGlobal = {}                                           -- any name the addon assigns is its own
-ProbeOwnGlobal.Field = 1
-hooksecurefunc(ProbeOwnGlobal, "Method", function() end)
+hooksecurefunc(KrowiAF_ProbeGlobal, "Method", function() end)
 hooksecurefunc(addon, "Foo", function() end)                  -- a local table
 hooksecurefunc(Krowi_ProgressBarMixin, "SetValue", function() end) -- a Krowi library's
 hooksecurefunc("KrowiAF_ProbeFunction", function() end)

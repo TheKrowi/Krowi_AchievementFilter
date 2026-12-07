@@ -23,3 +23,10 @@ function addon.Probe()
     local frame = CalendarFrame
     frame.KafField = 1                                        -- blizzard-frames field 'CalendarFrame.KafField', through a local
 end
+
+AchievementFrame_KafProbe = function() end                    -- the addon replaces a Blizzard function (Check-Repo.globals)
+hooksecurefunc("AchievementFrame_KafProbe", function() end)   -- blizzard-frames hook 'AchievementFrame_KafProbe': still Blizzard's
+AchievementFrame.KafChoice = addon.A and addon.B              -- blizzard-frames field 'AchievementFrame.KafChoice': the value's branch joins again
+local tooltip = GameTooltip
+if addon.A then print(1) end
+tooltip.KafAfterBranch = 1                                    -- blizzard-frames field 'GameTooltip.KafAfterBranch': no path changed the local

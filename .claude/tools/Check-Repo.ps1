@@ -485,6 +485,7 @@ if ($luac -and (Test-Path $luac)) {
             if ($t -match '^(\S+)\s+(\S+)\s+(\S+)$') { $deprecatedApi[$Matches[1]] = @{ Replacement = $Matches[2]; States = $Matches[3] } }
         }
     }
+    $allListings = [Text.StringBuilder]::new()   # the whole tree's listing, for the Blizzard-API rules below
     $readGlobals = [hashtable]::new([StringComparer]::Ordinal)   # name -> $true when an addon file reads it (GETGLOBAL)
     $setGlobals = [hashtable]::new([StringComparer]::Ordinal)    # name -> $true when an addon file assigns it (SETGLOBAL)
     $bomMap = @{}     # temp copy path -> repo path, for files whose BOM stock luac would reject
@@ -515,6 +516,7 @@ if ($luac -and (Test-Path $luac)) {
         $errTask = $proc.StandardError.ReadToEndAsync()   # drain both pipes so neither blocks
         $listing = $proc.StandardOutput.ReadToEnd()
         $proc.WaitForExit(); $null = $errTask.Result           # syntax errors are the lua-syntax rule's job
+        [void]$allListings.Append($listing)
         $current = $null
         foreach ($m in $listingRx.Matches($listing)) {
             if ($m.Groups['path'].Success) {
@@ -544,8 +546,47 @@ if ($luac -and (Test-Path $luac)) {
         }
     }
     if ($tmpDir) { Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue }
+    Write-Timing 'globals'
+
+    # --- set-cvar, c-namespace-write, blizzard-frames, c-api: the addon's reach into Blizzard's code -----------------
+    # headless/blizzard-api.lua follows each function's registers through the listing above (no second compile) and
+    # reports a CVar set, an assignment into a C_ table, a field, SetScript, HookScript or hooksecurefunc on a Blizzard
+    # frame, table or function, and a C_X.Y read Retail no longer has (Check-Repo.c-api, from Update-CApi.ps1). The
+    # existing cases are listed with their reasons in Check-Repo.blizzard-api, so only a new one fails. Test/ code
+    # counts too: it runs in the player's game. A frame reached through a parameter, upvalue or table is not seen
+    # (docs/work/2026-12-07-blizzard-api-lint). c-api and stale allowlist lines are tree-wide, the rest per file.
+    $apiScript = Join-Path $PSScriptRoot 'headless\blizzard-api.lua'
+    $cApiFile = Join-Path $PSScriptRoot 'Check-Repo.c-api'
+    $apiAllowRel = '.claude/tools/Check-Repo.blizzard-api'
+    if ($KitLua -and (Test-Path $KitLua) -and (Test-Path $apiScript) -and (Test-Path $cApiFile)) {
+        # The listing goes in through standard input: written to a 13 MB temp file it cost half a second more
+        $psi = [Diagnostics.ProcessStartInfo]::new($KitLua)
+        $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+        $psi.WorkingDirectory = $root
+        foreach ($arg in $apiScript, '-', $cApiFile, $apiAllowRel) { $psi.ArgumentList.Add($arg) }
+        $proc = [Diagnostics.Process]::Start($psi)
+        $outTask = $proc.StandardOutput.ReadToEndAsync()   # drain both pipes so neither blocks
+        $errTask = $proc.StandardError.ReadToEndAsync()
+        $proc.StandardInput.Write($allListings.ToString())
+        $proc.StandardInput.Close()
+        $proc.WaitForExit()
+        $apiOut = @($outTask.Result -split "`r?`n" | Where-Object { $_ })
+        if ($proc.ExitCode -ne 0) {
+            Add-Finding 'blizzard-frames' 'Error' '.claude/tools/headless/blizzard-api.lua' 1 "the Blizzard-API rules did not run: $($errTask.Result.Trim())"
+        }
+        foreach ($line in $apiOut) {
+            $f = $line.Split("`t")
+            if ($f.Count -lt 7) { continue }
+            $path = if ($bomMap.ContainsKey($f[2])) { $bomMap[$f[2]] } else { $f[2] }
+            if ($f[0] -ne 'c-api' -and $path -ne $apiAllowRel -and -not $targetSet.ContainsKey($path)) { continue }
+            Add-Finding $f[0] $f[1] $path ([int]$f[3]) $f[6]
+        }
+    }
+    elseif (-not (Test-Path $cApiFile)) {
+        Add-Finding 'c-api' 'Error' '.claude/tools/Check-Repo.c-api' 1 'missing: run .claude/tools/Update-CApi.ps1'
+    }
 }
-Write-Timing 'globals'
+Write-Timing 'blizzard-api'
 
 # --- library-names: addon code asks LibStub only for libraries Libs/ registers -------------------
 # A library rename in Libs/ (Krowi_PopupDialog-1.0 became Krowi_PopupDialog_2 in Release 92.0) leaves call
