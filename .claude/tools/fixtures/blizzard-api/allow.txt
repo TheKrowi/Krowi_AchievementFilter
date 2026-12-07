@@ -1,0 +1,5 @@
+# The allowlist the fixtures run with: the Check-Repo.blizzard-api format
+foreign OtherAddonGlobal                                  # another addon's
+*/pass/Cases.lua field AchievementFrame.ResetPosition     # a listed case
+*/pass/Cases.lua hookscript GameTooltip:OnHide            # a listed case
+*/pass/Cases.lua field AchievementFrame.Unused            # matches nothing: reported as stale
