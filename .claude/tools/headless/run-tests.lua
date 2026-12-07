@@ -4488,8 +4488,8 @@ local settingsScenarios = {
     {Name = "retry-keeps-live-changes", Recorded = "first=failed third=migrated minimap=222 earned-by=CharacterAccount priority=2,1,4,5,1", Target = "first=failed third=migrated minimap=222 earned-by=CharacterAccount priority=2,1,4,5,1"},
     -- an error midway through the build: no new store in place, the old tables kept, the failure recorded; an error in
     -- the check: the store as built is used, every value is retried after the next update
-    {Name = "migrate-errors", Recorded = "result=error store=none old=kept recorded=yes check-error=failed/all/kept/in-use",
-        Target = "result=error store=none old=kept recorded=yes check-error=failed/all/kept/in-use"},
+    {Name = "migrate-errors", Recorded = "result=error store=none old=kept recorded=yes stack=yes check-error=failed/all/kept/in-use",
+        Target = "result=error store=none old=kept recorded=yes stack=yes check-error=failed/all/kept/in-use"},
     -- an old value with no row (an option removed in the past) is not carried, is logged, and does not fail the check
     -- a value in the old variables that the migration does not read (an AceDB global section, a search profile other
     -- than Default) fails the check, so the old tables are not cleared with it in them
@@ -4526,6 +4526,16 @@ local settingsScenarios = {
     {Name = "drop-filter-flags",
         Recorded = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3",
         Target = "store: migrated version=3 left=0 kept=CurrentZone,EarnedBy,Faction,Tabs,TrackingAchievements logged=yes / again: current unchanged=yes / no filters: migrated version=3"},
+    -- A later migration that errors (docs/work/2026-12-07-migration-runner): migration 2 on a store at Version 1 whose
+    -- account values error when read. The chain stops there (Version 1, migration 3 not run: the filter flag stays), its
+    -- failure is in MigrationFailed with its step and the error with a stack, without Touched and without the chat line's
+    -- cue; the next load, the values readable again, runs 2 and 3 and the record goes
+    {Name = "migrate-step-errors",
+        Recorded = "first=error version=1 record=step=2 planted=yes stack=yes touched=no chat=no step3=not-run / again: migrated version=3 record=none",
+        Target = "first=error version=1 record=step=2 planted=yes stack=yes touched=no chat=no step3=not-run / again: migrated version=3 record=none"},
+    -- A fourth migration is one entry at the end of the list: on a store at Version 3 it runs once and sets Version 4
+    {Name = "migrate-added-step", Recorded = "result=migrated version=4 ran=1 again=current ran=1",
+        Target = "result=migrated version=4 ran=1 again=current ran=1"},
     -- A settings-profile action and the achievement window (docs/work/2026-12-05-profile-switch), on a whole-addon boot
     -- with the window's frames as recorders: of the 29 settings whose row does frame work, how many a switch, a Copy From
     -- and a Reset Profile apply to the window when the value differs (the rest waited for a /reload or the next redraw);
@@ -5188,10 +5198,11 @@ suites.settings = function(c)
             local sv2 = OldFile()
             local result2 = s2.Migrations.Run(sv2, Context())
             local failed2 = sv2.Settings.MigrationFailed
-            return ("result=%s store=%s old=%s recorded=%s check-error=%s/%s/%s/%s"):format(result,
+            return ("result=%s store=%s old=%s recorded=%s stack=%s check-error=%s/%s/%s/%s"):format(result,
                 (sv.Settings and sv.Settings.Options) and "placed" or "none",
                 (sv.Options and sv.Filters and sv.SearchOptions) and "kept" or "cleared",
-                (failed and failed.Error) and "yes" or "no", result2, (failed2 and failed2.Paths == nil) and "all" or "some",
+                (failed and failed.Error) and "yes" or "no",
+                (failed and tostring(failed.Error):find("stack traceback:", 1, true)) and "yes" or "no", result2, (failed2 and failed2.Paths == nil) and "all" or "some",
                 (sv2.Options and sv2.Filters and sv2.SearchOptions) and "kept" or "cleared",
                 sv2.Settings.Options and sv2.Settings.Options.Profiles.Default and "in-use" or "none")
         end,
@@ -5484,6 +5495,36 @@ suites.settings = function(c)
             local bare = { Settings = Store({ Default = {}, Other = { filters = "not a table" } }) }
             local result2 = s2.Migrations.Run(bare, Context())
             return ("store: %s / again: %s / no filters: %s version=%s"):format(store, twice, result2, tostring(bare.Settings.Version))
+        end,
+        ["migrate-step-errors"] = function()
+            local s = Runner(true)
+            local broken = setmetatable({}, { __index = function() error("planted") end })
+            local sv = { Settings = { Version = 1, Account = broken, Options = { ProfileOf = {}, Profiles = { Default = {} } },
+                Filters = { ProfileOf = {}, Profiles = { Default = { filters = { Refresh = true } } } } } }
+            local first = s.Migrations.Run(sv, Context())
+            local function Record()
+                local failed = sv.Settings.MigrationFailed
+                if type(failed) ~= "table" then return "none" end
+                local err = tostring(failed.Error)
+                return ("step=%s planted=%s stack=%s touched=%s"):format(tostring(failed.Step), err:find("planted", 1, true) and "yes" or "no",
+                    err:find("stack traceback:", 1, true) and "yes" or "no", failed.Touched == nil and "no" or "yes")
+            end
+            local line = ("first=%s version=%s record=%s chat=%s step3=%s"):format(first, tostring(sv.Settings.Version), Record(),
+                s.Migrations.Failed and "yes" or "no", sv.Settings.Filters.Profiles.Default.filters.Refresh == nil and "ran" or "not-run")
+            sv.Settings.Account = {}
+            local again = s.Migrations.Run(sv, Context())
+            return ("%s / again: %s version=%s record=%s"):format(line, again, tostring(sv.Settings.Version), Record())
+        end,
+        ["migrate-added-step"] = function()
+            local s = Runner(true)
+            if type(s.Migrations.Steps) ~= "table" then return "no list" end
+            local ran = 0
+            s.Migrations.Steps[#s.Migrations.Steps + 1] = { Name = "test step", Run = function() ran = ran + 1; return 0 end }
+            local sv = { Settings = { Version = 3, Account = {}, Options = { ProfileOf = {}, Profiles = {} }, Filters = { ProfileOf = {}, Profiles = {} } } }
+            local result = s.Migrations.Run(sv, Context())
+            local version = sv.Settings.Version
+            local again = s.Migrations.Run(sv, Context())
+            return ("result=%s version=%s ran=%d again=%s ran=%d"):format(result, tostring(version), ran, again, ran)
         end,
     }
     local results = {}

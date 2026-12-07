@@ -84,12 +84,18 @@ function M.FromFakeProfile(repoRoot, addon)
     return settings
 end
 -- The migration runner on its own: Settings/Renames.lua, Check.lua and Migrations.lua in a fresh namespace. Returns
--- addon.Settings (Renames, Check, Migrations); migrations.Run(sv, context) works on plain tables, no game needed.
+-- addon.Settings (Renames, Check, Migrations); migrations.Run(sv, context) works on plain tables, no game needed. The
+-- files see the game's debugstack as Lua 5.1's traceback (a failure record's stack, docs/work/2026-12-07-migration-runner).
 function M.Runner(repoRoot)
     repoRoot = repoRoot:gsub("\\", "/"):gsub("/$", "")
     local addon = { Settings = {} }
+    local runnerEnv = setmetatable({ -- one per runner, so a global one writes is not seen by the next
+        debugstack = function(start) return debug.traceback("", (start or 1) + 1) end,
+    }, { __index = _G })
     for _, file in ipairs({ "Renames", "Check", "Migrations" }) do
-        assert(loadfile(repoRoot .. "/Settings/" .. file .. ".lua"))("Krowi_AchievementFilter", addon)
+        local chunk = assert(loadfile(repoRoot .. "/Settings/" .. file .. ".lua"))
+        setfenv(chunk, runnerEnv)
+        chunk("Krowi_AchievementFilter", addon)
     end
     return addon.Settings
 end
