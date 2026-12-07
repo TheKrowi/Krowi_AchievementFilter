@@ -4560,15 +4560,15 @@ local settingsScenarios = {
     -- the keys the owner declares, with Event reminders and the Pop Out switched off: a feature declares its keys while its
     -- files load, not in Start, so a switched-off feature's data is still known. The 16 live keys; BrowsingHistory, which
     -- today's code only ever sets to nil, is retired
-    {Name = "saveddata-declared", Recorded = "started=false/false no owner",
+    {Name = "saveddata-declared", Recorded = "started=false/false keys=16 AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown",
         Target = "started=false/false keys=16 AchievementPopouts,ActiveEventChatMessagesShown,ActiveEventPopUpsShown,CharacterList,EventObservations,ExcludedAchievements,FirstTimeSetUp,LastPopoutPosition,OptionsWindow,PopoutHideDebug,PopoutLifecycleLog,RememberLastPosition,TabKeys,Tabs,UpcomingCalendarEventChatMessagesShown,UpcomingCalendarEventPopUpsShown"},
     -- the same census file: the debug lines name the key nobody declares and the retired keys still saved, and the logout
     -- leaves them all in place (deleting is a numbered migration's job)
-    {Name = "saveddata-undeclared", Recorded = "log=[no owner] Characters=kept DebugTable=kept Mystery=kept",
+    {Name = "saveddata-undeclared", Recorded = "log=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] Characters=kept DebugTable=kept Mystery=kept",
         Target = "log=[saved data: keys nothing declares: Mystery | saved data: retired keys still saved: Characters, DebugTable] Characters=kept DebugTable=kept Mystery=kept"},
     -- the owner's accessor on a booted addon: an undeclared or retired key is an error; Get of an absent key is nil and
     -- creates nothing; Table creates the live table in place; Set to nil clears it
-    {Name = "saveddata-access", Recorded = "no owner", Target = "undeclared=error/error/error/error absent=nil/nil table=true cleared=nil"},
+    {Name = "saveddata-access", Recorded = "undeclared=error/error/error/error absent=nil/nil table=true cleared=nil", Target = "undeclared=error/error/error/error absent=nil/nil table=true cleared=nil"},
 }
 
 -- A saved KrowiAF_SavedData shaped like the census of 2026-12-07 (14 files on Krowi's PC, counts only, no values): every

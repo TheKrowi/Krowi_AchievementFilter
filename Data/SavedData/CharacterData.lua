@@ -3,6 +3,9 @@ local savedData = addon.Data.SavedData
 savedData.CharacterData = {}
 local characterData = savedData.CharacterData
 
+-- each character's name, realm, class, faction, points and Ignore flag; the Data Manager and the tooltips read it too
+addon.SavedData.DeclareKey("CharacterList", "the data layer (Data/SavedData/CharacterData.lua)")
+
 function characterData.Load()
     KrowiAF_SavedData.CharacterList = KrowiAF_SavedData.CharacterList or {}
 end

@@ -2,6 +2,13 @@ local _, addon = ...
 addon.Gui.EventReminderAlertSystem = {}
 local eventReminderAlertSystem = addon.Gui.EventReminderAlertSystem
 
+-- which reminders were shown, by event id, until the event ends or starts; declared while the file loads, so they stay
+-- known while the feature is off
+addon.SavedData.DeclareKey("ActiveEventPopUpsShown", "Event reminders (Features/EventReminders/AlertSystem.lua)")
+addon.SavedData.DeclareKey("ActiveEventChatMessagesShown", "Event reminders (Features/EventReminders/AlertSystem.lua)")
+addon.SavedData.DeclareKey("UpcomingCalendarEventPopUpsShown", "Event reminders (Features/EventReminders/AlertSystem.lua)")
+addon.SavedData.DeclareKey("UpcomingCalendarEventChatMessagesShown", "Event reminders (Features/EventReminders/AlertSystem.lua)")
+
 -- Where the pop-ups live (issue #188, docs/work/188-event-reminder-popups). They are a queued alert system in an alert
 -- container of the addon's own, the holder, so Blizzard's AlertFrame never holds or calls the addon's code. Position
 -- applies to:

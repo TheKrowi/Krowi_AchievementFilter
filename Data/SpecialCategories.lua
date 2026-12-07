@@ -3,6 +3,9 @@ local data = addon.Data
 addon.SpecialCategories = {}
 local specialCategories = addon.SpecialCategories
 
+-- the achievements the player excluded, by id; nil while there are none
+addon.SavedData.DeclareKey("ExcludedAchievements", "the data layer (Data/SpecialCategories.lua)")
+
 local function LoadAchievements(sourceTable, func)
     if sourceTable == nil or type(sourceTable) ~= "table" then
         return
