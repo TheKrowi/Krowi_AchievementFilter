@@ -42,9 +42,9 @@ Built in the kit worktree `feature-2026-12-07-saveddata-owner`.
 
 - Done when 1, 3, 4 (headless): `lua.exe .claude\tools\headless\run-tests.lua <checkout> settings`: `saveddata-declared`, `saveddata-undeclared`, `saveddata-access` PASS with their targets met; `saveddata-boot-same` PASS on the Recorded value written on the code before the owner (commit 3d167768), on Retail and Classic.
 - Done when 2: `Check-Repo.ps1` 0 errors; with three lines planted in Icon.lua and Filters.lua (a new key in a grandfathered file, a bare reference, an undeclared owner call), three `saved-data` findings (run 2026-12-07, files restored).
-- Done when 4 (in game): the census script on the saved file after a `/reload` on `main`'s build and on the branch's, same character, same top-level keys; `Read-GameErrors.ps1` no new row; Retail and Mists.
+- Done when 4 (in game): the census script on the saved file after a `/reload` on `main`'s build and on the branch's, same character, same top-level keys; `Read-GameErrors.ps1` no new row; Retail and Mists. **Retail, 2026-12-07:** the install matched `main` 71729da4 exactly (`Deploy.ps1 -WhatIf` from the main checkout: 0 to copy); Krowi's `/reload` wrote account #1's file at 10:23:40 (16 top-level keys, the 16 declared, nothing else); the branch rebased on that `main` deployed (12 files, none deleted); Krowi's `/reload` wrote it at 10:24:56: the same 16 keys with the same entry counts; BugGrabber written with it, 0 Krowi_AchievementFilter errors. Mists goes to the release gate (Krowi, 2026-12-07: "retail only, mists before release").
 - Done when 6: `Check-Repo.ps1` whole tree clean (the changelog warning stays: nothing a player sees changes); `/code-review`.
 
 ## Follow-ups
 
-None owed after the merge: no player-facing text, no release gate.
+- Check after: 2026-12-08 | Done when 4 | this build on Mists (a `/reload` with the census before and after on the same character, or the release gate's in-game run): the same top-level keys, `Read-GameErrors.ps1` 0 Krowi_AchievementFilter errors; merged with Retail proven only (Krowi, 2026-12-07: "retail only, mists before release")
