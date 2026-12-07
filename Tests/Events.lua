@@ -523,10 +523,9 @@ local popUpsOff = {Show = false}
 -- records table made for the run is dropped again
 local function DescribeChatPasses(scenario, observations)
     local alertSystem = addon.Gui.EventReminderAlertSystem
-    local savedData = KrowiAF_SavedData
-    local madePopUps, madeChat = savedData.ActiveEventPopUpsShown == nil, savedData.ActiveEventChatMessagesShown == nil
-    savedData.ActiveEventPopUpsShown = savedData.ActiveEventPopUpsShown or {}
-    savedData.ActiveEventChatMessagesShown = savedData.ActiveEventChatMessagesShown or {}
+    local savedData = addon.SavedVariables.SavedData -- the alert system's own records, taken as it takes them (Table)
+    local madePopUps, madeChat = savedData.Get("ActiveEventPopUpsShown") == nil, savedData.Get("ActiveEventChatMessagesShown") == nil
+    local popUpsShown, chatShown = savedData.Table("ActiveEventPopUpsShown"), savedData.Table("ActiveEventChatMessagesShown")
     local headers, lines, lineFirst = 0, 0, false
     local gamePrint = alertSystem.Print
     alertSystem.Print = function(first)
@@ -550,14 +549,14 @@ local function DescribeChatPasses(scenario, observations)
     end)
     alertSystem.Print = gamePrint
     for _, event in ipairs(activeEvents) do
-        savedData.ActiveEventPopUpsShown[event.Id] = nil
-        savedData.ActiveEventChatMessagesShown[event.Id] = nil
+        popUpsShown[event.Id] = nil
+        chatShown[event.Id] = nil
     end
     if madePopUps then
-        savedData.ActiveEventPopUpsShown = nil
+        savedData.Set("ActiveEventPopUpsShown", nil)
     end
     if madeChat then
-        savedData.ActiveEventChatMessagesShown = nil
+        savedData.Set("ActiveEventChatMessagesShown", nil)
     end
     if not ran then
         tinsert(observations, scenario.Name .. " " .. DescribeError(problem))

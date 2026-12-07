@@ -1155,7 +1155,7 @@ Write-Timing 'settings-keys'
 # report at load names it. Tests/ is out of the lint (its keys count as named), comments are left out. Always tree-wide.
 #
 # saved-data-writes: no assignment, tinsert, tremove or wipe into a record an owner handed out, outside the key's module:
-# what Get("<key>") returned, what an owner function returned (Upsert's record), and a local taken from either by index
+# what Get("<key>") returned, what an owner function returned (Upsert's record; not Table or Whole, the module's own handle), and a local taken from either by index
 # or by a for loop over it. Local tracking within a file, by name; an alias passed through a function is not seen.
 $ownedVariables = [ordered]@{
     KrowiAF_SavedData    = @{ Owner = 'SavedData';    File = 'SavedVariables/SavedData.lua' }
@@ -1282,7 +1282,7 @@ foreach ($rel in $ownLuaFiles) {
         }
         $setHere = $null
         $m = [regex]::Match($code, '^\s*local\s+(\w+)\s*=\s*' + $ownerExpr + '\.(\w+)\(\s*(?:"([^"]+)")?')
-        if ($m.Success -and $m.Groups[4].Value -ne 'Table' -and $m.Groups[4].Value -ne 'Data') {
+        if ($m.Success -and @('Table', 'Data', 'Whole') -notcontains $m.Groups[4].Value) {
             $local, $fn, $key = $m.Groups[1].Value, $m.Groups[4].Value, $m.Groups[5].Value
             $owner = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $aliases[$m.Groups[3].Value] }
             $module = if ($key -and $ownedDeclared.ContainsKey($owner) -and $ownedDeclared[$owner].ContainsKey($key)) { $ownedDeclared[$owner][$key].Module } else { $null }

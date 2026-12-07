@@ -75,8 +75,7 @@ local expansionRows = {
 -- [[ Saved Variable ]] --
 
 local function GetData()
-    KrowiAF_MapVerifier = KrowiAF_MapVerifier or {}
-    local d = KrowiAF_MapVerifier
+    local d = addon.SavedVariables.MapVerifier.Whole() -- every key is this file's (SavedVariables/MapVerifier.lua)
     d.Cursor         = d.Cursor         or RANGE_DEFAULT_START
     d.RangeStart     = d.RangeStart     or RANGE_DEFAULT_START
     d.RangeEnd       = d.RangeEnd       or RANGE_DEFAULT_END

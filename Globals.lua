@@ -153,7 +153,7 @@ SlashCmdList["KAFAIT"] = function(msg)
 end
 
 -- Debug only, for guide data (Api/GuideDataBuilder.lua): prints where the player stands as the arguments of a guide
--- step and records it with the target and the map's area POIs in KrowiAF_DebugTable.Where, which the game writes to disk
+-- step and records it with the target and the map's area POIs in the debug table's Where (SavedVariables/DebugTable.lua), which the game writes to disk
 -- on the next /reload or logout. Stand on the NPC with it targeted; for an object, stand next to it and label the spot,
 -- e.g. /kafwhere portal.
 local function Plain(value)
@@ -233,16 +233,14 @@ SlashCmdList["KAFWHERE"] = function(msg)
         record.AreaPois = ok and result or ("error: " .. tostring(result))
     end
 
-    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
-    KrowiAF_DebugTable.Where = KrowiAF_DebugTable.Where or {}
-    tinsert(KrowiAF_DebugTable.Where, record)
+    local kept = addon.SavedVariables.DebugTable.AddWhere(record)
     local target = record.Target or {}
     local step = ("%s, %s, %s"):format(tostring(record.MapId), tostring(record.X), tostring(record.Y))
     if target.NpcId then
         step = (':Npc(%d, %q, %s)'):format(target.NpcId, tostring(target.Name), step) -- the data takes the English name
     end
     print(("KrowiAF: %s (%s): %s; map pin %s. Stored as entry %d, written to disk on the next /reload or logout."):format(
-        record.Note or "no label", tostring(record.Faction), step, record.CanSetUserWaypoint and "allowed" or "not allowed", #KrowiAF_DebugTable.Where))
+        record.Note or "no label", tostring(record.Faction), step, record.CanSetUserWaypoint and "allowed" or "not allowed", kept))
 end
 
 function addon.GetNextAchievement(achievement)

@@ -151,9 +151,7 @@ local function CollectLoadedAddons()
 end
 
 local function StartSession()
-    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
-    KrowiAF_DebugTable.TaintDiagnostics = KrowiAF_DebugTable.TaintDiagnostics or {}
-    local db = KrowiAF_DebugTable.TaintDiagnostics
+    local db = addon.SavedVariables.DebugTable.Table("TaintDiagnostics")
     db.Sessions = db.Sessions or {}
 
     local version, build = GetBuildInfo()
@@ -202,6 +200,7 @@ function taintProbe.SweepOnce()
 end
 
 function taintProbe.HasData() -- Used by the options panel to decide whether to enable the export button
-    local sessions = KrowiAF_DebugTable and KrowiAF_DebugTable.TaintDiagnostics and KrowiAF_DebugTable.TaintDiagnostics.Sessions
+    local diagnosticsDb = addon.SavedVariables.DebugTable.Get("TaintDiagnostics")
+    local sessions = diagnosticsDb and diagnosticsDb.Sessions
     return sessions ~= nil and #sessions > 0
 end

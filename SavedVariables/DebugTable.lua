@@ -9,7 +9,7 @@ local debugTable = addon.SavedVariables.New({
     Global = function() return KrowiAF_DebugTable end,
     Assign = function(t) KrowiAF_DebugTable = t end,
     Keys = {
-        Where = "Globals.lua", -- /kafwhere's records, for writing guides
+        Where = "SavedVariables/DebugTable.lua", -- /kafwhere's records (Globals.lua, through AddWhere), for writing guides
         TaintDiagnostics = "TaintDiagnostics.lua",
         Tests = "Tests/Tests.lua", -- the in-game runs, read by Read-GameTests.ps1 and the release gate
         TestRequest = "Tests/Tests.lua",
@@ -23,3 +23,10 @@ local debugTable = addon.SavedVariables.New({
     },
 })
 addon.SavedVariables.DebugTable = debugTable
+
+-- /kafwhere's record of one step (Globals.lua), for writing guides; returns how many are kept
+debugTable.Write("AddWhere", function() return { { "Where" } } end, function(record)
+    local where = debugTable.Table("Where")
+    tinsert(where, record)
+    return #where
+end)

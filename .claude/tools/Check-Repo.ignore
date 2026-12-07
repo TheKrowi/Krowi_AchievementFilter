@@ -10,31 +10,7 @@ collections-journal Features/RightClickMenu/TransmogSets.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
-# An owned saved variable named directly (docs/work/2026-12-07-saveddata-owner, decision 2; then
-# docs/work/2026-12-07-saved-data-owners, whose stage 2 removes every entry but BrowsingHistory.lua's): today's files, by
-# file and key, or the variable's name for a bare reference (an alias or a creation). An entry goes when its file reaches
-# the key through its owner (SavedVariables/); a new key in one of these files still fails
+# An owned saved variable named directly (docs/work/2026-12-07-saved-data-owners): only BrowsingHistory.lua's clear of
+# the retired BrowsingHistory key, which the owner's Set refuses; stage 3's migration deletes the key and this entry goes
 saved-data BrowsingHistory.lua BrowsingHistory
 saved-data BrowsingHistory.lua KrowiAF_SavedData
-saved-data Features/EventReminders/AlertSystem.lua ActiveEventChatMessagesShown
-saved-data Features/EventReminders/AlertSystem.lua ActiveEventPopUpsShown
-saved-data Features/EventReminders/AlertSystem.lua UpcomingCalendarEventChatMessagesShown
-saved-data Features/EventReminders/AlertSystem.lua UpcomingCalendarEventPopUpsShown
-saved-data Features/EventReminders/Data/EventObserver.lua EventObservations
-saved-data Features/EventReminders/Data/EventObserver.lua KrowiAF_SavedData
-saved-data Features/PopOut/AchievementPopout.lua AchievementPopouts
-saved-data Features/PopOut/AchievementPopout.lua KrowiAF_SavedData
-saved-data Features/PopOut/AchievementPopout.lua LastPopoutPosition
-saved-data Features/PopOut/AchievementPopout.lua PopoutHideDebug
-# The Pop Out writes its lifecycle log through an alias (AchievementPopout.lua, LogPopoutLifecycle), so no line names
-# the key; it goes with that file's entries
-saved-data Features/PopOut/AchievementPopout.lua PopoutLifecycleLog
-# The other three owned variables (docs/work/2026-12-07-saved-data-owners, stage 1): the readers of KrowiAF_Achievements,
-# and the debug tools and the Map Verifier, which make and write their tables themselves
-saved-data Globals.lua KrowiAF_DebugTable
-saved-data Globals.lua Where
-saved-data Options/General.lua KrowiAF_DebugTable
-saved-data Options/General.lua TaintDiagnostics
-saved-data TaintDiagnostics.lua KrowiAF_DebugTable
-saved-data TaintDiagnostics.lua TaintDiagnostics
-saved-data Gui/MapVerifier/MapVerifierMixin.lua KrowiAF_MapVerifier

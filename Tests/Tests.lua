@@ -39,9 +39,7 @@ function tests.MatrixStep()
 end
 
 local function GetDb()
-    KrowiAF_DebugTable = KrowiAF_DebugTable or {}
-    KrowiAF_DebugTable.Tests = KrowiAF_DebugTable.Tests or {}
-    return KrowiAF_DebugTable.Tests
+    return addon.SavedVariables.DebugTable.Table("Tests")
 end
 
 function tests.List()
@@ -600,23 +598,24 @@ loginFrame:SetScript("OnEvent", function(_, _, isLogin, isReload)
         return
     end
     -- A request the retired Request-GameTests.ps1 left in the saved variables is dropped unrun
-    if KrowiAF_DebugTable and KrowiAF_DebugTable.TestRequest ~= nil then
-        KrowiAF_DebugTable.TestRequest = nil
+    if addon.SavedVariables.DebugTable.Get("TestRequest") ~= nil then
+        addon.SavedVariables.DebugTable.Set("TestRequest", nil)
     end
     -- A /kaftest matrix step is set: it runs now, and History keeps room for the whole plan, as each reload resets keep
-    local plan = KrowiAF_DebugTable and KrowiAF_DebugTable.Tests and KrowiAF_DebugTable.Tests.Matrix and KrowiAF_DebugTable.Tests.Matrix.Pending
+    local runs = addon.SavedVariables.DebugTable.Get("Tests")
+    local plan = runs and runs.Matrix and runs.Matrix.Pending
     if plan then
         keep = keepRuns + #plan.Steps * #plan.Suites
         C_Timer.After(loginDelay, RunMatrixStep)
         return
     end
     -- A /kaftest run that turned debug mode on and never reached its summary
-    if KrowiAF_DebugTable and KrowiAF_DebugTable.Tests and KrowiAF_DebugTable.Tests.DebugSwitchedByRun then
-        KrowiAF_DebugTable.Tests.DebugSwitchedByRun = nil
+    if runs and runs.DebugSwitchedByRun then
+        runs.DebugSwitchedByRun = nil
         addon.Settings.Set("advanced.debugInfo", false)
         print(prefix .. "debug mode is off again: the last /kaftest run turned it on and did not finish")
     end
-    local name = KrowiAF_DebugTable and KrowiAF_DebugTable.Tests and KrowiAF_DebugTable.Tests.RunOnLogin
+    local name = runs and runs.RunOnLogin
     if not name then
         return
     end

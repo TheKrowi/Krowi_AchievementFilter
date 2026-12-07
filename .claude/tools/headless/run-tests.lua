@@ -1930,7 +1930,9 @@ suites.memory = function(c)
     end
 
     addon.EventReminders = addon.EventReminders or {} -- the feature's table, which its registration file makes
-    for _, rel in ipairs({ "TaintDiagnostics.lua", "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
+    -- the saved variables' owners first: the watcher and the taint probe keep their records through them
+    for _, rel in ipairs({ "SavedVariables/Owner.lua", "SavedVariables/SavedData.lua", "SavedVariables/Achievements.lua", "SavedVariables/DebugTable.lua",
+        "TaintDiagnostics.lua", "Data/EventData.lua", "Features/EventReminders/Data/CustomWidgetEventTimers.lua", "Features/EventReminders/Data/CustomWorldEventTimers.lua",
         "Features/EventReminders/Data/EventScheduler.lua", "Features/EventReminders/Data/EventSchedules.lua", "Features/EventReminders/Data/EventObserver.lua",
         "Features/EventReminders/Data/EventData.lua", "Tests/Memory.lua" }) do
         c.loadAddonFile(rel)
@@ -3916,7 +3918,19 @@ suites.runner = function(c)
         Diagnostics = { DebugEnabled = function() return true end },
         Options = { db = { profile = {} } },
         Metadata = { Version = "0.0" },
-        SavedVariables = { StopWriteLog = function() end },
+        -- the debug table's owner on the rig's own KrowiAF_DebugTable, which starts empty (SavedVariables/DebugTable.lua)
+        SavedVariables = { StopWriteLog = function() end, DebugTable = {
+            Get = function(key) return env.KrowiAF_DebugTable and env.KrowiAF_DebugTable[key] end,
+            Table = function(key)
+                env.KrowiAF_DebugTable = env.KrowiAF_DebugTable or {}
+                env.KrowiAF_DebugTable[key] = env.KrowiAF_DebugTable[key] or {}
+                return env.KrowiAF_DebugTable[key]
+            end,
+            Set = function(key, value)
+                env.KrowiAF_DebugTable = env.KrowiAF_DebugTable or {}
+                env.KrowiAF_DebugTable[key] = value
+            end,
+        } },
         SavedWrites = {
             Start = function() return { Log = { Paths = {} }, Before = {} } end,
             Check = function() return { Unlogged = {}, Pending = {}, PendingKeys = {}, Covered = 0 } end,
@@ -4913,7 +4927,8 @@ suites.settings = function(c)
         ["saveddata-boot-same"] = function()
             local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(), KrowiAF_SavedData = CensusSavedData() } })
             ctx.Logout()
-            local after = rawget(ctx.env, "KrowiAF_SavedData")
+            local after = {} -- a copy, so the write check sees the saved table as the addon left it
+            for key, value in pairs(rawget(ctx.env, "KrowiAF_SavedData")) do after[key] = value end
             local log = after.PopoutLifecycleLog
             after.PopoutLifecycleLog = type(log) == "table" and #log or log
             return Compact(after)
@@ -5811,7 +5826,10 @@ suites.owners = function(c)
         for _, name in ipairs(savedVariableNames) do
             local after = rawget(ctx.env, name)
             if name == "KrowiAF_SavedData" and type(after) == "table" and type(after.PopoutLifecycleLog) == "table" then
-                after.PopoutLifecycleLog = #after.PopoutLifecycleLog
+                local copy = {} -- a copy, so the write check sees the saved table as the addon left it
+                for key, value in pairs(after) do copy[key] = value end
+                copy.PopoutLifecycleLog = #after.PopoutLifecycleLog
+                after = copy
             end
             parts[#parts + 1] = name .. "=" .. (after == nil and "nil" or Compact(after))
         end

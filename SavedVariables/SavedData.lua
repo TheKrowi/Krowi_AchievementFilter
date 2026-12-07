@@ -158,6 +158,11 @@ savedData.Write("RestoreExcluded", function() return { { "ExcludedAchievements" 
     savedData.Data().ExcludedAchievements = excluded
 end)
 
+-- A character's record put back as it was, nil for none (the datamanager suite's import round trip)
+savedData.Write("RestoreCharacter", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid, character)
+    savedData.Get("CharacterList")[characterGuid] = character
+end)
+
 -- An imported character's record, put in the list as the export holds it; one without a name or realm gets them from
 -- its GUID (Player-<server id>-<hex id>), as the saved-data check did at every load until the settings store's
 -- migration took its place (docs/work/2026-11-25-settings-store)

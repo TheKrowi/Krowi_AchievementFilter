@@ -246,6 +246,13 @@ achievements.Write("DropWatched", function(achievementId) return { { "Watched", 
     achievements.Data().Watched[achievementId] = nil
 end)
 
+-- One achievement's record put back as it was, nil for none (key: "Completed" or "NotCompleted"; the datamanager
+-- suite's import round trip)
+achievements.Write("RestoreRecord", function(key, achievementId) return { { key, achievementId } } end, function(key, achievementId, record)
+    assert(key == "Completed" or key == "NotCompleted", "achievements.RestoreRecord: Completed or NotCompleted")
+    achievements.Data()[key][achievementId] = record
+end)
+
 -- A copy of the Watch List put back as it was (the special suite's teardown)
 achievements.Write("RestoreWatched", function() return { { "Watched" } } end, function(watched)
     achievements.Data().Watched = watched

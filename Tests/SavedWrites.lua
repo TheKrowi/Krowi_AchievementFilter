@@ -16,22 +16,9 @@ local PathPart = savedVariables.PathPart
 -- The runner's own records, written by the runner around every suite
 local skipped = { ["KrowiAF_DebugTable.Tests"] = true }
 
--- Keys still written directly, by path; stage 2 empties this list area by area
-savedWrites.Pending = {
-    -- Event reminders and the Pop Out (Features/)
-    ["KrowiAF_SavedData.ActiveEventPopUpsShown"] = true,
-    ["KrowiAF_SavedData.ActiveEventChatMessagesShown"] = true,
-    ["KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown"] = true,
-    ["KrowiAF_SavedData.UpcomingCalendarEventChatMessagesShown"] = true,
-    ["KrowiAF_SavedData.EventObservations"] = true,
-    ["KrowiAF_SavedData.AchievementPopouts"] = true,
-    ["KrowiAF_SavedData.LastPopoutPosition"] = true,
-    ["KrowiAF_SavedData.PopoutHideDebug"] = true,
-    ["KrowiAF_SavedData.PopoutLifecycleLog"] = true,
-    -- the debug tools and the map verifier
-    ["KrowiAF_DebugTable"] = true,
-    ["KrowiAF_MapVerifier"] = true,
-}
+-- Keys still written directly, by path: none since stage 2 of docs/work/2026-12-07-saved-data-owners; a key added here
+-- while its area moves to its owner is reported, not failed
+savedWrites.Pending = {}
 
 local yieldEvery = 2000 -- tables copied or compared between two yields, inside a coroutine
 local visited = 0
