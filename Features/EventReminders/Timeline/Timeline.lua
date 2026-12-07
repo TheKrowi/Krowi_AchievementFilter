@@ -57,11 +57,15 @@ local game = {
         end
         return false
     end,
-    -- Whether a vignette of one of these ids is known; one whose id is secret counts as up, so nothing ends on a guess
+    -- Whether a vignette of one of these ids is known; one whose id is secret counts as up, so nothing ends on a guess.
+    -- The second value: whether the game lists any vignette, so the island's vignettes are in
     BossUp = function(vignetteIds)
         local guids = C_VignetteInfo.GetVignettes()
         if not guids then
             return true
+        end
+        if #guids == 0 then
+            return false, false
         end
         for _, guid in ipairs(guids) do
             if issecretvalue and issecretvalue(guid) then -- probed before use: GetVignetteInfo takes no secret from addon code
@@ -81,7 +85,7 @@ local game = {
                 end
             end
         end
-        return false
+        return false, true
     end,
     MapName = function(mapId)
         local info = C_Map.GetMapInfo(mapId)
@@ -515,16 +519,19 @@ end
 -- lives and gone after (Krowi, 2026-12-06: shown from anywhere on the island); from 5 minutes after the start, past the
 -- start countdown of about 3, a surge going on without it on two checks 30 s apart is over, remembered for the session,
 -- cut where it was first missed. The scheduler's rewardsClaimed does not say it: the game sets it on every running
--- occurrence of a surge whose reward the player already has (the probe, 2026-12-06). Read only while the window draws:
--- no background job. ]] --
+-- occurrence of a surge whose reward the player already has (the probe, 2026-12-06). Read only while the window is
+-- shown, at its draws and at the game's vignette updates (docs/work/2026-12-07-surge-end-delay): no background job. ]] --
 
 local startMargin = 300
--- A boss missing on one check is not enough: arriving on the island, the window can draw before the game has sent the
--- island's vignettes. It takes a second check at least confirmAfter later with the boss still missing, and the cut
--- stays at the first (Krowi, 2026-12-06)
+-- A boss missing counts at once when the window saw it alive during this surge, or when the game lists other vignettes,
+-- so the island's are in (Krowi, 2026-12-07: "(1) At once"). Only on arriving, nothing listed yet, can the window draw
+-- before the game has sent the island's vignettes: then it takes a second check at least confirmAfter later with the
+-- boss still missing, and the cut stays at the first (Krowi, 2026-12-06). A boss seen again takes its end back.
 local confirmAfter = 30
 local endedAt = {} -- [eventId] = {[start] = when the window first saw its boss gone, confirmed}
 local missingSince = {} -- [eventId] = {[start] = when the window first saw its boss gone, not yet confirmed}
+local seenUp = {} -- [eventId] = {[start] = true once the window saw its boss alive}
+local checkChanged, checkPending -- what the last CheckEnded did: an end made or taken back; a miss waiting for its second check
 
 -- "Ended" with when it was first seen over, or nil while the occurrence counts as going on
 local function Over(id, s)
@@ -542,7 +549,7 @@ local checkNow, checking
 local function CheckOccurrence(s, e, _, _, id)
     local event = id and checking.EventOf[id]
     local place = event and event.Place
-    if not (place and place.BossVignettes) or s + startMargin > checkNow or e <= checkNow or Over(id, s) then
+    if not (place and place.BossVignettes) or s + startMargin > checkNow or e <= checkNow then
         return
     end
     if not source.OnMap(place.MapId) then
@@ -550,22 +557,42 @@ local function CheckOccurrence(s, e, _, _, id)
     end
     local pending = missingSince[id]
     local since = pending and pending[s]
-    if source.BossUp(place.BossVignettes) then
+    local up, listed = source.BossUp(place.BossVignettes)
+    if up then
         if since then
             pending[s] = nil -- seen again: a first check that found it missing came too early
         end
+        seenUp[id] = seenUp[id] or {}
+        seenUp[id][s] = true
+        if Over(id, s) then
+            endedAt[id][s] = nil -- seen again after KAF ended it: the end was wrong
+            checkChanged = true
+        end
+        return
+    end
+    if Over(id, s) then
+        return
+    end
+    local seen = seenUp[id] and seenUp[id][s]
+    if seen or listed or (since and checkNow - since >= confirmAfter) then
+        if pending then
+            pending[s] = nil
+        end
+        endedAt[id] = endedAt[id] or {}
+        endedAt[id][s] = since or checkNow
+        checkChanged = true
     elseif not since then
         missingSince[id] = pending or {}
         missingSince[id][s] = checkNow
-    elseif checkNow - since >= confirmAfter then
-        pending[s] = nil
-        endedAt[id] = endedAt[id] or {}
-        endedAt[id][s] = since
+        checkPending = true
+    else
+        checkPending = true
     end
 end
 
+-- Whether the check ended a surge or took an end back, and whether a miss waits for its second check
 local function CheckEnded(lanesToCheck, now)
-    checkNow = now
+    checkNow, checkChanged, checkPending = now, false, false
     for _, lane in ipairs(lanesToCheck) do
         if lane.Shown and lane.Bosses then
             checking = lane
@@ -573,6 +600,7 @@ local function CheckEnded(lanesToCheck, now)
         end
     end
     checking = nil
+    return checkChanged, checkPending
 end
 
 -- [[ The window ]] --
@@ -583,6 +611,7 @@ local bars, lines, labels = {}, {}, {}
 local barCount, lineCount, labelCount = 0, 0, 0
 local offset = 0 -- how far the mouse wheel moved the hours ahead
 local ticker
+local confirmTimer -- the second check of a boss missed once, while the window is shown
 local current -- the lane whose times Collect is adding
 local viewStart, trackWidth, renderNow
 local tones = {1, 0.78, 0.9, 0.68, 0.84, 0.74} -- one shade per label within a lane, so back-to-back bars (the Curse Surges) stay apart
@@ -1562,13 +1591,29 @@ function Render() -- the local declared with the window's state
     if laneChanged then
         Layout()
     end
-    CheckEnded(lanes, now)
+    local _, pending = CheckEnded(lanes, now)
     for _, lane in ipairs(lanes) do
         if lane.Shown then
             ShowNext(lane, now)
         end
     end
     Draw()
+    -- a miss waiting for its second check gets it on time, not at the ticker's next 30 s; one more second, since the
+    -- realm's clock counts whole seconds
+    if pending and not confirmTimer and frame:IsShown() then
+        confirmTimer = C_Timer.NewTimer(confirmAfter + 1, function()
+            confirmTimer = nil
+            Render()
+        end)
+    end
+end
+
+-- The game's vignette update while the window is shown: a boss gone or back shows at once; a draw only when the
+-- check changed something
+local function VignettesUpdated()
+    if CheckEnded(lanes, source.Now()) then
+        Render()
+    end
 end
 
 local function MakeLegend()
@@ -1765,12 +1810,21 @@ local function Make()
         end
         Render()
         ticker = C_Timer.NewTicker(30, Render)
+        if addon.Util.IsMainline then -- the Curse Surges' bosses: heard only while the window is shown
+            frame:RegisterEvent("VIGNETTES_UPDATED")
+        end
     end)
+    frame:SetScript("OnEvent", VignettesUpdated)
     frame:SetScript("OnHide", function()
         if ticker then
             ticker:Cancel()
             ticker = nil
         end
+        if confirmTimer then
+            confirmTimer:Cancel()
+            confirmTimer = nil
+        end
+        frame:UnregisterEvent("VIGNETTES_UPDATED")
         addon.Gui.EventReminderAlertSystem:HoldBack(false) -- the pop-ups that waited show now
     end) -- a bar under the mouse hides its own tooltip in its OnLeave
     frame.CloseButton:SetScript("OnClick", function() frame:Hide() end) -- a plain hide, not the panel manager's HideUIPanel, as every KAF window
@@ -1833,6 +1887,7 @@ end
 function timeline.ClearEndedForTest()
     wipe(endedAt)
     wipe(missingSince)
+    wipe(seenUp)
 end
 
 function timeline.UseSourceForTest(model)

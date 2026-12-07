@@ -23,6 +23,7 @@ Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_ENABLED -             
 Features/PopOut/SnapFrameMixin.lua OnUpdate -                                        # only while a popout is dragged
 Features/EventReminders/AlertFrame/AlertFrame.xml OnUpdate -                                 # only while an event pop-up or side button is shown
 Features/EventReminders/Timeline/Timeline.lua NewTicker -                                     # only while the event timeline window is shown; cancelled when it hides
+Features/EventReminders/Timeline/Timeline.lua RegisterEvent:VIGNETTES_UPDATED -               # Retail, only while the event timeline window is shown; unregistered when it hides; reads the game only while a Curse Surge goes on on the player's map
 Gui/AchievementCalendar/Frame/Frame.xml OnUpdate -                                     # only while the achievement calendar is shown
 Krowi_AchievementFilter.lua RegisterEvent:ADDON_LOADED -                               # once per addon that loads
 Krowi_AchievementFilter.lua RegisterEvent:PLAYER_LOGIN -                               # once
