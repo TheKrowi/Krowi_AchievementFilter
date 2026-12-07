@@ -2,9 +2,12 @@
 -- characters, the rows and slots of KrowiAF_Achievements, the entries keyed by a character the registry does not know
 -- (orphans) and the entries of a shape no code writes (broken). Counts only, never a value or a GUID, so the output may
 -- go into a report. Test-Conversion.ps1 copies the files and runs this.
+-- roundtrip: the conversion the game runs (Settings/Conversion.lua of <repo>) on each file, converted back and compared
+-- entry by entry: characters, entries skipped, orphans dropped, differences (must be 0), and the time it took.
 -- usage: lua.exe convert-files.lua count <label>=<file> [<label>=<file> ...]
+--        lua.exe convert-files.lua roundtrip <repo> <label>=<file> [<label>=<file> ...]
 local mode = arg[1]
-assert(mode == "count", "usage: convert-files.lua count <label>=<file> ...")
+assert(mode == "count" or mode == "roundtrip", "usage: convert-files.lua count|roundtrip [<repo>] <label>=<file> ...")
 
 local function Load(file)
     local env = {}
@@ -216,6 +219,43 @@ local order = { "settingsVersion", "savedDataVersionType", "achievementsMissing"
     "cBrokenEarnedByValue", "wIds", "wEmptyEntry", "wAccountWide", "wCharacter", "wBrokenKeyType", "wBrokenId",
     "wBrokenEntry", "wBrokenKey", "wBrokenValue", "lastCompletedLists", "achOtherKey", "dropKeysPresent",
     "orphanCharacters", "orphanNotCompleted", "orphanCompleted", "orphanWatched" }
+
+if mode == "roundtrip" then
+    local repo = arg[2]:gsub("\\", "/")
+    local addon = { Settings = {} }
+    local chunk = assert(loadfile(repo .. "/Settings/Conversion.lua"))
+    chunk("Krowi_AchievementFilter", addon)
+    local conversion = addon.Settings.Conversion
+    local failed = 0
+    for i = 3, #arg do
+        local label, file = arg[i]:match("^([^=]+)=(.+)$")
+        local env, err = Load(file)
+        if not env then
+            print(("%s: LOAD FAIL %s"):format(label, tostring(err):gsub("^.-:%d+: ", "")))
+            failed = failed + 1
+        else
+            local started = os.clock()
+            local ok, result = pcall(conversion.RoundTrip, env.KrowiAF_SavedData, env.KrowiAF_Achievements)
+            local ms = (os.clock() - started) * 1000
+            if not ok then
+                print(("%s: RAISED %s"):format(label, tostring(result):gsub("^.-:%d+: ", "")))
+                failed = failed + 1
+            else
+                local characters = 0
+                for _ in next, result.New.CharacterList do
+                    characters = characters + 1
+                end
+                print(("%s: characters=%d skipped=%d orphans=%d differences=%d ms=%d"):format(label, characters, #result.Skipped,
+                    result.Orphans, #result.Differences, ms))
+                if #result.Differences > 0 then
+                    failed = failed + 1
+                end
+            end
+        end
+    end
+    print(("roundtrip: %d files, %d failed"):format(#arg - 2, failed))
+    os.exit(failed == 0 and 0 or 1)
+end
 
 local totals = {}
 for i = 2, #arg do

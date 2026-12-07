@@ -10,13 +10,18 @@
     folder, and a total. Counts only: no value, name or GUID, so the output may go into a report or a PR.
     A client that runs may rewrite its file at a reload: pass a copy of it through -Files instead.
 
+.PARAMETER RoundTrip
+    Runs the conversion the game runs (this checkout's Settings/Conversion.lua) on each copy instead, converts it back and
+    compares entry by entry: characters, entries skipped, orphans dropped, differences (must be 0) and the time taken.
+    Fails when a file has a difference or the conversion raises.
+
 .PARAMETER Files
     The saved files to count instead of every one on the PC: label=path, or a path (labelled by its client folder).
 
 .EXAMPLE
     & ".claude\tools\Test-Conversion.ps1"
 #>
-param([string[]] $Files)
+param([string[]] $Files, [switch] $RoundTrip)
 . "$PSScriptRoot\KitPath.ps1"
 $ErrorActionPreference = 'Stop'
 
@@ -52,7 +57,12 @@ try {
         Copy-Item -LiteralPath $e.Path $copy
         "$($e.Label)=$copy"
     }
-    & $KitLua "$PSScriptRoot\headless\convert-files.lua" count @luaArgs
+    if ($RoundTrip) {
+        $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+        & $KitLua "$PSScriptRoot\headless\convert-files.lua" roundtrip $repo @luaArgs
+    } else {
+        & $KitLua "$PSScriptRoot\headless\convert-files.lua" count @luaArgs
+    }
     if ($LASTEXITCODE -ne 0) { throw "convert-files.lua exited with $LASTEXITCODE" }
 } finally {
     Remove-Item -LiteralPath $work -Recurse -Force

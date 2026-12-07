@@ -91,6 +91,7 @@ function observe.ImportRoundtrip(observations)
         Character = addon.SavedVariables.SavedData.Get("CharacterList")[testGuid],
         Completed = DeepCopy(addon.SavedVariables.Achievements.Get("Completed")[earnedId]),
         NotCompleted = DeepCopy(addon.SavedVariables.Achievements.Get("NotCompleted")[unearnedId]),
+        NextCharacterId = addon.SavedVariables.SavedData.Get("NextCharacterId"),
     }
     local own = addon.SavedVariables.SavedData.Get("CharacterList")[UnitGUID("player")]
     local character = DeepCopy(own) or {}
@@ -110,14 +111,16 @@ function observe.ImportRoundtrip(observations)
     local list = addon.SavedVariables.SavedData.Get("CharacterList")[testGuid]
     local completed = addon.SavedVariables.Achievements.Get("Completed")[earnedId]
     local notCompleted = addon.SavedVariables.Achievements.Get("NotCompleted")[unearnedId]
+    local id = list and list.Id -- the records are keyed by the registry's id
+    local slot = notCompleted and id and notCompleted[id]
     local got = ("imported=%s list=%s earned=%s progress=%s"):format(
         ok and imported and "yes" or "no",
         list and list.Name == "KAF Test" and "yes" or "no",
-        completed and completed.EarnedBy and completed.EarnedBy[testGuid] and "yes" or "no",
-        notCompleted and notCompleted[testGuid] and notCompleted[testGuid][1] == 7 and "yes" or "no")
+        completed and completed.EarnedBy and id and completed.EarnedBy[id] and "yes" or "no",
+        type(slot) == "table" and slot[1] == 7 and "yes" or "no")
 
     -- Every entry the import touched goes back as it was before
-    addon.SavedVariables.SavedData.RestoreCharacter(testGuid, saved.Character)
+    addon.SavedVariables.SavedData.RestoreCharacter(testGuid, saved.Character, saved.NextCharacterId)
     addon.SavedVariables.Achievements.RestoreRecord("Completed", earnedId, saved.Completed)
     addon.SavedVariables.Achievements.RestoreRecord("NotCompleted", unearnedId, saved.NotCompleted)
     tinsert(observations, ("import-roundtrip: achievements %d (earned) and %d (unearned), %d characters%s"):format(

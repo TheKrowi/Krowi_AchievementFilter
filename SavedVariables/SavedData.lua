@@ -234,9 +234,13 @@ savedData.Write("RestoreExcluded", function() return { { "ExcludedAchievements" 
     savedData.Data().ExcludedAchievements = excluded
 end)
 
--- A character's record put back as it was, nil for none (the datamanager suite's import round trip)
-savedData.Write("RestoreCharacter", function(characterGuid) return { { "CharacterList", characterGuid } } end, function(characterGuid, character)
+-- A character's record put back as it was, nil for none, and the registry's counter with it (the datamanager suite's
+-- import round trip)
+savedData.Write("RestoreCharacter", function(characterGuid)
+    return { { "CharacterList", characterGuid }, { "NextCharacterId" } }
+end, function(characterGuid, character, nextCharacterId)
     savedData.Get("CharacterList")[characterGuid] = character
+    savedData.Set("NextCharacterId", nextCharacterId)
     savedData.RebuildIds()
 end)
 
