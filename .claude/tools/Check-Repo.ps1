@@ -23,6 +23,14 @@
                                  Blizzard_Deprecated* alias, or not at all (luac -l GETGLOBAL against
                                  Check-Repo.deprecated-api, which Update-DeprecatedApi.ps1 rebuilds from the
                                  wow-ui-source clones); always tree-wide; a name in removed-api is reported there only
+      set-cvar         [Error]   no addon file (Tests/ included) sets a CVar: SetCVar, SetCVarBitfield, C_CVar.Set*/Reset*
+      c-namespace-write [Error]  no addon file assigns into a C_* table
+      blizzard-frames  [Error]   no field written on a Blizzard frame or table, no SetScript or HookScript on one, no
+                                 hooksecurefunc on a Blizzard method or function, unless Check-Repo.blizzard-api lists
+                                 the case with its reason; an allowlist line matching nothing is an error
+      c-api            [Error]   no addon file reads a C_X.Y Check-Repo.c-api lacks (Update-CApi.ps1, from the
+                                 wow-ui-source live clone); a warning when only a newer PTR lacks it; always tree-wide.
+                                 These four run headless/blizzard-api.lua on the globals rule's luac listing
       library-names    [Error]   every library name addon code (and Libs/Libs.lua) passes to LibStub( or
                                  KROWI_LIBMAN:GetLibrary( is one a NewLibrary( call in Libs/ registers; always
                                  tree-wide, because a library rename breaks call sites nobody touched
@@ -552,7 +560,7 @@ if ($luac -and (Test-Path $luac)) {
     # headless/blizzard-api.lua follows each function's registers through the listing above (no second compile) and
     # reports a CVar set, an assignment into a C_ table, a field, SetScript, HookScript or hooksecurefunc on a Blizzard
     # frame, table or function, and a C_X.Y read Retail no longer has (Check-Repo.c-api, from Update-CApi.ps1). The
-    # existing cases are listed with their reasons in Check-Repo.blizzard-api, so only a new one fails. Test/ code
+    # existing cases are listed with their reasons in Check-Repo.blizzard-api, so only a new one fails. Tests/ code
     # counts too: it runs in the player's game. A frame reached through a parameter, upvalue or table is not seen
     # (docs/work/2026-12-07-blizzard-api-lint). c-api and stale allowlist lines are tree-wide, the rest per file.
     $apiScript = Join-Path $PSScriptRoot 'headless\blizzard-api.lua'

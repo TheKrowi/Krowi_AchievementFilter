@@ -52,7 +52,7 @@ Features/EventReminders/Data/EventData.lua hook CalendarFrame:Show  # the same
 Gui/BlizzardOverrides.lua hook AchievementFrame_SetComparisonTabs  # shows or hides the addon's tabs
 Gui/BlizzardOverrides.lua hook AchievementFrame_SetRestrictedMode  # the same
 Gui/BlizzardOverrides.lua hook PanelTemplates_SetTab  # the same, for the achievement window only (docs/work/2026-12-06-client-fixes)
-Gui/Collections/Collections.lua hook CollectionsJournal_SetTab  # the Achievements tab in the Collections journal follows its tab
+Gui/Collections/Collections.lua hook CollectionsJournal_SetTab  # the experimental Achievements tab in the Collections journal follows its tab (off; docs/codebase-analysis.md row 61)
 Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.lua hook SetItemRef  # a clicked achievement link shows the addon's floating tooltip
 Gui/Gui.lua hook AchievementFrame_ShowSubFrame  # the addon's frames follow Blizzard's sub frames
 Gui/WindowFrames/AchievementFrameHeader.lua hook AchievementFrame.Header.Points:SetText  # lays out the points text the header shows
