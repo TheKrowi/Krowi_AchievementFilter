@@ -96,6 +96,44 @@ savedData.Write("SetCharacterIgnored", function(characterGuid) return { { "Chara
     end
 end)
 
+-- [[ Excluded achievements: ExcludedAchievements, by id, nil while there are none ]] --
+
+-- the whole key: the first exclusion makes the table
+savedData.Write("Exclude", function() return { { "ExcludedAchievements" } } end, function(achievementId)
+    local excluded = savedData.Get("ExcludedAchievements")
+    if not excluded then
+        excluded = {}
+        savedData.Data().ExcludedAchievements = excluded
+    end
+    excluded[achievementId] = true
+end)
+
+savedData.Write("Include", function(achievementId) return { { "ExcludedAchievements", achievementId } } end, function(achievementId)
+    local excluded = savedData.Get("ExcludedAchievements")
+    if excluded then
+        excluded[achievementId] = nil
+    end
+end)
+
+-- An excluded id the data no longer has, found while the Excluded categories load
+savedData.Write("DropUnknownExcluded", function(achievementId) return { { "ExcludedAchievements", achievementId } } end, function(achievementId)
+    savedData.Get("ExcludedAchievements")[achievementId] = nil
+end)
+
+-- Every exclusion gone, or only the empty table (nil while there are none)
+savedData.Write("ClearExcluded", function() return { { "ExcludedAchievements" } } end, function(onlyWhenEmpty)
+    local excluded = savedData.Get("ExcludedAchievements")
+    if onlyWhenEmpty and excluded and next(excluded) ~= nil then
+        return
+    end
+    savedData.Data().ExcludedAchievements = nil
+end)
+
+-- A copy of the exclusions put back as it was, nil for none (the special suite's teardown)
+savedData.Write("RestoreExcluded", function() return { { "ExcludedAchievements" } } end, function(excluded)
+    savedData.Data().ExcludedAchievements = excluded
+end)
+
 -- An imported character's record, put in the list as the export holds it; one without a name or realm gets them from
 -- its GUID (Player-<server id>-<hex id>), as the saved-data check did at every load until the settings store's
 -- migration took its place (docs/work/2026-11-25-settings-store)

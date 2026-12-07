@@ -204,17 +204,18 @@ local function ExcludedIncludeAllFunc()
 
     addon.ResetExcludedCategories()
     if addon.Gui.SelectedTab == nil then -- If nil, not yet loaded
-        KrowiAF_SavedData.ExcludedAchievements = nil
+        addon.SavedVariables.SavedData.ClearExcluded()
         return
     end
-    if KrowiAF_SavedData.ExcludedAchievements then
-        for id, _ in next, KrowiAF_SavedData.ExcludedAchievements do
+    local excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements")
+    if excluded then
+        for id, _ in next, excluded do
             addon.Data.Achievements[id]:Include()
         end
     end
     KrowiAF_CategoriesFrame:Update(true)
     KrowiAF_AchievementsFrame:ForceUpdate()
-    KrowiAF_SavedData.ExcludedAchievements = nil
+    addon.SavedVariables.SavedData.ClearExcluded()
 end
 
 local function InjectMoreDynamicExcludedOptions()

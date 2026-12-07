@@ -2470,10 +2470,14 @@ suites.earned = function(c)
     function util.ConcatTables(t1, t2) if t2 then for _, e in next, t2 do table.insert(t1, e) end end return t1 end
     function util.DelayFunction(_, _, func, ...) func(...) end -- the earn refresh runs at once instead of a second later
     addon.Data.TemporaryObtainable = { GetObtainableState = function() return nil end }
-    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement (the saved table is not modelled)
-    addon.SavedVariables = { Achievements = { SetWatched = function(achievement, isWatched)
-        achievement.IsWatched = (isWatched or isWatched == nil) or nil
-    end } }
+    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude and Include,
+    -- which change only the saved table (not modelled)
+    addon.SavedVariables = {
+        Achievements = { SetWatched = function(achievement, isWatched)
+            achievement.IsWatched = (isWatched or isWatched == nil) or nil
+        end },
+        SavedData = { Exclude = function() end, Include = function() end },
+    }
     addon.Options = { db = { profile = { -- Options/Defaults.lua, the keys these files read
         Achievements = { EnableTabPriority = false },
         Categories = { WatchList = { IgnoreFilters = true } },

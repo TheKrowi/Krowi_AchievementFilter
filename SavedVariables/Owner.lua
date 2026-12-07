@@ -122,7 +122,8 @@ function savedVariables.New(spec)
     end
 
     -- An owner write: name is the function's name on the owner, describe(...) returns the key paths a call with those
-    -- arguments changes ({ key, subkey, ... } each), which only the test write log reads
+    -- arguments changes ({ key, subkey, ... } each), which only the test write log reads. A path is the shallowest table
+    -- the call may make or remove: a write that makes a key's table names the key, not the entry it puts in it
     function owner.Write(name, describe, fn)
         writes[name] = describe
         owner[name] = fn

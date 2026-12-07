@@ -18,8 +18,7 @@ local skipped = { ["KrowiAF_DebugTable.Tests"] = true }
 
 -- Keys still written directly, by path; stage 2 empties this list area by area
 savedWrites.Pending = {
-    -- excluded (Objects/Achievement.lua, Data/SpecialCategories.lua), tabs (Api/, Gui/Gui.lua), windows (Gui/), the options window
-    ["KrowiAF_SavedData.ExcludedAchievements"] = true,
+    -- tabs (Api/, Gui/Gui.lua), windows (Gui/), the options window
     ["KrowiAF_SavedData.Tabs"] = true,
     ["KrowiAF_SavedData.TabKeys"] = true,
     ["KrowiAF_SavedData.RememberLastPosition"] = true,

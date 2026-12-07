@@ -241,12 +241,7 @@ function addon.IncludeAchievement(achievement, update)
             addon.SpecialCategories.Excluded[i].Achievements = nil
         end
     end
-    if KrowiAF_SavedData.ExcludedAchievements then
-        for _, _ in next, KrowiAF_SavedData.ExcludedAchievements do
-            return
-        end
-        KrowiAF_SavedData.ExcludedAchievements = nil
-    end
+    addon.SavedVariables.SavedData.ClearExcluded(true) -- only the empty table
 end
 
 function addon.ExcludeAchievement(achievement, update)
