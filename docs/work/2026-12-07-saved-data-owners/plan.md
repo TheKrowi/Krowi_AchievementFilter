@@ -306,6 +306,24 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
 - 19:12: Krowi stopped the Mists run ("stopping your run, i need the pc") while its `main` pass was entering the world:
   no suite ran on Mists. Mists files restored (hashes equal), `main` on both clients. Owed: stage 2 on Mists (the same
   suites on `main` and the branch, and the matrix).
+- Stage 2 merged as [#518](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/518) (7d03f095). Stage 3 on
+  `feature/2026-12-07-saved-data-owners-3`.
+- Stage 3, step 1 (facts; `Test-Conversion.ps1`, counts only, 14 KAF files: Retail 5 of two accounts, PTR 3, XPTR 2,
+  beta 1, Mists 1 from its backup copy since its client ran, Mists PTR 2): 136 characters; `NotCompleted` 41,236 rows,
+  445,927 slots, 335,102 of them empty `{}`, 50 empty rows; `Completed` 60,729 records, 39,604 earned-by entries.
+  **No orphans** (no GUID in `NotCompleted`, `Completed` or `Watched` without a `CharacterList` entry) and **no broken
+  entry** of any kind in any file, so Open questions 7 needs no answer from Krowi: the conversion still drops and counts
+  orphans and broken entries, and the synthetic and broken files test it. Facts the formats must keep: a criterion's
+  value is a number (the quantity, when it needs more than one) or a boolean (whether it is done); some records hold an
+  empty `EarnedBy` `{}`; 12 of the 14 files are older than migration 1 (no `KrowiAF_Settings`), so migration 4 reaches
+  them only after migration 1 passes.
+- Stage 3, step 1, Open questions 6 (main's code on a copy of Krowi's Retail file, each of the 34 characters exported,
+  imported into a file without it, exported again): byte-equal 0 of 34, because `GatherCharacter` fills its lists in
+  `next` order, which the importing file's tables do not keep; with the lists sorted by id, 16 equal, and the other 18
+  are characters whose saved record has no name or realm, which the import fills from the GUID (today's behaviour,
+  kept). So, as proposed: the export sorts its lists by id (the text is then the same for the same data), the record
+  goes out without `Id`, and `export-unchanged` compares a `main` export with the branch's export of the imported
+  character on the decoded data with the lists sorted by id, the name fill allowed.
 
 ## Follow-ups
 
