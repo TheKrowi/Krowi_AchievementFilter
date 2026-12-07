@@ -1,5 +1,5 @@
 # Plan: one owner per saved variable, and a leaner saved file
-Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: draft
+Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: stage 1 in progress
 
 The agent's working file. Four stages (brief, Rollout), each a PR off `main` merged by the session once its checks pass.
 
@@ -163,7 +163,7 @@ No file of its own beyond the release commit `krowi:release` makes.
 - **Downgrade.** An older KAF does not error on the new file (an array row takes a GUID key), but mixes GUID keys into it; when the player updates again, the readers index by id and never see them. Not supported (Decision 5); the changelog says so.
 - **The test write log costs players nothing.** No wrapper and no branch in a write function for players: `StartWriteLog` swaps the owner's write functions for logging ones only while a test runs (in-game runner, debug mode) or a headless boot asks. A caller that cached a write function in a local at load bypasses the log; the snapshot then shows an unlogged change and the suite fails, so the bypass fails loud, never silent.
 - **Snapshot cost in game.** Copying Krowi's 6.5 MB file (114,000 tables before stage 3) in one script can run past the game's limit (`Tests/README.md` records "script ran too long" on a 7 MB file). The copy and the compare run sliced over frames, before and after the suite; measured in stage 1, step 8. If a suite's run doubles, a suite declares the variables it touches and only those are copied.
-- **Krowi's real file in stage 3's in-game runs.** The stage 3 build converts the game's own file, and `main`, a peer's deploy or Krowi's next play on `main` cannot read it. Before the first start: a hashed backup of `Krowi_AchievementFilter.lua` and `.bak` per account and client in the scratchpad (the spike's restore order: after the last `-Quit`, results out first, files back, hashes compared, `main` redeployed). No other build is deployed between. Needs Krowi (Open questions, 8).
+- **Krowi's real file in stage 3's in-game runs.** The stage 3 build converts the game's own file, and `main`, a peer's deploy or Krowi's next play on `main` cannot read it. Before the first start: a hashed backup of `Krowi_AchievementFilter.lua` and `.bak` per account and client in the scratchpad (the spike's restore order: after the last `-Quit`, results out first, files back, hashes compared, `main` redeployed). No other build is deployed between. Krowi's OK given (Open questions, 8).
 - **Parallel sessions.** Other sessions change `Check-Repo.ps1` (`$alwaysOn`) and the ignore file: each rule stays in one block; rebase before each merge. `ListAgents` before every deploy.
 - **Localization.** The failure line in all 11 locales in stage 3 (`feature-texts` does not see a core text; review checks it).
 
@@ -195,7 +195,7 @@ No file of its own beyond the release commit `krowi:release` makes.
 
 ## Open questions (proposed answers; settled before the stage that needs them)
 
-Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics, decided by the session). 8 goes to Krowi before the first stage 3 start, since the signature excludes the game's own file.
+Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics, decided by the session). 8 answered by Krowi, 2026-12-07: "You can do with my save files whatever you need as long as they don't get lost" (the game's own files may be used in any stage's runs, always under the hashed backup and restore).
 
 1. **Namespace.** `addon.SavedVariables.SavedData`, `.Achievements`, `.DebugTable`, `.MapVerifier`, `.Legacy`, used through file locals (`local savedData = addon.SavedVariables.SavedData`). `addon.SavedData` (#511) moves with it; its uses (the load, the debug log, 15 declarations in 8 files) change in stage 1 anyway.
 2. **A shared `Owner.lua`.** Five owners need the same declare, load, check and log code; one constructor is "one place for a decision several callers share" (`CLAUDE.md`, Call the game directly). Proposed: keep it, the brief's five files hold the declarations and writes.
@@ -204,7 +204,7 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
 5. **Debug and tool keys** (`TaintDiagnostics`, `Tests`, `Pictures*`, the whole `KrowiAF_MapVerifier`): proposed as the features' pattern, each declared with its module and taken through `Table`, since only that tool writes them; `Where` gets the owner writes `AddWhere` and `ClearWhere` (it has the clear).
 6. **"Byte for byte" export (Done when 11).** `GatherCharacter` fills its lists in `next` order and exports the whole `CharacterList` record, which gains `Id`. Proposed: stage 3 step 1 checks headlessly on `main` whether export, import, export is byte-stable today; if it is, the export strips `Id` and keeps the order; if not, the comparison is on the decoded data with the lists sorted by id, and the PR says so.
 7. **Orphans:** GUIDs in `NotCompleted`, `Completed` or `Watched` with no `CharacterList` entry, which no reader shows today. Proposed: dropped and counted like the stale `Watched` entries (Decision 7), listed in the round trip's expected drops. If the count in stage 3, step 1 is not zero on Krowi's files, ask Krowi before building.
-8. **The game's own file in stage 3** (Needs Krowi). The signature covers converting copies in the scratchpad, never the game's own file, yet Done when 10 and 13 need the converted file in game. Proposed: the spike's backup, run, restore protocol on Retail and Mists, asked once before the first stage 3 start.
+8. **The game's own file in stage 3** (answered: yes, never lost). The signature covers converting copies in the scratchpad, never the game's own file, yet Done when 10 and 13 need the converted file in game. Proposed: the spike's backup, run, restore protocol on Retail and Mists, asked once before the first stage 3 start.
 9. **The one-character account** (Done when 13). Proposed: a one-character file put in place of a WoW1 file (Krowi's own) while the client is closed, under the same backup and restore; or another account of Krowi's if he names one. Never a Doomhammer character.
 10. **Watch List while the conversion fails.** Proposed: the session's stand-in is seeded read-only from the old `Watched` (its `AccountWide` entries and the logged-in GUID's), so the player sees the list; changes that session are not saved.
 11. **Snapshot granularity in game.** The brief says "each step"; the in-game suites return all lines at once. Proposed: per suite in game, per boot or scenario headlessly; a suite that needs it finer wraps a step in `tests.SavedStep(name, fn)`.
