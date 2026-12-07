@@ -114,10 +114,18 @@ timelineTests.Scenarios = {
     -- follow-up: now it takes two checks 30 s apart (Krowi, 2026-12-06). A surge with its rewards claimed was over and
     -- checked ("claimed: line 8936, 8938 checked, pin 8936") until the probe showed the game sets that flag on every
     -- running occurrence of a surge whose reward the player already has; Krowi: what counts is whether the occurrence is
-    -- still on, so the flag says nothing now
+    -- still on, so the flag says nothing now. Since docs/work/2026-12-07-surge-end-delay a boss the window saw alive
+    -- and then misses is gone at once: "boss gone, first check" and "missing again" (after "back") end the surge
     {Name = "early-end", Kind = "EarlyEnd", RetailOnly = true,
         Recorded = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8938, 8938 lit, pin 8938; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938",
-        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8938, 8938 lit, pin 8938; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8938, 8938 lit, pin 8938; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8938, 8938 lit, pin 8938"},
+        Target = "boss up: line 8938, 8938 lit, pin 8938; boss gone, first check: line 8936, 8938 faded+lit, pin 8936; boss gone: line 8936, 8938 faded+lit, pin 8936; left the island: line 8936, 8938 faded+lit, pin 8936; away, not seen: line 8938, 8938 lit, pin 8938; claimed: line 8938, 8938 lit, pin 8938; within 5 min: line 8938, 8938 lit, pin 8938; missing once: line 8938, 8938 lit, pin 8938; back: line 8938, 8938 lit, pin 8938; missing again: line 8936, 8938 faded+lit, pin 8936"},
+    -- docs/work/2026-12-07-surge-end-delay: how soon the window shows the surge over. Before the change it saw only its
+    -- own 30 s draws and ended a surge on a second miss 30 s after the first, so 30 to 60 s after the kill with the
+    -- window open. Target (Krowi, 2026-12-07, "(1) At once"): over at once when the window saw the boss alive or the
+    -- game lists the island's other vignettes; the 30 s second check only on arriving; an end taken back if the boss shows
+    {Name = "fast-end", Kind = "FastEnd", RetailOnly = true,
+        Recorded = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8938, 8938 lit, pin 8938; killed, 20 s on: line 8938, 8938 lit, pin 8938; opened after the kill: line 8938, 8938 lit, pin 8938; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8936, 8938 faded+lit, pin 8936",
+        Target = "seen up: line 8938, 8938 lit, pin 8938; killed, vignette update: line 8936, 8938 faded+lit, pin 8936; killed, 20 s on: line 8936, 8938 faded+lit, pin 8936; opened after the kill: line 8936, 8938 faded+lit, pin 8936; arriving: line 8938, 8938 lit, pin 8938; arriving, 31 s on: line 8936, 8938 faded+lit, pin 8936; boss back: line 8938, 8938 lit, pin 8938"},
     {Name = "entry-points", Kind = "EntryPoints",
         Recorded = "menu opens, options three, slash toggles, button made, icon opens, tooltip line", Target = "menu opens, options three, slash toggles, button made, icon opens, tooltip line"},
     {Name = "entry-points-off", Kind = "EntryPointsOff",
@@ -127,13 +135,14 @@ timelineTests.Scenarios = {
 -- [[ The models of the game the window and its sources read ]] --
 
 local shiftDown = false -- the map pins' scenario holds Shift
-local clockOffset, onIsland, bossUp = 0, false, true -- the early end scenario moves the clock and stands on The Coiled Isle
+local clockOffset, onIsland, bossUp = 0, false, true -- the early end scenarios move the clock and stand on The Coiled Isle
+local othersListed = false -- the fast end scenario: the game lists other vignettes on the island, so its vignettes are in
 local timelineSource = {
     Now = function() return now + clockOffset end,
     Region = function() return europe end,
     ShiftDown = function() return shiftDown end,
     OnMap = function(mapId) return onIsland and mapId == 2512 end,
-    BossUp = function() return bossUp end,
+    BossUp = function() return bossUp, othersListed end,
     MapName = function() return "The Coiled Isle" end,
 }
 
@@ -571,10 +580,9 @@ function describe.Pins(state)
 end
 
 -- The surge's state as the window shows it at each step: which surge the lane's line names, the bars of 8938 and where
--- the name's Shift click pins, through the stand-in for the guides' waypoint actions
-function describe.EarlyEnd()
-    local timeline = addon.EventReminders.Timeline
-    local scheduler = addon.EventReminders.EventScheduler
+-- the name's Shift click pins, through the stand-in for the guides' waypoint actions. Look draws first, as the
+-- window's ticker does; with drawn it reads what the window shows already (after a vignette update, say)
+local function SurgeWatch()
     local waypoint = addon.Gui.Guide.Waypoint
     local getActions = waypoint.GetCurrentActions
     local pinned
@@ -586,10 +594,13 @@ function describe.EarlyEnd()
         return text:find("Broodmother", 1, true) and "8938" or text:find("Looming", 1, true) and "8936" or "other"
     end
     local parts = {}
-    local function Look(label)
+    local watch = {Parts = parts}
+    function watch.Look(label, drawn)
         local state = State()
-        state.Render()
-        state = State()
+        if not drawn then
+            state.Render()
+            state = State()
+        end
         local lane = LaneOf(state, 8936)
         local bars = {}
         local at = now + clockOffset
@@ -606,11 +617,23 @@ function describe.EarlyEnd()
         tinsert(parts, ("%s: line %s, 8938 %s, pin %s"):format(label, Surge(lane.Row.Next:GetText()), #bars > 0 and table.concat(bars, "+") or "no bar",
             pinned and Surge(pinned.Title) or "none"))
     end
-    local function ClearEnded()
-        if timeline.ClearEndedForTest then
-            timeline.ClearEndedForTest()
-        end
+    function watch.Done()
+        waypoint.GetCurrentActions = getActions
     end
+    return watch
+end
+
+local function ClearEnded()
+    local timeline = addon.EventReminders.Timeline
+    if timeline.ClearEndedForTest then
+        timeline.ClearEndedForTest()
+    end
+end
+
+function describe.EarlyEnd()
+    local scheduler = addon.EventReminders.EventScheduler
+    local watch = SurgeWatch()
+    local Look, parts = watch.Look, watch.Parts
     local ok, err = pcall(function()
         clockOffset, onIsland, bossUp = 400, true, true
         ClearEnded()
@@ -645,10 +668,55 @@ function describe.EarlyEnd()
         Look("missing again")
     end)
     clockOffset, onIsland, bossUp, shiftDown = 0, false, true, false
-    waypoint.GetCurrentActions = getActions
+    watch.Done()
     ClearEnded()
     scheduler.Reset()
     scheduler.EnsureData()
+    if not ok then
+        tinsert(parts, "error " .. tostring(err))
+    end
+    return table.concat(parts, "; ")
+end
+
+-- docs/work/2026-12-07-surge-end-delay: on the island, The Broodmother's Nest (8938) going on. A vignette update reaches
+-- the window as the game's VIGNETTES_UPDATED, through its own OnEvent script, and is read without a draw of the suite's
+function describe.FastEnd()
+    local watch = SurgeWatch()
+    local Look, parts = watch.Look, watch.Parts
+    local function VignettesUpdated()
+        local frame = State().Frame
+        local onEvent = frame:GetScript("OnEvent")
+        if onEvent then
+            onEvent(frame, "VIGNETTES_UPDATED")
+        end
+    end
+    local ok, err = pcall(function()
+        -- the window open while the boss lives, then the boss dies: the game's vignette update
+        ClearEnded()
+        clockOffset, onIsland, bossUp, othersListed = 400, true, true, false
+        Look("seen up")
+        bossUp = false
+        VignettesUpdated()
+        Look("killed, vignette update", true)
+        clockOffset = 420
+        Look("killed, 20 s on")
+        -- the window opened after the kill, the island's other vignettes listed
+        ClearEnded()
+        clockOffset, bossUp, othersListed = 400, false, true
+        Look("opened after the kill")
+        -- arriving with the window open, nothing listed yet: one missing check is not enough, 31 s on it is
+        ClearEnded()
+        clockOffset, bossUp, othersListed = 400, false, false
+        Look("arriving")
+        clockOffset = 431
+        Look("arriving, 31 s on")
+        -- the boss shows again after KAF ended its surge: the end is taken back
+        bossUp = true
+        Look("boss back")
+    end)
+    clockOffset, onIsland, bossUp, othersListed, shiftDown = 0, false, true, false, false
+    watch.Done()
+    ClearEnded()
     if not ok then
         tinsert(parts, "error " .. tostring(err))
     end

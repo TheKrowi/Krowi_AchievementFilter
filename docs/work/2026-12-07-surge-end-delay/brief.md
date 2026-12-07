@@ -10,7 +10,7 @@ Krowi killed a surge's last boss on The Coiled Isle and the Event Timeline kept 
    - Window open while the boss lived, then the boss is gone: over at the next re-check (the vignette update), not 30-60 s later.
    - Window opened after the kill, the island's vignettes already in: over at that first draw.
    - Arriving on the island with the window open, vignettes not yet sent (the race of 2026-12-06): still not over on one missing check; over 30 s later only if the boss is still missing.
-   - A boss missing once and then back (`missing once`, `back`, `missing again` of `early-end`): still not over.
+   - A boss missing once and then back (`missing once`, `back` of `early-end`): still not over. Once seen back, a later miss (`missing again`) ends it at once, as (1) says; this line read "still not over" for all three steps at the signature, corrected the same day to match the chosen option.
 2. In game on Retail, at Krowi's look: with the timeline open on the island when a surge's boss dies, the surge shows over within a few seconds without closing the window. Evidence: Krowi's word, `Read-GameErrors.ps1` after the `/reload` with no new or bumped row.
 3. `Check-Repo.ps1` 0 errors; `krowi:taint-reviewer` finds no new taint; the vignette listener runs only while the timeline is shown, and allocates nothing on an update that cannot change a surge (a `memory` scenario or a `Check-Repo.jobs` line with its reason).
 
