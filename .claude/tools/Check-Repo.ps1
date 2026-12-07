@@ -584,10 +584,12 @@ if ($luac -and (Test-Path $luac)) {
     if (-not (Test-Path $apiScript)) {
         Add-Finding 'blizzard-frames' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's Blizzard-API tracker $apiScript is missing, so set-cvar, c-namespace-write, blizzard-frames and c-api did not run"
     }
-    elseif (-not $cApiFile) {
-        Add-Finding 'c-api' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's C_X.Y list could not be had, so the Blizzard-API rules did not run: $cApiError"
-    }
     elseif ($KitLua -and (Test-Path $KitLua)) {
+        if (-not $cApiFile) {
+            # the other three rules still run; the tracker leaves c-api out without a list
+            Add-Finding 'c-api' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's C_X.Y list could not be had, so c-api did not run: $cApiError"
+            $cApiFile = ''
+        }
         # The listing goes in through standard input: written to a 13 MB temp file it cost half a second more
         $psi = [Diagnostics.ProcessStartInfo]::new($KitLua)
         $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
