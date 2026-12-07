@@ -29,7 +29,7 @@ Brief: [brief.md](brief.md). Status: done
 - Done when 7: `Check-Repo.ps1 -ChangedOnly` 0 errors.
 
 ## Follow-ups
-- Check after: 2026-12-08 | Done when 6 | this build loaded on Retail and Mists (a `/reload`, or the release gate's in-game run), `Read-GameErrors.ps1` 0 errors from `Settings/Migrations.lua`; merged without it on Krowi's word (2026-12-07: "merge without, tests come later")
+- Check after: 2026-12-08 | Done when 6 | this build loaded on Retail and Mists (a `/reload`, or the release gate's in-game run), `Read-GameErrors.ps1` 0 errors from `Settings/Migrations.lua`; merged without it on Krowi's word (2026-12-07: "merge without, tests come later") | proven on Retail 2026-12-07: `Settings/Migrations.lua` from `main` e106db43 copied into the Retail install (beside a peer's unmerged timeline files), Krowi reloaded twice; BugGrabber written 10:00:12 with the saved file, 0 Krowi_AchievementFilter errors since 09:00; `KrowiAF_Settings` at Version 3, no `MigrationFailed`. Mists goes to the release gate's in-game run (Krowi, 2026-12-07: "no mists test now, that's for release")
 
 ## Results
 - **Before-run** (2026-12-07, `main` ce0e2f38): headless `settings` 0 failed on Retail and Classic; `schedules` 42 and 1 passed; `options` 32 and 32 passed. The chain in memory on the 14 real saved files: 12 migrated, 2 current, all Version 3, none failed; hashes and logs kept in the scratchpad.
