@@ -11,10 +11,13 @@
        while another client runs: they share one Battle.net account) and enters the world.
     3. /kaftest run <entries>, then Send-GameInput.ps1 -WaitForDone: it serves the hovers and keys the suites ask for
        (the pictures suite's world map) and returns when the summary is up.
-    4. /reload, so the results reach the saved variables, then Read-GameTests.ps1 per entry and the kit's
-       Read-GameErrors.ps1. After every /reload it reads the saved variables only once the game has written them
-       since (up to 60 s): the kit can report the UI back while the reload has only begun.
-    5. -Quit for a client this tool started, unless -KeepOpen.
+    4. /reload, so the results reach the saved variables. After every /reload it reads the saved variables only once
+       the game has written them since (up to 60 s): the kit can report the UI back while the reload has only begun.
+    5. -Quit for a client this tool started, unless -KeepOpen, before the reads: each read replays its suite headless
+       (minutes per suite on a small machine beside the game), and a client left idle in the world that long is
+       disconnected by the game after 30 minutes, which the wowgate night reads as a kick (Krowi_ClaudeKit
+       docs/work/2026-12-06-wowgate-runner, 2026-12-08).
+    6. Read-GameTests.ps1 per entry and the kit's Read-GameErrors.ps1.
 
     Exits 0 only when every entry left a run, no run has a FAIL and every run passed something (a run whose every step
     was skipped proves nothing), 1 otherwise. A line that differs from the headless
@@ -234,6 +237,9 @@ if ($reloaded -eq 0 -and -not (Wait-SavedVariables $lastAttempt)) {
     Stop-Run "$($timedOut)the saved variables were not written after the /reload, so the runs could not be read (see above)"
 }
 
+# The results are on disk: close a client this tool started before the reads, which take minutes (step 5 above)
+Close-Started
+
 if ($reloaded -eq 0) {
     # Only the kept runs of this run, oldest first, by their time in the reader's list ("  2. 2026-11-05 17:28:23 ...")
     $reader = Join-Path $PSScriptRoot 'Read-GameTests.ps1'
@@ -265,7 +271,6 @@ if ($reloaded -eq 0) {
     & (Join-Path $KitTools 'Read-GameErrors.ps1') -Client $Client
 }
 
-Close-Started
 if ($waited -ne 0) { Stop-Run 'the run did not report done in time (see above)' }
 if ($reloaded -ne 0) { Stop-Run 'the last /reload failed, so the results are not on disk' }
 if ($ours.Count -lt $list.Count) { Stop-Run "only $($ours.Count) of $($list.Count) entries left a run" }
