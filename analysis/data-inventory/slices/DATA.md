@@ -366,7 +366,7 @@
 - **Default:** three empty sub-tables (`Data/Data.lua:27-30`)
 - **Lifetime:** session; filled by the event data tasks
 - **Writers:** `KrowiAF.AddEventData` (`Api/EventDataApi.lua:38`)
-- **Readers:** `Data/TemporaryObtainable.lua:173`; `Features/EventReminders/Data/EventData.lua:34`, `:57`, `:118`, `:205`; `Features/EventReminders/AlertSystem.lua:328`; `Features/EventReminders/Data/EventObserver.lua:51`, `:101`, `:178`; `Features/EventReminders/Data/EventScheduler.lua:65`; `Features/EventReminders/Timeline/Timeline.lua:124`, `:262`, `:300`, `:1460`
+- **Readers:** `Data/TemporaryObtainable.lua:173`; `Features/EventReminders/Data/EventData.lua:34`, `:57`, `:118`, `:205`; `Features/EventReminders/AlertSystem.lua:333`; `Features/EventReminders/Data/EventObserver.lua:51`, `:101`, `:178`; `Features/EventReminders/Data/EventScheduler.lua:65`; `Features/EventReminders/Timeline/Timeline.lua:124`, `:262`, `:300`, `:1460`
 - **Flags:** none
 - **Notes:** an event with several ids is stored once per id, each with the full id list (`Api/EventDataApi.lua:37-38`).
 

@@ -4,7 +4,7 @@
 
 They come from the 78 suggestion candidates of the twelve slices (`work/candidates-raw.md`). Candidates that propose the same change, or describe the same current behaviour, are merged, and every source id is listed. Where the workers proposed different fixes for the same behaviour, the fixes are listed as options; no new one is made up. The result is 67 suggestions, grouped by what the player sees.
 
-Every source candidate is player-facing, so none is dropped (see the end). Entry ids point into the slice files and the category files; `file:line` is at baseline commit `19ea0037` (`main`). The file was first written at `71729da4`; ten merges later, the suggestions whose current behaviour changed were rewritten in place, and where the legacy addon now does what a suggestion proposes, a **Now in the legacy addon** line says so (S-024, S-051, S-052). No suggestion was deleted; S-067 is new. Migration ids `M-nnn` point into `MIGRATIONS.md`; a slice id such as `SV-M37` points at a source item not yet merged there.
+Every source candidate is player-facing, so none is dropped (see the end). Entry ids point into the slice files and the category files; `file:line` is at baseline commit `cab85000` (`main`). The file was first written at `71729da4`; ten merges later, the suggestions whose current behaviour changed were rewritten in place, and where the legacy addon now does what a suggestion proposes, a **Now in the legacy addon** line says so (S-024, S-051, S-052). No suggestion was deleted; S-067 is new. Migration ids `M-nnn` point into `MIGRATIONS.md`; a slice id such as `SV-M37` points at a source item not yet merged there.
 
 ## Window and navigation
 
@@ -214,7 +214,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-022 "When an event starts" reminders independent of the login reminders
 - **Sources:** ER-C01
-- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027; `Features/EventReminders/AlertSystem.lua:759-763,795-799`). In these cases, no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened:
+- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027; `Features/EventReminders/AlertSystem.lua:778-782,818-822`). In these cases, no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened:
   - after logging in inside an instance with the defaults (every "In instances" off);
   - with every login and reload pop-up and chat trigger off;
   - with upcoming holidays off and the active login triggers off.
@@ -236,8 +236,8 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-024 "Already reminded" records kept for the session only
 - **Sources:** ER-C03
-- **Current behaviour:** four lists record the events already reminded of (ER-018, ER-019, ER-023, ER-024). They are held in memory for the session (`Features/EventReminders/AlertSystem.lua:5-13`) and emptied at every login and reload (M-036; `Features/EventReminders/AlertSystem.lua:741-742,771-772`). A refresh before the login pass sees empty lists.
-- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:741-742,771-772`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; a refresh before the login pass now sees empty lists (ER-018, ER-023).
+- **Current behaviour:** four lists record the events already reminded of (ER-018, ER-019, ER-023, ER-024). They are held in memory for the session (`Features/EventReminders/AlertSystem.lua:5-13`) and emptied at every login and reload (M-036; `Features/EventReminders/AlertSystem.lua:762-763,796-797`). A refresh before a kind's login pass reminds nothing of that kind (ER-166).
+- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:762-763,796-797`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; since cab85000 a refresh before a kind's login pass reminds nothing of that kind (ER-166; ER-018, ER-023).
 - **Proposed behaviour:** hold these records for the session only.
 - **Why more intuitive for the player:** no visible change except that a possible error goes away (after a first install with a long "Delay for Active Events"). Kept as borderline: the only player-facing part is that error.
 - **Impact on existing saved data:** the four keys can be dropped from `KrowiAF_SavedData`; migration 4 already does so.
@@ -263,7 +263,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-027 Upcoming chat lines translated and complete
 - **Sources:** ER-C06
-- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)", and the header can print with no line under it (ER-022; `Features/EventReminders/AlertSystem.lua:573-583`).
+- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)", and the header can print with no line under it (ER-022; `Features/EventReminders/AlertSystem.lua:578-588`).
 - **Proposed behaviour:** use the translated word, and print the header only before a first line.
 - **Why more intuitive for the player:** one language throughout, and no empty header.
 - **Impact on existing saved data:** none.

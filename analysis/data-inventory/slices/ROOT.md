@@ -340,8 +340,8 @@
 - **Shape:** array of 12 localized month names, index 1 = January
 - **Default:** `Globals.lua:345-358`
 - **Lifetime:** static
-- **Writers:** not found (Tests swap it, `Tests/Events.lua:492,509`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:370,373`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:288`
+- **Writers:** not found (Tests swap it, `Tests/Events.lua:508,525`)
+- **Readers:** `Features/EventReminders/AlertSystem.lua:375,378`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:288`
 - **Flags:** none
 - **Notes:** none
 
@@ -353,7 +353,7 @@
 - **Default:** `Globals.lua:360-368`
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `Features/EventReminders/AlertSystem.lua:376,379`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:381,384`
 - **Flags:** none
 - **Notes:** none
 
@@ -986,7 +986,7 @@
 - **Default:** `Objects/Event.lua:16-28`
 - **Lifetime:** rebuilt at data load
 - **Writers:** `event:New` via `KrowiAF.AddEventData` (`Api/EventDataApi.lua:23-41`)
-- **Readers:** `Data/TemporaryObtainable.lua:179-180`, `Features/EventReminders/Data/EventData.lua:34,57,97,118,158-160,205`, `Features/EventReminders/Data/EventObserver.lua:51,101,178`, `Features/EventReminders/AlertSystem.lua:328`
+- **Readers:** `Data/TemporaryObtainable.lua:179-180`, `Features/EventReminders/Data/EventData.lua:34,57,97,118,158-160,205`, `Features/EventReminders/Data/EventObserver.lua:51,101,178`, `Features/EventReminders/AlertSystem.lua:333`
 - **Flags:** none
 - **Notes:** Each id of a multi-id row gets its own object but the same Category.
 

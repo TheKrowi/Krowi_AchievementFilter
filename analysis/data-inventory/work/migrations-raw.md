@@ -380,7 +380,7 @@
 - **Runs:** on the player's action
 
 ### SV-M26 Event reminder records: reset per session, placeholder fixed, ended ones forgotten
-- **Removed:** at 19ea0037; the four `*Shown` lists are module state in `Features/EventReminders/AlertSystem.lua:5-13`, emptied with `wipe` at each login (`Features/EventReminders/AlertSystem.lua:741-742,771-772`), and no longer saved. Migration 4 deletes the saved copies once (`Settings/Conversion.lua:337-338,383-387`, SV-M37).
+- **Removed:** at 19ea0037; the four `*Shown` lists are module state in `Features/EventReminders/AlertSystem.lua:5-13`, emptied with `wipe` at each login (`Features/EventReminders/AlertSystem.lua:762-763,796-797`), and no longer saved. Migration 4 deletes the saved copies once (`Settings/Conversion.lua:337-338,383-387`, SV-M37).
 
 ### SV-M27 Event observations: tables created, list capped, stale learned starts ignored
 - **Location:** `Features/EventReminders/Data/EventObserver.lua:36-41,75-84,182-186,229-236`
@@ -714,28 +714,28 @@
 - **Runs:** every lookup / every confirmation
 
 ### ER-M05 Active reminder records reset at login and reload
-- **Location:** `Features/EventReminders/AlertSystem.lua:741-757`
+- **Location:** `Features/EventReminders/AlertSystem.lua:760-776`
 - **Trigger:** cleanup (unconditional reset)
-- **What it does:** empties the in-memory lists `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` in place (`wipe`); then, for a channel whose trigger Show is off, records every currently active event as shown (EndTime or 9999999999).
+- **What it does:** marks the active login pass as run (ER-166), then empties the in-memory lists `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` in place (`wipe`); then, for a channel whose trigger Show is off, records every currently active event as shown (EndTime or 9999999999).
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
 - **Runs:** every login and reload, after `onLoginDelay`, while `eventReminders.enabled` is on
 
 ### ER-M06 Upcoming reminder records reset at login and reload
-- **Location:** `Features/EventReminders/AlertSystem.lua:767-793`
+- **Location:** `Features/EventReminders/AlertSystem.lua:786-816`
 - **Trigger:** cleanup (unconditional reset)
 - **What it does:** empties the in-memory lists `shown.UpcomingCalendarEventPopUpsShown` and `shown.UpcomingCalendarEventChatMessagesShown` in place (`wipe`); for a channel whose Show is off, records each upcoming holiday's StartTime.
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
-- **Runs:** every login and reload, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on
+- **Runs:** every login and reload, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on; the pass marks itself run (ER-166) while `eventReminders.enabled` alone is on (`Features/EventReminders/AlertSystem.lua:791`)
 
 ### ER-M07 Ended reminder records dropped
-- **Location:** `Features/EventReminders/AlertSystem.lua:636-649`, `Features/EventReminders/AlertSystem.lua:690`
+- **Location:** `Features/EventReminders/AlertSystem.lua:641-654`, `Features/EventReminders/AlertSystem.lua:708`
 - **Trigger:** cleanup
 - **What it does:** deletes every record in `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` whose value (end time) is before now. The upcoming lists are not cleaned.
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
 - **Runs:** every refresh tick
 
 ### ER-M08 Placeholder end time replaced by the real one
-- **Location:** `Features/EventReminders/AlertSystem.lua:475-476`, `Features/EventReminders/AlertSystem.lua:502-503`
+- **Location:** `Features/EventReminders/AlertSystem.lua:480-481`, `Features/EventReminders/AlertSystem.lua:507-508`
 - **Trigger:** "fix" of old data
 - **What it does:** a record holding 9999999999 (no end time known when reminded) is replaced with the event's EndTime once it has one (or stays 9999999999).
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
@@ -841,7 +841,7 @@
 - **Runs:** at the start of every `/kaftest pictures` run
 
 ### TEST-M08 Reminder records created for the chat-pass scenarios
-- **Removed:** at 19ea0037; the chat-pass scenarios write into the alert system's in-memory lists `alertSystem.Shown` and only remove their own entries (`Tests/Events.lua:525,548-551`; `Features/EventReminders/AlertSystem.lua:7-13`), so no saved table is made or cleared (TEST-036)
+- **Removed:** at 19ea0037; the chat-pass scenarios write into the alert system's in-memory lists `alertSystem.Shown` and only remove their own entries (`Tests/Events.lua:541,564-567`; `Features/EventReminders/AlertSystem.lua:7-13`), so no saved table is made or cleared (TEST-036)
 
 ## LIBO
 ### LIBO-M01 Window block sanitised and rewritten on first window build

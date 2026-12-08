@@ -636,29 +636,29 @@ ER-001	ER	UI	KrowiAF_EventReminderAlertFrame_Small_OnLoad / KrowiAF_EventReminde
 ER-002	ER	UI	KrowiAF_EventReminderAlertFrame_Template / _Normal_Template / _Small_Template	`Features/EventReminders/AlertFrame/AlertFrame.xml:5-131`	none
 ER-003	ER	UI	KrowiAF_EventReminderAlertFrameMixin (per pop-up frame state: Event, TimeSinceLastUpdate, duration)	`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:3-86`	none
 ER-004	ER	UI	addon.EventReminders.ShowCategory (temporary category note)	`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:21-37`	none
-ER-005	ER	STATIC	blizzardX / blizzardY / blizzardSpacing	`Features/EventReminders/AlertSystem.lua:27-28`	DUPLICATE (the same numbers are the defaults of `eventReminders.popUps.offsetX` 0, `eventReminders.popUps.offsetY` 128 and `eventReminders.popUps.spacing` 10, `Features/EventReminders/Options.lua:45,46,62`)
-ER-006	ER	RUNTIME	placedX / placedY	`Features/EventReminders/AlertSystem.lua:29`	DUPLICATE (copy of `eventReminders.popUps.offsetX`/`offsetY` at the moment they were applied, `Features/EventReminders/Options.lua:45-46`)
-ER-007	ER	RUNTIME	restacked	`Features/EventReminders/AlertSystem.lua:30`	none
-ER-008	ER	STATIC	eventReminderAlertSystem.Triggers (triggers)	`Features/EventReminders/AlertSystem.lua:48-57`	none
-ER-009	ER	UI	eventReminderAlertSystem.Holder (the pop-ups' own alert container)	`Features/EventReminders/AlertSystem.lua:227-234`	none
-ER-010	ER	RUNTIME	eventReminderAlertSystem.Template	`Features/EventReminders/AlertSystem.lua:235`	DUPLICATE (derived from `eventReminders.compact`, `Features/EventReminders/Options.lua:37`)
-ER-011	ER	UI	eventReminderAlertSystem.SubSystem	`Features/EventReminders/AlertSystem.lua:236-237`	none
-ER-012	ER	UI	eventReminderAlertSystem.FollowSubSystem	`Features/EventReminders/AlertSystem.lua:252-260`	none
-ER-013	ER	RUNTIME	eventReminderAlertSystem.Following	`Features/EventReminders/AlertSystem.lua:155-171`	none
-ER-014	ER	RUNTIME	eventReminderAlertSystem.AppliesTo	`Features/EventReminders/AlertSystem.lua:202`	DUPLICATE (copy of setting `eventReminders.popUps.appliesTo`, `Features/EventReminders/Options.lua:41`)
-ER-015	ER	EXTERNAL	AlertFrame hooks and AlertFrame placement	`Features/EventReminders/AlertSystem.lua:204-205`, `Features/EventReminders/AlertSystem.lua:238-247`	none
-ER-016	ER	STATIC	placeholderTypes	`Features/EventReminders/AlertSystem.lua:310-314`	none
-ER-017	ER	RUNTIME	eventReminderAlertSystem.LocalizeDateNames (gameLocale, firstThreeCharacters)	`Features/EventReminders/AlertSystem.lua:341-355`	none
-ER-018	ER	RUNTIME	shown.ActiveEventPopUpsShown (eventReminderAlertSystem.Shown.ActiveEventPopUpsShown)	`Features/EventReminders/AlertSystem.lua:7-13`, `Features/EventReminders/AlertSystem.lua:470-488`, `Features/EventReminders/AlertSystem.lua:741`	none
-ER-019	ER	RUNTIME	shown.ActiveEventChatMessagesShown (eventReminderAlertSystem.Shown.ActiveEventChatMessagesShown)	`Features/EventReminders/AlertSystem.lua:9`, `Features/EventReminders/AlertSystem.lua:497-522`, `Features/EventReminders/AlertSystem.lua:742`	none
-ER-020	ER	STATIC	placeholderEpoch	`Features/EventReminders/AlertSystem.lua:469`	none
-ER-021	ER	RUNTIME	eventReminderAlertSystem.Print	`Features/EventReminders/AlertSystem.lua:492-494`	none
-ER-022	ER	RUNTIME	printOnceActiveEvents / printOnceUpcomingCalendarEvents	`Features/EventReminders/AlertSystem.lua:496`, `Features/EventReminders/AlertSystem.lua:565`	none
-ER-023	ER	RUNTIME	shown.UpcomingCalendarEventPopUpsShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventPopUpsShown)	`Features/EventReminders/AlertSystem.lua:10`, `Features/EventReminders/AlertSystem.lua:546-563`, `Features/EventReminders/AlertSystem.lua:771`	none
-ER-024	ER	RUNTIME	shown.UpcomingCalendarEventChatMessagesShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventChatMessagesShown)	`Features/EventReminders/AlertSystem.lua:11`, `Features/EventReminders/AlertSystem.lua:566-585`, `Features/EventReminders/AlertSystem.lua:772`	none
-ER-025	ER	RUNTIME	refreshCallbacks	`Features/EventReminders/AlertSystem.lua:610`	none
-ER-026	ER	RUNTIME	refreshTicker / lastRefreshInterval	`Features/EventReminders/AlertSystem.lua:612-613`, `Features/EventReminders/AlertSystem.lua:652-663`	none
-ER-027	ER	RUNTIME	refreshStartReasons	`Features/EventReminders/AlertSystem.lua:615-618`	none
+ER-005	ER	STATIC	blizzardX / blizzardY / blizzardSpacing	`Features/EventReminders/AlertSystem.lua:32-33`	DUPLICATE (the same numbers are the defaults of `eventReminders.popUps.offsetX` 0, `eventReminders.popUps.offsetY` 128 and `eventReminders.popUps.spacing` 10, `Features/EventReminders/Options.lua:45,46,62`)
+ER-006	ER	RUNTIME	placedX / placedY	`Features/EventReminders/AlertSystem.lua:34`	DUPLICATE (copy of `eventReminders.popUps.offsetX`/`offsetY` at the moment they were applied, `Features/EventReminders/Options.lua:45-46`)
+ER-007	ER	RUNTIME	restacked	`Features/EventReminders/AlertSystem.lua:35`	none
+ER-008	ER	STATIC	eventReminderAlertSystem.Triggers (triggers)	`Features/EventReminders/AlertSystem.lua:53-62`	none
+ER-009	ER	UI	eventReminderAlertSystem.Holder (the pop-ups' own alert container)	`Features/EventReminders/AlertSystem.lua:232-239`	none
+ER-010	ER	RUNTIME	eventReminderAlertSystem.Template	`Features/EventReminders/AlertSystem.lua:240`	DUPLICATE (derived from `eventReminders.compact`, `Features/EventReminders/Options.lua:37`)
+ER-011	ER	UI	eventReminderAlertSystem.SubSystem	`Features/EventReminders/AlertSystem.lua:241-242`	none
+ER-012	ER	UI	eventReminderAlertSystem.FollowSubSystem	`Features/EventReminders/AlertSystem.lua:257-265`	none
+ER-013	ER	RUNTIME	eventReminderAlertSystem.Following	`Features/EventReminders/AlertSystem.lua:160-176`	none
+ER-014	ER	RUNTIME	eventReminderAlertSystem.AppliesTo	`Features/EventReminders/AlertSystem.lua:207`	DUPLICATE (copy of setting `eventReminders.popUps.appliesTo`, `Features/EventReminders/Options.lua:41`)
+ER-015	ER	EXTERNAL	AlertFrame hooks and AlertFrame placement	`Features/EventReminders/AlertSystem.lua:209-210`, `Features/EventReminders/AlertSystem.lua:243-252`	none
+ER-016	ER	STATIC	placeholderTypes	`Features/EventReminders/AlertSystem.lua:315-319`	none
+ER-017	ER	RUNTIME	eventReminderAlertSystem.LocalizeDateNames (gameLocale, firstThreeCharacters)	`Features/EventReminders/AlertSystem.lua:346-360`	none
+ER-018	ER	RUNTIME	shown.ActiveEventPopUpsShown (eventReminderAlertSystem.Shown.ActiveEventPopUpsShown)	`Features/EventReminders/AlertSystem.lua:7-13`, `Features/EventReminders/AlertSystem.lua:475-493`, `Features/EventReminders/AlertSystem.lua:762`	none
+ER-019	ER	RUNTIME	shown.ActiveEventChatMessagesShown (eventReminderAlertSystem.Shown.ActiveEventChatMessagesShown)	`Features/EventReminders/AlertSystem.lua:9`, `Features/EventReminders/AlertSystem.lua:502-527`, `Features/EventReminders/AlertSystem.lua:763`	none
+ER-020	ER	STATIC	placeholderEpoch	`Features/EventReminders/AlertSystem.lua:474`	none
+ER-021	ER	RUNTIME	eventReminderAlertSystem.Print	`Features/EventReminders/AlertSystem.lua:497-499`	none
+ER-022	ER	RUNTIME	printOnceActiveEvents / printOnceUpcomingCalendarEvents	`Features/EventReminders/AlertSystem.lua:501`, `Features/EventReminders/AlertSystem.lua:570`	none
+ER-023	ER	RUNTIME	shown.UpcomingCalendarEventPopUpsShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventPopUpsShown)	`Features/EventReminders/AlertSystem.lua:10`, `Features/EventReminders/AlertSystem.lua:551-568`, `Features/EventReminders/AlertSystem.lua:796`	none
+ER-024	ER	RUNTIME	shown.UpcomingCalendarEventChatMessagesShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventChatMessagesShown)	`Features/EventReminders/AlertSystem.lua:11`, `Features/EventReminders/AlertSystem.lua:571-590`, `Features/EventReminders/AlertSystem.lua:797`	none
+ER-025	ER	RUNTIME	refreshCallbacks	`Features/EventReminders/AlertSystem.lua:615`	none
+ER-026	ER	RUNTIME	refreshTicker / lastRefreshInterval	`Features/EventReminders/AlertSystem.lua:617-618`, `Features/EventReminders/AlertSystem.lua:672-683`	none
+ER-027	ER	RUNTIME	refreshStartReasons	`Features/EventReminders/AlertSystem.lua:620-623`	none
 ER-028	ER	STATIC	timers / computed (widget event timers)	`Features/EventReminders/Data/CustomWidgetEventTimers.lua:4`, `Features/EventReminders/Data/CustomWidgetEventTimers.lua:26`, `Features/EventReminders/Data/CustomWidgetEventTimers.lua:52-55`	DUPLICATE (id 4731 also hard-coded as a timeline lane, `Features/EventReminders/Timeline/Timeline.lua:210`, and as a data row, `DataAddons/Retail/10_Dragonflight/EventData.lua:72`)
 ER-029	ER	STATIC	feastInterval / feastLength / feastOffsets	`Features/EventReminders/Data/CustomWidgetEventTimers.lua:24-25`	none
 ER-030	ER	STATIC	minutesAbbr / secondsAbbr / dMinutes / dSeconds	`Features/EventReminders/Data/CustomWorldEventTimers.lua:6-9`	UNCLEAR (Hypothesis: `dMinutes`/`dSeconds` are leftovers of a longer text format and are dead code)
@@ -797,6 +797,7 @@ ER-162	ER	EXTERNAL	Timeline frame events (VIGNETTES_UPDATED, PLAYER_ENTERING_WOR
 ER-163	ER	EXTERNAL	/kaftimeline (SLASH_KAFTIMELINE1, SlashCmdList.KAFTIMELINE)	`Features/EventReminders/Timeline/Timeline.lua:1900-1903`	none
 ER-164	ER	RUNTIME	Timeline per-draw scratch state	`Features/EventReminders/Timeline/Timeline.lua:22`, `Features/EventReminders/Timeline/Timeline.lua:395`, `Features/EventReminders/Timeline/Timeline.lua:414`, `Features/EventReminders/Timeline/Timeline.lua:426`, `Features/EventReminders/Timeline/Timeline.lua:471`, `Features/EventReminders/Timeline/Timeline.lua:536`, `Features/EventReminders/Timeline/Timeline.lua:550`, `Features/EventReminders/Timeline/Timeline.lua:620-621`, `Features/EventReminders/Timeline/Timeline.lua:825`, `Features/EventReminders/Timeline/Timeline.lua:1058`, `Features/EventReminders/Timeline/Timeline.lua:1492`, `Features/EventReminders/Timeline/Timeline.lua:1654`	none
 ER-165	ER	RUNTIME	Timeline test seams	`Features/EventReminders/Timeline/Timeline.lua:1905-1966`	none
+ER-166	ER	RUNTIME	loginPassRan (eventReminderAlertSystem.LoginPassRan)	`Features/EventReminders/AlertSystem.lua:15-18`, `Features/EventReminders/AlertSystem.lua:661-669`	none
 FEAT-001	FEAT	STATIC	characters.Flags	`Features/DataManager/Characters.lua:13-17`	none
 FEAT-002	FEAT	STATIC	sortTypes	`Features/DataManager/Characters.lua:21-24`	none
 FEAT-003	FEAT	RUNTIME	compare	`Features/DataManager/Characters.lua:25-29`	none
@@ -964,7 +965,7 @@ TEST-032	TEST	EXTERNAL	Memory idle-minute probe (idleFrame, measuring)	`Tests/Me
 TEST-033	TEST	EXTERNAL	Tracking: the player's tracked achievements	`Tests/Tracking.lua:276-407`, `Tests/Tracking.lua:550-569`	none
 TEST-034	TEST	RUNTIME	Timeline models, Snapshot and Restore	`Tests/Timeline.lua:43-54`, `Tests/Timeline.lua:146-191`, `Tests/Timeline.lua:393-410`, `Tests/Timeline.lua:951-1006`, `Tests/Timeline.lua:1503`	none
 TEST-035	TEST	RUNTIME	PopUps: details snapshot, alert caps and option nudges	`Tests/PopUps.lua:20-122`, `Tests/PopUps.lua:168-175`, `Tests/PopUps.lua:199-201`, `Tests/PopUps.lua:260-278`, `Tests/PopUps.lua:288-413`, `Tests/PopUps.lua:854-876`, `Tests/PopUps.lua:995-1000`	none
-TEST-036	TEST	RUNTIME	Events and Schedules: forced toggles, fixture and chat-pass records	`Tests/Events.lua:65-68`, `Tests/Events.lua:143`, `Tests/Events.lua:407-421`, `Tests/Events.lua:470-515`, `Tests/Events.lua:523-558`, `Tests/Events.lua:677-754`, `Tests/Schedules.lua:599-664`	none
+TEST-036	TEST	RUNTIME	Events and Schedules: forced toggles, fixture and chat-pass records	`Tests/Events.lua:75-78`, `Tests/Events.lua:159`, `Tests/Events.lua:423-437`, `Tests/Events.lua:486-531`, `Tests/Events.lua:539-574`, `Tests/Events.lua:821-898`, `Tests/Schedules.lua:599-664`	none
 TEST-037	TEST	RUNTIME	Small swaps: Features, Progress, Tooltip	`Tests/Features.lua:148-158`, `Tests/Features.lua:216-225`, `Tests/Progress.lua:123-153`, `Tests/Progress.lua:175-178`, `Tests/Tooltip.lua:303-320`, `Tests/Tooltip.lua:433-482`	none
 TEST-038	TEST	PERSISTED	KrowiAF_DebugTable.Pictures	`Tests/Pictures.lua:18`, `Tests/Pictures.lua:879-885`, `Tests/Pictures.lua:1269-1283`, `Tests/Pictures.lua:1046-1063`, `Tests/Pictures.lua:969`	none
 TEST-039	TEST	PERSISTED	KrowiAF_DebugTable.PicturesRestore and PicturesRestoreProfile	`Tests/Pictures.lua:357-370`, `Tests/Pictures.lua:838-875`	none
@@ -978,6 +979,7 @@ TEST-046	TEST	STATIC	skipped (the runner's own records)	`Tests/SavedWrites.lua:1
 TEST-047	TEST	RUNTIME	yieldEvery and visited	`Tests/SavedWrites.lua:23-33`	none
 TEST-048	TEST	RUNTIME	The saved-writes session (copy before, write log during)	`Tests/SavedWrites.lua:35-52`, `Tests/Tests.lua:180-240`	none
 TEST-049	TEST	RUNTIME	The saved-writes check result and its report	`Tests/SavedWrites.lua:54-133`	none
+TEST-050	TEST	RUNTIME	Events: login stories (the session put back to before the login passes)	`Tests/Events.lua:60-69`, `Tests/Events.lua:147-152`, `Tests/Events.lua:576-696`, `Tests/Events.lua:793-798`	none
 LIBO-001	LIBO	STATIC	lib.Internal.Geometry	`Libs/Krowi_Options/Kinds.lua:45-65`	none
 LIBO-002	LIBO	STATIC	lib.Internal.Kinds	`Libs/Krowi_Options/Kinds.lua:67-295`	none
 LIBO-003	LIBO	RUNTIME	profileRows	`Libs/Krowi_Options/Kinds.lua:221-292`	none

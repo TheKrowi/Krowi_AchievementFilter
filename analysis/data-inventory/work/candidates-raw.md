@@ -361,7 +361,7 @@
 
 ## ER
 ### ER-C01 "When an event starts" reminders independent of the login reminders
-- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027, `Features/EventReminders/AlertSystem.lua:759-763`, `Features/EventReminders/AlertSystem.lua:795-799`). After logging in inside an instance with the defaults (every "In instances" off), or with every login/reload pop-up and chat trigger off (or upcoming holidays off and the active login triggers off), no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened.
+- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027, `Features/EventReminders/AlertSystem.lua:778-782`, `Features/EventReminders/AlertSystem.lua:818-822`). After logging in inside an instance with the defaults (every "In instances" off), or with every login/reload pop-up and chat trigger off (or upcoming holidays off and the active login triggers off), no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened.
 - **Proposed behaviour:** start the event-start check whenever any "When an event starts" trigger is on, regardless of the login triggers and of where the player logged in.
 - **Why more intuitive for the player:** the three moments are separate rows in the options; turning one off should not silently disable another.
 - **Impact on existing saved data:** none.
@@ -380,7 +380,7 @@
 - **Why more intuitive for the player:** no visible change; removes a possible error after a first install with a long "Delay for Active Events".
 - **Impact on existing saved data:** the four keys can be dropped from `KrowiAF_SavedData`.
 - **Risk:** none known.
-- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:741-742,771-772`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; a refresh before the login pass now sees empty lists (ER-018, ER-023).
+- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:762-763,796-797`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; since cab85000 a refresh before a kind's login pass reminds nothing of that kind (ER-166; ER-018, ER-023).
 
 ### ER-C04 Say when a setting needs a reload, or apply it live
 - **Current behaviour:** "Pop-Ups at Once" is read only when the pop-up system is made (ER-096), but its description gives no reload note, unlike Compact and Days Ahead (`Features/EventReminders/Options.lua:229,285,495`).
@@ -397,7 +397,7 @@
 - **Risk:** none.
 
 ### ER-C06 Translated, complete upcoming chat lines
-- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)" and the header can print with no line under it (ER-022, `Features/EventReminders/AlertSystem.lua:573-583`).
+- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)" and the header can print with no line under it (ER-022, `Features/EventReminders/AlertSystem.lua:578-588`).
 - **Proposed behaviour:** use the translated word, and print the header only before a first line.
 - **Why more intuitive for the player:** consistent language; no empty header.
 - **Impact on existing saved data:** none.

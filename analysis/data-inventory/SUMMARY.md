@@ -12,7 +12,7 @@ The files, all in `analysis/data-inventory/`:
 
 ## Changes since 71729da4
 
-The inventory was first written at `71729da4` and moved to `main` at `19ea0037`. Ten merges lie between (`git log --first-parent 71729da4..19ea0037`), listed oldest first; six changed shipped files. Every slice was brought in line with `19ea0037`: entry ids stay, an object that is gone keeps its heading with a **Removed** line (10 entries, see "Removed entries"), and new objects got the next free number.
+The inventory was first written at `71729da4`, moved to `main` at `19ea0037`, then to `cab85000` (#522, the last bullet). Ten merges lie between `71729da4` and `19ea0037` (`git log --first-parent 71729da4..19ea0037`), listed oldest first; six changed shipped files. Every slice was brought in line with `19ea0037`: entry ids stay, an object that is gone keeps its heading with a **Removed** line (10 entries, see "Removed entries"), and new objects got the next free number.
 
 - **#511 `0fbfc5e7`, an owner for `KrowiAF_SavedData`:** one file (`Settings/SavedData.lua`) declares each top-level key of `KrowiAF_SavedData` with the module that may write it. It grew into `SavedVariables/SavedData.lua` (SV-025) in the next stages; the inventory records only the end state.
 - **#512 `236e31a7`, lint rules for the addon's reach into Blizzard's code:** only `.claude/` and `docs/` changed; nothing in the inventory.
@@ -24,12 +24,13 @@ The inventory was first written at `71729da4` and moved to `main` at `19ea0037`.
 - **#518 `7d03f095`, every access through its owner (stage 2):** every read goes through `Get`, every write through `Table`, `Set` or an owner's write function, so writers and readers across ROOT, SET, DATA, WIN, GUI, ER, FEAT and TEST were re-cited. `Icon.lua:20` and the Collections window no longer read `KrowiAF_SavedData` directly.
 - **#520 `a6eb5df6`, saved data by character id (stage 3):** a character registry with stable ids (`CharacterList[guid].Id`, `NextCharacterId`, SV-026); `KrowiAF_Achievements` in format 2, keyed by id; migration 4 converts old files through the new `Settings/Conversion.lua` (SV-033 to SV-036, SV-M37 to SV-M41, SV-C10), with a chat line and a Lua error at every login while it fails. The four Event Reminder lists move to memory (ER-018, ER-019, ER-023, ER-024 now RUNTIME), the Pop Out logs, `Characters`, `BrowsingHistory` and `LastCompleted` leave the file (FEAT-024, FEAT-025, FEAT-028 Removed; SV-028), Delete clears the Watch List marks, and `/kafwhere clear` deletes `KrowiAF_DebugTable.Where` (ROOT-M12).
 - **#521 `19ea0037`, docs (the work item's status):** no shipped file; nothing in the inventory.
+- **#522 `cab85000`, no Event Reminder twice around the login delays (after `19ea0037`):** a new session mark per kind (ER-166) keeps the refresh from reminding before that kind's login pass; until then a side button's window opened within the login delays reminded every running event or holiday, which the login pass reminded again. Turning on Upcoming Holidays mid-session still reminds each holiday once, as Krowi chose (ER-023, ER-024). The events suite's login stories are TEST-050. Two shipped files changed (`Features/EventReminders/AlertSystem.lua`, `Tests/Events.lua`); citations into unchanged lines were moved by script, the rest by hand (ER-008, ER-018, ER-019, ER-023, ER-024, ER-026, ER-074, ER-077, ER-099, ER-102, ER-M05, ER-M06, ER-C03, TEST-036, M-036, S-024).
 
 ## Scope and method
 
 ### What was scanned
 
-- **Baseline:** commit `19ea0037` on `main` (branch `analysis/2026-12-08-data-inventory`); first written at `71729da4`. Every `file:line` cites the `19ea0037` tree, and line numbers drift as `main` moves.
+- **Baseline:** commit `cab85000` on `main` (branch `analysis/2026-12-08-data-inventory`); first written at `71729da4`, moved to `19ea0037` and then `cab85000`. Every `file:line` cites the `cab85000` tree, and line numbers drift as `main` moves.
 - **Scanned:** every `.lua`, `.xml` and `.toc` file the game loads:
   - the addon's own code;
   - the embedded libraries under `Libs/`;
@@ -46,7 +47,7 @@ Each worker owned one slice, a list of files in `slices/<SLICE>.files.txt`. It i
 
 A file that several slices read was owned by exactly one slice. The others read it only for writers, readers and defaults. `work/checks.md` lists 79 such files.
 
-For the move to `19ea0037`, each slice worker reworked only what the ten merges touched: the changed files of its slice, every entry citing a changed or deleted line, and every entry whose writers or readers changed elsewhere. Citations into unchanged regions were moved mechanically through `git diff -U0 71729da4 19ea0037`.
+For the move to `19ea0037`, each slice worker reworked only what the ten merges touched: the changed files of its slice, every entry citing a changed or deleted line, and every entry whose writers or readers changed elsewhere. Citations into unchanged regions were moved mechanically through `git diff -U0 71729da4 19ea0037`. The move to `cab85000` (#522, two shipped files) was made the same way, through `git diff -U0 19ea0037 cab85000`.
 
 ### Bulk data and locales
 
@@ -68,21 +69,21 @@ These were covered by schema and script counts, not record by record (BULK slice
 | DATA | `Data/`, core GUI parts | 39 | 4521 |
 | WIN | The achievement window's frames (`Gui/WindowFrames/`) | 51 | 5590 |
 | GUI | Calendar, tooltips, Map Verifier, guides, Collections | 36 | 4855 |
-| ER | Event Reminders feature | 25 | 5926 |
+| ER | Event Reminders feature | 25 | 5949 |
 | FEAT | Other features, plugins and skins | 56 | 6771 |
-| TEST | Shipped `Tests/` | 28 | 16632 |
+| TEST | Shipped `Tests/` | 28 | 16776 |
 | LIBO | `Libs/Krowi_Options` | 13 | 4702 |
 | LIBS | Other embedded libraries | 48 | 9058 |
 | BULK | `DataAddons/`, `Localization/`, library locales | 212 | 59859 |
-| **Total** | | **584** | **130462** |
+| **Total** | | **584** | **130629** |
 
-File and line counts come from `slices/*.files.txt`, counted on the worktree at `19ea0037`. Since `71729da4`, SV gained the seven `SavedVariables/` files and `Settings/Conversion.lua`, DATA lost the four deleted `Data/SavedData/` files, and TEST gained `Tests/SavedWrites.lua`.
+File and line counts come from `slices/*.files.txt`, counted at `cab85000`. Since `71729da4`, SV gained the seven `SavedVariables/` files and `Settings/Conversion.lua`, DATA lost the four deleted `Data/SavedData/` files, and TEST gained `Tests/SavedWrites.lua`.
 
 ## Counts
 
 ### Entries per slice and category
 
-1126 entries in `work/index.tsv`: 1116 live ones, counted below, and 10 removed since `71729da4` (see "Removed entries"). At `71729da4` there were 1105; 21 are new (SV-022 to SV-036, WIN-100, TEST-045 to TEST-049).
+1128 entries in `work/index.tsv`: 1118 live ones, counted below, and 10 removed since `71729da4` (see "Removed entries"). At `71729da4` there were 1105; 23 are new (SV-022 to SV-036, WIN-100, TEST-045 to TEST-049 at `19ea0037`; ER-166 and TEST-050 at `cab85000`).
 
 | Slice | STATIC | SETTING | PERSISTED | RUNTIME | UI | EXTERNAL | Total | Removed |
 |---|---|---|---|---|---|---|---|---|
@@ -92,17 +93,17 @@ File and line counts come from `slices/*.files.txt`, counted on the worktree at 
 | DATA | 13 | 0 | 2 | 54 | 13 | 18 | 100 | 7 |
 | WIN | 6 | 27 | 0 | 28 | 28 | 11 | 100 | 0 |
 | GUI | 10 | 0 | 2 | 9 | 28 | 10 | 59 | 0 |
-| ER | 21 | 57 | 1 | 51 | 20 | 15 | 165 | 0 |
+| ER | 21 | 57 | 1 | 52 | 20 | 15 | 166 | 0 |
 | FEAT | 26 | 33 | 0 | 27 | 23 | 20 | 129 | 3 |
-| TEST | 5 | 1 | 10 | 22 | 2 | 9 | 49 | 0 |
+| TEST | 5 | 1 | 10 | 23 | 2 | 9 | 50 | 0 |
 | LIBO | 18 | 3 | 1 | 14 | 24 | 4 | 64 | 0 |
 | LIBS | 14 | 0 | 0 | 20 | 10 | 11 | 55 | 0 |
 | BULK | 26 | 0 | 0 | 2 | 0 | 0 | 28 | 0 |
-| **Total** | **220** | **270** | **32** | **304** | **161** | **129** | **1116** | **10** |
+| **Total** | **220** | **270** | **32** | **306** | **161** | **129** | **1118** | **10** |
 
 Three things to keep in mind when reading these numbers:
 
-- **Some objects are counted twice.** 117 live entries form 56 groups that inventory one object from two slices (see "Same object inventoried twice"). That leaves about 1055 distinct objects.
+- **Some objects are counted twice.** 117 live entries form 56 groups that inventory one object from two slices (see "Same object inventoried twice"). That leaves about 1057 distinct objects.
 - **PERSISTED includes umbrella entries.** SV-001, SV-004 and SV-007 each describe a whole saved variable, and other slices inventoried keys inside them again (see "Umbrella entries").
 - **PERSISTED shrank from 44 to 32:** DATA-042 to DATA-046, DATA-048, FEAT-024 and FEAT-028 were removed (their keys now belong to SV-004 and SV-007 or are gone), and the four Event Reminder lists ER-018, ER-019, ER-023 and ER-024 are RUNTIME now.
 
@@ -682,7 +683,7 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 ### Data and calendar
 
 - The calendar walk changes the game's selected calendar month as a side effect (`Data/EventData.lua:96-108`).
-- The only secret-value probe is in the core calendar cache (`Data/EventData.lua:37-57,112`). The Event Reminders feature makes no `C_Calendar` call of its own, but reads the cache's occurrences without a probe (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:553,577`).
+- The only secret-value probe is in the core calendar cache (`Data/EventData.lua:37-57,112`). The Event Reminders feature makes no `C_Calendar` call of its own, but reads the cache's occurrences without a probe (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:558,582`).
 - Calendar earn dates are stored at 12:00 of the earn date (`SavedVariables/Achievements.lua:44-53`). `GetEarnedByCharacterWithinDateRange` falls back to `FirstCompletedOn` (`:166`).
 - Some objects get runtime fields that are not data fields:
   - the `KrowiAF.EventSchedules` families get `Key` and `Definition` (`Features/EventReminders/Data/EventSchedules.lua:36,60-81`);
@@ -711,7 +712,7 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
   - `AddData` (`Gui/PetBattleLinks/MenuEntry.lua:71`);
   - a frame `KrowiAF_AchievementPopout<id>` for every Pop Out opened in the session (`Features/PopOut/AchievementPopout.lua:29-30`).
 - `Gui/Gui.lua:110` writes `AchievementFrame.ResetPosition`, a field on a Blizzard frame.
-- `Features/EventReminders/AlertSystem.lua:257` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, which the workspace rule for toasts forbids.
+- `Features/EventReminders/AlertSystem.lua:262` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, which the workspace rule for toasts forbids.
 - KAF post-hooks `SettingsPanel` OnShow and OnHide (`Options/Window/Help/ShowMe.lua:494-503`).
 - `Options/General.lua:194-205` adds another `WorldMapFrame.OnMapChanged` print hook each time the option is used with debug mode off.
 
@@ -780,12 +781,12 @@ The locale tables of `Libs/Krowi_Options/Localization/`, `Libs/Krowi_Util/Locali
 
 ### Generated files
 
-The six category files and `work/` are generated from the slices by `Merge-Inventory.ps1`; edit the slices and re-run it. It was re-run after the slices were brought to `19ea0037`, so the category files and `work/` match them; removed entries are in no category file and are listed apart in `work/checks.md`. `work/name-mismatches.tsv` is not regenerated by that run and still reads as at `71729da4`.
+The six category files and `work/` are generated from the slices by `Merge-Inventory.ps1`; edit the slices and re-run it. It was re-run after the slices were brought to `cab85000`, so the category files and `work/` match them; removed entries are in no category file and are listed apart in `work/checks.md`. `work/name-mismatches.tsv` is not regenerated by that run and still reads as at `71729da4`.
 
 ### Checks run by the coordinator after consolidation
 
-- **Flag counts are per entry.** The flag tables hold every entry whose Flags field names the flag (19 LEAK, 81 DUPLICATE, 44 UNCLEAR, counted from the whole field in `work/index.tsv` at `19ea0037`). The workers' own reports counted flag mentions, which is higher where one entry lists several dead keys (SV's saved-variable entries).
-- **Distinct objects:** 1116 live entries describe about 1055 distinct objects; the rest are the same object seen from two slices, joined by See-also (56 groups, 117 entries). Every See-also pair carries the same category, except DATA-011 (RUNTIME, the redraw flag) and WIN-098 (EXTERNAL, the `ACHIEVEMENT_EARNED` registration that sets it), which are two objects that overlap.
+- **Flag counts are per entry.** The flag tables hold every entry whose Flags field names the flag (19 LEAK, 81 DUPLICATE, 44 UNCLEAR, counted from the whole field in `work/index.tsv` at `cab85000`). The workers' own reports counted flag mentions, which is higher where one entry lists several dead keys (SV's saved-variable entries).
+- **Distinct objects:** 1118 live entries describe about 1057 distinct objects; the rest are the same object seen from two slices, joined by See-also (56 groups, 117 entries). Every See-also pair carries the same category, except DATA-011 (RUNTIME, the redraw flag) and WIN-098 (EXTERNAL, the `ACHIEVEMENT_EARNED` registration that sets it), which are two objects that overlap.
 - **Migration probe (at `71729da4`, not re-run):** the if-nil-then-set fills at `Settings/Store.lua:542-551` and in the then saved-data files were all in `MIGRATIONS.md`. At `19ea0037` those fills are the owners' `Defaults` (`SavedVariables/SavedData.lua:21`, `SavedVariables/Achievements.lua:24-28`; SV-M39) and `Table` (`Features/PopOut/AchievementPopout.lua:24-26`, `SavedVariables/Owner.lua:105-122`).
 - **Name at the cited line (at `71729da4`, not re-run):** for 1341 citations of the form `` `name` (`file:line`) ``, the name occurred at the cited lines or the line lay inside the named function, except 20 (1.5%), listed in `work/name-mismatches.tsv`; samples are call sites, not wrong files, but they were not checked one by one.
 - **Citations of root files without a folder (at `19ea0037`):** a second, bare-name pass over the citations had moved those naming a root file (`Krowi_AchievementFilter.lua`, `Krowi_AchievementFilter.toc`, `Globals.lua`, `TaintDiagnostics.lua`, ...) a second time. In the slices they were put back to the first pass's lines by script (blocks no worker changed after that pass); `MIGRATIONS.md`, `REBUILD_SUGGESTIONS.md` and this summary were checked by hand. Example: the commented-out `addon.TooltipData.Load()` is cited at `Krowi_AchievementFilter.lua:50` throughout.
@@ -793,4 +794,4 @@ The six category files and `work/` are generated from the slices by `Merge-Inven
 
 ### Line numbers
 
-All line numbers are those of `19ea0037`, and drift as `main` moves. They were moved from `71729da4` mechanically where the cited lines did not change (`git diff -U0 71729da4 19ea0037`), and by hand where they did.
+All line numbers are those of `cab85000`, and drift as `main` moves. They were moved from `71729da4` to `19ea0037`, then to `cab85000`, mechanically where the cited lines did not change (`git diff -U0`), and by hand where they did. The merge check counts lines in the checkout, so it was run with the two files #522 changed at their `cab85000` version.

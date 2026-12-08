@@ -1004,7 +1004,7 @@
 - **Runs:** on the player's action
 
 ### SV-M26 Event reminder records: reset per session, placeholder fixed, ended ones forgotten
-- **Removed:** at 19ea0037; the four `*Shown` lists are module state in `Features/EventReminders/AlertSystem.lua:5-13`, emptied with `wipe` at each login (`Features/EventReminders/AlertSystem.lua:741-742,771-772`), and no longer saved. Migration 4 deletes the saved copies once (`Settings/Conversion.lua:337-338,383-387`, SV-M37).
+- **Removed:** at 19ea0037; the four `*Shown` lists are module state in `Features/EventReminders/AlertSystem.lua:5-13`, emptied with `wipe` at each login (`Features/EventReminders/AlertSystem.lua:762-763,796-797`), and no longer saved. Migration 4 deletes the saved copies once (`Settings/Conversion.lua:337-338,383-387`, SV-M37).
 
 ### SV-M27 Event observations: tables created, list capped, stale learned starts ignored
 - **Location:** `Features/EventReminders/Data/EventObserver.lua:36-41,75-84,182-186,229-236`

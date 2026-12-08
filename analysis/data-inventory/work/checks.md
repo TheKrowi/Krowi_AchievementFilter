@@ -7,7 +7,7 @@ Slices present: ROOT, SET, SV, DATA, WIN, GUI, ER, FEAT, TEST, LIBO, LIBS, BULK
 - STATIC : 220
 - SETTING : 270
 - PERSISTED : 32
-- RUNTIME : 304
+- RUNTIME : 306
 - UI : 161
 - EXTERNAL : 129
 
@@ -114,7 +114,7 @@ none
 - `Tests/Tests.lua`: ROOT (, `Tests/Pictures.lua` skimmed: outside the slice; read the debug-table writes only); SV (skimmed: lines 84-120, 270-282, 458-625 and the diff); TEST (full)
 - `Tests/Timeline.lua`: SV (skimmed: a grep of its owner calls); TEST (skimmed: read 1-214, 380-410, 530-570, 915-1130, 1200-1489 (models, snapshot/restore and runner); scenario bodies through greps)
 
-## Citations that do not resolve (3 of 9096)
+## Citations that do not resolve (3 of 9134)
 
 - `wow-ui-source/classic/Interface/AddOns/Blizzard_SharedXMLBase/EnumUtil.lua:3-5`: no such file
 - `wow-ui-source/live/Interface/AddOns/Blizzard_SharedXMLBase/EnumUtil.lua:3-5`: no such file

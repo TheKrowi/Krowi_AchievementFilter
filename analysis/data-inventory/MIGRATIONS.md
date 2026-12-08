@@ -2,7 +2,7 @@
 
 Every migration the twelve slices recorded (117 source items, `work/migrations-raw.md`), merged into 58 items. Sixteen of the source items are now Removed in their slice. An item lists every source id that describes it, and marks the ones whose slice entry is Removed. An item whose every source is Removed keeps its heading and has only a Removed line, which names those sources.
 
-Line numbers cite `main` at `19ea0037`. This file was first written at `71729da4`. Items M-055 to M-058 were added at `19ea0037`. Each sits in its load-order section, so the ids in section A are not in numeric order.
+Line numbers cite `main` at `cab85000` (moved from `19ea0037`, #522). This file was first written at `71729da4`. Items M-055 to M-058 were added at `19ea0037`. Each sits in its load-order section, so the ids in section A are not in numeric order.
 
 The items run in load order:
 
@@ -579,21 +579,23 @@ The login first runs the character upsert of M-021 (`Krowi_AchievementFilter.lua
 
 ### M-036 Event reminder records: reset per session, placeholder replaced, ended ones forgotten
 - **Sources:** ER-M05, ER-M06, ER-M07, ER-M08; SV-M26 (removed at 19ea0037)
-- **Location:** `Features/EventReminders/AlertSystem.lua:5-13,470-488,497-506,636-649,690,736-795`
+- **Location:** `Features/EventReminders/AlertSystem.lua:5-13,475-493,502-511,641-654,708,754-818`
 - **Trigger:** unconditional resets; cleanup; a "fix" of a placeholder
 - **What it does:** the four `*Shown` lists are module state, no longer saved (`Features/EventReminders/AlertSystem.lua:5-13`).
-  - **Active events**, after `onLoginDelay`, while `eventReminders.enabled` is on (`:736-757`):
-    - `ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` are emptied in place with `wipe` (`:741-742`).
-    - For a channel whose trigger is off, every event active now is recorded as shown, with its EndTime or 9999999999 (`:746-757`).
-  - **Upcoming holidays**, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on (`:766-793`):
-    - `UpcomingCalendarEventPopUpsShown` and `UpcomingCalendarEventChatMessagesShown` are emptied with `wipe` (`:771-772`).
+  - **Active events**, after `onLoginDelay`, while `eventReminders.enabled` is on (`:756-783`):
+    - The pass first marks itself run, so the refresh may remind from then on (`:760`; ER-166).
+    - `ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` are emptied in place with `wipe` (`:762-763`).
+    - For a channel whose trigger is off, every event active now is recorded as shown, with its EndTime or 9999999999 (`:767-776`).
+  - **Upcoming holidays**, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on (`:785-823`):
+    - The pass marks itself run while `eventReminders.enabled` alone is on, before it checks Upcoming Holidays (`:791`; ER-166).
+    - `UpcomingCalendarEventPopUpsShown` and `UpcomingCalendarEventChatMessagesShown` are emptied with `wipe` (`:796-797`).
     - For a channel that is off, each upcoming holiday's StartTime is recorded.
-  - **The placeholder:** a record holding 9999999999 (no end time known when reminded) is replaced with the event's EndTime once it has one (`:475-476,502-503`).
-  - **Every refresh tick:** records in the two active lists whose end time has passed are deleted (`:636-649,690`). The upcoming lists are not cleaned.
+  - **The placeholder:** a record holding 9999999999 (no end time known when reminded) is replaced with the event's EndTime once it has one (`:480-481,507-508`).
+  - **Every refresh tick:** records in the two active lists whose end time has passed are deleted (`:641-654,668`, from the refresh at `:708`). The upcoming lists are not cleaned.
   - **The old saved copies:** migration 4 deletes the four keys from `KrowiAF_SavedData` once (M-055; `Settings/Conversion.lua:337-338,383-387`).
 - **Saved variable(s):** none since 19ea0037 (session lists; until then `KrowiAF_SavedData`)
 - **Runs:** every login and reload (resets); on each pass over active events (placeholder); every refresh tick (clean-up)
-- **Odd behaviour:** the upcoming lists are not emptied when upcoming reminders are off at that login, but a new session starts with them empty anyway (`Features/EventReminders/AlertSystem.lua:7-12,767-769`).
+- **Odd behaviour:** the upcoming lists are not emptied when upcoming reminders are off at that login, but a new session starts with them empty anyway (`Features/EventReminders/AlertSystem.lua:7-12,786-794`).
 
 ## F. Timers
 
@@ -786,7 +788,7 @@ The login first runs the character upsert of M-021 (`Krowi_AchievementFilter.lua
 - **Odd behaviour:** `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `.Tests` before any debug-mode check (TEST-C01, `Tests/Tests.lua:459,502,579`).
 
 ### M-053 Reminder records made for the chat-pass test scenarios
-- **Removed:** at 19ea0037; the chat-pass scenarios write into the alert system's in-memory lists `alertSystem.Shown` and remove only their own entries (`Tests/Events.lua:525,548-551`; `Features/EventReminders/AlertSystem.lua:7-13`), so no saved table is made or cleared (TEST-036). Its source, TEST-M08, is Removed too.
+- **Removed:** at 19ea0037; the chat-pass scenarios write into the alert system's in-memory lists `alertSystem.Shown` and remove only their own entries (`Tests/Events.lua:541,564-567`; `Features/EventReminders/AlertSystem.lua:7-13`), so no saved table is made or cleared (TEST-036). Its source, TEST-M08, is Removed too.
 
 ## I. At logout and on each settings write
 

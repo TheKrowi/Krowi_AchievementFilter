@@ -22,9 +22,9 @@
 - **Default:** the template's own values above
 - **Lifetime:** static (templates); frames made from them live for the session
 - **Writers:** not found
-- **Readers:** `eventReminderAlertSystem:Load` picks Normal or Small by `eventReminders.compact` (`Features/EventReminders/AlertSystem.lua:235`); side button templates inherit them (`Features/EventReminders/SideButton/SideButton.xml:4,13,22`)
+- **Readers:** `eventReminderAlertSystem:Load` picks Normal or Small by `eventReminders.compact` (`Features/EventReminders/AlertSystem.lua:240`); side button templates inherit them (`Features/EventReminders/SideButton/SideButton.xml:4,13,22`)
 - **Flags:** none
-- **Notes:** the per-alert `duration` passed to `AddAlert` is stored as `frame.duration` (`Features/EventReminders/AlertSystem.lua:70`); how Blizzard's queued system applies it to `waitAndAnimOut` is outside this slice (not found here).
+- **Notes:** the per-alert `duration` passed to `AddAlert` is stored as `frame.duration` (`Features/EventReminders/AlertSystem.lua:75`); how Blizzard's queued system applies it to `waitAndAnimOut` is outside this slice (not found here).
 
 ### ER-003 KrowiAF_EventReminderAlertFrameMixin (per pop-up frame state: Event, TimeSinceLastUpdate, duration)
 - **Category:** UI
@@ -35,16 +35,16 @@
   {
     Event: table,               -- the core event object (or a placeholder copy) shown; set by SetEvent
     TimeSinceLastUpdate: number,-- seconds since the time text was redrawn; reset to 0 after each redraw (> 1 s)
-    duration: number            -- fade delay given to AddAlert (AlertSystem.lua:70)
+    duration: number            -- fade delay given to AddAlert (AlertSystem.lua:75)
   }
   ```
   `SetEvent` sets icon from `event.Icon`, name from `EventDetails.Name`, or `L["Upcoming"] .. ": " .. UpcomingEventDetails.Name`, else `L["Collecting data"]` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:52-64`); `UpdateEventRuntime` writes the second line from `GetRuntimeText` (active) or `L["In"] .. " " .. GetUpcomingText` (upcoming) (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:66-74`), every second via OnUpdate (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:5-11`). Tooltip via `Krowi_Tooltip` only when the name is truncated (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:76-86`). Click: `AlertFrame_OnClick` handles right click (closes), left click opens the event's category (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:39-50`).
 - **Default:** `TimeSinceLastUpdate = 0` at `SetEvent` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:63`)
 - **Lifetime:** session (frames pooled by Blizzard's alert system or the side-button pool)
-- **Writers:** `SetEvent` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:52-64`) via `eventReminderAlertSystem.SetUpAlert` (`Features/EventReminders/AlertSystem.lua:68-71`) and `AddEvent` (`Features/EventReminders/SideButtonSystem.lua:43-47`); `OnUpdate` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:5-11`); side button `Reset` clears `Event` (`Features/EventReminders/SideButton/SideButtonMixin.lua:31`)
+- **Writers:** `SetEvent` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:52-64`) via `eventReminderAlertSystem.SetUpAlert` (`Features/EventReminders/AlertSystem.lua:73-76`) and `AddEvent` (`Features/EventReminders/SideButtonSystem.lua:43-47`); `OnUpdate` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:5-11`); side button `Reset` clears `Event` (`Features/EventReminders/SideButton/SideButtonMixin.lua:31`)
 - **Readers:** `HandleLeftClick` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:39-42`), `UpdateEventRuntime` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:66-74`), side-button menu (`Features/EventReminders/SideButton/SideButtonMixin.lua:25`), `HideButtonsWithoutEvent` (`Features/EventReminders/SideButtonSystem.lua:49-55`); skins hook `SetUpAlert` (`Plugins/ElvUI/EventReminders.lua:107`, `Plugins/GW2_UI/EventReminders.lua:108`, `Plugins/EllesmereUI/EventReminders.lua:135`)
 - **Flags:** none
-- **Notes:** the OnUpdate counter accumulates for every shown pop-up and side button. `GetRuntimeText` may refetch a world event's details (writes `event.EventDetails`) when its EndTime is nil (`Features/EventReminders/AlertSystem.lua:405-414`).
+- **Notes:** the OnUpdate counter accumulates for every shown pop-up and side button. `GetRuntimeText` may refetch a world event's details (writes `event.EventDetails`) when its EndTime is nil (`Features/EventReminders/AlertSystem.lua:410-419`).
 
 ### ER-004 addon.EventReminders.ShowCategory (temporary category note)
 - **Category:** UI
@@ -60,43 +60,43 @@
 
 ### ER-005 blizzardX / blizzardY / blizzardSpacing
 - **Category:** STATIC
-- **Location:** `Features/EventReminders/AlertSystem.lua:27-28`
+- **Location:** `Features/EventReminders/AlertSystem.lua:32-33`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** numbers: Blizzard's own `AlertFrame` anchor offset on UIParent (0, 128) and its toast spacing (10).
-- **Default:** `0`, `128`, `10` (`Features/EventReminders/AlertSystem.lua:27-28`)
+- **Default:** `0`, `128`, `10` (`Features/EventReminders/AlertSystem.lua:32-33`)
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:128,133`), `IsFollowing` (`Features/EventReminders/AlertSystem.lua:159`), `Restack` (`Features/EventReminders/AlertSystem.lua:183`)
+- **Readers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:133,138`), `IsFollowing` (`Features/EventReminders/AlertSystem.lua:164`), `Restack` (`Features/EventReminders/AlertSystem.lua:188`)
 - **Flags:** DUPLICATE (the same numbers are the defaults of `eventReminders.popUps.offsetX` 0, `eventReminders.popUps.offsetY` 128 and `eventReminders.popUps.spacing` 10, `Features/EventReminders/Options.lua:45,46,62`)
-- **Notes:** the restack treats "grow Up with spacing 10" as Blizzard's own layout and then leaves the toasts alone (`Features/EventReminders/AlertSystem.lua:183-187`).
+- **Notes:** the restack treats "grow Up with spacing 10" as Blizzard's own layout and then leaves the toasts alone (`Features/EventReminders/AlertSystem.lua:188-192`).
 
 ### ER-006 placedX / placedY
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:29`
+- **Location:** `Features/EventReminders/AlertSystem.lua:34`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** two numbers: where the addon last put Blizzard's `AlertFrame` under "Every alert"; nil while it is where Blizzard put it.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:29`)
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:34`)
 - **Lifetime:** session
-- **Writers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:206`), `GiveBack` (`Features/EventReminders/AlertSystem.lua:135`)
-- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:159,163`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:212`)
+- **Writers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:211`), `GiveBack` (`Features/EventReminders/AlertSystem.lua:140`)
+- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:164,168`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:217`)
 - **Flags:** DUPLICATE (copy of `eventReminders.popUps.offsetX`/`offsetY` at the moment they were applied, `Features/EventReminders/Options.lua:45-46`)
 - **Notes:** none
 
 ### ER-007 restacked
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:30`
+- **Location:** `Features/EventReminders/AlertSystem.lua:35`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: the game's showing toasts carry anchor points set by the addon, not Blizzard.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:30`)
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:35`)
 - **Lifetime:** session
-- **Writers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:129`), `Restack` (`Features/EventReminders/AlertSystem.lua:187`)
-- **Readers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:127`), `Restack` (`Features/EventReminders/AlertSystem.lua:184`)
+- **Writers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:134`), `Restack` (`Features/EventReminders/AlertSystem.lua:192`)
+- **Readers:** `GiveBack` (`Features/EventReminders/AlertSystem.lua:132`), `Restack` (`Features/EventReminders/AlertSystem.lua:189`)
 - **Flags:** none
 - **Notes:** none
 
 ### ER-008 eventReminderAlertSystem.Triggers (triggers)
 - **Category:** STATIC
-- **Location:** `Features/EventReminders/AlertSystem.lua:48-57`
+- **Location:** `Features/EventReminders/AlertSystem.lua:53-62`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** built once at file load: for each channel (`popUps`, `chatMessages`) and moment (`onLogin`, `onReload`, `onEventStart`) two triggers, an active one and an "Upcoming" one, each field the settings key it reads.
   ```
@@ -109,125 +109,125 @@
     ["popUps.onLoginUpcoming"] = {Show = "...onLoginUpcoming.show", ShowInInstances = "...onLoginUpcoming.showInInstances"}
   }
   ```
-  `TriggerOn` reads the setting when the field is a string, else uses the field's value as is (tests pass fixed values) (`Features/EventReminders/AlertSystem.lua:40-46`).
-- **Default:** as built (`Features/EventReminders/AlertSystem.lua:49-56`)
+  `TriggerOn` reads the setting when the field is a string, else uses the field's value as is (tests pass fixed values) (`Features/EventReminders/AlertSystem.lua:45-51`).
+- **Default:** as built (`Features/EventReminders/AlertSystem.lua:54-61`)
 - **Lifetime:** static
-- **Writers:** not found after load
-- **Readers:** `OnEnteringWorld` (`Features/EventReminders/EventReminders.lua:30-33`), `Refresh` (`Features/EventReminders/AlertSystem.lua:688-689`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526-529`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593-594`), the OnPlayerEnteringWorld functions (`Features/EventReminders/AlertSystem.lua:746,752,776,785`)
+- **Writers:** not found after load in play; the events suite's login stories swap the four event-start triggers and put them back (`Tests/Events.lua:597-600,619-621`, TEST-050)
+- **Readers:** `OnEnteringWorld` (`Features/EventReminders/EventReminders.lua:30-33`), `RemindOnRefresh` (`Features/EventReminders/AlertSystem.lua:663,666`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531-534`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598-599`), the OnPlayerEnteringWorld functions (`Features/EventReminders/AlertSystem.lua:767,772,801,809`)
 - **Flags:** none
 - **Notes:** none
 
 ### ER-009 eventReminderAlertSystem.Holder (the pop-ups' own alert container)
 - **Category:** UI
-- **Location:** `Features/EventReminders/AlertSystem.lua:227-234`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); made only while `eventReminders.enabled` is on at ADDON_LOADED (`Features/EventReminders/AlertSystem.lua:222-224`)
-- **Shape:** unnamed 10x10 frame on UIParent with `AlertContainerMixin` mixed in and `OnLoad` run; on Classic its `OnEvent` is set as script (`Features/EventReminders/AlertSystem.lua:231-233`). Placed BOTTOM of UIParent at (offsetX, offsetY) under "Only event reminders" or while following another addon (`Features/EventReminders/AlertSystem.lua:168-169`, `Features/EventReminders/AlertSystem.lua:215-216`), or hung at the end of Blizzard's toast stack under "Every alert" (`Features/EventReminders/AlertSystem.lua:190-191`). Its alerts are disabled with reason `"KrowiAF_EventTimeline"` while the timeline is open (`Features/EventReminders/AlertSystem.lua:299`), and mirror `AlertFrame:SetAlertsEnabled` (`Features/EventReminders/AlertSystem.lua:240-242`).
-- **Default:** position per settings at `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:196-219`)
+- **Location:** `Features/EventReminders/AlertSystem.lua:232-239`
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); made only while `eventReminders.enabled` is on at ADDON_LOADED (`Features/EventReminders/AlertSystem.lua:227-229`)
+- **Shape:** unnamed 10x10 frame on UIParent with `AlertContainerMixin` mixed in and `OnLoad` run; on Classic its `OnEvent` is set as script (`Features/EventReminders/AlertSystem.lua:236-238`). Placed BOTTOM of UIParent at (offsetX, offsetY) under "Only event reminders" or while following another addon (`Features/EventReminders/AlertSystem.lua:173-174`, `Features/EventReminders/AlertSystem.lua:220-221`), or hung at the end of Blizzard's toast stack under "Every alert" (`Features/EventReminders/AlertSystem.lua:195-196`). Its alerts are disabled with reason `"KrowiAF_EventTimeline"` while the timeline is open (`Features/EventReminders/AlertSystem.lua:304`), and mirror `AlertFrame:SetAlertsEnabled` (`Features/EventReminders/AlertSystem.lua:245-247`).
+- **Default:** position per settings at `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:201-224`)
 - **Lifetime:** session; position not persisted beyond the settings
-- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:227-234`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:215-216`), `Restack` (`Features/EventReminders/AlertSystem.lua:190-191`), `IsFollowing` (`Features/EventReminders/AlertSystem.lua:168-169`), `HoldBack` (`Features/EventReminders/AlertSystem.lua:299`)
-- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:159`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:197`), `HoldBack` (`Features/EventReminders/AlertSystem.lua:296`); `Tests/Features.lua:41`
+- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:232-239`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:220-221`), `Restack` (`Features/EventReminders/AlertSystem.lua:195-196`), `IsFollowing` (`Features/EventReminders/AlertSystem.lua:173-174`), `HoldBack` (`Features/EventReminders/AlertSystem.lua:304`)
+- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:164`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:202`), `HoldBack` (`Features/EventReminders/AlertSystem.lua:301`); `Tests/Features.lua:41`
 - **Flags:** none
 - **Notes:** none
 
 ### ER-010 eventReminderAlertSystem.Template
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:235`
+- **Location:** `Features/EventReminders/AlertSystem.lua:240`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** string, `"KrowiAF_EventReminderAlertFrame_Small_Template"` or `"..._Normal_Template"`.
-- **Default:** chosen from `eventReminders.compact` at load (`Features/EventReminders/AlertSystem.lua:235`)
+- **Default:** chosen from `eventReminders.compact` at load (`Features/EventReminders/AlertSystem.lua:240`)
 - **Lifetime:** session (set once at `Load`)
-- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:235`)
-- **Readers:** `Load` (`Features/EventReminders/AlertSystem.lua:236`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:257`)
+- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:240`)
+- **Readers:** `Load` (`Features/EventReminders/AlertSystem.lua:241`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:262`)
 - **Flags:** DUPLICATE (derived from `eventReminders.compact`, `Features/EventReminders/Options.lua:37`)
 - **Notes:** a change of Compact takes effect only after a reload (row says reload required, `Features/EventReminders/Options.lua:229`).
 
 ### ER-011 eventReminderAlertSystem.SubSystem
 - **Category:** UI
-- **Location:** `Features/EventReminders/AlertSystem.lua:236-237`
+- **Location:** `Features/EventReminders/AlertSystem.lua:241-242`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
-- **Shape:** Blizzard queued alert subsystem in the Holder: template ER-010, setup `SetUp`, max shown `eventReminders.popUps.maxAlerts`, max queued 100; its `AdjustAnchors` replaced by the addon's own stacking by grow direction and spacing (`Features/EventReminders/AlertSystem.lua:78-86`).
+- **Shape:** Blizzard queued alert subsystem in the Holder: template ER-010, setup `SetUp`, max shown `eventReminders.popUps.maxAlerts`, max queued 100; its `AdjustAnchors` replaced by the addon's own stacking by grow direction and spacing (`Features/EventReminders/AlertSystem.lua:83-91`).
 - **Default:** none until `Load`
 - **Lifetime:** session
-- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:236-237`); `HideAlerts` sets `queuedAlerts = nil` (`Features/EventReminders/AlertSystem.lua:285`)
-- **Readers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:254`), `AddAlert` (`Features/EventReminders/AlertSystem.lua:263`), `EnumerateAlerts` (`Features/EventReminders/AlertSystem.lua:273`), `ShowPlaceholders` (`Features/EventReminders/AlertSystem.lua:317`); `Features/EventReminders/Help.lua:15`; `Tests/PopUps.lua:54`
+- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:241-242`); `HideAlerts` sets `queuedAlerts = nil` (`Features/EventReminders/AlertSystem.lua:290`)
+- **Readers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:259`), `AddAlert` (`Features/EventReminders/AlertSystem.lua:268`), `EnumerateAlerts` (`Features/EventReminders/AlertSystem.lua:278`), `ShowPlaceholders` (`Features/EventReminders/AlertSystem.lua:322`); `Features/EventReminders/Help.lua:15`; `Tests/PopUps.lua:54`
 - **Flags:** none
-- **Notes:** `maxAlerts` is read only here, at load: a change takes effect after a reload, though its row says nothing about a reload (`Features/EventReminders/Options.lua:492-496`). `AddAlert` returns false when the feature did not start (`Features/EventReminders/AlertSystem.lua:263-265`).
+- **Notes:** `maxAlerts` is read only here, at load: a change takes effect after a reload, though its row says nothing about a reload (`Features/EventReminders/Options.lua:492-496`). `AddAlert` returns false when the feature did not start (`Features/EventReminders/AlertSystem.lua:268-270`).
 
 ### ER-012 eventReminderAlertSystem.FollowSubSystem
 - **Category:** UI
-- **Location:** `Features/EventReminders/AlertSystem.lua:252-260`
+- **Location:** `Features/EventReminders/AlertSystem.lua:257-265`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** a second queued alert subsystem added to Blizzard's `AlertFrame` (same template, max, queue 100), made once, the first time a pop-up is added while following another addon that places the alerts.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:256`)
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:261`)
 - **Lifetime:** session
-- **Writers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:257`), `HideAlerts` (`Features/EventReminders/AlertSystem.lua:285`)
-- **Readers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:259`), `EnumerateAlerts` (`Features/EventReminders/AlertSystem.lua:273`); `Tests/PopUps.lua:48,54`
+- **Writers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:262`), `HideAlerts` (`Features/EventReminders/AlertSystem.lua:290`)
+- **Readers:** `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:264`), `EnumerateAlerts` (`Features/EventReminders/AlertSystem.lua:278`); `Tests/PopUps.lua:48,54`
 - **Flags:** none
-- **Notes:** this calls `AlertFrame:AddQueuedAlertFrameSubSystem`, which the workspace rules forbid (shared CLAUDE.md, "Never AlertFrame:AddQueuedAlertFrameSubSystem"); it is reached only in follow mode. `EnumerateAlerts` iterates `{self.SubSystem, self.FollowSubSystem}` with `next`, so a nil FollowSubSystem simply ends the list (`Features/EventReminders/AlertSystem.lua:273`).
+- **Notes:** this calls `AlertFrame:AddQueuedAlertFrameSubSystem`, which the workspace rules forbid (shared CLAUDE.md, "Never AlertFrame:AddQueuedAlertFrameSubSystem"); it is reached only in follow mode. `EnumerateAlerts` iterates `{self.SubSystem, self.FollowSubSystem}` with `next`, so a nil FollowSubSystem simply ends the list (`Features/EventReminders/AlertSystem.lua:278`).
 
 ### ER-013 eventReminderAlertSystem.Following
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:155-171`
+- **Location:** `Features/EventReminders/AlertSystem.lua:160-176`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: another addon (ElvUI, GW2_UI, EllesmereUI's mover, Dominos Roll) moved `AlertFrame` away from both Blizzard's spot and the addon's; once true it stays true for the session.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:156`)
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:161`)
 - **Lifetime:** session (sticky)
-- **Writers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:162`)
-- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:156`), so `Restack` (`Features/EventReminders/AlertSystem.lua:179`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:198,207`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:253`); the options' location rows grey out and show a note (`Features/EventReminders/Options.lua:153-155,438-473`)
+- **Writers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:167`)
+- **Readers:** `IsFollowing` (`Features/EventReminders/AlertSystem.lua:161`), so `Restack` (`Features/EventReminders/AlertSystem.lua:184`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:203,212`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:258`); the options' location rows grey out and show a note (`Features/EventReminders/Options.lua:153-155,438-473`)
 - **Flags:** none
-- **Notes:** detection compares `AlertFrame:GetPoint(1)`; when any point value is secret it counts as "not at" the spot, i.e. following (`Features/EventReminders/AlertSystem.lua:140-151`). Once following, the Holder is placed at the options' offsets (`Features/EventReminders/AlertSystem.lua:168-169`).
+- **Notes:** detection compares `AlertFrame:GetPoint(1)`; when any point value is secret it counts as "not at" the spot, i.e. following (`Features/EventReminders/AlertSystem.lua:145-156`). Once following, the Holder is placed at the options' offsets (`Features/EventReminders/AlertSystem.lua:173-174`).
 
 ### ER-014 eventReminderAlertSystem.AppliesTo
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:202`
+- **Location:** `Features/EventReminders/AlertSystem.lua:207`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number, `addon.EventReminders.Enum.PopUpsAppliesTo` (1 Every alert, 2 Only event reminders).
-- **Default:** nil until `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:202`)
+- **Default:** nil until `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:207`)
 - **Lifetime:** session
-- **Writers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:202`)
-- **Readers:** `Restack` (`Features/EventReminders/AlertSystem.lua:179`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:203`)
+- **Writers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:207`)
+- **Readers:** `Restack` (`Features/EventReminders/AlertSystem.lua:184`), `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:208`)
 - **Flags:** DUPLICATE (copy of setting `eventReminders.popUps.appliesTo`, `Features/EventReminders/Options.lua:41`)
-- **Notes:** not refreshed while following (`ApplyLocation` returns before `Features/EventReminders/AlertSystem.lua:202` when `IsFollowing`).
+- **Notes:** not refreshed while following (`ApplyLocation` returns before `Features/EventReminders/AlertSystem.lua:207` when `IsFollowing`).
 
 ### ER-015 AlertFrame hooks and AlertFrame placement
 - **Category:** EXTERNAL
-- **Location:** `Features/EventReminders/AlertSystem.lua:204-205`, `Features/EventReminders/AlertSystem.lua:238-247`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); `SetBaseAnchorFrame`/`ResetBaseAnchorFrame` only where they exist (Retail) (`Features/EventReminders/AlertSystem.lua:244`)
-- **Shape:** `hooksecurefunc(AlertFrame, "SetAlertsEnabled")` mirrors into the Holder (`Features/EventReminders/AlertSystem.lua:240-242`); `hooksecurefunc(AlertFrame, "UpdateAnchors", Restack)` (`Features/EventReminders/AlertSystem.lua:243`); `hooksecurefunc(AlertFrame, "SetBaseAnchorFrame"/"ResetBaseAnchorFrame", Restack)` (`Features/EventReminders/AlertSystem.lua:245-246`). Under "Every alert" the addon calls `AlertFrame:ClearAllPoints()` and `SetPoint("BOTTOM", UIParent, "BOTTOM", offsetX, offsetY)` (`Features/EventReminders/AlertSystem.lua:204-205`), and `GiveBack` puts it back at (0, 128) (`Features/EventReminders/AlertSystem.lua:132-133`); `WalkAlertFrame` re-anchors Blizzard's showing toasts (`Features/EventReminders/AlertSystem.lua:94-121`). Also reads `AlertFrame.alertFrameSubSystems`, `baseAnchorFrame`, each subsystem's `alertFramePool`/`anchorFrame` (`Features/EventReminders/AlertSystem.lua:95-112`).
+- **Location:** `Features/EventReminders/AlertSystem.lua:209-210`, `Features/EventReminders/AlertSystem.lua:243-252`
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); `SetBaseAnchorFrame`/`ResetBaseAnchorFrame` only where they exist (Retail) (`Features/EventReminders/AlertSystem.lua:249`)
+- **Shape:** `hooksecurefunc(AlertFrame, "SetAlertsEnabled")` mirrors into the Holder (`Features/EventReminders/AlertSystem.lua:245-247`); `hooksecurefunc(AlertFrame, "UpdateAnchors", Restack)` (`Features/EventReminders/AlertSystem.lua:248`); `hooksecurefunc(AlertFrame, "SetBaseAnchorFrame"/"ResetBaseAnchorFrame", Restack)` (`Features/EventReminders/AlertSystem.lua:250-251`). Under "Every alert" the addon calls `AlertFrame:ClearAllPoints()` and `SetPoint("BOTTOM", UIParent, "BOTTOM", offsetX, offsetY)` (`Features/EventReminders/AlertSystem.lua:209-210`), and `GiveBack` puts it back at (0, 128) (`Features/EventReminders/AlertSystem.lua:137-138`); `WalkAlertFrame` re-anchors Blizzard's showing toasts (`Features/EventReminders/AlertSystem.lua:99-126`). Also reads `AlertFrame.alertFrameSubSystems`, `baseAnchorFrame`, each subsystem's `alertFramePool`/`anchorFrame` (`Features/EventReminders/AlertSystem.lua:100-117`).
 - **Default:** none
 - **Lifetime:** session (hooks cannot be undone)
-- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:238-247`)
+- **Writers:** `Load` (`Features/EventReminders/AlertSystem.lua:243-252`)
 - **Readers:** Blizzard's alert code calls the hooks
 - **Flags:** none
 - **Notes:** none
 
 ### ER-016 placeholderTypes
 - **Category:** STATIC
-- **Location:** `Features/EventReminders/AlertSystem.lua:310-314`
+- **Location:** `Features/EventReminders/AlertSystem.lua:315-319`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ {Type = "Calendar", On = "eventReminders.calendarEvents"}, {Type = "Widget", On = "eventReminders.widgetEvents"}, {Type = "World", On = "eventReminders.worldEvents"} }`
 - **Default:** as written
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `ShowPlaceholders` (`Features/EventReminders/AlertSystem.lua:322-337`)
+- **Readers:** `ShowPlaceholders` (`Features/EventReminders/AlertSystem.lua:327-342`)
 - **Flags:** none
-- **Notes:** placeholders are `setmetatable({EventDetails = {Name = ..., EndTime = now + 7200}}, {__index = event})` copies of every enabled event with a category, shown only while the subsystem can show more (`Features/EventReminders/AlertSystem.lua:321-335`). Show Samples shows them for 60 s (`Features/EventReminders/Options.lua:188-190`), the help scenes for the fade delay (`Features/EventReminders/Help.lua:18`).
+- **Notes:** placeholders are `setmetatable({EventDetails = {Name = ..., EndTime = now + 7200}}, {__index = event})` copies of every enabled event with a category, shown only while the subsystem can show more (`Features/EventReminders/AlertSystem.lua:326-340`). Show Samples shows them for 60 s (`Features/EventReminders/Options.lua:188-190`), the help scenes for the fade delay (`Features/EventReminders/Help.lua:18`).
 
 ### ER-017 eventReminderAlertSystem.LocalizeDateNames (gameLocale, firstThreeCharacters)
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:341-355`
+- **Location:** `Features/EventReminders/AlertSystem.lua:346-360`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
-- **Shape:** boolean, true when `GetLocale()` (enGB mapped to enUS) is not enUS; then `%A %a %B %b` in the date format are replaced by `addon.MonthNames` / `addon.WeekdayNames` (`Globals.lua:345,360`), abbreviated to the first three UTF-8 characters by pattern `firstThreeCharacters` (`Features/EventReminders/AlertSystem.lua:352-355,358-383`).
-- **Default:** `GetLocale() ~= "enUS"` at load (`Features/EventReminders/AlertSystem.lua:348`)
+- **Shape:** boolean, true when `GetLocale()` (enGB mapped to enUS) is not enUS; then `%A %a %B %b` in the date format are replaced by `addon.MonthNames` / `addon.WeekdayNames` (`Globals.lua:345,360`), abbreviated to the first three UTF-8 characters by pattern `firstThreeCharacters` (`Features/EventReminders/AlertSystem.lua:357-360,363-388`).
+- **Default:** `GetLocale() ~= "enUS"` at load (`Features/EventReminders/AlertSystem.lua:353`)
 - **Lifetime:** session
-- **Writers:** load (`Features/EventReminders/AlertSystem.lua:348`); `Tests/Events.lua:490,508`
-- **Readers:** `LocalizeDateFormat` (`Features/EventReminders/AlertSystem.lua:360`)
+- **Writers:** load (`Features/EventReminders/AlertSystem.lua:353`); `Tests/Events.lua:506,524`
+- **Readers:** `LocalizeDateFormat` (`Features/EventReminders/AlertSystem.lua:365`)
 - **Flags:** none
-- **Notes:** `date(format, time)` uses the player's local clock while times are realm-clock epoch seconds (`Features/EventReminders/AlertSystem.lua:387`).
+- **Notes:** `date(format, time)` uses the player's local clock while times are realm-clock epoch seconds (`Features/EventReminders/AlertSystem.lua:392`).
 
 ### ER-018 shown.ActiveEventPopUpsShown (eventReminderAlertSystem.Shown.ActiveEventPopUpsShown)
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:7-13`, `Features/EventReminders/AlertSystem.lua:470-488`, `Features/EventReminders/AlertSystem.lua:741`
+- **Location:** `Features/EventReminders/AlertSystem.lua:7-13`, `Features/EventReminders/AlertSystem.lua:475-493`, `Features/EventReminders/AlertSystem.lua:762`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** which active events already got a pop-up this session, and until when the record holds. One of the four lists in the file-local `shown` table (`Features/EventReminders/AlertSystem.lua:7-12`), which is also exposed as `eventReminderAlertSystem.Shown` for the events suite (`Features/EventReminders/AlertSystem.lua:13`).
   ```
@@ -235,120 +235,120 @@
     [eventId: number] = number   -- example: [7104] = 1733580000; the event's EndTime (server epoch) or 9999999999 (placeholderEpoch) when it had no end time
   }
   ```
-- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:8`); emptied in place with `wipe` at every login and reload, after `eventReminders.onLoginDelay` (`Features/EventReminders/AlertSystem.lua:741`)
+- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:8`); emptied in place with `wipe` at every login and reload, after `eventReminders.onLoginDelay` (`Features/EventReminders/AlertSystem.lua:762`)
 - **Lifetime:** session (memory only since 19ea0037; until then saved in `KrowiAF_SavedData`, account)
-- **Writers:** `ShowActiveEventsOnPlayerEnteringWorld` (wipe `Features/EventReminders/AlertSystem.lua:741`, pre-mark every active event when the trigger's Show is off `Features/EventReminders/AlertSystem.lua:746-751`), `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:476,481,484`), `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:647` via `ForgetEnded` `Features/EventReminders/AlertSystem.lua:636-642`); the events suite removes its test events (`Tests/Events.lua:525,548-551`)
-- **Readers:** `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:474-482`), `ForgetEnded` (`Features/EventReminders/AlertSystem.lua:637`); `Tests/Events.lua:525`
+- **Writers:** `ShowActiveEventsOnPlayerEnteringWorld` (wipe `Features/EventReminders/AlertSystem.lua:762`, pre-mark every active event when the trigger's Show is off `Features/EventReminders/AlertSystem.lua:767-771`), `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:481,486,489`), `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:652` via `ForgetEnded` `Features/EventReminders/AlertSystem.lua:641-647`); the events suite removes its test events (`Tests/Events.lua:541,564-567`), and its login stories empty all four lists and put them back (`Tests/Events.lua:585-592,610-615`, TEST-050)
+- **Readers:** `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:479-487`), `ForgetEnded` (`Features/EventReminders/AlertSystem.lua:642`); `Tests/Events.lua:541`
 - **Flags:** none
-- **Notes:** nothing of it survives a reload or logout, but the login/reload pass emptied it anyway before showing (`Features/EventReminders/AlertSystem.lua:741`), so the login and reload reminders are the same as when it was saved. What a player loses across a reload is only in the window before that wipe: the "When an event starts" ticker is started also by the side buttons, when their anchor window (achievement window or world map) is shown (`Features/EventReminders/SideButtonSystem.lua:113` -> `Features/EventReminders/AlertSystem.lua:708-713`); when the player opens it before the delay ends and its period `refreshInterval` (default 60 s, min 1 s, `Features/EventReminders/Options.lua:63`) runs out before `onLoginDelay` (default 5 s, up to 600 s, `Features/EventReminders/Options.lua:39`), the refresh (`Features/EventReminders/AlertSystem.lua:688`) now finds the list empty instead of last session's records, so it shows an event-start pop-up for every running event the triggers allow, and the login pass after the delay wipes the list and, where the login or reload trigger may show, shows them again (two pop-ups for one event in that session). Before 19ea0037 that refresh read last session's saved records (suppressing those), or raised an index error on an account that never had the table; that error is gone. A record is dropped when its EndTime passes (`Features/EventReminders/AlertSystem.lua:636-642`); a pop-up the queue refused is unmarked (`Features/EventReminders/AlertSystem.lua:483-485`). The old saved key is deleted by migration 4 (`Settings/Conversion.lua:337-338,383-386`).
+- **Notes:** nothing of it survives a reload or logout, but the login/reload pass emptied it anyway before showing (`Features/EventReminders/AlertSystem.lua:762`), so the login and reload reminders are the same as when it was saved. The refresh reminds from this list only once the active login pass ran this session (ER-166): `RemindOnRefresh` (`Features/EventReminders/AlertSystem.lua:661-669`), called by the refresh (`Features/EventReminders/AlertSystem.lua:708`), checks the mark the pass sets before it shows anything (`Features/EventReminders/AlertSystem.lua:760`). The "When an event starts" ticker is started also by the side buttons, when their anchor window (achievement window or world map) is shown (`Features/EventReminders/SideButtonSystem.lua:113` -> `Features/EventReminders/AlertSystem.lua:726-731`); a refresh it runs within `onLoginDelay` (default 5 s, up to 600 s, `Features/EventReminders/Options.lua:39`) reminds nothing, and the side buttons still update (ER-025). From 19ea0037 to cab85000 such a refresh, with `refreshInterval` (default 60 s, min 1 s, `Features/EventReminders/Options.lua:63`) shorter than the delay, found the list empty and showed an event-start pop-up for every running event, which the login pass then showed again (#522, `docs/work/2026-12-08-event-reminder-lists`); before 19ea0037 it read last session's saved records (suppressing those), or raised an index error on an account that never had the table. A record is dropped when its EndTime passes (`Features/EventReminders/AlertSystem.lua:641-647`); a pop-up the queue refused is unmarked (`Features/EventReminders/AlertSystem.lua:488-490`). The old saved key is deleted by migration 4 (`Settings/Conversion.lua:337-338,383-386`).
 
 ### ER-019 shown.ActiveEventChatMessagesShown (eventReminderAlertSystem.Shown.ActiveEventChatMessagesShown)
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:9`, `Features/EventReminders/AlertSystem.lua:497-522`, `Features/EventReminders/AlertSystem.lua:742`
+- **Location:** `Features/EventReminders/AlertSystem.lua:9`, `Features/EventReminders/AlertSystem.lua:502-527`, `Features/EventReminders/AlertSystem.lua:763`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** same as ER-018, for chat lines: `{ [eventId] = endTime or 9999999999 }`.
-- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:9`); wiped at every login and reload (`Features/EventReminders/AlertSystem.lua:742`)
+- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:9`); wiped at every login and reload (`Features/EventReminders/AlertSystem.lua:763`)
 - **Lifetime:** session (memory only since 19ea0037; until then saved in `KrowiAF_SavedData`, account)
-- **Writers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:742,752-757`), `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:503,514`), `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:648`); the events suite removes its test events (`Tests/Events.lua:525,548-551`)
-- **Readers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:501-502`), `ForgetEnded` (`Features/EventReminders/AlertSystem.lua:637`); `Tests/Events.lua:525`
+- **Writers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:763,772-776`), `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:508,519`), `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:653`); the events suite removes its test events (`Tests/Events.lua:541,564-567`)
+- **Readers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:506-507`), `ForgetEnded` (`Features/EventReminders/AlertSystem.lua:642`); `Tests/Events.lua:541`
 - **Flags:** none
-- **Notes:** an event whose end already passed gets no line and no record (`Features/EventReminders/AlertSystem.lua:509-513`). Same pre-wipe window as ER-018: a refresh before the login pass now finds the list empty and prints an event-start line (`chatMessages.onEventStart.show` is off by default, `Features/EventReminders/Options.lua:22`), which the login pass then prints again; the former index error on a missing saved table is gone. Chat line: `"    -", name or L["Collecting data"], "(" .. time left .. ")"` under a header `Title - L["Active events"]:` printed once per pass (`Features/EventReminders/AlertSystem.lua:515-520`).
+- **Notes:** an event whose end already passed gets no line and no record (`Features/EventReminders/AlertSystem.lua:514-518`). A refresh before the active login pass prints nothing, as for ER-018 (ER-166); from 19ea0037 to cab85000 it printed an event-start line (`chatMessages.onEventStart.show` is off by default, `Features/EventReminders/Options.lua:22`) that the login pass then printed again. Chat line: `"    -", name or L["Collecting data"], "(" .. time left .. ")"` under a header `Title - L["Active events"]:` printed once per pass (`Features/EventReminders/AlertSystem.lua:520-525`).
 
 ### ER-020 placeholderEpoch
 - **Category:** STATIC
-- **Location:** `Features/EventReminders/AlertSystem.lua:469`
+- **Location:** `Features/EventReminders/AlertSystem.lua:474`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number 9999999999: the record value of a reminded event with no known end time.
-- **Default:** `9999999999` (`Features/EventReminders/AlertSystem.lua:469`)
+- **Default:** `9999999999` (`Features/EventReminders/AlertSystem.lua:474`)
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:475-481`), `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:502-508`), `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:749,755`)
+- **Readers:** `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:480-486`), `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:507-513`), `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:769,774`)
 - **Flags:** none
-- **Notes:** a record holding it is replaced with the real EndTime once the event reports one (`Features/EventReminders/AlertSystem.lua:475-476,502-503`); until then `ForgetEnded` never drops it.
+- **Notes:** a record holding it is replaced with the real EndTime once the event reports one (`Features/EventReminders/AlertSystem.lua:480-481,507-508`); until then `ForgetEnded` never drops it.
 
 ### ER-021 eventReminderAlertSystem.Print
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:492-494`
+- **Location:** `Features/EventReminders/AlertSystem.lua:497-499`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** function field forwarding to `print` (the chat frame); a seam the events suite swaps to count lines.
-- **Default:** `function(...) print(...) end` (`Features/EventReminders/AlertSystem.lua:492-494`)
+- **Default:** `function(...) print(...) end` (`Features/EventReminders/AlertSystem.lua:497-499`)
 - **Lifetime:** session
-- **Writers:** load (`Features/EventReminders/AlertSystem.lua:492`); the events suite (Tests/Events.lua)
-- **Readers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:517,520`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:574,583`)
+- **Writers:** load (`Features/EventReminders/AlertSystem.lua:497`); the events suite (Tests/Events.lua)
+- **Readers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:522,525`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:579,588`)
 - **Flags:** none
 - **Notes:** none
 
 ### ER-022 printOnceActiveEvents / printOnceUpcomingCalendarEvents
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:496`, `Features/EventReminders/AlertSystem.lua:565`
+- **Location:** `Features/EventReminders/AlertSystem.lua:501`, `Features/EventReminders/AlertSystem.lua:570`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** booleans: the chat header was printed in this pass.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:496,565`)
-- **Lifetime:** session; reset per pass (`Features/EventReminders/AlertSystem.lua:536,541,605`)
-- **Writers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:518`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:536,541`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:575`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:605`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:516`, `Features/EventReminders/AlertSystem.lua:573`
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:501,570`)
+- **Lifetime:** session; reset per pass (`Features/EventReminders/AlertSystem.lua:541,546,610`)
+- **Writers:** `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:523`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:541,546`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:580`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:610`)
+- **Readers:** `Features/EventReminders/AlertSystem.lua:521`, `Features/EventReminders/AlertSystem.lua:578`
 - **Flags:** none
-- **Notes:** the upcoming header is printed before checking that the event has an occurrence (`Features/EventReminders/AlertSystem.lua:573-580`), so a header can show with no line under it. The upcoming line's `"(In "` is a hard-coded English word (`Features/EventReminders/AlertSystem.lua:583`), while the pop-up uses `L["In"]` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:71`).
+- **Notes:** the upcoming header is printed before checking that the event has an occurrence (`Features/EventReminders/AlertSystem.lua:578-585`), so a header can show with no line under it. The upcoming line's `"(In "` is a hard-coded English word (`Features/EventReminders/AlertSystem.lua:588`), while the pop-up uses `L["In"]` (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:71`).
 
 ### ER-023 shown.UpcomingCalendarEventPopUpsShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventPopUpsShown)
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:10`, `Features/EventReminders/AlertSystem.lua:546-563`, `Features/EventReminders/AlertSystem.lua:771`
+- **Location:** `Features/EventReminders/AlertSystem.lua:10`, `Features/EventReminders/AlertSystem.lua:551-568`, `Features/EventReminders/AlertSystem.lua:796`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [eventId: number] = number }`: the holiday's next StartTime (server epoch) once its upcoming pop-up was shown or suppressed this session.
-- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:10`); wiped at every login and reload while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on (`Features/EventReminders/AlertSystem.lua:767-771`)
+- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:10`); wiped at every login and reload while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on (`Features/EventReminders/AlertSystem.lua:786-796`)
 - **Lifetime:** session (memory only since 19ea0037; until then saved in `KrowiAF_SavedData`, account)
-- **Writers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:771,776-784`), `ShowUpcomingCalendarEventPopUp` (`Features/EventReminders/AlertSystem.lua:557,560`)
-- **Readers:** `ShowUpcomingCalendarEventPopUp` (`Features/EventReminders/AlertSystem.lua:550,558`)
+- **Writers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:796,801-808`), `ShowUpcomingCalendarEventPopUp` (`Features/EventReminders/AlertSystem.lua:562,565`); the events suite's login stories, as for ER-018
+- **Readers:** `ShowUpcomingCalendarEventPopUp` (`Features/EventReminders/AlertSystem.lua:555,563`)
 - **Flags:** none
-- **Notes:** never pruned by `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:646-649` covers only the two active lists). The record is written even when the start is beyond Days Ahead (`Features/EventReminders/AlertSystem.lua:557-558`). `eventReminders.upcomingCalendarEvents.enabled` is read live by the refresh (`Features/EventReminders/AlertSystem.lua:588`, `Features/EventReminders/AlertSystem.lua:682`) though its row says reload required (`Features/EventReminders/Options.lua:224`): turned on mid-session after a login with it off, the login pass never ran (`Features/EventReminders/AlertSystem.lua:767-769`), so the next refresh finds this list empty and reminds every upcoming holiday within Days Ahead (`popUps.onEventStartUpcoming.show` on by default, `Features/EventReminders/Options.lua:50`). Before 19ea0037 it read the unwiped saved table instead, so holidays reminded last session stayed quiet, or it raised an index error on an account that never had one. Across a reload nothing is lost that the login pass did not already empty (`Features/EventReminders/AlertSystem.lua:771`); the pre-wipe window of ER-018 applies here too, with `onLoginUpcomingDelay` (`Features/EventReminders/Options.lua:40`). The old saved key is deleted by migration 4 (`Settings/Conversion.lua:337-338,383-386`).
+- **Notes:** never pruned by `ForgetEndedReminders` (`Features/EventReminders/AlertSystem.lua:651-654` covers only the two active lists). The record is written even when the start is beyond Days Ahead (`Features/EventReminders/AlertSystem.lua:562-563`). `eventReminders.upcomingCalendarEvents.enabled` is read live by the refresh (`Features/EventReminders/AlertSystem.lua:593`, `Features/EventReminders/AlertSystem.lua:702`) though its row says reload required (`Features/EventReminders/Options.lua:224`). The upcoming login pass marks itself run while `eventReminders.enabled` is on, also with Upcoming Holidays off, and only then returns without wiping or filling this list (`Features/EventReminders/AlertSystem.lua:786-794`; ER-166). Turned on mid-session after a login with it off, the next refresh finds the list empty and reminds every upcoming holiday within Days Ahead once (`popUps.onEventStartUpcoming.show` on by default, `Features/EventReminders/Options.lua:50`), as Krowi chose on 2026-12-08 (`docs/work/2026-12-08-event-reminder-lists`, Decision 1). Before 19ea0037 it read the unwiped saved table instead, so holidays reminded last session stayed quiet, or it raised an index error on an account that never had one. Across a reload nothing is lost that the login pass did not already empty (`Features/EventReminders/AlertSystem.lua:796`). A refresh before the upcoming login pass, within `onLoginUpcomingDelay` (`Features/EventReminders/Options.lua:40`), reminds no holiday (ER-166); from 19ea0037 to cab85000 it reminded each, and the login pass then reminded them again. The old saved key is deleted by migration 4 (`Settings/Conversion.lua:337-338,383-386`).
 
 ### ER-024 shown.UpcomingCalendarEventChatMessagesShown (eventReminderAlertSystem.Shown.UpcomingCalendarEventChatMessagesShown)
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:11`, `Features/EventReminders/AlertSystem.lua:566-585`, `Features/EventReminders/AlertSystem.lua:772`
+- **Location:** `Features/EventReminders/AlertSystem.lua:11`, `Features/EventReminders/AlertSystem.lua:571-590`, `Features/EventReminders/AlertSystem.lua:797`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [eventId: number] = startTime: number }`, as ER-023 for chat lines.
-- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:11`); wiped at every login/reload while both switches are on (`Features/EventReminders/AlertSystem.lua:767,772`)
+- **Default:** `{}` at file load (`Features/EventReminders/AlertSystem.lua:11`); wiped at every login/reload while both switches are on (`Features/EventReminders/AlertSystem.lua:786,797`)
 - **Lifetime:** session (memory only since 19ea0037; until then saved in `KrowiAF_SavedData`, account)
-- **Writers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:772,785-793`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:581`)
-- **Readers:** `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:570,582`)
+- **Writers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:797,809-816`), `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:586`)
+- **Readers:** `ShowUpcomingCalendarEventChatMessage` (`Features/EventReminders/AlertSystem.lua:575,587`)
 - **Flags:** none
-- **Notes:** never pruned. Same mid-session case as ER-023 (`Features/EventReminders/AlertSystem.lua:570`): an empty list instead of last session's records or an index error (`chatMessages.onEventStartUpcoming.show` on by default, `Features/EventReminders/Options.lua:25`). Line text: `"    -", occurrence.Name, "(In <time>)"` (`Features/EventReminders/AlertSystem.lua:583`).
+- **Notes:** never pruned. Same mid-session case and login gate as ER-023 (`Features/EventReminders/AlertSystem.lua:575`): turned on mid-session, each holiday's line is printed once (`chatMessages.onEventStartUpcoming.show` on by default, `Features/EventReminders/Options.lua:25`). Line text: `"    -", occurrence.Name, "(In <time>)"` (`Features/EventReminders/AlertSystem.lua:588`).
 
 ### ER-025 refreshCallbacks
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:610`
+- **Location:** `Features/EventReminders/AlertSystem.lua:615`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [key: string] = function(currentTime, activeEvents, upcomingCalendarEvents) }`; only key in use: `"SideButtonSystem"`.
-- **Default:** `{}` (`Features/EventReminders/AlertSystem.lua:610`)
+- **Default:** `{}` (`Features/EventReminders/AlertSystem.lua:615`)
 - **Lifetime:** session
-- **Writers:** `RegisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:715-722`), `UnregisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:724-734`); callers `Features/EventReminders/SideButtonSystem.lua:113,120,145,148`
-- **Readers:** `Refresh` (`Features/EventReminders/AlertSystem.lua:677,692-697`)
+- **Writers:** `RegisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:733-740`), `UnregisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:742-752`); callers `Features/EventReminders/SideButtonSystem.lua:113,120,145,148`
+- **Readers:** `Refresh` (`Features/EventReminders/AlertSystem.lua:697,710-715`)
 - **Flags:** none
-- **Notes:** with a callback present the refresh re-reads active events and upcoming holidays; without one, `ShowActiveEvents` still refreshes (`GetActiveEvents(true)`, `Features/EventReminders/AlertSystem.lua:535`) but the upcoming list is the session cache (ER-034).
+- **Notes:** with a callback present the refresh re-reads active events and upcoming holidays; without one, `ShowActiveEvents` still refreshes (`GetActiveEvents(true)`, `Features/EventReminders/AlertSystem.lua:540`) but the upcoming list is the session cache (ER-034).
 
 ### ER-026 refreshTicker / lastRefreshInterval
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:612-613`, `Features/EventReminders/AlertSystem.lua:652-663`
+- **Location:** `Features/EventReminders/AlertSystem.lua:617-618`, `Features/EventReminders/AlertSystem.lua:672-683`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
-- **Shape:** a `C_Timer.NewTicker(interval, Refresh)` and the interval it was made with; `Refresh` runs the "When an event starts" reminders, the ended-record clean-up and the callbacks.
-- **Default:** nil (`Features/EventReminders/AlertSystem.lua:612-613`)
-- **Lifetime:** session; remade when `eventReminders.refreshInterval` changes (checked at each tick, `Features/EventReminders/AlertSystem.lua:675,654`)
-- **Writers:** `EnsureRefreshTicker` (`Features/EventReminders/AlertSystem.lua:658-662`), `CancelRefreshTicker` (`Features/EventReminders/AlertSystem.lua:628-634`)
-- **Readers:** `EnsureRefreshTicker` (`Features/EventReminders/AlertSystem.lua:654`), `CancelRefreshTicker` (`Features/EventReminders/AlertSystem.lua:629`)
+- **Shape:** a `C_Timer.NewTicker(interval, Refresh)` and the interval it was made with; `Refresh` runs the "When an event starts" reminders and the ended-record clean-up through `RemindOnRefresh` (`Features/EventReminders/AlertSystem.lua:708` -> `Features/EventReminders/AlertSystem.lua:661-669`), then the callbacks.
+- **Default:** nil (`Features/EventReminders/AlertSystem.lua:617-618`)
+- **Lifetime:** session; remade when `eventReminders.refreshInterval` changes (checked at each tick, `Features/EventReminders/AlertSystem.lua:695,674`)
+- **Writers:** `EnsureRefreshTicker` (`Features/EventReminders/AlertSystem.lua:678-682`), `CancelRefreshTicker` (`Features/EventReminders/AlertSystem.lua:633-639`)
+- **Readers:** `EnsureRefreshTicker` (`Features/EventReminders/AlertSystem.lua:674`), `CancelRefreshTicker` (`Features/EventReminders/AlertSystem.lua:634`)
 - **Flags:** none
-- **Notes:** runs while `refreshStartReasons.Alerts` or `.Callbacks` is true (`Features/EventReminders/AlertSystem.lua:665-671`); interval floor 1 s (`Features/EventReminders/AlertSystem.lua:620-626`).
+- **Notes:** runs while `refreshStartReasons.Alerts` or `.Callbacks` is true (`Features/EventReminders/AlertSystem.lua:685-691`); interval floor 1 s (`Features/EventReminders/AlertSystem.lua:625-631`).
 
 ### ER-027 refreshStartReasons
 - **Category:** RUNTIME
-- **Location:** `Features/EventReminders/AlertSystem.lua:615-618`
+- **Location:** `Features/EventReminders/AlertSystem.lua:620-623`
 - **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ Alerts = boolean, Callbacks = boolean }`
-- **Default:** both false (`Features/EventReminders/AlertSystem.lua:615-618`)
+- **Default:** both false (`Features/EventReminders/AlertSystem.lua:620-623`)
 - **Lifetime:** session
-- **Writers:** `StartRefresh` (`Features/EventReminders/AlertSystem.lua:700-706`), `UnregisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:731`)
-- **Readers:** `UpdateRefreshTickerState` (`Features/EventReminders/AlertSystem.lua:666`)
+- **Writers:** `StartRefresh` (`Features/EventReminders/AlertSystem.lua:718-724`), `UnregisterOnRefresh` (`Features/EventReminders/AlertSystem.lua:749`)
+- **Readers:** `UpdateRefreshTickerState` (`Features/EventReminders/AlertSystem.lua:686`)
 - **Flags:** none
-- **Notes:** `Alerts` is set only when one of the two login/reload passes returns true: the active pass (`Features/EventReminders/AlertSystem.lua:759-763`) or the upcoming pass (`Features/EventReminders/AlertSystem.lua:795-799`). `ShowActiveEvents` returns nil when neither the login pop-up nor the login chat trigger may show (both Show off, or in an instance without In instances, `Features/EventReminders/AlertSystem.lua:526-533`); `ShowUpcomingCalendarEvents` returns nil when upcoming holidays are off or neither upcoming trigger may show (`Features/EventReminders/AlertSystem.lua:588-598`), and true otherwise even with no holiday listed. When both passes return nil (for example a login inside an instance with the defaults, where every "In instances" is off, `Features/EventReminders/Options.lua:23-61`), no "When an event starts" reminder comes that session unless the side buttons start the ticker. `Alerts` is never set back to false.
+- **Notes:** `Alerts` is set only when one of the two login/reload passes returns true: the active pass (`Features/EventReminders/AlertSystem.lua:778-782`) or the upcoming pass (`Features/EventReminders/AlertSystem.lua:818-822`). `ShowActiveEvents` returns nil when neither the login pop-up nor the login chat trigger may show (both Show off, or in an instance without In instances, `Features/EventReminders/AlertSystem.lua:531-538`); `ShowUpcomingCalendarEvents` returns nil when upcoming holidays are off or neither upcoming trigger may show (`Features/EventReminders/AlertSystem.lua:593-603`), and true otherwise even with no holiday listed. When both passes return nil (for example a login inside an instance with the defaults, where every "In instances" is off, `Features/EventReminders/Options.lua:23-61`), no "When an event starts" reminder comes that session unless the side buttons start the ticker. `Alerts` is never set back to false.
 
 ### ER-028 timers / computed (widget event timers)
 - **Category:** STATIC
@@ -430,9 +430,9 @@
 - **Default:** `{}` (`Features/EventReminders/Data/EventData.lua:26`)
 - **Lifetime:** session; built on the first call that finds it empty and never rebuilt or wiped after it holds one event (`Features/EventReminders/Data/EventData.lua:28-30`)
 - **Writers:** `GetUpcomingCalendarEvents` (`Features/EventReminders/Data/EventData.lua:41`)
-- **Readers:** `GetUpcomingCalendarEvents` callers: `Features/EventReminders/AlertSystem.lua:600,683,777,786`, `Features/EventReminders/SideButtonSystem.lua:88`
+- **Readers:** `GetUpcomingCalendarEvents` callers: `Features/EventReminders/AlertSystem.lua:605,703,802,810`, `Features/EventReminders/SideButtonSystem.lua:88`
 - **Flags:** none
-- **Notes:** once filled, a holiday that has since started stays "upcoming" (side button and pop-up count down to a past start, `Features/EventReminders/AlertSystem.lua:446`), a newly enabled or newly near holiday never appears, and a holiday whose toggle was turned off stays listed, for the rest of the session. While empty it is rebuilt on every call.
+- **Notes:** once filled, a holiday that has since started stays "upcoming" (side button and pop-up count down to a past start, `Features/EventReminders/AlertSystem.lua:451`), a newly enabled or newly near holiday never appears, and a holiday whose toggle was turned off stays listed, for the rest of the session. While empty it is rebuilt on every call.
 
 ### ER-035 activeEvents
 - **Category:** RUNTIME
@@ -442,7 +442,7 @@
 - **Default:** nil until first call, then a table reused (`Features/EventReminders/Data/EventData.lua:222-223`)
 - **Lifetime:** session; rebuilt by `GetActiveEvents(true)` (`Features/EventReminders/Data/EventData.lua:218-227`)
 - **Writers:** `GetActiveEvents` (`Features/EventReminders/Data/EventData.lua:222-227`), `GetActiveCalendarEvents` (`Features/EventReminders/Data/EventData.lua:68`), `GetActiveWidgetEvents` (`Features/EventReminders/Data/EventData.lua:121`), `GetActiveWorldEvents` (`Features/EventReminders/Data/EventData.lua:208`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:535,681,747,753`, `Features/EventReminders/SideButtonSystem.lua:83`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:540,701,768,773`, `Features/EventReminders/SideButtonSystem.lua:83`
 - **Flags:** none
 - **Notes:** `GetActiveEvents()` without `refresh` returns the cached list (used by the side buttons' own refresh, `Features/EventReminders/SideButtonSystem.lua:83`, and so by Stop tracking and option toggles), so a just-untracked event stays until the next ticker refresh.
 
@@ -461,9 +461,9 @@
                      | occurrence            -- calendar event: the core cache's {StartTime, EndTime, Name} (Data/EventData.lua:55-57)
   ```
 - **Default:** nil
-- **Lifetime:** session; rewritten on each `GetActiveEvents(true)` and on each `GetRuntimeText` without end time (`Features/EventReminders/AlertSystem.lua:407`)
-- **Writers:** `GetOrCreateEventDetails` (`Features/EventReminders/Data/EventData.lua:11-14`), `GetActiveCalendarEvents` (`Features/EventReminders/Data/EventData.lua:60,67`), `GetFixedScheduleEventDetails` (`Features/EventReminders/Data/EventData.lua:79-86`), `GetWidgetEventDetails` (`Features/EventReminders/Data/EventData.lua:92,102,111-113`), `GetSchedulerEventDetails` (`Features/EventReminders/Data/EventData.lua:140-146`), `GetWorldEventDetails` (`Features/EventReminders/Data/EventData.lua:153,174,181,189,198-200`), `GetActiveWidgetEvents` (`Features/EventReminders/Data/EventData.lua:119`), `GetActiveWorldEvents` (`Features/EventReminders/Data/EventData.lua:206`); `Features/EventReminders/AlertSystem.lua:407`
-- **Readers:** the pop-up mixin (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:40,55-56,68`), `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:405-436`), the shown-records (`Features/EventReminders/AlertSystem.lua:476-481,503-508,749,755`), chat line (`Features/EventReminders/AlertSystem.lua:520`), side-button menu title (`Features/EventReminders/Menu/EventReminderMenu.lua:9`)
+- **Lifetime:** session; rewritten on each `GetActiveEvents(true)` and on each `GetRuntimeText` without end time (`Features/EventReminders/AlertSystem.lua:412`)
+- **Writers:** `GetOrCreateEventDetails` (`Features/EventReminders/Data/EventData.lua:11-14`), `GetActiveCalendarEvents` (`Features/EventReminders/Data/EventData.lua:60,67`), `GetFixedScheduleEventDetails` (`Features/EventReminders/Data/EventData.lua:79-86`), `GetWidgetEventDetails` (`Features/EventReminders/Data/EventData.lua:92,102,111-113`), `GetSchedulerEventDetails` (`Features/EventReminders/Data/EventData.lua:140-146`), `GetWorldEventDetails` (`Features/EventReminders/Data/EventData.lua:153,174,181,189,198-200`), `GetActiveWidgetEvents` (`Features/EventReminders/Data/EventData.lua:119`), `GetActiveWorldEvents` (`Features/EventReminders/Data/EventData.lua:206`); `Features/EventReminders/AlertSystem.lua:412`
+- **Readers:** the pop-up mixin (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:40,55-56,68`), `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:410-441`), the shown-records (`Features/EventReminders/AlertSystem.lua:481-486,508-513,769,774`), chat line (`Features/EventReminders/AlertSystem.lua:525`), side-button menu title (`Features/EventReminders/Menu/EventReminderMenu.lua:9`)
 - **Flags:** DUPLICATE (start/end copied from the scheduler cache ER-050 or computed from the fixed schedules; calendar details are the core cache's own occurrence object, `Data/EventData.lua:55-57`)
 - **Notes:** a world event whose POI is not on its map returns nil without clearing `EventDetails` (`Features/EventReminders/Data/EventData.lua:169-171,184-186`), but the caller then overwrites it with that nil (`Features/EventReminders/Data/EventData.lua:206`). A negative seconds-left clears it (`Features/EventReminders/Data/EventData.lua:188-191`).
 
@@ -475,7 +475,7 @@
 - **Default:** nil
 - **Lifetime:** session; written only while ER-034 is being built
 - **Writers:** `GetUpcomingCalendarEvents` (`Features/EventReminders/Data/EventData.lua:36,40`)
-- **Readers:** `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:40,57-58,70-71`, `Features/EventReminders/AlertSystem.lua:446,453,461`
+- **Readers:** `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:40,57-58,70-71`, `Features/EventReminders/AlertSystem.lua:451,458,466`
 - **Flags:** DUPLICATE (a reference to the core cache's occurrence, `Data/EventData.lua:55-57`)
 - **Notes:** the side-button menu titles an upcoming holiday `L["Unknown"]`, since it reads only `EventDetails` (`Features/EventReminders/Menu/EventReminderMenu.lua:9`).
 
@@ -647,7 +647,7 @@
 - **Default:** `{}` each; per id `{}`, `{}`, `1` when watched is built (`Features/EventReminders/Data/EventScheduler.lua:68`)
 - **Lifetime:** session; replaced on each read (`Fill`, `Features/EventReminders/Data/EventScheduler.lua:92-96`)
 - **Writers:** `Watched` (`Features/EventReminders/Data/EventScheduler.lua:68`), `Fill` (`Features/EventReminders/Data/EventScheduler.lua:93-95,107`), `Insert` (`Features/EventReminders/Data/EventScheduler.lua:75-82`), `GetOccurrence` (`Features/EventReminders/Data/EventScheduler.lua:268`), `Reset` (`Features/EventReminders/Data/EventScheduler.lua:357-359`)
-- **Readers:** `GetOccurrence` (`Features/EventReminders/Data/EventScheduler.lua:246-271`), `IsShort` (`Features/EventReminders/Data/EventScheduler.lua:132`), `ForEachOccurrence` (`Features/EventReminders/Data/EventScheduler.lua:288`), `CountOccurrences` (`Features/EventReminders/Data/EventScheduler.lua:342`; `Tests/Events.lua:194`)
+- **Readers:** `GetOccurrence` (`Features/EventReminders/Data/EventScheduler.lua:246-271`), `IsShort` (`Features/EventReminders/Data/EventScheduler.lua:132`), `ForEachOccurrence` (`Features/EventReminders/Data/EventScheduler.lua:288`), `CountOccurrences` (`Features/EventReminders/Data/EventScheduler.lua:342`; `Tests/Events.lua:210`)
 - **Flags:** none
 - **Notes:** duplicates under one `eventKey` are skipped (`Features/EventReminders/Data/EventScheduler.lua:104`, ER-052). The cursor restarts at 1 when now moves back (`Features/EventReminders/Data/EventScheduler.lua:262-264`).
 
@@ -743,7 +743,7 @@
 - **Default:** nil
 - **Lifetime:** session
 - **Writers:** `LoadForTest` (`Features/EventReminders/Data/EventScheduler.lua:349`), `Reset` (`Features/EventReminders/Data/EventScheduler.lua:366`), `UseSourceForTest` (`Features/EventReminders/Data/EventScheduler.lua:378`)
-- **Readers:** `CanAsk` (`Features/EventReminders/Data/EventScheduler.lua:124`); `Tests/Events.lua:234,416`, `Tests/Memory.lua:269`, `Tests/Timeline.lua:664`
+- **Readers:** `CanAsk` (`Features/EventReminders/Data/EventScheduler.lua:124`); `Tests/Events.lua:250,432`, `Tests/Memory.lua:269`, `Tests/Timeline.lua:664`
 - **Flags:** none
 - **Notes:** test-only.
 
@@ -842,7 +842,7 @@
 - **Default:** as written
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `Features/EventReminders/AlertSystem.lua:24-26,61`, `Features/EventReminders/Options.lua:14,41-106`, `Features/EventReminders/SideButtonSystem.lua:12`, `Features/EventReminders/Help.lua:24`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:29-31,66`, `Features/EventReminders/Options.lua:14,41-106`, `Features/EventReminders/SideButtonSystem.lua:12`, `Features/EventReminders/Help.lua:24`
 - **Flags:** none
 - **Notes:** saved values; a number must never change meaning (`.claude/rules/settings.md`).
 
@@ -890,7 +890,7 @@
 - **Default:** `true` (`Features.lua:89`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["eventReminders.enabled"]`, options profile per character via `Options.ProfileOf`; saved only when it differs from the default, `Settings/Store.lua:185-198,540-553`)
 - **Writers:** the switch row (`Features.lua:172`), `features.SetSwitch` (`Features.lua:462`)
-- **Readers:** registry start (`Features.lua:75`); `Features/EventReminders/AlertSystem.lua:222,709,737,767`; `Features/EventReminders/Data/EventScheduler.lua:181`; `Features/EventReminders/Data/EventObserver.lua:206,240`; `Features/EventReminders/SideButtonSystem.lua:128`
+- **Readers:** registry start (`Features.lua:75`); `Features/EventReminders/AlertSystem.lua:227,727,757,786`; `Features/EventReminders/Data/EventScheduler.lua:181`; `Features/EventReminders/Data/EventObserver.lua:206,240`; `Features/EventReminders/SideButtonSystem.lua:128`
 - **Flags:** none
 - **Notes:** off at load: nothing of the feature starts (no frames, listeners, tickers). Turned off within the session: the watcher, scheduler, refresh ticker start and side buttons check it again at their next call. Old key `EventReminders.Enabled` renamed by `Settings/Renames.lua:86`.
 - **See also:** ROOT-048
@@ -951,7 +951,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:22`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>][key]`, per options profile; only when not default, `Settings/Store.lua:185-198,540-553`)
 - **Writers:** options row via `addon.Settings.Row` (`Settings/Store.lua:150`) at `Features/EventReminders/Options.lua:565`
-- **Readers:** `Triggers["chatMessages.onEventStart"].Show` (`Features/EventReminders/AlertSystem.lua:52`) read by `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:527`) from `Refresh` (`Features/EventReminders/AlertSystem.lua:688`); row disables (`Features/EventReminders/Options.lua:574,580`)
+- **Readers:** `Triggers["chatMessages.onEventStart"].Show` (`Features/EventReminders/AlertSystem.lua:57`) read by `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:532`) from `RemindOnRefresh` once the active login pass ran (`Features/EventReminders/AlertSystem.lua:662-663`, ER-166), which `Refresh` calls (`Features/EventReminders/AlertSystem.lua:708`); row disables (`Features/EventReminders/Options.lua:574,580`)
 - **Flags:** none
 - **Notes:** reminders "when an event starts" run only while the refresh ticker runs (ER-027).
 
@@ -963,9 +963,9 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:23`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile, `Settings/Store.lua:185-198`)
 - **Writers:** options row (`Features/EventReminders/Options.lua:570`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:527`) via `Triggers` (`Features/EventReminders/AlertSystem.lua:52`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:532`) via `Triggers` (`Features/EventReminders/AlertSystem.lua:57`)
 - **Flags:** none
-- **Notes:** "in an instance" means `select(3, GetInstanceInfo()) ~= 0` (difficulty id) (`Features/EventReminders/AlertSystem.lua:525`).
+- **Notes:** "in an instance" means `select(3, GetInstanceInfo()) ~= 0` (difficulty id) (`Features/EventReminders/AlertSystem.lua:530`).
 
 ### ER-076 eventReminders.chatMessages.onEventStart.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
@@ -975,9 +975,9 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:24`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:576`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:529`) -> `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:507`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:534`) -> `ShowActiveEventChatMessage` (`Features/EventReminders/AlertSystem.lua:512`)
 - **Flags:** none
-- **Notes:** an event without `EventDetails.EndTime` gets no line and no record, so it is tried again at the next refresh (`Features/EventReminders/AlertSystem.lua:507`).
+- **Notes:** an event without `EventDetails.EndTime` gets no line and no record, so it is tried again at the next refresh (`Features/EventReminders/AlertSystem.lua:512`).
 
 ### ER-077 eventReminders.chatMessages.onEventStartUpcoming.show
 - **Category:** SETTING
@@ -987,7 +987,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:25`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:628`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:594`) from `Refresh` (`Features/EventReminders/AlertSystem.lua:689`); row disables (`Features/EventReminders/Options.lua:637`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:599`) from `RemindOnRefresh` once the upcoming login pass ran (`Features/EventReminders/AlertSystem.lua:665-666`, ER-166), which `Refresh` calls (`Features/EventReminders/AlertSystem.lua:708`); row disables (`Features/EventReminders/Options.lua:637`)
 - **Flags:** none
 - **Notes:** because ER-034 is cached for the session, this trigger can only show holidays that were already in the list.
 
@@ -999,7 +999,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:633`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:594`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:599`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1011,9 +1011,9 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:27`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:519`)
-- **Readers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:752`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:527`), via `Features/EventReminders/EventReminders.lua:32`
+- **Readers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:772`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:532`), via `Features/EventReminders/EventReminders.lua:32`
 - **Flags:** none
-- **Notes:** when off, every event active at login is recorded as already reminded in chat (`Features/EventReminders/AlertSystem.lua:752-757`), so "When an event starts" will not print it later.
+- **Notes:** when off, every event active at login is recorded as already reminded in chat (`Features/EventReminders/AlertSystem.lua:772-776`), so "When an event starts" will not print it later.
 
 ### ER-080 eventReminders.chatMessages.onLogin.showInInstances
 - **Category:** SETTING
@@ -1023,7 +1023,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:28`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:524`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:527`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:532`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1035,7 +1035,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:29`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:530`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:529`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:534`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1047,9 +1047,9 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:30`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:594`)
-- **Readers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:785`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:594`), via `Features/EventReminders/EventReminders.lua:33`
+- **Readers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:809`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:599`), via `Features/EventReminders/EventReminders.lua:33`
 - **Flags:** none
-- **Notes:** when off, every upcoming holiday is recorded as reminded (`Features/EventReminders/AlertSystem.lua:785-793`).
+- **Notes:** when off, every upcoming holiday is recorded as reminded (`Features/EventReminders/AlertSystem.lua:809-816`).
 
 ### ER-083 eventReminders.chatMessages.onLoginUpcoming.showInInstances
 - **Category:** SETTING
@@ -1059,7 +1059,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:31`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:599`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:594`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:599`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1071,7 +1071,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:32`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:542`)
-- **Readers:** as ER-079 for a reload (`Features/EventReminders/EventReminders.lua:31-32`, `Features/EventReminders/AlertSystem.lua:752,527`)
+- **Readers:** as ER-079 for a reload (`Features/EventReminders/EventReminders.lua:31-32`, `Features/EventReminders/AlertSystem.lua:772,532`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1083,7 +1083,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:33`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:547`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:527`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:532`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1095,7 +1095,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:34`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:553`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:529`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:534`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1107,7 +1107,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:35`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:611`)
-- **Readers:** as ER-082 for a reload (`Features/EventReminders/AlertSystem.lua:785,594`)
+- **Readers:** as ER-082 for a reload (`Features/EventReminders/AlertSystem.lua:809,599`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1119,7 +1119,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:36`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:616`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:594`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:599`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1131,7 +1131,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:37`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:226`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:235,431,458`; `Features/EventReminders/SideButtonSystem.lua:22`; Second Line row disabled (`Features/EventReminders/Options.lua:259`)
+- **Readers:** `Features/EventReminders/AlertSystem.lua:240,436,463`; `Features/EventReminders/SideButtonSystem.lua:22`; Second Line row disabled (`Features/EventReminders/Options.lua:259`)
 - **Flags:** none
 - **Notes:** the template is chosen once (pop-ups at load, side buttons when each is first made); the line-2 suppression applies at once.
 
@@ -1143,9 +1143,9 @@
 - **Default:** `"%d/%m/%Y %R"` (`Features/EventReminders/Options.lua:38`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `StartTimeAndEndTimeCustomSet` (`Features/EventReminders/Options.lua:205-209`) from both rows (`Features/EventReminders/Options.lua:671-673,678`)
-- **Readers:** `LocalizeDateFormat` (`Features/EventReminders/AlertSystem.lua:359`); `StartTimeAndEndTimePresetsGet` (`Features/EventReminders/Options.lua:196-203`)
+- **Readers:** `LocalizeDateFormat` (`Features/EventReminders/AlertSystem.lua:364`); `StartTimeAndEndTimePresetsGet` (`Features/EventReminders/Options.lua:196-203`)
 - **Flags:** none
-- **Notes:** an invalid custom format is passed to `date()` unchecked (`Features/EventReminders/AlertSystem.lua:387`). The format is applied to the player's local clock.
+- **Notes:** an invalid custom format is passed to `date()` unchecked (`Features/EventReminders/AlertSystem.lua:392`). The format is applied to the player's local clock.
 
 ### ER-091 eventReminders.onLoginDelay
 - **Category:** SETTING
@@ -1179,7 +1179,7 @@
 - **Default:** `1` EveryAlert (`Features/EventReminders/Options.lua:41`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `PopUpsAppliesToSet` (`Features/EventReminders/Options.lua:157-161`)
-- **Readers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:202`)
+- **Readers:** `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:207`)
 - **Flags:** none
 - **Notes:** greyed while following another addon (`Features/EventReminders/Options.lua:438`).
 
@@ -1191,7 +1191,7 @@
 - **Default:** `10` (`Features/EventReminders/Options.lua:42`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:497`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:483,559`; `Features/EventReminders/Help.lua:18`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:488,564`; `Features/EventReminders/Help.lua:18`
 - **Flags:** none
 - **Notes:** none
 
@@ -1203,9 +1203,9 @@
 - **Default:** `1` Up (`Features/EventReminders/Options.lua:43`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `PopUpsGrowDirectionSet` (`Features/EventReminders/Options.lua:163-167`)
-- **Readers:** `GrowPoints` (`Features/EventReminders/AlertSystem.lua:61`)
+- **Readers:** `GrowPoints` (`Features/EventReminders/AlertSystem.lua:66`)
 - **Flags:** none
-- **Notes:** under Every alert it also restacks the game's own toasts (`Features/EventReminders/AlertSystem.lua:177-192`).
+- **Notes:** under Every alert it also restacks the game's own toasts (`Features/EventReminders/AlertSystem.lua:182-197`).
 
 ### ER-096 eventReminders.popUps.maxAlerts
 - **Category:** SETTING
@@ -1215,7 +1215,7 @@
 - **Default:** `5` (`Features/EventReminders/Options.lua:44`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:492`)
-- **Readers:** `Load` (`Features/EventReminders/AlertSystem.lua:236`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:257`)
+- **Readers:** `Load` (`Features/EventReminders/AlertSystem.lua:241`), `GetActiveSubSystem` (`Features/EventReminders/AlertSystem.lua:262`)
 - **Flags:** none
 - **Notes:** read only when the subsystem is made: a change needs a reload, which its description does not say (`Features/EventReminders/Options.lua:495`).
 
@@ -1227,7 +1227,7 @@
 - **Default:** `0` (`Features/EventReminders/Options.lua:45`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `PopUpsOffsetXSet` (`Features/EventReminders/Options.lua:175-179`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:169,201`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:174,206`
 - **Flags:** none
 - **Notes:** greyed while following another addon.
 
@@ -1239,7 +1239,7 @@
 - **Default:** `128` (`Features/EventReminders/Options.lua:46`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `PopUpsOffsetYSet` (`Features/EventReminders/Options.lua:181-185`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:169,201`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:174,206`
 - **Flags:** none
 - **Notes:** none
 
@@ -1251,7 +1251,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:47`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:350`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526`) from `Refresh` (`Features/EventReminders/AlertSystem.lua:688`); row disables (`Features/EventReminders/Options.lua:359,365`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531`) from `RemindOnRefresh` once the active login pass ran (`Features/EventReminders/AlertSystem.lua:662-663`, ER-166), which `Refresh` calls (`Features/EventReminders/AlertSystem.lua:708`); row disables (`Features/EventReminders/Options.lua:359,365`)
 - **Flags:** none
 - **Notes:** depends on the refresh ticker having started (ER-027).
 
@@ -1263,7 +1263,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:48`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:355`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1275,7 +1275,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:49`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:361`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:528`) -> `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:480`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:533`) -> `ShowActiveEventPopUp` (`Features/EventReminders/AlertSystem.lua:485`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1287,7 +1287,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:50`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:413`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593`) from `Refresh` (`Features/EventReminders/AlertSystem.lua:689`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598`) from `RemindOnRefresh` once the upcoming login pass ran (`Features/EventReminders/AlertSystem.lua:665-666`, ER-166), which `Refresh` calls (`Features/EventReminders/AlertSystem.lua:708`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1299,7 +1299,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:51`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:418`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1311,9 +1311,9 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:52`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:304`)
-- **Readers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:746`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526`), via `Features/EventReminders/EventReminders.lua:32`
+- **Readers:** `ShowActiveEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:767`), `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531`), via `Features/EventReminders/EventReminders.lua:32`
 - **Flags:** none
-- **Notes:** when off, all events active at login are recorded as already shown (`Features/EventReminders/AlertSystem.lua:746-751`). With this and the chat counterpart both unable to show, and the upcoming login pass unable to show either, the start-of-event ticker does not start (ER-027).
+- **Notes:** when off, all events active at login are recorded as already shown (`Features/EventReminders/AlertSystem.lua:767-771`). With this and the chat counterpart both unable to show, and the upcoming login pass unable to show either, the start-of-event ticker does not start (ER-027).
 
 ### ER-105 eventReminders.popUps.onLogin.showInInstances
 - **Category:** SETTING
@@ -1323,7 +1323,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:53`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:309`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1335,7 +1335,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:54`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:315`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:528`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:533`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1347,7 +1347,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:55`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:379`)
-- **Readers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:776`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593`), via `Features/EventReminders/EventReminders.lua:33`
+- **Readers:** `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` (`Features/EventReminders/AlertSystem.lua:801`), `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598`), via `Features/EventReminders/EventReminders.lua:33`
 - **Flags:** none
 - **Notes:** none
 
@@ -1359,7 +1359,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:56`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:384`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1371,7 +1371,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:57`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:327`)
-- **Readers:** as ER-104 for a reload (`Features/EventReminders/AlertSystem.lua:746,526`)
+- **Readers:** as ER-104 for a reload (`Features/EventReminders/AlertSystem.lua:767,531`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1383,7 +1383,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:58`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:332`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:526`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:531`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1395,7 +1395,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:59`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:338`)
-- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:528`)
+- **Readers:** `ShowActiveEvents` (`Features/EventReminders/AlertSystem.lua:533`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1407,7 +1407,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:60`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:396`)
-- **Readers:** as ER-107 for a reload (`Features/EventReminders/AlertSystem.lua:776,593`)
+- **Readers:** as ER-107 for a reload (`Features/EventReminders/AlertSystem.lua:801,598`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1419,7 +1419,7 @@
 - **Default:** `false` (`Features/EventReminders/Options.lua:61`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:401`)
-- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:593`)
+- **Readers:** `ShowUpcomingCalendarEvents` (`Features/EventReminders/AlertSystem.lua:598`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1431,7 +1431,7 @@
 - **Default:** `10` (`Features/EventReminders/Options.lua:62`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `PopUpsSpacingSet` (`Features/EventReminders/Options.lua:169-173`)
-- **Readers:** `GrowPoints` (`Features/EventReminders/AlertSystem.lua:62,64`)
+- **Readers:** `GrowPoints` (`Features/EventReminders/AlertSystem.lua:67,69`)
 - **Flags:** none
 - **Notes:** none
 
@@ -1443,9 +1443,9 @@
 - **Default:** `60` (`Features/EventReminders/Options.lua:63`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:277`)
-- **Readers:** `GetRefreshInterval` (`Features/EventReminders/AlertSystem.lua:621`)
+- **Readers:** `GetRefreshInterval` (`Features/EventReminders/AlertSystem.lua:626`)
 - **Flags:** none
-- **Notes:** a change applies at the next tick of the old interval (`Features/EventReminders/AlertSystem.lua:675`).
+- **Notes:** a change applies at the next tick of the old interval (`Features/EventReminders/AlertSystem.lua:695`).
 
 ### ER-116 eventReminders.sideButtonsAnchor
 - **Category:** SETTING
@@ -1467,9 +1467,9 @@
 - **Default:** `1` EndTime (`Features/EventReminders/Options.lua:65`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `TimeDisplayLine1Set` (`Features/EventReminders/Options.lua:129-133`)
-- **Readers:** `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:416,425,427`), `GetUpcomingText` (`Features/EventReminders/AlertSystem.lua:445,452,454`)
+- **Readers:** `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:421,430,432`), `GetUpcomingText` (`Features/EventReminders/AlertSystem.lua:450,457,459`)
 - **Flags:** none
-- **Notes:** an upcoming holiday with "End Time" reads "In <start date>" (`Features/EventReminders/AlertSystem.lua:450-453`, `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:71`).
+- **Notes:** an upcoming holiday with "End Time" reads "In <start date>" (`Features/EventReminders/AlertSystem.lua:455-458`, `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:71`).
 
 ### ER-118 eventReminders.timeDisplay.line2
 - **Category:** SETTING
@@ -1479,9 +1479,9 @@
 - **Default:** `3` TimeLeft (`Features/EventReminders/Options.lua:66`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** `TimeDisplayLine2Set` (`Features/EventReminders/Options.lua:135-139`)
-- **Readers:** `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:416,431-436`), `GetUpcomingText` (`Features/EventReminders/AlertSystem.lua:445,458-463`)
+- **Readers:** `GetRuntimeText` (`Features/EventReminders/AlertSystem.lua:421,436-441`), `GetUpcomingText` (`Features/EventReminders/AlertSystem.lua:450,463-468`)
 - **Flags:** none
-- **Notes:** for an upcoming holiday, line 2 End Time shows its end (`Features/EventReminders/AlertSystem.lua:460-461`).
+- **Notes:** for an upcoming holiday, line 2 End Time shows its end (`Features/EventReminders/AlertSystem.lua:465-466`).
 
 ### ER-119 eventReminders.upcomingCalendarEvents.days
 - **Category:** SETTING
@@ -1491,7 +1491,7 @@
 - **Default:** `14` (`Features/EventReminders/Options.lua:67`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:282`)
-- **Readers:** `Features/EventReminders/Data/EventData.lua:33`; `Features/EventReminders/AlertSystem.lua:558,582`; `Features/EventReminders/Timeline/Timeline.lua:1458`
+- **Readers:** `Features/EventReminders/Data/EventData.lua:33`; `Features/EventReminders/AlertSystem.lua:563,587`; `Features/EventReminders/Timeline/Timeline.lua:1458`
 - **Flags:** none
 - **Notes:** the timeline's holiday lanes use it live; the reminders' list only when built (ER-034).
 
@@ -1503,7 +1503,7 @@
 - **Default:** `true` (`Features/EventReminders/Options.lua:68`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** options row (`Features/EventReminders/Options.lua:221`)
-- **Readers:** `Features/EventReminders/AlertSystem.lua:588,682,767`; `Features/EventReminders/SideButtonSystem.lua:87`
+- **Readers:** `Features/EventReminders/AlertSystem.lua:593,702,786`; `Features/EventReminders/SideButtonSystem.lua:87`
 - **Flags:** none
 - **Notes:** none
 
@@ -1590,7 +1590,7 @@
 - **Default:** per entry `not hideByDefault` from the event data row (`Features/EventReminders/EventOptions.lua:16-24`); an id never registered reads nil (falsy)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["eventReminders.calendarEvents"]`, options profile; `Settings/Store.lua:243-274`)
 - **Writers:** option toggles (`Features/EventReminders/EventOptions.lua:62-65`), Select/Deselect All (`Features/EventReminders/EventOptions.lua:77-87`), Stop tracking (`Features/EventReminders/Menu/StopTracking.lua:25-29`), timeline tracking (`Features/EventReminders/Timeline/Timeline.lua:245-249`)
-- **Readers:** `Features/EventReminders/Data/EventData.lua:37,61`; `Features/EventReminders/AlertSystem.lua:329`; `Features/EventReminders/EventOptions.lua:61`; `Features/EventReminders/Timeline/Timeline.lua:238`
+- **Readers:** `Features/EventReminders/Data/EventData.lua:37,61`; `Features/EventReminders/AlertSystem.lua:334`; `Features/EventReminders/EventOptions.lua:61`; `Features/EventReminders/Timeline/Timeline.lua:238`
 - **Flags:** none
 - **Notes:** an event's linked ids are written together by the option row and Stop tracking. Old `EventReminders.CalendarEvents` renamed by `Settings/Renames.lua:204`.
 
@@ -1602,7 +1602,7 @@
 - **Default:** per entry `not hideByDefault` (`Features/EventReminders/EventOptions.lua:22`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile, `Settings/Store.lua:243-274`)
 - **Writers:** as ER-127 (`Features/EventReminders/EventOptions.lua:62-65`, `Features/EventReminders/Menu/StopTracking.lua:25-29`, `Features/EventReminders/Timeline/Timeline.lua:247`)
-- **Readers:** `Features/EventReminders/Data/EventData.lua:152`; `Features/EventReminders/Data/EventScheduler.lua:185` (no scheduler read when none of its events is on); `Features/EventReminders/AlertSystem.lua:329`; `Features/EventReminders/Timeline/Timeline.lua:238`
+- **Readers:** `Features/EventReminders/Data/EventData.lua:152`; `Features/EventReminders/Data/EventScheduler.lua:185` (no scheduler read when none of its events is on); `Features/EventReminders/AlertSystem.lua:334`; `Features/EventReminders/Timeline/Timeline.lua:238`
 - **Flags:** none
 - **Notes:** old `EventReminders.WorldEvents` renamed by `Settings/Renames.lua:205`; Legion assault zone toggles merged into 5175 by `Settings/Migrations.lua:51-66`.
 
@@ -1614,7 +1614,7 @@
 - **Default:** per entry `not hideByDefault`
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
 - **Writers:** as ER-127
-- **Readers:** `Features/EventReminders/Data/EventData.lua:91`; `Features/EventReminders/AlertSystem.lua:329`; `Features/EventReminders/Timeline/Timeline.lua:238`
+- **Readers:** `Features/EventReminders/Data/EventData.lua:91`; `Features/EventReminders/AlertSystem.lua:334`; `Features/EventReminders/Timeline/Timeline.lua:238`
 - **Flags:** none
 - **Notes:** old `EventReminders.WidgetEvents` renamed by `Settings/Renames.lua:206`.
 
@@ -2074,6 +2074,18 @@
 - **Flags:** none
 - **Notes:** test-only.
 
+### ER-166 loginPassRan (eventReminderAlertSystem.LoginPassRan)
+- **Category:** RUNTIME
+- **Location:** `Features/EventReminders/AlertSystem.lua:15-18`, `Features/EventReminders/AlertSystem.lua:661-669`
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
+- **Shape:** `{ Active = boolean, Upcoming = boolean }`: whether the active and the upcoming login/reload pass ran this session; also exposed as `eventReminderAlertSystem.LoginPassRan` for the events suite (`Features/EventReminders/AlertSystem.lua:18`).
+- **Default:** both false at file load (`Features/EventReminders/AlertSystem.lua:17`)
+- **Lifetime:** session (memory only; new at cab85000)
+- **Writers:** `ShowActiveEventsOnPlayerEnteringWorld` sets `Active` once `eventReminders.enabled` is on, before it shows anything (`Features/EventReminders/AlertSystem.lua:757-760`); `ShowUpcomingCalendarEventsOnPlayerEnteringWorld` sets `Upcoming` the same way, also with Upcoming Holidays off (`Features/EventReminders/AlertSystem.lua:786-791`); the events suite's login stories set both false and put them back (`Tests/Events.lua:593-596,616-618`, TEST-050). Never set back to false in play.
+- **Readers:** `RemindOnRefresh` (`Features/EventReminders/AlertSystem.lua:662,665`), which `Refresh` calls (`Features/EventReminders/AlertSystem.lua:708`)
+- **Flags:** none
+- **Notes:** keeps a refresh from reminding before that kind's login pass. The side buttons start the refresh as soon as their anchor window shows (ER-018), and from 19ea0037 to cab85000 a refresh within `onLoginDelay` or `onLoginUpcomingDelay` reminded every running event or holiday, which the login pass then reminded again (#522, `docs/work/2026-12-08-event-reminder-lists`). `ForgetEndedReminders` runs on every refresh regardless (`Features/EventReminders/AlertSystem.lua:668`). A pass that runs with `eventReminders.enabled` off returns before marking itself (`Features/EventReminders/AlertSystem.lua:757-759`, `Features/EventReminders/AlertSystem.lua:786-788`).
+
 ## Migrations
 
 ### ER-M01 EventObservations created if missing
@@ -2105,28 +2117,28 @@
 - **Runs:** every lookup / every confirmation
 
 ### ER-M05 Active reminder records reset at login and reload
-- **Location:** `Features/EventReminders/AlertSystem.lua:741-757`
+- **Location:** `Features/EventReminders/AlertSystem.lua:760-776`
 - **Trigger:** cleanup (unconditional reset)
-- **What it does:** empties the in-memory lists `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` in place (`wipe`); then, for a channel whose trigger Show is off, records every currently active event as shown (EndTime or 9999999999).
+- **What it does:** marks the active login pass as run (ER-166), then empties the in-memory lists `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` in place (`wipe`); then, for a channel whose trigger Show is off, records every currently active event as shown (EndTime or 9999999999).
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
 - **Runs:** every login and reload, after `onLoginDelay`, while `eventReminders.enabled` is on
 
 ### ER-M06 Upcoming reminder records reset at login and reload
-- **Location:** `Features/EventReminders/AlertSystem.lua:767-793`
+- **Location:** `Features/EventReminders/AlertSystem.lua:786-816`
 - **Trigger:** cleanup (unconditional reset)
 - **What it does:** empties the in-memory lists `shown.UpcomingCalendarEventPopUpsShown` and `shown.UpcomingCalendarEventChatMessagesShown` in place (`wipe`); for a channel whose Show is off, records each upcoming holiday's StartTime.
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
-- **Runs:** every login and reload, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on
+- **Runs:** every login and reload, after `onLoginUpcomingDelay`, while both `eventReminders.enabled` and `eventReminders.upcomingCalendarEvents.enabled` are on; the pass marks itself run (ER-166) while `eventReminders.enabled` alone is on (`Features/EventReminders/AlertSystem.lua:791`)
 
 ### ER-M07 Ended reminder records dropped
-- **Location:** `Features/EventReminders/AlertSystem.lua:636-649`, `Features/EventReminders/AlertSystem.lua:690`
+- **Location:** `Features/EventReminders/AlertSystem.lua:641-654`, `Features/EventReminders/AlertSystem.lua:708`
 - **Trigger:** cleanup
 - **What it does:** deletes every record in `shown.ActiveEventPopUpsShown` and `shown.ActiveEventChatMessagesShown` whose value (end time) is before now. The upcoming lists are not cleaned.
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
 - **Runs:** every refresh tick
 
 ### ER-M08 Placeholder end time replaced by the real one
-- **Location:** `Features/EventReminders/AlertSystem.lua:475-476`, `Features/EventReminders/AlertSystem.lua:502-503`
+- **Location:** `Features/EventReminders/AlertSystem.lua:480-481`, `Features/EventReminders/AlertSystem.lua:507-508`
 - **Trigger:** "fix" of old data
 - **What it does:** a record holding 9999999999 (no end time known when reminded) is replaced with the event's EndTime once it has one (or stays 9999999999).
 - **Saved variable(s):** none since 19ea0037 (session lists, `Features/EventReminders/AlertSystem.lua:7-12`; until then `KrowiAF_SavedData`)
@@ -2142,7 +2154,7 @@
 ## Suggestion candidates
 
 ### ER-C01 "When an event starts" reminders independent of the login reminders
-- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027, `Features/EventReminders/AlertSystem.lua:759-763`, `Features/EventReminders/AlertSystem.lua:795-799`). After logging in inside an instance with the defaults (every "In instances" off), or with every login/reload pop-up and chat trigger off (or upcoming holidays off and the active login triggers off), no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened.
+- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027, `Features/EventReminders/AlertSystem.lua:778-782`, `Features/EventReminders/AlertSystem.lua:818-822`). After logging in inside an instance with the defaults (every "In instances" off), or with every login/reload pop-up and chat trigger off (or upcoming holidays off and the active login triggers off), no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened.
 - **Proposed behaviour:** start the event-start check whenever any "When an event starts" trigger is on, regardless of the login triggers and of where the player logged in.
 - **Why more intuitive for the player:** the three moments are separate rows in the options; turning one off should not silently disable another.
 - **Impact on existing saved data:** none.
@@ -2161,7 +2173,7 @@
 - **Why more intuitive for the player:** no visible change; removes a possible error after a first install with a long "Delay for Active Events".
 - **Impact on existing saved data:** the four keys can be dropped from `KrowiAF_SavedData`.
 - **Risk:** none known.
-- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:741-742,771-772`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; a refresh before the login pass now sees empty lists (ER-018, ER-023).
+- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:762-763,796-797`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; since cab85000 a refresh before a kind's login pass reminds nothing of that kind (ER-166; ER-018, ER-023).
 
 ### ER-C04 Say when a setting needs a reload, or apply it live
 - **Current behaviour:** "Pop-Ups at Once" is read only when the pop-up system is made (ER-096), but its description gives no reload note, unlike Compact and Days Ahead (`Features/EventReminders/Options.lua:229,285,495`).
@@ -2178,7 +2190,7 @@
 - **Risk:** none.
 
 ### ER-C06 Translated, complete upcoming chat lines
-- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)" and the header can print with no line under it (ER-022, `Features/EventReminders/AlertSystem.lua:573-583`).
+- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)" and the header can print with no line under it (ER-022, `Features/EventReminders/AlertSystem.lua:578-588`).
 - **Proposed behaviour:** use the translated word, and print the header only before a first line.
 - **Why more intuitive for the player:** consistent language; no empty header.
 - **Impact on existing saved data:** none.
@@ -2229,6 +2241,7 @@
 - `Settings/Conversion.lua` skimmed: outside the slice; lines 320-390 for the keys migration 4 deletes
 - `Tests/Events.lua` skimmed: outside the slice; lines 515-558 for the suite's use of `eventReminderAlertSystem.Shown`
 - Update to 19ea0037: `git diff 71729da4 19ea0037` of the three changed files (`Features/EventReminders/AlertSystem.lua`, `Features/EventReminders/Data/EventObserver.lua`, `Features/EventReminders/Timeline/Timeline.lua`), then the changed regions of each file read again
+- Update to cab85000 (#522): `git diff 19ea0037 cab85000` of `Features/EventReminders/AlertSystem.lua` and `Tests/Events.lua`; the login passes, `RemindOnRefresh` and the new login stories read again; citations into unchanged lines moved by script
 - Greps over the shipped tree, `Tests/` included, for writers and readers.
 
 ## Notes
@@ -2237,10 +2250,10 @@
 - Settings renames from the old AceDB `EventReminders.*` keys to `eventReminders.*`: `Settings/Renames.lua:69-116`, maps `Settings/Renames.lua:204-206` (settings-store slice).
 - Legion assault toggles merged into 5175: `Settings/Migrations.lua:51-66`; `KrowiAF_SavedData.AlertSystem` (pre-#188 grow direction copy) deleted at `Settings/Migrations.lua:77`; `ActiveEvents` in the dead SavedData keys list at `Settings/Migrations.lua:69-70`.
 - `Options/Options.lua:21` still declares AceDB defaults `profile.EventReminders = {}`; check whether anything reads it (options slice).
-- The core calendar cache (`Data/EventData.lua:37-57,112`) holds the only calendar secret-value probe; the feature reads its occurrences unprobed (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:553,577`).
+- The core calendar cache (`Data/EventData.lua:37-57,112`) holds the only calendar secret-value probe; the feature reads its occurrences unprobed (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:558,582`).
 - `KrowiAF.EventSchedules` families (`Api/EventDataApi.lua:19`, `DataAddons/Retail/*/EventSchedules.lua`) get runtime fields `Key` and `Definition` written by this slice (ER-062): the data slice should not treat them as data fields.
 - Event objects (`Objects/Event.lua:16-28`) get runtime fields `EventDetails`, `_EventDetails`, `UpcomingEventDetails` from this slice (ER-036, ER-037).
-- `Features/EventReminders/AlertSystem.lua:257` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, against the workspace rule (shared CLAUDE.md, alert toasts).
+- `Features/EventReminders/AlertSystem.lua:262` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, against the workspace rule (shared CLAUDE.md, alert toasts).
 - Migration 4 deletes this slice's former saved keys `ActiveEventPopUpsShown`, `ActiveEventChatMessagesShown`, `UpcomingCalendarEventPopUpsShown`, `UpcomingCalendarEventChatMessagesShown` from `KrowiAF_SavedData` (`Settings/Conversion.lua:337-338,383-386`, step `Settings/Migrations.lua:364`); the owner keeps them in its `Retired` list and logs any still saved (`SavedVariables/SavedData.lua:43-49`, `SavedVariables/Owner.lua:213-226`) (settings-store / saved-data slices).
 - `EventObservations` is now declared by the feature through `addon.SavedVariables.SavedData.DeclareKey` (`Features/EventReminders/Data/EventObserver.lua:5`); the core owner's key list does not name it (`SavedVariables/SavedData.lua:23-36`).
 - Skin plugins hook `SetUpAlert`, `SideButtonSystem.Refresh` and `Timeline.LoadButton` (`Plugins/ElvUI/EventReminders.lua:107-116`, `Plugins/GW2_UI/EventReminders.lua:108-118`, `Plugins/EllesmereUI/EventReminders.lua:135-137`) (plugins slice).
