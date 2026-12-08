@@ -2,6 +2,16 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the load-time benchmark (2026-12-07, the spike `spike/2026-12-07-data-load-bench`, never pushed)
+
+Measured on Retail with `C_AddOnProfiler` on 2026-12-07. On a reload's loading screen KAF's files take 166-182 ms and its saved file 107-116 ms; after login KAF's work takes 416-494 ms of CPU at 8.4 ms a frame. The spike's largest saving, compact progress records (`NotCompleted`), went into docs/work/2026-12-07-saved-data-owners. Krowi put the others here on 2026-12-09, the first one to be looked at before the rest:
+- **Load only English and the player's language**: the game reads all 33 locale files (about 1 MB, 30-33 ms of the loading screen) on every load, and every file but enUS and the player's returns at its first line. A `[AllowLoadTextLocale]` condition in the `.toc` or `Localization/Files.xml` could skip the rest; up to about 25-30 ms, not measured. The same holds for the libraries' locale files.
+- **Tests out of the player build**: `Tests/` takes about 18 ms of the loading screen. S-063 of the legacy audit (`analysis/data-inventory/REBUILD_SUGGESTIONS.md` on `analysis/2026-12-08-data-inventory`) proposes the same for players' sake.
+- **Data files stripped at packaging**: comments and indentation out of the data files give identical bytecode and save 6-14 % of their size, about 3-5 ms. Plain table constructors instead of the builder chains gain about 1 ms more.
+- **A frame budget that follows the frame time**: the login's work runs at a fixed 8.4 ms a frame while the game's frames last 25-230 ms, so the data is ready 0.8-1.5 s after the first big frame (11.3 s after `PLAYER_LOGIN` with Krowi's 395 addons).
+- **The end-of-load step split**: it runs in one frame of 75-175 ms, the only step outside the budget.
+- **The duplicate-id assert's message built on every call**: `assert(..., "Achievement " .. id .. " is already registered...")` in `AddAchievementData` (`Api/AchievementDataApi.lua`) joins the string for every achievement, about 10 ms; build it only when the check fails.
+
 ## From the event reminder lists fix (2026-12-08, docs/work/2026-12-08-event-reminder-lists)
 
 - **"When an event starts" reminders wait on the side buttons when every login reminder is off.** Read in the code, not checked in game: with the login pop-ups and chat lines both off (and the upcoming ones too), each login pass pre-marks the events and returns before `StartRefresh(self, "Alerts")` (`Features/EventReminders/AlertSystem.lua`, `ShowActiveEventsOnPlayerEnteringWorld` and `ShowUpcomingCalendarEventsOnPlayerEnteringWorld`), so the refresh runs only while a side button's window has started it. Predates #520.
