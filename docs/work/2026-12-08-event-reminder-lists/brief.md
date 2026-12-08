@@ -1,6 +1,6 @@
 # Brief: event reminders shown twice, or all at once, around the login pass
 Asked by Krowi (maintainer), from the re-baselined data and state inventory on `main` 19ea0037 (entries ER-018, ER-023 and ER-024 in `analysis/data-inventory/slices/ER.md` on branch `analysis/2026-12-08-data-inventory`). Source: idea (an analysis finding), a regression of [#520](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/520).
-Status: signed (Krowi, 2026-12-08: "brief signed, it works autonomously, pc should be free", relayed by the legacy audit session)
+Status: done (signed by Krowi, 2026-12-08: "brief signed, it works autonomously, pc should be free", relayed by the legacy audit session)
 
 ## What you want and why
 Event reminders say each event or holiday once per session. Two rare paths break that since stage 3 of the saved-data owners work ([#520](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/520)) moved the "already reminded" lists from saved data into memory:

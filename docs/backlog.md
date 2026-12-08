@@ -2,6 +2,13 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the event reminder lists fix (2026-12-08, docs/work/2026-12-08-event-reminder-lists)
+
+- **"When an event starts" reminders wait on the side buttons when every login reminder is off.** Read in the code, not checked in game: with the login pop-ups and chat lines both off (and the upcoming ones too), each login pass pre-marks the events and returns before `StartRefresh(self, "Alerts")` (`Features/EventReminders/AlertSystem.lua`, `ShowActiveEventsOnPlayerEnteringWorld` and `ShowUpcomingCalendarEventsOnPlayerEnteringWorld`), so the refresh runs only while a side button's window has started it. Predates #520.
+- **The Upcoming Holidays row says a reload is needed** (`Features/EventReminders/Options.lua`), but turned on mid-session it reminds each holiday within Days Ahead at the next refresh, which Krowi chose to keep on 2026-12-08 (Decision 1 of the work item). The note could go; a text change in every locale.
+- **An upcoming holiday beyond Days Ahead stays quiet for the session**: its record is written even when no reminder shows (`ShowUpcomingCalendarEventPopUp` and `ShowUpcomingCalendarEventChatMessage`), so it is not reminded once it comes within Days Ahead in the same session. Predates #520.
+- **The in-game `events` run leaves the refresh ticker running** for a player with every login reminder off: the `active-refresh-before-login` story runs the real login pass, which starts it (`Tests/Events.lua`, `TellLoginStory`). Only after a `/kaftest` run, which needs debug mode.
+
 ## From the SavedData owner (2026-12-07, docs/work/2026-12-07-saveddata-owner)
 
 - **The retired keys leave players' files**: done in stage 3 of docs/work/2026-12-07-saved-data-owners, whose migration 4 deletes `Characters`, `BrowsingHistory`, the four reminder lists and the Pop Out's two logs (`Settings/Conversion.lua`, `DroppedKeys`).

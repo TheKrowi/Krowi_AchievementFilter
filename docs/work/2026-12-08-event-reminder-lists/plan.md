@@ -1,5 +1,5 @@
 # Plan: event reminders shown twice around the login pass
-Brief: [brief.md](brief.md). Status: building
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/EventReminders/AlertSystem.lua`: the refresh's reminder step as `eventReminderAlertSystem:RemindOnRefresh(currentTime, activeEvents, upcomingCalendarEvents)`; an optional event list on both login passes (also for their pre-marking); the marks table `loginPassRan` (`Active`, `Upcoming`), exposed as `eventReminderAlertSystem.LoginPassRan`; then the fix: each login pass sets its mark, `RemindOnRefresh` reminds a kind only once its mark is set.
@@ -24,6 +24,12 @@ Brief: [brief.md](brief.md). Status: building
 - `lua.exe .claude/tools/headless/run-tests.lua <worktree> events` (and `popups`, `memory`): every scenario PASS; after step 1 the two case 1 scenarios show target open, after step 2 met.
 - `Check-Repo.ps1 -ChangedOnly`: no error.
 - `Run-GameTests.ps1 events, popups` on Retail and Mists, `Read-GameTests.ps1`: no FAIL; `Read-GameErrors.ps1`: no new KAF row.
+
+## Results (2026-12-08)
+- Test first: commit 810bf2ee recorded "refresh 1, login 1" for both case 1 scenarios (target open), headless Retail and Classic; after the fix (7dd7337c) every target is met. `popups` and `memory` headless unchanged (memory's 2 open targets were open before). `Check-Repo.ps1 -ChangedOnly`: 0 errors, 0 warnings.
+- Reviews: `krowi:taint-reviewer` found no hazard. `/code-review` found no bug in the change; three earlier problems and the test's ticker side effect went to `docs/backlog.md`, and the login timer's error shutting event-start reminders was already accepted in the brief.
+- In game, Retail 12.1.7: `events` 29 passed, 0 failed, 7 skipped, `active-refresh-before-login` PASS in game; `popups` 14 passed; no KAF error. Mists 5.5.4: `events` 12 passed, 0 failed, 5 skipped, the same scenario PASS; `popups` 14 passed; no new KAF error. A first Retail run tested the old build (an earlier deploy was cut short) and is not counted.
+- The upcoming scenarios SKIP in game: they need the headless calendar model.
 
 ## Follow-ups
 None.
