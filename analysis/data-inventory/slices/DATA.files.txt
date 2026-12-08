@@ -4,10 +4,6 @@ Data/EventData.lua
 Data/Files.xml
 Data/LoadDiagnostics.lua
 Data/LoadState.lua
-Data/SavedData/AchievementData.lua
-Data/SavedData/CharacterData.lua
-Data/SavedData/Files.xml
-Data/SavedData/SavedData.lua
 Data/SpecialCategories.lua
 Data/SpecialCategoryAchievements.lua
 Data/TaskRunner.lua

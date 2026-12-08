@@ -5,7 +5,7 @@
 ### TEST-001 addon.Tests
 - **Category:** RUNTIME
 - **Location:** `Tests/Tests.lua:2-8`
-- **Clients:** Retail, Classic (Tests/Files.xml is loaded unconditionally by `Krowi_AchievementFilter.toc:68`; no `.pkgmeta` ignore list was found in the tree)
+- **Clients:** Retail, Classic (Tests/Files.xml is loaded unconditionally by `Krowi_AchievementFilter.toc:69`; no `.pkgmeta` ignore list was found in the tree)
 - **Shape:** the in-game test registry. Every suite file adds itself to the four lookup tables and also hangs its own module table off `addon.Tests` (`addon.Tests.Escape`, `.Earned`, `.Events`, `.Features`, `.Filters`, `.Guide`, `.Help`, `.Memory`, `.Menu`, `.Navigation`, `.Obtainable`, `.Options`, `.Plugins`, `.PopUps`, `.Progress`, `.Schedules`, `.SpecialCategories`, `.Timeline`, `.Tooltip`, `.Tracking`, `.WorldMap`; for example `Tests/Escape.lua:2`, `Tests/Timeline.lua:2`).
   ```
   addon.Tests = {
@@ -19,11 +19,11 @@
     <SuiteModule> = { Scenarios, Run, GameEnv, ... }   -- one per suite file
   }
   ```
-  Registered suite names (the `/kaftest <suite>` keys): `datamanager` (`Tests/DataManager.lua:183`), `earned` (`Tests/Earned.lua:623`), `escape` (`Tests/Escape.lua:535`), `sources` (`Tests/EventSources.lua:154`), `events` (`Tests/Events.lua:820`), `features` (`Tests/Features.lua:374`), `filters` (`Tests/Filters.lua:826`), `guide` (`Tests/Guide.lua:812`), `help` (`Tests/Help.lua:267`), `memory` (`Tests/Memory.lua:480`), `menu` (`Tests/Menu.lua:528`), `navigation` (`Tests/Navigation.lua:618`), `obtainable` (`Tests/Obtainable.lua:192`), `options` (`Tests/Options.lua:1544`), `pictures` (`Tests/Pictures.lua:1254`), `plugins` (`Tests/Plugins.lua:387`), `popups` (`Tests/PopUps.lua:993`), `progress` (`Tests/Progress.lua:399`), `scheduler` (`Tests/Scheduler.lua:254`), `schedules` (`Tests/Schedules.lua:690`), `special` (`Tests/SpecialCategories.lua:761`), `timeline` (`Tests/Timeline.lua:1469`), `tooltip` (`Tests/Tooltip.lua:484`), `tracking` (`Tests/Tracking.lua:550`), `worldmap` (`Tests/WorldMap.lua:260`).
+  Registered suite names (the `/kaftest <suite>` keys): `datamanager` (`Tests/DataManager.lua:186`), `earned` (`Tests/Earned.lua:623`), `escape` (`Tests/Escape.lua:535`), `sources` (`Tests/EventSources.lua:154`), `events` (`Tests/Events.lua:811`), `features` (`Tests/Features.lua:374`), `filters` (`Tests/Filters.lua:826`), `guide` (`Tests/Guide.lua:812`), `help` (`Tests/Help.lua:267`), `memory` (`Tests/Memory.lua:480`), `menu` (`Tests/Menu.lua:528`), `navigation` (`Tests/Navigation.lua:618`), `obtainable` (`Tests/Obtainable.lua:192`), `options` (`Tests/Options.lua:1544`), `pictures` (`Tests/Pictures.lua:1254`), `plugins` (`Tests/Plugins.lua:387`), `popups` (`Tests/PopUps.lua:993`), `progress` (`Tests/Progress.lua:399`), `scheduler` (`Tests/Scheduler.lua:254`), `schedules` (`Tests/Schedules.lua:690`), `special` (`Tests/SpecialCategories.lua:762`), `timeline` (`Tests/Timeline.lua:1493`), `tooltip` (`Tests/Tooltip.lua:484`), `tracking` (`Tests/Tracking.lua:550`), `worldmap` (`Tests/WorldMap.lua:260`).
 - **Default:** four empty tables (`Tests/Tests.lua:2-7`), filled while the suite files load in `Tests/Files.xml` order
 - **Lifetime:** session; built at file load
-- **Writers:** each suite file at load (lines above); `tests.Probes` (`Tests/Tests.lua:340`)
-- **Readers:** `tests.Run` (`Tests/Tests.lua:136,149-150,166`), `tests.List` (`Tests/Tests.lua:47-54`), `FirstDrawFirst` (`Tests/Tests.lua:297`), `MatrixSuites` (`Tests/Tests.lua:344-345`), slash handler (`Tests/Tests.lua:520`); `addon.Tests.Events.Fixture` read by Timeline (`Tests/Timeline.lua:163`); `addon.Tests.MatrixStep` read by Memory (`Tests/Memory.lua:484`); `addon.Tests.NewInstall`/`FileExists` read but only set by the headless runner (`Tests/Options.lua:258,478`, `Tests/Help.lua:125`)
+- **Writers:** each suite file at load (lines above); `tests.Probes` (`Tests/Tests.lua:401`)
+- **Readers:** `tests.Run` (`Tests/Tests.lua:150,163-164,180`), `tests.List` (`Tests/Tests.lua:45-52`), `FirstDrawFirst` (`Tests/Tests.lua:358`), `MatrixSuites` (`Tests/Tests.lua:405-406`), slash handler (`Tests/Tests.lua:581`); `addon.Tests.Events.Fixture` read by Timeline (`Tests/Timeline.lua:171`); `addon.Tests.MatrixStep` read by Memory (`Tests/Memory.lua:484`); `addon.Tests.NewInstall`/`FileExists` read but only set by the headless runner (`Tests/Options.lua:258,478`, `Tests/Help.lua:125`)
 - **Flags:** none
 - **Notes:** the same suite files are shared with the headless runner outside the shipped tree; scenario tables (`Scenarios`, `Recorded`, `Target`) are STATIC test expectations and are not inventoried one by one.
 
@@ -35,9 +35,9 @@
 - **Default:** as listed
 - **Lifetime:** static
 - **Writers:** not found (constants)
-- **Readers:** `Report` (`Tests/Tests.lua:76-87`), `tests.Run` (`Tests/Tests.lua:153-157`), `RunEntries` (`Tests/Tests.lua:237,248,260`), slash handler (`Tests/Tests.lua:522`), login handler (`Tests/Tests.lua:546-561`)
+- **Readers:** `Report` (`Tests/Tests.lua:74-85`), `tests.Run` (`Tests/Tests.lua:167-171`), `RunEntries` (`Tests/Tests.lua:298,309,321`), slash handler (`Tests/Tests.lua:583`), login handler (`Tests/Tests.lua:608-623`)
 - **Flags:** none
-- **Notes:** `waitSeconds == loginWait` is also used as the "first attempt" marker to print the waiting line once (`Tests/Tests.lua:153`).
+- **Notes:** `waitSeconds == loginWait` is also used as the "first attempt" marker to print the waiting line once (`Tests/Tests.lua:167`).
 
 ### TEST-003 keep (History trim target)
 - **Category:** RUNTIME
@@ -46,10 +46,10 @@
 - **Shape:** number; how many runs `Report` trims `History` to.
 - **Default:** `keepRuns` (10) (`Tests/Tests.lua:33`), re-set on every load/reload
 - **Lifetime:** session
-- **Writers:** `RunEntries` raises it to `max(keep, keepRuns + #entries)` (`Tests/Tests.lua:237`); back to `keepRuns` after a plain `/kaftest run` summary (`Tests/Tests.lua:248`); login handler sets `keepRuns + #plan.Steps * #plan.Suites` while a matrix is pending (`Tests/Tests.lua:546`)
-- **Readers:** `Report` (`Tests/Tests.lua:119`)
+- **Writers:** `RunEntries` raises it to `max(keep, keepRuns + #entries)` (`Tests/Tests.lua:298`); back to `keepRuns` after a plain `/kaftest run` summary (`Tests/Tests.lua:309`); login handler sets `keepRuns + #plan.Steps * #plan.Suites` while a matrix is pending (`Tests/Tests.lua:608`)
+- **Readers:** `Report` (`Tests/Tests.lua:117`)
 - **Flags:** none
-- **Notes:** a matrix step's `RunEntries` call goes through `onFinished` and never resets `keep` (`Tests/Tests.lua:244-247`), so it stays raised until the next reload.
+- **Notes:** a matrix step's `RunEntries` call goes through `onFinished` and never resets `keep` (`Tests/Tests.lua:305-308`), so it stays raised until the next reload.
 
 ### TEST-004 matrixStep
 - **Category:** RUNTIME
@@ -58,13 +58,13 @@
 - **Shape:** the current `/kaftest matrix` step table `{Name, Switches, SkipIdleMinute}` (a reference into `Matrix.Pending.Steps`, TEST-014), or nil.
 - **Default:** nil (`Tests/Tests.lua:34`)
 - **Lifetime:** session; set for one matrix step's suites
-- **Writers:** `RunMatrixStep` (`Tests/Tests.lua:473,476`)
-- **Readers:** `tests.MatrixStep` (`Tests/Tests.lua:37-39`) used by Memory (`Tests/Memory.lua:484-485`); `Report` (`Tests/Tests.lua:104,109,112`)
+- **Writers:** `RunMatrixStep` (`Tests/Tests.lua:534,537`)
+- **Readers:** `tests.MatrixStep` (`Tests/Tests.lua:37-39`) used by Memory (`Tests/Memory.lua:484-485`); `Report` (`Tests/Tests.lua:102,107,110`)
 - **Flags:** none
 
 ### TEST-005 KrowiAF_DebugTable.Tests
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:41-45`
+- **Location:** `Tests/Tests.lua:41-43`
 - **Clients:** Retail, Classic
 - **Shape:** the test runner's root inside the debug saved variable; holds TEST-006, 007, 008, 011, 012, 014, 015, 016.
   ```
@@ -78,16 +78,16 @@
     RunOnLogin = string?                   -- TEST-016
   }
   ```
-- **Default:** created on first `GetDb()` call (`Tests/Tests.lua:42-43`)
+- **Default:** created on first `GetDb()` call (`Tests/Tests.lua:42`)
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account; no per-character split except `Matrix.Pending.Character`)
-- **Writers:** `GetDb` (`Tests/Tests.lua:41-45`)
-- **Readers:** every function in `Tests/Tests.lua` via `GetDb()`; the login handler reads it directly without creating it (`Tests/Tests.lua:544,551,556`)
+- **Writers:** `GetDb` (`Tests/Tests.lua:41-43`)
+- **Readers:** every function in `Tests/Tests.lua` via `GetDb()`; the login handler reads it directly without creating it (`Tests/Tests.lua:605,613,618`)
 - **Flags:** none
-- **Notes:** `GetDb()` runs before any debug-mode check in the slash handler's `login` branch (`Tests/Tests.lua:516-525`), so a player without debug mode who types `/kaftest login` or `/kaftest login off` creates `KrowiAF_DebugTable.Tests` (and `KrowiAF_DebugTable` itself) in their saved variables. `/kaftest matrix` does the same: `StartMatrix` calls `GetDb()` (`Tests/Tests.lua:398`) before its debug check (`Tests/Tests.lua:404`), and `/kaftest matrix stop` calls it in `StopMatrix` (`Tests/Tests.lua:441`). Nothing in the shipped tree ever deletes this table. The shipped readers of the run records are none: they are read by repo tooling outside the shipped tree (`.claude/tools/headless/read-tests.lua:19-20`, `.claude/tools/headless/read-runs.lua:40-51`, `.claude/release-gate.ps1:85`, `.claude/release-gate.ps1:110`).
+- **Notes:** `GetDb()` runs before any debug-mode check in the slash handler's `login` branch (`Tests/Tests.lua:577-586`), so a player without debug mode who types `/kaftest login` or `/kaftest login off` creates `KrowiAF_DebugTable.Tests` (and `KrowiAF_DebugTable` itself) in their saved variables. `/kaftest matrix` does the same: `StartMatrix` calls `GetDb()` (`Tests/Tests.lua:459`) before its debug check (`Tests/Tests.lua:465`), and `/kaftest matrix stop` calls it in `StopMatrix` (`Tests/Tests.lua:502`). Nothing in the shipped tree ever deletes this table. The shipped readers of the run records are none: they are read by repo tooling outside the shipped tree (`.claude/tools/headless/read-tests.lua:19-20`, `.claude/tools/headless/read-runs.lua:40-51`, `.claude/release-gate.ps1:85`, `.claude/release-gate.ps1:110`).
 
 ### TEST-006 KrowiAF_DebugTable.Tests.LastRun
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:89-105`
+- **Location:** `Tests/Tests.lua:87-103`
 - **Clients:** Retail, Classic
 - **Shape:** the last reported suite run.
   ```
@@ -109,101 +109,101 @@
   ```
 - **Default:** nil until the first report
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); replaced on every report
-- **Writers:** `Report` (`Tests/Tests.lua:89`)
-- **Readers:** `Report` (`Tests/Tests.lua:110,118`), `RunEntries` per-entry summary (`Tests/Tests.lua:261-269`); shipped tree otherwise not found (repo tool `.claude/tools/headless/read-tests.lua:20`)
-- **Flags:** DUPLICATE (the same table object is also referenced as `Runs[name]` at `Tests/Tests.lua:110` and as the last element of `History` at `Tests/Tests.lua:118`)
-- **Notes:** a result's `Status` is one of PASS/FAIL/SKIP; `counts[result.Status]` errors on any other value (`Tests/Tests.lua:69`).
+- **Writers:** `Report` (`Tests/Tests.lua:87`)
+- **Readers:** `Report` (`Tests/Tests.lua:108,116`), `RunEntries` per-entry summary (`Tests/Tests.lua:322-330`); shipped tree otherwise not found (repo tool `.claude/tools/headless/read-tests.lua:20`)
+- **Flags:** DUPLICATE (the same table object is also referenced as `Runs[name]` at `Tests/Tests.lua:108` and as the last element of `History` at `Tests/Tests.lua:116`)
+- **Notes:** a result's `Status` is one of PASS/FAIL/SKIP; `counts[result.Status]` errors on any other value (`Tests/Tests.lua:67`).
 
 ### TEST-007 KrowiAF_DebugTable.Tests.Runs
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:106-111`
+- **Location:** `Tests/Tests.lua:104-109`
 - **Clients:** Retail, Classic
 - **Shape:** `{ [suiteName] = <Run> }` (Run as TEST-006): the latest full run of each suite, for the release preflight. A run with an `Argument` or inside a matrix step is not stored here.
-- **Default:** `{}` on first report (`Tests/Tests.lua:108`)
+- **Default:** `{}` on first report (`Tests/Tests.lua:106`)
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); one entry per suite name, never pruned
-- **Writers:** `Report` (`Tests/Tests.lua:108-111`)
-- **Readers:** not found in the shipped tree (repo tool `.claude/tools/headless/read-runs.lua:51`, called from `.claude/release-gate.ps1:85` for the release preflight, as `Tests/Tests.lua:106-107` states)
-- **Flags:** DUPLICATE (of `LastRun` and a `History` entry, same table, `Tests/Tests.lua:89`, `Tests/Tests.lua:110`, `Tests/Tests.lua:118`)
+- **Writers:** `Report` (`Tests/Tests.lua:106-109`)
+- **Readers:** not found in the shipped tree (repo tool `.claude/tools/headless/read-runs.lua:51`, called from `.claude/release-gate.ps1:85` for the release preflight, as `Tests/Tests.lua:104-105` states)
+- **Flags:** DUPLICATE (of `LastRun` and a `History` entry, same table, `Tests/Tests.lua:87`, `Tests/Tests.lua:108`, `Tests/Tests.lua:116`)
 - **Notes:** never pruned: an entry for a suite that is later removed stays in the file.
 
 ### TEST-008 KrowiAF_DebugTable.Tests.History
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:117-121`
+- **Location:** `Tests/Tests.lua:115-119`
 - **Clients:** Retail, Classic
 - **Shape:** array of `<Run>` (TEST-006), oldest first.
-- **Default:** `{}` on first report (`Tests/Tests.lua:117`)
+- **Default:** `{}` on first report (`Tests/Tests.lua:115`)
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); trimmed from the front to `keep` (TEST-003) entries on every report: 10 normally, `10 + #entries` during a `/kaftest run`, `10 + steps * suites` while a matrix is pending
-- **Writers:** `Report` (`Tests/Tests.lua:117-121`)
+- **Writers:** `Report` (`Tests/Tests.lua:115-119`)
 - **Readers:** not found in the shipped tree (repo tool `.claude/tools/headless/read-tests.lua:19`)
-- **Flags:** DUPLICATE (last element is the same table as `LastRun`, `Tests/Tests.lua:118`)
+- **Flags:** DUPLICATE (last element is the same table as `LastRun`, `Tests/Tests.lua:116`)
 
 ### TEST-009 statusColors
 - **Category:** STATIC
-- **Location:** `Tests/Tests.lua:56-60`
+- **Location:** `Tests/Tests.lua:54-58`
 - **Clients:** Retail, Classic
 - **Shape:** `{PASS = "|cFF00FF00", FAIL = "|cFFFF0000", SKIP = "|cFFFFFF00"}`: chat colour per result status.
 - **Default:** as listed
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `Report` (`Tests/Tests.lua:76`)
+- **Readers:** `Report` (`Tests/Tests.lua:74`)
 - **Flags:** none
 
 ### TEST-010 summaryPanel
 - **Category:** UI
-- **Location:** `Tests/Tests.lua:198-230`
+- **Location:** `Tests/Tests.lua:259-291`
 - **Clients:** Retail, Classic
 - **Shape:** an unnamed frame on `UIParent`, strata `FULLSCREEN_DIALOG`, `TOP` 0,-120, black 0.9 background, one `GameFontHighlightLarge` font string 1200 wide; size 1232 x (text height + 32). Shows a run's summary lines.
-- **Default:** nil; created lazily on the first summary (`Tests/Tests.lua:201-212`)
-- **Lifetime:** session; shown, then hidden by a 20 s timer (`Tests/Tests.lua:227-229`); position not persisted
-- **Writers:** `ShowSummary` (`Tests/Tests.lua:200-230`)
+- **Default:** nil; created lazily on the first summary (`Tests/Tests.lua:262-273`)
+- **Lifetime:** session; shown, then hidden by a 20 s timer (`Tests/Tests.lua:288-290`); position not persisted
+- **Writers:** `ShowSummary` (`Tests/Tests.lua:261-291`)
 - **Readers:** `ShowSummary`
 - **Flags:** none
-- **Notes:** one second after showing it the runner takes a `Screenshot()`, writes RequestSummary, runs `onShown` (debug mode back off) and calls `KrowiGameInput.Done()` (`Tests/Tests.lua:216-226`).
+- **Notes:** one second after showing it the runner takes a `Screenshot()`, writes RequestSummary, runs `onShown` (debug mode back off) and calls `KrowiGameInput.Done()` (`Tests/Tests.lua:277-287`).
 
 ### TEST-011 KrowiAF_DebugTable.Tests.RequestSummary
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:217`
+- **Location:** `Tests/Tests.lua:278`
 - **Clients:** Retail, Classic
 - **Shape:** `{Time = "YYYY-MM-DD HH:MM:SS", Lines = {string, ...}}`: the summary panel's lines.
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); overwritten on each summary, never cleared
-- **Writers:** `ShowSummary` timer (`Tests/Tests.lua:216-217`)
+- **Writers:** `ShowSummary` timer (`Tests/Tests.lua:277-278`)
 - **Readers:** not found (nothing in the worktree outside `analysis/` reads `RequestSummary`; the only other hit is the library's own test addon writing its own copy, `Libs/Krowi_Options/Tests/Krowi_OptionsTests/Tests/Runner.lua:188`)
 - **Flags:** LEAK (saved state that is never read: dead data) ; UNCLEAR (Hypothesis: it was the answer half of the retired Request-GameTests.ps1 handshake, paired with the retired `TestRequest` of TEST-M01, and outlived its reader)
 
 ### TEST-012 KrowiAF_DebugTable.Tests.DebugSwitchedByRun
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:321`
+- **Location:** `Tests/Tests.lua:382`
 - **Clients:** Retail, Classic
 - **Shape:** `true` or nil: a `/kaftest run` turned debug mode (`advanced.debugInfo`) on and has not reached its summary yet.
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); set at run start, cleared at the summary or at the next login/reload
-- **Writers:** `StartRun` sets it (`Tests/Tests.lua:321`); `RunEntries` summary callback clears it (`Tests/Tests.lua:254`); login handler clears it (`Tests/Tests.lua:552`)
-- **Readers:** login handler (`Tests/Tests.lua:551`)
+- **Writers:** `StartRun` sets it (`Tests/Tests.lua:382`); `RunEntries` summary callback clears it (`Tests/Tests.lua:315`); login handler clears it (`Tests/Tests.lua:614`)
+- **Readers:** login handler (`Tests/Tests.lua:613`)
 - **Flags:** none
-- **Notes:** a persisted undo journal for one setting: if the run never finishes (an error in a timer) the next login puts `advanced.debugInfo` back to false (`Tests/Tests.lua:550-555`). It is skipped while a matrix plan is pending, because the login handler returns early (`Tests/Tests.lua:545-549`). `/kaftest matrix` does not set it (`Tests/Tests.lua:404-411`); the matrix keeps its own `DebugSwitched` in the plan.
+- **Notes:** a persisted undo journal for one setting: if the run never finishes (an error in a timer) the next login puts `advanced.debugInfo` back to false (`Tests/Tests.lua:612-617`). It is skipped while a matrix plan is pending, because the login handler returns early (`Tests/Tests.lua:607-611`). `/kaftest matrix` does not set it (`Tests/Tests.lua:465-472`); the matrix keeps its own `DebugSwitched` in the plan.
 
 ### TEST-013 tests.Probes
 - **Category:** STATIC
-- **Location:** `Tests/Tests.lua:340`
+- **Location:** `Tests/Tests.lua:401`
 - **Clients:** Retail, Classic
 - **Shape:** `{scheduler = true, sources = true, pictures = true}`: game-only probes left out of `/kaftest matrix`.
 - **Default:** as listed
 - **Lifetime:** static
 - **Writers:** not found (set once)
-- **Readers:** `MatrixSuites` (`Tests/Tests.lua:345`)
+- **Readers:** `MatrixSuites` (`Tests/Tests.lua:406`)
 - **Flags:** none
 
 ### TEST-014 KrowiAF_DebugTable.Tests.Matrix.Pending
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:397-428`
+- **Location:** `Tests/Tests.lua:458-489`
 - **Clients:** Retail, Classic
 - **Shape:** the `/kaftest matrix` plan, carried across the reloads between steps.
   ```
   {
     Steps = { {Name = "all-on"|"all-off"|"<Feature>-alone",
                Switches = { [featureName] = boolean },
-               SkipIdleMinute = true?}, ... },     -- MatrixSteps (Tests/Tests.lua:353-379)
+               SkipIdleMinute = true?}, ... },     -- MatrixSteps (Tests/Tests.lua:414-440)
     Suites = { suiteName, ... },                   -- every suite but Probes, FirstDraw ones first
     Index = number,                                -- current step, 1-based
     Restore = { [featureName] = boolean },         -- switches before the plan
@@ -216,14 +216,14 @@
   ```
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account; scoped to `Character`), from `/kaftest matrix` until the last step, `/kaftest matrix stop` or a drop
-- **Writers:** `StartMatrix` (`Tests/Tests.lua:416-422`); `Report` adds counts to `Results[Index]` (`Tests/Tests.lua:112-116`); `RunMatrixStep` (`Tests/Tests.lua:471,477-479,497`); `DropMatrix` (`Tests/Tests.lua:436`)
-- **Readers:** `StartMatrix` (`Tests/Tests.lua:399`), `StopMatrix` (`Tests/Tests.lua:441`), `RunMatrixStep` (`Tests/Tests.lua:455-503`), login handler (`Tests/Tests.lua:544-548`)
+- **Writers:** `StartMatrix` (`Tests/Tests.lua:477-483`); `Report` adds counts to `Results[Index]` (`Tests/Tests.lua:110-114`); `RunMatrixStep` (`Tests/Tests.lua:532,538-540,558`); `DropMatrix` (`Tests/Tests.lua:497`)
+- **Readers:** `StartMatrix` (`Tests/Tests.lua:460`), `StopMatrix` (`Tests/Tests.lua:502`), `RunMatrixStep` (`Tests/Tests.lua:516-564`), login handler (`Tests/Tests.lua:605-610`)
 - **Flags:** none
-- **Notes:** each step writes the feature switches through `addon.Features.SetSwitch` (`Tests/Tests.lua:381-385`, `Features.lua:462-467`), that is, into the player's current options profile; they take effect after a reload. A plan whose step began but never finished (`Running == Index`) is dropped on the next login, as is a plan found in combat or with debug mode off (`Tests/Tests.lua:463-470`). On another character it waits and prints a line at every login (`Tests/Tests.lua:459-462`). A crash writes no saved variables, so a step can run twice (`Tests/Tests.lua:451`).
+- **Notes:** each step writes the feature switches through `addon.Features.SetSwitch` (`Tests/Tests.lua:442-446`, `Features.lua:462-467`), that is, into the player's current options profile; they take effect after a reload. A plan whose step began but never finished (`Running == Index`) is dropped on the next login, as is a plan found in combat or with debug mode off (`Tests/Tests.lua:524-531`). On another character it waits and prints a line at every login (`Tests/Tests.lua:520-523`). A crash writes no saved variables, so a step can run twice (`Tests/Tests.lua:512`).
 
 ### TEST-015 KrowiAF_DebugTable.Tests.Matrix.Last
 - **Category:** PERSISTED
-- **Location:** `Tests/Tests.lua:485-496`
+- **Location:** `Tests/Tests.lua:546-557`
 - **Clients:** Retail, Classic
 - **Shape:** the record of the last completed matrix.
   ```
@@ -235,74 +235,74 @@
   ```
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); replaced by each completed matrix
-- **Writers:** `RunMatrixStep` (`Tests/Tests.lua:496`)
+- **Writers:** `RunMatrixStep` (`Tests/Tests.lua:557`)
 - **Readers:** not found in the shipped tree (repo tool `.claude/tools/headless/read-runs.lua:40-41`, called from `.claude/release-gate.ps1:110`)
 - **Flags:** none
-- **Notes:** `Matrix = Matrix or {}` creates the container (`Tests/Tests.lua:421`).
+- **Notes:** `Matrix = Matrix or {}` creates the container (`Tests/Tests.lua:482`).
 
 ### TEST-016 KrowiAF_DebugTable.Tests.RunOnLogin
 - **Category:** SETTING
-- **Location:** `Tests/Tests.lua:516-525`
+- **Location:** `Tests/Tests.lua:577-586`
 - **Clients:** Retail, Classic
 - **Shape:** a suite name (string) or nil. Set with `/kaftest login <suite>`, cleared with `/kaftest login`, `/kaftest login off`.
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable.Tests`, account)
-- **Writers:** slash handler (`Tests/Tests.lua:518,521`)
-- **Readers:** login handler (`Tests/Tests.lua:556-562`)
+- **Writers:** slash handler (`Tests/Tests.lua:579,582`)
+- **Readers:** login handler (`Tests/Tests.lua:618-624`)
 - **Flags:** none
-- **Notes:** the write has no debug-mode gate. The login run then calls `tests.Run(name, loginWait)` 5 s after each login/reload, which refuses with "enable debug mode first" while debug mode is off (`Tests/Tests.lua:145-147`), so a player who typed it gets that chat line on every login until `/kaftest login off`. Skipped while a matrix plan is pending (`Tests/Tests.lua:545-549`).
+- **Notes:** the write has no debug-mode gate. The login run then calls `tests.Run(name, loginWait)` 5 s after each login/reload, which refuses with "enable debug mode first" while debug mode is off (`Tests/Tests.lua:159-161`), so a player who typed it gets that chat line on every login until `/kaftest login off`. Skipped while a matrix plan is pending (`Tests/Tests.lua:607-611`).
 
 ### TEST-017 /kaftest slash command
 - **Category:** EXTERNAL
-- **Location:** `Tests/Tests.lua:505-531`
+- **Location:** `Tests/Tests.lua:566-592`
 - **Clients:** Retail, Classic
 - **Shape:** `SLASH_KAFTEST1 = "/kaftest"`, `SlashCmdList.KAFTEST`. Sub-commands:
-  - `/kaftest <suite> [what]`: `tests.Run(suite, nil, nil, nil, what)` (`Tests/Tests.lua:526-527`)
-  - `/kaftest run <entry>[, <entry> ...]`: `StartRun` (`Tests/Tests.lua:508-509`, `305-331`)
-  - `/kaftest matrix` / `/kaftest matrix stop` (`Tests/Tests.lua:510-515`)
+  - `/kaftest <suite> [what]`: `tests.Run(suite, nil, nil, nil, what)` (`Tests/Tests.lua:587-588`)
+  - `/kaftest run <entry>[, <entry> ...]`: `StartRun` (`Tests/Tests.lua:569-570`, `305-331`)
+  - `/kaftest matrix` / `/kaftest matrix stop` (`Tests/Tests.lua:571-576`)
   - `/kaftest login <suite|off>` (TEST-016)
-  - no argument: usage line with the suite list (`Tests/Tests.lua:529`)
+  - no argument: usage line with the suite list (`Tests/Tests.lua:590`)
 - **Default:** registered at file load for every player
 - **Lifetime:** session
-- **Writers:** `Tests/Tests.lua:505-506`
+- **Writers:** `Tests/Tests.lua:566-567`
 - **Readers:** the game's slash dispatcher
 - **Flags:** none
-- **Notes:** gates: a single suite needs debug mode and no combat (`Tests/Tests.lua:141-148`); `run` and `matrix` need debug mode or the kit's marker `KrowiGameInput`, in which case they switch debug mode on themselves (`Tests/Tests.lua:313-324`, `404-411`). Suites also call other addon slash handlers directly: `SlashCmdList.KAF("")` (`Tests/Options.lua:1237`) and `SlashCmdList.KAFTIMELINE()` (`Tests/Timeline.lua:372,1123`).
+- **Notes:** gates: a single suite needs debug mode and no combat (`Tests/Tests.lua:155-162`); `run` and `matrix` need debug mode or the kit's marker `KrowiGameInput`, in which case they switch debug mode on themselves (`Tests/Tests.lua:374-385`, `404-411`). Suites also call other addon slash handlers directly: `SlashCmdList.KAF("")` (`Tests/Options.lua:1237`) and `SlashCmdList.KAFTIMELINE()` (`Tests/Timeline.lua:380,1144`).
 
 ### TEST-018 loginFrame (PLAYER_ENTERING_WORLD)
 - **Category:** EXTERNAL
-- **Location:** `Tests/Tests.lua:533-563`
+- **Location:** `Tests/Tests.lua:594-625`
 - **Clients:** Retail, Classic
-- **Shape:** an unnamed frame registered for `PLAYER_ENTERING_WORLD` (`Tests/Tests.lua:534`); acts only when `isLogin or isReload`. In order: drops the retired `KrowiAF_DebugTable.TestRequest` (TEST-M01); with a pending matrix plan sets `keep` and schedules `RunMatrixStep` after 5 s and returns; else undoes a debug switch left by an unfinished run (TEST-M02); else schedules the `RunOnLogin` suite after 5 s.
+- **Shape:** an unnamed frame registered for `PLAYER_ENTERING_WORLD` (`Tests/Tests.lua:595`); acts only when `isLogin or isReload`. In order: drops the retired `KrowiAF_DebugTable.TestRequest` (TEST-M01); with a pending matrix plan sets `keep` and schedules `RunMatrixStep` after 5 s and returns; else undoes a debug switch left by an unfinished run (TEST-M02); else schedules the `RunOnLogin` suite after 5 s.
 - **Default:** registered at file load, for every player
 - **Lifetime:** session
-- **Writers:** `Tests/Tests.lua:533-535`
+- **Writers:** `Tests/Tests.lua:594-596`
 - **Readers:** the game's event dispatch
 - **Flags:** none
-- **Notes:** for a player who never ran a test, every branch is a read of a nil table and nothing is created (`Tests/Tests.lua:540,544,551,556`).
+- **Notes:** for a player who never ran a test, every branch is a read of a nil table and nothing is created (`Tests/Tests.lua:601,605,613,618`).
 
 ### TEST-019 KrowiGameInput handshake
 - **Category:** EXTERNAL
-- **Location:** `Tests/Tests.lua:223-225`, `Tests/Tests.lua:314`, `Tests/Tests.lua:327-329`, `Tests/Tests.lua:391-393`, `Tests/Tests.lua:423-425`
+- **Location:** `Tests/Tests.lua:284-286`, `Tests/Tests.lua:375`, `Tests/Tests.lua:388-390`, `Tests/Tests.lua:452-454`, `Tests/Tests.lua:484-486`
 - **Clients:** Retail, Classic
 - **Shape:** a global table owned by Krowi_ClaudeKit's marker addon (dev only, not in this repo). Fields used:
-  - `KrowiGameInput.Done()`: the run is done or a matrix step is set (`Tests/Tests.lua:224,392`)
-  - `KrowiGameInput.Clear()`: drop an old done or a served request (`Tests/Tests.lua:328,424`; `Tests/Options.lua:1310`; `Tests/Timeline.lua:1107`; `Tests/Pictures.lua:1110,1117`)
-  - `KrowiGameInput.ClickAt(frame, x, y) -> boolean`: a real click (`Tests/Options.lua:944`; `Tests/Timeline.lua:1063`)
-  - `KrowiGameInput.HoverAt(frame, x, y) -> boolean` (`Tests/Options.lua:994`; `Tests/Pictures.lua:770`)
-  - `KrowiGameInput.PressKey(key)`: a real key press, "M" to open the world map (`Tests/Pictures.lua:766-768`)
-  - its presence alone: lets `/kaftest run` and `/kaftest matrix` turn debug mode on (`Tests/Tests.lua:314,405`)
+  - `KrowiGameInput.Done()`: the run is done or a matrix step is set (`Tests/Tests.lua:285,453`)
+  - `KrowiGameInput.Clear()`: drop an old done or a served request (`Tests/Tests.lua:389,485`; `Tests/Options.lua:1310`; `Tests/Timeline.lua:1128`; `Tests/Pictures.lua:1110,1117`)
+  - `KrowiGameInput.ClickAt(frame, x, y) -> boolean`: a real click (`Tests/Options.lua:944`; `Tests/Timeline.lua:1084`)
+  - `KrowiGameInput.HoverAt(frame, x, y) -> boolean` (`Tests/Options.lua:994`; `Tests/Pictures.lua:771`)
+  - `KrowiGameInput.PressKey(key)`: a real key press, "M" to open the world map (`Tests/Pictures.lua:767-769`)
+  - its presence alone: lets `/kaftest run` and `/kaftest matrix` turn debug mode on (`Tests/Tests.lua:375,466`)
 - **Default:** nil for players (the marker addon is not shipped)
 - **Lifetime:** session (owned by the other addon)
 - **Writers:** not found in this repo
-- **Readers:** the lines above; step `Hover(kit)` callbacks in Options, Timeline, Pictures (`Tests/Options.lua:1403-1404`, `Tests/Timeline.lua:1374-1375`, `Tests/Pictures.lua:1129-1130`)
+- **Readers:** the lines above; step `Hover(kit)` callbacks in Options, Timeline, Pictures (`Tests/Options.lua:1403-1404`, `Tests/Timeline.lua:1398-1399`, `Tests/Pictures.lua:1129-1130`)
 - **Flags:** none
 
 ### TEST-020 Step-runner state machines (live, runToken, steps, settle/afterShot/mouseWait)
 - **Category:** RUNTIME
-- **Location:** `Tests/Options.lua:691-699`, `Tests/PopUps.lua:830-834`, `Tests/Tracking.lua:171-177`, `Tests/Timeline.lua:1005-1012`, `Tests/Pictures.lua:12-26`
-- **Clients:** Retail, Classic (Timeline steps with `RetailOnly` are skipped on Classic, `Tests/Timeline.lua:1392-1395`)
-- **Shape:** each async suite with game steps keeps one `live` table for the run in progress and a `runToken` counter. `After(seconds, func)` wraps `C_Timer.After` and drops the callback when `live` is gone or the token changed (`Tests/Options.lua:710-717` and the same in each file: `Tests/PopUps.lua:845-851`, `Tests/Tracking.lua:221-227`, `Tests/Timeline.lua:1023-1029`, `Tests/Pictures.lua:42-48`). Per step: `Run` -> optional `Mouse` poll every 0.25 s for up to 30 s, asking `KrowiGameInput` via `Hover` -> `Check` -> `Screenshot()` -> next step. Combat (`PLAYER_REGEN_DISABLED`) stops the run; Options, Tracking and Timeline then wait for `PLAYER_REGEN_ENABLED` to restore.
+- **Location:** `Tests/Options.lua:691-699`, `Tests/PopUps.lua:830-834`, `Tests/Tracking.lua:171-177`, `Tests/Timeline.lua:1026-1033`, `Tests/Pictures.lua:12-26`
+- **Clients:** Retail, Classic (Timeline steps with `RetailOnly` are skipped on Classic, `Tests/Timeline.lua:1416-1419`)
+- **Shape:** each async suite with game steps keeps one `live` table for the run in progress and a `runToken` counter. `After(seconds, func)` wraps `C_Timer.After` and drops the callback when `live` is gone or the token changed (`Tests/Options.lua:710-717` and the same in each file: `Tests/PopUps.lua:845-851`, `Tests/Tracking.lua:221-227`, `Tests/Timeline.lua:1044-1050`, `Tests/Pictures.lua:42-48`). Per step: `Run` -> optional `Mouse` poll every 0.25 s for up to 30 s, asking `KrowiGameInput` via `Hover` -> `Check` -> `Screenshot()` -> next step. Combat (`PLAYER_REGEN_DISABLED`) stops the run; Options, Tracking and Timeline then wait for `PLAYER_REGEN_ENABLED` to restore.
   ```
   live = {
     Results, Observations = tables,  Finish = done callback,
@@ -314,20 +314,20 @@
     -- Pictures: Steps, Run (TEST-038 element), DebugEnabled, WindowWasShown, Scene, Look, SceneMenu, PopoutsBefore, CalendarMonth, FadedSideButtons
   }
   ```
-  Timings: Options settle 1, afterShot 1, mouseWait 30, poll 0.25, clickHold 1 (`Tests/Options.lua:691-694`); PopUps 1/1 (`Tests/PopUps.lua:830-831`); Tracking 1.5/1 (`Tests/Tracking.lua:171-172`); Timeline 1/1/30/0.25/1 (`Tests/Timeline.lua:1005-1007`); Pictures settle 1.5, afterShot 1.5, mouseWait 30, poll 0.25 (`Tests/Pictures.lua:12-17`).
+  Timings: Options settle 1, afterShot 1, mouseWait 30, poll 0.25, clickHold 1 (`Tests/Options.lua:691-694`); PopUps 1/1 (`Tests/PopUps.lua:830-831`); Tracking 1.5/1 (`Tests/Tracking.lua:171-172`); Timeline 1/1/30/0.25/1 (`Tests/Timeline.lua:1026-1028`); Pictures settle 1.5, afterShot 1.5, mouseWait 30, poll 0.25 (`Tests/Pictures.lua:12-17`).
 - **Default:** `live` nil, `runToken` 0
 - **Lifetime:** session; one run at a time (each Ready check refuses while `live` is set, e.g. `Tests/Options.lua:1488-1490`)
-- **Writers:** each suite's `Suites.<name>` entry and `RunStep`/`Finish`/`Stop` (`Tests/Options.lua:1315-1455,1562-1569`; `Tests/PopUps.lua:897-949,995-1000`; `Tests/Tracking.lua:430-513,554`; `Tests/Timeline.lua:1298-1422,1479`; `Tests/Pictures.lua:959-978,1137-1186,1269-1283`)
+- **Writers:** each suite's `Suites.<name>` entry and `RunStep`/`Finish`/`Stop` (`Tests/Options.lua:1315-1455,1562-1569`; `Tests/PopUps.lua:897-949,995-1000`; `Tests/Tracking.lua:430-513,554`; `Tests/Timeline.lua:1322-1446,1503`; `Tests/Pictures.lua:959-978,1137-1186,1269-1283`)
 - **Readers:** same functions
 - **Flags:** none
 - **Notes:** everything the runners put back at `Finish` is held only in `live`, in memory; a `/reload` or logout mid-run loses it (see TEST-021, 026, 033, 034, 035). Pictures is the only runner that journals its setting changes in the saved variables (TEST-039).
 
 ### TEST-021 Step-runner banners and their event handlers
 - **Category:** UI
-- **Location:** `Tests/Options.lua:1457-1485`, `Tests/PopUps.lua:951-973`, `Tests/Tracking.lua:515-537`, `Tests/Timeline.lua:1424-1452`, `Tests/Pictures.lua:1188-1234`, `Tests/Plugins.lua:308-322`
+- **Location:** `Tests/Options.lua:1457-1485`, `Tests/PopUps.lua:951-973`, `Tests/Tracking.lua:515-537`, `Tests/Timeline.lua:1448-1476`, `Tests/Pictures.lua:1188-1234`, `Tests/Plugins.lua:308-322`
 - **Clients:** Retail, Classic
 - **Shape:** an unnamed frame per suite on `UIParent`, strata `DIALOG`, 620x26 (Pictures 720x26), black 0.85 background, `GameFontHighlight` text "Krowi's Achievement Filter test n/N: <step>". Places: Options above the options window (`Tests/Options.lua:1443-1444`), PopUps `TOP` 0,-120, Tracking above `AchievementFrame` (`Tests/Tracking.lua:564-565`), Timeline `TOP` 0,-8, Pictures `TOP` 0,-4, Plugins `TOP` 0,-40. Pictures adds `backdrop` (full-screen black/pink, strata BACKGROUND), `mask` (FULLSCREEN, four black side textures), `centre` (1x1 at CENTER) (`Tests/Pictures.lua:1188-1211`).
-  Events registered while a run is live: `SCREENSHOT_FAILED` (marks `live.Shot.Failed`), `PLAYER_REGEN_DISABLED` (stop), `PLAYER_REGEN_ENABLED` (restore after combat; Options, Tracking, Timeline), `GLOBAL_MOUSE_UP` (click landed; Options, Timeline): `Tests/Options.lua:1348`, `Tests/Options.lua:1573-1574`, `Tests/Options.lua:985`; `Tests/PopUps.lua:1012-1013`; `Tests/Tracking.lua:471`, `Tests/Tracking.lua:566-567`; `Tests/Timeline.lua:1102`, `Tests/Timeline.lua:1335`, `Tests/Timeline.lua:1483-1484`; `Tests/Pictures.lua:1307-1308`.
+  Events registered while a run is live: `SCREENSHOT_FAILED` (marks `live.Shot.Failed`), `PLAYER_REGEN_DISABLED` (stop), `PLAYER_REGEN_ENABLED` (restore after combat; Options, Tracking, Timeline), `GLOBAL_MOUSE_UP` (click landed; Options, Timeline): `Tests/Options.lua:1348`, `Tests/Options.lua:1573-1574`, `Tests/Options.lua:985`; `Tests/PopUps.lua:1012-1013`; `Tests/Tracking.lua:471`, `Tests/Tracking.lua:566-567`; `Tests/Timeline.lua:1123`, `Tests/Timeline.lua:1359`, `Tests/Timeline.lua:1507-1508`; `Tests/Pictures.lua:1307-1308`.
 - **Default:** nil; created lazily on the first run of the suite
 - **Lifetime:** session; positions not persisted; events unregistered at `Finish`
 - **Writers:** each `CreateBanner`/`CreateFrames`/`SetBanner`
@@ -337,15 +337,15 @@
 
 ### TEST-022 testGuid and the Data Manager import round trip
 - **Category:** RUNTIME
-- **Location:** `Tests/DataManager.lua:10`, `Tests/DataManager.lua:81-126`
-- **Clients:** Retail, Classic (`log-read-only` scenario Retail only, `Tests/DataManager.lua:21,204-207`)
-- **Shape:** `testGuid = "Player-0-KAFTEST"`; a made-up character named "KAF Test" on realm "Test", copied from the player's own `CharacterList` entry, with one earned and one unearned non-account-wide achievement (`Tests/DataManager.lua:63-79,95-103`), encoded and imported through `addon.DataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:96-136`). Before the import it saves `CharacterList[testGuid]`, a deep copy of `KrowiAF_Achievements.Completed[earnedId]` and of `NotCompleted[unearnedId]`; after it puts all three back (`Tests/DataManager.lua:90-94,119-122`).
+- **Location:** `Tests/DataManager.lua:10`, `Tests/DataManager.lua:81-129`
+- **Clients:** Retail, Classic (`log-read-only` scenario Retail only, `Tests/DataManager.lua:21,207-210`)
+- **Shape:** `testGuid = "Player-0-KAFTEST"`; a made-up character named "KAF Test" on realm "Test", copied from the player's own `CharacterList` entry, with one earned and one unearned non-account-wide achievement (`Tests/DataManager.lua:63-79,96-104`), encoded and imported through `addon.DataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:112-145`). Before the import it saves `CharacterList[testGuid]`, a deep copy of `KrowiAF_Achievements.Completed[earnedId]` and of `NotCompleted[unearnedId]`; after it puts all three back (`Tests/DataManager.lua:90-95,122-125`).
 - **Default:** none
-- **Lifetime:** synchronous within one call; the import itself is `pcall`-protected (`Tests/DataManager.lua:106`)
+- **Lifetime:** synchronous within one call; the import itself is `pcall`-protected (`Tests/DataManager.lua:107`)
 - **Writers:** `observe.ImportRoundtrip` writes `KrowiAF_SavedData.CharacterList[testGuid]`, `KrowiAF_Achievements.Completed[earnedId]` (`EarnedBy[testGuid]`, `FirstCompletedOn` via `Data/SavedData/AchievementData.lua:37-53`), `KrowiAF_Achievements.NotCompleted[unearnedId][testGuid]` (`Data/SavedData/AchievementData.lua:70-83`), then restores them
-- **Readers:** the same function's checks (`Tests/DataManager.lua:110-117`)
+- **Readers:** the same function's checks (`Tests/DataManager.lua:111-120`)
 - **Flags:** none
-- **Notes:** the restore assigns the deep copies, so `Completed[earnedId]` and `NotCompleted[unearnedId]` become new table objects. Everything runs in one call, so no reload can land between the write and the restore. The text window used is `addon.Gui.TextFrame:Get("Data Manager test")`; the step refuses while `KrowiAF_TextFrame` is shown (`Tests/DataManager.lua:35-42`). The Retail-only `log-read-only` scenario (`observe.LogReadOnly`, `Tests/DataManager.lua:133-162`) opens the first Data Manager log read-only in the text window, inserts a letter, then Enter, waiting `settle = 0.2` s after each through `C_Timer.After` (`Tests/DataManager.lua:130`, `Tests/DataManager.lua:155`, `Tests/DataManager.lua:158`), and hides the window (`Tests/DataManager.lua:144-149`). Unlike the step runners' `After` (TEST-020) these two timers check no `live` table or run token.
+- **Notes:** the restore assigns the deep copies, so `Completed[earnedId]` and `NotCompleted[unearnedId]` become new table objects. Everything runs in one call, so no reload can land between the write and the restore. The text window used is `addon.Gui.TextFrame:Get("Data Manager test")`; the step refuses while `KrowiAF_TextFrame` is shown (`Tests/DataManager.lua:35-42`). The Retail-only `log-read-only` scenario (`observe.LogReadOnly`, `Tests/DataManager.lua:136-165`) opens the first Data Manager log read-only in the text window, inserts a letter, then Enter, waiting `settle = 0.2` s after each through `C_Timer.After` (`Tests/DataManager.lua:133`, `Tests/DataManager.lua:158`, `Tests/DataManager.lua:161`), and hides the window (`Tests/DataManager.lua:147-152`). Unlike the step runners' `After` (TEST-020) these two timers check no `live` table or run token.
 
 ### TEST-023 Escape suite game environment (gameMenuShown, armed, shownByScenario, previewOwner)
 - **Category:** RUNTIME
@@ -372,15 +372,15 @@
 
 ### TEST-025 SpecialCategories fakes and snapshot
 - **Category:** RUNTIME
-- **Location:** `Tests/SpecialCategories.lua:37-38`, `Tests/SpecialCategories.lua:126`, `Tests/SpecialCategories.lua:168-202`, `Tests/SpecialCategories.lua:532-575`
+- **Location:** `Tests/SpecialCategories.lua:37-38`, `Tests/SpecialCategories.lua:126`, `Tests/SpecialCategories.lua:171-203`, `Tests/SpecialCategories.lua:533-576`
 - **Clients:** Retail, Classic
-- **Shape:** `namePrefix = "KAF Test "`, `fakeIds = {A = 999999001, B = 999999002, N = 999999003}`, `holidayFakeId = 999999004` (STATIC). `CreateFakes` makes categories -9990001..-9990003 and three Achievement objects registered into the live `addon.Data.Achievements` (`Tests/SpecialCategories.lua:168-183`). The scenarios watch, exclude and track them through `addon.WatchAchievement`, `addon.ExcludeAchievement`, `addon.TrackingAchievements[id]` (`Tests/SpecialCategories.lua:130-162`), so `KrowiAF_Achievements.Watched[9999990xx]` and `KrowiAF_SavedData.ExcludedAchievements[9999990xx]` are written. `snapshot = {Watched = CopyTable(KrowiAF_Achievements.Watched), Excluded = CopyTable(ExcludedAchievements)?, WatchListSub, ExcludedSub, ExcludedShow, TrackingSub}` (`Tests/SpecialCategories.lua:549-556`).
+- **Shape:** `namePrefix = "KAF Test "`, `fakeIds = {A = 999999001, B = 999999002, N = 999999003}`, `holidayFakeId = 999999004` (STATIC). `CreateFakes` makes categories -9990001..-9990003 and three Achievement objects registered into the live `addon.Data.Achievements` (`Tests/SpecialCategories.lua:171-186`). The scenarios watch, exclude and track them through `addon.WatchAchievement`, `addon.ExcludeAchievement`, `addon.TrackingAchievements[id]` (`Tests/SpecialCategories.lua:130-165`), so `KrowiAF_Achievements.Watched[9999990xx]` and `KrowiAF_SavedData.ExcludedAchievements[9999990xx]` are written. `snapshot = {Watched = CopyTable(KrowiAF_Achievements.Watched), Excluded = CopyTable(ExcludedAchievements)?, WatchListSub, ExcludedSub, ExcludedShow, TrackingSub}` (`Tests/SpecialCategories.lua:550-557`).
 - **Default:** nil
 - **Lifetime:** synchronous within one `/kaftest special` call
-- **Writers:** `CreateFakes`, `ResetFake` (clears the saved entries, `Tests/SpecialCategories.lua:193-202`), `DestroyFakes`, `gameEnv.Setup`/`Teardown`
-- **Readers:** `special.Run` (`Tests/SpecialCategories.lua:491-511`)
+- **Writers:** `CreateFakes`, `ResetFake` (clears the saved entries, `Tests/SpecialCategories.lua:196-203`), `DestroyFakes`, `gameEnv.Setup`/`Teardown`
+- **Readers:** `special.Run` (`Tests/SpecialCategories.lua:492-512`)
 - **Flags:** none
-- **Notes:** `Teardown` assigns the snapshot copies back, replacing the `KrowiAF_Achievements.Watched` and `KrowiAF_SavedData.ExcludedAchievements` table objects (`Tests/SpecialCategories.lua:565-566`). The four layout settings are restored through the real option setters (`Tests/SpecialCategories.lua:567-570`); the Excluded sub-categories setter flips instead of setting, so the suite writes the opposite value first (`Tests/SpecialCategories.lua:578-581`). `Teardown` is not `pcall`-protected (`Tests/SpecialCategories.lua:507-508`), though every scenario inside is. The load scenarios that switch profiles ("Other"/"Default") and replace `addon.LoadState.StillLoading` are SKIPped in game (`Tests/SpecialCategories.lua:671-690,761-766`).
+- **Notes:** `Teardown` assigns the snapshot copies back, replacing the `KrowiAF_Achievements.Watched` and `KrowiAF_SavedData.ExcludedAchievements` table objects (`Tests/SpecialCategories.lua:566-567`). The four layout settings are restored through the real option setters (`Tests/SpecialCategories.lua:568-571`); the Excluded sub-categories setter flips instead of setting, so the suite writes the opposite value first (`Tests/SpecialCategories.lua:579-582`). `Teardown` is not `pcall`-protected (`Tests/SpecialCategories.lua:508-509`), though every scenario inside is. The load scenarios that switch profiles ("Other"/"Default") and replace `addon.LoadState.StillLoading` are SKIPped in game (`Tests/SpecialCategories.lua:672-691,762-767`).
 
 ### TEST-026 Navigation snapshot, test tab frame and history injection
 - **Category:** RUNTIME
@@ -413,10 +413,10 @@
 - **Shape:** `earned.Achievement = 862`, `earned.EventsAchievement = 605` (STATIC). `snapshot = {Shown, Tab, Flags = {AchievementEarnedUpdateSummaryFrameOnNextShow, ...AchievementsFrameOnNextShow}, Tracked = {[id] = IsTracked}, Selected = {[tabName] = SelectedCategory}}` (`Tests/Earned.lua:564-583`). `Count` swaps `addon.Objects.Category.GetAchievementNumbers` and `addon.GetAchievementNumbers` for counters and restores them after a `pcall` (`Tests/Earned.lua:99-120`). `DuringDataLoad` clears `addon.SpecialCategories.CurrentZone` and runs the call through `addon.LoadState.WithSpecialCategoriesNotLoaded` (`Tests/Earned.lua:355-364`).
 - **Default:** nil
 - **Lifetime:** synchronous within one call
-- **Writers:** `gameEnv.Setup`/`Teardown`; `RunScenario` clears both earn flags and `AlwaysVisible` of achievements 862 and 605 before each scenario (`Tests/Earned.lua:487-490`); `addon.MarkEarnedInWindow` (`Data/AchievementCache.lua:248-265`)
+- **Writers:** `gameEnv.Setup`/`Teardown`; `RunScenario` clears both earn flags and `AlwaysVisible` of achievements 862 and 605 before each scenario (`Tests/Earned.lua:487-490`); `addon.MarkEarnedInWindow` (`Data/AchievementCache.lua:267-284`)
 - **Readers:** `earned.Run`
 - **Flags:** none
-- **Notes:** `AlwaysVisible` on 862 and 605 is cleared and never restored (`Tests/Earned.lua:488-490`). The earned steps mark these achievements earned in the window without the player earning them; only runtime flags change, the saved data is untouched (`Data/AchievementCache.lua:248-265`).
+- **Notes:** `AlwaysVisible` on 862 and 605 is cleared and never restored (`Tests/Earned.lua:488-490`). The earned steps mark these achievements earned in the window without the player earning them; only runtime flags change, the saved data is untouched (`Data/AchievementCache.lua:267-284`).
 
 ### TEST-029 Filters suite fakes, WithValues and WithFakes
 - **Category:** RUNTIME
@@ -464,7 +464,7 @@
 - **Writers:** `ObserveIdleMinute`, `Suites.memory`
 - **Readers:** `Ready.memory` (`Tests/Memory.lua:469-477`)
 - **Flags:** none
-- **Notes:** the suite runs `collectgarbage("collect")` (a short freeze) and calls the live jobs many times against the real state (`Tests/Memory.lua:253-310`): `probe.SweepOnce` (`TaintDiagnostics.lua:200-202`), `memory.RefreshEvents`, `EventScheduler.OnSchedulerUpdate`, `EventScheduler.ReadForTest`, and `EventObserver.RunOnce` (`Tests/Memory.lua:275-276`, scenario `observer-run` at `Tests/Memory.lua:56`, Retail). The observer's store is `KrowiAF_SavedData.EventObservations` unless a test model is set (`Features/EventReminders/Data/EventObserver.lua:29-37`), so in game this job can write learned observations exactly as the feature's own 300 s run does. Two jobs open and close the event timeline once, as the player would (`Tests/Memory.lua:245-251`). A matrix single-feature step skips the minute (`Tests/Memory.lua:484-488`).
+- **Notes:** the suite runs `collectgarbage("collect")` (a short freeze) and calls the live jobs many times against the real state (`Tests/Memory.lua:253-310`): `probe.SweepOnce` (`TaintDiagnostics.lua:198-200`), `memory.RefreshEvents`, `EventScheduler.OnSchedulerUpdate`, `EventScheduler.ReadForTest`, and `EventObserver.RunOnce` (`Tests/Memory.lua:275-276`, scenario `observer-run` at `Tests/Memory.lua:56`, Retail). The observer's store is `KrowiAF_SavedData.EventObservations` unless a test model is set (`Features/EventReminders/Data/EventObserver.lua:31-38`), so in game this job can write learned observations exactly as the feature's own 300 s run does. Two jobs open and close the event timeline once, as the player would (`Tests/Memory.lua:245-251`). A matrix single-feature step skips the minute (`Tests/Memory.lua:484-488`).
 
 ### TEST-033 Tracking: the player's tracked achievements
 - **Category:** EXTERNAL
@@ -480,15 +480,15 @@
 
 ### TEST-034 Timeline models, Snapshot and Restore
 - **Category:** RUNTIME
-- **Location:** `Tests/Timeline.lua:43-54`, `Tests/Timeline.lua:138-183`, `Tests/Timeline.lua:385-402`, `Tests/Timeline.lua:930-985`, `Tests/Timeline.lua:1479`
+- **Location:** `Tests/Timeline.lua:43-54`, `Tests/Timeline.lua:146-191`, `Tests/Timeline.lua:393-410`, `Tests/Timeline.lua:951-1006`, `Tests/Timeline.lua:1503`
 - **Clients:** Retail, Classic (most scenarios Retail only)
-- **Shape:** STATIC model values: `now = 1800000100`, `europe = 3`, `untilReset = 417500`, `otherPoi = 99001`, `otherName = "Test Rift: Northern Shore"`, `poiNames`, `leftOut`, `fixedLanes`, `windowKeys` (the six `eventReminders.timeline.*` keys offsetX, offsetY, width, height, showUntracked, hideCompleted). Model sources `timelineSource`, `schedulesSource`, `schedulerSource` (its `GetScheduledEvents` returns `addon.Tests.Events.Fixture()` plus four occurrences of poi 99001) are injected into the live feature through `Timeline.UseSourceForTest`, `EventSchedules.UseSourceForTest`, `EventScheduler.UseSourceForTest` (`Tests/Timeline.lua:178-183`); mutable model state `shiftDown`, `clockOffset`, `onIsland`, `bossUp`, `othersListed`. `Snapshot()` = `{Settings = {[windowKey] = value}, Shown, Entries = {{trackKey, eventId, value}, ...}}` for every event of every type (`Tests/Timeline.lua:930-942`).
+- **Shape:** STATIC model values: `now = 1800000100`, `europe = 3`, `untilReset = 417500`, `otherPoi = 99001`, `otherName = "Test Rift: Northern Shore"`, `poiNames`, `leftOut`, `fixedLanes`, `windowKeys` (the six `eventReminders.timeline.*` keys offsetX, offsetY, width, height, showUntracked, hideCompleted). Model sources `timelineSource`, `schedulesSource`, `schedulerSource` (its `GetScheduledEvents` returns `addon.Tests.Events.Fixture()` plus four occurrences of poi 99001) are injected into the live feature through `Timeline.UseSourceForTest`, `EventSchedules.UseSourceForTest`, `EventScheduler.UseSourceForTest` (`Tests/Timeline.lua:186-191`); mutable model state `shiftDown`, `clockOffset`, `onIsland`, `bossUp`, `othersListed`. `Snapshot()` = `{Settings = {[windowKey] = value}, Shown, Entries = {{trackKey, eventId, value}, ...}}` for every event of every type (`Tests/Timeline.lua:951-963`).
 - **Default:** nil
-- **Lifetime:** the scenarios: synchronous, restored after a `pcall` (`Tests/Timeline.lua:967-985`); the live steps: `live.Saved`, restored at `Finish` (in memory)
-- **Writers:** `Prepare` (sets showUntracked/hideCompleted off, every lane's event toggles on, `Tests/Timeline.lua:385-402`); scenario kinds set offsets/size (`Tests/Timeline.lua:863-866`), toggles (`Tests/Timeline.lua:829-830`), event entries (`Tests/Timeline.lua:204,473`); step `untracked-click` sets showUntracked off and Siege's lane untracked (`Tests/Timeline.lua:1218-1220`); `Restore` (`Tests/Timeline.lua:944-962`)
-- **Readers:** `timelineTests.Run`, `Finish` (`Tests/Timeline.lua:1308`)
+- **Lifetime:** the scenarios: synchronous, restored after a `pcall` (`Tests/Timeline.lua:988-1006`); the live steps: `live.Saved`, restored at `Finish` (in memory)
+- **Writers:** `Prepare` (sets showUntracked/hideCompleted off, every lane's event toggles on, `Tests/Timeline.lua:393-410`); scenario kinds set offsets/size (`Tests/Timeline.lua:871-874`), toggles (`Tests/Timeline.lua:837-838`), event entries (`Tests/Timeline.lua:212,481`); step `untracked-click` sets showUntracked off and Siege's lane untracked (`Tests/Timeline.lua:1239-1244`); `Restore` (`Tests/Timeline.lua:965-983`)
+- **Readers:** `timelineTests.Run`, `Finish` (`Tests/Timeline.lua:1332`)
 - **Flags:** none
-- **Notes:** `describe.Pins` swaps `addon.Gui.Guide.Waypoint.GetCurrentActions` for a recorder inside a `pcall` (`Tests/Timeline.lua:535-575`). Tracking entries are written through `addon.Settings.SetEntry` to `eventReminders.calendarEvents`, `.widgetEvents` or `.worldEvents` by event type (`Tests/Timeline.lua:191-207`). A `/reload` during the live steps leaves those settings as the step set them.
+- **Notes:** `describe.Pins` swaps `addon.Gui.Guide.Waypoint.GetCurrentActions` for a recorder inside a `pcall` (`Tests/Timeline.lua:543-583`). Tracking entries are written through `addon.Settings.SetEntry` to `eventReminders.calendarEvents`, `.widgetEvents` or `.worldEvents` by event type (`Tests/Timeline.lua:199-215`). A `/reload` during the live steps leaves those settings as the step set them.
 
 ### TEST-035 PopUps: details snapshot, alert caps and option nudges
 - **Category:** RUNTIME
@@ -504,15 +504,15 @@
 
 ### TEST-036 Events and Schedules: forced toggles, fixture and chat-pass records
 - **Category:** RUNTIME
-- **Location:** `Tests/Events.lua:65-68`, `Tests/Events.lua:143`, `Tests/Events.lua:407-421`, `Tests/Events.lua:470-515`, `Tests/Events.lua:524-567`, `Tests/Events.lua:686-763`, `Tests/Schedules.lua:599-664`
-- **Clients:** Retail, Classic (world/widget toggles Retail only, `Tests/Events.lua:690`, `Tests/Schedules.lua:601`)
-- **Shape:** `surgeOrder = {8938, 8936, 8939, 8937, 8940}` and the Curse Surge fixture `events.Fixture()` (STATIC, `Tests/Events.lua:65-68,143`). `ForceToggles` saves and forces on `eventReminders.enabled`, `eventReminders.worldEvents[surge pois]`, `eventReminders.widgetEvents[4731]` (`Tests/Events.lua:686-701`); Schedules forces on the world/widget entries of its scenarios (`Tests/Schedules.lua:599-614`). The fixture is loaded into the live scheduler cache (`scheduler.LoadForTest`, `Tests/Events.lua:741`) and the real data reloaded after (`gameEnv.Restore` -> `scheduler.Reset()` + `EnsureData()`, `Tests/Events.lua:783-787`). The date-line scenarios set `eventReminders.dateTimeFormat.startTimeAndEndTime`, `.timeDisplay.line1`, `.line2`, `.compact` and swap `addon.MonthNames`, `addon.WeekdayNames`, `alertSystem.LocalizeDateNames` (`Tests/Events.lua:470-509`). `DescribeChatPasses` writes test events `kaftest-chat-<i>` into `KrowiAF_SavedData.ActiveEventPopUpsShown` / `ActiveEventChatMessagesShown` (creating the tables if missing) and swaps `alertSystem.Print`, then removes its entries and any table it created (`Tests/Events.lua:524-561`).
+- **Location:** `Tests/Events.lua:65-68`, `Tests/Events.lua:143`, `Tests/Events.lua:407-421`, `Tests/Events.lua:470-515`, `Tests/Events.lua:523-558`, `Tests/Events.lua:677-754`, `Tests/Schedules.lua:599-664`
+- **Clients:** Retail, Classic (world/widget toggles Retail only, `Tests/Events.lua:681`, `Tests/Schedules.lua:601`)
+- **Shape:** `surgeOrder = {8938, 8936, 8939, 8937, 8940}` and the Curse Surge fixture `events.Fixture()` (STATIC, `Tests/Events.lua:65-68,143`). `ForceToggles` saves and forces on `eventReminders.enabled`, `eventReminders.worldEvents[surge pois]`, `eventReminders.widgetEvents[4731]` (`Tests/Events.lua:677-692`); Schedules forces on the world/widget entries of its scenarios (`Tests/Schedules.lua:599-614`). The fixture is loaded into the live scheduler cache (`scheduler.LoadForTest`, `Tests/Events.lua:732`) and the real data reloaded after (`gameEnv.Restore` -> `scheduler.Reset()` + `EnsureData()`, `Tests/Events.lua:774-778`). The date-line scenarios set `eventReminders.dateTimeFormat.startTimeAndEndTime`, `.timeDisplay.line1`, `.line2`, `.compact` and swap `addon.MonthNames`, `addon.WeekdayNames`, `alertSystem.LocalizeDateNames` (`Tests/Events.lua:470-509`). `DescribeChatPasses` writes test events `kaftest-chat-<i>` into `KrowiAF_SavedData.ActiveEventPopUpsShown` / `ActiveEventChatMessagesShown` (creating the tables if missing) and swaps `alertSystem.Print`, then removes its entries and any table it created (`Tests/Events.lua:523-551`).
 - **Default:** none
-- **Lifetime:** synchronous; the scenario loop is `pcall`-protected and the toggles restored after it (`Tests/Events.lua:745-758`; `Tests/Schedules.lua:651-662`)
+- **Lifetime:** synchronous; the scenario loop is `pcall`-protected and the toggles restored after it (`Tests/Events.lua:736-749`; `Tests/Schedules.lua:651-662`)
 - **Writers:** as listed
 - **Readers:** the scenarios
 - **Flags:** none
-- **Notes:** `DescribeChatPasses` calls the real `ForgetEndedReminders(now)` (`Tests/Events.lua:548`), which also prunes the player's own ended entries from those two saved tables (`Features/EventReminders/AlertSystem.lua:636-638`): a real, if harmless, change to persisted data. The date-line scenario's setting restore is not `pcall`-protected: the `pcall` covers only the text call (`Tests/Events.lua:497-507`).
+- **Notes:** `DescribeChatPasses` calls the real `ForgetEndedReminders(now)` (`Tests/Events.lua:544`), which also prunes the player's own ended entries from those two saved tables (`Features/EventReminders/AlertSystem.lua:646-648`): a real, if harmless, change to persisted data. The date-line scenario's setting restore is not `pcall`-protected: the `pcall` covers only the text call (`Tests/Events.lua:497-507`).
 
 ### TEST-037 Small swaps: Features, Progress, Tooltip
 - **Category:** RUNTIME
@@ -528,7 +528,7 @@
 
 ### TEST-038 KrowiAF_DebugTable.Pictures
 - **Category:** PERSISTED
-- **Location:** `Tests/Pictures.lua:18`, `Tests/Pictures.lua:877-885`, `Tests/Pictures.lua:1269-1283`, `Tests/Pictures.lua:1046-1063`, `Tests/Pictures.lua:969`
+- **Location:** `Tests/Pictures.lua:18`, `Tests/Pictures.lua:879-885`, `Tests/Pictures.lua:1269-1283`, `Tests/Pictures.lua:1046-1063`, `Tests/Pictures.lua:969`
 - **Clients:** Retail, Classic
 - **Shape:** the last 5 `/kaftest pictures` runs, oldest first. A run is inserted when it starts and filled in place, so a `/reload` mid-run keeps what it took.
   ```
@@ -542,35 +542,35 @@
       Finished = true? }, ...
   }
   ```
-- **Default:** `{}` on the first run (`Tests/Pictures.lua:879`)
+- **Default:** `{}` on the first run (`Tests/Pictures.lua:880`)
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account); trimmed to `keepRuns = 5` (`Tests/Pictures.lua:18,882-884`)
-- **Writers:** `SaveRun` (`Tests/Pictures.lua:877-885`), `Shoot` (`Tests/Pictures.lua:1046-1047,1062`), `Finish` (`Tests/Pictures.lua:969`)
+- **Writers:** `SaveRun` (`Tests/Pictures.lua:879-885`), `Shoot` (`Tests/Pictures.lua:1046-1047,1062`), `Finish` (`Tests/Pictures.lua:969`)
 - **Readers:** not found in the shipped tree (repo tool `.claude/tools/Make-HelpPictures.ps1`, header lines 7-8)
 - **Flags:** none
 
 ### TEST-039 KrowiAF_DebugTable.PicturesRestore and PicturesRestoreProfile
 - **Category:** PERSISTED
-- **Location:** `Tests/Pictures.lua:357-369`, `Tests/Pictures.lua:837-873`
+- **Location:** `Tests/Pictures.lua:357-370`, `Tests/Pictures.lua:838-875`
 - **Clients:** Retail, Classic
-- **Shape:** an undo journal for the settings the pictures run changes: `PicturesRestore = {[settingKey] = playerValue}` (first value seen per key), `PicturesRestoreProfile = <options profile name>`. Keys written: `achievements.temporarilyObtainableHeaderColors`, `achievements.warbandHeaderColor` (`Tests/Pictures.lua:380-381`), `rewardPreview.defaultWidth`, `rewardPreview.defaultHeight` (set to their declared defaults, `Tests/Pictures.lua:667-668`).
+- **Shape:** an undo journal for the settings the pictures run changes: `PicturesRestore = {[settingKey] = playerValue}` (first value seen per key), `PicturesRestoreProfile = <options profile name>`. Keys written: `achievements.temporarilyObtainableHeaderColors`, `achievements.warbandHeaderColor` (`Tests/Pictures.lua:381-382`), `rewardPreview.defaultWidth`, `rewardPreview.defaultHeight` (set to their declared defaults, `Tests/Pictures.lua:668-669`).
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account; tied to one options profile); cleared when restored
-- **Writers:** `SetForRun` (`Tests/Pictures.lua:360-369`); `RestoreOptions` clears both (`Tests/Pictures.lua:859`)
-- **Readers:** `RestoreOptions` (`Tests/Pictures.lua:840-866`), called from `Restore` at the end of a run (`Tests/Pictures.lua:922`) and at every `PLAYER_LOGIN` (TEST-040)
+- **Writers:** `SetForRun` (`Tests/Pictures.lua:360-370`); `RestoreOptions` clears both (`Tests/Pictures.lua:860`)
+- **Readers:** `RestoreOptions` (`Tests/Pictures.lua:841-868`), called from `Restore` at the end of a run (`Tests/Pictures.lua:922`) and at every `PLAYER_LOGIN` (TEST-040)
 - **Flags:** none
-- **Notes:** on a login with another options profile current, the values wait (`Tests/Pictures.lua:845-848`), with no limit on how long. A pre-settings-store key without a dot is mapped through `addon.Settings.Renames.Values["Achievements." .. key]` (TEST-M04).
+- **Notes:** on a login with another options profile current, the values wait (`Tests/Pictures.lua:846-849`), with no limit on how long. A pre-settings-store key without a dot is mapped through `addon.Settings.Renames.Values["Achievements." .. key]` (TEST-M04).
 
 ### TEST-040 restoreAtLogin (PLAYER_LOGIN)
 - **Category:** EXTERNAL
-- **Location:** `Tests/Pictures.lua:868-873`
+- **Location:** `Tests/Pictures.lua:870-875`
 - **Clients:** Retail, Classic
 - **Shape:** an unnamed frame registered for `PLAYER_LOGIN`; on the event unregisters itself and calls `RestoreOptions()`.
 - **Default:** registered at file load for every player
 - **Lifetime:** once per login/reload
-- **Writers:** `Tests/Pictures.lua:868-873`
+- **Writers:** `Tests/Pictures.lua:870-875`
 - **Readers:** game event dispatch
 - **Flags:** none
-- **Notes:** for a player with no `KrowiAF_DebugTable` it returns at once (`Tests/Pictures.lua:841-844`).
+- **Notes:** for a player with no `KrowiAF_DebugTable` it returns at once (`Tests/Pictures.lua:842-845`).
 
 ### TEST-041 Pictures run constants and the DebugEnabled swap
 - **Category:** RUNTIME
@@ -582,13 +582,13 @@
 - **Writers:** `Suites.pictures` (`Tests/Pictures.lua:1288-1291`), `Restore` (`Tests/Pictures.lua:919-921`)
 - **Readers:** every `addon.Diagnostics.DebugEnabled()` caller during the run
 - **Flags:** none
-- **Notes:** while the swap is in place, `/kaftest <suite>` itself reports debug mode as off (`Tests/Tests.lua:145`). A `/reload` drops the swap (it is not saved). `Restore` also puts back the calendar month, closes pop-outs the run opened, and hides the achievement window if it was closed before (`Tests/Pictures.lua:887-923`).
+- **Notes:** while the swap is in place, `/kaftest <suite>` itself reports debug mode as off (`Tests/Tests.lua:159`). A `/reload` drops the swap (it is not saved). `Restore` also puts back the calendar month, closes pop-outs the run opened, and hides the achievement window if it was closed before (`Tests/Pictures.lua:887-923`).
 
 ### TEST-042 Options run: the options window's saved state
 - **Category:** RUNTIME
 - **Location:** `Tests/Options.lua:1293-1305`, `Tests/Options.lua:1559-1569`
 - **Clients:** Retail, Classic
-- **Shape:** `live.SavedBefore` = deep copy of `addon.Options.Window.Controller:GetSaved()`, which is `KrowiAF_SavedData.OptionsWindow` = `{Window = <library's shared place, size, help pane, search ticks>, LastSection = sectionId, Seen = {[sectionId] = version}}` (`Options/Window/Window.lua:9-20,113,123`); `live.WasShown = LastSection` when the window was open.
+- **Shape:** `live.SavedBefore` = deep copy of `addon.Options.Window.Controller:GetSaved()`, which is `KrowiAF_SavedData.OptionsWindow` = `{Window = <library's shared place, size, help pane, search ticks>, LastSection = sectionId, Seen = {[sectionId] = version}}` (`Options/Window/Window.lua:9-19,112,122`); `live.WasShown = LastSection` when the window was open.
 - **Default:** none
 - **Lifetime:** in memory for the run; at `Finish` the saved table is wiped and refilled from the copy in place (`Tests/Options.lua:1300-1304`)
 - **Writers:** `Suites.options`, `Restore`
@@ -623,42 +623,42 @@
 ## Migrations
 
 ### TEST-M01 Retired TestRequest drop
-- **Location:** `Tests/Tests.lua:539-542`
+- **Location:** `Tests/Tests.lua:600-603`
 - **Trigger:** cleanup of a key left by the retired Request-GameTests.ps1
 - **What it does:** `KrowiAF_DebugTable.TestRequest ~= nil` -> set to nil, without running it
 - **Saved variable(s):** `KrowiAF_DebugTable`
 - **Runs:** every login and reload (PLAYER_ENTERING_WORLD with isLogin or isReload)
 
 ### TEST-M02 Debug mode put back after an unfinished /kaftest run
-- **Location:** `Tests/Tests.lua:550-555`
+- **Location:** `Tests/Tests.lua:612-617`
 - **Trigger:** `KrowiAF_DebugTable.Tests.DebugSwitchedByRun` is true
 - **What it does:** clears the flag and sets `advanced.debugInfo` to false, printing a line
 - **Saved variable(s):** `KrowiAF_DebugTable`, `KrowiAF_Settings` (the account-scoped `advanced.debugInfo`, `Settings/Declarations.lua:25`)
-- **Runs:** every login/reload, unless a matrix plan is pending (`Tests/Tests.lua:545-549`)
+- **Runs:** every login/reload, unless a matrix plan is pending (`Tests/Tests.lua:607-611`)
 
 ### TEST-M03 Lazy creation of the test tables
-- **Location:** `Tests/Tests.lua:42-43`, `Tests/Tests.lua:108`, `Tests/Tests.lua:117`, `Tests/Tests.lua:421`, `Tests/Pictures.lua:361-363`, `Tests/Pictures.lua:878-879`
+- **Location:** `Tests/Tests.lua:42`, `Tests/Tests.lua:106`, `Tests/Tests.lua:115`, `Tests/Tests.lua:482`, `Tests/Pictures.lua:361-363`, `Tests/Pictures.lua:880`
 - **Trigger:** if-nil-then-set
 - **What it does:** `KrowiAF_DebugTable = KrowiAF_DebugTable or {}`; `.Tests`, `.Tests.Runs`, `.Tests.History`, `.Tests.Matrix`, `.Pictures`, `.PicturesRestore` each `or {}`; `.PicturesRestoreProfile = or CurrentProfile("options")`
 - **Saved variable(s):** `KrowiAF_DebugTable`
 - **Runs:** on first use (any `/kaftest login`, report, run or pictures step)
 
 ### TEST-M04 Pictures restore: old key rename
-- **Location:** `Tests/Pictures.lua:849-858`
+- **Location:** `Tests/Pictures.lua:850-859`
 - **Trigger:** rename (a key without a dot, written by a run before the settings store, such as "WarbandHeaderColor")
-- **What it does:** maps `key` -> `addon.Settings.Renames.Values["Achievements." .. key]`; a key with no mapping is skipped (its value is dropped with the journal at `Tests/Pictures.lua:859`)
+- **What it does:** maps `key` -> `addon.Settings.Renames.Values["Achievements." .. key]`; a key with no mapping is skipped (its value is dropped with the journal at `Tests/Pictures.lua:860`)
 - **Saved variable(s):** `KrowiAF_DebugTable.PicturesRestore` -> the settings store
 - **Runs:** every PLAYER_LOGIN while a journal is left, and at the end of a pictures run
 
 ### TEST-M05 Stale matrix plan drop
-- **Location:** `Tests/Tests.lua:463-470`
+- **Location:** `Tests/Tests.lua:524-531`
 - **Trigger:** cleanup: `plan.Running == plan.Index` (a step began and never finished), or combat, or debug mode off at the step's login
-- **What it does:** puts the feature switches back from `plan.Restore`, turns debug mode off if the plan turned it on, sets `Matrix.Pending = nil` (`Tests/Tests.lua:431-438`)
+- **What it does:** puts the feature switches back from `plan.Restore`, turns debug mode off if the plan turned it on, sets `Matrix.Pending = nil` (`Tests/Tests.lua:492-499`)
 - **Saved variable(s):** `KrowiAF_DebugTable`, the options profile in `KrowiAF_Settings`/`KrowiAF_Options` (feature switches) and `advanced.debugInfo`
 - **Runs:** 5 s after a login/reload with a pending plan on the plan's character
 
 ### TEST-M06 History trim
-- **Location:** `Tests/Tests.lua:117-121`
+- **Location:** `Tests/Tests.lua:115-119`
 - **Trigger:** cleanup (retention)
 - **What it does:** removes the oldest `History` entries until `#History <= keep` (10, or more during a `/kaftest run` or a pending matrix, TEST-003)
 - **Saved variable(s):** `KrowiAF_DebugTable.Tests.History`
@@ -672,7 +672,7 @@
 - **Runs:** at the start of every `/kaftest pictures` run
 
 ### TEST-M08 Reminder records created for the chat-pass scenarios
-- **Location:** `Tests/Events.lua:527-529`, `Tests/Events.lua:552-561`
+- **Location:** `Tests/Events.lua:525`, `Tests/Events.lua:548-551`
 - **Trigger:** if-nil-then-set, then cleanup
 - **What it does:** `ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` get `or {}`; after the scenario the `kaftest-chat-<i>` entries are removed and a table the scenario created is set back to nil
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -681,7 +681,7 @@
 ## Suggestion candidates
 
 ### TEST-C01 Keep test commands and their login hooks out of the player build
-- **Current behaviour:** `/kaftest` is registered for every player (TEST-017), and two login handlers run for everyone (TEST-018, TEST-040). `/kaftest login <suite>` writes `RunOnLogin` without a debug-mode check (`Tests/Tests.lua:516-525`), and `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `KrowiAF_DebugTable.Tests` before any check (`Tests/Tests.lua:398`, `Tests/Tests.lua:441`, `Tests/Tests.lua:518`); a player without debug mode then gets "enable debug mode first" in chat on every login until `/kaftest login off` (TEST-016).
+- **Current behaviour:** `/kaftest` is registered for every player (TEST-017), and two login handlers run for everyone (TEST-018, TEST-040). `/kaftest login <suite>` writes `RunOnLogin` without a debug-mode check (`Tests/Tests.lua:577-586`), and `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `KrowiAF_DebugTable.Tests` before any check (`Tests/Tests.lua:459`, `Tests/Tests.lua:502`, `Tests/Tests.lua:579`); a player without debug mode then gets "enable debug mode first" in chat on every login until `/kaftest login off` (TEST-016).
 - **Proposed behaviour:** for the rebuild, ship the in-game test routines as a separate dev-only addon or module that players never load, or at least gate every sub-command, `login` included, behind debug mode.
 - **Why more intuitive for the player:** players never see or trip over a developer command, and never get a repeating chat line they cannot explain.
 - **Impact on existing saved data:** `KrowiAF_DebugTable.Tests`, `.Pictures` and `.PicturesRestore*` could be dropped once; a pending `PicturesRestore` should be applied first so a player's colour and size settings are not lost.
@@ -732,10 +732,10 @@
 - Every file in the list was grepped for `KrowiAF_*`, `SLASH_`/`SlashCmdList`, `hooksecurefunc`/`HookScript`, `RegisterEvent`, `CreateFrame`, `C_Timer`, `KrowiGameInput`, `SetCVar`/`C_CVar`, `_G[`, settings writes (`[Ss]ettings.(Set|SetEntry|Reset|SetProfile|DeleteProfile)`, `.set(`, `SetOption`, `GetObject`), function swaps (`x.Y = function`, `*ForTest`), and top-level global assignments (none: every `steps`, `RunStep`, `SetBanner` is forward-declared local). Reason for skimming: the prompt allows skimming scenario bodies; the state the shipped test code holds is in the runner files and helpers read above.
 
 ## Notes
-- The whole `Tests/` folder ships to players: `Krowi_AchievementFilter.toc:68` loads `Tests\Files.xml` on every client and there is no `.pkgmeta` ignore list in the tree.
-- `KrowiAF_DebugTable` has three other owners outside this slice: `.Where` (`Globals.lua:236-238`), `.TaintDiagnostics` (`TaintDiagnostics.lua:154-172`, read by `Options/General.lua:209`). No shipped code ever wipes `KrowiAF_DebugTable`.
-- Test seams defined outside this slice that the suites drive in game: `Timeline.UseSourceForTest/ReadForTest/DropLanesForTest/SetHeightForTest/ApplySettingsForTest/ClearEndedForTest`, `EventSchedules.UseSourceForTest`, `EventScheduler.UseSourceForTest/LoadForTest/HandleEventForTest/Reset`, `EventObserver.UseSourceForTest/GetObservationsForTest`, `TrackingSlots.UseSourceForTest`, `Gui:UseBindingsForTest`, `LoadState.WithSpecialCategoriesNotLoaded`, `Settings.WithDefaults` (called at `Tests/Timeline.lua:178-183`, `Tests/Events.lua:234,413-416`, `Tests/Schedules.lua:209,472,531`, `Tests/Tracking.lua:119-121`, `Tests/Options.lua:52,206`, `Tests/Earned.lua:358`). The workers owning `Features/EventReminders/` and `Gui/` should list these as part of their objects.
-- `Features/EventReminders/AlertSystem.lua:731-732` replaces `KrowiAF_SavedData.ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` with new tables at every PLAYER_ENTERING_WORLD; the Events suite writes into them too (TEST-036).
-- `Tests/EventSources.lua:113-140` reads `KrowiAF_SavedData.EventObservations` (written by `Features/EventReminders/Data/EventObserver.lua:36-37`) and only reads.
-- `Tests/SpecialCategories.lua:565-566` and `Tests/DataManager.lua:121-122` replace saved tables (`KrowiAF_Achievements.Watched`, `KrowiAF_SavedData.ExcludedAchievements`, single `Completed`/`NotCompleted` entries) with copies; any module that cached a reference to the old table keeps the old one.
+- The whole `Tests/` folder ships to players: `Krowi_AchievementFilter.toc:69` loads `Tests\Files.xml` on every client and there is no `.pkgmeta` ignore list in the tree.
+- `KrowiAF_DebugTable` has three other owners outside this slice: `.Where` (`Globals.lua:240`), `.TaintDiagnostics` (`TaintDiagnostics.lua:154-170`, read by `Options/General.lua:209`). No shipped code ever wipes `KrowiAF_DebugTable`.
+- Test seams defined outside this slice that the suites drive in game: `Timeline.UseSourceForTest/ReadForTest/DropLanesForTest/SetHeightForTest/ApplySettingsForTest/ClearEndedForTest`, `EventSchedules.UseSourceForTest`, `EventScheduler.UseSourceForTest/LoadForTest/HandleEventForTest/Reset`, `EventObserver.UseSourceForTest/GetObservationsForTest`, `TrackingSlots.UseSourceForTest`, `Gui:UseBindingsForTest`, `LoadState.WithSpecialCategoriesNotLoaded`, `Settings.WithDefaults` (called at `Tests/Timeline.lua:186-191`, `Tests/Events.lua:234,413-416`, `Tests/Schedules.lua:209,472,531`, `Tests/Tracking.lua:119-121`, `Tests/Options.lua:52,206`, `Tests/Earned.lua:358`). The workers owning `Features/EventReminders/` and `Gui/` should list these as part of their objects.
+- `Features/EventReminders/AlertSystem.lua:741-742` replaces `KrowiAF_SavedData.ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` with new tables at every PLAYER_ENTERING_WORLD; the Events suite writes into them too (TEST-036).
+- `Tests/EventSources.lua:113-140` reads `KrowiAF_SavedData.EventObservations` (written by `Features/EventReminders/Data/EventObserver.lua:38`) and only reads.
+- `Tests/SpecialCategories.lua:566-567` and `Tests/DataManager.lua:124-125` replace saved tables (`KrowiAF_Achievements.Watched`, `KrowiAF_SavedData.ExcludedAchievements`, single `Completed`/`NotCompleted` entries) with copies; any module that cached a reference to the old table keeps the old one.
 - The Krowi_Options library's own test addon writes the same `RequestSummary` shape into its own saved variable (`Libs/Krowi_Options/Tests/Krowi_OptionsTests/Tests/Runner.lua:188`); it is not loaded by this addon's `.toc`.

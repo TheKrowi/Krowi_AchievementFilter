@@ -25,3 +25,4 @@ Tests/Timeline.lua
 Tests/Tooltip.lua
 Tests/Tracking.lua
 Tests/WorldMap.lua
+Tests/SavedWrites.lua

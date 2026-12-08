@@ -4,19 +4,19 @@
 
 ### DATA-001 trackingFlag
 - **Category:** STATIC
-- **Location:** `Data/AchievementCache.lua:3`
+- **Location:** `Data/AchievementCache.lua:5`
 - **Clients:** Retail, Classic (Data/Files.xml:6 loads on every client)
 - **Shape:** number constant `0x00100000`, the game's achievement flag bit of a "tracking" (hidden helper) achievement; Blizzard has no named constant for it.
-- **Default:** `0x00100000` (`Data/AchievementCache.lua:3`)
+- **Default:** `0x00100000` (`Data/AchievementCache.lua:5`)
 - **Lifetime:** static
 - **Writers:** not found (constant)
-- **Readers:** `HandleAchievement` (`Data/AchievementCache.lua:52`)
+- **Readers:** `HandleAchievement` (`Data/AchievementCache.lua:71`)
 - **Flags:** none
-- **Notes:** ids 11558 and 11559 carry the flag but are deliberately treated as normal achievements (`Data/AchievementCache.lua:52`).
+- **Notes:** ids 11558 and 11559 carry the flag but are deliberately treated as normal achievements (`Data/AchievementCache.lua:71`).
 
 ### DATA-002 addon.UncategorizedAchievements
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:5-9`
+- **Location:** `Data/AchievementCache.lua:23-27`
 - **Clients:** Retail, Classic
 - **Shape:** set of achievement ids that the game knows but no data file registered (the cache walk created their objects).
   ```
@@ -24,16 +24,16 @@
     [achievementId: number] = true   -- example: [12345] = true
   }
   ```
-- **Default:** `{}` (`Data/AchievementCache.lua:5`)
-- **Lifetime:** session; filled during the cache walk (`addon.BuildCacheAsync`, `Data/AchievementCache.lua:202`); never cleared, a Data Manager rebuild only adds
-- **Writers:** `AddToUncategorizedCategories` (`Data/AchievementCache.lua:6-9`), called from `HandleAchievement` when `AddAchievementIfNil` created the object (`Data/AchievementCache.lua:57-60`)
-- **Readers:** Uncategorized special category `LoadData` (`Data/SpecialCategories.lua:164`)
-- **Flags:** DUPLICATE (of the `Uncategorized = true` field on the achievement object, DATA-004, `Data/AchievementCache.lua:7`)
+- **Default:** `{}` (`Data/AchievementCache.lua:23`)
+- **Lifetime:** session; filled during the cache walk (`addon.BuildCacheAsync`, `Data/AchievementCache.lua:221`); never cleared, a Data Manager rebuild only adds
+- **Writers:** `AddToUncategorizedCategories` (`Data/AchievementCache.lua:24-27`), called from `HandleAchievement` when `AddAchievementIfNil` created the object (`Data/AchievementCache.lua:76-79`)
+- **Readers:** Uncategorized special category `LoadData` (`Data/SpecialCategories.lua:238`)
+- **Flags:** DUPLICATE (of the `Uncategorized = true` field on the achievement object, DATA-004, `Data/AchievementCache.lua:25`)
 - **Notes:** none
 
 ### DATA-003 addon.TrackingAchievements
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:11-19`
+- **Location:** `Data/AchievementCache.lua:29-37`
 - **Clients:** Retail, Classic
 - **Shape:** set of achievement ids that carry the tracking flag, filled only when the setting `categories.trackingAchievements.doLoad` is on.
   ```
@@ -41,16 +41,16 @@
     [achievementId: number] = true
   }
   ```
-- **Default:** `{}` (`Data/AchievementCache.lua:11`)
+- **Default:** `{}` (`Data/AchievementCache.lua:29`)
 - **Lifetime:** session; filled during the cache walk
-- **Writers:** `HandleTrackingAchievement` (`Data/AchievementCache.lua:18`)
-- **Readers:** `specialCategories.LoadTrackingAchievements` (`Data/SpecialCategories.lua:21-23`), called from the special categories' `LoadData` (`Data/SpecialCategories.lua:139-142`) and from the layout rebuild (`Options/Layout.lua:84`)
-- **Flags:** DUPLICATE (of `IsTracking = true` on the achievement object, DATA-004, `Data/AchievementCache.lua:14`)
-- **Notes:** with `doLoad` off the achievement object is still created and flagged `IsTracking` (`Data/AchievementCache.lua:13-14`), it is only kept out of this set. The setting is read at walk time, so switching it on needs a new walk (a reload).
+- **Writers:** `HandleTrackingAchievement` (`Data/AchievementCache.lua:36`)
+- **Readers:** `specialCategories.LoadTrackingAchievements` (`Data/SpecialCategories.lua:23-25`), called from the special categories' `LoadData` (`Data/SpecialCategories.lua:213-216`) and from the layout rebuild (`Options/Layout.lua:84`)
+- **Flags:** DUPLICATE (of `IsTracking = true` on the achievement object, DATA-004, `Data/AchievementCache.lua:32`)
+- **Notes:** with `doLoad` off the achievement object is still created and flagged `IsTracking` (`Data/AchievementCache.lua:31-32`), it is only kept out of this set. The setting is read at walk time, so switching it on needs a new walk (a reload).
 
 ### DATA-004 Achievement object flags written by the cache walk
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:7`, `:14`, `:94`, `:253`
+- **Location:** `Data/AchievementCache.lua:25`, `:14`, `:94`, `:253`
 - **Clients:** Retail, Classic
 - **Shape:** fields set on `addon.Objects.Achievement` instances (the object type itself belongs to the Objects slice):
   ```
@@ -61,14 +61,14 @@
   ```
 - **Default:** nil (fields absent)
 - **Lifetime:** session; set during the cache walk and on `ACHIEVEMENT_EARNED`
-- **Writers:** `AddToUncategorizedCategories` (`Data/AchievementCache.lua:7`), `HandleTrackingAchievement` (`:14`), `ReadAndHandle` (`:94`), `addon.MarkEarnedInWindow` (`:253`)
+- **Writers:** `AddToUncategorizedCategories` (`Data/AchievementCache.lua:25`), `HandleTrackingAchievement` (`:14`), `ReadAndHandle` (`:94`), `addon.MarkEarnedInWindow` (`:253`)
 - **Readers:** `Uncategorized`: `Options/General.lua:110`; `IsTracking`: `Data/Data.lua:295`, `Filters.lua:275`, `Filters.lua:277`, `Api/API.lua:50`, `Gui/AchievementTooltip/AddedInVersion.lua:6`, `Gui/AchievementTooltip/Rewards.lua:6`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:113`; `DoesNotExist`: `Filters.lua:267`, `Filters.lua:270`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:153`
 - **Flags:** none
-- **Notes:** `DoesNotExist` is not set for an id that `IgnoreAchievement` would skip (`Data/AchievementCache.lua:93`, called with points 0, not guild, not statistic, so only the hard-coded ignore list of DATA-041 skips it). `Data/Data.lua:295` reads `IsTracking` in `LoadBlizzardTabAchievements`, which runs at `Data/Data.lua:178`, before the cache build at `:181` sets it; at that point only data-registered achievements exist and none has `IsTracking` yet.
+- **Notes:** `DoesNotExist` is not set for an id that `IgnoreAchievement` would skip (`Data/AchievementCache.lua:112`, called with points 0, not guild, not statistic, so only the hard-coded ignore list of DATA-041 skips it). `Data/Data.lua:295` reads `IsTracking` in `LoadBlizzardTabAchievements`, which runs at `Data/Data.lua:178`, before the cache build at `:181` sets it; at that point only data-registered achievements exist and none has `IsTracking` yet.
 
 ### DATA-005 criteriaCache / builtCriteriaCache
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:21-34`, `:103-110`, `:144`
+- **Location:** `Data/AchievementCache.lua:39-52`, `:103-110`, `:144`
 - **Clients:** Retail, Classic
 - **Shape:** list of "achievement X is a criterion of achievement Y" pairs, from criteria of type 8 (criterion is another achievement).
   ```
@@ -79,16 +79,16 @@
   }
   ```
   `criteriaCache` is the list being filled by the current walk; `builtCriteriaCache` is the list of the last finished walk (exposed by `addon.GetBuiltCriteriaCache`, nil until the first walk finished).
-- **Default:** both nil; `criteriaCache = {}` at walk start (`Data/AchievementCache.lua:220`)
-- **Lifetime:** session; rebuilt by each `addon.BuildCacheAsync` after `addon.ResetCache` (Data Manager rebuild, `Features/DataManager/Characters.lua:119-120`)
-- **Writers:** `AddToCriteriaCache` (`Data/AchievementCache.lua:30`), `BuildCacheAsync` (`:220`), `FinishCache` (`:144`)
-- **Readers:** `addon.GetBuiltCriteriaCache` (`Data/AchievementCache.lua:108-110`) read by `Objects/Achievement.lua:55`; the finish callbacks receive `criteriaCache` (`Data/AchievementCache.lua:154`, `:205`)
+- **Default:** both nil; `criteriaCache = {}` at walk start (`Data/AchievementCache.lua:239`)
+- **Lifetime:** session; rebuilt by each `addon.BuildCacheAsync` after `addon.ResetCache` (Data Manager rebuild, `Features/DataManager/Characters.lua:105-106`)
+- **Writers:** `AddToCriteriaCache` (`Data/AchievementCache.lua:48`), `BuildCacheAsync` (`:220`), `FinishCache` (`:144`)
+- **Readers:** `addon.GetBuiltCriteriaCache` (`Data/AchievementCache.lua:127-129`) read by `Objects/Achievement.lua:55`; the finish callbacks receive `criteriaCache` (`Data/AchievementCache.lua:173`, `:205`)
 - **Flags:** none
 - **Notes:** after a finished walk `builtCriteriaCache` and `criteriaCache` are the same table (`:144`). `addon.OnAchievementEarned` calls `ReadAndHandle` again for the earned id (`:273`), which appends that achievement's type-8 criteria to `criteriaCache` once more (`:30`), so pairs are duplicated in the built list after an earn. Ids that `IgnoreAchievement` skips (negative points, statistics, guild, the hard-coded list) are not read for criteria (`:48-50`).
 
 ### DATA-006 Cache walk coroutine state
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:99-100`, `:202-243`
+- **Location:** `Data/AchievementCache.lua:118-119`, `:202-243`
 - **Clients:** Retail, Classic
 - **Shape:** file-level variables of the asynchronous walk over every achievement id:
   ```
@@ -101,28 +101,28 @@
   coOnDelay: {function}    -- progress callbacks, called with an estimate of ids left
   gapSize, i, highestId    -- walk position (locals passed into the coroutine)
   ```
-- **Default:** all nil; `coOnFinish, coOnDelay = {}, {}` (`Data/AchievementCache.lua:100`)
+- **Default:** all nil; `coOnFinish, coOnDelay = {}, {}` (`Data/AchievementCache.lua:119`)
 - **Lifetime:** session; a walk starts at the end of the login load (`Data/Data.lua:162-166`, task at `:181`) and again after a Data Manager rebuild
-- **Writers:** `addon.BuildCacheAsync` (`Data/AchievementCache.lua:202-239`), `FinishCache` (`:142-156`), `addon.ResetCache` (`:241-243`), `HandleAchievements` (`:175-200`)
+- **Writers:** `addon.BuildCacheAsync` (`Data/AchievementCache.lua:221-258`), `FinishCache` (`:142-156`), `addon.ResetCache` (`:241-243`), `HandleAchievements` (`:175-200`)
 - **Readers:** same functions; `ResumeCache` (`:161-172`)
 - **Flags:** none
 - **Notes:** the walk runs ids 1, 2, 3 ... while `gapSize < 20000 or i < highestId`, where `highestId` is the largest data-registered id after sorting (`:224-225`); a known id resets the gap (`:180-184`). A second call while running only queues its callbacks (`:210-214`); a call after the walk finished runs `onFinish` at once with no new walk (`:203-208`). With `targetFPS` read as `"0"`, `tonumber` gives 0 and the budget is `500/0` = infinity, so the walk would not yield (code-evident, not verified in game). The walk also resets the player's saved `Points` to 0 at start (`:222-223`, see DATA-048).
 
 ### DATA-007 maxGapSize
 - **Category:** STATIC
-- **Location:** `Data/AchievementCache.lua:101`
+- **Location:** `Data/AchievementCache.lua:120`
 - **Clients:** Retail, Classic
 - **Shape:** number; how many consecutive unknown ids past the highest registered id end the walk.
-- **Default:** `20000` (`Data/AchievementCache.lua:101`; comment: biggest gap 19320 in 11.0.5)
+- **Default:** `20000` (`Data/AchievementCache.lua:120`; comment: biggest gap 19320 in 11.0.5)
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `HandleAchievements` (`Data/AchievementCache.lua:177`, `:192`)
+- **Readers:** `HandleAchievements` (`Data/AchievementCache.lua:196`, `:192`)
 - **Flags:** none
 - **Notes:** none
 
 ### DATA-008 Walk error bookkeeping
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:81`, `:117-140`
+- **Location:** `Data/AchievementCache.lua:100`, `:117-140`
 - **Clients:** Retail, Classic
 - **Shape:** `readKnown: boolean` (last id was known to the game), `walkGuid: string`, `walkId: number`, `numFailedIds: number`, `firstFailedId: number?`, `currentCallback: function?`, `currentArg: any`.
 - **Default:** `numFailedIds, firstFailedId = 0, nil` (`:118`); others nil
@@ -134,7 +134,7 @@
 
 ### DATA-009 buildCacheHelper
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:98`, `Data/AchievementCache.lua:231-236`, `Data/AchievementCache.lua:143`, `Data/AchievementCache.lua:168`
+- **Location:** `Data/AchievementCache.lua:117`, `Data/AchievementCache.lua:250-255`, `Data/AchievementCache.lua:162`, `Data/AchievementCache.lua:187`
 - **Clients:** Retail, Classic
 - **Shape:** anonymous `Frame` whose `OnUpdate` script resumes the walk coroutine once per frame while a walk runs.
 - **Default:** frame created at file load with no script (`:98`)
@@ -146,7 +146,7 @@
 
 ### DATA-010 Game achievement data read by the walk
 - **Category:** EXTERNAL
-- **Location:** `Data/AchievementCache.lua:23-41`, `:86`, `:219`
+- **Location:** `Data/AchievementCache.lua:41-60`, `:86`, `:219`
 - **Clients:** Retail, Classic
 - **Shape:** API calls whose results are stored: `GetAchievementInfo(id)` (`:86`: id, points, completed, month, day, year, flags, isGuild, wasEarnedByMe, isStatistic), `GetAchievementNumCriteria(id)` (`:23`), `GetAchievementCriteriaInfo(id, i)` (`:28`: criteriaType, assetId; `:40`: completed, quantity, reqQuantity), `UnitGUID("player")` (`:219`, `:273`). `ACHIEVEMENT_FLAGS_ACCOUNT` global flag (`:62`).
 - **Default:** none
@@ -158,26 +158,26 @@
 
 ### DATA-011 addon.AchievementEarnedUpdateSummaryFrameOnNextShow / addon.AchievementEarnedUpdateAchievementsFrameOnNextShow
 - **Category:** RUNTIME
-- **Location:** `Data/AchievementCache.lua:249-250`
+- **Location:** `Data/AchievementCache.lua:268-269`
 - **Clients:** Retail, Classic
 - **Shape:** two booleans: the summary and the achievement list must redraw at their next show because an achievement was earned.
 - **Default:** nil
 - **Lifetime:** session; set on earn, cleared by the frame that consumes it
-- **Writers:** `addon.MarkEarnedInWindow` (`Data/AchievementCache.lua:249-250`); cleared at `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:103`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:126`
+- **Writers:** `addon.MarkEarnedInWindow` (`Data/AchievementCache.lua:268-269`); cleared at `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:103`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:126`
 - **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`
 - **Flags:** none
-- **Notes:** `MarkEarnedInWindow` also marks the earned achievement's categories dirty and every flexible special category of every tab (`Data/AchievementCache.lua:251-264`).
+- **Notes:** `MarkEarnedInWindow` also marks the earned achievement's categories dirty and every flexible special category of every tab (`Data/AchievementCache.lua:270-283`).
 - **See also:** WIN-034, WIN-098
 
 ### DATA-012 ACHIEVEMENT_EARNED handling (addon.OnAchievementEarned)
 - **Category:** EXTERNAL
-- **Location:** `Data/AchievementCache.lua:267-275`
+- **Location:** `Data/AchievementCache.lua:286-294`
 - **Clients:** Retail, Classic
-- **Shape:** handler of the game event `ACHIEVEMENT_EARNED` (registered on `KrowiAF_SpecialFrame` at `Krowi_AchievementFilter.lua:19`, dispatched at `Krowi_AchievementFilter.lua:117-118`). Marks the window (DATA-011), and when a walk has started (`criteriaCache ~= nil`) re-reads the earned id into saved data and pushes the id onto the session's earned list (DATA-047).
+- **Shape:** handler of the game event `ACHIEVEMENT_EARNED` (registered on `KrowiAF_SpecialFrame` at `Krowi_AchievementFilter.lua:19`, dispatched at `Krowi_AchievementFilter.lua:130-131`). Marks the window (DATA-011), and when a walk has started (`criteriaCache ~= nil`) re-reads the earned id into saved data and pushes the id onto the session's earned list (DATA-047).
 - **Default:** none
 - **Lifetime:** every earn
 - **Writers:** the game
-- **Readers:** `Krowi_AchievementFilter.lua:118`
+- **Readers:** `Krowi_AchievementFilter.lua:131`
 - **Flags:** none
 - **Notes:** before the walk started (the first seconds after login) the earn is not re-read and not pushed onto DATA-047; the walk that starts later in the same login load (`Data/Data.lua:181`) reads it from the game, so only the session's earned list misses it.
 
@@ -270,9 +270,9 @@
   }
   ```
 - **Default:** `{}` (`Data/Data.lua:16`)
-- **Lifetime:** session; empty until the achievement data tasks run after `PLAYER_LOGIN`; the cache walk adds objects for every id the game knows that no data file registered (`Data/AchievementCache.lua:13`, `:57`)
+- **Lifetime:** session; empty until the achievement data tasks run after `PLAYER_LOGIN`; the cache walk adds objects for every id the game knows that no data file registered (`Data/AchievementCache.lua:31`, `:57`)
 - **Writers:** `data.AddAchievementIfNil` (`Data/Data.lua:242-249`); the achievement data API (Api slice)
-- **Readers:** throughout; in this slice `Data/Data.lua:286-296`, `Data/AchievementCache.lua:92`, `:251`, `Data/SpecialCategories.lua:12-13`, `:32`, `:178`, `Data/SavedData/AchievementData.lua:257`, `:267-270`, `Gui/BlizzardOverrides.lua:91`, `Gui/BrowsingHistory/BrowsingHistory.lua:24`, `Gui/FloatingAchievementTooltip/FloatingAchievementTooltipMixin.lua:46`, `Gui/PetBattleLinks/MenuEntry.lua:58`
+- **Readers:** throughout; in this slice `Data/Data.lua:286-296`, `Data/AchievementCache.lua:111`, `:251`, `Data/SpecialCategories.lua:14-15`, `:32`, `:178`, `Data/SavedData/AchievementData.lua:257`, `:267-270`, `Gui/BlizzardOverrides.lua:91`, `Gui/BrowsingHistory/BrowsingHistory.lua:24`, `Gui/FloatingAchievementTooltip/FloatingAchievementTooltipMixin.lua:46`, `Gui/PetBattleLinks/MenuEntry.lua:58`
 - **Flags:** none
 - **Notes:** none
 
@@ -280,11 +280,11 @@
 - **Category:** RUNTIME
 - **Location:** `Data/Data.lua:17`
 - **Clients:** Retail, Classic
-- **Shape:** list of the ids in DATA-018, sorted ascending after each walk (`Data/AchievementCache.lua:224`, `:238`).
+- **Shape:** list of the ids in DATA-018, sorted ascending after each walk (`Data/AchievementCache.lua:243`, `:238`).
 - **Default:** `{}` (`Data/Data.lua:17`)
 - **Lifetime:** session
 - **Writers:** `data.AddAchievementIfNil` (`Data/Data.lua:245`), `data.SortAchievementIds` (`:251-253`)
-- **Readers:** `Data/Data.lua:143`, `:284-318`; `Data/AchievementCache.lua:225`; `Data/SpecialCategories.lua:31-32`, `:177-178`
+- **Readers:** `Data/Data.lua:143`, `:284-318`; `Data/AchievementCache.lua:244`; `Data/SpecialCategories.lua:105-106`, `:177-178`
 - **Flags:** DUPLICATE (of the keys of `data.Achievements`, DATA-018)
 - **Notes:** `#data.AchievementIds` sets the summary slider maximum (DATA-025).
 
@@ -300,8 +300,8 @@
   ```
 - **Default:** `{}` (`Data/Data.lua:19`)
 - **Lifetime:** session; built during the category task group and the end of the load
-- **Writers:** category data API (Api slice); `AddCategoriesToList` (`Data/Data.lua:321-327`); `AddCategory` (`Data/SpecialCategories.lua:208`); `AddCategoriesTree` (`Data/SpecialCategoryAchievements.lua:33`)
-- **Readers:** throughout; in this slice `Data/Data.lua:359`, `Data/SpecialCategories.lua:220-225`, `Gui/BrowsingHistory/BrowsingHistory.lua:23`, `:37`; `Api/EventDataApi.lua:31`
+- **Writers:** category data API (Api slice); `AddCategoriesToList` (`Data/Data.lua:321-327`); `AddCategory` (`Data/SpecialCategories.lua:282`); `AddCategoriesTree` (`Data/SpecialCategoryAchievements.lua:33`)
+- **Readers:** throughout; in this slice `Data/Data.lua:359`, `Data/SpecialCategories.lua:294-299`, `Gui/BrowsingHistory/BrowsingHistory.lua:23`, `:37`; `Api/EventDataApi.lua:31`
 - **Flags:** none
 - **Notes:** ids of the Blizzard-tab mirrors, special categories and mirrors come from `GetNextFreeCategoryId` (DATA-028) and depend on load order; they are not stable across sessions. The browsing history (root `BrowsingHistory.lua`, another slice) stores category ids and looks them up here (`Gui/BrowsingHistory/BrowsingHistory.lua:23`).
 
@@ -366,7 +366,7 @@
 - **Default:** three empty sub-tables (`Data/Data.lua:27-30`)
 - **Lifetime:** session; filled by the event data tasks
 - **Writers:** `KrowiAF.AddEventData` (`Api/EventDataApi.lua:38`)
-- **Readers:** `Data/TemporaryObtainable.lua:173`; `Features/EventReminders/Data/EventData.lua:34`, `:57`, `:118`, `:205`; `Features/EventReminders/AlertSystem.lua:318`; `Features/EventReminders/Data/EventObserver.lua:50`, `:100`, `:177`; `Features/EventReminders/Data/EventScheduler.lua:65`; `Features/EventReminders/Timeline/Timeline.lua:124`, `:262`, `:300`, `:1460`
+- **Readers:** `Data/TemporaryObtainable.lua:173`; `Features/EventReminders/Data/EventData.lua:34`, `:57`, `:118`, `:205`; `Features/EventReminders/AlertSystem.lua:328`; `Features/EventReminders/Data/EventObserver.lua:51`, `:100`, `:177`; `Features/EventReminders/Data/EventScheduler.lua:65`; `Features/EventReminders/Timeline/Timeline.lua:124`, `:262`, `:300`, `:1460`
 - **Flags:** none
 - **Notes:** an event with several ids is stored once per id, each with the full id list (`Api/EventDataApi.lua:37-38`).
 
@@ -414,7 +414,7 @@
 - **Default:** 0 (`Data/Data.lua:356`)
 - **Lifetime:** session
 - **Writers:** `data.GetNextFreeCategoryId` (`Data/Data.lua:357-366`)
-- **Readers:** callers `Data/Data.lua:323`, `Data/SpecialCategories.lua:240`, `Data/SpecialCategoryAchievements.lua:31`
+- **Readers:** callers `Data/Data.lua:323`, `Data/SpecialCategories.lua:314`, `Data/SpecialCategoryAchievements.lua:31`
 - **Flags:** none
 - **Notes:** the maximum is scanned only once; ids written into `data.Categories` later by other code are not seen (`Api/CategoryDataBuilder.lua:55` comment says the id space is shared).
 
@@ -469,7 +469,7 @@
 - **Clients:** Retail, Classic
 - **Shape:** `true?`: a build met secret values (`canaccessvalue` false), and no rebuild is tried until cleared.
 - **Default:** nil
-- **Lifetime:** session; cleared on every `PLAYER_ENTERING_WORLD` (`Krowi_AchievementFilter.lua:113-116`)
+- **Lifetime:** session; cleared on every `PLAYER_ENTERING_WORLD` (`Krowi_AchievementFilter.lua:126-129`)
 - **Writers:** `CacheDayEvent` (`:40`), `eventData.ClearCalendarEventsCacheDeferral` (`:126`)
 - **Readers:** `CacheDayEvents` (`:65`), `CacheMonthEvents` (`:75`), `BuildCalendarEventsCache` (`:82`, `:101`, `:110`)
 - **Flags:** none
@@ -485,7 +485,7 @@
 - **Writers:** `eventData.ContinueOnCalendarEventsCacheBuilt` (`:141`), `BuildCalendarEventsCache` (`:118`)
 - **Readers:** `BuildCalendarEventsCache` (`:116-121`)
 - **Flags:** none
-- **Notes:** used by the Time Limited late fill (`Data/SpecialCategories.lua:75-77`).
+- **Notes:** used by the Time Limited late fill (`Data/SpecialCategories.lua:149-151`).
 
 ### DATA-034 Calendar reads and month moves
 - **Category:** EXTERNAL
@@ -501,19 +501,19 @@
 
 ### DATA-035 loadDiagnostics.Kind
 - **Category:** STATIC
-- **Location:** `Data/LoadDiagnostics.lua:12-32`
+- **Location:** `Data/LoadDiagnostics.lua:12-35`
 - **Clients:** Retail, Classic
 - **Shape:** string enum: `UnregisteredAchievement`, `UnscheduledVersion`, `UnknownAnchorFunction`, `MalformedObtainable`, `UnparsedCategoryNode`, `UnregisteredCategory`, `TaskFailed` (each value equals its key).
-- **Default:** as listed (`Data/LoadDiagnostics.lua:12-32`)
+- **Default:** as listed (`Data/LoadDiagnostics.lua:12-35`)
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** report sites `Api/CategoryDataApi.lua:18`, `:86`; `Api/CustomCriteriaApi.lua:7`; `Api/EventDataApi.lua:33`; `Api/GuideDataApi.lua:8`; `Api/PetBattleLinkDataApi.lua:35`; `Api/TooltipDataApi.lua:20`; `Api/TransmogSetDataApi.lua:7`; `Api/ZoneDataApi.lua:18`; `Objects/Achievement.lua:181`; `Data/TaskRunner.lua:26`
+- **Readers:** report sites `Api/CategoryDataApi.lua:18`, `:86`; `Api/CustomCriteriaApi.lua:7`; `Api/EventDataApi.lua:33`; `Api/GuideDataApi.lua:8`; `Api/PetBattleLinkDataApi.lua:35`; `Api/TooltipDataApi.lua:20`; `Api/TransmogSetDataApi.lua:7`; `Api/ZoneDataApi.lua:18`; `Objects/Achievement.lua:177`; `Data/TaskRunner.lua:26`
 - **Flags:** none
 - **Notes:** none
 
 ### DATA-036 loadDiagnostics.Entries
 - **Category:** RUNTIME
-- **Location:** `Data/LoadDiagnostics.lua:35`, `:43-46`
+- **Location:** `Data/LoadDiagnostics.lua:38`, `:43-46`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -524,8 +524,8 @@
       Source: { Registry: string, Key: any }? }  -- the data group loading at the time
   }
   ```
-- **Default:** `{}` (`Data/LoadDiagnostics.lua:35`)
-- **Lifetime:** session; never cleared. Reports come from the data API and `Objects/Achievement.lua:181` (obtainability setup) while the login data tasks run, and from a failing task (`Data/TaskRunner.lua:26`)
+- **Default:** `{}` (`Data/LoadDiagnostics.lua:38`)
+- **Lifetime:** session; never cleared. Reports come from the data API and `Objects/Achievement.lua:177` (obtainability setup) while the login data tasks run, and from a failing task (`Data/TaskRunner.lua:26`)
 - **Writers:** `loadDiagnostics:Report` (`:44`)
 - **Readers:** `loadDiagnostics:Print` (`:58-103`, debug mode only); `Tests/Obtainable.lua:140`
 - **Flags:** none
@@ -533,10 +533,10 @@
 
 ### DATA-037 loadDiagnostics.Counts
 - **Category:** RUNTIME
-- **Location:** `Data/LoadDiagnostics.lua:36`, `:45`
+- **Location:** `Data/LoadDiagnostics.lua:39`, `:45`
 - **Clients:** Retail, Classic
 - **Shape:** `{ [kind: string] = number }`
-- **Default:** `{}` (`Data/LoadDiagnostics.lua:36`)
+- **Default:** `{}` (`Data/LoadDiagnostics.lua:39`)
 - **Lifetime:** session
 - **Writers:** `loadDiagnostics:Report` (`:45`)
 - **Readers:** `loadDiagnostics:Print` (`:90-94`)
@@ -545,7 +545,7 @@
 
 ### DATA-038 source (current diagnostics source)
 - **Category:** RUNTIME
-- **Location:** `Data/LoadDiagnostics.lua:38-41`
+- **Location:** `Data/LoadDiagnostics.lua:41-44`
 - **Clients:** Retail, Classic
 - **Shape:** `{ Registry: string, Key: any }`, the data group the load is in.
 - **Default:** nil
@@ -557,7 +557,7 @@
 
 ### DATA-039 defectKinds
 - **Category:** STATIC
-- **Location:** `Data/LoadDiagnostics.lua:55`
+- **Location:** `Data/LoadDiagnostics.lua:58`
 - **Clients:** Retail, Classic
 - **Shape:** list `{ TaskFailed, UnknownAnchorFunction, MalformedObtainable, UnparsedCategoryNode, UnregisteredCategory }`, the kinds `Print` lists one by one.
 - **Default:** as listed
@@ -580,7 +580,7 @@
 - **Default:** `{ Done = false, Waiting = {} }` each (`Data/LoadState.lua:17-21`)
 - **Lifetime:** session; each triggered once per login
 - **Writers:** `Trigger` (`:31-41`), `ContinueOn` (`:23-29`), `loadState.WithSpecialCategoriesNotLoaded` (test hook, `:90-96`)
-- **Readers:** see the many callers (`Api/API.lua:141`, `Features.lua:358`, `Gui/WorldMapButton/WorldMapButtonMixin.lua:23`, `Objects/Achievement.lua:55`, `Options/Layout.lua:50`, `:88`, `:200`, `Data/SavedData/AchievementData.lua:288`, `Data/SpecialCategoryAchievements.lua:7`, `Data/Data.lua:222`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:34`, `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:66`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:110`, `Features/EventReminders/Data/EventObserver.lua:46`, `Features/EventReminders/Data/EventScheduler.lua:61`, `Options/Window/Help/ShowMe.lua:21`)
+- **Readers:** see the many callers (`Api/API.lua:141`, `Features.lua:358`, `Gui/WorldMapButton/WorldMapButtonMixin.lua:23`, `Objects/Achievement.lua:55`, `Options/Layout.lua:50`, `:88`, `:200`, `Data/SavedData/AchievementData.lua:288`, `Data/SpecialCategoryAchievements.lua:7`, `Data/Data.lua:222`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:34`, `Gui/WindowFrames/FilterButton/FilterButtonBuildVersions.lua:66`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:110`, `Features/EventReminders/Data/EventObserver.lua:47`, `Features/EventReminders/Data/EventScheduler.lua:61`, `Options/Window/Help/ShowMe.lua:21`)
 - **Flags:** none
 - **Notes:** `loadState.StillLoading` (`:81-86`) prints a chat line when a player action is refused or deferred during the load. A Data Manager rebuild does not reset `cacheBuilt`.
 
@@ -596,7 +596,7 @@
 - **Default:** as above (`Data/SavedData/AchievementData.lua:9-16`)
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `achievementData.IgnoreAchievement` (`:85-87`), called by `Data/AchievementCache.lua:48`, `:93`
+- **Readers:** `achievementData.IgnoreAchievement` (`:85-87`), called by `Data/AchievementCache.lua:67`, `:93`
 - **Flags:** none
 - **Notes:** `IgnoreAchievement` also skips any id with negative points, statistics and guild achievements (`:86`); those never get an object from the walk, a saved record or points.
 
@@ -615,7 +615,7 @@
   ```
 - **Default:** `{}` with four empty sub-tables (`:19-23`)
 - **Lifetime:** saved (`KrowiAF_Achievements`, account)
-- **Writers:** `achievementData.Load` (`:18-24`), called from `addon.Data.SavedData.Load` (`Data/SavedData/SavedData.lua:6-9`) at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:41`)
+- **Writers:** `achievementData.Load` (`:18-24`), called from `addon.Data.SavedData.Load` (`Data/SavedData/SavedData.lua:6-9`) at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:40`)
 - **Readers:** see sub-tables
 - **Flags:** none
 - **Notes:** `Settings/Migrations.lua:72-104` (Settings slice) rewrites parts of it once (account-wide records out of the per-character data on Retail).
@@ -638,10 +638,10 @@
   ```
 - **Default:** `{}` (`:20`)
 - **Lifetime:** saved (`KrowiAF_Achievements`, account, with character keys inside); written on each cache walk and each earn
-- **Writers:** `achievementData.SetEarnedBy` (`:56-68`), `SetFirstCompletedOn` (`:37-43`), `SetEarnedByCharacter` (`:45-53`); `achievementData.ClearCompletedForCharacter` (`:128-134`); `Features/DataManager/Transfer.lua:126` (import)
-- **Readers:** `achievementData.IsEarnedByCharacter` (`:89-100`), `GetEarnedByCharacter` (`:102-111`), `GetEarnedByCharacterWithinDateRange` (`:113-126`); `Gui/AchievementTooltip/OtherFaction.lua:16`; `Features/DataManager/Transfer.lua:16`
+- **Writers:** `achievementData.SetEarnedBy` (`:56-68`), `SetFirstCompletedOn` (`:37-43`), `SetEarnedByCharacter` (`:45-53`); `achievementData.ClearCompletedForCharacter` (`:128-134`); `Features/DataManager/Transfer.lua:135` (import)
+- **Readers:** `achievementData.IsEarnedByCharacter` (`:89-100`), `GetEarnedByCharacter` (`:102-111`), `GetEarnedByCharacterWithinDateRange` (`:113-126`); `Gui/AchievementTooltip/OtherFaction.lua:17`; `Features/DataManager/Transfer.lua:20`
 - **Flags:** none
-- **Notes:** `EarnedBy` is created empty for a non-account-wide achievement completed by another character on this account but not by this one (`:63-66`). `IsEarnedByCharacter` reads `.IsAccountWide` on the saved record (`:95`), but no code writes that field on a saved record (grep finds it only on achievement objects), so that branch never runs and an account-wide achievement returns `false` because `EarnedBy` is absent (`:99`); the parameter `achievement` is shadowed by the saved record (`:90`). `GetEarnedByCharacter` and `GetEarnedByCharacterWithinDateRange` fall back to `FirstCompletedOn` for every completed id not earned by the asked character (`:107`, `:117`), so another character's achievements are returned for this character dated at their first earn: they reach the summary's last-completed list (DATA-045) and the achievement calendar (`Gui/AchievementCalendar/Frame/FrameMixin.lua:464`). The date is the game's day, stored as 12:00 local PC time via `time{}` (`:26-35`).
+- **Notes:** `EarnedBy` is created empty for a non-account-wide achievement completed by another character on this account but not by this one (`:63-66`). `IsEarnedByCharacter` reads `.IsAccountWide` on the saved record (`:95`), but no code writes that field on a saved record (grep finds it only on achievement objects), so that branch never runs and an account-wide achievement returns `false` because `EarnedBy` is absent (`:99`); the parameter `achievement` is shadowed by the saved record (`:90`). `GetEarnedByCharacter` and `GetEarnedByCharacterWithinDateRange` fall back to `FirstCompletedOn` for every completed id not earned by the asked character (`:107`, `:117`), so another character's achievements are returned for this character dated at their first earn: they reach the summary's last-completed list (DATA-045) and the achievement calendar (`Gui/AchievementCalendar/Frame/FrameMixin.lua:463`). The date is the game's day, stored as 12:00 local PC time via `time{}` (`:26-35`).
 
 ### DATA-044 KrowiAF_Achievements.NotCompleted
 - **Category:** PERSISTED
@@ -659,10 +659,10 @@
   ```
 - **Default:** `{}` (`:21`)
 - **Lifetime:** saved (`KrowiAF_Achievements`, account, with character keys inside); the character's entry is reset to `{}` and refilled on each walk
-- **Writers:** `achievementData.SetNotEarnedBy` (`:70-76`), `SetCriteriaProgress` (`:78-83`), `SetEarnedByCharacter` removes the character's entry on earn (`:49-52`), `ClearNotCompletedForCharacter` (`:136-142`); `Features/DataManager/Characters.lua:111`; `Features/DataManager/Transfer.lua:128-133` (import)
-- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:22-25`, `:42-45`; `Features/DataManager/Transfer.lua:26`
+- **Writers:** `achievementData.SetNotEarnedBy` (`:70-76`), `SetCriteriaProgress` (`:78-83`), `SetEarnedByCharacter` removes the character's entry on earn (`:49-52`), `ClearNotCompletedForCharacter` (`:136-142`); `Features/DataManager/Characters.lua:101`; `Features/DataManager/Transfer.lua:137-142` (import)
+- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:26`, `:42-45`; `Features/DataManager/Transfer.lua:30`
 - **Flags:** none
-- **Notes:** not written for account-wide achievements, for achievements this character earned, or for a character whose `CharacterList[guid].Ignore` is set (`:71`, `:79`; `Data/AchievementCache.lua:72`). An achievement-level entry is never removed when its last character entry goes, so empty `{}` tables can remain.
+- **Notes:** not written for account-wide achievements, for achievements this character earned, or for a character whose `CharacterList[guid].Ignore` is set (`:71`, `:79`; `Data/AchievementCache.lua:91`). An achievement-level entry is never removed when its last character entry goes, so empty `{}` tables can remain.
 
 ### DATA-045 KrowiAF_Achievements.LastCompleted
 - **Category:** PERSISTED
@@ -696,8 +696,8 @@
   ```
 - **Default:** `{}` (`:23`)
 - **Lifetime:** saved (`KrowiAF_Achievements`, account, with character keys inside)
-- **Writers:** `achievementData.SetWatched` (`:225-253`) via `achievement:Watch`/`ClearWatch` (`Objects/Achievement.lua:151-157`); `CopyAccountWideToCharacter` (`:214-223`, an options button, `Options/Layout.lua:153-157`); `LoadAchievements` deletes ids not in the data set (`:277-279`)
-- **Readers:** `LoadAchievements` (`:261-281`) through `LoadWatchedAchievements` (`:283-285`, the Watch List's `LoadData`, `Data/SpecialCategories.lua:100-103`) and `ReloadWatchedAchievements` (`:287-303`, `Options/Layout.lua:147`); `ClearWatchedAchievements` (`:255-259`, also `Options/Layout.lua:97`)
+- **Writers:** `achievementData.SetWatched` (`:225-253`) via `achievement:Watch`/`ClearWatch` (`Objects/Achievement.lua:147-153`); `CopyAccountWideToCharacter` (`:214-223`, an options button, `Options/Layout.lua:153-157`); `LoadAchievements` deletes ids not in the data set (`:277-279`)
+- **Readers:** `LoadAchievements` (`:261-281`) through `LoadWatchedAchievements` (`:283-285`, the Watch List's `LoadData`, `Data/SpecialCategories.lua:174-177`) and `ReloadWatchedAchievements` (`:287-303`, `Options/Layout.lua:147`); `ClearWatchedAchievements` (`:255-259`, also `Options/Layout.lua:97`)
 - **Flags:** none
 - **Notes:** category rule for this slice: a list the player builds by acting on achievements (Watched, Excluded) is PERSISTED user data, not a SETTING; only options-panel values are SETTING. Only the scope selected by `categories.watchList.characterSpecific` is loaded (`:268-276`). `CopyAccountWideToCharacter` marks every watched id for the current character, also ids that only another character watched (`:219-221`). `ClearWatchedAchievements` unwatches only in the current scope and skips ids whose object is missing (`:255-259`, `SetWatched` returns on nil at `:226-228`).
 
@@ -708,7 +708,7 @@
 - **Shape:** list of achievement ids earned this session, newest first.
 - **Default:** `{}` (`:158`)
 - **Lifetime:** session
-- **Writers:** `achievementData.RegisterNewAchievementEarned` (`:195-197`), from `addon.OnAchievementEarned` (`Data/AchievementCache.lua:274`)
+- **Writers:** `achievementData.RegisterNewAchievementEarned` (`:195-197`), from `addon.OnAchievementEarned` (`Data/AchievementCache.lua:293`)
 - **Readers:** `AddNewAchievementsEarned` (`:159-170`)
 - **Flags:** none
 - **Notes:** none
@@ -732,27 +732,27 @@
   ```
 - **Default:** `{}` (`:7`); `Points = -1` for a new character (`:18`)
 - **Lifetime:** saved (`KrowiAF_SavedData`, account, per character); Name, Realm, Class and Faction refreshed at each cache walk
-- **Writers:** `characterData.Load` (`:6-8`), `characterData.Upsert` (`:10-21`, from `Data/AchievementCache.lua:222`), `characterData.AddPoints` (`:23-25`, from `Data/AchievementCache.lua:66`), `characterData.Delete` (`:27-29`); `Data/AchievementCache.lua:223` (`Points = 0` at walk start); `Features/DataManager/Characters.lua:94`, `:107`, `:114` (Ignore); `Features/DataManager/Transfer.lua:109` (import); `Settings/Migrations.lua:80-87` (fills missing Name/Realm from the GUID)
-- **Readers:** `Data/AchievementCache.lua:72`; `Data/SavedData/AchievementData.lua:71`, `:79`; `Gui/AchievementTooltip/BlizzardDefault.lua:50`, `:55`; `Gui/AchievementTooltip/MostProgress.lua:90`, `:125`; `Gui/WindowFrames/AchievementFrameHeader.lua:36`, `:233`; `Features/DataManager/Characters.lua:51`, `:90`, `:104`; `Features/DataManager/Options.lua:64`; `Features/DataManager/Transfer.lua:37`, `:205`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:167` (that folder is commented out of `Gui/FilesModern.xml:12`)
+- **Writers:** `characterData.Load` (`:6-8`), `characterData.Upsert` (`:10-21`, from `Data/AchievementCache.lua:241`), `characterData.AddPoints` (`:23-25`, from `Data/AchievementCache.lua:85`), `characterData.Delete` (`:27-29`); `Data/AchievementCache.lua:242` (`Points = 0` at walk start); `Features/DataManager/Characters.lua:91`, `:107`, `:114` (Ignore); `Features/DataManager/Transfer.lua:125` (import); `Settings/Migrations.lua:80-87` (fills missing Name/Realm from the GUID)
+- **Readers:** `Data/AchievementCache.lua:91`; `Data/SavedData/AchievementData.lua:71`, `:79`; `Gui/AchievementTooltip/BlizzardDefault.lua:51`, `:55`; `Gui/AchievementTooltip/MostProgress.lua:96`, `:125`; `Gui/WindowFrames/AchievementFrameHeader.lua:37`, `:233`; `Features/DataManager/Characters.lua:52`, `:90`, `:104`; `Features/DataManager/Options.lua:64`; `Features/DataManager/Transfer.lua:53`, `:205`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:167` (that folder is commented out of `Gui/FilesModern.xml:12`)
 - **Flags:** none
-- **Notes:** `Points` sums only achievements with `wasEarnedByMe` that are not ignored (`Data/AchievementCache.lua:63-68`); it is 0 during a walk and complete only at its end. `characterData.Delete` has no caller in the shipped tree (grep finds only its definition). `Data/AchievementCache.lua:72` and `Data/SavedData/AchievementData.lua:71`, `:79` index `CharacterList[guid]` without a nil check; the entry exists because the walk upserts it first (`Data/AchievementCache.lua:222`).
+- **Notes:** `Points` sums only achievements with `wasEarnedByMe` that are not ignored (`Data/AchievementCache.lua:82-87`); it is 0 during a walk and complete only at its end. `characterData.Delete` has no caller in the shipped tree (grep finds only its definition). `Data/AchievementCache.lua:91` and `Data/SavedData/AchievementData.lua:71`, `:79` index `CharacterList[guid]` without a nil check; the entry exists because the walk upserts it first (`Data/AchievementCache.lua:241`).
 
 ### DATA-049 KrowiAF_SavedData.ExcludedAchievements
 - **Category:** PERSISTED
-- **Location:** `Data/SpecialCategories.lua:25-27`, `Data/SpecialCategoryAchievements.lua:244-249`
+- **Location:** `Data/SpecialCategories.lua:28-101`, `Data/SpecialCategoryAchievements.lua:244`
 - **Clients:** Retail, Classic
 - **Shape:** `{ [achievementId: number] = true }`, account-wide; the table itself is nil while empty.
-- **Default:** nil (created by `Objects/Achievement.lua:147`)
+- **Default:** nil (created by `Objects/Achievement.lua:144`)
 - **Lifetime:** saved (`KrowiAF_SavedData`, account)
-- **Writers:** `achievement:Exclude` / `achievement:Include` (`Objects/Achievement.lua:137-149`, Objects slice); `addon.IncludeAchievement` sets the table to nil when it is empty (`Data/SpecialCategoryAchievements.lua:244-249`); `LoadAchievements` deletes ids not in the data set (`Data/SpecialCategories.lua:14-15`); `Options/Layout.lua:207`, `:217` (clear all)
-- **Readers:** `specialCategories.LoadExcludedAchievements` (`Data/SpecialCategories.lua:25-27`); `Options/Layout.lua:210-211`
+- **Writers:** `achievement:Exclude` / `achievement:Include` (`Objects/Achievement.lua:137-145`, Objects slice); `addon.IncludeAchievement` sets the table to nil when it is empty (`Data/SpecialCategoryAchievements.lua:244`); `LoadAchievements` deletes ids not in the data set (`Data/SpecialCategories.lua:16-17`); `Options/Layout.lua:207`, `:217` (clear all)
+- **Readers:** `specialCategories.LoadExcludedAchievements` (`Data/SpecialCategories.lua:28-101`); `Options/Layout.lua:210-211`
 - **Flags:** none
 - **Notes:** listed here because this slice loads and empties it; the per-id writer is in the Objects slice. There is no per-character variant, unlike the Watch List. Same category rule as DATA-046.
 - **See also:** ROOT-061
 
 ### DATA-050 specialCategoriesMatrix
 - **Category:** STATIC
-- **Location:** `Data/SpecialCategories.lua:80-201`
+- **Location:** `Data/SpecialCategories.lua:154-275`
 - **Clients:** Retail, Classic
 - **Shape:** ordered list of the special categories made on every tab.
   ```
@@ -767,16 +767,16 @@
   }
   ```
   Rows in order: Summary (TOP, `ShowByDefault`, `IsSummary`, always visible per `shownOnTab`), WatchList (TOP, flexible, `IsWatchList`, loads saved Watched), CurrentZone (TOP, flexible, `IsCurrentZone`), SelectedZone (TOP, flexible, `IsSelectedZone`), SearchResults (TOP, flexible), TrackingAchievements (BOTTOM, flexible, `IsTracking`, loads DATA-003), Excluded (BOTTOM, flexible, loads DATA-049), Uncategorized (BOTTOM, flexible, loads DATA-002), RecentlyAdded (under Summary; achievements whose `BuildVersion.Id` equals the running client's `GetBuildInfo()` x.y.z), TimeLimited (under Summary; achievements whose obtainable state is "Current").
-- **Default:** as listed; the `categories.shownOnTab` default injected per category and tab is `ShowByDefault or tabName == "Specials"` (`Data/SpecialCategories.lua:255`, registered at `Options/Layout.lua:268`): Summary on every tab, every other top-level special category only on the Specials tab
+- **Default:** as listed; the `categories.shownOnTab` default injected per category and tab is `ShowByDefault or tabName == "Specials"` (`Data/SpecialCategories.lua:329`, registered at `Options/Layout.lua:269`): Summary on every tab, every other top-level special category only on the Specials tab
 - **Lifetime:** static
 - **Writers:** not found
 - **Readers:** `specialCategories:Load` (`:231-243`), `InjectDynamicOptions` (`:245-260`, at `ADDON_LOADED`, `Krowi_AchievementFilter.lua:29`), `specialCategories.LoadData` (`:262-268`)
 - **Flags:** none
-- **Notes:** RecentlyAdded and TimeLimited have a parent and get no `shownOnTab` option (`:247`); they exist on every tab under that tab's Summary. `shownOnTab` is keyed by the tab's position in `addon.TabsOrder` (`:248`, `Options/Layout.lua:268`), not by tab name. Its option text says it needs a reload (`Options/Layout.lua:290`).
+- **Notes:** RecentlyAdded and TimeLimited have a parent and get no `shownOnTab` option (`:247`); they exist on every tab under that tab's Summary. `shownOnTab` is keyed by the tab's position in `addon.TabsOrder` (`:248`, `Options/Layout.lua:269`), not by tab name. Its option text says it needs a reload (`Options/Layout.lua:291`).
 
 ### DATA-051 specialCategoryIds
 - **Category:** RUNTIME
-- **Location:** `Data/SpecialCategories.lua:203-229`
+- **Location:** `Data/SpecialCategories.lua:277-303`
 - **Clients:** Retail, Classic
 - **Shape:** `{ [CategoryType: string] = { [i] = categoryId, [tabName: string] = categoryId } }` (list part in tab order plus name keys).
 - **Default:** `{}` (`:203`)
@@ -803,7 +803,7 @@
   Each category is a new `addon.Objects.Category` with an id from DATA-028, stored in `data.Categories`, inserted into its tab's root (TOP at the matrix position, BOTTOM appended, child of the tab's Summary for RecentlyAdded/TimeLimited).
 - **Default:** lists absent until the end of the login load (`Data/Data.lua:179`)
 - **Lifetime:** session; created once per login by `specialCategories:Load`; contents changed by watch/exclude/zone/search actions
-- **Writers:** `specialCategories:Load` (`:231-243`); the fills: Current Zone `Data/Data.lua:234-238`; Selected Zone `Gui/WorldMapButton/WorldMapButtonMixin.lua:30-35`; Search Results `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:6-8`; Watch List, Tracking, Excluded, Uncategorized `Data/SpecialCategoryAchievements.lua:100-270`; Recently Added `Data/SpecialCategories.lua:177-188`; Time Limited `:30-78`
+- **Writers:** `specialCategories:Load` (`:231-243`); the fills: Current Zone `Data/Data.lua:234-238`; Selected Zone `Gui/WorldMapButton/WorldMapButtonMixin.lua:30-35`; Search Results `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:6-8`; Watch List, Tracking, Excluded, Uncategorized `Data/SpecialCategoryAchievements.lua:100-265`; Recently Added `Data/SpecialCategories.lua:251-262`; Time Limited `:30-78`
 - **Readers:** `Api/API.lua:145-150`; `Data/Data.lua:225`; `Data/SpecialCategoryAchievements.lua`; `Gui/WorldMapButton/WorldMapButtonMixin.lua:30-38`; `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:6-14`
 - **Flags:** none
 - **Notes:** a tab whose tree failed to load still gets a category per type, hung nowhere (`:209-224`). Time Limited is filled once at the end of the load and is not refreshed later in the session; when the holiday cache was not built yet, holidays going on are added once it builds (`AddLateTimeLimitedAchievements`, `:52-67`, via DATA-033, scheduled with `C_Timer.After(0)`); nothing is ever removed. Recently Added compares against the exact running patch x.y.z (`:172-175`). The Selected Zone category's `Name` is overwritten with "Selected Zone (<map name>)" on each map button click (`Gui/WorldMapButton/WorldMapButtonMixin.lua:33`). Category flags set here (`IsSummary`, `IsWatchList`, `IsCurrentZone`, `IsSelectedZone`, `IsTracking`) are read by `Filters.lua:344-353`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:230`, `Gui/WindowFrames/CategoryButton/CategoryButtonMixin.lua:45`, `:58`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:142`, `:279`, `Features/RightClickMenu/FirstCategory.lua:7`.
@@ -877,7 +877,7 @@
 - **Lifetime:** per run
 - **Writers:** `addon.StartTasksGroups` (`:66`)
 - **Readers:** `Delay` (`:41`)
-- **Flags:** DUPLICATE (same formula in the cache walk, `Data/AchievementCache.lua:227`)
+- **Flags:** DUPLICATE (same formula in the cache walk, `Data/AchievementCache.lua:246`)
 - **Notes:** the check runs after each task, so one long task is never split. With `targetFPS` read as `"0"` the budget is infinite (code-evident, not verified in game). Groups run in the order described in DATA-014.
 
 ### DATA-059 secondsPerWeek
@@ -919,7 +919,7 @@
 - **Default:** none
 - **Lifetime:** static rules, evaluated on each call (nothing cached)
 - **Writers:** not found
-- **Readers:** `Objects/Achievement.lua:177`; `Data/SpecialCategories.lua:34`; `Gui/AchievementTooltip/NotObtainable.lua:13` (texts)
+- **Readers:** `Objects/Achievement.lua:173`; `Data/SpecialCategories.lua:108`; `Gui/AchievementTooltip/NotObtainable.lua:13` (texts)
 - **Flags:** none
 - **Notes:** only the last record decides the state (`:107`); the tooltip text lists every record (`:469-486`). An "After" Event start or a "Before" Event end always returns Past (`:549-550`, `:629-630`). The tooltip's "is / will be / was" choice treats `Unscheduled` like Future (`:231`).
 
@@ -966,7 +966,7 @@
 - **Lifetime:** session; filled by the tooltip data tasks at login (`Data/Data.lua:91-98`)
 - **Writers:** `AddTooltipDatum` (`Api/TooltipDataApi.lua:6-12`)
 - **Readers:** `ProcessUnit` (`Data/TooltipData.lua:88`), `ProcessItem` (`:120`), `ProcessSpell` (`:152`), all reachable only through the hooks of DATA-065, which are never installed
-- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:52`)
+- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:50`)
 - **Notes:** an NPC, an item and a spell with the same numeric id share one list; the `ObjectType` check per line keeps them apart (`:94`, `:126`, `:158`). Lines: green check icon `136814` when the criterion is done, red cross `136813` when not (`:52-58`); shown per the four `unitTooltips.criteria.*` settings (`:25-49`, `:70`).
 - **See also:** ROOT-154
 
@@ -975,7 +975,7 @@
 - **Location:** `Data/TooltipData.lua:221-259`
 - **Clients:** Retail, Classic (path chosen by interface version, `:222-223`)
 - **Shape:** hook registrations. Interface below 100002: `HookScript` on `GameTooltip` `OnTooltipSetUnit`/`OnTooltipSetItem`/`OnTooltipSetSpell` and `ItemRefTooltip` `OnTooltipSetItem` (`:224-237`); 100002 and later: `TooltipDataProcessor.AddTooltipPostCall` for Unit, Item, Spell (`:239-241`).
-- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:52`, issue #300 taint diagnostic)
+- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:50`, issue #300 taint diagnostic)
 - **Lifetime:** never installed in the shipped build
 - **Writers:** not found (no live caller)
 - **Readers:** not found
@@ -985,7 +985,7 @@
 ### DATA-066 Loader task-prefix injection (DataAddons/Loaders)
 - **Category:** STATIC
 - **Location:** `DataAddons/Loaders/CustomCriteriaData.lua:3-9`, `DataAddons/Loaders/EventData.lua:3-9`, `DataAddons/Loaders/PetBattleLinkData.lua:3-9`, `DataAddons/Loaders/TooltipData.lua:3-9`, `DataAddons/Loaders/TransmogSetData.lua:3-9`, `DataAddons/Loaders/TabData.lua:3-9` (TabData's loop is commented out entirely)
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:66`, after every data file)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:67`, after every data file)
 - **Shape:** at file load, for every group `k1` and row `k2` of `KrowiAF.CustomCriteriaData`, `KrowiAF.EventData`, `KrowiAF.PetBattleLinkData`, `KrowiAF.TooltipData`, `KrowiAF.TransmogSetData`: when the row is a table whose first element is not a function, the matching API function is inserted at position 1, turning the bare data row into a task `{KrowiAF.AddXData, args...}` for DATA-014.
   ```
   KrowiAF.EventData[group][row] = { <args> }  -->  { KrowiAF.AddEventData, <args> }
@@ -1013,7 +1013,7 @@
 - **Category:** EXTERNAL
 - **Location:** `Gui/BlizzardOverrides.lua:32-144`
 - **Clients:** Retail, Classic; parts Retail-interface only (`IsModern`)
-- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:69`):
+- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:67`):
   - `AchievementFrame_ToggleAchievementFrame` (`:33-58`): Blizzard tab 1 or 2 (guild) or statistics tab (2 on Wrath, 3 elsewhere), toggles closed when that tab is already shown; resets `AchievementFrameTab_OnClick` to `AchievementFrameBaseTab_OnClick` and hides the comparison.
   - `AchievementFrame_DisplayComparison` (`:60-83`): comparison view; on modern clears points of `AchievementFrameTab1..3` first; on Classic sets `AchievementFrame.wasShown = nil`.
   - `AchievementFrame_SetTabs` (`:85-87`): replaced by the addon's tab layout (`ShowHideTabs`, DATA-089).
@@ -1033,7 +1033,7 @@
 - **Clients:** Retail, Classic; each global only when missing on that client
 - **Shape:** globals defined when absent: `IsTrackedAchievement(id)` → `C_ContentTracking.IsTracking`; `RemoveTrackedAchievement(id)` → `securecall(C_ContentTracking.StopTracking, ..., Manual)`; `GetNumTrackedAchievements()` → `#C_ContentTracking.GetTrackedIDs`; `MAX_TRACKED_ACHIEVEMENTS` = `Constants.ContentTrackingConsts.MaxTrackedAchievements`; `AddTrackedAchievement(id)` → `securecall(C_ContentTracking.StartTracking, ...)`; `WatchFrame_Update` and `SetFocusedAchievement` as empty functions.
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:70`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:68`)
 - **Writers:** `addon.LoadBlizzardApiChanges`
 - **Readers:** addon code and any other addon reading those globals
 - **Flags:** none
@@ -1045,7 +1045,7 @@
 - **Clients:** Retail, Classic (some hooks per client, see Shape)
 - **Shape:** hook registrations. Classic: `hooksecurefunc("PanelTemplates_SetTab")` re-lays the tabs when the frame is `AchievementFrame` (`:190-198`). Retail interface: `hooksecurefunc("AchievementFrame_SetComparisonTabs")` and `hooksecurefunc("AchievementFrame_SetRestrictedMode")` re-lay the tabs, the second also re-hides `AchievementFrame.SearchBox` while the addon's search box shows (`:200-211`). Both: `AchievementFrameFilterDropdown:HookScript("OnShow"/"OnHide")` shows/hides the header inset `RightDDLInset` (Classic) or `LeftDDLInset` (modern) (`:213-234`).
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:71`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:69`)
 - **Writers:** `addon.HookFunctions`
 - **Readers:** the game
 - **Flags:** none
@@ -1105,7 +1105,7 @@
 - **Clients:** Retail, Classic
 - **Shape:** `hooksecurefunc("SetItemRef", ShowFloatingAchievementTooltip)`: on an unmodified click of an `achievement:` link, hides `ItemRefTooltip` (in `securecall`) and shows DATA-074; any other link type hides DATA-074.
 - **Default:** none
-- **Lifetime:** session, from `ADDON_LOADED` (`Gui/Gui.lua:8-11`, `Krowi_AchievementFilter.lua:43`)
+- **Lifetime:** session, from `ADDON_LOADED` (`Gui/Gui.lua:9-12`, `Krowi_AchievementFilter.lua:41`)
 - **Writers:** `floatingAchievementTooltip:Load`
 - **Readers:** the game
 - **Flags:** none
@@ -1121,7 +1121,7 @@
 - **Writers:** `RegisterFrameForClosing` hooks (`:32-42`), `Remove` (`:23-29`)
 - **Readers:** `addon.OnEscapePressed` (`:52-66`), the special frame's OnHide (`:69-74`)
 - **Flags:** none
-- **Notes:** registered frames: `AchievementFrame` (`Gui/Gui.lua:135`), the floating tooltip, the text frame, side panels, the achievement calendar and its side frame (`Gui/AchievementCalendar/Frame/FrameMixin.lua:218`, `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:27`), the Map Verifier (`Gui/MapVerifier/MapVerifierMixin.lua:653`), the options window and its lightbox (`Options/Window/Window.lua:134-135`), the event timeline (`Features/EventReminders/Timeline/Timeline.lua:1852`). Escape closes one per press, newest first; a frame shown through `ShowUIPanel` is closed with `HideUIPanel`, refused in combat (`:57-61`).
+- **Notes:** registered frames: `AchievementFrame` (`Gui/Gui.lua:135`), the floating tooltip, the text frame, side panels, the achievement calendar and its side frame (`Gui/AchievementCalendar/Frame/FrameMixin.lua:218`, `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:27`), the Map Verifier (`Gui/MapVerifier/MapVerifierMixin.lua:652`), the options window and its lightbox (`Options/Window/Window.lua:133-134`), the event timeline (`Features/EventReminders/Timeline/Timeline.lua:1854`). Escape closes one per press, newest first; a frame shown through `ShowUIPanel` is closed with `HideUIPanel`, refused in combat (`:57-61`).
 
 ### DATA-077 Escape proxy (UISpecialFrames and KrowiAF_SpecialFrame hooks)
 - **Category:** EXTERNAL
@@ -1178,14 +1178,14 @@
 - **Shape:** on the addon's tabs `AchievementFrame` width = default + `window.categoriesFrameWidthOffset` + `window.achievementsFrameWidthOffset`, height = default + `window.achievementFrameHeightOffset`, the left and right metal borders grown by the height offset; on Blizzard's tabs both reset to Blizzard's size. Leaving the comparison view re-applies one or the other (`:77-85`).
 - **Default:** settings defaults 50, 0 and 250 px (`Settings/Declarations.lua:102`, `:99`, `:98`)
 - **Lifetime:** session; the offsets are settings (Settings slice), the applied size is not saved
-- **Writers:** `gui:SetAchievementFrameWidth/Height`, `gui:ResetAchievementFrameWidth/Height`; callers `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:101-105`, `Options/Layout.lua:370`, `:379`, `:395`, `Plugins/GW2_UI/GW2_UI.lua:937-938`
+- **Writers:** `gui:SetAchievementFrameWidth/Height`, `gui:ResetAchievementFrameWidth/Height`; callers `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:101-105`, `Options/Layout.lua:371`, `:379`, `:395`, `Plugins/GW2_UI/GW2_UI.lua:937-938`
 - **Readers:** the game
 - **Flags:** none
 - **Notes:** the height is set once at load so the list makes the right number of buttons, then reset (`:97`, `:133`).
 
 ### DATA-082 KrowiAF_SavedData.RememberLastPosition
 - **Category:** UI
-- **Location:** `Gui/Gui.lua:13-20`, `:443-457`; `Gui/MovableFrames.lua:45-57`; `Gui/TextFrame/TextFrameMixin.lua:53-61`
+- **Location:** `Gui/Gui.lua:14-20`, `:443-457`; `Gui/MovableFrames.lua:45-56`; `Gui/TextFrame/TextFrameMixin.lua:53-60`
 - **Clients:** Retail, Classic
 - **Shape:** saved window positions, account-wide (shared by every character and settings profile).
   ```
@@ -1193,16 +1193,16 @@
     AchievementWindow = { X: number, Y: number, Point: nil },        -- TOPLEFT offset from UIParent's top-left
     Calendar = { X: number, Y: number, Point: string? },
     TextFrame = { X = 0, Y = 0, Point = "CENTER" },
-    MapVerifier = nil                                                  -- read (Gui/MapVerifier/MapVerifierMixin.lua:1257), never written: no writer found
+    MapVerifier = nil                                                  -- read (Gui/MapVerifier/MapVerifierMixin.lua:1256), never written: no writer found
   }
   ```
-  `X` is the frame's left edge, `Y` its top minus UIParent's top (`Gui/MovableFrames.lua:53-54`); applied with `SetPoint(Point or "TOPLEFT", X, Y)` (`Gui/Gui.lua:456`).
-- **Default:** nil table; `AchievementWindow` reset value `{X = 96, Y = -116}` (`Gui/Gui.lua:15-18`); `TextFrame` `{0, 0, "CENTER"}` (`Gui/TextFrame/TextFrameMixin.lua:55-59`); `Calendar` reset in `Gui/AchievementCalendar/Frame/FrameMixin.lua:275-280`
+  `X` is the frame's left edge, `Y` its top minus UIParent's top (`Gui/MovableFrames.lua:52-53`); applied with `SetPoint(Point or "TOPLEFT", X, Y)` (`Gui/Gui.lua:451`).
+- **Default:** nil table; `AchievementWindow` reset value `{X = 96, Y = -116}` (`Gui/Gui.lua:15-18`); `TextFrame` `{0, 0, "CENTER"}` (`Gui/TextFrame/TextFrameMixin.lua:54-58`); `Calendar` reset in `Gui/AchievementCalendar/Frame/FrameMixin.lua:275-279`
 - **Lifetime:** saved (`KrowiAF_SavedData`, account)
-- **Writers:** `ResetAchievementWindowPosition` (`Gui/Gui.lua:14-19`, exposed as `AchievementFrame.ResetPosition`, `:110`); the `OnMouseUp` drag script of `addon.MakeMovable` (`Gui/MovableFrames.lua:51-56`) only when the setting `window.rememberPosition.<key>` exists and is on (`achievementWindow`, `calendar`; `Settings/Declarations.lua:107-108`); `KrowiAF_TextFrameMixin:ResetPosition` (`Gui/TextFrame/TextFrameMixin.lua:54-59`); `Gui/AchievementCalendar/Frame/FrameMixin.lua:275-276`; `Settings/Migrations.lua:286-289` (drops `DataManager`)
-- **Readers:** `gui:SetFrameToLastPosition` (`Gui/Gui.lua:443-457`), called from `Gui/Gui.lua:19`, `:111`, `Gui/MovableFrames.lua:9`, `:33`, `Gui/AchievementCalendar/Calendar.lua:45`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:280`, `Gui/MapVerifier/MapVerifierMixin.lua:1257`, `Gui/TextFrame/TextFrameMixin.lua:60`
+- **Writers:** `ResetAchievementWindowPosition` (`Gui/Gui.lua:15-19`, exposed as `AchievementFrame.ResetPosition`, `:110`); the `OnMouseUp` drag script of `addon.MakeMovable` (`Gui/MovableFrames.lua:51-55`) only when the setting `window.rememberPosition.<key>` exists and is on (`achievementWindow`, `calendar`; `Settings/Declarations.lua:107-108`); `KrowiAF_TextFrameMixin:ResetPosition` (`Gui/TextFrame/TextFrameMixin.lua:54-58`); `Gui/AchievementCalendar/Frame/FrameMixin.lua:275`; `Settings/Migrations.lua:286-289` (drops `DataManager`)
+- **Readers:** `gui:SetFrameToLastPosition` (`Gui/Gui.lua:439-452`), called from `Gui/Gui.lua:19`, `:111`, `Gui/MovableFrames.lua:9`, `:33`, `Gui/AchievementCalendar/Calendar.lua:45`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:279`, `Gui/MapVerifier/MapVerifierMixin.lua:1256`, `Gui/TextFrame/TextFrameMixin.lua:59`
 - **Flags:** LEAK (the `TextFrame` key is saved but is a constant: it is overwritten with the centre on every show, `Gui/TextFrame/TextFrameMixin.lua:33-35`, and a drag never saves it because no `window.rememberPosition.textFrame` setting exists, `Gui/MovableFrames.lua:49-50`)
-- **Notes:** with no saved entry, `SetFrameToLastPosition` calls the frame's own `ResetPosition` (`Gui/Gui.lua:449-451`), which writes the default entry. Turning a remember setting off resets the place (`Options/Layout.lua:342-359`). `MakeWindowStatic` also re-applies the saved place (`Gui/MovableFrames.lua:8-10`).
+- **Notes:** with no saved entry, `SetFrameToLastPosition` calls the frame's own `ResetPosition` (`Gui/Gui.lua:445-447`), which writes the default entry. Turning a remember setting off resets the place (`Options/Layout.lua:343-360`). `MakeWindowStatic` also re-applies the saved place (`Gui/MovableFrames.lua:8-10`).
 
 ### DATA-083 Blizzard frame fields and globals written by the window load
 - **Category:** EXTERNAL
@@ -1212,7 +1212,7 @@
 - **Default:** none
 - **Lifetime:** session
 - **Writers:** `LoadOldGuiCompatibility`, `gui:LoadWithBlizzard_AchievementUI`, `gui:ToggleAchievementFrame`
-- **Readers:** `Gui/BlizzardOverrides.lua:208`, `:213-234`; `Options/Layout.lua:358`; `Gui/Gui.lua:450`
+- **Readers:** `Gui/BlizzardOverrides.lua:208`, `:213-234`; `Options/Layout.lua:359`; `Gui/Gui.lua:446`
 - **Flags:** none
 - **Notes:** fields added on a Blizzard frame (the workspace's taint rules forbid new ones; these predate them).
 
@@ -1290,7 +1290,7 @@
 
 ### DATA-090 needsCleanup
 - **Category:** RUNTIME
-- **Location:** `Gui/Gui.lua:384-402`
+- **Location:** `Gui/Gui.lua:380-398`
 - **Clients:** Retail, Classic
 - **Shape:** `true?`: the tab order clean-up (M-entries) has not run yet this session.
 - **Default:** true (`:384`)
@@ -1298,11 +1298,11 @@
 - **Writers:** `gui:TabsOrderGetActiveKeys` (`:400`)
 - **Readers:** same (`:386`)
 - **Flags:** none
-- **Notes:** returns `KrowiAF_SavedData.TabKeys` (defined in `Api/TabDataApi.lua:167`, Api slice).
+- **Notes:** returns `KrowiAF_SavedData.TabKeys` (defined in `Api/TabDataApi.lua:166`, Api slice).
 
 ### DATA-091 KrowiAF_SavedData.FirstTimeSetUp
 - **Category:** PERSISTED
-- **Location:** `Gui/Gui.lua:392-398`, `:407`, `:423-436`
+- **Location:** `Gui/Gui.lua:388-394`, `:407`, `:423-436`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -1320,9 +1320,9 @@
 
 ### DATA-092 Y key binding move (bindings / game model)
 - **Category:** EXTERNAL
-- **Location:** `Gui/Gui.lua:404-441`
+- **Location:** `Gui/Gui.lua:400-437`
 - **Clients:** Retail, Classic
-- **Shape:** `game` is a table of functions wrapping `KrowiAF_SavedData.FirstTimeSetUp`, the micro button tab's `BindingName` (`KrowiAF_SavedData.Tabs[window.microButtonTab]`), `GetCurrentBindingSet()`, `InCombatLockdown()`, `C_KeyBindings.GetBindingByKey(key)`, `SetBinding(key, command)`, `SaveBindings(set)`; `bindings` points at it or at a test model (`gui:UseBindingsForTest`, `:439-441`). At `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:112`), when `YBindingPending`, the account binding set is active and not in combat: if Y is bound to `TOGGLEACHIEVEMENT` and the micro button's tab has another command, Y is rebound to it and the account bindings saved.
+- **Shape:** `game` is a table of functions wrapping `KrowiAF_SavedData.FirstTimeSetUp`, the micro button tab's `BindingName` (`KrowiAF_SavedData.Tabs[window.microButtonTab]`), `GetCurrentBindingSet()`, `InCombatLockdown()`, `C_KeyBindings.GetBindingByKey(key)`, `SetBinding(key, command)`, `SaveBindings(set)`; `bindings` points at it or at a test model (`gui:UseBindingsForTest`, `:439-441`). At `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:125`), when `YBindingPending`, the account binding set is active and not in combat: if Y is bound to `TOGGLEACHIEVEMENT` and the micro button's tab has another command, Y is rebound to it and the account bindings saved.
 - **Default:** `bindings = game` (`:418`)
 - **Lifetime:** once per account; retried at each login while pending
 - **Writers:** `gui:MoveYToMicroButtonTab`
@@ -1344,11 +1344,11 @@
 
 ### DATA-094 Movable / static window scripts (addon.MakeMovable, MakeWindowStatic)
 - **Category:** EXTERNAL
-- **Location:** `Gui/MovableFrames.lua:3-67`
+- **Location:** `Gui/MovableFrames.lua:3-66`
 - **Clients:** Retail, Classic
-- **Shape:** `SetMovable`, `EnableMouse` and `SetScript("OnMouseDown"/"OnMouseUp")` on `AchievementFrame`, `AchievementFrame.Header` (moves `AchievementFrame`), `KrowiAF_AchievementCalendarFrame`, `KrowiAF_TextFrame` (`Gui/TextFrame/TextFrameMixin.lua:16`) and the Map Verifier (`Gui/MapVerifier/MapVerifierMixin.lua:654`). Movable: left-button drag, position saved on mouse up per DATA-082. Static: not movable, mouse off, both scripts replaced by empty functions.
+- **Shape:** `SetMovable`, `EnableMouse` and `SetScript("OnMouseDown"/"OnMouseUp")` on `AchievementFrame`, `AchievementFrame.Header` (moves `AchievementFrame`), `KrowiAF_AchievementCalendarFrame`, `KrowiAF_TextFrame` (`Gui/TextFrame/TextFrameMixin.lua:16`) and the Map Verifier (`Gui/MapVerifier/MapVerifierMixin.lua:653`). Movable: left-button drag, position saved on mouse up per DATA-082. Static: not movable, mouse off, both scripts replaced by empty functions.
 - **Default:** movable when `window.movable` is on (default true, `Settings/Declarations.lua:105`)
-- **Lifetime:** session; applied at the window addon's load (`Krowi_AchievementFilter.lua:63-67`) and on change of `window.movable` (`Options/Layout.lua:334-340`)
+- **Lifetime:** session; applied at the window addon's load (`Krowi_AchievementFilter.lua:61-65`) and on change of `window.movable` (`Options/Layout.lua:335-341`)
 - **Writers:** `addon.MakeMovable`, `addon.MakeWindowMovable`, `addon.MakeWindowStatic`
 - **Readers:** the game
 - **Flags:** none
@@ -1416,13 +1416,13 @@
 
 ### DATA-100 KrowiAF_TextFrame
 - **Category:** UI
-- **Location:** `Gui/TextFrame/TextFrame.lua:11-25`, `Gui/TextFrame/TextFrame.lua:33-77` (the box frame, edit box and scroll bar made at `Gui/TextFrame/TextFrame.lua:56`, `Gui/TextFrame/TextFrame.lua:63`, `Gui/TextFrame/TextFrame.lua:66`), `Gui/TextFrame/TextFrame.xml:5-25`, `Gui/TextFrame/TextFrameMixin.lua:11-60`
+- **Location:** `Gui/TextFrame/TextFrame.lua:11-25`, `Gui/TextFrame/TextFrame.lua:33-77` (the box frame, edit box and scroll bar made at `Gui/TextFrame/TextFrame.lua:56`, `Gui/TextFrame/TextFrame.lua:63`, `Gui/TextFrame/TextFrame.lua:66`), `Gui/TextFrame/TextFrame.xml:5-25`, `Gui/TextFrame/TextFrameMixin.lua:11-59`
 - **Clients:** Retail, Classic
 - **Shape:** one shared window, created on first use from `KrowiAF_TextFrame_Template` (`ButtonFrameTemplate`, 1024x512, centred, strata DIALOG, toplevel), with a title, a scrolling multi-line edit box (`ScrollingEditBoxTemplate` + `MinimalScrollBar` in a black backdrop with grey border, `Input`) and an optional bottom-right button (`Button1`, 100x22). Movable; registered for Escape; recentred on every show. Read-only mode: while `ReadOnlyText` is set any edit is reverted.
 - **Default:** hidden (`.xml:5`)
 - **Lifetime:** session; position not kept (DATA-082)
 - **Writers:** `textFrame:Get` (`TextFrame.lua:11-15`), `textFrame:ShowReadOnly` (`:19-25`), `KrowiAF_TextFrameMixin:Init` (`TextFrameMixin.lua:37-51`)
-- **Readers:** callers `Options/General.lua:106`, `:176`, `:208`, `:215`; `Features/DataManager/Options.lua:185`; `Features/DataManager/Transfer.lua:198`, `:207`; `Gui/MapVerifier/MapVerifierMixin.lua:1239`, `:1249`; skins `Plugins/ElvUI.lua:456-460`, `Plugins/EllesmereUI.lua:676-681`
+- **Readers:** callers `Options/General.lua:106`, `:176`, `:208`, `:215`; `Features/DataManager/Options.lua:185`; `Features/DataManager/Transfer.lua:207`, `:207`; `Gui/MapVerifier/MapVerifierMixin.lua:1238`, `:1249`; skins `Plugins/ElvUI.lua:456-460`, `Plugins/EllesmereUI.lua:676-681`
 - **Flags:** none
 - **Notes:** on Classic the title is set through `TitleText:SetText`, elsewhere `SetTitle` (`TextFrameMixin.lua:39-43`).
 
@@ -1499,7 +1499,7 @@
   Enabled and in colour when it has achievements, disabled and desaturated otherwise; hidden when `worldMap.showIcon` is off. Hover: progress bar tooltip (`addon.Gui.ShowStatusBarTooltip`), or the map name and "No achievements are available with the current set of filters"; adds the addon title with `worldMap.addAddonName`. Click: refused with a chat line during the load; with achievements, closes the world map (`HideUIPanel(WorldMapFrame)`), fills every tab's Selected Zone category (where shown) with the list, renames it "Selected Zone (<map>)" and selects the first shown one (`:21-43`). Mouse down nudges the icon 2 px and darkens it (`:9-19`).
 - **Default:** shown (`worldMap.showIcon` default true, `Settings/Declarations.lua:115`)
 - **Lifetime:** session; `addon.Gui.WorldMapButton` is the module table until `Load`, then the button frame (`WorldMapButton.lua:23`)
-- **Writers:** `worldMapButton:Load` (`Gui/Gui.lua:9`, at `ADDON_LOADED`), `KrowiAF_WorldMapButtonMixin:Refresh` (called by the library, `Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:86`, and on `worldMap.showIcon` change, `Options/General.lua:40-46`)
+- **Writers:** `worldMapButton:Load` (`Gui/Gui.lua:10`, at `ADDON_LOADED`), `KrowiAF_WorldMapButtonMixin:Refresh` (called by the library, `Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua:86`, and on `worldMap.showIcon` change, `Options/General.lua:40-46`)
 - **Readers:** the player; `Plugins/ElvUI.lua:682`; `Options/General.lua:41-42`
 - **Flags:** none
 - **Notes:** the counts use `addon.Settings.GetObject("filters").SelectedZone` (`:112`). The list shares tables with `data.Maps` for non-continent maps (`:79`, `Globals.lua:40-54`).
@@ -1523,10 +1523,10 @@
 - **Trigger:** if-nil-then-set
 - **What it does:** `KrowiAF_SavedData.CharacterList = KrowiAF_SavedData.CharacterList or {}`; deletes nothing
 - **Saved variable(s):** `KrowiAF_SavedData`
-- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:41`)
+- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:40`)
 
 ### DATA-M02 Character record upsert and points reset
-- **Location:** `Data/SavedData/CharacterData.lua:10-21`, `Data/AchievementCache.lua:222-223`
+- **Location:** `Data/SavedData/CharacterData.lua:10-21`, `Data/AchievementCache.lua:241-242`
 - **Trigger:** if-nil-then-set plus overwrite
 - **What it does:** creates `CharacterList[guid] = {}` when missing; overwrites `Name`, `Realm`, `Class`, `Faction` with the current values (keyed by GUID, so a rename or faction change under the same GUID updates the record); `Points = Points or -1`, then `Points = 0` before the walk adds this character's earned points again
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -1596,49 +1596,49 @@
 - **Runs:** on unwatch when a Watch List root's `Achievements` or `Children` list is empty; on the options action
 
 ### DATA-M12 Excluded ids no longer in the data set are deleted
-- **Location:** `Data/SpecialCategories.lua:11-17`
+- **Location:** `Data/SpecialCategories.lua:13-19`
 - **Trigger:** cleanup
 - **What it does:** `ExcludedAchievements[id] = nil` for an id with no achievement object this session
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** every login after the cache walk (Excluded `LoadData`), and on each Excluded rebuild from the options (`Options/Layout.lua:80`, `:191`)
 
 ### DATA-M13 Empty ExcludedAchievements table removed
-- **Location:** `Data/SpecialCategoryAchievements.lua:244-249`
+- **Location:** `Data/SpecialCategoryAchievements.lua:244`
 - **Trigger:** cleanup
 - **What it does:** `KrowiAF_SavedData.ExcludedAchievements = nil` when it holds no key after an include
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** on each include
 
 ### DATA-M14 Tab order clean-up
-- **Location:** `Gui/Gui.lua:326-360`
+- **Location:** `Gui/Gui.lua:326-355`
 - **Trigger:** cleanup and renumbering
 - **What it does:** for every addon in `tabs.order` that is neither `Blizzard_AchievementUI` nor loaded: removes its `tabs.order` and `tabs.show` entries and its rows in `KrowiAF_SavedData.Tabs` and `KrowiAF_SavedData.TabKeys`; then renumbers the remaining `tabs.order` entries 1..n in their old order
 - **Saved variable(s):** the settings store (`tabs.order`, `tabs.show`; Settings slice) and `KrowiAF_SavedData` (`Tabs`, `TabKeys`)
-- **Runs:** once per session, at the first `TabsOrderGetActiveKeys` (`Gui/Gui.lua:385-402`); a plugin addon disabled for one login loses its tab's order, visibility and binding row for good, and the indices of the other tabs shift
+- **Runs:** once per session, at the first `TabsOrderGetActiveKeys` (`Gui/Gui.lua:381-398`); a plugin addon disabled for one login loses its tab's order, visibility and binding row for good, and the indices of the other tabs shift
 
 ### DATA-M15 First-time swap of the two Achievements tabs
-- **Location:** `Gui/Gui.lua:362-398`
+- **Location:** `Gui/Gui.lua:357-394`
 - **Trigger:** version-like flag (`FirstTimeSetUp.AchievementTabsSwitched` nil)
-- **What it does:** finds the row indices of Blizzard's "Achievements" tab and the addon's "Achievements" tab in `KrowiAF_SavedData.Tabs` (both default 1 when not found) and writes each index as the other tab's `tabs.order` value (`Gui/Gui.lua:363-373`), sets `window.microButtonTab` to the addon's tab index, sets `AchievementTabsSwitched = true` and `YBindingPending = true`; errors are printed, not raised (`:377-382`)
+- **What it does:** finds the row indices of Blizzard's "Achievements" tab and the addon's "Achievements" tab in `KrowiAF_SavedData.Tabs` (both default 1 when not found) and writes each index as the other tab's `tabs.order` value (`Gui/Gui.lua:358-369`), sets `window.microButtonTab` to the addon's tab index, sets `AchievementTabsSwitched = true` and `YBindingPending = true`; errors are printed, not raised (`:377-382`)
 - **Saved variable(s):** settings store (`tabs.order`, `window.microButtonTab`), `KrowiAF_SavedData.FirstTimeSetUp`
 - **Runs:** once per account
 
 ### DATA-M16 Y key moved to the micro button's tab
-- **Location:** `Gui/Gui.lua:423-436`
+- **Location:** `Gui/Gui.lua:419-432`
 - **Trigger:** flag `FirstTimeSetUp.YBindingPending`
 - **What it does:** rebinds Y from `TOGGLEACHIEVEMENT` to the micro button tab's binding in the account binding set and saves it; clears `YBindingPending` (also when Y was bound to something else)
 - **Saved variable(s):** `KrowiAF_SavedData.FirstTimeSetUp`; the game's account key bindings
 - **Runs:** at `PLAYER_LOGIN` until it succeeds or finds nothing to move
 
 ### DATA-M17 RememberLastPosition created when missing
-- **Location:** `Gui/Gui.lua:14`, `:448`; `Gui/MovableFrames.lua:51`; `Gui/TextFrame/TextFrameMixin.lua:54`
+- **Location:** `Gui/Gui.lua:15`, `:448`; `Gui/MovableFrames.lua:51`; `Gui/TextFrame/TextFrameMixin.lua:54`
 - **Trigger:** if-nil-then-set
 - **What it does:** `KrowiAF_SavedData.RememberLastPosition = ... or {}`
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** on each position read or write
 
 ### DATA-M18 Default window positions written
-- **Location:** `Gui/Gui.lua:13-20`, `:449-451`; `Gui/TextFrame/TextFrameMixin.lua:53-61`
+- **Location:** `Gui/Gui.lua:14-20`, `:449-451`; `Gui/TextFrame/TextFrameMixin.lua:53-60`
 - **Trigger:** if-nil-then-set (no saved entry) and reset
 - **What it does:** a missing `AchievementWindow` entry becomes `{X = 96, Y = -116}`; `TextFrame` is overwritten with `{X = 0, Y = 0, Point = "CENTER"}` on every show of the text window
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -1646,7 +1646,7 @@
 
 ### DATA-M19 Per-character achievement data deleted
 - **Location:** `Data/SavedData/AchievementData.lua:128-148`
-- **Trigger:** cleanup (player action in the Data Manager, `Features/DataManager/Characters.lua:111`, `:135`)
+- **Trigger:** cleanup (player action in the Data Manager, `Features/DataManager/Characters.lua:101`, `:135`)
 - **What it does:** `ClearCompletedForCharacter` removes `Completed[id].EarnedBy[guid]` for every id (`FirstCompletedOn` is kept, even when only that character set it); `ClearNotCompletedForCharacter` removes `NotCompleted[id][guid]` for every id (empty id tables stay); `DeleteForCharacter` does both and removes `LastCompleted[guid]`
 - **Saved variable(s):** `KrowiAF_Achievements`
 - **Runs:** on the Data Manager action
@@ -1659,7 +1659,7 @@
 - **Runs:** not found (no caller in the shipped tree)
 
 ### DATA-M21 FirstTimeSetUp created when missing
-- **Location:** `Gui/Gui.lua:392`
+- **Location:** `Gui/Gui.lua:388`
 - **Trigger:** if-nil-then-set
 - **What it does:** `KrowiAF_SavedData.FirstTimeSetUp = KrowiAF_SavedData.FirstTimeSetUp or {}`
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -1668,7 +1668,7 @@
 ## Suggestion candidates
 
 ### DATA-C01 Special category visibility keyed by tab name
-- **Current behaviour:** `categories.shownOnTab` stores each special category's visibility per tab position in `addon.TabsOrder` (DATA-050, `Data/SpecialCategories.lua:248-255`, `Options/Layout.lua:268`); the tab clean-up renumbers tabs (DATA-M14).
+- **Current behaviour:** `categories.shownOnTab` stores each special category's visibility per tab position in `addon.TabsOrder` (DATA-050, `Data/SpecialCategories.lua:322-329`, `Options/Layout.lua:269`); the tab clean-up renumbers tabs (DATA-M14).
 - **Proposed behaviour:** key the choice by tab name (addon + tab), so it stays with its tab.
 - **Why more intuitive for the player:** adding, removing or reordering a plugin tab can move a "show Watch List on this tab" choice to another tab.
 - **Impact on existing saved data:** yes: convert index keys to tab names once, using the tab list of that time.
@@ -1682,14 +1682,14 @@
 - **Risk:** a player who used the calendar as an account-wide earn history would lose the other characters' days.
 
 ### DATA-C03 Time Limited and Recently Added kept current during a session
-- **Current behaviour:** Time Limited is filled once at the end of the login load; later only holidays found late are added, nothing is removed (DATA-052, `Data/SpecialCategories.lua:30-78`). Recently Added holds only achievements of the exact running patch x.y.z (`:172-185`).
+- **Current behaviour:** Time Limited is filled once at the end of the login load; later only holidays found late are added, nothing is removed (DATA-052, `Data/SpecialCategories.lua:104-152`). Recently Added holds only achievements of the exact running patch x.y.z (`:172-185`).
 - **Proposed behaviour:** recompute Time Limited when an obtainable window starts or ends (or at each window open); let Recently Added cover the current major.minor patch line, or the newest patch with data.
 - **Why more intuitive for the player:** an event that ended mid-session stays listed as time limited until a reload; on a client hotfix (x.y.z+1) with no new achievements Recently Added is empty.
 - **Impact on existing saved data:** none.
 - **Risk:** minor; a longer Recently Added list.
 
 ### DATA-C04 Unit, item and spell tooltip criteria
-- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1369-1395`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:52`).
+- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1370-1396`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:50`).
 - **Proposed behaviour:** either ship the feature (with a taint-safe hook) or remove the options until it works.
 - **Why more intuitive for the player:** options that change nothing.
 - **Impact on existing saved data:** none, or drop the four settings.
@@ -1769,12 +1769,12 @@
 - `Gui/WorldMapButton/WorldMapButtonMixin.lua` full
 
 ## Notes
-- Read outside the slice for writers/readers (not inventoried): `Krowi_AchievementFilter.lua` (full), `Api/BuildVersionDataApi.lua`, `Api/SeasonDataApi.lua`, `Api/ZoneDataApi.lua`, `Api/EventDataApi.lua`, `Api/TooltipDataApi.lua`, `Api/PetBattleLinkDataApi.lua` (full), `Objects/Achievement.lua:100-184`, `Options/Layout.lua:256-295`, `:330-360`, `Settings/Migrations.lua:60-110`, `:270-310`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:330-359`, `Features/DataManager/Transfer.lua:100-144`, `Plugins/AchievementsTabFixes.lua:45-61`, `DataAddons/Shared/PetBattleLinkData.lua:1-8`.
+- Read outside the slice for writers/readers (not inventoried): `Krowi_AchievementFilter.lua` (full), `Api/BuildVersionDataApi.lua`, `Api/SeasonDataApi.lua`, `Api/ZoneDataApi.lua`, `Api/EventDataApi.lua`, `Api/TooltipDataApi.lua`, `Api/PetBattleLinkDataApi.lua` (full), `Objects/Achievement.lua:100-180`, `Options/Layout.lua:257-296`, `:330-360`, `Settings/Migrations.lua:60-110`, `:270-310`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:330-359`, `Features/DataManager/Transfer.lua:116-153`, `Plugins/AchievementsTabFixes.lua:45-61`, `DataAddons/Shared/PetBattleLinkData.lua:1-8`.
 - Category rule used here: player-built achievement lists (Watch List `KrowiAF_Achievements.Watched`, `KrowiAF_SavedData.ExcludedAchievements`) are PERSISTED, not SETTING; only options-panel values are SETTING. Other slices should use the same rule.
-- `KrowiAF_SavedData.ExcludedAchievements` is also written per id in `Objects/Achievement.lua:137-149` (Objects slice); entry DATA-049 covers it here, so merge rather than double count.
-- `KrowiAF_SavedData.Tabs` / `TabKeys` are defined in `Api/TabDataApi.lua:25-33`, `:167-168` (Api slice) and pruned here (`Gui/Gui.lua:340-345`, DATA-M14).
+- `KrowiAF_SavedData.ExcludedAchievements` is also written per id in `Objects/Achievement.lua:137-145` (Objects slice); entry DATA-049 covers it here, so merge rather than double count.
+- `KrowiAF_SavedData.Tabs` / `TabKeys` are defined in `Api/TabDataApi.lua:26-35`, `:167-168` (Api slice) and pruned here (`Gui/Gui.lua:340`, DATA-M14).
 - `addon.Data.PetBattleLinkData`, `TransmogSetData`, `CustomCriteriaData` are created by data files (`DataAddons/Shared/PetBattleLinkData.lua:2`, `DataAddons/Shared/TransmogSetData.lua:2`, `DataAddons/Shared/CustomCriteriaData.lua:2`); `addon.Data.Seasons` by `Api/SeasonDataApi.lua:25-28`.
-- Settings read by this slice but declared in `Settings/Declarations.lua` (Settings slice): `categories.trackingAchievements.doLoad`/`.showSubCategories` (`:41-42`), `categories.watchList.characterSpecific`/`.showSubCategories` (`:43`, `:45`), `categories.excluded.show`/`.showSubCategories` (`:35-36`), `categories.tooltip.showNotObtainable` (`:40`), `categories.shownOnTab` (`:120`, defaults injected by `Data/SpecialCategories.lua:255`), `summary.numAchievements` (`:68`), `tabs.spacing`/`tabs.show`/`tabs.order` (`:69`, `:118-119`), `tooltips.temporarilyObtainable.*` (`:90-93`), `unitTooltips.criteria.*` (`:94-97`), `window.*` (`:98-113`), `worldMap.addAddonName`/`.showIcon` (`:114-115`).
+- Settings read by this slice but declared in `Settings/Declarations.lua` (Settings slice): `categories.trackingAchievements.doLoad`/`.showSubCategories` (`:41-42`), `categories.watchList.characterSpecific`/`.showSubCategories` (`:43`, `:45`), `categories.excluded.show`/`.showSubCategories` (`:35-36`), `categories.tooltip.showNotObtainable` (`:40`), `categories.shownOnTab` (`:120`, defaults injected by `Data/SpecialCategories.lua:329`), `summary.numAchievements` (`:68`), `tabs.spacing`/`tabs.show`/`tabs.order` (`:69`, `:118-119`), `tooltips.temporarilyObtainable.*` (`:90-93`), `unitTooltips.criteria.*` (`:94-97`), `window.*` (`:98-113`), `worldMap.addAddonName`/`.showIcon` (`:114-115`).
 - `Settings/Migrations.lua:72-104` (Settings slice) deletes dead `KrowiAF_SavedData` keys and drops account-wide records from `KrowiAF_Achievements` on Retail; `:286-289` drops `RememberLastPosition.DataManager`.
 - `Plugins/AchievementsTabFixes.lua:56-60` wraps `addon.Data.LoadBlizzardTabAchievements` on Retail; it works because `Data/Data.lua:178` reads the function at `PLAYER_LOGIN`, after plugins load.
 - The calendar walk (`Data/EventData.lua:96-108`) changes the game's selected calendar month as a side effect; the Event reminders feature reads the same cache (`Features/EventReminders/...`).

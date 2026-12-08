@@ -1,2 +1,10 @@
 Settings/Migrations.lua
 Settings/Renames.lua
+SavedVariables/Files.xml
+SavedVariables/Owner.lua
+SavedVariables/Legacy.lua
+SavedVariables/SavedData.lua
+SavedVariables/Achievements.lua
+SavedVariables/DebugTable.lua
+SavedVariables/MapVerifier.lua
+Settings/Conversion.lua

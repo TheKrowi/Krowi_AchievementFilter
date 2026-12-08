@@ -59,7 +59,7 @@
 - **Writers:** file load (`Libs/Krowi_Options/Kinds.lua:67-295`)
 - **Readers:** `lib.Internal.Flatten` (`Kinds.lua:302-315`), `InitList` (`Kinds.lua:319-323,353`), Search (`Libs/Krowi_Options/Search.lua:52-67`), `WindowHelp.lua:293` (RowShows), `WindowPage.lua:121,188,351` (Flatten, Signature, ShowsOption), `WindowLayout.lua:132` (page list); addon test `Tests/Options.lua:773` (reads the submodule)
 - **Flags:** none
-- **Notes:** The addon builds elements of every library kind except SearchHeading (internal): Header, SubHeading, Note, Option, Sub, Grid, TabList (`Options/Window/Source.lua:311-504`), Link, Cards (`Options/Window/Window.lua:61,103`), Table (`Features/DataManager/Options.lua:171`), Profiles (`Options/Profiles.lua:35`). A kind the library does not know is dropped by `Flatten` on the page (`Kinds.lua:310`) but kept in the search's flatten (known=nil, `Libs/Krowi_Options/Search.lua:116`), where it has no Names and is never matched. Card count per row is 3 on the normal page, more in the wide view (`Kinds.lua:193-197`, `RowMixins.lua:1330-1334`).
+- **Notes:** The addon builds elements of every library kind except SearchHeading (internal): Header, SubHeading, Note, Option, Sub, Grid, TabList (`Options/Window/Source.lua:311-504`), Link, Cards (`Options/Window/Window.lua:60,102`), Table (`Features/DataManager/Options.lua:171`), Profiles (`Options/Profiles.lua:35`). A kind the library does not know is dropped by `Flatten` on the page (`Kinds.lua:310`) but kept in the search's flatten (known=nil, `Libs/Krowi_Options/Search.lua:116`), where it has no Names and is never matched. Card count per row is 3 on the normal page, more in the wide view (`Kinds.lua:193-197`, `RowMixins.lua:1330-1334`).
 
 ### LIBO-003 profileRows
 - **Category:** RUNTIME
@@ -120,7 +120,7 @@
 - **Default:** created at load (`Krowi_Options.lua:21-42`)
 - **Lifetime:** static (session-long; a newer embedded copy upgrades the same table)
 - **Writers:** file loads above
-- **Readers:** `KROWI_LIBMAN:GetLibrary("Krowi_Options_2")` at `Options/Window/Window.lua:110`, `Options/Window/Help/Help.lua:75`, `Tests/Escape.lua:257`, `Tests/Options.lua:175,236,260,523,551,721`, `Tests/Pictures.lua:1300`; `LibStub:GetLibrary("Krowi_Options_2_RowMixins"/"_ElementKinds")` at `Tests/Options.lua:772-773`
+- **Readers:** `KROWI_LIBMAN:GetLibrary("Krowi_Options_2")` at `Options/Window/Window.lua:109`, `Options/Window/Help/Help.lua:75`, `Tests/Escape.lua:257`, `Tests/Options.lua:175,236,260,523,551,721`, `Tests/Pictures.lua:1300`; `LibStub:GetLibrary("Krowi_Options_2_RowMixins"/"_ElementKinds")` at `Tests/Options.lua:772-773`
 - **Flags:** none
 - **Notes:** `SetCurrent = true` sets `KROWI_LIBMAN.CurrentLibrary` to this library (`Libs/Krowi_Util/LibMan.lua:10-14,24,31`) and leaves it set after the file, so every submodule after it attaches to `Krowi_Options_2`; libraries loaded later in `Libs/Files.xml:13-14` see it as current until they set their own. Every file returns silently without `KROWI_LIBMAN` (`Krowi_Options.lua:20`). The addon itself never reads `lib.Version`.
 
@@ -147,7 +147,7 @@
 - **Writers:** `lib.CreateWindow` (`Krowi_Options.lua:376-377`), `tab:Unregister` (`Krowi_Options.lua:198-211`, tests only), `FindSaved` (`Krowi_Options.lua:137-144`), `OtherSaved` (`Krowi_Options.lua:162-167`)
 - **Readers:** `Shared`/`WriteShared` (`Krowi_Options.lua:261,273`), `GetFrame` (`Krowi_Options.lua:433,440`), `RefreshTabs` (`Libs/Krowi_Options/WindowMixin.lua:89-121`), `UpdateSearchAll` (`Libs/Krowi_Options/WindowMixin.lua:127`), `Open` (`Libs/Krowi_Options/WindowMixin.lua:232`), Search (`Libs/Krowi_Options/Search.lua:233`), `SearchElements` (`WindowSearch.lua:57`); addon: `Tests/Options.lua:523-528`
 - **Flags:** none
-- **Notes:** KAF registers one tab, `TabName = "Achievement Filter"` (`Options/Window/Window.lua:111-137`), and keeps the returned tab object as `addon.Options.Window.Controller` (`Options/Window/Window.lua:111`), read at `Options/Window/Window.lua:57,144`, `Options/Window/Help/ShowMe.lua:496-498`, `Features/DataManager/Transfer.lua:140-142`. Other Krowi addons (Krowi_ExtendedVendorUI) add their own tabs to the same table when loaded. Config `Saved` is a function in KAF (`Options/Window/Window.lua:15-20,113`).
+- **Notes:** KAF registers one tab, `TabName = "Achievement Filter"` (`Options/Window/Window.lua:110-136`), and keeps the returned tab object as `addon.Options.Window.Controller` (`Options/Window/Window.lua:110`), read at `Options/Window/Window.lua:56,143`, `Options/Window/Help/ShowMe.lua:496-498`, `Features/DataManager/Transfer.lua:149-151`. Other Krowi addons (Krowi_ExtendedVendorUI) add their own tabs to the same table when loaded. Config `Saved` is a function in KAF (`Options/Window/Window.lua:15-19,112`).
 
 ### LIBO-007 lib.Internal.Mixins and lib.Internal.Build
 - **Category:** STATIC
@@ -319,7 +319,7 @@
 - **Writers:** `Krowi_Options.lua:300-307`
 - **Readers:** `CreateWindow` (`Krowi_Options.lua:372`)
 - **Flags:** none
-- **Notes:** KAF passes every field (`Options/Window/Window.lua:111-137`), so none of these defaults apply to it.
+- **Notes:** KAF passes every field (`Options/Window/Window.lua:110-136`), so none of these defaults apply to it.
 
 ### LIBO-021 strings (lib.GetStrings)
 - **Category:** STATIC
@@ -335,7 +335,7 @@
 - **Default:** nil until first `lib.GetStrings()` (`Krowi_Options.lua:394-396`)
 - **Lifetime:** session cache of static strings
 - **Writers:** `lib.GetStrings` (`Krowi_Options.lua:395-425`)
-- **Readers:** `ShowTab` (`Libs/Krowi_Options/WindowMixin.lua:144`) → `window.Strings` used across `Libs/Krowi_Options/WindowMixin.lua:162-188`, `WindowHelp.lua:147-178,238-243`, `WindowPage.lua:107,148,300-303,418`, `WindowSearch.lua:76,91`, `RowMixins.lua:526-528,725-726`; addon `Options/Window/Window.lua:116`, `Options/Window/Help/Help.lua:84`, `Tests/Options.lua:555`
+- **Readers:** `ShowTab` (`Libs/Krowi_Options/WindowMixin.lua:144`) → `window.Strings` used across `Libs/Krowi_Options/WindowMixin.lua:162-188`, `WindowHelp.lua:147-178,238-243`, `WindowPage.lua:107,148,300-303,418`, `WindowSearch.lua:76,91`, `RowMixins.lua:526-528,725-726`; addon `Options/Window/Window.lua:115`, `Options/Window/Help/Help.lua:84`, `Tests/Options.lua:555`
 - **Flags:** DUPLICATE ("Requires a reload" also exists in Krowi_Util's locale, which KAF deliberately does not use: `Options/Window/Help/Help.lua:72-74`)
 - **Notes:** Also uses Blizzard globals `CLOSE`, `SETTINGS_TITLE`, `NO`, `YES`, `RESET_TO_DEFAULT`, `GRAY_FONT_COLOR`, `NORMAL_FONT_COLOR` (`Libs/Krowi_Options/WindowMixin.lua:51-52,187`, `WindowPage.lua:296`, `WindowHelp.lua:161,243`, `RowMixins.lua:528`). Profile row phrases are read directly from `lib.L` (`Kinds.lua:226,245,266,271,277`). Phrase files `Libs/Krowi_Options/Localization/*.lua` load at `Krowi_Options.xml:8` but are not in this slice.
 
@@ -349,7 +349,7 @@
 - **Writers:** `lib.Internal.GetFrame` (`Krowi_Options.lua:436`)
 - **Readers:** tab methods (`Krowi_Options.lua:169-195,205-209`), `CreateWindow` (`Krowi_Options.lua:378-383`); addon `Tests/Pictures.lua:1301`
 - **Flags:** none
-- **Notes:** On creation: `frame:Init(Shared())`, then `WriteShared()` (rewrites every tab's `Window`), then each tab's `OnCreated(frame)` protected (`Krowi_Options.lua:437-443`). KAF's OnCreated registers the frame and its Lightbox for Escape (`Options/Window/Window.lua:133-136`). The window is not closed by the library on Escape. Close buttons use a plain `Hide` (`Libs/Krowi_Options/WindowMixin.lua:49-50`).
+- **Notes:** On creation: `frame:Init(Shared())`, then `WriteShared()` (rewrites every tab's `Window`), then each tab's `OnCreated(frame)` protected (`Krowi_Options.lua:437-443`). KAF's OnCreated registers the frame and its Lightbox for Escape (`Options/Window/Window.lua:132-135`). The window is not closed by the library on Escape. Close buttons use a plain `Hide` (`Libs/Krowi_Options/WindowMixin.lua:49-50`).
 
 ### LIBO-023 Krowi_Options.toc / Krowi_Options.xml metadata and load order
 - **Category:** STATIC
@@ -466,7 +466,7 @@
 - **Writers:** `Init` (`RowMixins.lua:1278-1281,1299-1303`)
 - **Readers:** OnClick (`RowMixins.lua:1283-1285,1305-1307`)
 - **Flags:** none
-- **Notes:** KAF's links open sections via `window.Controller:Open` (`Options/Window/Window.lua:56-62`).
+- **Notes:** KAF's links open sections via `window.Controller:Open` (`Options/Window/Window.lua:55-61`).
 
 ### LIBO-032 Card rows (CardRow, Card)
 - **Category:** UI
@@ -478,7 +478,7 @@
 - **Writers:** `CardRowMixin:Init`, `CardMixin:Init/SetHovered` (`RowMixins.lua:1384-1438`)
 - **Readers:** `CardMixin:OnClick` (`RowMixins.lua:1448-1450`)
 - **Flags:** none
-- **Notes:** KAF's Overview shows one Cards element per group (`Options/Window/Window.lua:99-104`); the picture is cropped object-fit-cover style with optional `Part` (`RowMixins.lua:1346-1356`).
+- **Notes:** KAF's Overview shows one Cards element per group (`Options/Window/Window.lua:98-103`); the picture is cropped object-fit-cover style with optional `Part` (`RowMixins.lua:1346-1356`).
 
 ### LIBO-033 placement (row control column)
 - **Category:** STATIC
@@ -536,7 +536,7 @@
 - **Default:** none
 - **Lifetime:** n/a
 - **Writers:** the library calls above; KAF's adapter `Option:Set` writes through the AceConfig node's `set`/`func` (`Options/Window/Source.lua:191-199`), `Option:Reset` (`Options/Window/Source.lua:285-288`), `source.NewKeyOption` (`Options/Window/Source.lua:291-292`)
-- **Readers:** KAF adapter `Option:Get` (`Options/Window/Source.lua:184-187`), `Option:IsChanged` (`Options/Window/Source.lua:280-283`); `Model.ResetSection` / `Model.ChangedCount` passed as config (`Options/Window/Window.lua:131-132`)
+- **Readers:** KAF adapter `Option:Get` (`Options/Window/Source.lua:184-187`), `Option:IsChanged` (`Options/Window/Source.lua:280-283`); `Model.ResetSection` / `Model.ChangedCount` passed as config (`Options/Window/Window.lua:130-131`)
 - **Flags:** none
 - **Notes:** After every write the window calls `OnOptionChanged`, which re-reads the section and rebuilds the page only when its signature changed (`WindowPage.lua:325-346`). KAF's Set skips a value equal to the current one (`Options/Window/Source.lua:197`).
 
@@ -600,7 +600,7 @@
 - **Writers:** `RefreshNav` (`WindowPage.lua:105-116`), `NavButtonMixin:Init/OnEnter/OnLeave` (`WindowPage.lua:44-77`)
 - **Readers:** NavButton click → `ShowSection` (`WindowPage.lua:79-81`)
 - **Flags:** none
-- **Notes:** The New mark comes from config `IsNew` (KAF: section changed in a version newer than the one recorded in `Seen`, `Options/Window/Window.lua:34-39`). Header art cycles `Options_CategoryHeader_1..3` (`WindowPage.lua:88,110`).
+- **Notes:** The New mark comes from config `IsNew` (KAF: section changed in a version newer than the one recorded in `Seen`, `Options/Window/Window.lua:33-38`). Header art cycles `Options_CategoryHeader_1..3` (`WindowPage.lua:88,110`).
 
 ### LIBO-043 navKinds and helpKinds
 - **Category:** STATIC
@@ -623,7 +623,7 @@
 - **Writers:** `FillHelp` (`WindowHelp.lua:131-133`) from `ShowSectionHelp` (`WindowHelp.lua:142-168`), `ShowSearchHelp` (`WindowHelp.lua:171-183`), `OnRowEnter` (`WindowHelp.lua:267-275`)
 - **Readers:** display; `HelpPictureMixin:OnClick` (`WindowHelp.lua:56-58`)
 - **Flags:** none
-- **Notes:** Help comes from config `GetHelp(id)` = `{ Title, Blocks, ShowMe, CanShowMe, ShowMeSecure, ShowMeNote }`; KAF's are `addon.Options.Window.Help[id]` (`Options/Window/Window.lua:130`). Blocks: `{Heading}`, `{Text}`, `{Term, Text}`, `{Picture, Width, Height, TexCoords}` (`WindowHelp.lua:152-165`). A section without help shows only its title.
+- **Notes:** Help comes from config `GetHelp(id)` = `{ Title, Blocks, ShowMe, CanShowMe, ShowMeSecure, ShowMeNote }`; KAF's are `addon.Options.Window.Help[id]` (`Options/Window/Window.lua:129`). Blocks: `{Heading}`, `{Text}`, `{Term, Text}`, `{Picture, Width, Height, TexCoords}` (`WindowHelp.lua:152-165`). A section without help shows only its title.
 
 ### LIBO-045 Help pane / hover state
 - **Category:** UI
@@ -657,7 +657,7 @@
 - **Default:** hidden (`WindowFrame.lua:171`)
 - **Lifetime:** session
 - **Writers:** `ShowPicture` (`WindowHelp.lua:119-129`); click hides it (`WindowHelp.lua:99`)
-- **Readers:** KAF's OnCreated registers it for Escape (`Options/Window/Window.lua:135`); `Tests/Escape.lua:264`
+- **Readers:** KAF's OnCreated registers it for Escape (`Options/Window/Window.lua:134`); `Tests/Escape.lua:264`
 - **Flags:** none
 - **Notes:** Public surface (`frame.Lightbox`, `Krowi_Options.lua:98-100`).
 
@@ -762,7 +762,7 @@
 - **Writers:** `ShowSection` (`WindowPage.lua:143`), reset on tab switch (`Libs/Krowi_Options/WindowMixin.lua:145`)
 - **Readers:** `FillPage`, `ReloadSection`, `RefreshFooter`, `OnDefaultsClick`, `AskConfirm`, `ConfirmingHere` (`WindowPage.lua`), `RefreshNav` via NavButton Init (`WindowPage.lua:54`), `ShowSectionHelp` (`WindowHelp.lua:144-149`), `OnShow` (`Libs/Krowi_Options/WindowMixin.lua:199`)
 - **Flags:** DUPLICATE (of `saved.LastSection`, LIBO-057, written together)
-- **Notes:** A section whose elements error does not open while another is open (`WindowPage.lua:139-142`). `config.OnSectionShown(id)` runs on every show (`WindowPage.lua:147`); KAF records `Seen[id] = addon.Metadata.Version` there (`Options/Window/Window.lua:122-124`). ShowSection also empties the search box (`WindowPage.lua:146`).
+- **Notes:** A section whose elements error does not open while another is open (`WindowPage.lua:139-142`). `config.OnSectionShown(id)` runs on every show (`WindowPage.lua:147`); KAF records `Seen[id] = addon.Metadata.Version` there (`Options/Window/Window.lua:121-123`). ShowSection also empties the search box (`WindowPage.lua:146`).
 
 ### LIBO-057 saved.LastSection
 - **Category:** UI
@@ -772,7 +772,7 @@
 - **Default:** nil
 - **Lifetime:** saved (`KrowiAF_SavedData.OptionsWindow.LastSection`, account-wide; per addon, not shared)
 - **Writers:** `ShowSection` when the page filled (`WindowPage.lua:154-155`)
-- **Readers:** not read by the library; KAF `window.Landing` (`Options/Window/Window.lua:49-54`) opens it unless any section is New (then Overview) or the id no longer exists; addon tests `Tests/Options.lua:1101,1207,1242,1295`
+- **Readers:** not read by the library; KAF `window.Landing` (`Options/Window/Window.lua:48-53`) opens it unless any section is New (then Overview) or the id no longer exists; addon tests `Tests/Options.lua:1101,1207,1242,1295`
 - **Flags:** DUPLICATE (of `window.SectionId`, LIBO-056)
 - **Notes:** "overview" is saved too when shown.
 
@@ -937,12 +937,12 @@
 - `Libs/Krowi_Options/WindowMixin.lua` full
 - `Libs/Krowi_Options/WindowPage.lua` full
 - `Libs/Krowi_Options/WindowSearch.lua` full
-- Outside the slice, for writers/readers only: `Options/Window/Window.lua` full; `Options/Window/Stub.lua` full; `Options/Profiles.lua` full; `Options/Window/Source.lua:110-199` skimmed (adapter); `Options/Window/Help/ShowMe.lua:480-509`, `Options/Window/Help/Help.lua:68-92`, `Features/DataManager/Transfer.lua:130-149`, `Tests/Options.lua:1280-1319`, `Libs/Files.xml`, `Libs/Krowi_Util/LibMan.lua:10-85` skimmed: only the lines that touch the library.
+- Outside the slice, for writers/readers only: `Options/Window/Window.lua` full; `Options/Window/Stub.lua` full; `Options/Profiles.lua` full; `Options/Window/Source.lua:110-199` skimmed (adapter); `Options/Window/Help/ShowMe.lua:480-509`, `Options/Window/Help/Help.lua:68-92`, `Features/DataManager/Transfer.lua:139-158`, `Tests/Options.lua:1280-1319`, `Libs/Files.xml`, `Libs/Krowi_Util/LibMan.lua:10-85` skimmed: only the lines that touch the library.
 
 ## Notes
 - Entries are numbered in the order of `LIBO.files.txt`, then line order; entries of a file whose objects are built in one file and driven in another sit under the builder file except where the brief's focus put them with the saved key.
 - `Libs/Krowi_Options/Localization/*.lua` (11 locales + `Shared.lua`) loads at `Libs/Krowi_Options/Krowi_Options.xml:8` but is not in any list I was given: the phrase table `lib.L` is uninventoried here.
-- KAF's saved table for the window is `KrowiAF_SavedData.OptionsWindow` = `{ Window, LastSection, Seen = { [sectionId] = version } }`, made on demand by `Saved()` (`Options/Window/Window.lua:15-20`); `Seen` is KAF's own (written `Options/Window/Window.lua:123`, read `:37`).
-- The Blizzard Settings > AddOns stub page that opens the window is KAF's (`Options/Window/Stub.lua:10-45`); other entry points: `/kaf [section]` (`Options/Window/Window.lua:147-150`), minimap icon (`Icon.lua:25`), filter menu (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:213`), feature links (`Features/EventReminders/Options.lua:781`, `Features/PopOut/Options.lua:74`, `Features/DataManager/DataManager.lua:18`).
+- KAF's saved table for the window is `KrowiAF_SavedData.OptionsWindow` = `{ Window, LastSection, Seen = { [sectionId] = version } }`, made on demand by `Saved()` (`Options/Window/Window.lua:15-19`); `Seen` is KAF's own (written `Options/Window/Window.lua:122`, read `:37`).
+- The Blizzard Settings > AddOns stub page that opens the window is KAF's (`Options/Window/Stub.lua:10-45`); other entry points: `/kaf [section]` (`Options/Window/Window.lua:146-149`), minimap icon (`Icon.lua:25`), filter menu (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:213`), feature links (`Features/EventReminders/Options.lua:781`, `Features/PopOut/Options.lua:74`, `Features/DataManager/DataManager.lua:18`).
 - KAF post-hooks `SettingsPanel` OnShow/OnHide to refresh the window (`Options/Window/Help/ShowMe.lua:494-503`): a Blizzard hook outside this slice.
 - `Tests/Options.lua:1293-1305` wipes and restores the whole `KrowiAF_SavedData.OptionsWindow` table (Window block included) after an in-game test run.

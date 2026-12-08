@@ -5,9 +5,9 @@ Every migration the twelve slices recorded (109 source items, `work/migrations-r
 The items run in load order:
 
 - **A.** `ADDON_LOADED` of the addon, the migrations runner (`Krowi_AchievementFilter.lua:24`).
-- **B.** The rest of `ADDON_LOADED`, in the order of `Krowi_AchievementFilter.lua:25-54`.
-- **C.** The load of `Blizzard_AchievementUI` (`Krowi_AchievementFilter.lua:57-76`).
-- **D.** `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:78-112`).
+- **B.** The rest of `ADDON_LOADED`, in the order of `Krowi_AchievementFilter.lua:25-52`.
+- **C.** The load of `Blizzard_AchievementUI` (`Krowi_AchievementFilter.lua:55-74`).
+- **D.** `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:76-125`).
 - **E.** `PLAYER_ENTERING_WORLD`.
 - **F.** Timers.
 - **G.** On use of a window.
@@ -22,7 +22,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-001 Migration runner and `KrowiAF_Settings.Version`
 - **Sources:** SV-M01
-- **Location:** `Settings/Migrations.lua:360-379,383-399`; called at `Krowi_AchievementFilter.lua:24`
+- **Location:** `Settings/Migrations.lua:398-417,421-454`; called at `Krowi_AchievementFilter.lua:24`
 - **Trigger:** version check (`Version` < n), before any setting is read
 - **What it does:**
   - Builds `sv` from the six saved variables and walks `Steps` in order.
@@ -112,7 +112,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-008 Migration 1: the failure record and the retry after an addon update
 - **Sources:** SV-M08
-- **Location:** `Settings/Migrations.lua:166-203,215-228,236-243,255-261`; touched-tracking at `Settings/Store.lua:103-117,348-372,555`; chat line at `Krowi_AchievementFilter.lua:80-82`
+- **Location:** `Settings/Migrations.lua:166-203,215-228,236-243,255-261`; touched-tracking at `Settings/Store.lua:103-117,348-372,555`; chat line at `Krowi_AchievementFilter.lua:82-84`
 - **Trigger:** `KrowiAF_Settings.MigrationFailed` present (and `ClearOld`)
 - **What it does:**
   - **Same addon version:** returns "waiting". The addon runs on the store as saved, and marks the player's changes in `MigrationFailed.Touched`.
@@ -140,7 +140,7 @@ An item that also runs at a later moment sits at its first moment.
 - **Runs:** once
 
 ### M-010 Migration 3: the filters' working flags dropped
-- **Sources:** SV-M10 (also in the ROOT slice's Notes, `Settings/Migrations.lua:294-332`)
+- **Sources:** SV-M10 (also in the ROOT slice's Notes, `Settings/Migrations.lua:294-363`)
 - **Location:** `Settings/Migrations.lua:294-324`
 - **Trigger:** `Version == 2`
 - **What it does:**
@@ -153,7 +153,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-011 The failure record of a later migration
 - **Sources:** SV-M11
-- **Location:** `Settings/Migrations.lua:335-351`
+- **Location:** `Settings/Migrations.lua:369-389`
 - **Trigger:** an error in step n > 1
 - **What it does:**
   - On an error it writes `MigrationFailed = {Step = n, AddonVersion, Error}`. `Version` stays n-1, so the step runs again at the next load.
@@ -164,7 +164,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-012 Settings store load: missing sections and the current profile created
 - **Sources:** SV-M12, SET-M01
-- **Location:** `Settings/Store.lua:540-553`, run through `Settings/Migrations.lua:398`
+- **Location:** `Settings/Store.lua:540-553`, run through `Settings/Migrations.lua:439`
 - **Trigger:** if nil, then set
 - **What it does:**
   - Creates `Account` when it is missing, and `Options` and `Filters` with their `Profiles` and `ProfileOf`.
@@ -194,7 +194,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-015 Tab registry: tables created, new tabs appended
 - **Sources:** ROOT-M02, ROOT-M03, SV-M15
-- **Location:** `Api/TabDataApi.lua:23-36,160-183`
+- **Location:** `Api/TabDataApi.lua:24-38,162-180`
 - **Trigger:** if nil, then set; a registered tab not yet listed in `KrowiAF_SavedData.Tabs`
 - **What it does:**
   - Creates `KrowiAF_SavedData`, `.TabKeys` and `.Tabs` when nil.
@@ -202,7 +202,7 @@ An item that also runs at a later moment sits at its first moment.
   - The new index becomes the tab's default order.
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** every load, once per registered tab (`Krowi_AchievementFilter.lua:32`); only a new tab changes data
-- **Odd behaviour:** an existing row is never updated. Its `BindingName` and its label, localised once at insert (`Api/TabDataApi.lua:32`), stay as they were first written.
+- **Odd behaviour:** an existing row is never updated. Its `BindingName` and its label, localised once at insert (`Api/TabDataApi.lua:34`), stay as they were first written.
 
 ### M-016 Filter defaults built from the data of this load
 - **Sources:** ROOT-M11
@@ -216,8 +216,8 @@ An item that also runs at a later moment sits at its first moment.
   - A saved value for a patch, reward type or tab no longer registered is merged into the live object (`Settings/Store.lua:37-46,346`). Having no default to equal, it is written back at every logout (`Settings/Store.lua:49-66`). It stays in the profile, unread (LEAK on ROOT-068).
 
 ### M-017 Tab order clean-up: the tabs of addons that are not loaded removed, the order renumbered
-- **Sources:** SV-M16, DATA-M14 (also in the SET slice's Notes, `Gui/Gui.lua:326-360`)
-- **Location:** `Gui/Gui.lua:326-360,384-402`
+- **Sources:** SV-M16, DATA-M14 (also in the SET slice's Notes, `Gui/Gui.lua:326-355`)
+- **Location:** `Gui/Gui.lua:326-355,380-398`
 - **Trigger:** cleanup at the first `gui:TabsOrderGetActiveKeys` of a session
 - **What it does:**
   - Walks every addon in `tabs.order`: the registered defaults plus the current profile's saved entries (SV-M16; `Gui/Gui.lua:328`). For each one that is neither `Blizzard_AchievementUI` nor loaded (`C_AddOns.IsAddOnLoaded`, `:329`):
@@ -226,11 +226,11 @@ An item that also runs at a later moment sits at its first moment.
   - Then it rewrites `tabs.order` as 1..n in the old sort order (`:349-357`). Only values that differ from the registered default are saved.
 - **Saved variable(s):** `KrowiAF_SavedData` (`Tabs`, `TabKeys`), `KrowiAF_Settings` (`tabs.order`, `tabs.show`)
 - **Runs:** once per session
-- **Timing, re-checked:** the first call is not at `PLAYER_LOGIN`, which SV-M16 names (`Globals.lua:290`). It is during `ADDON_LOADED`:
+- **Timing, re-checked:** the first call is not at `PLAYER_LOGIN`, which SV-M16 names (`Globals.lua:292`). It is during `ADDON_LOADED`:
   - `general.PostLoad` calls `addon.Gui:TabsOrderGetActiveKeys()` (`Options/General.lua:16-18`);
   - `options:Load` runs `PostLoad` (`Options/Options.lua:28-29`);
   - `options:Load` is called at `Krowi_AchievementFilter.lua:36`.
-  - The other callers are `Api/TabDataApi.lua:86,101,130`, `Gui/Gui.lua:252` and `Options/General.lua:347`.
+  - The other callers are `Api/TabDataApi.lua:88,103,132`, `Gui/Gui.lua:252` and `Options/General.lua:348`.
 - **Odd behaviour:**
   - A plugin addon disabled for one login loses its tab's order, its visibility and its binding row for good, and the indices of later tabs shift (DATA-M14).
   - Rows of an unloaded addon stay in `Tabs`/`TabKeys` when the current profile has no `tabs.order` entry for it, since it is then not walked (SV-004 LEAK).
@@ -238,7 +238,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-018 First-time set-up: KAF's Achievements tab swapped with Blizzard's
 - **Sources:** SV-M17, DATA-M15, DATA-M21
-- **Location:** `Gui/Gui.lua:362-382,392-398`
+- **Location:** `Gui/Gui.lua:357-378,388-394`
 - **Trigger:** `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched` is nil
 - **What it does:**
   - Creates `FirstTimeSetUp` when missing (`:392`).
@@ -253,7 +253,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-019 Calendar first weekday filled from the game
 - **Sources:** SET-M02
-- **Location:** `Options/Layout.lua:19-30`; called from `layout.PostLoad` (`Options/Layout.lua:32-36`, mayLoad true) and after a profile action (`Options/Layout.lua:1423-1425`, mayLoad false)
+- **Location:** `Options/Layout.lua:19-30`; called from `layout.PostLoad` (`Options/Layout.lua:32-36`, mayLoad true) and after a profile action (`Options/Layout.lua:1424-1426`, mayLoad false)
 - **Trigger:** `calendar.firstWeekDay` outside 1..7 (the declared -1)
 - **What it does:**
   - **In `PostLoad`:** loads `Blizzard_Calendar` when it is not loaded (the code's comment there reads "breaks Blizzard_Calendar", `:27`). Then sets the current options profile's value to `CALENDAR_FIRST_WEEKDAY`.
@@ -265,7 +265,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-020 Pop Out records: table and entries created, log capped, a looping chain cut, closed ones removed
 - **Sources:** SV-M28, FEAT-M02, FEAT-M03, FEAT-M04, FEAT-M05, FEAT-M06
-- **Location:** `Features/PopOut/AchievementPopout.lua:26-37,62-65,127-131,220-231,297-316`
+- **Location:** `Features/PopOut/AchievementPopout.lua:10,24-26,88-92,182-191,256-275`
 - **Trigger:** if nil, then set; caps; a "fix" of a looping `SnappedParentId`; cleanup
 - **What it does:**
   - **The table:** `KrowiAF_SavedData.AchievementPopouts` is created when nil, at every `SavedPopouts()` call: open, move, close and Load (`:62-65`).
@@ -283,10 +283,10 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-021 Character list created; the logged-in character upserted at each walk
 - **Sources:** DATA-M01, DATA-M02, SV-M20
-- **Location:** `Data/SavedData/CharacterData.lua:6-21`; `Data/AchievementCache.lua:222-223`
+- **Location:** `Data/SavedData/CharacterData.lua:6-21`; `Data/AchievementCache.lua:241-242`
 - **Trigger:** if nil, then set; overwrite
 - **What it does:**
-  - **At `ADDON_LOADED`:** `CharacterData.Load` creates `KrowiAF_SavedData.CharacterList` when nil (`CharacterData.lua:7`, from `SavedData.lua:7`, from `Krowi_AchievementFilter.lua:41`).
+  - **At `ADDON_LOADED`:** `CharacterData.Load` creates `KrowiAF_SavedData.CharacterList` when nil (`CharacterData.lua:7`, from `SavedData.lua:7`, from `Krowi_AchievementFilter.lua:40`).
   - **At each cache walk:** `Upsert` creates `CharacterList[guid] = {}` when missing. It overwrites `Name`, `Realm`, `Class` and `Faction` with the current values. Since the key is the GUID, a rename or faction change under the same GUID updates the record.
   - It sets `Points = Points or -1`, then `Points = 0` before the walk adds the character's earned points again (`AchievementCache.lua:223`).
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -303,7 +303,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-023 Minimap icon `hide` rewritten from `minimap.showIcon`
 - **Sources:** ROOT-M09, LIBS-M01
-- **Location:** `Krowi_AchievementFilter.lua:47-49`; `Libs/Krowi_Util/Icon.lua:52-54`
+- **Location:** `Krowi_AchievementFilter.lua:45-47`; `Libs/Krowi_Util/Icon.lua:52-54`
 - **Trigger:** every load, unconditional
 - **What it does:** sets the saved `minimap.icon.hide` to `not minimap.showIcon`, in the live saved table, before the icon is registered. Before: whatever `hide` was saved, possibly stale, since `Icon:Show`/`Hide` never write it. After: `hide` matches `minimap.showIcon`. Deletes nothing; `minimapPos` and `lock` are not touched.
 - **Saved variable(s):** `KrowiAF_Settings.Options.Profiles[<profile of the logged-in character>]["minimap.icon"]`, written back at logout as a difference from `{ hide = true }`
@@ -312,15 +312,15 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-024 Browsing history from versions up to 100.3 dropped
 - **Sources:** ROOT-M01, SV-M14
-- **Location:** `BrowsingHistory.lua:9-13`
+- **Location:** `BrowsingHistory.lua:9-11`
 - **Trigger:** cleanup of a field older versions wrote and never read
 - **What it does:** creates `KrowiAF_SavedData` as `{}` when nil, then sets `KrowiAF_SavedData.BrowsingHistory = nil`, deleting any records there.
 - **Saved variable(s):** `KrowiAF_SavedData`
-- **Runs:** every load (`Krowi_AchievementFilter.lua:50`)
+- **Runs:** every load (`Krowi_AchievementFilter.lua:48`)
 
 ### M-025 Taint diagnostics sessions created and capped at 5
 - **Sources:** ROOT-M05, SV-M32
-- **Location:** `TaintDiagnostics.lua:153-174`
+- **Location:** `TaintDiagnostics.lua:153-172`
 - **Trigger:** if nil, then set; cap
 - **What it does:** creates `KrowiAF_DebugTable`, `.TaintDiagnostics` and `.Sessions` when nil. Appends this session, then removes the oldest until at most 5 remain.
 - **Saved variable(s):** `KrowiAF_DebugTable`
@@ -343,11 +343,11 @@ An item that also runs at a later moment sits at its first moment.
 
 ### M-027 Window positions: the table created and fixed default positions written
 - **Sources:** SV-M29, DATA-M17, DATA-M18, GUI-M03
-- **Location:** `Gui/Gui.lua:13-20,443-457`; `Gui/MovableFrames.lua:51`; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`; `Gui/TextFrame/TextFrameMixin.lua:33-35,53-61`; `Options/Layout.lua:346-366,549-576`
+- **Location:** `Gui/Gui.lua:14-20,439-452`; `Gui/MovableFrames.lua:51`; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`; `Gui/TextFrame/TextFrameMixin.lua:33-35,53-60`; `Options/Layout.lua:347-367,550-577`
 - **Trigger:** if nil, then set; reset
 - **What it does:**
   - `KrowiAF_SavedData.RememberLastPosition` is created when nil, on each position read or write.
-  - When a frame has no saved entry, `SetFrameToLastPosition` calls its `ResetPosition` (`Gui/Gui.lua:449-451`). That writes a fixed value into the saved table:
+  - When a frame has no saved entry, `SetFrameToLastPosition` calls its `ResetPosition` (`Gui/Gui.lua:445-447`). That writes a fixed value into the saved table:
     - `AchievementWindow {X = 96, Y = -116}`;
     - `Calendar {X = 150, Y = -80}`, which overwrites the whole entry, so any earlier `Point` is lost (GUI-M03).
   - Turning a "Remember position" toggle off, or the Reset button, resets that window's saved position.
@@ -360,7 +360,7 @@ An item that also runs at a later moment sits at its first moment.
 
 ## D. PLAYER_LOGIN
 
-The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then the data load runs (`addon.Data:LoadOnPlayerLogin`, `:84`).
+The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:82-84`). Then the data load runs (`addon.Data:LoadOnPlayerLogin`, `:84`).
 
 ### M-028 Progress records rewritten at each walk, removed once earned
 - **Sources:** SV-M22, DATA-M05, DATA-M06
@@ -384,10 +384,10 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-030 Watched list: unknown ids deleted, empty entries removed
 - **Sources:** SV-M23, DATA-M08, DATA-M09
-- **Location:** `Data/SavedData/AchievementData.lua:249-252,261-281,288`; `Data/SpecialCategories.lua:100-103`
+- **Location:** `Data/SavedData/AchievementData.lua:249-252,261-281,288`; `Data/SpecialCategories.lua:174-177`
 - **Trigger:** cleanup
 - **What it does:**
-  - When the Watch List loads (its `LoadData`, `Data/SpecialCategories.lua:100-103`) or reloads, every `Watched[id]` with no achievement object this session is set to nil, with every character's mark and the account-wide mark (`Data/SavedData/AchievementData.lua:277-279`).
+  - When the Watch List loads (its `LoadData`, `Data/SpecialCategories.lua:174-177`) or reloads, every `Watched[id]` with no achievement object this session is set to nil, with every character's mark and the account-wide mark (`Data/SavedData/AchievementData.lua:277-279`).
   - After an unwatch, `Watched[id]` is set to nil when it holds no key (`:249-252`).
 - **Saved variable(s):** `KrowiAF_Achievements`
 - **Runs:** at every login, in `addon.SpecialCategories.LoadData`, which `FinishCacheBuild` calls once the cache walk has ended (`Data/Data.lua:150-152`). Also at each Watch List reload (`Options/Layout.lua:76,147` and `CopyAccountWideToCharacter`), and on each unwatch.
@@ -399,33 +399,33 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-031 Excluded list: table created on exclude, unknown ids deleted, table removed when empty
 - **Sources:** SV-M24, DATA-M12, DATA-M13, ROOT-M07
-- **Location:** `Objects/Achievement.lua:137-149`; `Data/SpecialCategories.lua:6-18,25-27`; `Data/SpecialCategoryAchievements.lua:244-249`; `Options/Layout.lua:199-218`
+- **Location:** `Objects/Achievement.lua:137-145`; `Data/SpecialCategories.lua:8-20,28-101`; `Data/SpecialCategoryAchievements.lua:244`; `Options/Layout.lua:199-219`
 - **Trigger:** if nil, then set; cleanup
 - **What it does:**
-  - `Exclude` creates `KrowiAF_SavedData.ExcludedAchievements` when nil. `Include` returns early when it is nil (`Objects/Achievement.lua:137-149`).
-  - When the Excluded list loads, ids with no achievement object this session are deleted (`Data/SpecialCategories.lua:11-17`).
-  - An include that empties the table sets it to nil (`Data/SpecialCategoryAchievements.lua:244-249`).
-  - "Include all" in the options sets it to nil (`Options/Layout.lua:207,217`).
+  - `Exclude` creates `KrowiAF_SavedData.ExcludedAchievements` when nil. `Include` returns early when it is nil (`Objects/Achievement.lua:137-145`).
+  - When the Excluded list loads, ids with no achievement object this session are deleted (`Data/SpecialCategories.lua:13-19`).
+  - An include that empties the table sets it to nil (`Data/SpecialCategoryAchievements.lua:244`).
+  - "Include all" in the options sets it to nil (`Options/Layout.lua:207,218`).
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** at every login after the walk (Excluded `LoadData`, through `Data/Data.lua:151`); on each rebuild from the options (`Options/Layout.lua:80,191`); on each exclude and include
 - **Odd behaviour:** an achievement missing from the data for one session loses its exclusion for good (DATA-C06).
 
 ### M-032 Micro-button tab index repaired when past the end
 - **Sources:** ROOT-M04, SV-M19
-- **Location:** `Globals.lua:289-302` (the repair at `:291-297`)
+- **Location:** `Globals.lua:291-304` (the repair at `:291-297`)
 - **Trigger:** `window.microButtonTab > #KrowiAF_SavedData.Tabs`
-- **What it does:** after the tab clean-up (M-017, `Globals.lua:290`), sets `window.microButtonTab` to the index of KAF's Achievements tab.
+- **What it does:** after the tab clean-up (M-017, `Globals.lua:292`), sets `window.microButtonTab` to the index of KAF's Achievements tab.
 - **Saved variable(s):** `KrowiAF_Settings` (`window.microButtonTab`, current options profile)
-- **Runs:** every login (`Krowi_AchievementFilter.lua:93`). Also on a change of the micro-button option (`Options/General.lua:348-351`) and after an options-profile switch (`Options/General.lua:564-567`), as ROOT-M04 adds; SV-M19 names only the login.
+- **Runs:** every login (`Krowi_AchievementFilter.lua:106`). Also on a change of the micro-button option (`Options/General.lua:349-352`) and after an options-profile switch (`Options/General.lua:565-568`), as ROOT-M04 adds; SV-M19 names only the login.
 - **Odd behaviour:** an index that is in range but points at a different tab after a removal is left alone.
 
 ### M-033 Picture-run settings restored, old key names renamed, runs capped
 - **Sources:** SV-M34, TEST-M04, TEST-M07
-- **Location:** `Tests/Pictures.lua:837-873,877-885`
+- **Location:** `Tests/Pictures.lua:838-875,879-885`
 - **Trigger:** rename and restore at `PLAYER_LOGIN`; cap
 - **What it does:**
   - Each value in `KrowiAF_DebugTable.PicturesRestore` is written back with `Settings.Set`, but only when `PicturesRestoreProfile` is the current options profile.
-  - A key without a dot, written by a run from before the settings store (such as `"WarbandHeaderColor"`), is mapped through `Renames.Values["Achievements." .. key]`. A key with no mapping is skipped, and its value is dropped with the journal (`Tests/Pictures.lua:859`).
+  - A key without a dot, written by a run from before the settings store (such as `"WarbandHeaderColor"`), is mapped through `Renames.Values["Achievements." .. key]`. A key with no mapping is skipped, and its value is dropped with the journal (`Tests/Pictures.lua:860`).
   - Then both keys are cleared.
   - At the start of each `/kaftest pictures` run, the new run is appended to `Pictures` and the oldest are removed until 5 remain (`:880-884`).
 - **Saved variable(s):** `KrowiAF_DebugTable`, `KrowiAF_Settings`
@@ -433,7 +433,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-034 First-time set-up: the Y key moved to the micro button's tab
 - **Sources:** SV-M18, DATA-M16
-- **Location:** `Gui/Gui.lua:420-436`; called last at `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:112`)
+- **Location:** `Gui/Gui.lua:416-432`; called last at `PLAYER_LOGIN` (`Krowi_AchievementFilter.lua:125`)
 - **Trigger:** `FirstTimeSetUp.YBindingPending`
 - **What it does:**
   - Returns at once while the character's own binding set is active, or in combat (`:425`).
@@ -447,7 +447,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-035 Test runner leftovers cleaned; test history capped
 - **Sources:** SV-M33, TEST-M01, TEST-M02, TEST-M05, TEST-M06
-- **Location:** `Tests/Tests.lua:117-121,431-438,453-470,533-563`
+- **Location:** `Tests/Tests.lua:115-119,492-499,514-531,594-625`
 - **Trigger:** cleanup
 - **What it does:**
   - `KrowiAF_DebugTable.TestRequest` (left by the retired `Request-GameTests.ps1`) is set to nil without being run (`:539-542`).
@@ -460,12 +460,12 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
     The drop puts the feature switches back from `plan.Restore`, turns debug mode off if the plan turned it on, and sets `Matrix.Pending = nil` (`:431-438`).
   - `Tests.History` is cut to `keep` entries: 10, or more during a `/kaftest run` or a pending matrix (`:117-121`).
 - **Saved variable(s):** `KrowiAF_DebugTable`, `KrowiAF_Settings` (`advanced.debugInfo` at account scope, `Settings/Declarations.lua:25`; the feature switches)
-- **Runs:** every login and reload, for every player (`Tests/Files.xml` is loaded by `Krowi_AchievementFilter.toc:68`). The history cut runs at every suite report.
-- **Disagreement, settled:** SV-M33 puts the history cut at login. Its cited lines, `Tests/Tests.lua:117-121`, are the end of the suite report function. TEST-M06 is right: at every suite report.
+- **Runs:** every login and reload, for every player (`Tests/Files.xml` is loaded by `Krowi_AchievementFilter.toc:69`). The history cut runs at every suite report.
+- **Disagreement, settled:** SV-M33 puts the history cut at login. Its cited lines, `Tests/Tests.lua:115-119`, are the end of the suite report function. TEST-M06 is right: at every suite report.
 
 ### M-036 Event reminder records: reset per session, placeholder replaced, ended ones forgotten
 - **Sources:** SV-M26, ER-M05, ER-M06, ER-M07, ER-M08
-- **Location:** `Features/EventReminders/AlertSystem.lua:459-475,491-504,626-639,680,726-790`
+- **Location:** `Features/EventReminders/AlertSystem.lua:469-485,501-514,636-649,690,736-800`
 - **Trigger:** unconditional resets; cleanup; a "fix" of a placeholder
 - **What it does:**
   - **Active events**, after `onLoginDelay`, while `eventReminders.enabled` is on (`:731-747`):
@@ -481,13 +481,13 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 - **Odd behaviour:**
   - The saved copies are never read in a normal flow (LEAK on ER-018, ER-019, ER-023, ER-024).
   - When upcoming reminders are off at login, the upcoming tables are not reset and keep last session's records.
-  - `ShowUpcomingCalendarEventPopUp` can index `UpcomingCalendarEventPopUpsShown` before this session created it, when the upcoming toggle is turned on mid-session (SV slice Notes, `Features/EventReminders/AlertSystem.lua:540,578`).
+  - `ShowUpcomingCalendarEventPopUp` can index `UpcomingCalendarEventPopUpsShown` before this session created it, when the upcoming toggle is turned on mid-session (SV slice Notes, `Features/EventReminders/AlertSystem.lua:550,588`).
 
 ## F. Timers
 
 ### M-037 Event observations: tables created, list capped at 64, a stale learned start ignored
 - **Sources:** SV-M27, ER-M01, ER-M02, ER-M03, ER-M04
-- **Location:** `Features/EventReminders/Data/EventObserver.lua:34-40,74-83,140-146,181-185,228-235,256`
+- **Location:** `Features/EventReminders/Data/EventObserver.lua:36-41,75-84,141-147,182-186,229-236,257`
 - **Trigger:** if nil, then set; cap; a version check on the family's definition string
 - **What it does:**
   - `KrowiAF_SavedData.EventObservations` is created when nil, at the first `Store()` call of the session: a watcher run or the Data Manager log (`:36`).
@@ -524,10 +524,10 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-040 Options window: saved table created; the shared `Window` block checked, chosen and written into every Krowi addon
 - **Sources:** SET-M04, SV-M30, LIBO-M01, LIBO-M02
-- **Location:** `Options/Window/Window.lua:15-20`; `Libs/Krowi_Options/Krowi_Options.lua:229-239,258-287,378-381,431-438`
+- **Location:** `Options/Window/Window.lua:15-19`; `Libs/Krowi_Options/Krowi_Options.lua:229-239,258-287,378-381,431-438`
 - **Trigger:** if nil, then set; a check on read; the first window build of the session
 - **What it does:**
-  - `KrowiAF_SavedData.OptionsWindow = ... or {}` and `.Seen = .Seen or {}`, each time the window asks for its saved table: first open, `IsNew`, `Landing` and `OnSectionShown` (`Options/Window/Window.lua:15-20`).
+  - `KrowiAF_SavedData.OptionsWindow = ... or {}` and `.Seen = .Seen or {}`, each time the window asks for its saved table: first open, `IsNew`, `Landing` and `OnSectionShown` (`Options/Window/Window.lua:15-19`).
   - `ReadWindow` copies only the valid fields of `saved.Window` (`Krowi_Options.lua:229-239`):
     - `Point` only when it is `{anchor, anchor, number, number}`;
     - `Size` only when `Size[2]` is a number, with the width coerced by `tonumber(...) or 0`;
@@ -576,7 +576,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-044 Number of search previews clamped to the window height
 - **Sources:** SET-M03
-- **Location:** `Options/Layout.lua:385-390`; called from `Options/Layout.lua:392-397` and `:1429`
+- **Location:** `Options/Layout.lua:386-391`; called from `Options/Layout.lua:393-398` and `:1429`
 - **Trigger:** clamp
 - **What it does:** recomputes the slider maximum of `searchBox.numberOfSearchPreviews` as `17 + floor(heightOffset / 29)` (`Options/Options.lua:100-103`). When the saved count is above it, sets the count to the maximum.
 - **Saved variable(s):** `KrowiAF_Settings` (`Options.Profiles[<current>]["searchBox.numberOfSearchPreviews"]`)
@@ -593,7 +593,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-046 Map Verifier: defaults, cursor repair, import replaces the tables
 - **Sources:** SV-M31, GUI-M01, GUI-M02
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-90,190-195,637-643,1256-1265`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-89,189-194,636-642,1255-1264`
 - **Trigger:** if nil, then set; a "fix" of a cursor on an unknown map; replace on import
 - **What it does:**
   - On every `GetData()` call, `KrowiAF_MapVerifier` is created as `{}` when nil, and each missing field is set (`:77-90`):
@@ -625,7 +625,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-049 Data Manager: Ignore, Delete and Import
 - **Sources:** SV-M25, DATA-M19, FEAT-M01
-- **Location:** `Features/DataManager/Characters.lua:89-136`; `Features/DataManager/Transfer.lua:96-136`; `Data/SavedData/AchievementData.lua:128-148`
+- **Location:** `Features/DataManager/Characters.lua:90-121`; `Features/DataManager/Transfer.lua:112-145`; `Data/SavedData/AchievementData.lua:128-148`
 - **Trigger:** player action; if nil, then set on import
 - **What it does:**
   - **Ignore:** sets `Ignore` and the three `ExcludeFrom*` flags, and deletes the character's `NotCompleted` entries.
@@ -654,7 +654,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-051 `/kafwhere` record list created
 - **Sources:** ROOT-M06, SV-M35
-- **Location:** `Globals.lua:236-238`
+- **Location:** `Globals.lua:240`
 - **Trigger:** if nil, then set
 - **What it does:** creates `KrowiAF_DebugTable` and `.Where` when nil, and appends a record.
 - **Saved variable(s):** `KrowiAF_DebugTable`
@@ -663,7 +663,7 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
 
 ### M-052 Test tables created on first use
 - **Sources:** TEST-M03
-- **Location:** `Tests/Tests.lua:42-43,108,117,421`; `Tests/Pictures.lua:361-363,878-879`
+- **Location:** `Tests/Tests.lua:42,106,115,482`; `Tests/Pictures.lua:361-363,880`
 - **Trigger:** if nil, then set
 - **What it does:** each of these is created with `or {}`:
   - `KrowiAF_DebugTable`;
@@ -673,11 +673,11 @@ The chat line of M-008 prints first (`Krowi_AchievementFilter.lua:80-82`). Then 
   `.PicturesRestoreProfile` gets `or CurrentProfile("options")`.
 - **Saved variable(s):** `KrowiAF_DebugTable`
 - **Runs:** on first use: any `/kaftest login`, report, run or pictures step
-- **Odd behaviour:** `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `.Tests` before any debug-mode check (TEST-C01, `Tests/Tests.lua:398,441,518`).
+- **Odd behaviour:** `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `.Tests` before any debug-mode check (TEST-C01, `Tests/Tests.lua:459,502,579`).
 
 ### M-053 Reminder records made for the chat-pass test scenarios
 - **Sources:** TEST-M08
-- **Location:** `Tests/Events.lua:527-529,552-561`
+- **Location:** `Tests/Events.lua:525,548-551`
 - **Trigger:** if nil, then set, then cleanup
 - **What it does:**
   - `ActiveEventPopUpsShown` and `ActiveEventChatMessagesShown` get `or {}`.

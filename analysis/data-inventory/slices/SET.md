@@ -5,7 +5,7 @@
 ### SET-001 options.OptionsTable.args.Credits
 - **Category:** STATIC
 - **Location:** `Options/Credits.lua:1-63`
-- **Clients:** Retail, Classic (Options/Files.xml:8, loaded from `Krowi_AchievementFilter.toc:45` on every client)
+- **Clients:** Retail, Classic (Options/Files.xml:8, loaded from `Krowi_AchievementFilter.toc:46` on every client)
 - **Shape:** AceConfig-style group "Credits" with three inline groups whose rows are generated at `credits.PostLoad` from Krowi_Util's credit lists:
   ```
   { type = "group", name = L["Credits"], args = {
@@ -22,31 +22,31 @@
 
 ### SET-002 options.OptionsTable.args.General.args.Info (infoOptions)
 - **Category:** STATIC
-- **Location:** `Options/General.lua:230-277`
+- **Location:** `Options/General.lua:231-278`
 - **Clients:** Retail, Classic
 - **Shape:** Version, Build, Author descriptions (from `addon.Metadata`), and three link buttons that open an external-link popup: Discord (`addon.Util.Constants.DiscordInviteLink`), CurseForge (`addon.Metadata.CurseForge`), Wago (`addon.Metadata.Wago`).
-- **Default:** as built at file load (`Options/General.lua:230-277`)
+- **Default:** as built at file load (`Options/General.lua:231-278`)
 - **Lifetime:** static
 - **Writers:** not found (built once)
 - **Readers:** options window section `about` > Links (`Options/Window/Map.lua:221-225`, Discord/CurseForge/Wago only); Version/Build/Author are not mapped in the window (the about help text shows them instead, `Options/Window/Help/Help.lua:286`)
 - **Flags:** none
-- **Notes:** each button calls `LibStub("Krowi_PopupDialog_2").ShowExternalLink(url)` (`Options/General.lua:254,266,272`).
+- **Notes:** each button calls `LibStub("Krowi_PopupDialog_2").ShowExternalLink(url)` (`Options/General.lua:255,267,273`).
 
 ### SET-003 BINDING_NAME_KrowiAF_OPEN_CAT_Current_Zone
 - **Category:** EXTERNAL
 - **Location:** `Options/General.lua:15-22`
 - **Clients:** Retail, Classic
-- **Shape:** global string `_G["BINDING_NAME_KrowiAF_OPEN_CAT_Current_Zone"]` = L["Open"] .. " " .. L["Current Zone"] .. " " .. L["Category"]; the same text kept in the file-local `openCurrentZoneCategoryName` (label of the custom key binding row, `Options/General.lua:407-410`).
+- **Shape:** global string `_G["BINDING_NAME_KrowiAF_OPEN_CAT_Current_Zone"]` = L["Open"] .. " " .. L["Current Zone"] .. " " .. L["Category"]; the same text kept in the file-local `openCurrentZoneCategoryName` (label of the custom key binding row, `Options/General.lua:408-411`).
 - **Default:** set in `general.PostLoad` (`Options/General.lua:20-21`)
 - **Lifetime:** session (set at every load)
 - **Writers:** `general.PostLoad` (`Options/General.lua:16-22`)
-- **Readers:** the game's Key Bindings UI (binding name); the custom key binding row (`Options/General.lua:409`)
+- **Readers:** the game's Key Bindings UI (binding name); the custom key binding row (`Options/General.lua:410`)
 - **Flags:** none
 - **Notes:** the binding itself (`KrowiAF_OPEN_CAT_Current_Zone`) is declared outside this slice.
 
 ### SET-004 MicroButtonSetKeybindFunc (Set Keybind / "Bind to Y" button)
 - **Category:** EXTERNAL
-- **Location:** `Options/General.lua:49-55`, row `Options/General.lua:353-358`
+- **Location:** `Options/General.lua:49-55`, row `Options/General.lua:354-359`
 - **Clients:** Retail, Classic
 - **Shape:** execute button: binds the key `Y` to the `BindingName` of the tab chosen in `window.microButtonTab` (`KrowiAF_SavedData.Tabs[index].BindingName`), then `SaveBindings(GetCurrentBindingSet())`.
 - **Default:** none
@@ -63,7 +63,7 @@
 - **Shape:** a full-screen black frame on `UIParent` (texture `Media/Black`) and a 200x22 "Close Screenshot Mode" button at TOPRIGHT; created on first use, shown again on later uses; the button hides both.
 - **Default:** nil until the Screenshot Mode button is pressed (`Options/General.lua:57`)
 - **Lifetime:** session
-- **Writers:** `HandleScreenshotMode` (`Options/General.lua:58-81`), from the Debug row ScreenshotMode (`Options/General.lua:470-475`)
+- **Writers:** `HandleScreenshotMode` (`Options/General.lua:58-81`), from the Debug row ScreenshotMode (`Options/General.lua:471-476`)
 - **Readers:** not found (display only)
 - **Flags:** none
 - **Notes:** the close button text is hard-coded English (`Options/General.lua:71`). Shown in section `advanced` without the debug gate (`Options/Window/Map.lua:206`).
@@ -79,28 +79,28 @@
   ```
 - **Default:** nil until Export Criteria is pressed
 - **Lifetime:** session (a plain global, not a saved variable)
-- **Writers:** `ExportCriteria` (`Options/General.lua:83-103`), debug row ExportCriteria (`Options/General.lua:482-487`)
+- **Writers:** `ExportCriteria` (`Options/General.lua:83-103`), debug row ExportCriteria (`Options/General.lua:483-488`)
 - **Readers:** not found in code; meant for `/dump KrowiAF_ExportedCriteria` (`Options/General.lua:102`)
 - **Flags:** none
 - **Notes:** a developer tool, shown only while debug info is on (`Options/Window/Map.lua:208`).
 
 ### SET-007 Debug action buttons (General page, Debug group)
 - **Category:** UI
-- **Location:** `Options/General.lua:105-228`, rows `Options/General.lua:452-550`
+- **Location:** `Options/General.lua:105-229`, rows `Options/General.lua:453-551`
 - **Clients:** Retail, Classic
 - **Shape:** execute rows, each opening or filling something:
   - Export Missing Achievements: text frame (`addon.Gui.TextFrame:Get`) with a Lua snippet per uncategorized achievement, reward type guessed from the reward text (English markers "Title:", "Mount:", ...) and a chat print of the count (`Options/General.lua:105-173`)
   - Export Removed Achievements: snippet per achievement id whose `GetAchievementInfo` 16th value is false, with the category path (`Options/General.lua:175-192`); prints "Missing achievements found:" (same wording as the missing export, `Options/General.lua:189`)
-  - Export to CSV: `Id;Name;Description;Obtainable;Completed;Points;Rewards` for every existing non-guild, non-statistic achievement (`Options/General.lua:214-228`)
-  - Export Taint Diagnostics: `KrowiAF_DebugTable.TaintDiagnostics.Sessions` serialized (`Options/General.lua:207-212`), disabled while the probe has no data (`Options/General.lua:537`)
-  - Map Verifier: `addon.Gui.MapVerifier.Open()` (`Options/General.lua:541-546`)
+  - Export to CSV: `Id;Name;Description;Obtainable;Completed;Points;Rewards` for every existing non-guild, non-statistic achievement (`Options/General.lua:215-229`)
+  - Export Taint Diagnostics: `KrowiAF_DebugTable.TaintDiagnostics.Sessions` serialized (`Options/General.lua:207-213`), disabled while the probe has no data (`Options/General.lua:538`)
+  - Map Verifier: `addon.Gui.MapVerifier.Open()` (`Options/General.lua:542-547`)
   - Screenshot Mode (SET-005), Export Criteria (SET-006), Print map info w/o reload (SET-008)
 - **Default:** none
 - **Lifetime:** session
 - **Writers:** the button funcs listed above
 - **Readers:** the player (text frames)
 - **Flags:** none
-- **Notes:** all but Screenshot Mode, Enable taint diagnostics and Export Taint Diagnostics are hidden unless `advanced.debugInfo` is on (`Options/Window/Map.lua:204-218`, `ShowIf`; `Options/Window/Source.lua:215-218`). The Map Verifier button text is hard-coded English (`Options/General.lua:543-544`).
+- **Notes:** all but Screenshot Mode, Enable taint diagnostics and Export Taint Diagnostics are hidden unless `advanced.debugInfo` is on (`Options/Window/Map.lua:204-218`, `ShowIf`; `Options/Window/Source.lua:215-218`). The Map Verifier button text is hard-coded English (`Options/General.lua:544-545`).
 
 ### SET-008 PrintMapInfoWithoutReload hook (WorldMapFrame OnMapChanged)
 - **Category:** EXTERNAL
@@ -109,43 +109,43 @@
 - **Shape:** `hooksecurefunc(WorldMapFrame, "OnMapChanged", ...)` printing `mapID` and map name to chat on every map change; then sets `advanced.printMapInfo` to true.
 - **Default:** not hooked until the button is pressed
 - **Lifetime:** session (the hook); the setting it writes is saved (SET-067)
-- **Writers:** debug row PrintMapInfoWithoutReload (`Options/General.lua:513-518`)
+- **Writers:** debug row PrintMapInfoWithoutReload (`Options/General.lua:514-519`)
 - **Readers:** the game calls the hook
 - **Flags:** none
-- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:86-91`). Each press adds another hook (no guard), so pressing twice prints every map twice.
+- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:99-104`). Each press adds another hook (no guard), so pressing twice prints every map twice.
 
 ### SET-009 Open Current Zone Category key binding (two key slots)
 - **Category:** SETTING
-- **Location:** `Options/General.lua:403-424`
+- **Location:** `Options/General.lua:404-425`
 - **Clients:** Retail, Classic
 - **Shape:** a description row plus two `keybinding` rows; get `GetBindingKey("KrowiAF_OPEN_CAT_Current_Zone")` (first or second key), set `options.SetKeyBinding(value, "KrowiAF_OPEN_CAT_Current_Zone", slot)`. Shown in section `keys` > Categories (`Options/Window/Map.lua:191-193`) as one row with two slots (`Options/Window/Source.lua:346-359`).
 - **Default:** no key: `Bindings.xml:20-22` declares the binding (runs `KrowiAF_OpenCurrentZone(true)`) without a default key
 - **Lifetime:** saved by the game in its key bindings (not in a KrowiAF saved variable)
 - **Writers:** `options.SetKeyBinding` (`Options/Options.lua:78-98`)
-- **Readers:** the game; the rows' get (`Options/General.lua:414,420`)
+- **Readers:** the game; the rows' get (`Options/General.lua:415,421`)
 - **Flags:** none
-- **Notes:** the tabs' own binding rows are injected by `Api/TabDataApi.lua:53-83` (outside this slice) into `General.args.KeyBinding.args.Keybindings.args.Tabs`.
+- **Notes:** the tabs' own binding rows are injected by `Api/TabDataApi.lua:55-85` (outside this slice) into `General.args.KeyBinding.args.Keybindings.args.Tabs`.
 
 ### SET-010 options.OptionsTable.args.General (General page tree)
 - **Category:** STATIC
-- **Location:** `Options/General.lua:279-562`
+- **Location:** `Options/General.lua:280-563`
 - **Clients:** Retail, Classic
-- **Shape:** tab group with Info (SET-002), Icon (Minimap, WorldMap rows), KeyBinding (General: ResetView, MicroButton, Modifiers; Keybindings: Tabs, Custom), Filters (ResetFilters), Debug (Debug). Option rows are the settings among SET-050..SET-160, listed under their keys; features add modifier rows to `KeyBinding.args.General.args.Modifiers` (`Options/General.lua:389`).
+- **Shape:** tab group with Info (SET-002), Icon (Minimap, WorldMap rows), KeyBinding (General: ResetView, MicroButton, Modifiers; Keybindings: Tabs, Custom), Filters (ResetFilters), Debug (Debug). Option rows are the settings among SET-050..SET-160, listed under their keys; features add modifier rows to `KeyBinding.args.General.args.Modifiers` (`Options/General.lua:390`).
 - **Default:** built at file load
 - **Lifetime:** static tree, extended at load by injection (`addon.InjectOptions:AddTable`)
-- **Writers:** this file; `Api/TabDataApi.lua:53-83` (tab key bindings); features (`Options/General.lua:389`)
+- **Writers:** this file; `Api/TabDataApi.lua:55-85` (tab key bindings); features (`Options/General.lua:390`)
 - **Readers:** `options.Registry` under `addon.Metadata.Title` (`Options/General.lua:11-13`); `general.PostLoad` (`Options/General.lua:17`); the options window through `Options/Window/Map.lua` paths
 - **Flags:** none
-- **Notes:** `general.OnProfileChanged` re-runs `addon.ChangeAchievementMicroButtonOnClick()` after an options-profile switch, copy or reset (`Options/General.lua:26-28,565-567`).
+- **Notes:** `general.OnProfileChanged` re-runs `addon.ChangeAchievementMicroButtonOnClick()` after an options-profile switch, copy or reset (`Options/General.lua:26-28,566-568`).
 
 ### SET-011 Adjustable categories action buttons (Clear all, Copy Account Wide to Character, Include all)
 - **Category:** UI
-- **Location:** `Options/Layout.lua:87-98,117-128,153-159,199-218,237-243`
+- **Location:** `Options/Layout.lua:87-98,117-128,153-159,199-219,238-244`
 - **Clients:** Retail, Classic
 - **Shape:** three execute rows:
   - Watch List Clear all: confirm question names the character's or the account-wide list depending on `categories.watchList.characterSpecific` (`Options/Layout.lua:123-126`); empties the Watch List tree and calls `AchievementData:ClearWatchedAchievements()` (`Options/Layout.lua:87-98`)
   - Watch List Copy Account Wide to Character: `AchievementData.CopyAccountWideToCharacter`, disabled unless Character Specific is on (`Options/Layout.lua:153-159`)
-  - Excluded Include all: confirm L["Include all Question"]; includes every id in `KrowiAF_SavedData.ExcludedAchievements`, then sets `KrowiAF_SavedData.ExcludedAchievements = nil` (`Options/Layout.lua:199-218`)
+  - Excluded Include all: confirm L["Include all Question"]; includes every id in `KrowiAF_SavedData.ExcludedAchievements`, then sets `KrowiAF_SavedData.ExcludedAchievements = nil` (`Options/Layout.lua:199-219`)
 - **Default:** none
 - **Lifetime:** writes saved data owned by other slices (`KrowiAF_SavedData.ExcludedAchievements`, the watch list)
 - **Writers:** the row funcs above
@@ -155,7 +155,7 @@
 
 ### SET-012 Layout dropdown choice texts (achievementPointsDisplays, criteriaBehaviour, guideWaypointProviders, guideActionStyles)
 - **Category:** STATIC
-- **Location:** `Options/Layout.lua:296-321`
+- **Location:** `Options/Layout.lua:297-322`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -168,15 +168,15 @@
 - **Default:** static
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** rows of `window.pointsFormat`, `achievements.objectives.criteriaBehaviour`, `guides.waypointProvider`, `guides.actionStyle` (`Options/Layout.lua:668-674,1029-1039,1008-1013,1002-1007`)
+- **Readers:** rows of `window.pointsFormat`, `achievements.objectives.criteriaBehaviour`, `guides.waypointProvider`, `guides.actionStyle` (`Options/Layout.lua:669-675,1030-1040,1009-1014,1003-1008`)
 - **Flags:** none
 - **Notes:** the label "Account wide (default)" sits on choice 1 (Account), but the declared default is 2, CharacterAndAccount (`Settings/Declarations.lua:106`).
 
 ### SET-013 Window position reset buttons (Achievement Window, Calendar)
 - **Category:** UI
-- **Location:** `Options/Layout.lua:549-559,566-576`
+- **Location:** `Options/Layout.lua:550-560,567-577`
 - **Clients:** Retail, Classic
-- **Shape:** execute rows; each loads `Blizzard_AchievementUI` if needed, then `AchievementFrame:ResetPosition()` or `KrowiAF_AchievementCalendarFrame:ResetPosition()`, which write the default place into `KrowiAF_SavedData.RememberLastPosition` (`Gui/Gui.lua:13-20`: AchievementWindow X=96, Y=-116; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`: Calendar X=150, Y=-80) and move the frame there.
+- **Shape:** execute rows; each loads `Blizzard_AchievementUI` if needed, then `AchievementFrame:ResetPosition()` or `KrowiAF_AchievementCalendarFrame:ResetPosition()`, which write the default place into `KrowiAF_SavedData.RememberLastPosition` (`Gui/Gui.lua:14-20`: AchievementWindow X=96, Y=-116; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`: Calendar X=150, Y=-80) and move the frame there.
 - **Default:** none
 - **Lifetime:** writes `KrowiAF_SavedData.RememberLastPosition` (account-wide, owned by another slice)
 - **Writers:** the two funcs above
@@ -186,7 +186,7 @@
 
 ### SET-014 startTimeAndEndTimeDateTimeFormats / startTimeAndEndTimeDateTimeValues (date format presets)
 - **Category:** STATIC
-- **Location:** `Options/Layout.lua:484-512`
+- **Location:** `Options/Layout.lua:485-513`
 - **Clients:** Retail, Classic
 - **Shape:** two parallel arrays built at file load:
   ```
@@ -194,24 +194,24 @@
               L["%Y/%m/%d %R"], L["%Y/%m/%d %I:%M %p"], L["%c"], L["%m/%d/%Y %R"] }
   values  = { date(format, time()) for the first 7 ..., "Custom" }
   ```
-- **Default:** built at file load (`Options/Layout.lua:495-503`)
+- **Default:** built at file load (`Options/Layout.lua:496-504`)
 - **Lifetime:** static (the sample dates are the moment the file loaded)
-- **Writers:** `AddFormat` (`Options/Layout.lua:486-489`)
-- **Readers:** the Presets select row (`Options/Layout.lua:1249-1258`), `StartTimeAndEndTimePresetsGet` (`Options/Layout.lua:505-512`)
+- **Writers:** `AddFormat` (`Options/Layout.lua:487-490`)
+- **Readers:** the Presets select row (`Options/Layout.lua:1250-1259`), `StartTimeAndEndTimePresetsGet` (`Options/Layout.lua:506-513`)
 - **Flags:** none
-- **Notes:** the 8th entry "Custom" (not translated) maps to the same format as entry 3 (`Options/Layout.lua:497,503`). Picking Custom writes `L["%m/%d/%Y %R"]`, and the get then returns 3, the first match (`Options/Layout.lua:506-510`), so the dropdown jumps to preset 3. The get shows Custom only for a format matching no preset (`Options/Layout.lua:511`).
+- **Notes:** the 8th entry "Custom" (not translated) maps to the same format as entry 3 (`Options/Layout.lua:498,504`). Picking Custom writes `L["%m/%d/%Y %R"]`, and the get then returns 3, the first match (`Options/Layout.lua:507-511`), so the dropdown jumps to preset 3. The get shows Custom only for a format matching no preset (`Options/Layout.lua:512`).
 
 ### SET-015 options.OptionsTable.args.Layout (Layout page tree)
 - **Category:** STATIC
-- **Location:** `Options/Layout.lua:529-1418`
+- **Location:** `Options/Layout.lua:530-1419`
 - **Clients:** Retail, Classic
-- **Shape:** tab group with Window, Tabs, Header, Search, Summary, Categories, AdjustableCategories, Achievements (Style, Tooltip, TemporarilyObtainable), Calendar, Criteria; rows are the settings below. Dynamic parts: Tabs Order/Show (from `Api/TabDataApi.lua:126-151`), Header Tooltip SortPriority (from `Gui/WindowFrames/AchievementFrameHeader.lua:186-213`), AdjustableCategories (SET-157 rows, `Options/Layout.lua:267-294`).
+- **Shape:** tab group with Window, Tabs, Header, Search, Summary, Categories, AdjustableCategories, Achievements (Style, Tooltip, TemporarilyObtainable), Calendar, Criteria; rows are the settings below. Dynamic parts: Tabs Order/Show (from `Api/TabDataApi.lua:128-153`), Header Tooltip SortPriority (from `Gui/WindowFrames/AchievementFrameHeader.lua:187-214`), AdjustableCategories (SET-157 rows, `Options/Layout.lua:268-295`).
 - **Default:** built at file load
 - **Lifetime:** static tree extended by injection at load
 - **Writers:** this file; `Options/Options.lua:100-103` and `Data/Data.lua:142-144` change slider maxima at runtime; plugins disable rows (`Plugins/ElvUI.lua:643-645`, `Plugins/EllesmereUI.lua:913-926`, `Plugins/GW2_UI/GW2_UI.lua:1060`)
 - **Readers:** registry `KrowiAF_Layout` (`Options/Layout.lua:11-13`); `KrowiAF_GetOptions.GetTable` (`Api/API.lua:164-175`); the options window
 - **Flags:** none
-- **Notes:** `layout.OnProfileChanged` runs `RefreshOptions` (`Options/Layout.lua:40-42,1423-1437`): fixes the first weekday (no calendar load), and when the achievement window is loaded redraws tabs, re-anchors the header, redraws Watch List, Tracking and Excluded trees. A commented-out option "Show Other Faction Warband as Completed" remains (`Options/Layout.lua:922-933`).
+- **Notes:** `layout.OnProfileChanged` runs `RefreshOptions` (`Options/Layout.lua:40-42,1424-1438`): fixes the first weekday (no calendar load), and when the achievement window is loaded redraws tabs, re-anchors the header, redraws Watch List, Tracking and Excluded trees. A commented-out option "Show Other Faction Warband as Completed" remains (`Options/Layout.lua:923-934`).
 
 ### SET-016 addon.Options.OptionsTables
 - **Category:** RUNTIME
@@ -244,7 +244,7 @@
 - **Shape:** `{ name = addon.Metadata.Title, type = "group", childGroups = "tab", args = { General, Layout, Profiles, Plugins, Credits, Features } }`
 - **Default:** empty args at `Options/Options.lua:12-17`, filled by the page files
 - **Lifetime:** static tree, built at load
-- **Writers:** page files (`Options/General.lua:552`, `Options/Layout.lua:1403`, `Options/Profiles.lua:43`, `Options/Plugins.lua:12`, `Options/Credits.lua:43`, `Features.lua:96`); `addon.InjectOptions` paths
+- **Writers:** page files (`Options/General.lua:553`, `Options/Layout.lua:1404`, `Options/Profiles.lua:43`, `Options/Plugins.lua:12`, `Options/Credits.lua:43`, `Features.lua:96`); `addon.InjectOptions` paths
 - **Readers:** `Options/Window/Source.lua:12-14` (every window row resolves here), `Options/Window/Model.lua:31-37`
 - **Flags:** none
 - **Notes:** the options window reads the AceConfig-shaped tree itself; AceConfig is no longer loaded (`Options/Options.lua:41-44`).
@@ -269,7 +269,7 @@
 - **Default:** set at file load
 - **Lifetime:** session
 - **Writers:** `Options/Options.lua:37,61`
-- **Readers:** nearly every option row description (`Options/General.lua`, `Options/Layout.lua`, `Api/TabDataApi.lua:148`, `Gui/WindowFrames/AchievementFrameHeader.lua:204`); `Options/Window/Source.lua:70-95` parses the line back out
+- **Readers:** nearly every option row description (`Options/General.lua`, `Options/Layout.lua`, `Api/TabDataApi.lua:150`, `Gui/WindowFrames/AchievementFrameHeader.lua:205`); `Options/Window/Source.lua:70-95` parses the line back out
 - **Flags:** none
 - **Notes:** `KAF_AddDefaultValueText` errors for an undeclared key (`Options/Options.lua:63`).
 
@@ -281,7 +281,7 @@
 - **Default:** `{}` (`Options/Options.lua:47`)
 - **Lifetime:** session
 - **Writers:** each page's `RegisterOptionsTable` (`Options/General.lua:11-13`, `Options/Layout.lua:11-13`, `Options/Profiles.lua:38-41`, `Options/Plugins.lua:8-10`, `Options/Credits.lua:10-12`, `Features.lua:98-100`)
-- **Readers:** `KrowiAF_GetOptions.GetTable` (`Api/API.lua:166-174`), `Data/Data.lua:142`, `Options/General.lua:17`, `Options/Layout.lua:1255`, `Options/Options.lua:101`
+- **Readers:** `KrowiAF_GetOptions.GetTable` (`Api/API.lua:166-174`), `Data/Data.lua:142`, `Options/General.lua:17`, `Options/Layout.lua:1256`, `Options/Options.lua:101`
 - **Flags:** none
 - **Notes:** none
 
@@ -293,7 +293,7 @@
 - **Default:** none
 - **Lifetime:** writes the game's key bindings
 - **Writers:** `SetBinding` (`Options/Options.lua:82,87,93`), `SaveBindings` (`Options/Options.lua:97`)
-- **Readers:** callers: `Options/General.lua:415,421`, `Api/TabDataApi.lua:72,80`, `Features/EventReminders/Options.lua:877`
+- **Readers:** callers: `Options/General.lua:416,422`, `Api/TabDataApi.lua:74,82`, `Features/EventReminders/Options.lua:877`
 - **Flags:** none
 - **Notes:** the stray-context clean-up removes keys that an older version bound into housing contexts by passing the slot as context (`Options/Options.lua:74-77`).
 
@@ -344,7 +344,7 @@
 - **Default:** generated at release from the top entry of `_Packaging/Changelog.md` (`Options/Window/Changelog.lua:3-4`)
 - **Lifetime:** static
 - **Writers:** a release tool (outside the shipped code)
-- **Readers:** `OverviewElements` (`Options/Window/Window.lua:91-98`)
+- **Readers:** `OverviewElements` (`Options/Window/Window.lua:90-97`)
 - **Flags:** none
 - **Notes:** English only, on every locale (`Options/Window/Changelog.lua:4`).
 
@@ -361,7 +361,7 @@
 - **Default:** built at file load
 - **Lifetime:** static; extended by features (`Features.lua:285`) and by ShowMe.lua (SET-031..SET-037)
 - **Writers:** `Options/Window/Help/Help.lua:78-289`, `Options/Window/Help/ShowMe.lua:265-275,420-508`, `Features.lua:285,299,315`
-- **Readers:** `window.Controller` `GetHelp` (`Options/Window/Window.lua:130`); `SectionCard` (`Options/Window/Window.lua:68`)
+- **Readers:** `window.Controller` `GetHelp` (`Options/Window/Window.lua:129`); `SectionCard` (`Options/Window/Window.lua:67`)
 - **Flags:** none
 - **Notes:** the criteria help says the feature is switched off (`Options/Window/Help/Help.lua:247-252`), matching SET-133..SET-136.
 
@@ -499,7 +499,7 @@
 - **Default:** static
 - **Lifetime:** static; features insert their sections at their Order (`Features.lua:103-115`)
 - **Writers:** `Features.lua:106-115`
-- **Readers:** `window.Controller` (`Options/Window/Window.lua:114`), `OverviewElements` (`Options/Window/Window.lua:99-104`)
+- **Readers:** `window.Controller` (`Options/Window/Window.lua:113`), `OverviewElements` (`Options/Window/Window.lua:98-103`)
 - **Flags:** none
 - **Notes:** none
 
@@ -517,7 +517,7 @@
 - **Default:** static
 - **Lifetime:** static; features append sections (`Features.lua:107`)
 - **Writers:** `Features.lua:106-107`
-- **Readers:** `Options/Window/Source.lua:516-529`, `Options/Window/Window.lua:34-46,84-86`, `Options/Window/Model.lua:40-59,65-116`
+- **Readers:** `Options/Window/Source.lua:516-529`, `Options/Window/Window.lua:33-45,83-85`, `Options/Window/Model.lua:40-59,65-116`
 - **Flags:** none
 - **Notes:** the debug rows' `ShowIf` hides them unless `advanced.debugInfo` is on (`Options/Window/Map.lua:207-217`); the Special categories grid has five fixed column titles (`Options/Window/Map.lua:67`).
 
@@ -529,7 +529,7 @@
 - **Default:** `resetOption = nil`
 - **Lifetime:** session
 - **Writers:** `model.ResetSection` (`Options/Window/Model.lua:247-261`)
-- **Readers:** `window.Controller` (`Options/Window/Window.lua:131-132`); `Tests/Options.lua`
+- **Readers:** `window.Controller` (`Options/Window/Window.lua:130-131`); `Tests/Options.lua`
 - **Flags:** none
 - **Notes:** the rest (Coverage, CheckRoundTrip, Fingerprint, CheckDefaults, CheckDerivedDefaults, CheckChangedLines) serves the options test suite (`Options/Window/Model.lua:8-9`). A row whose reset raises still lets the others reset (`Options/Window/Model.lua:240-258`).
 
@@ -601,7 +601,7 @@
 
 ### SET-046 KrowiAF_SavedData.OptionsWindow
 - **Category:** UI
-- **Location:** `Options/Window/Window.lua:15-20,33-54,111-137`
+- **Location:** `Options/Window/Window.lua:15-19,32-53,110-136`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -613,33 +613,33 @@
       SearchBroad = boolean?, WideView = boolean?, Changed = number? }   -- Changed: time() of the change
   }
   ```
-- **Default:** `{ Seen = {} }` created on first use (`Options/Window/Window.lua:15-20`)
+- **Default:** `{ Seen = {} }` created on first use (`Options/Window/Window.lua:15-19`)
 - **Lifetime:** saved (`KrowiAF_SavedData`, account)
-- **Writers:** `Saved` (`Options/Window/Window.lua:16-18`); `OnSectionShown` sets `Seen[id] = addon.Metadata.Version` (`Options/Window/Window.lua:122-124`); Krowi_Options writes `Window` and `LastSection` (`Libs/Krowi_Options/Krowi_Options.lua:65-72,275,380`; `Libs/Krowi_Options/WindowPage.lua:155`)
-- **Readers:** `window.IsNew` (`Options/Window/Window.lua:34-39`), `window.Landing` (`Options/Window/Window.lua:49-54`), Krowi_Options (`Libs/Krowi_Options/Krowi_Options.lua:229-240,262-268`)
+- **Writers:** `Saved` (`Options/Window/Window.lua:16-17`); `OnSectionShown` sets `Seen[id] = addon.Metadata.Version` (`Options/Window/Window.lua:121-123`); Krowi_Options writes `Window` and `LastSection` (`Libs/Krowi_Options/Krowi_Options.lua:65-72,275,380`; `Libs/Krowi_Options/WindowPage.lua:155`)
+- **Readers:** `window.IsNew` (`Options/Window/Window.lua:33-38`), `window.Landing` (`Options/Window/Window.lua:48-53`), Krowi_Options (`Libs/Krowi_Options/Krowi_Options.lua:229-240,262-268`)
 - **Flags:** DUPLICATE (`Window` is copied into every loaded Krowi addon's own options-window table, newest `Changed` wins: `Libs/Krowi_Options/Krowi_Options.lua:262-276`)
-- **Notes:** a section is New while it has `ChangedIn` newer than its `Seen` version; only `guides` has one (`Options/Window/Map.lua:153`). The window lands on Overview while any section is New, else on `LastSection` (`Options/Window/Window.lua:49-54`). `Seen` entries are never removed.
+- **Notes:** a section is New while it has `ChangedIn` newer than its `Seen` version; only `guides` has one (`Options/Window/Map.lua:153`). The window lands on Overview while any section is New, else on `LastSection` (`Options/Window/Window.lua:48-53`). `Seen` entries are never removed.
 
 ### SET-047 window.Controller (the options window tab)
 - **Category:** UI
-- **Location:** `Options/Window/Window.lua:110-137`
+- **Location:** `Options/Window/Window.lua:109-136`
 - **Clients:** Retail, Classic
-- **Shape:** Krowi_Options 2 window tab `CreateWindow{ TabName = "Achievement Filter", Saved, Groups, SectionName, IsNew, Landing, OnSectionShown, GetElements, GetHelp, ResetSection, ChangedCount, OnCreated }`; on creation the frame and its picture lightbox are registered to close on Escape (`Options/Window/Window.lua:133-136`).
+- **Shape:** Krowi_Options 2 window tab `CreateWindow{ TabName = "Achievement Filter", Saved, Groups, SectionName, IsNew, Landing, OnSectionShown, GetElements, GetHelp, ResetSection, ChangedCount, OnCreated }`; on creation the frame and its picture lightbox are registered to close on Escape (`Options/Window/Window.lua:132-135`).
 - **Default:** created at file load
 - **Lifetime:** session (its state in SET-046)
-- **Writers:** `Options/Window/Window.lua:111`
-- **Readers:** `options.Open` (`Options/Window/Window.lua:142-145`), `OpenSection` (`Options/Window/Window.lua:56-58`), `Options/Window/Help/ShowMe.lua:496-499`, `Features/DataManager/Transfer.lua:140`
+- **Writers:** `Options/Window/Window.lua:110`
+- **Readers:** `options.Open` (`Options/Window/Window.lua:141-144`), `OpenSection` (`Options/Window/Window.lua:55-57`), `Options/Window/Help/ShowMe.lua:496-499`, `Features/DataManager/Transfer.lua:149`
 - **Flags:** none
-- **Notes:** the Overview page lists New sections as links, the changelog (SET-026), then every group as cards whose picture is the section's first help picture or its icon (`Options/Window/Window.lua:64-106`). The tab name is not translated.
+- **Notes:** the Overview page lists New sections as links, the changelog (SET-026), then every group as cards whose picture is the section's first help picture or its icon (`Options/Window/Window.lua:63-105`). The tab name is not translated.
 
 ### SET-048 /kaf slash command (SLASH_KAF1, SlashCmdList.KAF) and options.Open
 - **Category:** EXTERNAL
-- **Location:** `Options/Window/Window.lua:139-150`
+- **Location:** `Options/Window/Window.lua:138-149`
 - **Clients:** Retail, Classic
 - **Shape:** `/kaf [sectionId]` opens the options window at that section when the first word, lower-cased, is "overview" or a known section id, else at the landing section.
 - **Default:** registered at file load
 - **Lifetime:** session
-- **Writers:** `Options/Window/Window.lua:147-150`
+- **Writers:** `Options/Window/Window.lua:146-149`
 - **Readers:** the game's chat; `options.Open` callers: `Icon.lua:25`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:213`, `Features/DataManager/DataManager.lua:18`, `Features/EventReminders/Options.lua:781`, `Features/PopOut/Options.lua:74`, stub button (`Options/Window/Stub.lua:32`)
 - **Flags:** none
 - **Notes:** none
@@ -664,79 +664,79 @@
 
 ### SET-050 achievements.centerHeader
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:11`; row `Options/Layout.lua:912-916`
+- **Location:** `Settings/Declarations.lua:11`; row `Options/Layout.lua:913-917`
 - **Clients:** Retail, Classic (no Retail flag on its row)
 - **Shape:** boolean value, profile scope (options system). Shown: section `achievements` > Style and icons (`Options/Window/Map.lua:94-96`), label L["Center Header"], marked "requires a reload".
 - **Default:** true (`Settings/Declarations.lua:11`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["achievements.centerHeader"]`, profile; only when not the default)
-- **Writers:** row (`Options/Layout.lua:912`, store set `Settings/Store.lua:153`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row (`Options/Layout.lua:913`, store set `Settings/Store.lua:153`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `KrowiAF_AchievementButton_OnLoad` (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:4`): off left-aligns the achievement row's title
 - **Flags:** none
 - **Notes:** read only when a row button is created, hence the reload. Not the same as `window.centerHeader` (SET-142), which centres the window header.
 
 ### SET-051 achievements.compact
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:12`; row `Options/Layout.lua:907-911`
+- **Location:** `Settings/Declarations.lua:12`; row `Options/Layout.lua:908-912`
 - **Clients:** Retail, Classic
 - **Shape:** boolean value, profile scope. Shown: `achievements` > Style and icons, label L["Compact Achievements"], requires a reload.
 - **Default:** false (`Settings/Declarations.lua:12`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row (`Options/Layout.lua:907`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `CreateScrollView` picks the Small or Normal row template (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:6`); `Tests/Pictures.lua:453`
+- **Writers:** row (`Options/Layout.lua:908`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `CreateScrollView` picks the Small or Normal row template (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:6`); `Tests/Pictures.lua:454`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-052 achievements.factionIconAlpha
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:13`; row `Options/Layout.lua:945-950`
+- **Location:** `Settings/Declarations.lua:13`; row `Options/Layout.lua:946-951`
 - **Clients:** Retail, Classic
-- **Shape:** number slider 0..1 step 0.01, profile scope. Shown: `achievements` > Style and icons, label L["Faction Icon Transparency"]; disabled while both faction icon toggles are off (`Options/Layout.lua:949`).
+- **Shape:** number slider 0..1 step 0.01, profile scope. Shown: `achievements` > Style and icons, label L["Faction Icon Transparency"]; disabled while both faction icon toggles are off (`Options/Layout.lua:950`).
 - **Default:** 0.2 (`Settings/Declarations.lua:13`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:518`; change listener redraws the list (`Options/Layout.lua:470-472`)
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:507`; change listener redraws the list (`Options/Layout.lua:471-473`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-053 achievements.hideDateCompleted
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:14`; row `Options/Layout.lua:917-921`
+- **Location:** `Settings/Declarations.lua:14`; row `Options/Layout.lua:918-922`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Hide Date Completed"], requires a reload.
 - **Default:** false (`Settings/Declarations.lua:14`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:465,477`
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:454,466`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-054 achievements.mouseWheelPanScalar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:15`; row `Options/Layout.lua:1046-1050`
+- **Location:** `Settings/Declarations.lua:15`; row `Options/Layout.lua:1047-1051`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `achievements` > Scrolling (`Options/Window/Map.lua:100-102`), label L["Mouse Wheel Scroll Speed"].
 - **Default:** 1 (`Settings/Declarations.lua:15`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:83-84`; change listener (`Options/Layout.lua:425-439,444`)
+- **Readers:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:83-84`; change listener (`Options/Layout.lua:426-440,445`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-055 achievements.objectives.criteriaBehaviour
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:16`; row `Options/Layout.lua:1029-1039`
+- **Location:** `Settings/Declarations.lua:16`; row `Options/Layout.lua:1030-1040`
 - **Clients:** Retail, Classic
-- **Shape:** number (dropdown drawn as radio), profile scope. Choices (`Settings/Enum.lua:11`, texts `Options/Layout.lua:306-310`): 1 = Overflow, 2 = Truncate, 3 = Flexible. Shown: `achievements` > Objectives (`Options/Window/Map.lua:97-99`), label L["Criteria Behaviour"].
+- **Shape:** number (dropdown drawn as radio), profile scope. Choices (`Settings/Enum.lua:11`, texts `Options/Layout.lua:307-311`): 1 = Overflow, 2 = Truncate, 3 = Flexible. Shown: `achievements` > Objectives (`Options/Window/Map.lua:97-99`), label L["Criteria Behaviour"].
 - **Default:** 2 Truncate (`Settings/Declarations.lua:16`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:1038`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row's own set (`Options/Layout.lua:1039`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:318,320`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-056 achievements.objectives.forceTwoColumns
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:17`; row `Options/Layout.lua:1018-1022`
+- **Location:** `Settings/Declarations.lua:17`; row `Options/Layout.lua:1019-1023`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Objectives, label L["Force two columns"], with its threshold drawn after the check box (`Options/Window/Map.lua:98`, Pairs).
 - **Default:** true (`Settings/Declarations.lua:17`)
@@ -748,7 +748,7 @@
 
 ### SET-057 achievements.objectives.forceTwoColumnsThreshold
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:18`; row `Options/Layout.lua:1023-1028`
+- **Location:** `Settings/Declarations.lua:18`; row `Options/Layout.lua:1024-1029`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..50 step 1, profile scope. Shown with SET-056, label L["Force two columns threshold"]; disabled while SET-056 is off.
 - **Default:** 20 (`Settings/Declarations.lua:18`)
@@ -760,85 +760,85 @@
 
 ### SET-058 achievements.showAllianceFactionIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:19`; row `Options/Layout.lua:935-939`
+- **Location:** `Settings/Declarations.lua:19`; row `Options/Layout.lua:936-940`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Show Faction Faction Icon"] with "Alliance".
 - **Default:** false (`Settings/Declarations.lua:19`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:519`; `Options/Layout.lua:949`; change listener (`Options/Layout.lua:470`)
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:508`; `Options/Layout.lua:950`; change listener (`Options/Layout.lua:471`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-059 achievements.showHordeFactionIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:20`; row `Options/Layout.lua:940-944`
+- **Location:** `Settings/Declarations.lua:20`; row `Options/Layout.lua:941-945`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Show Faction Faction Icon"] with "Horde".
 - **Default:** false (`Settings/Declarations.lua:20`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:524`; `Options/Layout.lua:949`; change listener (`Options/Layout.lua:470`)
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:513`; `Options/Layout.lua:950`; change listener (`Options/Layout.lua:471`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-060 achievements.showTemporarilyObtainableIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:21`; row `Options/Layout.lua:952-956`
+- **Location:** `Settings/Declarations.lua:21`; row `Options/Layout.lua:953-957`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Show Temporarily obtainable Icon"].
 - **Default:** true (`Settings/Declarations.lua:21`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:139`; change listener (`Options/Layout.lua:471`)
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:139`; change listener (`Options/Layout.lua:472`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-061 achievements.showWarbandIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:22`; row `Options/Layout.lua:962-966`
+- **Location:** `Settings/Declarations.lua:22`; row `Options/Layout.lua:963-967`
 - **Clients:** Retail, Classic (the row shows on Classic too)
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Show Warband Icon"].
 - **Default:** true (`Settings/Declarations.lua:22`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:160` (account-wide achievements only); change listener (`Options/Layout.lua:472`)
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:160` (account-wide achievements only); change listener (`Options/Layout.lua:473`)
 - **Flags:** none
 - **Notes:** the help page's Warband line is Retail only (`Options/Window/Help/Help.lua:153`), the row is not.
 
 ### SET-062 achievements.temporarilyObtainableHeaderColors
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:23`; row `Options/Layout.lua:957-961`
+- **Location:** `Settings/Declarations.lua:23`; row `Options/Layout.lua:958-962`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Temporarily obtainable Header Colors"].
 - **Default:** true (`Settings/Declarations.lua:23`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024); `Tests/Pictures.lua:380`
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:53`; change listener (`Options/Layout.lua:472`)
+- **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024); `Tests/Pictures.lua:381`
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:53`; change listener (`Options/Layout.lua:473`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-063 achievements.warbandHeaderColor
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:24`; row `Options/Layout.lua:967-971`
+- **Location:** `Settings/Declarations.lua:24`; row `Options/Layout.lua:968-972`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `achievements` > Style and icons, label L["Warband Header Color"].
 - **Default:** true (`Settings/Declarations.lua:24`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024); `Tests/Pictures.lua:381`
-- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:32`; change listener (`Options/Layout.lua:472`)
+- **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024); `Tests/Pictures.lua:382`
+- **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:32`; change listener (`Options/Layout.lua:473`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-064 advanced.debugInfo
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:25`; row `Options/General.lua:464-468`
+- **Location:** `Settings/Declarations.lua:25`; row `Options/General.lua:465-469`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, account scope. Shown: section `advanced` > Debug (`Options/Window/Map.lua:205`), label L["Enable debug info"].
 - **Default:** false (`Settings/Declarations.lua:25`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account["advanced.debugInfo"]`, account; only when not the default)
-- **Writers:** row (`Options/General.lua:464`); section Defaults (SET-040); `Tests/Tests.lua:253,318,409,434,499,553`
-- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:86`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
+- **Writers:** row (`Options/General.lua:465`); section Defaults (SET-040); `Tests/Tests.lua:314,379,470,495,560,615`
+- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:99`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
 - **Flags:** none
 - **Notes:** account scope: profile actions do not touch it (`Settings/Store.lua:92-95,398`).
 
@@ -856,7 +856,7 @@
 
 ### SET-066 advanced.placeholdersFilter
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:27`; row `Options/General.lua:488-492`
+- **Location:** `Settings/Declarations.lua:27`; row `Options/General.lua:489-493`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, account scope. Shown: `advanced` > Debug, label L["Show placeholders filter"], only while debug info is on (`Options/Window/Map.lua:209`).
 - **Default:** false (`Settings/Declarations.lua:27`)
@@ -868,31 +868,31 @@
 
 ### SET-067 advanced.printMapInfo
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:28`; row `Options/General.lua:500-504`
+- **Location:** `Settings/Declarations.lua:28`; row `Options/General.lua:501-505`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, account scope. Shown: `advanced` > Debug, label L["Print map info"], only while debug info is on.
 - **Default:** false (`Settings/Declarations.lua:28`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when not the default)
 - **Writers:** row; `PrintMapInfoWithoutReload` (`Options/General.lua:204`); section Defaults (SET-040)
-- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:86-91`)
+- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:99-104`)
 - **Flags:** none
 - **Notes:** takes effect at the next login; SET-008 applies it at once.
 
 ### SET-068 advanced.taintDiagnostics
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:29`; row `Options/General.lua:527-531`
+- **Location:** `Settings/Declarations.lua:29`; row `Options/General.lua:528-532`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, account scope. Shown: `advanced` > Debug (always, `Options/Window/Map.lua:215`), label L["Enable taint diagnostics"], requires a reload.
 - **Default:** true (`Settings/Declarations.lua:29`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when false)
 - **Writers:** row; section Defaults (SET-040)
-- **Readers:** `TaintDiagnostics.lua:185`; `Tests/Memory.lua:283,410`
+- **Readers:** `TaintDiagnostics.lua:183`; `Tests/Memory.lua:283,410`
 - **Flags:** none
 - **Notes:** on by default for every player.
 
 ### SET-069 advanced.traceInfo
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:30`; row `Options/General.lua:476-480`
+- **Location:** `Settings/Declarations.lua:30`; row `Options/General.lua:477-481`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, account scope. Shown: `advanced` > Debug, label L["Enable trace info"], only while debug info is on.
 - **Default:** false (`Settings/Declarations.lua:30`)
@@ -904,19 +904,19 @@
 
 ### SET-070 calendar.firstWeekDay
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:31`; row `Options/Layout.lua:1339-1344`
+- **Location:** `Settings/Declarations.lua:31`; row `Options/Layout.lua:1340-1345`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope; choices are the game's `CALENDAR_WEEKDAY_NAMES` (1..7); -1 means "not set yet". Shown: section `calendar` > Calendar (`Options/Window/Map.lua:158-164`), label L["First day of the week"]; its description has no default line.
 - **Default:** -1 (`Settings/Declarations.lua:31`), replaced by the game's `CALENDAR_FIRST_WEEKDAY` at login (SET-M02)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile)
 - **Writers:** row; `FixFirstWeekDay` (`Options/Layout.lua:29`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:312,368`; `Options/Layout.lua:20`; change listener updates the calendar (`Options/Layout.lua:523-527`)
+- **Readers:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:311,367`; `Options/Layout.lua:20`; change listener updates the calendar (`Options/Layout.lua:524-528`)
 - **Flags:** none
-- **Notes:** the calendar section's Defaults sets it to -1 (the derived default, `Options/Window/Source.lua:259-273`); nothing replaces -1 until the next login or a profile action while Blizzard_Calendar is loaded (`Options/Layout.lua:19-30,1425`), so meanwhile the dropdown shows no choice and the calendar computes its columns with -1 (`Gui/AchievementCalendar/Frame/FrameMixin.lua:312`). Because the game's weekday is written into the profile, the section always counts this row as changed (`Options/Window/Model.lua:232-238`).
+- **Notes:** the calendar section's Defaults sets it to -1 (the derived default, `Options/Window/Source.lua:259-273`); nothing replaces -1 until the next login or a profile action while Blizzard_Calendar is loaded (`Options/Layout.lua:19-30,1426`), so meanwhile the dropdown shows no choice and the calendar computes its columns with -1 (`Gui/AchievementCalendar/Frame/FrameMixin.lua:311`). Because the game's weekday is written into the profile, the section always counts this row as changed (`Options/Window/Model.lua:232-238`).
 
 ### SET-071 calendar.lockAchievementMonth
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:32`; row `Options/Layout.lua:1321-1325`
+- **Location:** `Settings/Declarations.lua:32`; row `Options/Layout.lua:1322-1326`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `calendar` > Calendar, label L["Lock month when closed by achievement"].
 - **Default:** true (`Settings/Declarations.lua:32`)
@@ -928,7 +928,7 @@
 
 ### SET-072 calendar.lockMonth
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:33`; row `Options/Layout.lua:1327-1331`
+- **Location:** `Settings/Declarations.lua:33`; row `Options/Layout.lua:1328-1332`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `calendar` > Calendar, label L["Lock month"].
 - **Default:** false (`Settings/Declarations.lua:33`)
@@ -940,79 +940,79 @@
 
 ### SET-073 calendar.mouseWheelPanScalar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:34`; row `Options/Layout.lua:1351-1355`
+- **Location:** `Settings/Declarations.lua:34`; row `Options/Layout.lua:1352-1356`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `calendar` > Calendar, label L["Mouse Wheel Scroll Speed"] (group L["Side Window"] + scroll speed).
 - **Default:** 1 (`Settings/Declarations.lua:34`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:29-30`; change listener (`Options/Layout.lua:445-447`)
+- **Readers:** `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:29-30`; change listener (`Options/Layout.lua:446-448`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-074 categories.excluded.show
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:35`; row `Options/Layout.lua:225-233`
+- **Location:** `Settings/Declarations.lua:35`; row `Options/Layout.lua:226-234`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `categories` > Excluded (`Options/Window/Map.lua:80-82`), label L["Show Excluded Category"]; its set also loads or clears the Excluded tree (`Options/Layout.lua:186-197`).
 - **Default:** true (`Settings/Declarations.lua:35`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:229-232`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/SpecialCategoryAchievements.lua:257`; `Options/Layout.lua:190,252`; `Tests/SpecialCategories.lua:554`
+- **Writers:** row's own set (`Options/Layout.lua:230-233`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Data/SpecialCategoryAchievements.lua:252`; `Options/Layout.lua:190,253`; `Tests/SpecialCategories.lua:555`
 - **Flags:** none
 - **Notes:** during the login load a toggle only saves and prints "still loading" (`Options/Layout.lua:49-57`).
 
 ### SET-075 categories.excluded.showSubCategories
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:36`; row `Options/Layout.lua:244-253`
+- **Location:** `Settings/Declarations.lua:36`; row `Options/Layout.lua:245-254`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `categories` > Excluded, label L["Show Sub Categories"]; disabled while SET-074 is off.
 - **Default:** false (`Settings/Declarations.lua:36`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set, which flips the stored value and ignores the value passed (`Options/Layout.lua:248-249`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row's own set, which flips the stored value and ignores the value passed (`Options/Layout.lua:249-250`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Data/SpecialCategoryAchievements.lua:64,230`
 - **Flags:** none
 - **Notes:** the flip gives the right result only because the window calls set only with a value different from the current one (`Options/Window/Source.lua:197`).
 
 ### SET-076 categories.indentation
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:37`; row `Options/Layout.lua:844-848`
+- **Location:** `Settings/Declarations.lua:37`; row `Options/Layout.lua:845-849`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `categories` > Category list (`Options/Window/Map.lua:61-66`), label L["Indentation"].
 - **Default:** 10 (`Settings/Declarations.lua:37`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:14`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:14` (not loaded); change listener (`Options/Layout.lua:449-453`)
+- **Readers:** `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:14`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:14` (not loaded); change listener (`Options/Layout.lua:450-454`)
 - **Flags:** none
 - **Notes:** pixels per category level.
 
 ### SET-077 categories.mergeSmallThreshold
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:38`; row `Options/Layout.lua:879-883`
+- **Location:** `Settings/Declarations.lua:38`; row `Options/Layout.lua:880-884`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `categories` > Category list, label L["Merge small categories threshold"].
 - **Default:** 10 (`Settings/Declarations.lua:38`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Objects/Category.lua:186`; change listener (`Options/Layout.lua:455-459`)
+- **Readers:** `Objects/Category.lua:186`; change listener (`Options/Layout.lua:456-460`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-078 categories.mouseWheelPanScalar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:39`; row `Options/Layout.lua:855-859`
+- **Location:** `Settings/Declarations.lua:39`; row `Options/Layout.lua:856-860`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `categories` > Category list, label L["Mouse Wheel Scroll Speed"].
 - **Default:** 1 (`Settings/Declarations.lua:39`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:39-40`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:34-35` (not loaded); change listener (`Options/Layout.lua:443`)
+- **Readers:** `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:39-40`; `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:34-35` (not loaded); change listener (`Options/Layout.lua:444`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-079 categories.tooltip.showNotObtainable
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:40`; row `Options/Layout.lua:867-871`
+- **Location:** `Settings/Declarations.lua:40`; row `Options/Layout.lua:868-872`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `categories` > Category list, label L["Show Not Obtainable"].
 - **Default:** true (`Settings/Declarations.lua:40`)
@@ -1030,7 +1030,7 @@
 - **Default:** false (`Settings/Declarations.lua:41`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/AchievementCache.lua:15`, `Data/Data.lua:308`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:181`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:229`
+- **Readers:** `Data/AchievementCache.lua:33`, `Data/Data.lua:308`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:181`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:229`
 - **Flags:** none
 - **Notes:** none
 
@@ -1084,7 +1084,7 @@
 
 ### SET-085 filtering.resetFactionFilters
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:46`; row `Options/General.lua:438-446`
+- **Location:** `Settings/Declarations.lua:46`; row `Options/General.lua:439-447`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope (options system, not the filters system). Shown: section `filters` > Filters (`Options/Window/Map.lua:104-108`), label L["Reset Faction Filters"].
 - **Default:** true (`Settings/Declarations.lua:46`)
@@ -1096,43 +1096,43 @@
 
 ### SET-086 guides.actionStyle
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:47`; row `Options/Layout.lua:1002-1007`
+- **Location:** `Settings/Declarations.lua:47`; row `Options/Layout.lua:1003-1008`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope. Choices (`Settings/Enum.lua:12`, `Options/Layout.lua:318-321`): 1 = Icons, 2 = Text links. Shown: section `guides` > Where guides show (`Options/Window/Map.lua:153-157`), label L["Guide Action Style"].
+- **Shape:** number dropdown, profile scope. Choices (`Settings/Enum.lua:12`, `Options/Layout.lua:319-322`): 1 = Icons, 2 = Text links. Shown: section `guides` > Where guides show (`Options/Window/Map.lua:153-157`), label L["Guide Action Style"].
 - **Default:** 1 Icons (`Settings/Declarations.lua:47`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Guide/Content.lua:161,228`; change listener redraws an open guide panel and the list (`Options/Layout.lua:476-482`)
+- **Readers:** `Gui/Guide/Content.lua:161,228`; change listener redraws an open guide panel and the list (`Options/Layout.lua:477-483`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-087 guides.expandedRow
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:48`; row `Options/Layout.lua:997-1001`
+- **Location:** `Settings/Declarations.lua:48`; row `Options/Layout.lua:998-1002`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `guides`, label L["Show Guide in Expanded Achievement"].
 - **Default:** false (`Settings/Declarations.lua:48`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Guide/Content.lua:214`; change listener (`Options/Layout.lua:482`)
+- **Readers:** `Gui/Guide/Content.lua:214`; change listener (`Options/Layout.lua:483`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-088 guides.icon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:49`; row `Options/Layout.lua:986-990`
+- **Location:** `Settings/Declarations.lua:49`; row `Options/Layout.lua:987-991`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `guides`, label L["Show Guide Icon"].
 - **Default:** true (`Settings/Declarations.lua:49`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Guide/MenuEntry.lua:23,28`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:197`; `Options/Layout.lua:995`; change listener (`Options/Layout.lua:482`)
+- **Readers:** `Gui/Guide/MenuEntry.lua:23,28`, `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:197`; `Options/Layout.lua:996`; change listener (`Options/Layout.lua:483`)
 - **Flags:** none
 - **Notes:** the row icon and the side panel it opens.
 
 ### SET-089 guides.mouseoverShow
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:50`; row `Options/Layout.lua:991-996`
+- **Location:** `Settings/Declarations.lua:50`; row `Options/Layout.lua:992-997`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `guides`, label L["Show Guide on Mouseover"]; disabled while SET-088 is off.
 - **Default:** true (`Settings/Declarations.lua:50`)
@@ -1144,7 +1144,7 @@
 
 ### SET-090 guides.rightClickMenu
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:51`; row `Options/Layout.lua:981-985`
+- **Location:** `Settings/Declarations.lua:51`; row `Options/Layout.lua:982-986`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `guides`, label L["Show Guide in Right Click Menu"].
 - **Default:** true (`Settings/Declarations.lua:51`)
@@ -1156,7 +1156,7 @@
 
 ### SET-091 guides.tooltip
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:52`; row `Options/Layout.lua:976-980`
+- **Location:** `Settings/Declarations.lua:52`; row `Options/Layout.lua:977-981`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `guides`, label L["Show Guide in Tooltip"].
 - **Default:** true (`Settings/Declarations.lua:52`)
@@ -1168,21 +1168,21 @@
 
 ### SET-092 guides.waypointProvider
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:53`; row `Options/Layout.lua:1008-1013`
+- **Location:** `Settings/Declarations.lua:53`; row `Options/Layout.lua:1009-1014`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope. Choices (`Settings/Enum.lua:13`, `Options/Layout.lua:312-316`): 1 = Map pin and TomTom, 2 = Map pin, 3 = TomTom. Shown: `guides`, label L["Guide Waypoint"].
+- **Shape:** number dropdown, profile scope. Choices (`Settings/Enum.lua:13`, `Options/Layout.lua:313-317`): 1 = Map pin and TomTom, 2 = Map pin, 3 = TomTom. Shown: `guides`, label L["Guide Waypoint"].
 - **Default:** 1 Both (`Settings/Declarations.lua:53`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Guide/Waypoint.lua:109`, `Gui/Guide/Content.lua:228`; change listener (`Options/Layout.lua:482`)
+- **Readers:** `Gui/Guide/Waypoint.lua:109`, `Gui/Guide/Content.lua:228`; change listener (`Options/Layout.lua:483`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-093 keys.modifiers.pasteToChat
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:54`; row `Options/General.lua:365-370`
+- **Location:** `Settings/Declarations.lua:54`; row `Options/General.lua:366-371`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:306-317`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
+- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:308-319`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
 - **Default:** 4 Shift (`Settings/Declarations.lua:54`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
@@ -1192,7 +1192,7 @@
 
 ### SET-094 keys.modifiers.toggleExcluded
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:55`; row `Options/General.lua:383-388`
+- **Location:** `Settings/Declarations.lua:55`; row `Options/General.lua:384-389`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope, choices as SET-093. Shown: `keys` > Click modifiers, label L["Include"] .. " / " .. L["Exclude"].
 - **Default:** 1 None (`Settings/Declarations.lua:55`)
@@ -1200,11 +1200,11 @@
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:141`
 - **Flags:** none
-- **Notes:** None never matches (`Globals.lua:320-321`), so by default no click excludes.
+- **Notes:** None never matches (`Globals.lua:322-323`), so by default no click excludes.
 
 ### SET-095 keys.modifiers.toggleTracking
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:56`; row `Options/General.lua:371-376`
+- **Location:** `Settings/Declarations.lua:56`; row `Options/General.lua:372-377`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope, choices as SET-093. Shown: `keys` > Click modifiers, label L["Toggle Tracking"].
 - **Default:** 4 Shift (`Settings/Declarations.lua:56`)
@@ -1216,7 +1216,7 @@
 
 ### SET-096 keys.modifiers.toggleWatchList
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:57`; row `Options/General.lua:377-382`
+- **Location:** `Settings/Declarations.lua:57`; row `Options/General.lua:378-383`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope, choices as SET-093. Shown: `keys` > Click modifiers, label L["Add to / Remove from Watch List"].
 - **Default:** 2 Alt (`Settings/Declarations.lua:57`)
@@ -1228,19 +1228,19 @@
 
 ### SET-097 minimap.showIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:58`; row `Options/General.lua:287-291`
+- **Location:** `Settings/Declarations.lua:58`; row `Options/General.lua:288-292`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `maps` > Minimap (`Options/Window/Map.lua:169-171`), label L["Show minimap icon"] (Krowi_Util string).
 - **Default:** false (`Settings/Declarations.lua:58`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when true)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:47`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
+- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
 - **Flags:** DUPLICATE (of `minimap.icon.hide`, SET-160, written as `not showIcon` at every load: `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the minimap icon is hidden by default.
 
 ### SET-098 searchBox.clearOnRightClick
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:59`; row `Options/Layout.lua:746-750`
+- **Location:** `Settings/Declarations.lua:59`; row `Options/Layout.lua:747-751`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `search` > Search field (`Options/Window/Map.lua:109-112`), label L["Clear search field on Right Click"].
 - **Default:** true (`Settings/Declarations.lua:59`)
@@ -1252,7 +1252,7 @@
 
 ### SET-099 searchBox.excludeExcluded
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:60`; row `Options/Layout.lua:751-755`
+- **Location:** `Settings/Declarations.lua:60`; row `Options/Layout.lua:752-756`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `search` > Search field, label L["Exclude Excluded achievements"].
 - **Default:** true (`Settings/Declarations.lua:60`)
@@ -1264,7 +1264,7 @@
 
 ### SET-100 searchBox.minimumCharactersToSearch
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:61`; row `Options/Layout.lua:762-766`
+- **Location:** `Settings/Declarations.lua:61`; row `Options/Layout.lua:763-767`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..10 step 1, profile scope. Shown: `search` > Search field, label L["Minimum characters to search"].
 - **Default:** 3 (`Settings/Declarations.lua:61`)
@@ -1276,31 +1276,31 @@
 
 ### SET-101 searchBox.mouseWheelPanScalar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:62`; row `Options/Layout.lua:791-795`
+- **Location:** `Settings/Declarations.lua:62`; row `Options/Layout.lua:792-796`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `search` > Scrolling (`Options/Window/Map.lua:116-118`), label L["Mouse Wheel Scroll Speed"].
 - **Default:** 5 (`Settings/Declarations.lua:62`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:34-35`; change listener (`Options/Layout.lua:441`)
+- **Readers:** `Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:34-35`; change listener (`Options/Layout.lua:442`)
 - **Flags:** none
 - **Notes:** the only scroll speed whose default is 5; the others are 1.
 
 ### SET-102 searchBox.numberOfSearchPreviews
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:63`; row `Options/Layout.lua:773-778`
+- **Location:** `Settings/Declarations.lua:63`; row `Options/Layout.lua:774-779`
 - **Clients:** Retail, Classic
-- **Shape:** number slider, profile scope. The declaration has no limits; the row says min 1, max 1000 (`Options/Layout.lua:777`), and the max is replaced by `17 + floor(window.achievementFrameHeightOffset / 29)` at load and on every height change (`Options/Options.lua:100-103`; 25 at the default height 250). Shown: `search` > Preview (`Options/Window/Map.lua:113-115`), label L["Number of search previews"], requires a reload.
+- **Shape:** number slider, profile scope. The declaration has no limits; the row says min 1, max 1000 (`Options/Layout.lua:778`), and the max is replaced by `17 + floor(window.achievementFrameHeightOffset / 29)` at load and on every height change (`Options/Options.lua:100-103`; 25 at the default height 250). Shown: `search` > Preview (`Options/Window/Map.lua:113-115`), label L["Number of search previews"], requires a reload.
 - **Default:** 5 (`Settings/Declarations.lua:63`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row; clamp to the max (SET-M03, `Options/Layout.lua:385-390`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row; clamp to the max (SET-M03, `Options/Layout.lua:386-391`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:19` (number of preview buttons made), `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:56`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-103 searchBox.onlySearchFiltered
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:64`; row `Options/Layout.lua:756-760`
+- **Location:** `Settings/Declarations.lua:64`; row `Options/Layout.lua:757-761`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `search` > Search field, label L["Only search filtered achievements"].
 - **Default:** false (`Settings/Declarations.lua:64`)
@@ -1312,7 +1312,7 @@
 
 ### SET-104 searchBox.showAllResultsInCategory
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:65`; row `Options/Layout.lua:780-784`
+- **Location:** `Settings/Declarations.lua:65`; row `Options/Layout.lua:781-785`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `search` > Preview, label L["Show All Results in Category"].
 - **Default:** true (`Settings/Declarations.lua:65`)
@@ -1324,127 +1324,127 @@
 
 ### SET-105 summary.autoNumAchievements
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:66`; row `Options/Layout.lua:809-813`
+- **Location:** `Settings/Declarations.lua:66`; row `Options/Layout.lua:810-814`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `summary` > Summary (`Options/Window/Map.lua:87-92`), label L["Auto number of summary achievements"].
 - **Default:** false (`Settings/Declarations.lua:66`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:353,360`; disables SET-107's row (`Options/Layout.lua:818`)
+- **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:353,360`; disables SET-107's row (`Options/Layout.lua:819`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-106 summary.mouseWheelPanScalar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:67`; row `Options/Layout.lua:826-830`
+- **Location:** `Settings/Declarations.lua:67`; row `Options/Layout.lua:827-831`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..50 step 1, profile scope. Shown: `summary` > Summary, label L["Mouse Wheel Scroll Speed"].
 - **Default:** 1 (`Settings/Declarations.lua:67`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`; change listener (`Options/Layout.lua:442`)
+- **Readers:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`; change listener (`Options/Layout.lua:443`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-107 summary.numAchievements
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:68`; row `Options/Layout.lua:814-819`
+- **Location:** `Settings/Declarations.lua:68`; row `Options/Layout.lua:815-820`
 - **Clients:** Retail, Classic
 - **Shape:** number slider, profile scope; declared 1..25 step 1, but the row's max is replaced by the number of achievement ids at the end of the login load (`Data/Data.lua:141-144`). Shown: `summary` > Summary, label L["Number of summary achievements"]; disabled while SET-105 is on.
 - **Default:** 25 (`Settings/Declarations.lua:68`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/SavedData/AchievementData.lua:152,164,176` (trims and fills the last-completed list), `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:341` (with a fallback `or 25` that never applies); change listener (`Options/Layout.lua:514-518`)
+- **Readers:** `Data/SavedData/AchievementData.lua:152,164,176` (trims and fills the last-completed list), `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:341` (with a fallback `or 25` that never applies); change listener (`Options/Layout.lua:515-519`)
 - **Flags:** none
 - **Notes:** once data loaded, the slider goes far above the declared max of 25.
 
 ### SET-108 tabs.spacing
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:69`; row `Options/Layout.lua:616-624`
+- **Location:** `Settings/Declarations.lua:69`; row `Options/Layout.lua:617-625`
 - **Clients:** Retail, Classic
 - **Shape:** number slider -50..50 step 1, profile scope. Shown: section `tabs` > Tab strip (`Options/Window/Map.lua:31-33`), label L["Spacing"]; set also re-lays the tabs.
 - **Default:** 0 (`Settings/Declarations.lua:69`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:620-623`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row's own set (`Options/Layout.lua:621-624`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `gui:UpdateTabsLayout` (`Gui/Gui.lua:234`)
 - **Flags:** none
 - **Notes:** EllesmereUI's plugin disables the row (`Plugins/EllesmereUI.lua:924-926`).
 
 ### SET-109 tooltips.earnedBy.alwaysShowRealm
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:70`; row `Options/Layout.lua:1096-1100`
+- **Location:** `Settings/Declarations.lua:70`; row `Options/Layout.lua:1097-1101`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `tooltips` > Earned By (`Options/Window/Map.lua:121-123`), label L["Always show realm"].
 - **Default:** false (`Settings/Declarations.lua:70`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:28`
+- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:29`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-110 tooltips.earnedBy.characters
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:71`; row `Options/Layout.lua:1085-1089`
+- **Location:** `Settings/Declarations.lua:71`; row `Options/Layout.lua:1086-1090`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..100 step 1, profile scope. Shown: `tooltips` > Earned By, label L["Number of Earned By characters"].
 - **Default:** 1 (`Settings/Declarations.lua:71`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:33,52`
+- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:34,53`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-111 tooltips.earnedBy.hideNotEarnedByIfEarnedByCurrentCharacter
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:72`; row `Options/Layout.lua:1102-1109`
+- **Location:** `Settings/Declarations.lua:72`; row `Options/Layout.lua:1103-1110`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Earned By, label L["Hide Not Earned By if current character earned the achievement"].
 - **Default:** false (`Settings/Declarations.lua:72`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:78`
+- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:79`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-112 tooltips.earnedBy.notCharacters
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:73`; row `Options/Layout.lua:1090-1095`
+- **Location:** `Settings/Declarations.lua:73`; row `Options/Layout.lua:1091-1096`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..100 step 1, profile scope. Shown: `tooltips` > Earned By, label L["Number of Not Earned By characters"].
 - **Default:** 1 (`Settings/Declarations.lua:73`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (same as the store's, `Options/Layout.lua:1094`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:38,53`
+- **Writers:** row's own set (same as the store's, `Options/Layout.lua:1095`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Gui/AchievementTooltip/BlizzardDefault.lua:39,54`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-113 tooltips.mostProgress.alwaysShowRealm
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:74`; row `Options/Layout.lua:1198-1202`
+- **Location:** `Settings/Declarations.lua:74`; row `Options/Layout.lua:1199-1203`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Most progress (`Options/Window/Map.lua:132-134`), label L["Always show realm"].
 - **Default:** false (`Settings/Declarations.lua:74`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:113`
+- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:123`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-114 tooltips.mostProgress.characters
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:75`; row `Options/Layout.lua:1203-1207`
+- **Location:** `Settings/Declarations.lua:75`; row `Options/Layout.lua:1204-1208`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..100 step 1, profile scope; 0 hides the section. Shown: `tooltips` > Most progress, label L["Number of Most progress characters"].
 - **Default:** 1 (`Settings/Declarations.lua:75`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:7,130`; `Tests/Tooltip.lua:423`
+- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:9,140`; `Tests/Tooltip.lua:423`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-115 tooltips.objectivesProgress.secondColumnThreshold
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:76`; row `Options/Layout.lua:1188-1193`
+- **Location:** `Settings/Declarations.lua:76`; row `Options/Layout.lua:1189-1194`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..100 step 1, profile scope. Shown: `tooltips` > Shown in the tooltip (`Options/Window/Map.lua:124-131`), label L["Second column threshold"]; disabled while SET-116 is off.
 - **Default:** 25 (`Settings/Declarations.lua:76`)
@@ -1456,19 +1456,19 @@
 
 ### SET-116 tooltips.objectivesProgress.show
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:77`; row `Options/Layout.lua:1177-1181`
+- **Location:** `Settings/Declarations.lua:77`; row `Options/Layout.lua:1178-1182`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Objectives progress"].
 - **Default:** true (`Settings/Declarations.lua:77`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:11`, `Gui/AchievementTooltip/Objectives.lua:11`, `Gui/AchievementTooltip/TransmogObjectives.lua:34`; `Tests/Tooltip.lua:419`
+- **Readers:** `Gui/AchievementTooltip/MostProgress.lua:13`, `Gui/AchievementTooltip/Objectives.lua:11`, `Gui/AchievementTooltip/TransmogObjectives.lua:34`; `Tests/Tooltip.lua:419`
 - **Flags:** none
-- **Notes:** also hides the Most progress part (`Gui/AchievementTooltip/MostProgress.lua:11`).
+- **Notes:** also hides the Most progress part (`Gui/AchievementTooltip/MostProgress.lua:13`).
 
 ### SET-117 tooltips.objectivesProgress.showWhenAchievementCompleted
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:78`; row `Options/Layout.lua:1182-1187`
+- **Location:** `Settings/Declarations.lua:78`; row `Options/Layout.lua:1183-1188`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["When achievement completed"]; disabled while SET-116 is off.
 - **Default:** true (`Settings/Declarations.lua:78`)
@@ -1480,55 +1480,55 @@
 
 ### SET-118 tooltips.points.alwaysShowRealm
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:79`; row `Options/Layout.lua:708-712`
+- **Location:** `Settings/Declarations.lua:79`; row `Options/Layout.lua:709-713`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Achievement points tooltip (`Options/Window/Map.lua:139-151`), label L["Always show realm"].
 - **Default:** false (`Settings/Declarations.lua:79`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:119`
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:120`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-119 tooltips.points.keepCurrentCharacter
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:80`; row `Options/Layout.lua:723-727`
+- **Location:** `Settings/Declarations.lua:80`; row `Options/Layout.lua:724-728`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Achievement points tooltip, label L["Keep current character"].
 - **Default:** true (`Settings/Declarations.lua:80`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:70`
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:71`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-120 tooltips.points.maxNumCharacters
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:81`; row `Options/Layout.lua:718-722`
+- **Location:** `Settings/Declarations.lua:81`; row `Options/Layout.lua:719-723`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..100 step 1, profile scope. Shown: `tooltips` > Achievement points tooltip, label L["Maximum number of characters"].
 - **Default:** 50 (`Settings/Declarations.lua:81`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:67`
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:68`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-121 tooltips.points.showFaction
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:82`; row `Options/Layout.lua:713-717`
+- **Location:** `Settings/Declarations.lua:82`; row `Options/Layout.lua:714-718`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Achievement points tooltip, label L["Show faction icon"].
 - **Default:** true (`Settings/Declarations.lua:82`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:97`
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:98`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-122 tooltips.showAddedInVersion
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:83`; row `Options/Layout.lua:1114-1118`
+- **Location:** `Settings/Declarations.lua:83`; row `Options/Layout.lua:1115-1119`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Added in version"].
 - **Default:** true (`Settings/Declarations.lua:83`)
@@ -1540,7 +1540,7 @@
 
 ### SET-123 tooltips.showCurrentCharacterIconsPartOfAChain
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:84`; row `Options/Layout.lua:1137-1145`
+- **Location:** `Settings/Declarations.lua:84`; row `Options/Layout.lua:1138-1146`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show current character icons"]; disabled while SET-126 is off.
 - **Default:** false (`Settings/Declarations.lua:84`)
@@ -1552,55 +1552,55 @@
 
 ### SET-124 tooltips.showCurrentCharacterIconsRequiredFor
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:85`; row `Options/Layout.lua:1155-1163`
+- **Location:** `Settings/Declarations.lua:85`; row `Options/Layout.lua:1156-1164`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show current character icons"]; disabled while SET-127 is off.
 - **Default:** false (`Settings/Declarations.lua:85`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/RequiredFor.lua:17`; also the Other faction line (`Gui/AchievementTooltip/OtherFaction.lua:30`)
+- **Readers:** `Gui/AchievementTooltip/RequiredFor.lua:17`; also the Other faction line (`Gui/AchievementTooltip/OtherFaction.lua:32`)
 - **Flags:** none
 - **Notes:** the Other faction line follows this Required for switch; it has none of its own.
 
 ### SET-125 tooltips.showOtherFaction
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:86`; row `Options/Layout.lua:1168-1172`
+- **Location:** `Settings/Declarations.lua:86`; row `Options/Layout.lua:1169-1173`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Other faction"].
 - **Default:** true (`Settings/Declarations.lua:86`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/OtherFaction.lua:6`
+- **Readers:** `Gui/AchievementTooltip/OtherFaction.lua:7`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-126 tooltips.showPartOfAChain
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:87`; row `Options/Layout.lua:1132-1136`
+- **Location:** `Settings/Declarations.lua:87`; row `Options/Layout.lua:1133-1137`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Part of a chain"].
 - **Default:** true (`Settings/Declarations.lua:87`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/PartOfAChain.lua:7`; `Options/Layout.lua:1144`
+- **Readers:** `Gui/AchievementTooltip/PartOfAChain.lua:7`; `Options/Layout.lua:1145`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-127 tooltips.showRequiredFor
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:88`; row `Options/Layout.lua:1150-1154`
+- **Location:** `Settings/Declarations.lua:88`; row `Options/Layout.lua:1151-1155`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Required for"].
 - **Default:** true (`Settings/Declarations.lua:88`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/RequiredFor.lua:7`; `Options/Layout.lua:1162`
+- **Readers:** `Gui/AchievementTooltip/RequiredFor.lua:7`; `Options/Layout.lua:1163`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-128 tooltips.showRewards
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:89`; row `Options/Layout.lua:1123-1127`
+- **Location:** `Settings/Declarations.lua:89`; row `Options/Layout.lua:1124-1128`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Shown in the tooltip, label L["Show Rewards"].
 - **Default:** true (`Settings/Declarations.lua:89`)
@@ -1612,19 +1612,19 @@
 
 ### SET-129 tooltips.temporarilyObtainable.dateTimeFormat.startTimeAndEndTime
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:90`; rows `Options/Layout.lua:1249-1262`
+- **Location:** `Settings/Declarations.lua:90`; rows `Options/Layout.lua:1250-1263`
 - **Clients:** Retail, Classic
-- **Shape:** string, a Lua `date()` format, profile scope. Two rows: Presets select (index into SET-014; writes through the Custom row's set) and the Custom text input. Shown: `tooltips` > Temporarily obtainable (`Options/Window/Map.lua:135-138`), labels L["Presets"] and L["Custom"]; a formatting guide description follows (`Options/Layout.lua:1265-1307`).
+- **Shape:** string, a Lua `date()` format, profile scope. Two rows: Presets select (index into SET-014; writes through the Custom row's set) and the Custom text input. Shown: `tooltips` > Temporarily obtainable (`Options/Window/Map.lua:135-138`), labels L["Presets"] and L["Custom"]; a formatting guide description follows (`Options/Layout.lua:1266-1308`).
 - **Default:** "%d/%m/%Y %R" (`Settings/Declarations.lua:90`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** Custom row (`Options/Layout.lua:1259`); Presets set (`Options/Layout.lua:1254-1257`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/TemporaryObtainable.lua:291,416-417`; `Options/Layout.lua:507`
+- **Writers:** Custom row (`Options/Layout.lua:1260`); Presets set (`Options/Layout.lua:1255-1258`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Data/TemporaryObtainable.lua:291,416-417`; `Options/Layout.lua:508`
 - **Flags:** none
 - **Notes:** the preset strings come from `addon.L`, so a preset saved in one game language is a custom string in another. The Custom choice: SET-014.
 
 ### SET-130 tooltips.temporarilyObtainable.numberOfLines
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:91`; row `Options/Layout.lua:1238-1242`
+- **Location:** `Settings/Declarations.lua:91`; row `Options/Layout.lua:1239-1243`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 1..10 step 1, profile scope. Shown: `tooltips` > Temporarily obtainable, label L["Number of lines"] (row key `EarnedByCharacters`).
 - **Default:** 5 (`Settings/Declarations.lua:91`)
@@ -1636,19 +1636,19 @@
 
 ### SET-131 tooltips.temporarilyObtainable.show
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:92`; row `Options/Layout.lua:1220-1224`
+- **Location:** `Settings/Declarations.lua:92`; row `Options/Layout.lua:1221-1225`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Temporarily obtainable, label L["Show Temporarily obtainable"].
 - **Default:** true (`Settings/Declarations.lua:92`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementTooltip/NotObtainable.lua:10`; `Options/Layout.lua:1236`
+- **Readers:** `Gui/AchievementTooltip/NotObtainable.lua:10`; `Options/Layout.lua:1237`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-132 tooltips.temporarilyObtainable.showDateTime
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:93`; row `Options/Layout.lua:1225-1237`
+- **Location:** `Settings/Declarations.lua:93`; row `Options/Layout.lua:1226-1238`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `tooltips` > Temporarily obtainable, label L["Show Start Time & End Time"]; disabled while SET-131 is off.
 - **Default:** true (`Settings/Declarations.lua:93`)
@@ -1660,19 +1660,19 @@
 
 ### SET-133 unitTooltips.criteria.show
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:94`; row `Options/Layout.lua:1369-1376`
+- **Location:** `Settings/Declarations.lua:94`; row `Options/Layout.lua:1370-1377`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `criteria` > Unit tooltips (`Options/Window/Map.lua:173-180`), label L["Show Criteria"]; its description is a function naming criterion 1 of achievement 1206.
 - **Default:** true (`Settings/Declarations.lua:94`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:52`)
+- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:50`)
 - **Flags:** LEAK (saved state never read in play: the unit, item and spell tooltip feature is switched off)
 - **Notes:** the section's help says the feature is off and these options change nothing (`Options/Window/Help/Help.lua:247-252`, L["Help Criteria Off"]).
 
 ### SET-134 unitTooltips.criteria.showIf.achievementIsCompleted
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:95`; row `Options/Layout.lua:1382-1386`
+- **Location:** `Settings/Declarations.lua:95`; row `Options/Layout.lua:1383-1387`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `criteria` > Show criteria if, label L["Achievement is Completed"]; disabled while SET-133 is off (`Options/Window/Map.lua:178`).
 - **Default:** false (`Settings/Declarations.lua:95`)
@@ -1684,7 +1684,7 @@
 
 ### SET-135 unitTooltips.criteria.showIf.achievementWasNotEarnedByMe
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:96`; row `Options/Layout.lua:1387-1391`
+- **Location:** `Settings/Declarations.lua:96`; row `Options/Layout.lua:1388-1392`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `criteria` > Show criteria if, label L["Achievement was Not Earned by Me"]; disabled while SET-133 is off.
 - **Default:** true (`Settings/Declarations.lua:96`)
@@ -1696,7 +1696,7 @@
 
 ### SET-136 unitTooltips.criteria.showIf.criteriaIsCompleted
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:97`; row `Options/Layout.lua:1392-1396`
+- **Location:** `Settings/Declarations.lua:97`; row `Options/Layout.lua:1393-1397`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `criteria` > Show criteria if, label L["Criteria is Completed"]; disabled while SET-133 is off.
 - **Default:** false (`Settings/Declarations.lua:97`)
@@ -1708,151 +1708,151 @@
 
 ### SET-137 window.achievementFrameHeightOffset
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:98`; row `Options/Layout.lua:594-598`
+- **Location:** `Settings/Declarations.lua:98`; row `Options/Layout.lua:595-599`
 - **Clients:** Retail, Classic
 - **Shape:** number slider -50..750 step 1, profile scope. Shown: section `window` > Size (`Options/Window/Map.lua:36-38`), label L["Achievement window height offset"], requires a reload.
 - **Default:** 250 (`Settings/Declarations.lua:98`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `gui:SetAchievementFrameHeight` (`Gui/Gui.lua:149`); `options.SetMaxNumberOfSearchPreviews` (`Options/Options.lua:102`); change listener resizes the window and re-clamps the previews (`Options/Layout.lua:392-397`)
+- **Readers:** `gui:SetAchievementFrameHeight` (`Gui/Gui.lua:149`); `options.SetMaxNumberOfSearchPreviews` (`Options/Options.lua:102`); change listener resizes the window and re-clamps the previews (`Options/Layout.lua:393-398`)
 - **Flags:** none
 - **Notes:** marked "requires a reload" although its change listener applies it at once.
 
 ### SET-138 window.achievementsFrameWidthOffset
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:99`; row `Options/Layout.lua:589-593`
+- **Location:** `Settings/Declarations.lua:99`; row `Options/Layout.lua:590-594`
 - **Clients:** Retail, Classic
 - **Shape:** number slider 0..500 step 1, profile scope. Shown: `window` > Size, label L["Achievements width offset"].
 - **Default:** 0 (`Settings/Declarations.lua:99`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Gui.lua:140`; change listener (`Options/Layout.lua:374-383`)
+- **Readers:** `Gui/Gui.lua:140`; change listener (`Options/Layout.lua:375-384`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-139 window.calendarButton.offsetX
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:100`; row `Options/Layout.lua:692-696`
+- **Location:** `Settings/Declarations.lua:100`; row `Options/Layout.lua:693-697`
 - **Clients:** Retail, Classic
 - **Shape:** number slider -50..50 step 1, profile scope. Shown: `window` > Header, label L["Calendar button: horizontal position"] (`Options/Window/Map.lua:56`).
 - **Default:** 0 (`Settings/Declarations.lua:100`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementCalendar/Calendar.lua:8`; change listener (`Options/Layout.lua:417-422`)
+- **Readers:** `Gui/AchievementCalendar/Calendar.lua:8`; change listener (`Options/Layout.lua:418-423`)
 - **Flags:** none
 - **Notes:** the ElvUI, GW2_UI and EllesmereUI plugins disable the row (`Plugins/ElvUI.lua:643`, `Plugins/GW2_UI/GW2_UI.lua:1060`, `Plugins/EllesmereUI.lua:913`).
 
 ### SET-140 window.calendarButton.offsetY
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:101`; row `Options/Layout.lua:697-701`
+- **Location:** `Settings/Declarations.lua:101`; row `Options/Layout.lua:698-702`
 - **Clients:** Retail, Classic
 - **Shape:** number slider -50..50 step 1, profile scope. Shown: `window` > Header, label L["Calendar button: vertical position"] (`Options/Window/Map.lua:57`).
 - **Default:** 0 (`Settings/Declarations.lua:101`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/AchievementCalendar/Calendar.lua:8`; change listener (`Options/Layout.lua:417-422`)
+- **Readers:** `Gui/AchievementCalendar/Calendar.lua:8`; change listener (`Options/Layout.lua:418-423`)
 - **Flags:** none
 - **Notes:** disabled by the same plugins as SET-139 (`Plugins/ElvUI.lua:644`, `Plugins/EllesmereUI.lua:914`).
 
 ### SET-141 window.categoriesFrameWidthOffset
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:102`; row `Options/Layout.lua:584-588`
+- **Location:** `Settings/Declarations.lua:102`; row `Options/Layout.lua:585-589`
 - **Clients:** Retail, Classic
 - **Shape:** number slider -125..250 step 1, profile scope. Shown: `window` > Size, label L["Categories width offset"].
 - **Default:** 50 (`Settings/Declarations.lua:102`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024); `Tests/Navigation.lua:519`
-- **Readers:** `Gui/Gui.lua:140`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:34`; change listener (`Options/Layout.lua:368-372`)
+- **Readers:** `Gui/Gui.lua:140`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:34`; change listener (`Options/Layout.lua:369-373`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-142 window.centerHeader
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:103`; row `Options/Layout.lua:662-667`
+- **Location:** `Settings/Declarations.lua:103`; row `Options/Layout.lua:663-668`
 - **Clients:** Retail, Classic
-- **Shape:** boolean, profile scope. Shown: `window` > Header (`Options/Window/Map.lua:52-58`), label L["Center header"]; set also re-anchors the header (`Options/Layout.lua:399-402`).
+- **Shape:** boolean, profile scope. Shown: `window` > Header (`Options/Window/Map.lua:52-58`), label L["Center header"]; set also re-anchors the header (`Options/Layout.lua:400-403`).
 - **Default:** true (`Settings/Declarations.lua:103`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:399-402`); `RefreshOptions` sets it again after a profile action (`Options/Layout.lua:1433`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:145`
+- **Writers:** row's own set (`Options/Layout.lua:400-403`); `RefreshOptions` sets it again after a profile action (`Options/Layout.lua:1434`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:146`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-143 window.microButtonTab
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:104`; row `Options/General.lua:343-352`
+- **Location:** `Settings/Declarations.lua:104`; row `Options/General.lua:344-353`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope: an index into the account-wide tab list `KrowiAF_SavedData.Tabs`; choices are `KrowiAF_SavedData.TabKeys` ("<addon> - <tab>" texts) from `gui:TabsOrderGetActiveKeys` (`Gui/Gui.lua:385-401`). Shown: `window` > Opening the window (`Options/Window/Map.lua:44-51`), label L["Rebind Micro Button"]; set also rewires the micro button (`Options/General.lua:348-351`).
-- **Default:** 1 (`Settings/Declarations.lua:104`). On a new install index 1 is Blizzard's Achievements tab (`Api/TabDataApi.lua:6`); the first-time tab switch sets this addon's Achievements tab (`Gui/Gui.lua:374`)
+- **Shape:** number dropdown, profile scope: an index into the account-wide tab list `KrowiAF_SavedData.Tabs`; choices are `KrowiAF_SavedData.TabKeys` ("<addon> - <tab>" texts) from `gui:TabsOrderGetActiveKeys` (`Gui/Gui.lua:381-397`). Shown: `window` > Opening the window (`Options/Window/Map.lua:44-51`), label L["Rebind Micro Button"]; set also rewires the micro button (`Options/General.lua:349-352`).
+- **Default:** 1 (`Settings/Declarations.lua:104`). On a new install index 1 is Blizzard's Achievements tab (`Api/TabDataApi.lua:7`); the first-time tab switch sets this addon's Achievements tab (`Gui/Gui.lua:370`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not 1)
-- **Writers:** row's own set; `SwitchAchievementTabs` (`Gui/Gui.lua:374`); `addon.ChangeAchievementMicroButtonOnClick` resets it to this addon's Achievements tab when the index is past the end of the list (`Globals.lua:291-296`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Globals.lua:291,298` (micro button OnClick), `Gui/Gui.lua:409` (the Y binding move), `Icon.lua:20` (minimap icon left click), `Options/General.lua:50` (Bind to Y), `Options/Window/Help/ShowMe.lua:177`; `Tests/Timeline.lua:1044`
+- **Writers:** row's own set; `SwitchAchievementTabs` (`Gui/Gui.lua:370`); `addon.ChangeAchievementMicroButtonOnClick` resets it to this addon's Achievements tab when the index is past the end of the list (`Globals.lua:293-298`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Globals.lua:293,300` (micro button OnClick), `Gui/Gui.lua:405` (the Y binding move), `Icon.lua:20` (minimap icon left click), `Options/General.lua:50` (Bind to Y), `Options/Window/Help/ShowMe.lua:177`; `Tests/Timeline.lua:1065`
 - **Flags:** none
-- **Notes:** the profile keeps only the number, so the tab it names changes when the account-wide tab list loses an entry (`Gui/Gui.lua:340-345`); only an index past the end is repaired (`Globals.lua:291-296`). The default line in its description is added at PostLoad (`Options/General.lua:17-18`). The window's section Defaults resets it to 1 (Blizzard's tab on a new install), not to this addon's tab.
+- **Notes:** the profile keeps only the number, so the tab it names changes when the account-wide tab list loses an entry (`Gui/Gui.lua:340`); only an index past the end is repaired (`Globals.lua:293-298`). The default line in its description is added at PostLoad (`Options/General.lua:17-18`). The window's section Defaults resets it to 1 (Blizzard's tab on a new install), not to this addon's tab.
 
 ### SET-144 window.movable
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:105`; row `Options/Layout.lua:537-541`
+- **Location:** `Settings/Declarations.lua:105`; row `Options/Layout.lua:538-542`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Position (`Options/Window/Map.lua:39-43`), label L["Make windows movable"].
 - **Default:** true (`Settings/Declarations.lua:105`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Krowi_AchievementFilter.lua:63`; change listener (`Options/Layout.lua:334-340`)
+- **Readers:** `Krowi_AchievementFilter.lua:61`; change listener (`Options/Layout.lua:335-341`)
 - **Flags:** none
 - **Notes:** none
 
 ### SET-145 window.pointsFormat
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:106`; row `Options/Layout.lua:668-674`
+- **Location:** `Settings/Declarations.lua:106`; row `Options/Layout.lua:669-675`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope. Choices (`Settings/Enum.lua:10`, texts SET-012): 1 = Account wide (default), 2 = Character / Account wide, 3 = Character only. Shown: `window` > Header, label L["Achievement Points"] .. " - " .. L["Format"].
 - **Default:** 2 CharacterAndAccount (`Settings/Declarations.lua:106`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:673`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:235-238`; `Plugins/GW2_UI/GW2_UI.lua:874`
+- **Writers:** row's own set (`Options/Layout.lua:674`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:236-239`; `Plugins/GW2_UI/GW2_UI.lua:874`
 - **Flags:** none
 - **Notes:** the choice labelled "(default)" is not the default (SET-012).
 
 ### SET-146 window.rememberPosition.achievementWindow
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:107`; row `Options/Layout.lua:543-548`
+- **Location:** `Settings/Declarations.lua:107`; row `Options/Layout.lua:544-549`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Position, label L["Remember frame position"] (Achievement Window), with its Reset position button after it (SET-013).
 - **Default:** false (`Settings/Declarations.lua:107`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** `AchievementWindowRememberPositionSet` (`Options/Layout.lua:346-360`): turning it off also resets the saved place and loads Blizzard's window when needed; section Defaults (SET-040); profile copy/reset (SET-024); no change listener (`Options/Layout.lua:342-345`)
-- **Readers:** the drag stop of a movable frame, by a key built from "AchievementWindow" (`Gui/MovableFrames.lua:49-50`); `Options/Layout.lua:347`
+- **Writers:** `AchievementWindowRememberPositionSet` (`Options/Layout.lua:347-361`): turning it off also resets the saved place and loads Blizzard's window when needed; section Defaults (SET-040); profile copy/reset (SET-024); no change listener (`Options/Layout.lua:343-346`)
+- **Readers:** the drag stop of a movable frame, by a key built from "AchievementWindow" (`Gui/MovableFrames.lua:49-50`); `Options/Layout.lua:348`
 - **Flags:** none
-- **Notes:** gates only the saving of a drag. The saved place (`KrowiAF_SavedData.RememberLastPosition.AchievementWindow`, account-wide) is applied whenever the window loads, whatever this setting (`Gui/Gui.lua:110-111,443-456`).
+- **Notes:** gates only the saving of a drag. The saved place (`KrowiAF_SavedData.RememberLastPosition.AchievementWindow`, account-wide) is applied whenever the window loads, whatever this setting (`Gui/Gui.lua:110-111,439-451`).
 
 ### SET-147 window.rememberPosition.calendar
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:108`; row `Options/Layout.lua:560-565`
+- **Location:** `Settings/Declarations.lua:108`; row `Options/Layout.lua:561-566`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Position, label L["Remember frame position"] (Achievement Calendar), with its Reset position button (SET-013).
 - **Default:** false (`Settings/Declarations.lua:108`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** `CalendarRememberPositionSet` (`Options/Layout.lua:362-366`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/MovableFrames.lua:49-50` (key built from "Calendar"); `Options/Layout.lua:347`
+- **Writers:** `CalendarRememberPositionSet` (`Options/Layout.lua:363-367`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Gui/MovableFrames.lua:49-50` (key built from "Calendar"); `Options/Layout.lua:348`
 - **Flags:** none
 - **Notes:** as SET-146, for `KrowiAF_SavedData.RememberLastPosition.Calendar`.
 
 ### SET-148 window.resetViewOnOpen
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:109`; row `Options/General.lua:326-330`
+- **Location:** `Settings/Declarations.lua:109`; row `Options/General.lua:327-331`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Opening the window, label L["Reset view on open"].
 - **Default:** false (`Settings/Declarations.lua:109`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Gui.lua:207,217,220`; disables SET-151's row (`Options/General.lua:335`); `Tests/Plugins.lua:295`
+- **Readers:** `Gui/Gui.lua:207,217,220`; disables SET-151's row (`Options/General.lua:336`); `Tests/Plugins.lua:295`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-149 window.tabPriority.enabled
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:110`; row `Options/Layout.lua:1057-1061`
+- **Location:** `Settings/Declarations.lua:110`; row `Options/Layout.lua:1058-1062`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Opening the window (`Options/Window/Map.lua:49`), label L["Enable Tab Priority"].
 - **Default:** false (`Settings/Declarations.lua:110`)
@@ -1864,19 +1864,19 @@
 
 ### SET-150 window.tabPriority.tab
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:111`; row `Options/Layout.lua:1062-1068`
+- **Location:** `Settings/Declarations.lua:111`; row `Options/Layout.lua:1063-1069`
 - **Clients:** Retail, Classic
 - **Shape:** number dropdown, profile scope: an index into `KrowiAF_SavedData.Tabs`, choices `KrowiAF_SavedData.TabKeys`. Shown: `window` > Opening the window, label L["Tab Priority"]; disabled while SET-149 is off (`Options/Window/Map.lua:50`).
 - **Default:** 5 (`Settings/Declarations.lua:111`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
-- **Writers:** row's own set (`Options/Layout.lua:1067`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Writers:** row's own set (`Options/Layout.lua:1068`); section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Api/API.lua:44`
-- **Flags:** UNCLEAR (Hypothesis: 5 means this addon's Expansions tab, the fifth tab registered on a new install after Blizzard's Achievements, Guild and Statistics and this addon's Achievements, `Api/TabDataApi.lua:6-13`, `DataAddons/Shared/TabData.lua:8-25`; an older install's list can be in another order)
+- **Flags:** UNCLEAR (Hypothesis: 5 means this addon's Expansions tab, the fifth tab registered on a new install after Blizzard's Achievements, Guild and Statistics and this addon's Achievements, `Api/TabDataApi.lua:7-14`, `DataAddons/Shared/TabData.lua:8-25`; an older install's list can be in another order)
 - **Notes:** same index drift as SET-143.
 
 ### SET-151 window.toggleWindow
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:112`; row `Options/General.lua:331-336`
+- **Location:** `Settings/Declarations.lua:112`; row `Options/General.lua:332-337`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Opening the window, label L["Toggle window once opened"]; disabled while SET-148 is on.
 - **Default:** true (`Settings/Declarations.lua:112`)
@@ -1888,19 +1888,19 @@
 
 ### SET-152 window.trackBrowsingHistory
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:113`; row `Options/Layout.lua:681-685`
+- **Location:** `Settings/Declarations.lua:113`; row `Options/Layout.lua:682-686`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `window` > Header, label L["Track achievement browsing history"].
 - **Default:** true (`Settings/Declarations.lua:113`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/BrowsingHistory/BrowsingHistory.lua:91`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:69`; change listener shows or hides the back and forward buttons (`Options/Layout.lua:404-415`); `Tests/Navigation.lua:458`
+- **Readers:** `Gui/BrowsingHistory/BrowsingHistory.lua:91`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:69`; change listener shows or hides the back and forward buttons (`Options/Layout.lua:405-416`); `Tests/Navigation.lua:458`
 - **Flags:** none
 - **Notes:** none
 
 ### SET-153 worldMap.addAddonName
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:114`; row `Options/General.lua:304-308`
+- **Location:** `Settings/Declarations.lua:114`; row `Options/General.lua:305-309`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: section `maps` > World map (`Options/Window/Map.lua:166-168`), label L["Add addon name to world map icon"].
 - **Default:** false (`Settings/Declarations.lua:114`)
@@ -1912,7 +1912,7 @@
 
 ### SET-154 worldMap.showIcon
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:115`; row `Options/General.lua:298-302`
+- **Location:** `Settings/Declarations.lua:115`; row `Options/General.lua:299-303`
 - **Clients:** Retail, Classic
 - **Shape:** boolean, profile scope. Shown: `maps` > World map, label L["Show world map icon"].
 - **Default:** true (`Settings/Declarations.lua:115`)
@@ -1924,72 +1924,72 @@
 
 ### SET-155 tabs.show
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:118`; rows `Api/TabDataApi.lua:139-151` (outside slice)
+- **Location:** `Settings/Declarations.lua:118`; rows `Api/TabDataApi.lua:141-153` (outside slice)
 - **Clients:** Retail, Classic
-- **Shape:** map two levels deep, profile scope: `[addonName][tabName] = boolean`; no default of its own, each entry's default registered when the tab registers (`Api/TabDataApi.lua:37-43`). Shown: section `tabs` > Tabs and their order as the check boxes of the tab list (`Options/Window/Map.lua:30`; `Options/Window/Source.lua:394-419`).
+- **Shape:** map two levels deep, profile scope: `[addonName][tabName] = boolean`; no default of its own, each entry's default registered when the tab registers (`Api/TabDataApi.lua:39-45`). Shown: section `tabs` > Tabs and their order as the check boxes of the tab list (`Options/Window/Map.lua:30`; `Options/Window/Source.lua:394-419`).
   ```
   { ["Blizzard_AchievementUI"] = { Achievements = false, Guild = true, Statistics = true },     -- registered defaults
     ["Krowi_AchievementFilter"] = { Achievements = true, Expansions = true, Events = true, PvP = true, Specials = true },
     [pluginAddon] = { [tab] = boolean } }
   ```
-- **Default:** per entry: Blizzard's Achievements false, Guild and Statistics true (`Api/TabDataApi.lua:6-8`); this addon's five tabs true (`DataAddons/Shared/TabData.lua:8-49`); a tab with no flag false (`Api/TabDataApi.lua:38-41`)
+- **Default:** per entry: Blizzard's Achievements false, Guild and Statistics true (`Api/TabDataApi.lua:7-9`); this addon's five tabs true (`DataAddons/Shared/TabData.lua:8-49`); a tab with no flag false (`Api/TabDataApi.lua:40-43`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["tabs.show"]`, profile; only entries that differ from their registered default)
 - **Writers:** `gui:ShowHideTabs` flips an entry, whatever value the row passes (`Gui/Gui.lua:241-246`); `RemoveEntries` for a tab addon that is not loaded (`Gui/Gui.lua:339`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Gui/Gui.lua:243,256-257`; `Options/Window/Help/ShowMe.lua:32,36`; `Api/TabDataApi.lua:149`
+- **Readers:** `Gui/Gui.lua:243,256-257`; `Options/Window/Help/ShowMe.lua:32,36`; `Api/TabDataApi.lua:151`
 - **Flags:** none
-- **Notes:** the tab clean-up `AssignProperTabsOrder` runs once per session, at the first `gui:TabsOrderGetActiveKeys` call (`Gui/Gui.lua:384-401`), which is `general.PostLoad` during this addon's own ADDON_LOADED (`Options/General.lua:18`, `Options/Options.lua:28-30`, `Krowi_AchievementFilter.lua:36`). A tab addon not loaded by then (other than Blizzard_AchievementUI) loses its show and order entries in the current profile and its tab record (`Gui/Gui.lua:328-346`). Hypothesis: a separate tab-providing addon that loads after this one is treated as not loaded.
+- **Notes:** the tab clean-up `AssignProperTabsOrder` runs once per session, at the first `gui:TabsOrderGetActiveKeys` call (`Gui/Gui.lua:380-397`), which is `general.PostLoad` during this addon's own ADDON_LOADED (`Options/General.lua:18`, `Options/Options.lua:28-30`, `Krowi_AchievementFilter.lua:36`). A tab addon not loaded by then (other than Blizzard_AchievementUI) loses its show and order entries in the current profile and its tab record (`Gui/Gui.lua:328-341`). Hypothesis: a separate tab-providing addon that loads after this one is treated as not loaded.
 - **See also:** ROOT-146
 
 ### SET-156 tabs.order
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:119`; rows `Api/TabDataApi.lua:126-135` (outside slice)
+- **Location:** `Settings/Declarations.lua:119`; rows `Api/TabDataApi.lua:128-137` (outside slice)
 - **Clients:** Retail, Classic
-- **Shape:** map two levels deep, profile scope: `[addonName][tabName] = position` (1..n). Default per entry: the tab's index in `KrowiAF_SavedData.Tabs` when it registered (`Api/TabDataApi.lua:46-48`). Shown: `tabs` > Tabs and their order as one select per position plus up/down arrows that swap neighbours (`Options/Window/Source.lua:394-419`).
-- **Default:** per entry, registration index (`Api/TabDataApi.lua:171-175`)
+- **Shape:** map two levels deep, profile scope: `[addonName][tabName] = position` (1..n). Default per entry: the tab's index in `KrowiAF_SavedData.Tabs` when it registered (`Api/TabDataApi.lua:48-50`). Shown: `tabs` > Tabs and their order as one select per position plus up/down arrows that swap neighbours (`Options/Window/Source.lua:394-419`).
+- **Default:** per entry, registration index (`Api/TabDataApi.lua:168-172`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["tabs.order"]`, profile; only entries that differ from their registered default)
-- **Writers:** `SetOrder` (`Api/TabDataApi.lua:101-124`); `AssignProperTabsOrder` renumbers 1..n, once per session at this addon's load (`Gui/Gui.lua:326-360`, timing in SET-155); first-time swap of Blizzard's and this addon's Achievements tabs (`Gui/Gui.lua:362-375`); `RemoveEntries` (`Gui/Gui.lua:338`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Api/TabDataApi.lua:87-88,107,111-112`; `Gui/Gui.lua:261,328-330`
+- **Writers:** `SetOrder` (`Api/TabDataApi.lua:103-126`); `AssignProperTabsOrder` renumbers 1..n, once per session at this addon's load (`Gui/Gui.lua:326-355`, timing in SET-155); first-time swap of Blizzard's and this addon's Achievements tabs (`Gui/Gui.lua:357-371`); `RemoveEntries` (`Gui/Gui.lua:338`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Api/TabDataApi.lua:89-90,109,113-114`; `Gui/Gui.lua:261,328-330`
 - **Flags:** none
-- **Notes:** the first-time swap (once per account, `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched`, `Gui/Gui.lua:392-397`) writes only into the profile current at that time; other profiles keep the registered order.
+- **Notes:** the first-time swap (once per account, `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched`, `Gui/Gui.lua:388-393`) writes only into the profile current at that time; other profiles keep the registered order.
 - **See also:** ROOT-147
 
 ### SET-157 categories.shownOnTab
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:120`; rows `Options/Layout.lua:267-294`
+- **Location:** `Settings/Declarations.lua:120`; rows `Options/Layout.lua:268-295`
 - **Clients:** Retail, Classic
-- **Shape:** map two levels deep, profile scope: `[categoryType][tabIndex] = boolean`. categoryType: Summary, WatchList, CurrentZone, SelectedZone, SearchResults, TrackingAchievements, Excluded, Uncategorized (the special categories without a parent, `Data/SpecialCategories.lua:80-200,245-259`); tabIndex: position in `addon.TabsOrder` (this addon's tabs, then plugin tabs; `Api/TabDataApi.lua:186-209`). Shown: section `categories` > Special categories per tab, a grid with the note L["Changes need a reload."] (`Options/Window/Map.lua:67-76`); each cell's description is "Requires a reload".
+- **Shape:** map two levels deep, profile scope: `[categoryType][tabIndex] = boolean`. categoryType: Summary, WatchList, CurrentZone, SelectedZone, SearchResults, TrackingAchievements, Excluded, Uncategorized (the special categories without a parent, `Data/SpecialCategories.lua:154-274,319-333`); tabIndex: position in `addon.TabsOrder` (this addon's tabs, then plugin tabs; `Api/TabDataApi.lua:183-206`). Shown: section `categories` > Special categories per tab, a grid with the note L["Changes need a reload."] (`Options/Window/Map.lua:67-76`); each cell's description is "Requires a reload".
   ```
   { Summary = { [1] = true, [2] = true, ... }, WatchList = { [5] = true }, ... }   -- registered defaults
   ```
-- **Default:** per entry (`Options/Layout.lua:268`, from `Data/SpecialCategories.lua:254-255`): Summary true on every tab (`ShowByDefault`, `Data/SpecialCategories.lua:90`); every other type true only on the Specials tab
+- **Default:** per entry (`Options/Layout.lua:269`, from `Data/SpecialCategories.lua:328-329`): Summary true on every tab (`ShowByDefault`, `Data/SpecialCategories.lua:164`); every other type true only on the Specials tab
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["categories.shownOnTab"]`, profile; only entries that differ from their registered default)
-- **Writers:** grid cells (`Options/Layout.lua:292`); section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Api/API.lua:149`, `Data/Data.lua:236`, `Data/SpecialCategories.lua:86`, `Data/SpecialCategoryAchievements.lua:180,195,209,259`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:8,13`, `Gui/WorldMapButton/WorldMapButtonMixin.lua:32,37`; `Tests/SpecialCategories.lua:133,144,155`
+- **Writers:** grid cells (`Options/Layout.lua:293`); section Defaults (SET-040); profile copy/reset (SET-024)
+- **Readers:** `Api/API.lua:149`, `Data/Data.lua:236`, `Data/SpecialCategories.lua:160`, `Data/SpecialCategoryAchievements.lua:180,195,209,254`, `Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:8,13`, `Gui/WorldMapButton/WorldMapButtonMixin.lua:32,37`; `Tests/SpecialCategories.lua:133,144,158`
 - **Flags:** none
-- **Notes:** keyed by tab position, not tab name: a plugin tab added or removed shifts which saved column a value applies to (Hypothesis, from `Api/TabDataApi.lua:209` building the list in load order). The grid's column titles are five fixed names (`Options/Window/Map.lua:67`).
+- **Notes:** keyed by tab position, not tab name: a plugin tab added or removed shifts which saved column a value applies to (Hypothesis, from `Api/TabDataApi.lua:206` building the list in load order). The grid's column titles are five fixed names (`Options/Window/Map.lua:67`).
 
 ### SET-158 tooltips.points.sortPriority
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:123-124`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:186-196` (outside slice)
+- **Location:** `Settings/Declarations.lua:123-124`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:187-197` (outside slice)
 - **Clients:** Retail, Classic
-- **Shape:** object (live table), profile scope: array of five `PointsSortBy` numbers (`Settings/Enum.lua:16`: 1 Points, 2 Name, 3 Realm, 4 Faction, 5 Class). Rows Priority1..5 (selects); picking a value swaps it with the slot holding it, together with the reverse flags (`Gui/WindowFrames/AchievementFrameHeader.lua:167-182`). Shown: `tooltips` > Achievement points tooltip, labels L["Sort priority"] 1..5 (`Options/Window/Map.lua:141-150`).
+- **Shape:** object (live table), profile scope: array of five `PointsSortBy` numbers (`Settings/Enum.lua:16`: 1 Points, 2 Name, 3 Realm, 4 Faction, 5 Class). Rows Priority1..5 (selects); picking a value swaps it with the slot holding it, together with the reverse flags (`Gui/WindowFrames/AchievementFrameHeader.lua:168-183`). Shown: `tooltips` > Achievement points tooltip, labels L["Sort priority"] 1..5 (`Options/Window/Map.lua:141-150`).
 - **Default:** `{ 1, 2, 3, 4, 5 }` (`Settings/Declarations.lua:123-124`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["tooltips.points.sortPriority"]`, profile; as its difference from the default, written at logout, e.g. `{ [1] = 2, [2] = 1 }`)
-- **Writers:** `SetPriority` on the live table (`Gui/WindowFrames/AchievementFrameHeader.lua:167-182`); logout flush (`Settings/Store.lua:361-373`); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:48,168,194`
+- **Writers:** `SetPriority` on the live table (`Gui/WindowFrames/AchievementFrameHeader.lua:168-183`); logout flush (`Settings/Store.lua:361-373`); profile copy/reset (SET-024)
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:49,169,195`
 - **Flags:** none
 - **Notes:** in-place edits fire no change event (`Settings/Store.lua:331-358`).
 - **See also:** WIN-019
 
 ### SET-159 tooltips.points.sortReverse
 - **Category:** SETTING
-- **Location:** `Settings/Declarations.lua:125`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:201-207` (outside slice)
+- **Location:** `Settings/Declarations.lua:125`; rows `Gui/WindowFrames/AchievementFrameHeader.lua:202-208` (outside slice)
 - **Clients:** Retail, Classic
 - **Shape:** object (live table), profile scope: array of five booleans, one per sort slot of SET-158. Rows Reverse1..5, label L["Reverse Sort"], indented under each priority (`Options/Window/Map.lua:142-150`).
 - **Default:** `{ true, false, false, false, false }` (`Settings/Declarations.lua:125`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; as its difference from the default, written at logout)
-- **Writers:** row set writes the live table directly (`Gui/WindowFrames/AchievementFrameHeader.lua:206`); `SetPriority` swaps flags (`Gui/WindowFrames/AchievementFrameHeader.lua:179-181`); logout flush (`Settings/Store.lua:361-373`); profile copy/reset (SET-024)
-- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:49,169,205`
+- **Writers:** row set writes the live table directly (`Gui/WindowFrames/AchievementFrameHeader.lua:207`); `SetPriority` swaps flags (`Gui/WindowFrames/AchievementFrameHeader.lua:180-182`); logout flush (`Settings/Store.lua:361-373`); profile copy/reset (SET-024)
+- **Readers:** `Gui/WindowFrames/AchievementFrameHeader.lua:50,170,206`
 - **Flags:** none
 - **Notes:** none
 - **See also:** WIN-020
@@ -2001,10 +2001,10 @@
 - **Shape:** object (live table), profile scope: LibDBIcon's own db table `{ hide = boolean, minimapPos = number?, lock = boolean? }` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168,252,272,331,343`).
 - **Default:** `{ hide = true }` (`Settings/Declarations.lua:126`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["minimap.icon"]`, profile; as its difference from the default, written at logout)
-- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:47`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
+- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
 - **Readers:** LibDBIcon (registered with this table, `Libs/Krowi_Util/Icon.lua:54`)
 - **Flags:** DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
-- **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:44-49`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
+- **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:42-47`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
 - **See also:** LIBS-045
 
 ### SET-161 addon.Enum
@@ -2023,7 +2023,7 @@
 - **Default:** static
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `Settings/Declarations.lua:8-124`, `Options/Layout.lua:298-321`, `Globals.lua:305-341`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:318,320`, `Gui/Guide/Content.lua:161`, `Plugins/GW2_UI/GW2_UI.lua:874`
+- **Readers:** `Settings/Declarations.lua:8-124`, `Options/Layout.lua:299-322`, `Globals.lua:307-343`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:318,320`, `Gui/Guide/Content.lua:161`, `Plugins/GW2_UI/GW2_UI.lua:874`
 - **Flags:** none
 - **Notes:** the numbers are what saved files hold for the dropdown settings.
 
@@ -2074,7 +2074,7 @@
 - **Shape:** `listeners = { [key] = { fn(key), ... } }`; `profileListeners = { options = { fn(system, name) }, filters = { ... } }`.
 - **Default:** `{}`, `{ options = {}, filters = {} }`
 - **Lifetime:** session
-- **Writers:** `settings.OnChange` (`Settings/Store.lua:377-384`; callers `Options/General.lua:32,40`, `Options/Layout.lua:328-527`), `settings.OnProfileChanged` (`Settings/Store.lua:386-389`; callers `Options/Options.lua:32`, `Filters.lua:145`)
+- **Writers:** `settings.OnChange` (`Settings/Store.lua:377-384`; callers `Options/General.lua:32,40`, `Options/Layout.lua:329-528`), `settings.OnProfileChanged` (`Settings/Store.lua:386-389`; callers `Options/Options.lua:32`, `Filters.lua:145`)
 - **Readers:** `Fire` (`Settings/Store.lua:119-124`), `Before`/`After` (`Settings/Store.lua:393-426`)
 - **Flags:** none
 - **Notes:** a value change fires only when the effective value changed (`Settings/Store.lua:197,273`); after a profile switch, copy or reset, value keys fire only when they differ, map and object keys always fire, then the profile listeners run (`Settings/Store.lua:393-426`). Nothing fires inside `WithDefaults` (`Settings/Store.lua:120`).
@@ -2085,7 +2085,7 @@
 - **Clients:** Retail, Classic
 - **Shape:** `root` = the `KrowiAF_Settings` table; `characterKey` = "<name> - <realm>"; `account` = `root.Account`; `current = { options = profileTable, filters = profileTable }`; `currentName = { options = string, filters = string }`.
 - **Default:** nil / `{}` until `settings.Load` (`Settings/Store.lua:540-561`)
-- **Lifetime:** session (bound at ADDON_LOADED through `Settings/Migrations.lua:398`)
+- **Lifetime:** session (bound at ADDON_LOADED through `Settings/Migrations.lua:439`)
 - **Writers:** `settings.Load`, `settings.SetProfile` (`Settings/Store.lua:461`), `settings.WithDefaults` (swaps them for throwaway tables, `Settings/Store.lua:519-523`)
 - **Readers:** `StoreOf`, `Writable`, `Section`, `settings.IsLoaded` (`Settings/Store.lua:92-101,167-169,430-435`)
 - **Flags:** none
@@ -2150,7 +2150,7 @@
 - **Shape:**
   ```
   {
-    Version = number?,                   -- migrations run (SV slice, Settings/Migrations.lua:347)
+    Version = number?,                   -- migrations run (SV slice, Settings/Migrations.lua:385)
     MigrationFailed = table?,            -- SV slice; holds Touched (SET-168)
     Account = { [key] = value },         -- account-scoped values, e.g. ["advanced.debugInfo"] = true
     Options = {                          -- the "options" profile system
@@ -2169,7 +2169,7 @@
 - **Writers:** `settings.Set`, `SetEntry`, `RemoveEntries`, `Flush`, profile functions (`Settings/Store.lua:185-510`); migrations (SV slice)
 - **Readers:** `settings.Get`, `GetEntry`, `Entries`, `GetObject` (`Settings/Store.lua:173-358`)
 - **Flags:** none
-- **Notes:** only what differs from a default is saved (`Settings/Store.lua:190-195,250-259,361-373`). `KrowiAF_Options` versus `KrowiAF_Settings`: `KrowiAF_Options` is the old AceDB options database, read only during migration 1 by `Settings/Check.lua:81-131` (in this slice) and `Settings/Migrations.lua:115`; no option row or runtime code reads it. Its shape as Check reads it: `{ profiles = { [profileName] = { <old nested option paths> = value } }, profileKeys = { ["<name> - <realm>"] = profileName } }`; any other leaf (an AceDB `global` or `char` section, a profile that is not a table) is an "unread" record that fails the migration (`Settings/Check.lua:102-123,154-156,211`). `KrowiAF_Filters` has the same `profiles`/`profileKeys` shape, and `KrowiAF_SearchOptions` is read only at `profiles.Default` (`Settings/Check.lua:86-92,124-129`). A passed migration sets all three to nil (`Settings/Migrations.lua:131,397`). It stays declared on the .toc so a player who returns late is still migrated (`Settings/Migrations.lua:16-19`). Features and plugins declare more keys into the same table (`Features.lua:89,146-148`, `Filters.lua:51`, `SearchOptions.lua:17`, `Plugins/AchievementsTabFixes.lua:29`, `Plugins/InstanceAchievementTracker.lua:13`).
+- **Notes:** only what differs from a default is saved (`Settings/Store.lua:190-195,250-259,361-373`). `KrowiAF_Options` versus `KrowiAF_Settings`: `KrowiAF_Options` is the old AceDB options database, read only during migration 1 by `Settings/Check.lua:81-131` (in this slice) and `Settings/Migrations.lua:115`; no option row or runtime code reads it. Its shape as Check reads it: `{ profiles = { [profileName] = { <old nested option paths> = value } }, profileKeys = { ["<name> - <realm>"] = profileName } }`; any other leaf (an AceDB `global` or `char` section, a profile that is not a table) is an "unread" record that fails the migration (`Settings/Check.lua:102-123,154-156,211`). `KrowiAF_Filters` has the same `profiles`/`profileKeys` shape, and `KrowiAF_SearchOptions` is read only at `profiles.Default` (`Settings/Check.lua:86-92,124-129`). A passed migration sets all three to nil (`Settings/Migrations.lua:131,436`). It stays declared on the .toc so a player who returns late is still migrated (`Settings/Migrations.lua:16-19`). Features and plugins declare more keys into the same table (`Features.lua:89,146-148`, `Filters.lua:51`, `SearchOptions.lua:17`, `Plugins/AchievementsTabFixes.lua:29`, `Plugins/InstanceAchievementTracker.lua:13`).
 - **See also:** SV-002
 
 ## Migrations
@@ -2179,24 +2179,24 @@
 - **Trigger:** if-nil-then-set
 - **What it does:** `root.Account = root.Account or {}`; for each of `Options` and `Filters`: the section, its `Profiles` and `ProfileOf` tables created when missing; the character's current profile (`ProfileOf[character]` or "Default") created as `{}` when missing. Deletes nothing.
 - **Saved variable(s):** `KrowiAF_Settings`
-- **Runs:** every load (ADDON_LOADED, through `Settings/Migrations.lua:398`)
+- **Runs:** every load (ADDON_LOADED, through `Settings/Migrations.lua:439`)
 
 ### SET-M02 First weekday of the calendar filled from the game
-- **Location:** `Options/Layout.lua:19-30`, called from `Options/Layout.lua:32-36` (mayLoad true) and `Options/Layout.lua:1423-1425` (mayLoad false)
+- **Location:** `Options/Layout.lua:19-30`, called from `Options/Layout.lua:32-36` (mayLoad true) and `Options/Layout.lua:1424-1426` (mayLoad false)
 - **Trigger:** if-unset-then-set (value outside 1..7, the declared -1)
 - **What it does:** when `calendar.firstWeekDay` is not 1..7: at login loads `Blizzard_Calendar` if needed (commented "breaks Blizzard_Calendar", `Options/Layout.lua:27`) and sets the current options profile's value to `CALENDAR_FIRST_WEEKDAY`; after a profile switch, copy or reset it does so only when `Blizzard_Calendar` is already loaded, else leaves -1 for the next login.
 - **Saved variable(s):** `KrowiAF_Settings` (`Options.Profiles[<current>]["calendar.firstWeekDay"]`)
 - **Runs:** every load (options PostLoad) and after every options-profile action
 
 ### SET-M03 Search preview count clamped to the window height
-- **Location:** `Options/Layout.lua:385-390`, called from `Options/Layout.lua:392-397` and `Options/Layout.lua:1429`
+- **Location:** `Options/Layout.lua:386-391`, called from `Options/Layout.lua:393-398` and `Options/Layout.lua:1430`
 - **Trigger:** clamp
 - **What it does:** recomputes the slider max of `searchBox.numberOfSearchPreviews` (`17 + floor(heightOffset / 29)`, `Options/Options.lua:100-103`); when the saved count is above it, sets the count to the max.
 - **Saved variable(s):** `KrowiAF_Settings` (`Options.Profiles[<current>]["searchBox.numberOfSearchPreviews"]`)
 - **Runs:** on every change of `window.achievementFrameHeightOffset`, and after an options-profile action before the achievement window loaded. Not at login: PostLoad only sets the max (`Options/Layout.lua:35`).
 
 ### SET-M04 Options window saved table
-- **Location:** `Options/Window/Window.lua:15-20`
+- **Location:** `Options/Window/Window.lua:15-19`
 - **Trigger:** if-nil-then-set
 - **What it does:** `KrowiAF_SavedData.OptionsWindow = KrowiAF_SavedData.OptionsWindow or {}` and `.Seen = .Seen or {}`. Deletes nothing.
 - **Saved variable(s):** `KrowiAF_SavedData`
@@ -2219,21 +2219,21 @@
 ## Suggestion candidates
 
 ### SET-C01 Points format choices say "(default)" on the wrong choice
-- **Current behaviour:** the dropdown lists "Account wide (default)" for choice 1, but the default is choice 2, Character / Account wide (SET-012, SET-145; `Options/Layout.lua:301`, `Settings/Declarations.lua:106`).
+- **Current behaviour:** the dropdown lists "Account wide (default)" for choice 1, but the default is choice 2, Character / Account wide (SET-012, SET-145; `Options/Layout.lua:302`, `Settings/Declarations.lua:106`).
 - **Proposed behaviour:** no "(default)" in a choice's text; the window's default line already names the default.
 - **Why more intuitive for the player:** the label contradicts what the addon does on a new install.
 - **Impact on existing saved data:** none.
 - **Risk:** none.
 
 ### SET-C02 Date format presets: "Custom" jumps back to a preset
-- **Current behaviour:** picking Custom writes the same format as preset 3, and the dropdown then shows preset 3 (SET-014; `Options/Layout.lua:497,503,505-512`). Presets are translated strings, so a saved preset is "custom" in another language (SET-129).
+- **Current behaviour:** picking Custom writes the same format as preset 3, and the dropdown then shows preset 3 (SET-014; `Options/Layout.lua:498,504,506-513`). Presets are translated strings, so a saved preset is "custom" in another language (SET-129).
 - **Proposed behaviour:** Custom keeps the current string and only focuses the text field; presets are stored as the format text the player saw.
 - **Why more intuitive for the player:** choosing Custom should not change the format or snap to another preset.
 - **Impact on existing saved data:** none; the saved value is already the format string.
 - **Risk:** none known.
 
 ### SET-C03 First weekday: Defaults leaves the calendar on "-1"
-- **Current behaviour:** the stored -1 means "use the game's", filled at login (SET-M02). The calendar section's Defaults puts -1 back, which leaves the dropdown empty and the calendar computing with -1 until the next login (SET-070; `Options/Layout.lua:19-30`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:312`). The section also always counts the row as changed.
+- **Current behaviour:** the stored -1 means "use the game's", filled at login (SET-M02). The calendar section's Defaults puts -1 back, which leaves the dropdown empty and the calendar computing with -1 until the next login (SET-070; `Options/Layout.lua:19-30`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:311`). The section also always counts the row as changed.
 - **Proposed behaviour:** an explicit "Game default" choice that follows the game's first weekday at read time, without writing it into the profile.
 - **Why more intuitive for the player:** Defaults does what it says, and the row is not marked changed when the player never touched it.
 - **Impact on existing saved data:** a stored weekday equal to the game's could be read as "Game default"; -1 maps to it.
@@ -2268,7 +2268,7 @@
 - **Risk:** players relying on more than 25 summary rows would be capped.
 
 ### SET-C08 Remember position only gates saving
-- **Current behaviour:** with Remember frame position off, the window and calendar still open at the last saved place (account-wide), and only new drags are not saved; turning it off resets the place (SET-146, SET-147; `Gui/Gui.lua:443-456`, `Gui/MovableFrames.lua:49-57`).
+- **Current behaviour:** with Remember frame position off, the window and calendar still open at the last saved place (account-wide), and only new drags are not saved; turning it off resets the place (SET-146, SET-147; `Gui/Gui.lua:439-451`, `Gui/MovableFrames.lua:49-56`).
 - **Proposed behaviour:** off means the default place on every open; the setting and the place have the same scope.
 - **Why more intuitive for the player:** the option's name says whether the window comes back where it was left.
 - **Impact on existing saved data:** none; saved places stay for when it is on.
@@ -2307,15 +2307,15 @@
 - `Settings/Store.lua` full
 - `Settings/Migrations.lua` skimmed: SV slice's file; read lines 1-399 only to understand root keys, Touched and when `KrowiAF_Options` is cleared, not inventoried
 - `Settings/Renames.lua` skimmed: SV slice's file; grepped for two keys only
-- outside-slice excerpts read to find readers and writers: `Krowi_AchievementFilter.lua:25-100`, `Globals.lua:285-341`, `Gui/Gui.lua:1-30,100-115,200-265,320-412,440-462`, `Gui/MovableFrames.lua:38-62`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:270-285`, `Api/TabDataApi.lua` (full), `Api/API.lua:160-175`, `Data/SpecialCategories.lua:80-100,215-265`, `Data/Data.lua:136-150`, `Data/TooltipData.lua` (function list), `DataAddons/Shared/TabData.lua`, `Gui/WindowFrames/AchievementFrameHeader.lua:150-213`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:108-150`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:336-366`, `Features.lua:90-110`, `Libs/Krowi_Util/Icon.lua` (grep), `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:345-358` (and grep), `Libs/Krowi_Options/Krowi_Options.lua:55-80,215-280`, `Libs/Krowi_Util/Options/InjectOptions.lua:15-90`, `Bindings.xml:20-22`, `Gui/FilesModern.xml`, `Gui/FilesClassic.xml`
+- outside-slice excerpts read to find readers and writers: `Krowi_AchievementFilter.lua:25-113`, `Globals.lua:287-343`, `Gui/Gui.lua:1-30,100-115,200-265,320-408,436-457`, `Gui/MovableFrames.lua:38-61`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:270-284`, `Api/TabDataApi.lua` (full), `Api/API.lua:160-175`, `Data/SpecialCategories.lua:154-174,289-339`, `Data/Data.lua:136-150`, `Data/TooltipData.lua` (function list), `DataAddons/Shared/TabData.lua`, `Gui/WindowFrames/AchievementFrameHeader.lua:151-214`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:108-150`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:336-366`, `Features.lua:90-110`, `Libs/Krowi_Util/Icon.lua` (grep), `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:345-358` (and grep), `Libs/Krowi_Options/Krowi_Options.lua:55-80,215-280`, `Libs/Krowi_Util/Options/InjectOptions.lua:15-90`, `Bindings.xml:20-22`, `Gui/FilesModern.xml`, `Gui/FilesClassic.xml`
 
 ## Notes
 - Every option row of this slice is also written by the options window's section Defaults (`Options/Window/Model.lua:247-261`) and by settings-profile copy/reset (`Settings/Store.lua:466-510`); the store saves a value only when it differs from its declared default (`Settings/Store.lua:190-195`).
 - Settings declared outside this slice into the same store (FEAT and others should list them): feature switches and feature settings (`Features.lua:89,146-148`), `filters` and `search` objects in the filters system (`Filters.lua:51`, `SearchOptions.lua:17`), `plugins.achievementsTabFixes.renameExplorationDragonIslesCategory` (`Plugins/AchievementsTabFixes.lua:29`), `plugins.instanceAchievementTracker.addToRightClickMenu` (`Plugins/InstanceAchievementTracker.lua:13`).
-- `addon.ChangeAchievementMicroButtonOnClick` silently resets `window.microButtonTab` when it is past the end of `KrowiAF_SavedData.Tabs` (`Globals.lua:291-296`), and `AssignProperTabsOrder` deletes `tabs.order`/`tabs.show` entries and tab records of unloaded tab addons (`Gui/Gui.lua:326-360`): whoever owns `Gui/Gui.lua` and `Globals.lua` should list these under Migrations.
-- `KrowiAF_SavedData.RememberLastPosition` (account-wide) is read on window load regardless of the profile-scoped remember settings (`Gui/Gui.lua:443-456`); writers in `Gui/Gui.lua:13-20`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`, `Gui/MovableFrames.lua:49-57`, `Gui/TextFrame/TextFrameMixin.lua:53-57`.
-- `KrowiAF_SavedData.FirstTimeSetUp` (`AchievementTabsSwitched`, `YBindingPending`) is written at `Gui/Gui.lua:392-397`.
+- `addon.ChangeAchievementMicroButtonOnClick` silently resets `window.microButtonTab` when it is past the end of `KrowiAF_SavedData.Tabs` (`Globals.lua:293-298`), and `AssignProperTabsOrder` deletes `tabs.order`/`tabs.show` entries and tab records of unloaded tab addons (`Gui/Gui.lua:326-355`): whoever owns `Gui/Gui.lua` and `Globals.lua` should list these under Migrations.
+- `KrowiAF_SavedData.RememberLastPosition` (account-wide) is read on window load regardless of the profile-scoped remember settings (`Gui/Gui.lua:439-451`); writers in `Gui/Gui.lua:14-20`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`, `Gui/MovableFrames.lua:49-56`, `Gui/TextFrame/TextFrameMixin.lua:53-56`.
+- `KrowiAF_SavedData.FirstTimeSetUp` (`AchievementTabsSwitched`, `YBindingPending`) is written at `Gui/Gui.lua:388-393`.
 - `Gui/Collections/` is never loaded (`Gui/FilesModern.xml:12` commented out), yet still holds readers of `categories.indentation` and `categories.mouseWheelPanScalar`.
-- The Excluded "Include all" button sets `KrowiAF_SavedData.ExcludedAchievements = nil` (`Options/Layout.lua:207,217`); the owner of that saved data should list it as a writer.
-- `addon.TooltipData.Load` is commented out (`Krowi_AchievementFilter.lua:52`), so `Data/TooltipData.lua`'s hooks never run.
+- The Excluded "Include all" button sets `KrowiAF_SavedData.ExcludedAchievements = nil` (`Options/Layout.lua:207,218`); the owner of that saved data should list it as a writer.
+- `addon.TooltipData.Load` is commented out (`Krowi_AchievementFilter.lua:50`), so `Data/TooltipData.lua`'s hooks never run.
 - `Options/Window/Map.lua:67` hard-codes five tab columns for the special-categories grid while `categories.shownOnTab` has one column per tab in `addon.TabsOrder`, plugins' tabs included.

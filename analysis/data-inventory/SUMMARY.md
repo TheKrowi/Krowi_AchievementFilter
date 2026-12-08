@@ -19,7 +19,7 @@ The files, all in `analysis/data-inventory/`:
   - the addon's own code;
   - the embedded libraries under `Libs/`;
   - the bulk data under `DataAddons/` and `Localization/`;
-  - the shipped `Tests/` folder, which `Krowi_AchievementFilter.toc:68` loads for every player.
+  - the shipped `Tests/` folder, which `Krowi_AchievementFilter.toc:69` loads for every player.
 
   Files in the tree that the game never loads were also inventoried, and are marked as such (see "Files in the tree the game never loads").
 - **Not scanned:** `.claude/`, `docs/`, `raw/`, and the libraries' own tests and docs (for example `Libs/Krowi_Options/Tests/`).
@@ -122,7 +122,7 @@ Two things to keep in mind when reading these numbers:
 
 | File or folder | Why it never loads | Entries |
 |---|---|---|
-| `Benchmark.lua` | Not listed in `Krowi_AchievementFilter.toc:29-68`, so `/kafbench` is never registered | ROOT-159, ROOT-160 |
+| `Benchmark.lua` | Not listed in `Krowi_AchievementFilter.toc:29-69`, so `/kafbench` is never registered | ROOT-159, ROOT-160 |
 | `Api/ApiDocumentation.lua` | Not in `Api/Files.xml:1-22`. If loaded, it would add a live-looking `KrowiAF.AchievementData["03_00_02_Example1"]` and `KrowiAF.CategoryData.Example1` (`:3,100`) | ROOT-116 |
 | `Gui/Collections/`: `Collections.lua`, `Files.xml`, `AchievementFrame/AchievementFrame.xml`, `AchievementFrame/AchievementFrameMixin.lua` | Commented out of `Gui/FilesModern.xml:12`, and absent from `Gui/FilesClassic.xml`. It still holds the only readers of `advanced.experimental.collectionsAchievementWindow`, `categories.indentation` and `categories.mouseWheelPanScalar`, and reads `CharacterList[...].Points` (`AchievementFrameMixin.lua:167`) | GUI-035 to GUI-038, SET-065 |
 | `Libs/Krowi_Util/Options/Options.lua`, `Libs/Krowi_Util/Options/Profiles.lua` | No loader references them. `Options/Files.xml:2` loads the addon's own `Options/Options.lua`, which says it replaced them (`Options/Options.lua:3-5`) | LIBS (Files read) |
@@ -133,7 +133,7 @@ Two things to keep in mind when reading these numbers:
 Two loaded files do nothing:
 
 - `DataAddons/Loaders/TabData.lua` is entirely commented out (BULK-018).
-- The call to `addon.TooltipData.Load()` is commented out (`Krowi_AchievementFilter.lua:52`). So the hooks of `Data/TooltipData.lua` are never installed, while the tooltip data is still built at every login (DATA-064, DATA-065, BULK-012).
+- The call to `addon.TooltipData.Load()` is commented out (`Krowi_AchievementFilter.lua:50`). So the hooks of `Data/TooltipData.lua` are never installed, while the tooltip data is still built at every login (DATA-064, DATA-065, BULK-012).
 
 ## Migrations
 
@@ -311,7 +311,7 @@ From the `Flags` field of every entry (`work/index.tsv`). An entry with several 
 |---|---|---|---|
 | ROOT-012 | addon.Options.db shim for the minimap icon | RUNTIME_STATE | `minimap.icon.hide` and `minimap.showIcon`, both saved (`Settings/Declarations.lua:58,126`; `Libs/Krowi_Util/Icon.lua:53`) |
 | ROOT-055 | Achievement object | RUNTIME_STATE | `IsExcluded` mirrors `KrowiAF_SavedData.ExcludedAchievements[id]` (ROOT-061) |
-| ROOT-061 | KrowiAF_SavedData.ExcludedAchievements | PERSISTED_STATE | `achievement.IsExcluded` (`Objects/Achievement.lua:138,146`) |
+| ROOT-061 | KrowiAF_SavedData.ExcludedAchievements | PERSISTED_STATE | `achievement.IsExcluded` (`Objects/Achievement.lua:138,143`) |
 | ROOT-119 | addon.Data.BuildVersionsGrouped | RUNTIME_STATE | Initialised twice (`Data/Data.lua:13`, `Api/BuildVersionDataApi.lua:17`); a view of `KrowiAF.BuildVersionData` |
 | ROOT-145 | KrowiAF_SavedData.TabKeys | PERSISTED_STATE | The labels of `KrowiAF_SavedData.Tabs` (ROOT-144), in a parallel array |
 | SET-046 | KrowiAF_SavedData.OptionsWindow | UI_STATE | `Window` is copied into every loaded Krowi addon's table (`Libs/Krowi_Options/Krowi_Options.lua:262-276`) |
@@ -324,14 +324,14 @@ From the `Flags` field of every entry (`work/index.tsv`). An entry with several 
 | SV-006 | KrowiAF_SearchOptions | PERSISTED_STATE | `KrowiAF_Settings.Filters.Profiles[*].search` while migration 1 has not passed |
 | SV-007 | KrowiAF_Achievements | PERSISTED_STATE | `FirstCompletedOn` equals the earliest `EarnedBy` date for achievements that are not account-wide |
 | SV-019 | addon.Settings.Renames.Account | STATIC_DATA | `Scope = "account"` in `Settings/Declarations.lua:25-30` |
-| DATA-002 | addon.UncategorizedAchievements | RUNTIME_STATE | `Uncategorized = true` on the achievement object (`Data/AchievementCache.lua:7`) |
-| DATA-003 | addon.TrackingAchievements | RUNTIME_STATE | `IsTracking = true` on the achievement object (`Data/AchievementCache.lua:14`) |
+| DATA-002 | addon.UncategorizedAchievements | RUNTIME_STATE | `Uncategorized = true` on the achievement object (`Data/AchievementCache.lua:25`) |
+| DATA-003 | addon.TrackingAchievements | RUNTIME_STATE | `IsTracking = true` on the achievement object (`Data/AchievementCache.lua:32`) |
 | DATA-016 | data.BuildVersionsGrouped | RUNTIME_STATE | A re-keyed view of `KrowiAF.BuildVersionData` (`Api/BuildVersionDataApi.lua:18`) |
 | DATA-019 | data.AchievementIds | RUNTIME_STATE | The keys of `data.Achievements` (DATA-018) |
 | DATA-022 | KrowiAF_Categories | RUNTIME_STATE | `addon.Data.Categories` (DATA-020), the same table |
 | DATA-037 | loadDiagnostics.Counts | RUNTIME_STATE | Can be worked out from `Entries` (DATA-036) |
 | DATA-051 | specialCategoryIds | RUNTIME_STATE | The ids are also held in `addon.SpecialCategories.<Type>` (DATA-052) |
-| DATA-058 | Task runner frame budget | RUNTIME_STATE | The same formula in the cache walk (`Data/AchievementCache.lua:227`) |
+| DATA-058 | Task runner frame budget | RUNTIME_STATE | The same formula in the cache walk (`Data/AchievementCache.lua:246`) |
 | DATA-078 | addon.Gui.Tabs | UI_STATE | `addon.Tabs[t].Button` (`Gui/Gui.lua:128`) |
 | DATA-104 | addon.WorldMapButtons | RUNTIME_STATE | `LibStub("Krowi_WorldMapButtons-1.4")` (`Gui/WorldMapButton/WorldMapButton.lua:22`) |
 | WIN-009 | Achievement display cache fields | RUNTIME_STATE | The game's `IsTrackedAchievement` and `GetAchievementInfo`, read live (`AchievementButtonMixin.lua:560,564`) |
@@ -406,17 +406,17 @@ A group that is only one object inventoried twice is listed apart, in the next s
 - `window.microButtonTab` and `window.tabPriority.tab`, as indexes into `Tabs` (SET-143, SET-150).
 - `categories.shownOnTab`, as an index into `addon.TabsOrder` (SET-157, ROOT-152).
 - The runtime `addon.Tabs` (ROOT-151), and the dead `data.Tabs`/`data.TabsOrder` (DATA-013).
-- `Tabs[i].BindingName` copies the tab's registration (ROOT-143) and is never updated (`Api/TabDataApi.lua:30-34`).
+- `Tabs[i].BindingName` copies the tab's registration (ROOT-143) and is never updated (`Api/TabDataApi.lua:32-36`).
 
 **D-03 Whether the minimap icon shows.**
 
 - `minimap.showIcon` (SET-097).
 - `minimap.icon.hide` (SET-160/LIBS-045), rewritten from `minimap.showIcon` at each load (M-023).
-- `addon.Options.db.profile.ShowMinimapIcon` during the load (ROOT-012; `Krowi_AchievementFilter.lua:47-49`).
+- `addon.Options.db.profile.ShowMinimapIcon` during the load (ROOT-012; `Krowi_AchievementFilter.lua:45-47`).
 
 **D-04 Whether an achievement is excluded or watched.**
 
-- Excluded: `KrowiAF_SavedData.ExcludedAchievements` (ROOT-061/DATA-049); `achievement.IsExcluded` (ROOT-055; `Objects/Achievement.lua:138,146`); the contents of the Excluded special category (DATA-052; `Data/SpecialCategories.lua:25-27`).
+- Excluded: `KrowiAF_SavedData.ExcludedAchievements` (ROOT-061/DATA-049); `achievement.IsExcluded` (ROOT-055; `Objects/Achievement.lua:138,143`); the contents of the Excluded special category (DATA-052; `Data/SpecialCategories.lua:28-101`).
 - Watched: `KrowiAF_Achievements.Watched` (DATA-046), and the Watch List category (DATA-052).
 
 **D-05 The character's faction.**
@@ -445,7 +445,7 @@ A group that is only one object inventoried twice is listed apart, in the next s
 - The game itself (`GetAchievementInfo`, DATA-010).
 - `KrowiAF_Achievements.Completed[id].EarnedBy[guid]` and `FirstCompletedOn` (DATA-043; SV-007 flag).
 - `LastCompleted[guid]`, rebuilt from the game's list and from `Completed` (DATA-045, M-038).
-- `CharacterList[guid].Points`, summed again at each walk (DATA-048; `Data/AchievementCache.lua:66,223`).
+- `CharacterList[guid].Points`, summed again at each walk (DATA-048; `Data/AchievementCache.lua:85,242`).
 - The rows' `IsCompleted` cache (WIN-009).
 
 **D-10 The patch list.**
@@ -616,15 +616,15 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 ### Load order
 
 - `Api/Files.xml:2` loads `Api.lua`, but the file is `Api/API.lua`. It is found only because the file system ignores case.
-- `Data/TooltipData.lua:4` and `DataAddons/Shared/TooltipData.lua:2` both set `addon.Data.TooltipData = {}`; the second wins (`Krowi_AchievementFilter.toc:59,61`).
-- Plugins load before the localization (`Krowi_AchievementFilter.toc:35,37`) and run nothing at file load except registration.
+- `Data/TooltipData.lua:4` and `DataAddons/Shared/TooltipData.lua:2` both set `addon.Data.TooltipData = {}`; the second wins (`Krowi_AchievementFilter.toc:60,62`).
+- Plugins load before the localization (`Krowi_AchievementFilter.toc:36,38`) and run nothing at file load except registration.
 - `DataAddons\Loaders\Files.xml` loads after both client folders. The loaders change the registered rows in place at file load, by inserting the processing function at index 1 (`DataAddons/Loaders/EventData.lua:3-9`).
 - `Plugins/AchievementsTabFixes.lua:56-60` replaces `addon.Data.LoadBlizzardTabAchievements` on Retail. This works because `Data/Data.lua:178` reads the function at `PLAYER_LOGIN`, after the plugins load.
-- `Tests/` ships and loads for every player (`Krowi_AchievementFilter.toc:68`), and there is no `.pkgmeta` ignore list in the tree. Its login handlers run in every session (`Tests/Tests.lua:533-563`, `Tests/Pictures.lua:868-873`). No shipped code ever clears `KrowiAF_DebugTable`.
+- `Tests/` ships and loads for every player (`Krowi_AchievementFilter.toc:69`), and there is no `.pkgmeta` ignore list in the tree. Its login handlers run in every session (`Tests/Tests.lua:594-625`, `Tests/Pictures.lua:870-875`). No shipped code ever clears `KrowiAF_DebugTable`.
 
 ### Entry points
 
-- Slash commands: `/kaf [section]` (`Options/Window/Window.lua:147-150`), `/kaftest` (`Tests/Tests.lua:505`), `/kaftimeline` (`Features/EventReminders/Timeline/Timeline.lua:1899`), `/kafmapverify` (`Globals.lua:136-139`) and `/kafwhere` (`Globals.lua:199-238`).
+- Slash commands: `/kaf [section]` (`Options/Window/Window.lua:146-149`), `/kaftest` (`Tests/Tests.lua:566`), `/kaftimeline` (`Features/EventReminders/Timeline/Timeline.lua:1901`), `/kafmapverify` (`Globals.lua:136-139`) and `/kafwhere` (`Globals.lua:203-240`).
 - Besides `/kaf`, the options window opens from:
   - the Settings > AddOns stub (`Options/Window/Stub.lua:10-45`);
   - the minimap icon (`Icon.lua:25`);
@@ -645,7 +645,7 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 ### Data and calendar
 
 - The calendar walk changes the game's selected calendar month as a side effect (`Data/EventData.lua:96-108`).
-- The only secret-value probe is in the core calendar cache (`Data/EventData.lua:37-57,112`). The Event Reminders feature makes no `C_Calendar` call of its own, but reads the cache's occurrences without a probe (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:543,567`).
+- The only secret-value probe is in the core calendar cache (`Data/EventData.lua:37-57,112`). The Event Reminders feature makes no `C_Calendar` call of its own, but reads the cache's occurrences without a probe (`Features/EventReminders/Data/EventData.lua:38,62`, `Features/EventReminders/AlertSystem.lua:553,577`).
 - Calendar earn dates are stored at 12:00 of the earn date (`Data/SavedData/AchievementData.lua:26-35`). `GetEarnedByCharacterWithinDateRange` falls back to `FirstCompletedOn` (`:117`).
 - Some objects get runtime fields that are not data fields:
   - the `KrowiAF.EventSchedules` families get `Key` and `Definition` (`Features/EventReminders/Data/EventSchedules.lua:36,60-81`);
@@ -658,14 +658,14 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 ### Globals and Blizzard frames
 
 - Globals the addon writes:
-  - the function `RefreshOptions` (`Options/General.lua:565-567`);
+  - the function `RefreshOptions` (`Options/General.lua:566-568`);
   - the `AchievementFrameTab<N>` frames (`AchievementFrameTabButtonFactory.lua:49`) and `AchievementFrameTab_OnClick` (`:42`);
   - `ExtraIcon<n>` (`AchievementButtonExtraIconFactory.lua:27`);
   - `KrowiAF_origGetAchievementCriteriaInfo`, `...ById` and `...NumCriteria` (`Api/CustomCriteriaApi.lua:21,27,37`);
   - `AddData` (`Gui/PetBattleLinks/MenuEntry.lua:71`);
-  - a frame `KrowiAF_AchievementPopout<id>` for every Pop Out opened in the session (`Features/PopOut/AchievementPopout.lua:68-69`).
+  - a frame `KrowiAF_AchievementPopout<id>` for every Pop Out opened in the session (`Features/PopOut/AchievementPopout.lua:29-30`).
 - `Gui/Gui.lua:110` writes `AchievementFrame.ResetPosition`, a field on a Blizzard frame.
-- `Features/EventReminders/AlertSystem.lua:247` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, which the workspace rule for toasts forbids.
+- `Features/EventReminders/AlertSystem.lua:257` uses `AlertFrame:AddQueuedAlertFrameSubSystem` in follow mode, which the workspace rule for toasts forbids.
 - KAF post-hooks `SettingsPanel` OnShow and OnHide (`Options/Window/Help/ShowMe.lua:494-503`).
 - `Options/General.lua:194-205` adds another `WorldMapFrame.OnMapChanged` print hook each time the option is used with debug mode off.
 
@@ -692,7 +692,7 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 
 ### Tests
 
-- The test routines replace saved tables with copies (`Tests/SpecialCategories.lua:565-566`, `Tests/DataManager.lua:121-122`). Any module that kept a reference to the old table keeps the old one.
+- The test routines replace saved tables with copies (`Tests/SpecialCategories.lua:566-567`, `Tests/DataManager.lua:124-125`). Any module that kept a reference to the old table keeps the old one.
 - `Tests/Options.lua:1293-1305` wipes and restores the whole `KrowiAF_SavedData.OptionsWindow` table.
 - `Tests/Menu.lua:187-193` swaps out `Krowi_PopupDialog_2.ShowExternalLink` during a test.
 
@@ -738,7 +738,7 @@ The six category files and `work/` are generated from the slices by `Merge-Inven
 
 - **Flag counts are per entry.** The flag tables hold every entry whose Flags field names the flag (26 LEAK, 77 DUPLICATE, 43 UNCLEAR, counted from the whole field in the slice files). The workers' own reports counted flag mentions, which is higher where one entry lists several dead keys (SV's saved-variable entries).
 - **Distinct objects:** 1105 entries describe 1043 distinct objects; the rest are the same object seen from two slices, joined by See-also. Every See-also pair carries the same category, except DATA-011 (RUNTIME, the redraw flag) and WIN-098 (EXTERNAL, the `ACHIEVEMENT_EARNED` registration that sets it), which are two objects that overlap.
-- **Migration probe:** the if-nil-then-set fills at `Settings/Store.lua:542-551`, `Data/SavedData/AchievementData.lua:23`, `Data/SavedData/CharacterData.lua:7,11` and `Features/PopOut/AchievementPopout.lua:31` are all in `MIGRATIONS.md`.
+- **Migration probe:** the if-nil-then-set fills at `Settings/Store.lua:542-551`, `Data/SavedData/AchievementData.lua:23`, `Data/SavedData/CharacterData.lua:7,11` and `Features/PopOut/AchievementPopout.lua:10` are all in `MIGRATIONS.md`.
 - **Name at the cited line:** for 1341 citations of the form `` `name` (`file:line`) ``, the name occurs at the cited lines or the line lies inside the named function, except 20 (1.5%), listed in `work/name-mismatches.tsv`; samples are call sites, not wrong files, but they were not checked one by one.
 - **Not checked by script:** shorthand citations (`:N` after an earlier path, `a,b-c` lists) are not resolved by `Merge-Inventory.ps1`; the fixer pass read them by hand only where it touched an entry.
 

@@ -27,7 +27,7 @@
     }, ...
   }
   ```
-  Obtainable/season record words (`Objects/Achievement.lua:268-320`): `{"Never"}`, `{"Once"}`, `{"PvE Season", n}`, `{"PvP Season", n}`, `{"Event", calendarEventId, isObtainable?}`, `{"Version", {M,m,p}}` (During forms, case 2); `{"Before"|"Until", "Version"|"Date", value}` (cut-off from the achievement's own patch, case 3); `{"From"|"After", fn, value}` (open start, case 4); `{"From"|"After", fn, value, "Until"|"Before", fn, value}` (full window, case 5). A season record can carry `.Weeks = {first, last}` (`Api/AchievementDataBuilder.lua:26-36`). Dates are `{year, month, day}`; versions `{major, minor, patch}` naming the patch as Retail shipped it.
+  Obtainable/season record words (`Objects/Achievement.lua:264-316`): `{"Never"}`, `{"Once"}`, `{"PvE Season", n}`, `{"PvP Season", n}`, `{"Event", calendarEventId, isObtainable?}`, `{"Version", {M,m,p}}` (During forms, case 2); `{"Before"|"Until", "Version"|"Date", value}` (cut-off from the achievement's own patch, case 3); `{"From"|"After", fn, value}` (open start, case 4); `{"From"|"After", fn, value, "Until"|"Before", fn, value}` (full window, case 5). A season record can carry `.Weeks = {first, last}` (`Api/AchievementDataBuilder.lua:26-36`). Dates are `{year, month, day}`; versions `{major, minor, patch}` naming the patch as Retail shipped it.
 - **Default:** `{}` at `Api/AchievementDataApi.lua:30`
 - **Lifetime:** static; turned into `addon.Data.Achievements` / `addon.Data.AchievementIds` at `PLAYER_LOGIN` by the task groups (`Data/Data.lua:188-214`)
 - **Writers:** the data files (one assignment per key); `Data.RegisterAchievementDataTasks` prepends two tasks per key (`Data/Data.lua:44-45`)
@@ -74,7 +74,7 @@
   From Date..Until Date 64/2; From PvP Season..Until PvP Season 30/4; From PvE Season..Before Version 2/0;
   From Version..Before Version 5/5
   ```
-  Examples: Mount with preview id and season `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:27`; two mount ids `DataAddons/Retail/06_WarlordsOfDaenor/AchievementData.lua:482`; CreatureDisplay `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:1102`; Weeks `DataAddons/Retail/12_Midnight/AchievementData.lua:803`; Event with `false` `DataAddons/Retail/10_Dragonflight/AchievementData.lua:881`; full window `DataAddons/Retail/07_Legion/AchievementData.lua:192`; Anniv20 shorthand `DataAddons/Retail/03_WrathOfTheLichKing/AchievementData.lua:30` (expands to From Date 2024-11-04 Until Date 2025-01-07, `Api/AchievementDataBuilder.lua:149-151`). A duplicate id hits the assert at `Api/AchievementDataApi.lua:38`; the task runner catches it, hands it to the error handler, reports `TaskFailed` and skips only that entry (`Data/TaskRunner.lua:3-29`). No id is in both a Shared file and a client file, nor twice anywhere, on either client (inv.lua duplicate check over every entry the client loads: 0; load-data.lua: 0 problems). The twin pairs include faction splits written two ways: 4894 is `FactionSplit` with AltId 12455 on Retail but `AutoFactionSplit` with AltId 4903 on Classic (inv2.lua). Classic run: 331 Version anchors (323 ids) name a Retail patch Classic has not reached (`Objects/Achievement.lua:184-193`, LoadDiagnostics `UnscheduledVersion`); 322 achievements are then obtainable with no end scheduled (load-data.lua summary).
+  Examples: Mount with preview id and season `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:27`; two mount ids `DataAddons/Retail/06_WarlordsOfDaenor/AchievementData.lua:482`; CreatureDisplay `DataAddons/Retail/11_TheWarWithin/AchievementData.lua:1102`; Weeks `DataAddons/Retail/12_Midnight/AchievementData.lua:803`; Event with `false` `DataAddons/Retail/10_Dragonflight/AchievementData.lua:881`; full window `DataAddons/Retail/07_Legion/AchievementData.lua:192`; Anniv20 shorthand `DataAddons/Retail/03_WrathOfTheLichKing/AchievementData.lua:30` (expands to From Date 2024-11-04 Until Date 2025-01-07, `Api/AchievementDataBuilder.lua:149-151`). A duplicate id hits the assert at `Api/AchievementDataApi.lua:38`; the task runner catches it, hands it to the error handler, reports `TaskFailed` and skips only that entry (`Data/TaskRunner.lua:3-29`). No id is in both a Shared file and a client file, nor twice anywhere, on either client (inv.lua duplicate check over every entry the client loads: 0; load-data.lua: 0 problems). The twin pairs include faction splits written two ways: 4894 is `FactionSplit` with AltId 12455 on Retail but `AutoFactionSplit` with AltId 4903 on Classic (inv2.lua). Classic run: 331 Version anchors (323 ids) name a Retail patch Classic has not reached (`Objects/Achievement.lua:180-189`, LoadDiagnostics `UnscheduledVersion`); 322 achievements are then obtainable with no end scheduled (load-data.lua summary).
 - **See also:** ROOT-111
 
 ### BULK-002 KrowiAF.BuildVersionData (patch registry)
@@ -356,7 +356,7 @@
     RotationAnchors: { [region] = unixTime }?,
     Requires: questId?,                            -- CovenantAssaults: 64556
     Fixed: true?,                                  -- run on this schedule (Features/EventReminders/Data/EventSchedules.lua:37); without it the family is only watched
-    Observe: true?,                                -- the watcher reads the POIs of Rotation/Variants/Windows to learn starts (Features/EventReminders/Data/EventObserver.lua:62-68,275)
+    Observe: true?,                                -- the watcher reads the POIs of Rotation/Variants/Windows to learn starts (Features/EventReminders/Data/EventObserver.lua:63-69,276)
     MapId: number?,                                -- map of the watched POIs when no event row gives one (EventObserver.lua:58)
     ByInfo: true?                                  -- debug mode only: a POI without a timer counts as up when its POI info exists (EventObserver.lua:214-215)
   }
@@ -365,7 +365,7 @@
 - **Default:** `{}` at `Api/EventDataApi.lua:19`
 - **Lifetime:** static; the readers write `family.Key` and `family.Definition` onto these tables at runtime (`Features/EventReminders/Data/EventSchedules.lua:36,79`)
 - **Writers:** the EventSchedules.lua files
-- **Readers:** `Features/EventReminders/Data/EventSchedules.lua:30-47,84-86`, `Features/EventReminders/Data/EventObserver.lua:60,130-144,231,273,286`
+- **Readers:** `Features/EventReminders/Data/EventSchedules.lua:30-47,84-86`, `Features/EventReminders/Data/EventObserver.lua:61,131-145,232,274,287`
 - **Flags:** none
 - **Notes:** families: LegionAssaults, FactionAssaults, NzothMajorAssaults, NzothMinorAssaults, CovenantAssaults, SiegeOnDragonbaneKeep, TimeRift, Superbloom, BigDig, GrandHunts, ResearchersUnderFire, Dreamsurges, FyrakkAssaults, PrimalStorms, TheaterTroupe. Families without `Fixed` are only watched. Not processed by the task groups; read directly.
 - **See also:** ROOT-136
@@ -387,8 +387,8 @@
 - **Default:** `{}` at `Api/TooltipDataApi.lua:3`
 - **Lifetime:** static; becomes `addon.Data.TooltipData` at `PLAYER_LOGIN` (`Data/Data.lua:91-98`, `Api/TooltipDataApi.lua:5-26`)
 - **Writers:** the TooltipData.lua files; `DataAddons/Loaders/TooltipData.lua`
-- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:52`)
-- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:52`; Hypothesis: kept for when the #300 taint investigation re-enables it)
+- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:50`)
+- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:50`; Hypothesis: kept for when the #300 taint investigation re-enables it)
 - **Notes:**
   ```
   key                 file                                     rows  achIds  criteria  objectIds  rows without properties
@@ -475,14 +475,14 @@
 - **Shape:**
   ```
   { achievementId: number,                    -- 12076 (DataAddons/Retail/07_Legion/CustomCriteriaData.lua:17)
-    { NumCriteria: number?,                   -- falls back to the game's count (Objects/Achievement.lua:331)
+    { NumCriteria: number?,                   -- falls back to the game's count (Objects/Achievement.lua:327)
       QuantityFunc: function -> number?,      -- e.g. faction standing, currency quantity
       ReqQuantity: number?,                   -- 42000
-      CompletedFunc: function -> boolean?,    -- supported (Objects/Achievement.lua:344), used by no row
+      CompletedFunc: function -> boolean?,    -- supported (Objects/Achievement.lua:340), used by no row
       ReturnFunc: function(index) -> criteria info?  -- replaces the whole criteria tuple (:9-13) } }
   ```
 - **Default:** `{}` at `Api/CustomCriteriaApi.lua:3`
-- **Lifetime:** static; becomes `achievement.GetCustomCriteria` at `PLAYER_LOGIN` (`Data/Data.lua:51-58`, `Objects/Achievement.lua:329-356`)
+- **Lifetime:** static; becomes `achievement.GetCustomCriteria` at `PLAYER_LOGIN` (`Data/Data.lua:51-58`, `Objects/Achievement.lua:325-352`)
 - **Writers:** the CustomCriteriaData.lua files
 - **Readers:** `Data.RegisterCustomCriteriaDataTasks`; `GetCustomCriteria` by the tooltip pre-call `Api/CustomCriteriaApi.lua:72-98` and other slices
 - **Flags:** none
@@ -526,11 +526,11 @@
     showByDefault: boolean }           -- true for all five
   ```
 - **Default:** as written
-- **Lifetime:** static; `IsRegistered` and `IsLoaded` are added to each descriptor at runtime (`Api/TabDataApi.lua:182,211`)
+- **Lifetime:** static; `IsRegistered` and `IsLoaded` are added to each descriptor at runtime (`Api/TabDataApi.lua:179,208`)
 - **Writers:** `DataAddons/Shared/TabData.lua:8`
-- **Readers:** `KrowiAF.InjectTabDataDynamicOptions` (`Api/TabDataApi.lua:11-20`), `KrowiAF.LoadTabs` (`Api/TabDataApi.lua:187-199`); called at `Krowi_AchievementFilter.lua:27,32`
+- **Readers:** `KrowiAF.InjectTabDataDynamicOptions` (`Api/TabDataApi.lua:12-21`), `KrowiAF.LoadTabs` (`Api/TabDataApi.lua:184-196`); called at `Krowi_AchievementFilter.lua:27,32`
 - **Flags:** none
-- **Notes:** `Base` is itself a key of `KrowiAF.TabData`, so the plugin loop (`Api/TabDataApi.lua:16,194`) visits it a second time; the `IsRegistered`/`IsLoaded` guards make that a no-op. `DataAddons/Loaders/TabData.lua` is entirely commented out. The binding names and the Blizzard tabs (`Api/TabDataApi.lua:6-8`) are other slices' objects.
+- **Notes:** `Base` is itself a key of `KrowiAF.TabData`, so the plugin loop (`Api/TabDataApi.lua:17,191`) visits it a second time; the `IsRegistered`/`IsLoaded` guards make that a no-op. `DataAddons/Loaders/TabData.lua` is entirely commented out. The binding names and the Blizzard tabs (`Api/TabDataApi.lua:7-9`) are other slices' objects.
 - **See also:** ROOT-143
 
 ### BULK-019 addon.Data.<Kind>Data.Shared namespace stubs
@@ -616,8 +616,8 @@
 - **Lifetime:** static
 - **Writers:** `Localization/Shared.lua`
 - **Readers:** addon.L readers
-- **Flags:** DUPLICATE (Achievements, Categories, Not earned by:, World Map are also in every base locale file, e.g. `Localization/enUS.lua:127,244,872,1406`)
-- **Notes:** `L` here is the last write proxy any locale file got (`Localization/Shared.lua:4`, `Libs/Krowi_Util/LocalizationHelper.lua:19,28`). On a non-English client that is the client locale's proxy, which overwrites. On an enUS client it is AceLocale's default proxy, which refuses to overwrite a key already set (`Libs/Krowi_Util/Libs/AceLocale-3.0.lua:62-66`). So on enUS the four overlap keys keep enUS.lua's value, and `"Not earned by:"` stays plain "Not earned by:" without the red colour and without the `%s`; `format(addon.L["Not earned by:"], notEarnedBy)` (`Gui/AchievementTooltip/BlizzardDefault.lua:79`) then drops the character list on English clients only (inferred from the code; not verified in game). `Neutral` and `Keybindings` have fallbacks for clients without the newer global (`:116,140`); `L["Warband"]` falls back to "" (`:166`).
+- **Flags:** DUPLICATE (Achievements, Categories, Not earned by:, World Map are also in every base locale file, e.g. `Localization/enUS.lua:128,245,873,1407`)
+- **Notes:** `L` here is the last write proxy any locale file got (`Localization/Shared.lua:4`, `Libs/Krowi_Util/LocalizationHelper.lua:19,28`). On a non-English client that is the client locale's proxy, which overwrites. On an enUS client it is AceLocale's default proxy, which refuses to overwrite a key already set (`Libs/Krowi_Util/Libs/AceLocale-3.0.lua:62-66`). So on enUS the four overlap keys keep enUS.lua's value, and `"Not earned by:"` stays plain "Not earned by:" without the red colour and without the `%s`; `format(addon.L["Not earned by:"], notEarnedBy)` (`Gui/AchievementTooltip/BlizzardDefault.lua:80`) then drops the character list on English clients only (inferred from the code; not verified in game). `Neutral` and `Keybindings` have fallbacks for clients without the newer global (`:116,140`); `L["Warband"]` falls back to "" (`:166`).
 
 ### BULK-024 instanceInfoNames (journal instance name cache)
 - **Category:** RUNTIME
@@ -651,7 +651,7 @@
 - **Default:** none
 - **Lifetime:** static
 - **Writers:** the six locale files; `Libs/Krowi_Util/Localization/Shared.lua:15-27` (10 Blizzard aliases: General, Info, Version, Sources, Icon, Minimap, Game Menu, Interface, AddOns, Options; "Requires a reload" recoloured orange)
-- **Readers:** `addon.Util.L` in KAF (e.g. `Options/General.lua:232-290`, `Options/Window/Source.lua:175`, `Data/TemporaryObtainable.lua:306`), `Libs/Krowi_Util/Strings.lua:35,44-46`, `Libs/Krowi_Util/Options/InjectOptions.lua:96-97`
+- **Readers:** `addon.Util.L` in KAF (e.g. `Options/General.lua:233-291`, `Options/Window/Source.lua:175`, `Data/TemporaryObtainable.lua:306`), `Libs/Krowi_Util/Strings.lua:35,44-46`, `Libs/Krowi_Util/Options/InjectOptions.lua:96-97`
 - **Flags:** DUPLICATE (12 keys also in KAF's table, see BULK-020; "Requires a reload" also in Krowi_Options, `Libs/Krowi_Options/Localization/enUS.lua:39`); UNCLEAR (13 keys with no literal read: AddOns, Credits, Deselect All, Donations, Game Menu, Interface, Left click, Left-Click, Plugins, Right click, Right-Click, Select All, Special thanks; Hypothesis: KAF reads its own copies of these through addon.L)
 - **Notes:** enUS 30 keys (24 `= true`, exported 2026-06-28); deDE 30, frFR 30, zhCN 30, ruRU 19 (11 missing: Credits, Donations, Left-Click, Loaded, Loaded Desc, Localizations, Profiles, Requires a reload, Right-Click, Special thanks, Wago Desc), itIT 15 (15 missing: Credits, Deselect All, Donations, Left click, Left-Click, Loaded, Loaded Desc, Localizations, Plugins, Profiles, Requires a reload, Right-Click, Select All, Special thanks, Wago Desc); no esES, esMX, koKR, ptBR or zhTW file, so those clients get English. `Libs/Krowi_Util/Localization/Shared.lua:11` reads `if not lib and not lib.L`, which errors instead of returning when there is no current library. Only the first-loaded embedded copy's strings register (`Libs/Krowi_Util/LocalizationHelper.lua:15,24,37`).
 
@@ -686,7 +686,7 @@ none (no file in this slice reads or writes a saved variable)
 ## Suggestion candidates
 
 ### BULK-C01 Show who has not earned an achievement on English clients too
-- **Current behaviour:** on enUS clients `addon.L["Not earned by:"]` keeps the plain text, without the colour and the `%s` the alias adds on other clients (BULK-023, `Localization/Shared.lua:194-195`), so the tooltip line at `Gui/AchievementTooltip/BlizzardDefault.lua:79` likely shows "Not earned by:" with no character names.
+- **Current behaviour:** on enUS clients `addon.L["Not earned by:"]` keeps the plain text, without the colour and the `%s` the alias adds on other clients (BULK-023, `Localization/Shared.lua:194-195`), so the tooltip line at `Gui/AchievementTooltip/BlizzardDefault.lua:80` likely shows "Not earned by:" with no character names.
 - **Proposed behaviour:** one format string per language that always carries the placeholder, the same on every client.
 - **Why more intuitive for the player:** English players see the same list other players see.
 - **Impact on existing saved data:** none.
@@ -700,7 +700,7 @@ none (no file in this slice reads or writes a saved variable)
 - **Risk:** none.
 
 ### BULK-C03 Decide on the unit, item and spell tooltip criteria
-- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:52`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
+- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:50`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
 - **Proposed behaviour:** either ship the feature in a taint-safe way or drop the data and the option.
 - **Why more intuitive for the player:** an option that does nothing is confusing.
 - **Impact on existing saved data:** removing the option leaves its saved value unread.

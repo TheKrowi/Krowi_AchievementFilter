@@ -13,9 +13,9 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Three settings store a tab as a list position, per options profile:
     - `window.microButtonTab` and `window.tabPriority.tab` index the account-wide `KrowiAF_SavedData.Tabs` (ROOT-144, SET-143, SET-150; `Settings/Declarations.lua:104,111`);
-    - `categories.shownOnTab` indexes `addon.TabsOrder` (SET-157, DATA-050; `Data/SpecialCategories.lua:248-255`, `Options/Layout.lua:267-268`).
-  - The first tab-list read of a session deletes the order, the visibility and the `Tabs` rows of every tab whose addon is not loaded, then renumbers the rest (M-017; `Gui/Gui.lua:326-360`). Later tabs move up, and the saved positions then point at another tab. Only a position past the end is repaired (M-032).
-  - Tab labels in `TabKeys` are localised once and never refreshed (`Api/TabDataApi.lua:32`).
+    - `categories.shownOnTab` indexes `addon.TabsOrder` (SET-157, DATA-050; `Data/SpecialCategories.lua:322-329`, `Options/Layout.lua:268-269`).
+  - The first tab-list read of a session deletes the order, the visibility and the `Tabs` rows of every tab whose addon is not loaded, then renumbers the rest (M-017; `Gui/Gui.lua:326-355`). Later tabs move up, and the saved positions then point at another tab. Only a position past the end is repaired (M-032).
+  - Tab labels in `TabKeys` are localised once and never refreshed (`Api/TabDataApi.lua:34`).
   - Defaults sets the micro button to index 1, which on a new install is Blizzard's tab.
 - **Proposed behaviour:**
   - Store every tab choice as addon name plus tab name: micro button, tab priority, special-category visibility and order.
@@ -33,7 +33,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-002 The first-run tab swap and Y key for every profile
 - **Sources:** SV-C02
-- **Current behaviour:** the swap of KAF's and Blizzard's Achievements tabs, and the micro-button tab, are written into the current options profile only, while the "done" mark is account-wide (M-018; `Gui/Gui.lua:362-375,392-398`). Characters on another profile keep Blizzard's tab on the micro button (default `window.microButtonTab = 1`, `Settings/Declarations.lua:104`).
+- **Current behaviour:** the swap of KAF's and Blizzard's Achievements tabs, and the micro-button tab, are written into the current options profile only, while the "done" mark is account-wide (M-018; `Gui/Gui.lua:357-371,388-394`). Characters on another profile keep Blizzard's tab on the micro button (default `window.microButtonTab = 1`, `Settings/Declarations.lua:104`).
 - **Proposed behaviour:** the first-run defaults apply to every profile, or the default order itself puts KAF's tab where the swap puts it.
 - **Why more intuitive for the player:** every character opens the same window from the micro button and Y.
 - **Impact on existing saved data:** profiles without saved `tabs.order` entries would change behaviour; saved entries stay.
@@ -65,7 +65,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-006 "Remember frame position" off means the default place
 - **Sources:** SET-C08
-- **Current behaviour:** with "Remember frame position" off, the window and the calendar still open at their last saved place, which is account-wide. Only new drags are not saved, and turning the option off resets the place (SET-146, SET-147; `Gui/Gui.lua:443-456`, `Gui/MovableFrames.lua:49-57`).
+- **Current behaviour:** with "Remember frame position" off, the window and the calendar still open at their last saved place, which is account-wide. Only new drags are not saved, and turning the option off resets the place (SET-146, SET-147; `Gui/Gui.lua:439-451`, `Gui/MovableFrames.lua:49-56`).
 - **Proposed behaviour:** off means the default place on every open, and the setting and the place have the same scope (see S-044).
 - **Why more intuitive for the player:** the option's name then says whether the window comes back where it was left.
 - **Impact on existing saved data:** none; saved places stay for when it is on.
@@ -82,8 +82,8 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-008 Time Limited and Recently Added kept current during a session
 - **Sources:** DATA-C03
 - **Current behaviour:**
-  - Time Limited is filled once at the end of the login load. Later only holidays found late are added, and nothing is removed (DATA-052; `Data/SpecialCategories.lua:30-78`).
-  - Recently Added holds only the achievements of the exact running patch x.y.z (`Data/SpecialCategories.lua:172-185`).
+  - Time Limited is filled once at the end of the login load. Later only holidays found late are added, and nothing is removed (DATA-052; `Data/SpecialCategories.lua:104-152`).
+  - Recently Added holds only the achievements of the exact running patch x.y.z (`Data/SpecialCategories.lua:246-259`).
 - **Proposed behaviour:**
   - Recompute Time Limited when an obtainable window starts or ends, or at each window open.
   - Let Recently Added cover the current major.minor patch line, or the newest patch with data.
@@ -154,7 +154,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Tab buttons keep the filter tables of the profile that was active when the window loaded (WIN-025).
   - After a filter profile switch, copy or reset, the list keeps filtering with the old values while the filter menu shows the new ones.
-  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:73`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:71`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, the counts and the menu always use the active profile's filters.
 - **Why more intuitive for the player:** the list does what the menu shows.
 - **Impact on existing saved data:** none.
@@ -214,7 +214,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-022 "When an event starts" reminders independent of the login reminders
 - **Sources:** ER-C01
-- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027; `Features/EventReminders/AlertSystem.lua:749-753,785-789`). In these cases, no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened:
+- **Current behaviour:** the refresh ticker that shows start-of-event reminders is started only when the active or the upcoming login/reload pass could show something (ER-027; `Features/EventReminders/AlertSystem.lua:759-763,795-799`). In these cases, no start-of-event reminder comes for the whole session unless the side buttons' anchor window is opened:
   - after logging in inside an instance with the defaults (every "In instances" off);
   - with every login and reload pop-up and chat trigger off;
   - with upcoming holidays off and the active login triggers off.
@@ -262,7 +262,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-027 Upcoming chat lines translated and complete
 - **Sources:** ER-C06
-- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)", and the header can print with no line under it (ER-022; `Features/EventReminders/AlertSystem.lua:563-573`).
+- **Current behaviour:** the upcoming-holiday chat line writes a hard-coded English "(In ...)", and the header can print with no line under it (ER-022; `Features/EventReminders/AlertSystem.lua:573-583`).
 - **Proposed behaviour:** use the translated word, and print the header only before a first line.
 - **Why more intuitive for the player:** one language throughout, and no empty header.
 - **Impact on existing saved data:** none.
@@ -280,7 +280,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-029 "Exclude from points tooltip" always honoured
 - **Sources:** WIN-C04
-- **Current behaviour:** with "keep current character" off, the points tooltip ignores the per-character exclusion (WIN-015; `Gui/WindowFrames/AchievementFrameHeader.lua:70-75`).
+- **Current behaviour:** with "keep current character" off, the points tooltip ignores the per-character exclusion (WIN-015; `Gui/WindowFrames/AchievementFrameHeader.lua:71-76`).
 - **Proposed behaviour:** excluded characters never show, whatever the other option says.
 - **Why more intuitive for the player:** the exclusion does what it says.
 - **Impact on existing saved data:** none.
@@ -288,7 +288,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-030 The "Other faction" line has its own icon option
 - **Sources:** GUI-C03
-- **Current behaviour:** whether the tooltip's "Other faction" line shows the current-character icon follows `tooltips.showCurrentCharacterIconsRequiredFor` (GUI-028; `Gui/AchievementTooltip/OtherFaction.lua:30`).
+- **Current behaviour:** whether the tooltip's "Other faction" line shows the current-character icon follows `tooltips.showCurrentCharacterIconsRequiredFor` (GUI-028; `Gui/AchievementTooltip/OtherFaction.lua:32`).
 - **Proposed behaviour:** give it its own option, or name the existing option so that it covers both sections.
 - **Why more intuitive for the player:** changing a "Required for" option silently changes another section.
 - **Impact on existing saved data:** a new option would copy the current value of the Required For option.
@@ -296,7 +296,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-031 "Most progress" labels the faction as "Earned by" does
 - **Sources:** GUI-C04
-- **Current behaviour:** in "Most progress", a character of the other faction gets " (`addon.L[<number>]`)" after its name (GUI-032; `Gui/AchievementTooltip/MostProgress.lua:111`). This is not the faction name that "Earned by" shows.
+- **Current behaviour:** in "Most progress", a character of the other faction gets " (`addon.L[<number>]`)" after its name (GUI-032; `Gui/AchievementTooltip/MostProgress.lua:121`). This is not the faction name that "Earned by" shows.
 - **Proposed behaviour:** show "(Alliance)" or "(Horde)", as "Earned by" does.
 - **Why more intuitive for the player:** the two sections label characters the same way.
 - **Impact on existing saved data:** none.
@@ -320,7 +320,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-034 "Not earned by" shows the names on English clients too
 - **Sources:** BULK-C01
-- **Current behaviour:** on enUS clients, `addon.L["Not earned by:"]` keeps the plain text, without the colour and the `%s` that the alias adds on other clients (BULK-023; `Localization/Shared.lua:194-195`). So the tooltip line at `Gui/AchievementTooltip/BlizzardDefault.lua:79` likely shows "Not earned by:" with no character names. This was inferred from AceLocale's default proxy, not seen in game.
+- **Current behaviour:** on enUS clients, `addon.L["Not earned by:"]` keeps the plain text, without the colour and the `%s` that the alias adds on other clients (BULK-023; `Localization/Shared.lua:194-195`). So the tooltip line at `Gui/AchievementTooltip/BlizzardDefault.lua:80` likely shows "Not earned by:" with no character names. This was inferred from AceLocale's default proxy, not seen in game.
 - **Proposed behaviour:** one format string per language that always carries the placeholder, the same on every client.
 - **Why more intuitive for the player:** English players see the same list that other players see.
 - **Impact on existing saved data:** none.
@@ -329,9 +329,9 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-035 Options that change nothing: unit, item and spell tooltip criteria, and the Collections setting
 - **Sources:** DATA-C04, BULK-C03, SET-C06
 - **Current behaviour:**
-  - The four `unitTooltips.criteria.*` options are saved and shown (SET-133 to SET-136; `Options/Layout.lua:1369-1395`).
+  - The four `unitTooltips.criteria.*` options are saved and shown (SET-133 to SET-136; `Options/Layout.lua:1370-1396`).
   - About 1840 objects of tooltip data are built at every login on Retail (DATA-064, BULK-012).
-  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:52`).
+  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:50`).
   - The experimental Collections setting is saved but cannot be reached (SET-065).
 - **Proposed behaviour:** either ship the criteria feature with a taint-safe hook, or leave the data and the options out until it works. Drop the Collections value.
 - **Why more intuitive for the player:** no switches that do nothing.
@@ -374,7 +374,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Sources:** SET-C03
 - **Current behaviour:**
   - The stored -1 means "use the game's", filled in at load (M-019).
-  - The calendar section's Defaults puts -1 back. The dropdown is then empty, and the calendar computes with -1 until the next load (SET-070; `Options/Layout.lua:19-30`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:312`).
+  - The calendar section's Defaults puts -1 back. The dropdown is then empty, and the calendar computes with -1 until the next load (SET-070; `Options/Layout.lua:19-30`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:311`).
   - The section also always counts the row as changed.
 - **Proposed behaviour:** an explicit "Game default" choice that follows the game's first weekday when read, without writing it into the profile.
 - **Why more intuitive for the player:** Defaults does what it says, and the row is not marked changed when the player never touched it.
@@ -385,7 +385,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-040 Points format: "(default)" on the right choice, or on none
 - **Sources:** SET-C01
-- **Current behaviour:** the dropdown lists "Account wide (default)" for choice 1, but the default is choice 2, Character / Account wide (SET-012, SET-145; `Options/Layout.lua:301`, `Settings/Declarations.lua:106`).
+- **Current behaviour:** the dropdown lists "Account wide (default)" for choice 1, but the default is choice 2, Character / Account wide (SET-012, SET-145; `Options/Layout.lua:302`, `Settings/Declarations.lua:106`).
 - **Proposed behaviour:** no "(default)" in a choice's text; the window's default line already names the default.
 - **Why more intuitive for the player:** the label contradicts what the addon does on a new install.
 - **Impact on existing saved data:** none.
@@ -394,7 +394,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-041 Date format: "Custom" keeps the current format
 - **Sources:** SET-C02
 - **Current behaviour:**
-  - Picking Custom writes the same format as preset 3, and the dropdown then shows preset 3 (SET-014; `Options/Layout.lua:497,503,505-512`).
+  - Picking Custom writes the same format as preset 3, and the dropdown then shows preset 3 (SET-014; `Options/Layout.lua:498,504,506-513`).
   - Presets are translated strings, so a saved preset counts as "custom" in another language (SET-129).
 - **Proposed behaviour:** Custom keeps the current string and only focuses the text field. Presets are stored as the format text the player saw.
 - **Why more intuitive for the player:** choosing Custom should not change the format or snap to another preset.
@@ -404,7 +404,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-042 The minimap icon stays where it was dragged, whatever the profile
 - **Sources:** SET-C05, LIBS-C01
 - **Current behaviour:**
-  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:47-48`).
+  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`).
   - Switching profile does not move the icon, and later drags save into the old profile. After a profile reset or copy, drags in that session are not saved.
   - The saved `hide` repeats `minimap.showIcon` and is never read (SET-097, M-023).
 - **Proposed behaviour:** keep the icon's place account-wide (or per character), independent of settings profiles, and work out "hidden" from Show Minimap Icon alone. Or, if it stays per profile, move and rebind the icon on every profile switch, copy and reset.
@@ -426,8 +426,8 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-044 Each remembered place and list has one scope, matching its toggle
 - **Sources:** SV-C01
 - **Current behaviour:** three settings scopes do not match the data they act on:
-  - Window positions are account-wide (SV-004 `RememberLastPosition`), but "Remember position" is a per-profile toggle (`Settings/Declarations.lua:107-108`). The code notes this itself (`Options/Layout.lua:342-345`).
-  - Saved Pop Outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:50-60,267-292`).
+  - Window positions are account-wide (SV-004 `RememberLastPosition`), but "Remember position" is a per-profile toggle (`Settings/Declarations.lua:107-108`). The code notes this itself (`Options/Layout.lua:343-346`).
+  - Saved Pop Outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:12-22,227-251`).
   - The Excluded list is account-wide only (SV-004). The Watch List can be per character through a per-profile toggle (SV-007; `Data/SavedData/AchievementData.lua:233-237`).
 - **Proposed behaviour:** each remembered place, open Pop Out and list has one stated scope that matches its toggle. For example: positions and Pop Outs per character, or account-wide with an account-wide toggle; Watch List and Excluded with the same per-character or account choice. Related: S-006, S-019, S-059.
 - **Why more intuitive for the player:** a toggle changed on one character no longer moves windows or reopens Pop Outs on another, and a profile switch no longer swaps which Watch List is shown.
@@ -439,7 +439,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Some leaves the migration does not read fail at every load: an AceDB `global` or `char` section, or a search profile other than Default.
   - They also fail at every update, because retries never pass "unread" records.
-  - While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:79-82`).
+  - While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:81-84`).
 - **Proposed behaviour:** the rebuild imports legacy settings once, best effort. What it can map is carried, and the rest is dropped (or listed once). It never blocks or repeats a message.
 - **Why more intuitive for the player:** no recurring warning about something the player cannot fix.
 - **Impact on existing saved data:** the rebuild reads `KrowiAF_Settings` once (and `KrowiAF_Options` etc. where still present), then removes them.
@@ -504,7 +504,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-052 Deleting a character removes everything kept for it; Ignore says what it keeps
 - **Sources:** SV-C07
 - **Current behaviour:**
-  - Delete removes earned, progress and last-completed data, but not the character's `Watched` flags. Ignore removes only progress; earned dates and points stay (M-049; `Features/DataManager/Characters.lua:100-136`).
+  - Delete removes earned, progress and last-completed data, but not the character's `Watched` flags. Ignore removes only progress; earned dates and points stay (M-049; `Features/DataManager/Characters.lua:94-121`).
   - Saved records of removed achievements stay in `Completed` and `NotCompleted`; no clean-up was found.
 - **Proposed behaviour:** Delete removes everything keyed by that GUID, and the Data Manager states what Ignore keeps.
 - **Why more intuitive for the player:** a deleted character is fully gone, and a re-imported one starts clean.
@@ -521,7 +521,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-054 Importing over an existing character replaces it
 - **Sources:** FEAT-C01
-- **Current behaviour:** a confirmed replace writes the export's list entry but merges the achievements: existing earned dates win, and achievements or progress absent from the export stay (FEAT-020; `Features/DataManager/Transfer.lua:109-134`, `Data/SavedData/AchievementData.lua:46`).
+- **Current behaviour:** a confirmed replace writes the export's list entry but merges the achievements: existing earned dates win, and achievements or progress absent from the export stay (FEAT-020; `Features/DataManager/Transfer.lua:125-143`, `Data/SavedData/AchievementData.lua:46`).
 - **Proposed behaviour:** a replace first deletes the character's saved achievements and progress, then imports, so the result matches the export.
 - **Why more intuitive for the player:** "Replace" in the dialog reads as replace. Today an older export cannot undo newer data, and a corrected export cannot fix a wrong date.
 - **Impact on existing saved data:** none.
@@ -529,7 +529,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-055 Data Manager: the tooltip boxes greyed while Ignore is ticked
 - **Sources:** FEAT-C02
-- **Current behaviour:** ticking any of the three tooltip boxes silently clears Ignore (FEAT-005 to FEAT-008; `Features/DataManager/Characters.lua:89-122`):
+- **Current behaviour:** ticking any of the three tooltip boxes silently clears Ignore (FEAT-005 to FEAT-008; `Features/DataManager/Characters.lua:90-108`):
   - the other two boxes stay unticked;
   - the deleted progress returns only after a login on that character.
 
@@ -561,11 +561,11 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-058 Pop Outs of a removed achievement, and with persistence off
 - **Sources:** FEAT-C03
-- **Current behaviour:** a saved Pop Out whose achievement the addon no longer has is skipped and kept for ever. With Reopen After Login off, saved Pop Outs stay in the file, unused (FEAT-026; `Features/PopOut/AchievementPopout.lua:269-291`).
+- **Current behaviour:** a saved Pop Out whose achievement the addon no longer has is skipped and kept for ever. With Reopen After Login off, saved Pop Outs stay in the file, unused (FEAT-026; `Features/PopOut/AchievementPopout.lua:228-250`).
 - **Proposed behaviour:** forget saved Pop Outs whose achievement is gone, and clear the saved list when the player turns Reopen After Login off.
 - **Why more intuitive for the player:** turning the option back on months later would not reopen long-forgotten windows.
 - **Impact on existing saved data:** old entries are removed once.
-- **Risk:** an entry skipped only because of a load-timing problem (the reason the code keeps it, comment at `Features/PopOut/AchievementPopout.lua:288-289`) would be lost.
+- **Risk:** an entry skipped only because of a load-timing problem (the reason the code keeps it, comment at `Features/PopOut/AchievementPopout.lua:247-248`) would be lost.
 
 ### S-059 Open Pop Outs saved per character
 - **Sources:** FEAT-C04
@@ -603,8 +603,8 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Sources:** TEST-C01
 - **Current behaviour:**
   - `/kaftest` is registered for every player (TEST-017), and two login handlers run for everyone (TEST-018, TEST-040).
-  - `/kaftest login <suite>` writes `RunOnLogin` without a debug-mode check (`Tests/Tests.lua:516-525`).
-  - `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `KrowiAF_DebugTable.Tests` before any check (`Tests/Tests.lua:398,441,518`).
+  - `/kaftest login <suite>` writes `RunOnLogin` without a debug-mode check (`Tests/Tests.lua:577-586`).
+  - `/kaftest login off`, `/kaftest matrix` and `/kaftest matrix stop` create `KrowiAF_DebugTable.Tests` before any check (`Tests/Tests.lua:459,502,579`).
   - A player without debug mode then gets "enable debug mode first" in chat at every login, until `/kaftest login off` (TEST-016).
 - **Proposed behaviour:** ship the in-game test routines as a separate developer-only addon or module that players never load, or at least gate every sub-command, `login` included, behind debug mode.
 - **Why more intuitive for the player:** players never see or trip over a developer command, and never get a repeating chat line they cannot explain.

@@ -4,19 +4,19 @@
 
 ### SV-001 KrowiAF_DebugTable
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; created lazily at `Globals.lua:236-238`, `TaintDiagnostics.lua:153-157`, `Tests/Tests.lua:41-45`, `Tests/Pictures.lua:360-363`, `Tests/Pictures.lua:877-880`
-- **Clients:** Retail, Classic (the `.toc` loads `Globals.lua`, `TaintDiagnostics.lua` and `Tests/Files.xml` on every client, `Krowi_AchievementFilter.toc:40,44,68`)
+- **Location:** `Krowi_AchievementFilter.toc:7`; created lazily at `Globals.lua:240`, `TaintDiagnostics.lua:153-155`, `Tests/Tests.lua:41-43`, `Tests/Pictures.lua:360-363`, `Tests/Pictures.lua:879-880`
+- **Clients:** Retail, Classic (the `.toc` loads `Globals.lua`, `TaintDiagnostics.lua` and `Tests/Files.xml` on every client, `Krowi_AchievementFilter.toc:41,45,69`)
 - **Shape:** account-wide debug and test store. Nothing in it is per character, except that some records name the character in a text field. It has no single creator: each writer creates its own branch.
   ```
   {
-    Where = {                                   -- /kafwhere records, appended, never trimmed (Globals.lua:236-238)
+    Where = {                                   -- /kafwhere records, appended, never trimmed (Globals.lua:240)
       [n] = { Note: string?, Time: "YYYY-MM-DD HH:MM:SS", Build: string, Name, Realm (or "<secret>"),
               Class: classFile, ClassId: number, Faction: "Alliance"|"Horde"|"Neutral",
               MapId?, MapName?, ParentMapId?, CanSetUserWaypoint?, MapWidthYards?, MapHeightYards?, X?, Y? (percent, 1 decimal),
               Target = { Name, NpcId? }?, AreaPois = { {Id, Name, Description, X, Y, Atlas, LinkedMapId} } | "error: ..." }
-    },                                          -- Globals.lua:199-234
+    },                                          -- Globals.lua:203-238
     TaintDiagnostics = {
-      Sessions = {                              -- newest last, at most 5 (TaintDiagnostics.lua:19,170-173)
+      Sessions = {                              -- newest last, at most 5 (TaintDiagnostics.lua:19,168-171)
         [n] = { StartedAt, Client = "<version>.<build>", Character = "<name>-<realm>",
                 Addons = { "<name> (<version>)" },
                 Baseline = { {Target, Key, TaintedBy} },
@@ -24,42 +24,42 @@
                 Errors = { {WallClock, ..., Message, Stack, Count} } }                                                         -- max 15
       }
     },
-    Tests = {                                   -- Tests/Tests.lua:41-45
+    Tests = {                                   -- Tests/Tests.lua:41-43
       LastRun = { Suite, Argument, Version, Build, Time, Passed, Failed, Skipped, Open, Lines, Notes, GameOnly, Screenshots,
-                  Observations, MatrixStep },   -- Tests/Tests.lua:89-105
-      Runs = { [suiteName] = <LastRun> },       -- Tests/Tests.lua:108-111
-      History = { <LastRun>, ... },             -- last 10 outside a /kaftest run (Tests/Tests.lua:32,117-121)
+                  Observations, MatrixStep },   -- Tests/Tests.lua:87-103
+      Runs = { [suiteName] = <LastRun> },       -- Tests/Tests.lua:106-109
+      History = { <LastRun>, ... },             -- last 10 outside a /kaftest run (Tests/Tests.lua:32,115-119)
       Matrix = { Pending = { Steps, Suites, Index, Restore, DebugSwitched, Started, Results, Character = "<name>-<realm>", Running? },
-                 Last = { Time, Started, Version, Build, Steps, Suites, Passed, Failed, Skipped, Complete } },  -- Tests/Tests.lua:416-422,485-497
-      RunOnLogin = string?,                     -- a suite name (Tests/Tests.lua:518-521)
-      DebugSwitchedByRun = true?                -- Tests/Tests.lua:321
+                 Last = { Time, Started, Version, Build, Steps, Suites, Passed, Failed, Skipped, Complete } },  -- Tests/Tests.lua:477-483,546-558
+      RunOnLogin = string?,                     -- a suite name (Tests/Tests.lua:579-582)
+      DebugSwitchedByRun = true?                -- Tests/Tests.lua:382
     },
-    TestRequest = any?,                         -- legacy; dropped at every login (Tests/Tests.lua:540-542)
-    Pictures = { <run record>, ... },           -- last 5 runs (Tests/Pictures.lua:18,877-885)
-    PicturesRestore = { [settingKey] = value }?,-- the player's values while a picture run changed them (Tests/Pictures.lua:360-369)
+    TestRequest = any?,                         -- legacy; dropped at every login (Tests/Tests.lua:601-603)
+    Pictures = { <run record>, ... },           -- last 5 runs (Tests/Pictures.lua:18,879-885)
+    PicturesRestore = { [settingKey] = value }?,-- the player's values while a picture run changed them (Tests/Pictures.lua:360-370)
     PicturesRestoreProfile = string?            -- options profile name those values belong to (Tests/Pictures.lua:363)
   }
   ```
-- **Default:** nil until the first writer runs (`Globals.lua:236`, `TaintDiagnostics.lua:154`). With `advanced.taintDiagnostics` on, which is its default (`Settings/Declarations.lua:29`), a session record is written at every load (`TaintDiagnostics.lua:184-191`). Every player therefore gets this table.
+- **Default:** nil until the first writer runs (`Globals.lua:240`, `TaintDiagnostics.lua:154`). With `advanced.taintDiagnostics` on, which is its default (`Settings/Declarations.lua:29`), a session record is written at every load (`TaintDiagnostics.lua:182-189`). Every player therefore gets this table.
 - **Lifetime:** saved (`KrowiAF_DebugTable`, account)
 - **Writers:**
-  - `/kafwhere` (`Globals.lua:192-246`)
-  - `StartSession`, `Report`, `RecordError` (`TaintDiagnostics.lua:153-174,38-59,102-128`)
-  - Tests `Report` (`Tests/Tests.lua:89-121`), `StartRun` (`Tests/Tests.lua:321`), `StartMatrix`, `DropMatrix` and `RunMatrixStep` (`Tests/Tests.lua:397-503`), `/kaftest login` (`Tests/Tests.lua:516-524`), the login handler (`Tests/Tests.lua:540-555`)
-  - `SetForRun`, `RestoreOptions` and `SaveRun` (`Tests/Pictures.lua:360-369,840-866,877-885`)
+  - `/kafwhere` (`Globals.lua:192-248`)
+  - `StartSession`, `Report`, `RecordError` (`TaintDiagnostics.lua:153-172,38-59,102-128`)
+  - Tests `Report` (`Tests/Tests.lua:87-119`), `StartRun` (`Tests/Tests.lua:382`), `StartMatrix`, `DropMatrix` and `RunMatrixStep` (`Tests/Tests.lua:458-564`), `/kaftest login` (`Tests/Tests.lua:577-585`), the login handler (`Tests/Tests.lua:601-617`)
+  - `SetForRun`, `RestoreOptions` and `SaveRun` (`Tests/Pictures.lua:360-370,841-868,879-885`)
 - **Readers:**
-  - `taintProbe.HasData` (`TaintDiagnostics.lua:204-207`) and `ExportTaintDiagnostics` (`Options/General.lua:207-212`)
-  - The Tests login handler (`Tests/Tests.lua:540-562`), `RunMatrixStep` (`Tests/Tests.lua:453-503`), `StartMatrix` (`Tests/Tests.lua:399`), `RunEntries` (`Tests/Tests.lua:261`)
-  - `RestoreOptions` (`Tests/Pictures.lua:841-859`)
+  - `taintProbe.HasData` (`TaintDiagnostics.lua:202-206`) and `ExportTaintDiagnostics` (`Options/General.lua:207-213`)
+  - The Tests login handler (`Tests/Tests.lua:601-624`), `RunMatrixStep` (`Tests/Tests.lua:514-564`), `StartMatrix` (`Tests/Tests.lua:460`), `RunEntries` (`Tests/Tests.lua:322`)
+  - `RestoreOptions` (`Tests/Pictures.lua:842-860`)
   - Not found in game: `Where`, `Pictures`, `Tests.Runs`, `Tests.History`, `Tests.Matrix.Last`
-- **Flags:** LEAK (saved data the addon never reads: `Where` grows without a cap, plus `Pictures`, `Tests.Runs`, `Tests.History` and `Tests.Matrix.Last`. Hypothesis: they are written for the maintainer's out-of-game tools, which `Globals.lua:155-158`, `Tests/Tests.lua:19-21,106` and `Tests/Pictures.lua:9` name.) ; LEAK (the taint diagnostics, on by default, save loaded-addon lists, character names, error messages and stacks of every session into every player's file. The only in-game reader is the export button.)
+- **Flags:** LEAK (saved data the addon never reads: `Where` grows without a cap, plus `Pictures`, `Tests.Runs`, `Tests.History` and `Tests.Matrix.Last`. Hypothesis: they are written for the maintainer's out-of-game tools, which `Globals.lua:155-158`, `Tests/Tests.lua:19-21,104` and `Tests/Pictures.lua:9` name.) ; LEAK (the taint diagnostics, on by default, save loaded-addon lists, character names, error messages and stacks of every session into every player's file. The only in-game reader is the export button.)
 - **Notes:**
   - `KrowiAF_SavedData.DebugTable` was an older home of this data. Migration 1 deletes it (`Settings/Migrations.lua:69-70,78`).
-  - `TaintDiagnostics` writes `Character` as `"<name>-<realm>"` (`TaintDiagnostics.lua:163`), a third character-key format next to the GUID and `"<name> - <realm>"` (see SV-002, SV-004).
+  - `TaintDiagnostics` writes `Character` as `"<name>-<realm>"` (`TaintDiagnostics.lua:161`), a third character-key format next to the GUID and `"<name> - <realm>"` (see SV-002, SV-004).
 
 ### SV-002 KrowiAF_Settings
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; produced by `migrations.Load` (`Settings/Migrations.lua:383-399`); loaded and maintained by the settings store (`Settings/Store.lua:540-560`)
+- **Location:** `Krowi_AchievementFilter.toc:7`; produced by `migrations.Load` (`Settings/Migrations.lua:421-454`); loaded and maintained by the settings store (`Settings/Store.lua:540-560`)
 - **Clients:** Retail, Classic (`Settings/Files.xml` is in the `.toc` for every client, `Krowi_AchievementFilter.toc:31`)
 - **Shape:** the settings store: every option, the filter menu, the search toggles and the profile choices. It stores only values that differ from their declared default (`Settings/Store.lua:7,185-198,243-274,361-373`). It has three scopes:
   - account: `Account`
@@ -69,11 +69,11 @@
   A character picks a profile per system through `ProfileOf`, keyed by `"<UnitName> - <GetRealmName>"` (`Settings/Store.lua:542,550`); a character on "Default" has no `ProfileOf` entry (`Settings/Store.lua:459`).
   ```
   {
-    Version = 3,                     -- migrations run; absent = 0 (Settings/Migrations.lua:4,249,347); today's top is 3 (Settings/Migrations.lua:329-333)
+    Version = 3,                     -- migrations run; absent = 0 (Settings/Migrations.lua:4,249,385); today's top is 3 (Settings/Migrations.lua:360-365)
     MigrationFailed = {              -- only while a migration fails
-      AddonVersion = "107.1",        -- addon.Metadata.Version at the failure (Settings/Migrations.lua:238,255,343)
+      AddonVersion = "107.1",        -- addon.Metadata.Version at the failure (Settings/Migrations.lua:238,255,378)
       Error = string?,               -- with stack (Settings/Migrations.lua:37-39)
-      Step = number?,                -- absent means migration 1 (Settings/Migrations.lua:337-338,343)
+      Step = number?,                -- absent means migration 1 (Settings/Migrations.lua:371-373,378)
       Paths = { <record> }?,         -- migration 1's failing records {Section, Profile, Path, System, Character, Variable} (Settings/Check.lua:133-157)
       Touched = { ["account:<key>" | "options:<profile>:<key>" | "options:<profile>:*" | "filters:<profile>:filters" | "profileOf:<system>:<character>"] = true },  -- Settings/Store.lua:103-117
       LegionMerged = boolean,        -- Settings/Migrations.lua:211,238,256
@@ -86,7 +86,7 @@
           ["window.movable"] = false,                   -- value keys (Settings/Declarations.lua:11-115; features via Features.lua:143-156; plugins)
           ["tabs.show"] = { ["Krowi_AchievementFilter"] = { ["Expansions"] = false } },        -- map, Depth 2 (Settings/Declarations.lua:118)
           ["tabs.order"] = { [addonName] = { [tabName] = <index into KrowiAF_SavedData.Tabs> } }, -- Settings/Declarations.lua:119
-          ["categories.shownOnTab"] = { ["WatchList"] = { [3] = false } },                     -- [category][tab index] (Options/Layout.lua:267-268)
+          ["categories.shownOnTab"] = { ["WatchList"] = { [3] = false } },                     -- [category][tab index] (Options/Layout.lua:268-269)
           ["eventReminders.worldEvents"] = { [5175] = true },                                  -- map, Depth 1 (Features/EventReminders/Options.lua:76-78)
           ["minimap.icon"] = { hide = false, minimapPos = 220 },                               -- object diff; LibDBIcon writes into it (Settings/Declarations.lua:126)
           ["tooltips.points.sortPriority"] = { [1] = 2 }, ["tooltips.points.sortReverse"] = { [1] = false },  -- object diffs
@@ -106,19 +106,19 @@
     }
   }
   ```
-- **Default:** `{}` when absent after the migrations (`Settings/Migrations.lua:396`). `Store.Load` then creates `Account`, `Options` and `Filters`, each with `Profiles` and `ProfileOf`, plus an empty table for the logging-in character's current profile in each system (`Settings/Store.lua:543-553`). On a first install, migration 1 builds `{Account={}, Options={Profiles={},ProfileOf={}}, Filters={...}}` and sets `Version` (`Settings/Migrations.lua:109-111,248-251`).
+- **Default:** `{}` when absent after the migrations (`Settings/Migrations.lua:435`). `Store.Load` then creates `Account`, `Options` and `Filters`, each with `Profiles` and `ProfileOf`, plus an empty table for the logging-in character's current profile in each system (`Settings/Store.lua:543-553`). On a first install, migration 1 builds `{Account={}, Options={Profiles={},ProfileOf={}}, Filters={...}}` and sets `Version` (`Settings/Migrations.lua:109-111,248-251`).
 - **Lifetime:** saved (`KrowiAF_Settings`, account; options and filters per named profile, chosen per `"<name> - <realm>"`). Objects are live tables, written back as diffs at `PLAYER_LOGOUT` (`Settings/Store.lua:533-536,556-560`).
 - **Writers:**
-  - `migrations.Run` and its steps (`Settings/Migrations.lua:206-262,270-292,301-324,339-351`); `migrations.Load` assigns the global (`Settings/Migrations.lua:396`)
+  - `migrations.Run` and its steps (`Settings/Migrations.lua:206-262,270-292,301-324,374-389`); `migrations.Load` assigns the global (`Settings/Migrations.lua:435`)
   - Store: `Set` (`Settings/Store.lua:185-198`), `SetEntry` (`:243-274`), `RemoveEntries` (`:289-301`), `Flush`/`Save` (`:361-373,533-536`), `SetProfile` (`:453-463`), `CopyProfile` (`:466-479`), `DeleteProfile` (`:482-499`), `ResetProfile` (`:502-510`), `Touch` (`:106-117`)
   - Callers: 73 `addon.Settings.Set(` sites and 16 `SetEntry(` sites across the shipped tree. The profile operations are called only from `Options/Profiles.lua:18-28`.
 - **Readers:**
   - The store: `Get` (`Settings/Store.lua:173-182`), `GetEntry` (`:228-235`), `Entries` (`:305-327`), `GetObject` (`:333-358`), `Profiles` and `CurrentProfile` (`:438-450`)
   - Callers: 319 `Settings.Get(`, 36 `GetEntry(`, 8 `Entries(` and 50 `GetObject(` sites
-  - `migrations.Run` reads `Version` and `MigrationFailed` (`Settings/Migrations.lua:207-208,215,367-370`); `Store.Load` reads `MigrationFailed.Touched` (`Settings/Store.lua:555`)
+  - `migrations.Run` reads `Version` and `MigrationFailed` (`Settings/Migrations.lua:207-208,215,405-408`); `Store.Load` reads `MigrationFailed.Touched` (`Settings/Store.lua:555`)
 - **Flags:** DUPLICATE (while migration 1 is failing or waiting, the same values sit in the old `KrowiAF_Options`, `KrowiAF_Filters` and `KrowiAF_SearchOptions`, which are kept: `Settings/Migrations.lua:216-228,255-261`; see SV-003, SV-005, SV-006) ; DUPLICATE (the search toggles are copied into every filter profile's `search` at migration, `Settings/Check.lua:94-101,145-147,187-188`, from one old `SearchOptions.profiles.Default`)
 - **Notes:**
-  - `"<name> - <realm>"` uses `GetRealmName()` (`Settings/Store.lua:542`, `Settings/Migrations.lua:387`), which is not the GUID key of SV-004 or SV-007. A renamed or transferred character loses its profile choice. Per code: `ProfileOf` lookup by the new name falls back to "Default" (`Settings/Store.lua:550`).
+  - `"<name> - <realm>"` uses `GetRealmName()` (`Settings/Store.lua:542`, `Settings/Migrations.lua:426`), which is not the GUID key of SV-004 or SV-007. A renamed or transferred character loses its profile choice. Per code: `ProfileOf` lookup by the new name falls back to "Default" (`Settings/Store.lua:550`).
   - The two profile systems are independent: a character has an options profile and a filter profile (`Settings/Store.lua:11,545-553`).
   - `Store.Load` creates the current profile's table every load, so an empty `Profiles.Default = {}` exists for every account (`Settings/Store.lua:551`).
   - An object is saved only if it was built this session (`Settings/Store.lua:361-364`). Its stored diff is replaced by `Diff(object, default)`, which can be nil and then removes the key (`:366`).
@@ -128,7 +128,7 @@
 
 ### SV-003 KrowiAF_Options
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; read only in `Settings/Migrations.lua:384-385,115` and `Settings/Check.lua:88,122`; assigned back at `Settings/Migrations.lua:397`
+- **Location:** `Krowi_AchievementFilter.toc:7`; read only in `Settings/Migrations.lua:422-423,115` and `Settings/Check.lua:88,122`; assigned back at `Settings/Migrations.lua:436`
 - **Clients:** Retail, Classic
 - **Shape:** the legacy AceDB options database, read only, from before the settings store; no current code writes it. The shape below is as the migration reads it.
   ```
@@ -143,8 +143,8 @@
   }
   ```
 - **Default:** nil on installs that never had it.
-- **Lifetime:** saved (`KrowiAF_Options`, account; per AceDB profile). Set to nil once migration 1 passes with clearing on (`Settings/Migrations.lua:130-131,251,197,397`).
-- **Writers:** `migrations.Load` reassigns it from `sv.Options`: unchanged, or nil after `Clear` (`Settings/Migrations.lua:397`). No other writer was found.
+- **Lifetime:** saved (`KrowiAF_Options`, account; per AceDB profile). Set to nil once migration 1 passes with clearing on (`Settings/Migrations.lua:130-131,251,197,436`).
+- **Writers:** `migrations.Load` reassigns it from `sv.Options`: unchanged, or nil after `Clear` (`Settings/Migrations.lua:436`). No other writer was found.
 - **Readers:** `ReadOld` copies `profiles` (`Settings/Migrations.lua:114-118`); `check.Old` reads `profileKeys` and walks the rest for unread leaves (`Settings/Check.lua:81-130`).
 - **Flags:** DUPLICATE (of SV-002 `Options` while migration 1 has not passed) ; LEAK (while migration 1 fails or waits, the table is kept but nothing reads it except the retry at the next addon version, `Settings/Migrations.lua:216-228`)
 - **Notes:**
@@ -154,94 +154,94 @@
 
 ### SV-004 KrowiAF_SavedData
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; first created at `Api/TabDataApi.lua:166` (during `KrowiAF.InjectTabDataDynamicOptions`, `Krowi_AchievementFilter.lua:32`) and `BrowsingHistory.lua:10`
-- **Clients:** Retail, Classic. `EventObservations` is written on Retail only (`Features/EventReminders/Data/EventObserver.lua:239`).
+- **Location:** `Krowi_AchievementFilter.toc:7`; first created at `Api/TabDataApi.lua:166` (during `KrowiAF.InjectTabDataDynamicOptions`, `Krowi_AchievementFilter.lua:32`) and `BrowsingHistory.lua:9`
+- **Clients:** Retail, Classic. `EventObservations` is written on Retail only (`Features/EventReminders/Data/EventObserver.lua:240`).
 - **Shape:** account-wide addon state. Per-character data inside it is keyed by player GUID (`CharacterList`).
   ```
   {
-    Tabs = { [i] = { AddonName = "Blizzard_AchievementUI", Name = "Achievements", BindingName = "TOGGLEACHIEVEMENT" } },  -- Api/TabDataApi.lua:31
-    TabKeys = { [i] = "Blizzard - Achievements" },       -- localised display text, parallel to Tabs (Api/TabDataApi.lua:32)
-    FirstTimeSetUp = { AchievementTabsSwitched = true, YBindingPending = true? },     -- Gui/Gui.lua:392-397,435
+    Tabs = { [i] = { AddonName = "Blizzard_AchievementUI", Name = "Achievements", BindingName = "TOGGLEACHIEVEMENT" } },  -- Api/TabDataApi.lua:33
+    TabKeys = { [i] = "Blizzard - Achievements" },       -- localised display text, parallel to Tabs (Api/TabDataApi.lua:34)
+    FirstTimeSetUp = { AchievementTabsSwitched = true, YBindingPending = true? },     -- Gui/Gui.lua:388-393,431
     RememberLastPosition = {
-      AchievementWindow = { X = 96, Y = -116, Point = nil },  -- Gui/Gui.lua:14-18; MovableFrames.lua:52-56 writes {X, Y, Point}
-      Calendar = { X = 150, Y = -80 },                       -- Gui/AchievementCalendar/Frame/FrameMixin.lua:275-279
-      TextFrame = { X = 0, Y = 0, Point = "CENTER" },        -- Gui/TextFrame/TextFrameMixin.lua:54-59
+      AchievementWindow = { X = 96, Y = -116, Point = nil },  -- Gui/Gui.lua:15-18; MovableFrames.lua:52-56 writes {X, Y, Point}
+      Calendar = { X = 150, Y = -80 },                       -- Gui/AchievementCalendar/Frame/FrameMixin.lua:275-278
+      TextFrame = { X = 0, Y = 0, Point = "CENTER" },        -- Gui/TextFrame/TextFrameMixin.lua:54-58
       DataManager = {...}                                    -- legacy, dropped by migration 2
     },
-    ExcludedAchievements = { [achievementId] = true }?,      -- nil when empty (Objects/Achievement.lua:145-149; Data/SpecialCategoryAchievements.lua:244-249)
+    ExcludedAchievements = { [achievementId] = true }?,      -- nil when empty (Objects/Achievement.lua:142-145; Data/SpecialCategoryAchievements.lua:244)
     CharacterList = {
       ["Player-1084-0A1B2C3D"] = {
         Name = "Krowi", Realm = "Frostmane",                 -- UnitFullName (Data/SavedData/CharacterData.lua:14-15)
         Class = "DRUID",                                     -- class file (CharacterData.lua:16)
         Faction = 1|2|nil,                                   -- KrowiAF.Enum.Faction (Alliance 1, Horde 2; Api/AchievementDataApi.lua:4-7); nil for Neutral
-        Points = 12345,                                      -- -1 new; reset to 0 and summed at each cache walk (Data/AchievementCache.lua:222-223,65-67)
-        Ignore = true?,                                      -- Features/DataManager/Characters.lua:103-121
+        Points = 12345,                                      -- -1 new; reset to 0 and summed at each cache walk (Data/AchievementCache.lua:241-242,84-86)
+        Ignore = true?,                                      -- Features/DataManager/Characters.lua:97-107
         ExcludeFromHeaderTooltip = true?, ExcludeFromEarnedByAchievementTooltip = true?, ExcludeFromMostProgressAchievementTooltip = true?  -- Characters.lua:12-16,89-98
       }
     },
-    ActiveEventPopUpsShown = { [eventId] = endTime|9999999999 },          -- Features/EventReminders/AlertSystem.lua:459,464-475,731,739
+    ActiveEventPopUpsShown = { [eventId] = endTime|9999999999 },          -- Features/EventReminders/AlertSystem.lua:469,474-485,741,749
     ActiveEventChatMessagesShown = { [eventId] = endTime|9999999999 },    -- AlertSystem.lua:491-504,732,745
     UpcomingCalendarEventPopUpsShown = { [eventId] = startTime },         -- AlertSystem.lua:540-551,761,771
     UpcomingCalendarEventChatMessagesShown = { [eventId] = startTime },   -- AlertSystem.lua:560-572,762,780
-    EventObservations = {                                                 -- Features/EventReminders/Data/EventObserver.lua:34-40,74-83
+    EventObservations = {                                                 -- Features/EventReminders/Data/EventObserver.lua:36-41,75-84
       [regionId] = { [familyKey] = { Seen = { {Start = epoch, Id = areaPoiId, Name = string?} },  -- max 64 (EventObserver.lua:15,181-185)
                                      Anchor = epoch?, RotationAnchor = epoch?, Definition = any? } }   -- EventObserver.lua:146
     },
-    AchievementPopouts = { [achievementId] = { Point, RelativePoint, X, Y, Width?, SnappedParentId? } },  -- Features/PopOut/AchievementPopout.lua:62-65,127-131,184-193,233-245
+    AchievementPopouts = { [achievementId] = { Point, RelativePoint, X, Y, Width?, SnappedParentId? } },  -- Features/PopOut/AchievementPopout.lua:24-26,88-92,146-155,193-205
     LastPopoutPosition = { Point, RelativePoint, X, Y, AchievementId },   -- AchievementPopout.lua:253-259
     PopoutLifecycleLog = { "YYYY-MM-DD HH:MM:SS <event> <state>" },       -- max 40 (AchievementPopout.lua:26-37)
     PopoutHideDebug = { [achievementId] = "<debugstack>" },               -- AchievementPopout.lua:220-222
-    OptionsWindow = {                                                     -- Options/Window/Window.lua:15-20
-      Seen = { [sectionId] = "107.1" },                                   -- Options/Window/Window.lua:123
+    OptionsWindow = {                                                     -- Options/Window/Window.lua:15-19
+      Seen = { [sectionId] = "107.1" },                                   -- Options/Window/Window.lua:122
       LastSection = "general",                                            -- Libs/Krowi_Options/WindowPage.lua:155
       Window = { Point = {p, rp, x, y}, Size = {w, h}, PaneCollapsed, SearchAll, SearchBroad, WideView, Changed = time() }  -- Libs/Krowi_Options/Krowi_Options.lua:66-71,229-287
     },
     -- legacy keys only migration 1 touches:
     Build, Version, Fixes = { MergeLegionAssaultToggles = true }, Verifications = { AchievementsData = true },   -- Settings/Migrations.lua:90-104,130-134,211
     AlertSystem, CalendarEventsCache, CalendarEventsCacheTest, DFHashVerify, VerifyHash, ElvUISkin, GW2_UISkin,
-    FeaturesTutorial, WatchedAchievements, ActiveEvents, DebugTable, BrowsingHistory                             -- Settings/Migrations.lua:69-78; BrowsingHistory.lua:11
+    FeaturesTutorial, WatchedAchievements, ActiveEvents, DebugTable, BrowsingHistory                             -- Settings/Migrations.lua:69-78; BrowsingHistory.lua:9
   }
   ```
-- **Default:** nil on first install; `{}` with `TabKeys = {}` and `Tabs = {}` at `ADDON_LOADED` (`Api/TabDataApi.lua:166-168`); `CharacterList = {}` at the saved-data load (`Data/SavedData/CharacterData.lua:6-8`, `Krowi_AchievementFilter.lua:41`). Every other key is created by its first writer.
+- **Default:** nil on first install; `{}` with `TabKeys = {}` and `Tabs = {}` at `ADDON_LOADED` (`Api/TabDataApi.lua:166`); `CharacterList = {}` at the saved-data load (`Data/SavedData/CharacterData.lua:6-8`, `Krowi_AchievementFilter.lua:40`). Every other key is created by its first writer.
 - **Lifetime:** saved (`KrowiAF_SavedData`, account; `CharacterList` per GUID; `EventObservations` per region; `RememberLastPosition`, `AchievementPopouts` and `OptionsWindow` account-wide)
 - **Writers:**
-  - `RegisterTabDataOptions` and `GetIndexOrInsertTab` (`Api/TabDataApi.lua:23-36,160-183`)
-  - `AssignProperTabsOrder` (`Gui/Gui.lua:337-345`), `TabsOrderGetActiveKeys` (`Gui/Gui.lua:385-402`), `MoveYToMicroButtonTab` (`Gui/Gui.lua:423-436`), `ResetAchievementWindowPosition` (`Gui/Gui.lua:13-20`), `SetFrameToLastPosition` (`Gui/Gui.lua:448`)
-  - `MakeMovable` OnMouseUp (`Gui/MovableFrames.lua:45-58`); `ResetPosition` of the calendar (`Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`) and the text frame (`Gui/TextFrame/TextFrameMixin.lua:53-61`)
-  - `achievement:Exclude` and `Include` (`Objects/Achievement.lua:137-149`); the Excluded clean-ups (`Data/SpecialCategories.lua:15`, `Data/SpecialCategoryAchievements.lua:248`, `Options/Layout.lua:207,217`)
-  - `CharacterData.Load`, `Upsert`, `AddPoints` and `Delete` (`Data/SavedData/CharacterData.lua:6-28`); `BuildCacheAsync` (`Data/AchievementCache.lua:222-223`)
-  - Data Manager: `SetShown` and `SetIgnored` (`Features/DataManager/Characters.lua:89-122`), `ImportCharacter` (`Features/DataManager/Transfer.lua:109-116`)
-  - Event reminders (`Features/EventReminders/AlertSystem.lua:464-475,491-504,540-551,560-572,626-639,731-747,761-783`); `EventObserver` (`Features/EventReminders/Data/EventObserver.lua:34-40,74-83,146,176-185`)
-  - Pop Out (`Features/PopOut/AchievementPopout.lua:26-37,62-65,127-131,184-193,220-259,297-316`)
-  - Options window `Saved` (`Options/Window/Window.lua:15-20,123`), Krowi_Options `SetShared` and `WriteShared` (`Libs/Krowi_Options/Krowi_Options.lua:271-287`), `LastSection` (`Libs/Krowi_Options/WindowPage.lua:155`)
-  - `BrowsingHistory:Load` (`BrowsingHistory.lua:10-11`)
+  - `RegisterTabDataOptions` and `GetIndexOrInsertTab` (`Api/TabDataApi.lua:24-38,162-180`)
+  - `AssignProperTabsOrder` (`Gui/Gui.lua:337-340`), `TabsOrderGetActiveKeys` (`Gui/Gui.lua:381-398`), `MoveYToMicroButtonTab` (`Gui/Gui.lua:419-432`), `ResetAchievementWindowPosition` (`Gui/Gui.lua:14-20`), `SetFrameToLastPosition` (`Gui/Gui.lua:444`)
+  - `MakeMovable` OnMouseUp (`Gui/MovableFrames.lua:45-57`); `ResetPosition` of the calendar (`Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`) and the text frame (`Gui/TextFrame/TextFrameMixin.lua:53-60`)
+  - `achievement:Exclude` and `Include` (`Objects/Achievement.lua:137-145`); the Excluded clean-ups (`Data/SpecialCategories.lua:17`, `Data/SpecialCategoryAchievements.lua:244`, `Options/Layout.lua:207,218`)
+  - `CharacterData.Load`, `Upsert`, `AddPoints` and `Delete` (`Data/SavedData/CharacterData.lua:6-28`); `BuildCacheAsync` (`Data/AchievementCache.lua:241-242`)
+  - Data Manager: `SetShown` and `SetIgnored` (`Features/DataManager/Characters.lua:90-108`), `ImportCharacter` (`Features/DataManager/Transfer.lua:125-126`)
+  - Event reminders (`Features/EventReminders/AlertSystem.lua:474-485,501-514,550-561,570-582,636-649,741-757,771-793`); `EventObserver` (`Features/EventReminders/Data/EventObserver.lua:36-41,75-84,147,177-186`)
+  - Pop Out (`Features/PopOut/AchievementPopout.lua:10,24-26,88-92,146-155,182-219,256-275`)
+  - Options window `Saved` (`Options/Window/Window.lua:15-19,122`), Krowi_Options `SetShared` and `WriteShared` (`Libs/Krowi_Options/Krowi_Options.lua:271-287`), `LastSection` (`Libs/Krowi_Options/WindowPage.lua:155`)
+  - `BrowsingHistory:Load` (`BrowsingHistory.lua:9`)
   - Migrations 1 and 2 (`Settings/Migrations.lua:74-107,130-135,286-290`)
 - **Readers:**
-  - Tabs and TabKeys: `Api/API.lua:44`, `Api/TabDataApi.lua:25,90,104`, `Globals.lua:291-298`, `Gui/Gui.lua:364-371,387,401,409`, `Icon.lua:20`, `Options/General.lua:50`, `Options/Layout.lua:1065-1066`, `Options/Window/Help/ShowMe.lua:177`, `Options/Window/Source.lua:405`, `Tests/Timeline.lua:1044`
-  - FirstTimeSetUp: `Gui/Gui.lua:394,407,424-425`
-  - RememberLastPosition: `Gui/Gui.lua:449-456`
-  - ExcludedAchievements: `Data/SpecialCategories.lua:26`, `Data/SpecialCategoryAchievements.lua:244-245`, `Options/Layout.lua:210-211`, `Objects/Achievement.lua:139`
-  - CharacterList: `Data/AchievementCache.lua:72`, `Data/SavedData/AchievementData.lua:71,79`, `Features/DataManager/Characters.lua:51,90,104`, `Features/DataManager/Options.lua:63-65`, `Features/DataManager/Transfer.lua:37,104,205`, `Gui/AchievementTooltip/BlizzardDefault.lua:50,55`, `Gui/AchievementTooltip/MostProgress.lua:90,125`, `Gui/WindowFrames/AchievementFrameHeader.lua:36,233`
-  - Event reminders: `Features/EventReminders/AlertSystem.lua:464-472,491-492,540,560`
-  - EventObservations: `Features/EventReminders/Data/EventObserver.lua:229-235,299-301`
-  - Pop Out: `Features/PopOut/AchievementPopout.lua:10,127,142,155,200,273-326`
-  - OptionsWindow: `Options/Window/Window.lua:37,51`, `Libs/Krowi_Options/Krowi_Options.lua:229-238,258-268`
+  - Tabs and TabKeys: `Api/API.lua:44`, `Api/TabDataApi.lua:26,92,106`, `Globals.lua:293-300`, `Gui/Gui.lua:359-367,383,397,405`, `Icon.lua:20`, `Options/General.lua:50`, `Options/Layout.lua:1066-1067`, `Options/Window/Help/ShowMe.lua:177`, `Options/Window/Source.lua:405`, `Tests/Timeline.lua:1065`
+  - FirstTimeSetUp: `Gui/Gui.lua:390,403,420-421`
+  - RememberLastPosition: `Gui/Gui.lua:445-451`
+  - ExcludedAchievements: `Data/SpecialCategories.lua:29`, `Data/SpecialCategoryAchievements.lua:244`, `Options/Layout.lua:210-211`, `Objects/Achievement.lua:139`
+  - CharacterList: `Data/AchievementCache.lua:91`, `Data/SavedData/AchievementData.lua:71,79`, `Features/DataManager/Characters.lua:52,91,98`, `Features/DataManager/Options.lua:63-65`, `Features/DataManager/Transfer.lua:53,120,214`, `Gui/AchievementTooltip/BlizzardDefault.lua:51,56`, `Gui/AchievementTooltip/MostProgress.lua:96,135`, `Gui/WindowFrames/AchievementFrameHeader.lua:37,234`
+  - Event reminders: `Features/EventReminders/AlertSystem.lua:474-482,501-502,550,570`
+  - EventObservations: `Features/EventReminders/Data/EventObserver.lua:230-236,300-302`
+  - Pop Out: `Features/PopOut/AchievementPopout.lua:10,88,103,117,162,232-285`
+  - OptionsWindow: `Options/Window/Window.lua:36,50`, `Libs/Krowi_Options/Krowi_Options.lua:229-238,258-268`
   - Migration 1 (`Settings/Migrations.lua:75-106,210-211`)
-- **Flags:** LEAK (session state saved: the four event `*Shown` tables are replaced with `{}` at every login or reload once the reminders' delay has passed, `Features/EventReminders/EventReminders.lua:26-45`, `AlertSystem.lua:731-732,761-762`; their saved copies are read across sessions only in the cases in Notes) ; LEAK (saved, never read: `PopoutHideDebug`, with no cap and no reader, `Features/PopOut/AchievementPopout.lua:221-222`) ; LEAK (saved, never read in game: `PopoutLifecycleLog`, whose comment calls it a forensic log, `AchievementPopout.lua:7-8`) ; LEAK (`RememberLastPosition.TextFrame` only ever holds the reset constant, because the text frame has no `window.rememberPosition.textFrame` setting and so its drag never saves, `Gui/MovableFrames.lua:47-50`, `Gui/TextFrame/TextFrameMixin.lua:16,53-61`) ; LEAK (`Tabs` and `TabKeys` rows of addons no longer loaded stay when the current options profile has no saved `tabs.order` entry for them; see Notes) ; DUPLICATE (of `Tabs[i]`: `TabKeys[i]` is its display string, `Api/TabDataApi.lua:31-33`) ; DUPLICATE (of SV-002 `ProfileOf` keys: character identity is stored here by GUID with `Name` and `Realm`, and there as `"<name> - <realm>"`, `Settings/Store.lua:542`) ; UNCLEAR (Hypothesis: `Tabs[i].BindingName` is a cache of the tab's registration data; it is read only for the Y-key move, `Gui/Gui.lua:409`, and never updated after insert, `Api/TabDataApi.lua:30-34`)
+- **Flags:** LEAK (session state saved: the four event `*Shown` tables are replaced with `{}` at every login or reload once the reminders' delay has passed, `Features/EventReminders/EventReminders.lua:26-45`, `AlertSystem.lua:731-732,761-762`; their saved copies are read across sessions only in the cases in Notes) ; LEAK (saved, never read: `PopoutHideDebug`, with no cap and no reader, `Features/PopOut/AchievementPopout.lua:182`) ; LEAK (saved, never read in game: `PopoutLifecycleLog`, whose comment calls it a forensic log, `AchievementPopout.lua:7-8`) ; LEAK (`RememberLastPosition.TextFrame` only ever holds the reset constant, because the text frame has no `window.rememberPosition.textFrame` setting and so its drag never saves, `Gui/MovableFrames.lua:47-50`, `Gui/TextFrame/TextFrameMixin.lua:16,53-60`) ; LEAK (`Tabs` and `TabKeys` rows of addons no longer loaded stay when the current options profile has no saved `tabs.order` entry for them; see Notes) ; DUPLICATE (of `Tabs[i]`: `TabKeys[i]` is its display string, `Api/TabDataApi.lua:33-35`) ; DUPLICATE (of SV-002 `ProfileOf` keys: character identity is stored here by GUID with `Name` and `Realm`, and there as `"<name> - <realm>"`, `Settings/Store.lua:542`) ; UNCLEAR (Hypothesis: `Tabs[i].BindingName` is a cache of the tab's registration data; it is read only for the Y-key move, `Gui/Gui.lua:405`, and never updated after insert, `Api/TabDataApi.lua:32-36`)
 - **Notes:**
   - **Event `*Shown` tables, cross-session reads.** These four keys are created only in `ShowActiveEventsOnPlayerEnteringWorld` and `ShowUpcomingCalendarEventsOnPlayerEnteringWorld`. Those run on login or reload after `eventReminders.onLoginDelay` or `onLoginUpcomingDelay`, and only with the reminders (and, for upcoming, the upcoming toggle) on (`Features/EventReminders/EventReminders.lua:34-45`, `AlertSystem.lua:726-732,756-762`). The refresh ticker reads them through `ShowActiveEvents`, `ShowUpcomingCalendarEvents` and `ForgetEndedReminders` (`AlertSystem.lua:663-688`). Besides the login path, the side buttons start that ticker whenever their anchor window (the achievement window or the world map) shows (`Features/EventReminders/SideButtonSystem.lua:107-113,145-149`, `AlertSystem.lua:698-712`). Per code, a ticker that runs before the login reset reads the previous session's saved tables, or indexes nil when they never existed. The same holds when the upcoming toggle is turned on mid-session (`AlertSystem.lua:540,578`). Neither path was tested.
-  - **Tab rows outlive their addon.** `AssignProperTabsOrder` walks only the addons that `addon.Settings.Entries("tabs.order")` lists. That is every default registered this session plus every saved entry of the current options profile (`Gui/Gui.lua:328`, `Settings/Store.lua:305-317`). A tab addon not loaded this session has no registered default, so its `Tabs` and `TabKeys` rows are removed only when the current profile saved a non-default order for it (`Gui/Gui.lua:337-345`). `tremove` shifts every later index. The index-valued settings `window.microButtonTab` and `window.tabPriority.tab` (`Settings/Declarations.lua:104,111`) and other profiles' `tabs.order` entries are not shifted with it. `Globals.lua:291-297` repairs only `microButtonTab > #Tabs`.
-  - `TabKeys` texts are localised once, when the tab is first inserted (`Api/TabDataApi.lua:32`), and are never refreshed.
-  - **Name and realm from a GUID.** Migration 1 and the Data Manager import fill a missing `Name` and `Realm` from the GUID. For `"Player-<server id>-<hex id>"`, the captures are `"Player"`, `<server id>` and `<hex id>`. `Realm` therefore becomes the numeric server id and `Name` the hex player id, not the real names (`Settings/Migrations.lua:83-85`, `Features/DataManager/Transfer.lua:113-115`).
+  - **Tab rows outlive their addon.** `AssignProperTabsOrder` walks only the addons that `addon.Settings.Entries("tabs.order")` lists. That is every default registered this session plus every saved entry of the current options profile (`Gui/Gui.lua:328`, `Settings/Store.lua:305-317`). A tab addon not loaded this session has no registered default, so its `Tabs` and `TabKeys` rows are removed only when the current profile saved a non-default order for it (`Gui/Gui.lua:337-340`). `tremove` shifts every later index. The index-valued settings `window.microButtonTab` and `window.tabPriority.tab` (`Settings/Declarations.lua:104,111`) and other profiles' `tabs.order` entries are not shifted with it. `Globals.lua:293-299` repairs only `microButtonTab > #Tabs`.
+  - `TabKeys` texts are localised once, when the tab is first inserted (`Api/TabDataApi.lua:34`), and are never refreshed.
+  - **Name and realm from a GUID.** Migration 1 and the Data Manager import fill a missing `Name` and `Realm` from the GUID. For `"Player-<server id>-<hex id>"`, the captures are `"Player"`, `<server id>` and `<hex id>`. `Realm` therefore becomes the numeric server id and `Name` the hex player id, not the real names (`Settings/Migrations.lua:83-85`, `Features/DataManager/Transfer.lua:126`).
   - `CharacterList[guid].Realm` comes from `UnitFullName` (`Data/SavedData/CharacterData.lua:15`) and `ProfileOf` keys from `GetRealmName` (`Settings/Store.lua:542`). Whether the two spell a realm differently (spaces) is not verified here.
-  - The Pop Out tables are account-wide, but `popOut.persistAcrossSessions`, `popOut.rememberSize` and `popOut.rememberLastPosition` are profile settings (`Features/PopOut/AchievementPopout.lua:50-60`). Saved pop-outs reopen on any character whose profile has persistence on (`AchievementPopout.lua:267-292`).
-  - `RememberLastPosition` is account-wide while its toggles are per options profile, as the code's own comment says (`Options/Layout.lua:342-345`). `SetFrameToLastPosition` uses the saved place whether the toggle is on or not (`Gui/Gui.lua:443-457`).
-  - `MapVerifier` calls `SetFrameToLastPosition(self, "MapVerifier")` (`Gui/MapVerifier/MapVerifierMixin.lua:1257`), but no writer of `RememberLastPosition.MapVerifier` was found. Its `ResetPosition` writes nothing (`MapVerifierMixin.lua:1267-1270`).
+  - The Pop Out tables are account-wide, but `popOut.persistAcrossSessions`, `popOut.rememberSize` and `popOut.rememberLastPosition` are profile settings (`Features/PopOut/AchievementPopout.lua:12-22`). Saved pop-outs reopen on any character whose profile has persistence on (`AchievementPopout.lua:267-292`).
+  - `RememberLastPosition` is account-wide while its toggles are per options profile, as the code's own comment says (`Options/Layout.lua:343-346`). `SetFrameToLastPosition` uses the saved place whether the toggle is on or not (`Gui/Gui.lua:439-452`).
+  - `MapVerifier` calls `SetFrameToLastPosition(self, "MapVerifier")` (`Gui/MapVerifier/MapVerifierMixin.lua:1256`), but no writer of `RememberLastPosition.MapVerifier` was found. Its `ResetPosition` writes nothing (`MapVerifierMixin.lua:1267-1270`).
   - `KrowiAF_SavedData.OptionsWindow.Window` is written whole into every Krowi addon's own table on each change; the newest `Changed` wins (`Libs/Krowi_Options/Krowi_Options.lua:255-287`). It is a DUPLICATE across addons by design.
 
 ### SV-005 KrowiAF_Filters
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; read only at `Settings/Migrations.lua:384-385` and `Settings/Check.lua:89-90,123`; assigned back at `Settings/Migrations.lua:397`
+- **Location:** `Krowi_AchievementFilter.toc:7`; read only at `Settings/Migrations.lua:422-423` and `Settings/Check.lua:89-90,123`; assigned back at `Settings/Migrations.lua:436`
 - **Clients:** Retail, Classic
 - **Shape:** the legacy AceDB filters database, read only.
   ```
@@ -252,14 +252,14 @@
   ```
 - **Default:** nil on installs that never had it.
 - **Lifetime:** saved (`KrowiAF_Filters`, account; per AceDB profile). Nil once migration 1 passes with clearing on (`Settings/Migrations.lua:131`).
-- **Writers:** `migrations.Load` reassigns it (`Settings/Migrations.lua:397`).
+- **Writers:** `migrations.Load` reassigns it (`Settings/Migrations.lua:436`).
 - **Readers:** `check.Old` and `check.Records`. Each profile's leaves move verbatim under `Filters.Profiles[name].filters.<old path>` (`Settings/Check.lua:89-90,140-144,187-188`).
 - **Flags:** DUPLICATE (of SV-002 `Filters.Profiles[*].filters` while migration 1 has not passed) ; LEAK (the working flags `Ignore` and `Refresh` were written onto the live tables and saved, `Settings/Migrations.lua:294-298`; migration 3 drops them from the new store, not from this table)
 - **Notes:** A filter-profile choice of `"Default"` is not written to `ProfileOf` (`Settings/Check.lua:204`).
 
 ### SV-006 KrowiAF_SearchOptions
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; read only at `Settings/Check.lua:91,124-129`; assigned back at `Settings/Migrations.lua:397`
+- **Location:** `Krowi_AchievementFilter.toc:7`; read only at `Settings/Check.lua:91,124-129`; assigned back at `Settings/Migrations.lua:436`
 - **Clients:** Retail, Classic
 - **Shape:** the legacy AceDB search toggles, read only.
   ```
@@ -268,7 +268,7 @@
   ```
 - **Default:** nil on installs that never had it.
 - **Lifetime:** saved (`KrowiAF_SearchOptions`, account). Only `profiles.Default` is read (`Settings/Check.lua:91`). Nil once migration 1 passes (`Settings/Migrations.lua:131`).
-- **Writers:** `migrations.Load` (`Settings/Migrations.lua:397`)
+- **Writers:** `migrations.Load` (`Settings/Migrations.lua:436`)
 - **Readers:** `check.Old` and `check.Records` copy `profiles.Default`'s leaves into every old filter profile, or into "Default" when there is none (`Settings/Check.lua:94-101,145-147`).
 - **Flags:** DUPLICATE (of SV-002 `Filters.Profiles[*].search` while migration 1 has not passed)
 - **Notes:**
@@ -289,40 +289,40 @@
       }
     },
     NotCompleted = {
-      [5313] = { ["Player-..."] = { [criteriaIndex] = number|boolean } }   -- quantity when reqQuantity > 1, else completed flag (Data/AchievementCache.lua:39-42)
+      [5313] = { ["Player-..."] = { [criteriaIndex] = number|boolean } }   -- quantity when reqQuantity > 1, else completed flag (Data/AchievementCache.lua:58-61)
     },
     LastCompleted = { ["Player-..."] = { achievementId, ... } },           -- at most summary.numAchievements (Data/SavedData/AchievementData.lua:150-193)
     Watched = { [achievementId] = { AccountWide = true?, ["Player-..."] = true? } }   -- Data/SavedData/AchievementData.lua:225-253
   }
   ```
-- **Default:** `{Completed={}, NotCompleted={}, LastCompleted={}, Watched={}}` (`Data/SavedData/AchievementData.lua:19-23`), at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:41`)
-- **Lifetime:** saved (`KrowiAF_Achievements`, account; character parts keyed by GUID). The logged-in character's parts are rewritten on every cache walk: the login load and re-walks from the Data Manager (`Data/AchievementCache.lua:202-239`, `Features/DataManager/Characters.lua:118-121`), and per earn (`Data/AchievementCache.lua:267-275`).
+- **Default:** `{Completed={}, NotCompleted={}, LastCompleted={}, Watched={}}` (`Data/SavedData/AchievementData.lua:19-23`), at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:40`)
+- **Lifetime:** saved (`KrowiAF_Achievements`, account; character parts keyed by GUID). The logged-in character's parts are rewritten on every cache walk: the login load and re-walks from the Data Manager (`Data/AchievementCache.lua:221-258`, `Features/DataManager/Characters.lua:104-107`), and per earn (`Data/AchievementCache.lua:286-294`).
 - **Writers:**
-  - `SetEarnedBy`, `SetNotEarnedBy` and `SetCriteriaProgress` (`Data/SavedData/AchievementData.lua:56-83`), called from `Data/AchievementCache.lua:38-41,64` and `Features/DataManager/Transfer.lua:123-134`
-  - `ClearCompletedForCharacter`, `ClearNotCompletedForCharacter` and `DeleteForCharacter` (`Data/SavedData/AchievementData.lua:128-148`), from `Features/DataManager/Characters.lua:111,135`
+  - `SetEarnedBy`, `SetNotEarnedBy` and `SetCriteriaProgress` (`Data/SavedData/AchievementData.lua:56-83`), called from `Data/AchievementCache.lua:57-60,83` and `Features/DataManager/Transfer.lua:132-143`
+  - `ClearCompletedForCharacter`, `ClearNotCompletedForCharacter` and `DeleteForCharacter` (`Data/SavedData/AchievementData.lua:128-148`), from `Features/DataManager/Characters.lua:101,120`
   - `RefreshLastCompleted` (`Data/SavedData/AchievementData.lua:185-193`), from `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:346`
   - `SetWatched` and `CopyAccountWideToCharacter` (`Data/SavedData/AchievementData.lua:214-253`); the Watched clean-up in `LoadAchievements` (`Data/SavedData/AchievementData.lua:261-281`)
   - Migration 1 (`Settings/Migrations.lua:90-106`)
 - **Readers:**
   - `IsEarnedByCharacter`, `GetEarnedByCharacter` and `GetEarnedByCharacterWithinDateRange` (`Data/SavedData/AchievementData.lua:89-126`)
-  - `GatherCharacter` (`Features/DataManager/Transfer.lua:14-41`)
-  - `Gui/AchievementTooltip/MostProgress.lua:22-25,42-45`, `Gui/AchievementTooltip/OtherFaction.lua:16`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:342,353`
+  - `GatherCharacter` (`Features/DataManager/Transfer.lua:17-57`)
+  - `Gui/AchievementTooltip/MostProgress.lua:26,47-48`, `Gui/AchievementTooltip/OtherFaction.lua:17`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:342,353`
   - `LoadWatchedAchievements` and `ReloadWatchedAchievements` (`Data/SavedData/AchievementData.lua:283-303`)
-- **Flags:** LEAK (session cache saved: `LastCompleted` is rebuilt before its first use in each session, because `buildAtLeastOnce` starts nil, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-348`; entries of other characters are never read) ; LEAK (stale data: `Watched` flags keyed by a deleted character's GUID stay, because `DeleteForCharacter` does not touch `Watched`, `Data/SavedData/AchievementData.lua:144-148`) ; UNCLEAR (Hypothesis: older versions wrote `Completed[id].IsAccountWide`. `IsEarnedByCharacter` reads it, `Data/SavedData/AchievementData.lua:95`, and no writer on a saved record was found, so for an account-wide achievement the function returns `false`, such a record having no `EarnedBy`, `Data/SavedData/AchievementData.lua:60-62,99`. The Earned By tooltip handles account-wide achievements before calling it, `Gui/AchievementTooltip/BlizzardDefault.lua:64-71`) ; DUPLICATE (of the earliest `EarnedBy` date: for non-account-wide achievements `FirstCompletedOn` equals it, `Data/SavedData/AchievementData.lua:37-43,59`)
+- **Flags:** LEAK (session cache saved: `LastCompleted` is rebuilt before its first use in each session, because `buildAtLeastOnce` starts nil, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-348`; entries of other characters are never read) ; LEAK (stale data: `Watched` flags keyed by a deleted character's GUID stay, because `DeleteForCharacter` does not touch `Watched`, `Data/SavedData/AchievementData.lua:144-148`) ; UNCLEAR (Hypothesis: older versions wrote `Completed[id].IsAccountWide`. `IsEarnedByCharacter` reads it, `Data/SavedData/AchievementData.lua:95`, and no writer on a saved record was found, so for an account-wide achievement the function returns `false`, such a record having no `EarnedBy`, `Data/SavedData/AchievementData.lua:60-62,99`. The Earned By tooltip handles account-wide achievements before calling it, `Gui/AchievementTooltip/BlizzardDefault.lua:65-72`) ; DUPLICATE (of the earliest `EarnedBy` date: for non-account-wide achievements `FirstCompletedOn` equals it, `Data/SavedData/AchievementData.lua:37-43,59`)
 - **Notes:**
-  - An ignored character keeps its `Completed` dates and points; only its progress is deleted (`Features/DataManager/Characters.lua:100-112`).
+  - An ignored character keeps its `Completed` dates and points; only its progress is deleted (`Features/DataManager/Characters.lua:94-102`).
   - `NotCompleted[id][guid]` is reset to `{}` and refilled at every walk (`Data/SavedData/AchievementData.lua:74-75`). It is not written for ignored characters or account-wide achievements (`Data/SavedData/AchievementData.lua:71,79`).
   - On Retail, migration 1 strips account-wide ids from the `NotCompleted` records once (`Settings/Migrations.lua:89-106`); Classic keeps them.
-  - `GetEarnedByCharacter` returns every completed achievement, including ones only other characters earned, dated with `FirstCompletedOn` (`Data/SavedData/AchievementData.lua:102-111`). The summary's last-completed list and the calendar read it (`Data/SavedData/AchievementData.lua:172-183`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:464`).
+  - `GetEarnedByCharacter` returns every completed achievement, including ones only other characters earned, dated with `FirstCompletedOn` (`Data/SavedData/AchievementData.lua:102-111`). The summary's last-completed list and the calendar read it (`Data/SavedData/AchievementData.lua:172-183`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:463`).
   - `CopyAccountWideToCharacter` adds the current GUID to every `Watched` id, including ids only another character watched (`Data/SavedData/AchievementData.lua:219-221`).
   - **Watch list visibility.** Which list shows depends on the profile setting `categories.watchList.characterSpecific` (`Data/SavedData/AchievementData.lua:233-237,268-276`), so switching options profile changes the shown Watch List.
-  - **Watched clean-up timing.** `LoadAchievements` deletes any watched id not in `addon.Data.Achievements` when it runs (`Data/SavedData/AchievementData.lua:277-279`). Whether ids the cache adds later as uncategorized (`Data/AchievementCache.lua:57-60`) are present then was not verified.
-  - **Import dates.** Import writes earn dates with `wasEarnedByMe = true`; the account-wide flag comes from the importing client (`Features/DataManager/Transfer.lua:119-127`).
+  - **Watched clean-up timing.** `LoadAchievements` deletes any watched id not in `addon.Data.Achievements` when it runs (`Data/SavedData/AchievementData.lua:277-279`). Whether ids the cache adds later as uncategorized (`Data/AchievementCache.lua:76-79`) are present then was not verified.
+  - **Import dates.** Import writes earn dates with `wasEarnedByMe = true`; the account-wide flag comes from the importing client (`Features/DataManager/Transfer.lua:128-136`).
 - **See also:** DATA-042
 
 ### SV-008 KrowiAF_MapVerifier
 - **Category:** PERSISTED
-- **Location:** `Krowi_AchievementFilter.toc:7`; created at `Gui/MapVerifier/MapVerifierMixin.lua:77-90`
+- **Location:** `Krowi_AchievementFilter.toc:7`; created at `Gui/MapVerifier/MapVerifierMixin.lua:77-89`
 - **Clients:** Retail, Classic (`Gui/FilesModern.xml:17`, `Gui/FilesClassic.xml:16`)
 - **Shape:** a debug-only maintainer tool's state (it opens only in debug mode, `MapVerifierMixin.lua:1274-1281`).
   ```
@@ -350,13 +350,13 @@
 - **Writers:** not found (outside the declaration)
 - **Readers:** `Settings/Migrations.lua:216,249,251,252`
 - **Flags:** none
-- **Notes:** With it false, migration 1 runs every load without setting `Version` or clearing the old tables, and no later migration runs (`Settings/Migrations.lua:16-19,357`).
+- **Notes:** With it false, migration 1 runs every load without setting `Version` or clearing the old tables, and no later migration runs (`Settings/Migrations.lua:16-19,395`).
 
 ### SV-010 migrations.Log
 - **Category:** RUNTIME
 - **Location:** `Settings/Migrations.lua:22,25-27`
 - **Clients:** Retail, Classic
-- **Shape:** an array of text lines, e.g. `"migration 2: the Data Manager window's saved values dropped (0)"` (`Settings/Migrations.lua:349`).
+- **Shape:** an array of text lines, e.g. `"migration 2: the Data Manager window's saved values dropped (0)"` (`Settings/Migrations.lua:387`).
 - **Default:** `{}` (`Settings/Migrations.lua:22`)
 - **Lifetime:** session
 - **Writers:** `Log` (`Settings/Migrations.lua:25-27`), from `:105,138,160-163,192,213,219,226,241,252,259,344,349`
@@ -371,8 +371,8 @@
 - **Shape:** nil, or a reference to `KrowiAF_Settings.MigrationFailed` (SV-002) when migration 1 failed or waits.
 - **Default:** nil (`Settings/Migrations.lua:23`)
 - **Lifetime:** session
-- **Writers:** `Settings/Migrations.lua:201,218,225,240,258`. A failure of migration 2 or 3 does not set it (`Settings/Migrations.lua:335-338`).
-- **Readers:** `LoadPlayerLogin` prints the "Settings Move Failed" line once per session (`Krowi_AchievementFilter.lua:79-82`)
+- **Writers:** `Settings/Migrations.lua:201,218,225,240,258`. A failure of migration 2 or 3 does not set it (`Settings/Migrations.lua:369-373`).
+- **Readers:** `LoadPlayerLogin` prints the "Settings Move Failed" line once per session (`Krowi_AchievementFilter.lua:81-84`)
 - **Flags:** none
 - **Notes:** none
 
@@ -426,7 +426,7 @@
 
 ### SV-016 migrations.Steps
 - **Category:** STATIC
-- **Location:** `Settings/Migrations.lua:329-333`
+- **Location:** `Settings/Migrations.lua:360-365`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -437,13 +437,13 @@
 - **Default:** as above
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `migrations.Run` (`Settings/Migrations.lua:362-377`)
+- **Readers:** `migrations.Run` (`Settings/Migrations.lua:400-415`)
 - **Flags:** none
-- **Notes:** Entry n sets `Version` n. Only entry 1 may be `Own` (`Settings/Migrations.lua:326-328`).
+- **Notes:** Entry n sets `Version` n. Only entry 1 may be `Own` (`Settings/Migrations.lua:357-359`).
 
 ### SV-017 context (migrations.Load)
 - **Category:** RUNTIME
-- **Location:** `Settings/Migrations.lua:386-394`
+- **Location:** `Settings/Migrations.lua:425-433`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -452,9 +452,9 @@
   ```
 - **Default:** built at each call of `migrations.Load` (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:24`)
 - **Lifetime:** session (local to one call)
-- **Writers:** `migrations.Load` (`Settings/Migrations.lua:386-394`); `Retry` wraps it with the first run's character (`Settings/Migrations.lua:170`)
+- **Writers:** `migrations.Load` (`Settings/Migrations.lua:425-433`); `Retry` wraps it with the first run's character (`Settings/Migrations.lua:170`)
 - **Readers:**
-  - `RunFirst`, `SavedDataSteps` and `Retry` (`Settings/Migrations.lua:91-98,206-261,168-203`); `RunStep` (`Settings/Migrations.lua:343`)
+  - `RunFirst`, `SavedDataSteps` and `Retry` (`Settings/Migrations.lua:91-98,206-261,168-203`); `RunStep` (`Settings/Migrations.lua:378`)
   - `check.Old` reads `Character` (`Settings/Check.lua:93`)
 - **Flags:** none
 - **Notes:** Calls `UnitName`, `GetRealmName` and `addon.GetAchievementInfo` at `ADDON_LOADED`. For an id the game does not know, `addon.GetAchievementInfo` returns flags `0` (`Globals.lua:109-114`), so `IsAccountWide` returns false and does not raise.
@@ -467,7 +467,7 @@
 - **Default:** as in the file
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `check.Home` (`Settings/Check.lua:29`); `RestoreOptions` maps an old picture-run key `"Achievements.<key>"` (`Tests/Pictures.lua:852-854`)
+- **Readers:** `check.Home` (`Settings/Check.lua:29`); `RestoreOptions` maps an old picture-run key `"Achievements.<key>"` (`Tests/Pictures.lua:853-855`)
 - **Flags:** none
 - **Notes:** `"DataManager.MouseWheelPanScalar"` and `"Window.RememberLastPosition.DataManager"` map to keys that migration 2 then deletes (`Settings/Renames.lua:65,191`, `Settings/Migrations.lua:264-268`).
 
@@ -518,7 +518,7 @@
 ## Migrations
 
 ### SV-M01 Migration runner and KrowiAF_Settings.Version
-- **Location:** `Settings/Migrations.lua:360-379,383-399`; called at `Krowi_AchievementFilter.lua:24`
+- **Location:** `Settings/Migrations.lua:398-417,421-454`; called at `Krowi_AchievementFilter.lua:24`
 - **Trigger:** version check (`Version` < n), at `ADDON_LOADED` before any setting is read
 - **What it does:**
   - Builds `sv` from the six saved variables and walks `Steps` in order.
@@ -602,7 +602,7 @@
     - Moves again every failed record whose key the player has not touched since (all records if the first run errored).
     - Re-checks. On a pass: `MigrationFailed = nil`, `Version = 1`, Clear.
     - Else it updates `AddonVersion`, `Paths` and `Error`.
-  - **Per code, unread leaves never pass:** `Touched()` is false for "unread" records and `Matches` is always false for them. A file with any unread leaf therefore fails at every update, so migrations 2 and 3 never run, and `migrations.Failed` prints the chat line every session (`Krowi_AchievementFilter.lua:80-82`).
+  - **Per code, unread leaves never pass:** `Touched()` is false for "unread" records and `Matches` is always false for them. A file with any unread leaf therefore fails at every update, so migrations 2 and 3 never run, and `migrations.Failed` prints the chat line every session (`Krowi_AchievementFilter.lua:82-84`).
   - An error in the first build records `MigrationFailed` without `Paths` (`:236-242`).
   - An error in the saved-data steps also blocks the pass (`:212-213,248,194`).
 - **Saved variable(s):** `KrowiAF_Settings`
@@ -629,7 +629,7 @@
 - **Runs:** once
 
 ### SV-M11 Later migration failure record
-- **Location:** `Settings/Migrations.lua:335-351`
+- **Location:** `Settings/Migrations.lua:369-389`
 - **Trigger:** an error in step n > 1
 - **What it does:**
   - On an error: `MigrationFailed = {Step = n, AddonVersion, Error}`. `Version` stays n-1, so the step runs again at the next load.
@@ -656,14 +656,14 @@
 - **Runs:** on each write; on logout
 
 ### SV-M14 Browsing history from versions up to 100.3 dropped
-- **Location:** `BrowsingHistory.lua:9-13`
+- **Location:** `BrowsingHistory.lua:9-11`
 - **Trigger:** cleanup
 - **What it does:** Creates `KrowiAF_SavedData` if nil and sets `KrowiAF_SavedData.BrowsingHistory = nil`.
 - **Saved variable(s):** `KrowiAF_SavedData`
-- **Runs:** every load (`Krowi_AchievementFilter.lua:50`)
+- **Runs:** every load (`Krowi_AchievementFilter.lua:48`)
 
 ### SV-M15 Tab registry: tables created and new tabs appended
-- **Location:** `Api/TabDataApi.lua:160-183,23-36`
+- **Location:** `Api/TabDataApi.lua:162-180,24-38`
 - **Trigger:** if-nil-then-set
 - **What it does:**
   - Creates `KrowiAF_SavedData`, `.TabKeys` and `.Tabs` when nil.
@@ -673,8 +673,8 @@
 - **Runs:** every load, per registered tab (`Krowi_AchievementFilter.lua:32`)
 
 ### SV-M16 Tab order clean-up: tabs of unloaded addons removed, order renumbered
-- **Location:** `Gui/Gui.lua:326-360,384-402`
-- **Trigger:** cleanup at the first `TabsOrderGetActiveKeys` of a session (`Globals.lua:290`, `Api/TabDataApi.lua:86,101`)
+- **Location:** `Gui/Gui.lua:326-355,380-398`
+- **Trigger:** cleanup at the first `TabsOrderGetActiveKeys` of a session (`Globals.lua:292`, `Api/TabDataApi.lua:88,103`)
 - **What it does:**
   - For each addon in `tabs.order` (registered defaults plus the current profile's saved entries) other than Blizzard's and not loaded:
     - `RemoveEntries("tabs.order")` and `RemoveEntries("tabs.show")` in the current profile.
@@ -684,7 +684,7 @@
 - **Runs:** once per session
 
 ### SV-M17 First-time set-up: KAF's Achievements tab swapped with Blizzard's
-- **Location:** `Gui/Gui.lua:362-375,392-398`
+- **Location:** `Gui/Gui.lua:357-371,388-394`
 - **Trigger:** if-nil-then-set on `KrowiAF_SavedData.FirstTimeSetUp.AchievementTabsSwitched`
 - **What it does:**
   - Swaps the `tabs.order` of Blizzard's and KAF's "Achievements" tabs and sets `window.microButtonTab` to KAF's index, in the current options profile only.
@@ -694,7 +694,7 @@
 - **Runs:** once per account
 
 ### SV-M18 First-time set-up: Y key moved to the micro button's tab
-- **Location:** `Gui/Gui.lua:420-436`
+- **Location:** `Gui/Gui.lua:416-432`
 - **Trigger:** `FirstTimeSetUp.YBindingPending`
 - **What it does:**
   - At `PLAYER_LOGIN`, when the account binding set is active and the player is out of combat: if Y is bound to `TOGGLEACHIEVEMENT` and the micro button's tab has another command, it rebinds Y and saves the account bindings.
@@ -703,14 +703,14 @@
 - **Runs:** at every login until done
 
 ### SV-M19 Micro button tab index repaired
-- **Location:** `Globals.lua:289-297`
+- **Location:** `Globals.lua:291-299`
 - **Trigger:** "fix" of an out-of-range index
 - **What it does:** If `window.microButtonTab > #KrowiAF_SavedData.Tabs`, it sets it to KAF's Achievements tab's index.
 - **Saved variable(s):** `KrowiAF_Settings`
-- **Runs:** every login (`Krowi_AchievementFilter.lua:93`)
+- **Runs:** every login (`Krowi_AchievementFilter.lua:106`)
 
 ### SV-M20 Character list created and the logged-in character upserted
-- **Location:** `Data/SavedData/CharacterData.lua:6-21`; `Data/AchievementCache.lua:222-223`
+- **Location:** `Data/SavedData/CharacterData.lua:6-21`; `Data/AchievementCache.lua:241-242`
 - **Trigger:** if-nil-then-set; refresh
 - **What it does:**
   - Creates `CharacterList` if nil.
@@ -743,10 +743,10 @@
   - When the Watch List loads or reloads, every `Watched` id not in `addon.Data.Achievements` is deleted.
   - Removing the last flag of an id deletes the id.
 - **Saved variable(s):** `KrowiAF_Achievements`
-- **Runs:** at the special categories' load (`Data/SpecialCategories.lua:100-103`) and at each reload of the list (`Options/Layout.lua:76,147`)
+- **Runs:** at the special categories' load (`Data/SpecialCategories.lua:174-177`) and at each reload of the list (`Options/Layout.lua:76,147`)
 
 ### SV-M24 Excluded list: unknown ids deleted, the table removed when empty
-- **Location:** `Data/SpecialCategories.lua:6-18,25-27`; `Data/SpecialCategoryAchievements.lua:244-249`; `Options/Layout.lua:199-218`
+- **Location:** `Data/SpecialCategories.lua:8-20,28-101`; `Data/SpecialCategoryAchievements.lua:244`; `Options/Layout.lua:199-219`
 - **Trigger:** cleanup
 - **What it does:**
   - Ids not in `addon.Data.Achievements` are deleted when the Excluded list loads.
@@ -756,7 +756,7 @@
 - **Runs:** at load of the Excluded list; on each include
 
 ### SV-M25 Data Manager: Ignore, Delete and Import
-- **Location:** `Features/DataManager/Characters.lua:89-136`; `Features/DataManager/Transfer.lua:96-136`
+- **Location:** `Features/DataManager/Characters.lua:90-121`; `Features/DataManager/Transfer.lua:112-145`
 - **Trigger:** player action; if-nil-then-set on import
 - **What it does:**
   - **Ignore:** sets `Ignore` and the three `ExcludeFrom*` flags, and deletes the character's `NotCompleted` entries.
@@ -768,7 +768,7 @@
 - **Runs:** on the player's action
 
 ### SV-M26 Event reminder records: reset per session, placeholder fixed, ended ones forgotten
-- **Location:** `Features/EventReminders/AlertSystem.lua:459-475,491-504,626-639,726-790`
+- **Location:** `Features/EventReminders/AlertSystem.lua:469-485,501-514,636-649,736-800`
 - **Trigger:** cleanup and "fix" of a placeholder
 - **What it does:**
   - **At login or reload** (after the delay, reminders on): the two active-event tables are set to `{}`, and the two upcoming tables to `{}` with the upcoming toggle on. Events of a trigger that is off are pre-marked as shown.
@@ -778,7 +778,7 @@
 - **Runs:** every login or reload; every refresh tick
 
 ### SV-M27 Event observations: tables created, list capped, stale learned starts ignored
-- **Location:** `Features/EventReminders/Data/EventObserver.lua:34-40,74-83,181-185,228-235`
+- **Location:** `Features/EventReminders/Data/EventObserver.lua:36-41,75-84,182-186,229-236`
 - **Trigger:** if-nil-then-set; cap; definition check
 - **What it does:**
   - Creates `EventObservations`, `[region]` and `[family] = {Seen = {}}` when missing.
@@ -788,7 +788,7 @@
 - **Runs:** every 300 s while reminders are on (Retail)
 
 ### SV-M28 Pop Out records: table created, log capped, cyclic chain broken, closed ones removed
-- **Location:** `Features/PopOut/AchievementPopout.lua:26-37,62-65,220-231,297-316`
+- **Location:** `Features/PopOut/AchievementPopout.lua:10,24-26,182-191,256-275`
 - **Trigger:** if-nil-then-set; cap; "fix" of a cyclic `SnappedParentId`; cleanup
 - **What it does:**
   - Creates `AchievementPopouts` when nil.
@@ -800,7 +800,7 @@
 - **Runs:** at load and logout (log); at load (cycle fix); on close
 
 ### SV-M29 Window positions: created and reset to fixed defaults
-- **Location:** `Gui/Gui.lua:13-20,443-457`; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`; `Gui/TextFrame/TextFrameMixin.lua:53-61`; `Options/Layout.lua:346-366,549-576`
+- **Location:** `Gui/Gui.lua:14-20,439-452`; `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`; `Gui/TextFrame/TextFrameMixin.lua:53-60`; `Options/Layout.lua:347-367,550-577`
 - **Trigger:** if-nil-then-set
 - **What it does:**
   - Creates `RememberLastPosition` when nil.
@@ -810,7 +810,7 @@
 - **Runs:** at the first placement of each frame; on toggle off or Reset
 
 ### SV-M30 Options window saved table created; wrong-typed window fields ignored
-- **Location:** `Options/Window/Window.lua:15-20`; `Libs/Krowi_Options/Krowi_Options.lua:229-238,271-287`
+- **Location:** `Options/Window/Window.lua:15-19`; `Libs/Krowi_Options/Krowi_Options.lua:229-238,271-287`
 - **Trigger:** if-nil-then-set; validation on read
 - **What it does:**
   - Creates `OptionsWindow` and `.Seen` when nil.
@@ -819,7 +819,7 @@
 - **Runs:** at each open of the options window; on each window-state change
 
 ### SV-M31 Map Verifier defaults and cursor repair; import replaces tables
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-90,1256-1265,637-643`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-89,1255-1264,636-642`
 - **Trigger:** if-nil-then-set; "fix" of a cursor on an unknown map; replace on import
 - **What it does:**
   - Sets missing fields to their defaults.
@@ -829,14 +829,14 @@
 - **Runs:** at each use of the tool
 
 ### SV-M32 Taint diagnostics sessions capped
-- **Location:** `TaintDiagnostics.lua:153-174`
+- **Location:** `TaintDiagnostics.lua:153-172`
 - **Trigger:** if-nil-then-set; cap
 - **What it does:** Creates `KrowiAF_DebugTable.TaintDiagnostics.Sessions`, appends this session, and trims to the newest 5.
 - **Saved variable(s):** `KrowiAF_DebugTable`
 - **Runs:** every load with `advanced.taintDiagnostics` on (default on)
 
 ### SV-M33 Test runner leftovers cleaned at login
-- **Location:** `Tests/Tests.lua:533-563,117-121,453-470`
+- **Location:** `Tests/Tests.lua:594-625,115-119,514-531`
 - **Trigger:** cleanup
 - **What it does:**
   - Deletes `KrowiAF_DebugTable.TestRequest`, written by a retired tool.
@@ -847,7 +847,7 @@
 - **Runs:** every login or reload
 
 ### SV-M34 Picture-run settings restored, old key names renamed
-- **Location:** `Tests/Pictures.lua:837-873,877-885`
+- **Location:** `Tests/Pictures.lua:838-875,879-885`
 - **Trigger:** rename and restore at `PLAYER_LOGIN`
 - **What it does:**
   - Writes each value in `KrowiAF_DebugTable.PicturesRestore` back with `Settings.Set`, only when `PicturesRestoreProfile` is the current options profile.
@@ -858,7 +858,7 @@
 - **Runs:** every login (restore); per picture run (cap)
 
 ### SV-M35 /kafwhere record list created
-- **Location:** `Globals.lua:236-238`
+- **Location:** `Globals.lua:240`
 - **Trigger:** if-nil-then-set
 - **What it does:** Creates `KrowiAF_DebugTable` and `.Where` and appends a record; there is no cap.
 - **Saved variable(s):** `KrowiAF_DebugTable`
@@ -878,8 +878,8 @@
 
 ### SV-C01 Settings that point at account-wide data, stored per profile
 - **Current behaviour:** Three settings scopes don't match the data they act on:
-  - The window positions are account-wide (SV-004 `RememberLastPosition`), but "Remember position" is a per-profile toggle (`Settings/Declarations.lua:107-108`). The code itself notes the mismatch (`Options/Layout.lua:342-345`).
-  - Saved pop-outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:50-60,267-292`).
+  - The window positions are account-wide (SV-004 `RememberLastPosition`), but "Remember position" is a per-profile toggle (`Settings/Declarations.lua:107-108`). The code itself notes the mismatch (`Options/Layout.lua:343-346`).
+  - Saved pop-outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:12-22,227-251`).
   - The Excluded list is account-wide only (SV-004), while the Watch List can be per character through a per-profile toggle (SV-007, `Data/SavedData/AchievementData.lua:233-237`).
 - **Proposed behaviour:** Each remembered place, open pop-out and list has one stated scope that matches its toggle. For example: positions and pop-outs per character, or account-wide with an account-wide toggle; Watch List and Excluded with the same per-character/account choice.
 - **Why more intuitive for the player:** A toggle changed on one character no longer moves windows or reopens pop-outs on another. Switching profile no longer swaps which Watch List is shown.
@@ -887,21 +887,21 @@
 - **Risk:** Players who rely on one shared place or list across characters would need to set it per character.
 
 ### SV-C02 First-run tab swap and Y key only for the first character's profile
-- **Current behaviour:** The swap of KAF's and Blizzard's Achievements tabs and the micro-button tab are written into the current options profile only. The "done" mark is account-wide (SV-M17, `Gui/Gui.lua:362-375,392-398`). Characters on another profile keep Blizzard's tab on the micro button (default `window.microButtonTab = 1`, `Settings/Declarations.lua:104`).
+- **Current behaviour:** The swap of KAF's and Blizzard's Achievements tabs and the micro-button tab are written into the current options profile only. The "done" mark is account-wide (SV-M17, `Gui/Gui.lua:357-371,388-394`). Characters on another profile keep Blizzard's tab on the micro button (default `window.microButtonTab = 1`, `Settings/Declarations.lua:104`).
 - **Proposed behaviour:** The first-run defaults apply to every profile, or the default order itself puts KAF's tab where the swap puts it.
 - **Why more intuitive for the player:** Every character opens the same window from the micro button and Y.
 - **Impact on existing saved data:** Profiles without saved `tabs.order` entries would change behaviour; saved entries stay.
 - **Risk:** A player who deliberately uses Blizzard's tab on a second profile keeps it only where they saved it.
 
 ### SV-C03 Tabs identified by position in an account-wide list
-- **Current behaviour:** Settings name tabs by their index in the account-wide `KrowiAF_SavedData.Tabs`: `window.microButtonTab`, `window.tabPriority.tab` and the defaults of `tabs.order`. A session without a tab addon can delete that addon's rows, shifting every later index without adjusting those settings. Rows are deleted only when the current profile saved an order for them (SV-M16, `Gui/Gui.lua:337-345`). The tab labels are localised once and never refreshed (`Api/TabDataApi.lua:32`).
+- **Current behaviour:** Settings name tabs by their index in the account-wide `KrowiAF_SavedData.Tabs`: `window.microButtonTab`, `window.tabPriority.tab` and the defaults of `tabs.order`. A session without a tab addon can delete that addon's rows, shifting every later index without adjusting those settings. Rows are deleted only when the current profile saved an order for them (SV-M16, `Gui/Gui.lua:337-340`). The tab labels are localised once and never refreshed (`Api/TabDataApi.lua:34`).
 - **Proposed behaviour:** Store a tab as `addon` plus `tab name` everywhere, keep its settings while the addon is merely disabled, and build labels at display time.
 - **Why more intuitive for the player:** Disabling a tab addon for one session no longer resets its order or visibility, or moves the micro button to another tab. Labels follow the game language.
 - **Impact on existing saved data:** Convert the index settings to names through the `Tabs` list once.
 - **Risk:** Low; a tab whose addon was removed for good would need an explicit clean-up.
 
 ### SV-C04 Settings import can stay failed forever, with a chat line every session
-- **Current behaviour:** A leaf the migration does not read (an AceDB `global`/`char` section, a search profile other than Default) fails at every load. It also fails at every update, because retries never pass "unread" records. While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (SV-M08, `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:79-82`).
+- **Current behaviour:** A leaf the migration does not read (an AceDB `global`/`char` section, a search profile other than Default) fails at every load. It also fails at every update, because retries never pass "unread" records. While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (SV-M08, `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:81-84`).
 - **Proposed behaviour:** The rebuild imports legacy settings once, best effort: what it can map is carried, the rest is dropped (or listed once). It never blocks or repeats a message.
 - **Why more intuitive for the player:** No recurring warning about something the player cannot fix.
 - **Impact on existing saved data:** The rebuild reads `KrowiAF_Settings` (and `KrowiAF_Options` etc. where still present) once and then removes them.
@@ -924,7 +924,7 @@
 - **Risk:** Krowi loses the passive reports from players who never turned anything on.
 
 ### SV-C07 Deleting or ignoring a character leaves data behind
-- **Current behaviour:** Delete removes earned, progress and last-completed data, but not that character's `Watched` flags. Ignore removes only progress; earned dates and points stay (SV-M25, `Features/DataManager/Characters.lua:100-136`). Saved records of removed achievements stay in `Completed` and `NotCompleted` (no clean-up found).
+- **Current behaviour:** Delete removes earned, progress and last-completed data, but not that character's `Watched` flags. Ignore removes only progress; earned dates and points stay (SV-M25, `Features/DataManager/Characters.lua:94-121`). Saved records of removed achievements stay in `Completed` and `NotCompleted` (no clean-up found).
 - **Proposed behaviour:** Delete removes everything keyed by that GUID. The Data Manager states what Ignore keeps.
 - **Why more intuitive for the player:** A deleted character is fully gone; a re-imported one starts clean.
 - **Impact on existing saved data:** One pass removes `Watched` GUID keys with no `CharacterList` entry.
@@ -1003,6 +1003,6 @@
 - `Gui/Gui.lua:110` writes `AchievementFrame.ResetPosition`, a field on a Blizzard frame (taint rule; the GUI slice should list it).
 - `Data/SavedData/AchievementData.lua:225-253`: `SetWatched(..., false)` indexes `Watched[id]` without a nil check (`:244,246`).
 - `Filters.lua:36`: `SortBy.Criteria` default is the localised `addon.L["Default"]`, a translated string used as a stored value.
-- `Features/EventReminders/AlertSystem.lua:540,578`: `ShowUpcomingCalendarEventPopUp` can index `KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown` before this session created it, when the upcoming toggle is turned on mid-session.
-- `Options/Layout.lua:267-268`: `categories.shownOnTab` is keyed by tab position (`tabIndex`), not by tab name; the special-categories slice should confirm what that index counts.
-- `Tests/Files.xml` loads for every player (`Krowi_AchievementFilter.toc:68`). Its login handlers (`Tests/Tests.lua:533-563`, `Tests/Pictures.lua:868-873`) run in every session.
+- `Features/EventReminders/AlertSystem.lua:550,588`: `ShowUpcomingCalendarEventPopUp` can index `KrowiAF_SavedData.UpcomingCalendarEventPopUpsShown` before this session created it, when the upcoming toggle is turned on mid-session.
+- `Options/Layout.lua:268-269`: `categories.shownOnTab` is keyed by tab position (`tabIndex`), not by tab name; the special-categories slice should confirm what that index counts.
+- `Tests/Files.xml` loads for every player (`Krowi_AchievementFilter.toc:69`). Its login handlers (`Tests/Tests.lua:594-625`, `Tests/Pictures.lua:870-875`) run in every session.

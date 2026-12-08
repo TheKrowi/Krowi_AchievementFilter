@@ -22,7 +22,7 @@
 - **Writers:** `KrowiAF_AchievementButton_OnLoad` (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-17`), `KrowiAF_AchievementButton_Small_OnLoad` (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:19-57`), `KrowiAF_AchievementButton_Normal_OnLoad` (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:59-67`), `KrowiAF_AchievementButton_Light_OnLoad` (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:69-86`)
 - **Readers:** `CreateScrollView` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:6`), `CreateScrollView` (`Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:7`), `Features/PopOut/AchievementPopout.xml:31`
 - **Flags:** none
-- **Notes:** Small or Normal is chosen by `achievements.compact` when the list is created (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:6`), so the option needs a reload (`Options/Layout.lua:907-910`); `achievements.centerHeader` is read only at OnLoad (reload, `Options/Layout.lua:912-915`). The Light variant's post-hook is on the addon's own frame, not Blizzard's.
+- **Notes:** Small or Normal is chosen by `achievements.compact` when the list is created (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:6`), so the option needs a reload (`Options/Layout.lua:908-911`); `achievements.centerHeader` is read only at OnLoad (reload, `Options/Layout.lua:913-916`). The Light variant's post-hook is on the addon's own frame, not Blizzard's.
 
 ### WIN-002 AchievementPointsFontHighlight, AchievementPointsFontHighlightSmall
 - **Category:** UI
@@ -85,9 +85,9 @@
 - **Default:** as listed
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `factory.SetExtraIcons` from `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:550`)
+- **Readers:** `factory.SetExtraIcons` from `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:539`)
 - **Flags:** UNCLEAR (Hypothesis: 1514 and 1640 are the event ids of the two Timerunning/Remix events; no comment or name in the code says so)
-- **Notes:** the Warband icon reads `achievement.IsAccountWide`, the row's display cache (WIN-009), written earlier in the same `SetAchievementData` call (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:539`).
+- **Notes:** the Warband icon reads `achievement.IsAccountWide`, the row's display cache (WIN-009), written earlier in the same `SetAchievementData` call (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:528`).
 
 ### WIN-005 Saturation styles (row header and border looks)
 - **Category:** STATIC
@@ -117,11 +117,11 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/AchievementButton/AchievementButton.xml:281-307`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:67-90`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-201`
 - **Clients:** Retail, Classic
-- **Shape:** a 15x15 check button at TOPLEFT (12, -66) (compact rows (9, -46), `Gui/WindowFrames/AchievementButton/AchievementButton.lua:47`), label TRACK_ACHIEVEMENT, click area 100 px wider to the right; tooltip TRACK/UNTRACK_ACHIEVEMENT_TOOLTIP. Shown on a non-compact row while tracked, and on the selected (expanded) row when the achievement is not completed or not earned by this character (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:584-586`); hidden on collapse when not checked or compact (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:623-625`).
+- **Shape:** a 15x15 check button at TOPLEFT (12, -66) (compact rows (9, -46), `Gui/WindowFrames/AchievementButton/AchievementButton.lua:47`), label TRACK_ACHIEVEMENT, click area 100 px wider to the right; tooltip TRACK/UNTRACK_ACHIEVEMENT_TOOLTIP. Shown on a non-compact row while tracked, and on the selected (expanded) row when the achievement is not completed or not earned by this character (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:573-575`); hidden on collapse when not checked or compact (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:612-614`).
 - **Default:** hidden, unchecked
 - **Lifetime:** session; the check mirrors the game's tracking
 - **Writers:** `OnShow` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:69-73`), `SetAsTracked` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-201`), `OnClick` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:84-90`)
-- **Readers:** `Collapse` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:623`), `OnEnter` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:75-78`)
+- **Readers:** `Collapse` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:612`), `OnEnter` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:75-78`)
 - **Flags:** none
 - **Notes:** a tracked row also shows the Check texture next to the header and narrows the header to its text width + 4 (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:197-200`).
 
@@ -147,7 +147,7 @@
 
 ### WIN-008 Achievement row per-instance state
 - **Category:** RUNTIME
-- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-685`, `Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-86`
+- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-674`, `Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-86`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -168,14 +168,14 @@
   ```
 - **Default:** set by the OnLoad functions (`Gui/WindowFrames/AchievementButton/AchievementButton.lua:3-86`)
 - **Lifetime:** session; rows are recycled by the scroll view
-- **Writers:** `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:532-551`), `SetAchievement` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:553-566`), `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:448-487`), `Saturate` / `Desaturate` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:395`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:418`), `Collapse` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:610-632`), `Expand` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:634-646`), `OnSizeChanged` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:266-281`), `OnEvent` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:223`), `ForceUpdate` clears `Achievement` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:283-286`)
-- **Readers:** `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:568-608`), `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:284-327`), `UpdatePlusMinusTexture` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:349-371`), `ShowTooltip` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:648-653`)
+- **Writers:** `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:521-540`), `SetAchievement` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:542-555`), `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:448-476`), `Saturate` / `Desaturate` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:395`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:418`), `Collapse` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:599-621`), `Expand` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:623-635`), `OnSizeChanged` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:266-281`), `OnEvent` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:223`), `ForceUpdate` clears `Achievement` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:283-286`)
+- **Readers:** `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:557-597`), `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:284-327`), `UpdatePlusMinusTexture` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:349-371`), `ShowTooltip` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:637-642`)
 - **Flags:** none
-- **Notes:** completed display (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460-487`) reads `filters.EarnedBy`: `(EarnedBy == 'Account' and completed) or wasEarnedByMe` or (`'CharacterAccount'` and completed and earned by me) is saturated; `'CharacterAccount'` completed by another character is half saturated; else desaturated. DateCompleted hidden when `achievements.hideDateCompleted`. Reward text: compact rows hide the description while a reward shows (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:489-511`). Faction icon: alpha `achievements.factionIconAlpha`, shown only for Alliance with `achievements.showAllianceFactionIcon` or Horde with `achievements.showHordeFactionIcon` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:513-530`). Progressive achievements show the summed points (`AchievementButton_GetProgressivePoints`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:337-347`). PlusMinus tex coords differ on Wrath (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:362-370`). A selected row whose width changes re-fires the selection after a 0.01 s delay (`addon.Util.DelayFunction("KrowiAF_AchievementButton_OnSizeChanged", ...)`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:271-279`). Light rows are never expanded: their view passes `notSelectable` true (`Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:12`).
+- **Notes:** completed display (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:449-476`) reads `filters.EarnedBy`: `(EarnedBy == 'Account' and completed) or wasEarnedByMe` or (`'CharacterAccount'` and completed and earned by me) is saturated; `'CharacterAccount'` completed by another character is half saturated; else desaturated. DateCompleted hidden when `achievements.hideDateCompleted`. Reward text: compact rows hide the description while a reward shows (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:478-500`). Faction icon: alpha `achievements.factionIconAlpha`, shown only for Alliance with `achievements.showAllianceFactionIcon` or Horde with `achievements.showHordeFactionIcon` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:502-519`). Progressive achievements show the summed points (`AchievementButton_GetProgressivePoints`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:337-347`). PlusMinus tex coords differ on Wrath (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:362-370`). A selected row whose width changes re-fires the selection after a 0.01 s delay (`addon.Util.DelayFunction("KrowiAF_AchievementButton_OnSizeChanged", ...)`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:271-279`). Light rows are never expanded: their view passes `notSelectable` true (`Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua:12`).
 
 ### WIN-009 Achievement display cache fields (achievement.IsTracked, IsCompleted, IsAccountWide)
 - **Category:** RUNTIME
-- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:185-187`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:463`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:475`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:484`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:539`
+- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:185-187`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:452`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:464`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:473`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:528`
 - **Clients:** Retail, Classic
 - **Shape:** fields written onto the shared achievement objects (`addon.Data.Achievements[id]`, owned by another slice):
   ```
@@ -185,9 +185,9 @@
   ```
 - **Default:** nil until a row shows the achievement
 - **Lifetime:** session; rewritten each time a row draws the achievement
-- **Writers:** `SetAsTracked` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-188`), `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:463`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:475`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:484`), `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:539`), `Data/AchievementCache.lua:253` (clears IsTracked), `Tests/Earned.lua:613`
-- **Readers:** `ToggleTracking` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:661`), `SetExtraIconWarband` (`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:160`), `Gui/AchievementTooltip/BlizzardDefault.lua:64-65`, `Gui/AchievementTooltip/MostProgress.lua:7`, `Gui/AchievementTooltip/Objectives.lua:14`, `Gui/AchievementTooltip/TransmogObjectives.lua:37`
-- **Flags:** DUPLICATE (of the game's `IsTrackedAchievement` and `GetAchievementInfo` completed/flags, read live at `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:560` and `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:564`)
+- **Writers:** `SetAsTracked` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:184-188`), `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:452`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:464`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:473`), `SetAchievementData` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:528`), `Data/AchievementCache.lua:272` (clears IsTracked), `Tests/Earned.lua:613`
+- **Readers:** `ToggleTracking` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:650`), `SetExtraIconWarband` (`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:160`), `Gui/AchievementTooltip/BlizzardDefault.lua:65-66`, `Gui/AchievementTooltip/MostProgress.lua:9`, `Gui/AchievementTooltip/Objectives.lua:14`, `Gui/AchievementTooltip/TransmogObjectives.lua:37`
+- **Flags:** DUPLICATE (of the game's `IsTrackedAchievement` and `GetAchievementInfo` completed/flags, read live at `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:549` and `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:553`)
 - **Notes:** values are stale or nil for an achievement no row has drawn yet (the comment at `Gui/Guide/Guide.lua:167` calls IsCompleted "the list's display cache, unset until a row is drawn"), yet the tooltips read them. ToggleTracking trusts `IsTracked` rather than asking the game.
 
 ### WIN-010 Achievement row events
@@ -222,7 +222,7 @@
 
 ### WIN-012 Track toggle calls (ToggleTracking)
 - **Category:** EXTERNAL
-- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:655-685`
+- **Location:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:644-674`
 - **Clients:** Retail, Classic
 - **Shape:** untrack: `RemoveTrackedAchievement(id)`, `WatchFrame_Update()`; track: `addon.Gui.TrackingSlots.MakeRoom(id)` (WIN-013), then `AddTrackedAchievement(id)`, `WatchFrame_Update()`, `ContentTrackingUtil.DisplayTrackingError(err)` when the game returns an error. Returns true only when tracked.
 - **Default:** none
@@ -230,7 +230,7 @@
 - **Writers:** not found
 - **Readers:** Tracked `OnClick` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:86`), `ProcessModifiers` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:130`)
 - **Flags:** none
-- **Notes:** the comment says `WatchFrame_Update` does nothing on Retail (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:658`; defined in `Gui/BlizzardOverrides.lua`).
+- **Notes:** the comment says `WatchFrame_Update` does nothing on Retail (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:647`; defined in `Gui/BlizzardOverrides.lua`).
 
 ### WIN-013 TrackingSlots game source (game, source)
 - **Category:** EXTERNAL
@@ -254,114 +254,114 @@
 - **Default:** `source = game` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:29`)
 - **Lifetime:** static; `source` swapped only by tests
 - **Writers:** `trackingSlots.UseSourceForTest` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:86-88`)
-- **Readers:** `ToggleTracking` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:668`), `trackingSlots.GetTrackedIds` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:81-83`) read by `Features/PopOut/Help.lua:15`, `Tests/Tracking.lua:117`, `Tests/Tracking.lua:180`, `Tests/Tracking.lua:283`, `Tests/Tracking.lua:439`
+- **Readers:** `ToggleTracking` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:657`), `trackingSlots.GetTrackedIds` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:81-83`) read by `Features/PopOut/Help.lua:15`, `Tests/Tracking.lua:117`, `Tests/Tracking.lua:180`, `Tests/Tracking.lua:283`, `Tests/Tracking.lua:439`
 - **Flags:** none
 - **Notes:** the "completed" check uses the same Earned By rule as the row (WIN-008), so with "Character only" another character's completion does not block tracking.
 
 ### WIN-014 Classic header shims (AchievementFrameHeaderLeftDDLInset, AchievementFrame.Header fields)
 - **Category:** UI
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:5-23`
-- **Clients:** Classic only (`addon.Util.IsClassicWithAchievements`, `Gui/WindowFrames/AchievementFrameHeader.lua:6`)
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:6-24`
+- **Clients:** Classic only (`addon.Util.IsClassicWithAchievements`, `Gui/WindowFrames/AchievementFrameHeader.lua:7`)
 - **Shape:** a hidden 128x32 texture `Interface/AchievementFrame/UI-Achievement-RightDDLInset` at TOPLEFT (112, -56) of `AchievementFrameHeader`, stored in the global `AchievementFrameHeaderLeftDDLInset`; fields added to Blizzard's frame: `AchievementFrame.Header` (= AchievementFrameHeader) and `.Header.RightDDLInset`, `.PointBorder`, `.Points`, `.Title`, `.LeftDDLInset`, so Classic matches Retail's names.
 - **Default:** texture hidden
 - **Lifetime:** session (window load)
-- **Writers:** `LoadIfIsClassicWithAchievements` (`Gui/WindowFrames/AchievementFrameHeader.lua:5-23`) from `header:Load` (`Gui/WindowFrames/AchievementFrameHeader.lua:152-156`, `Gui/Gui.lua:99`)
+- **Writers:** `LoadIfIsClassicWithAchievements` (`Gui/WindowFrames/AchievementFrameHeader.lua:6-24`) from `header:Load` (`Gui/WindowFrames/AchievementFrameHeader.lua:153-157`, `Gui/Gui.lua:99`)
 - **Readers:** `Gui/WindowFrames/Search/Search.lua:9`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:56-57`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:69-70`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:56-64`, `Gui/BlizzardOverrides.lua:226`, `Gui/BlizzardOverrides.lua:230`, `Plugins/ElvUI.lua:423`
 - **Flags:** none
 - **Notes:** a global write allowlisted in `.claude/tools/Check-Repo.globals:33`; adding fields to a Blizzard frame is what the repo's taint rules forbid for new code (`.claude/rules/taint.md`).
 
 ### WIN-015 KrowiAF_AchievementFrameHeaderButton (points tooltip)
 - **Category:** UI
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:66-136`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:67-137`
 - **Clients:** Retail, Classic
 - **Shape:** a Button over `AchievementFrame.Header.PointBorder` (insets 11,-10 / -10,8). Hover tooltip (Krowi_Tooltip, ANCHOR_TOPLEFT): title `L["Achievement points earned by"]`, then per character in `KrowiAF_SavedData.CharacterList` (PERSISTED, other slice: Name, Realm, Class, Faction, Points, ExcludeFromHeaderTooltip): the name, " - <realm>" when `tooltips.points.alwaysShowRealm` or another realm, a faction atlas (Alliance, Horde, or a question mark for neutral) when `tooltips.points.showFaction`, and the points (BreakUpLargeNumbers, -1 when nil) in class colour, sorted by WIN-016, limited to `tooltips.points.maxNumCharacters`.
 - **Default:** none
 - **Lifetime:** session (window load)
-- **Writers:** `CreateTooltip` (`Gui/WindowFrames/AchievementFrameHeader.lua:128-136`)
-- **Readers:** `Features/DataManager/DataManager.lua:15`, `Plugins/ElvUI.lua:426-427`, `Plugins/GW2_UI/GW2_UI.lua:912-914`, `Tests/Pictures.lua:573`
+- **Writers:** `CreateTooltip` (`Gui/WindowFrames/AchievementFrameHeader.lua:129-137`)
+- **Readers:** `Features/DataManager/DataManager.lua:15`, `Plugins/ElvUI.lua:426-427`, `Plugins/GW2_UI/GW2_UI.lua:912-914`, `Tests/Pictures.lua:574`
 - **Flags:** none
-- **Notes:** `LimitNumCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:66-94`): with `tooltips.points.keepCurrentCharacter` off it takes the first `maxNumCharacters` sorted characters and ignores `ExcludeFromHeaderTooltip` (`Gui/WindowFrames/AchievementFrameHeader.lua:70-75`); with it on, excluded characters are skipped, one slot is kept for the current character, and a maximum of 0 still lists the current character (`Gui/WindowFrames/AchievementFrameHeader.lua:80-89`). If the current character itself is excluded, the list holds one fewer than the maximum.
+- **Notes:** `LimitNumCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:67-95`): with `tooltips.points.keepCurrentCharacter` off it takes the first `maxNumCharacters` sorted characters and ignores `ExcludeFromHeaderTooltip` (`Gui/WindowFrames/AchievementFrameHeader.lua:71-76`); with it on, excluded characters are skipped, one slot is kept for the current character, and a maximum of 0 still lists the current character (`Gui/WindowFrames/AchievementFrameHeader.lua:81-90`). If the current character itself is excluded, the list holds one fewer than the maximum.
 
 ### WIN-016 sortFuncs (points tooltip comparison chain)
 - **Category:** RUNTIME
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:25-64`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:26-65`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
   sortFuncs = { [PointsSortBy.Points|Name|Realm|Faction|Class: 1..5] = CompareFunc{ type, field, Reverse: boolean, Fallback: CompareFunc? } }
   ```
 - **Default:** CompareFunc objects on "Points" (number), "Name", "Realm" (string), "Faction" (number), "Class" (string)
-- **Lifetime:** session; Reverse and Fallback rewritten at every hover (`Gui/WindowFrames/AchievementFrameHeader.lua:48-58`)
-- **Writers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:34-64`)
-- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:60-62`)
+- **Lifetime:** session; Reverse and Fallback rewritten at every hover (`Gui/WindowFrames/AchievementFrameHeader.lua:49-59`)
+- **Writers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:35-65`)
+- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:61-63`)
 - **Flags:** none
 - **Notes:** the first priority is the main key, each next one breaks ties, the last gets the default fallback.
 
 ### WIN-017 Header placement (header:AnchorHeader)
 - **Category:** UI
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:138-150`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:139-151`
 - **Clients:** Retail, Classic
 - **Shape:** `window.centerHeader` on: Header BOTTOM to AchievementFrame TOP (0, -38); off: Header BOTTOMLEFT to AchievementFrame TOPLEFT (26, -38). Without `AchievementFrame.HeaderDetails`, Blizzard's `AchievementFrameFilterDropdown` is moved to the Header's BOTTOMLEFT (123, 17).
 - **Default:** centred (`Settings/Declarations.lua:103`)
 - **Lifetime:** re-applied on window load and on the option's change; the position itself is not saved
-- **Writers:** `header:Load` (`Gui/WindowFrames/AchievementFrameHeader.lua:152-156`), `CenterHeaderSet` (`Options/Layout.lua:399-402`)
+- **Writers:** `header:Load` (`Gui/WindowFrames/AchievementFrameHeader.lua:153-157`), `CenterHeaderSet` (`Options/Layout.lua:400-403`)
 - **Readers:** not found
 - **Flags:** none
 - **Notes:** moves Blizzard frames from addon code.
 
 ### WIN-018 headerSortPriorities
 - **Category:** STATIC
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:158-164`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:159-165`
 - **Clients:** Retail, Classic
 - **Shape:** `{ [1] = L["Points"], [2] = L["Name"], [3] = L["Realm"], [4] = L["Faction"], [5] = L["Class"] }` keyed by `addon.Enum.PointsSortBy` (`Settings/Enum.lua:16`).
 - **Default:** as listed
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `header:InjectDynamicOptions` (`Gui/WindowFrames/AchievementFrameHeader.lua:187-193`)
+- **Readers:** `header:InjectDynamicOptions` (`Gui/WindowFrames/AchievementFrameHeader.lua:188-194`)
 - **Flags:** none
 - **Notes:** none
 
 ### WIN-019 Points tooltip sort priority (options Priority1..Priority5)
 - **Category:** SETTING
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:166-196`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:167-197`
 - **Clients:** Retail, Classic
 - **Shape:** five dropdowns injected at `Layout.args.Header.args.Tooltip.args.SortPriority.args.Priority<i>` (one per entry of WIN-018). Setting key `tooltips.points.sortPriority`, an object (list of 5 PointsSortBy numbers):
   ```
   { [1..5] = PointsSortBy }   -- each value once
   ```
-  Picking value v for slot i swaps it with the slot that held v, and swaps the two slots' reverse flags too (`SetPriority`, `Gui/WindowFrames/AchievementFrameHeader.lua:167-182`).
+  Picking value v for slot i swaps it with the slot that held v, and swaps the two slots' reverse flags too (`SetPriority`, `Gui/WindowFrames/AchievementFrameHeader.lua:168-183`).
 - **Default:** `{ Points, Name, Realm, Faction, Class }` (`Settings/Declarations.lua:123-124`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile, key `tooltips.points.sortPriority`, as a diff from the default)
-- **Writers:** `SetPriority` (`Gui/WindowFrames/AchievementFrameHeader.lua:167-182`)
-- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:48-58`), the dropdown's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:194`)
+- **Writers:** `SetPriority` (`Gui/WindowFrames/AchievementFrameHeader.lua:168-183`)
+- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:49-59`), the dropdown's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:195`)
 - **Flags:** none
 - **Notes:** injected at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:33`). The live table is changed in place, so no settings change event fires (`Settings/Store.lua:348-349`).
 - **See also:** SET-158
 
 ### WIN-020 Points tooltip reverse sort per slot (options Reverse1..Reverse5)
 - **Category:** SETTING
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:201-207`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:202-208`
 - **Clients:** Retail, Classic
 - **Shape:** five toggles "Reverse Sort" next to the priority dropdowns; key `tooltips.points.sortReverse`, an object `{ [1..5] = boolean }` indexed by slot, not by sort key.
 - **Default:** `{ true, false, false, false, false }` (`Settings/Declarations.lua:125`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile, key `tooltips.points.sortReverse`, diff)
-- **Writers:** the toggle's `set` (`Gui/WindowFrames/AchievementFrameHeader.lua:206`), `SetPriority` (`Gui/WindowFrames/AchievementFrameHeader.lua:179-181`)
-- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:49-52`), the toggle's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:205`)
+- **Writers:** the toggle's `set` (`Gui/WindowFrames/AchievementFrameHeader.lua:207`), `SetPriority` (`Gui/WindowFrames/AchievementFrameHeader.lua:180-182`)
+- **Readers:** `GetSortedCharacters` (`Gui/WindowFrames/AchievementFrameHeader.lua:50-53`), the toggle's `get` (`Gui/WindowFrames/AchievementFrameHeader.lua:206`)
 - **Flags:** none
 - **Notes:** default slot 1 (Points) reversed: most points first.
 - **See also:** SET-159
 
 ### WIN-021 Header points text hook (processHook, Points:SetText)
 - **Category:** EXTERNAL
-- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:215-243`
+- **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:216-244`
 - **Clients:** Retail, Classic
 - **Shape:** `hooksecurefunc(AchievementFrame.Header.Points, "SetText", ...)`; also re-anchors Points (TOP of PointBorder, -10, -13) and sets PointBorder width 175. On each SetText: guild view shows `GetTotalAchievementPoints(true)`; else by `window.pointsFormat` (`Settings/Enum.lua:10`): Account (1) leaves Blizzard's text; CharacterAndAccount (2) "<character points> / <account points>"; Character (3) the character's points from `KrowiAF_SavedData.CharacterList[UnitGUID("player")].Points`. `processHook` (boolean, default true) stops the hook re-entering its own SetText.
 - **Default:** `window.pointsFormat` = CharacterAndAccount (`Settings/Declarations.lua:106`)
-- **Lifetime:** installed once at Blizzard_AchievementUI load (`Krowi_AchievementFilter.lua:68`)
-- **Writers:** `header:HookSetPointsText` (`Gui/WindowFrames/AchievementFrameHeader.lua:216-243`)
+- **Lifetime:** installed once at Blizzard_AchievementUI load (`Krowi_AchievementFilter.lua:66`)
+- **Writers:** `header:HookSetPointsText` (`Gui/WindowFrames/AchievementFrameHeader.lua:217-244`)
 - **Readers:** not found
 - **Flags:** none
-- **Notes:** the Account branch is empty (`Gui/WindowFrames/AchievementFrameHeader.lua:235`). `gui:RefreshViewAfterPlayerLogin` calls `Points:SetText()` with no text to trigger the hook (`Gui/Gui.lua:469`).
+- **Notes:** the Account branch is empty (`Gui/WindowFrames/AchievementFrameHeader.lua:236`). `gui:RefreshViewAfterPlayerLogin` calls `Points:SetText()` with no text to trigger the hook (`Gui/Gui.lua:464`).
 
 ### WIN-022 KrowiAF_AchievementFrameTab_Template (AchievementFrameTab<N> buttons)
 - **Category:** UI
@@ -391,8 +391,8 @@
 - **Shape:** the KAF tab button (WIN-022) that is selected, or nil while one of Blizzard's tabs is.
 - **Default:** nil
 - **Lifetime:** session; not persisted
-- **Writers:** `achievementFrameTabButtonFactory:AchievementFrame_UpdateTabs` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:106`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:113`) from the hooks of WIN-028; `Tests/Menu.lua:379-381`, `Tests/SpecialCategories.lua:692`
-- **Readers:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:14`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:42`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:129`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:189`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:248`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:273`; `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:58`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:114`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:206`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:242`; `Gui/WindowFrames/CategoryButton/CategoryButtonMixin.lua:76`; `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:309`; `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:74`; `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:192`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:256`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:267`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:572`; `Filters.lua:324-356`; `Gui/Gui.lua:78`, `Gui/Gui.lua:179`, `Gui/Gui.lua:201`; `Options/Layout.lua:369`, `Options/Layout.lua:375`
+- **Writers:** `achievementFrameTabButtonFactory:AchievementFrame_UpdateTabs` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:106`, `Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:113`) from the hooks of WIN-028; `Tests/Menu.lua:379-381`, `Tests/SpecialCategories.lua:693`
+- **Readers:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:14`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:42`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:129`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:189`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:248`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:273`; `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:58`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:114`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:206`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:242`; `Gui/WindowFrames/CategoryButton/CategoryButtonMixin.lua:76`; `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:309`; `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:74`; `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:192`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:256`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:267`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:561`; `Filters.lua:324-356`; `Gui/Gui.lua:78`, `Gui/Gui.lua:179`, `Gui/Gui.lua:201`; `Options/Layout.lua:370`, `Options/Layout.lua:376`
 - **Flags:** none
 - **Notes:** selecting a KAF tab enlarges the window (`gui:SetAchievementFrameWidth` / `SetAchievementFrameHeight`, `Gui/Gui.lua:139-153`, using `window.categoriesFrameWidthOffset`, `window.achievementsFrameWidthOffset`, `window.achievementFrameHeightOffset`); a Blizzard tab resets it (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:100-107`).
 
@@ -409,7 +409,7 @@
   ```
 - **Default:** SelectedCategory = first category of the tab when the categories exist at window load (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:55-57`), else set to the first on the tab's first click (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:23-26`); SelectedAchievement nil (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:53`)
 - **Lifetime:** session; not persisted (each tab keeps its own while the game runs)
-- **Writers:** SelectedCategory: `Base_OnClick` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:25`), `KrowiAF_CategoriesFrameMixin:Update` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:137`), `ExpandToCategory` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:226`), `SelectCategory` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:257`), `gui:RefreshViewAfterPlayerLogin` (`Gui/Gui.lua:471`); SelectedAchievement: `ScrollBoxSelectionChanged` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:55-57`), `ClearFullSelection` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:248`), `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:263`); Extend: `ScrollBoxSelectionChanged` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:66`); also `Tests/Plugins.lua:229-230`, `Tests/Plugins.lua:364-365`
+- **Writers:** SelectedCategory: `Base_OnClick` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:25`), `KrowiAF_CategoriesFrameMixin:Update` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:137`), `ExpandToCategory` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:226`), `SelectCategory` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:257`), `gui:RefreshViewAfterPlayerLogin` (`Gui/Gui.lua:466`); SelectedAchievement: `ScrollBoxSelectionChanged` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:55-57`), `ClearFullSelection` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:248`), `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:263`); Extend: `ScrollBoxSelectionChanged` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:66`); also `Tests/Plugins.lua:229-230`, `Tests/Plugins.lua:364-365`
 - **Readers:** `ShowSubFrames` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:14-26`), `CreateScrollView` extent (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:14-19`), `AchievementsFrameMixin:Update` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:194`), `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:259-295`), `CategoriesFrameMixin:Update` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:136`), `SelectCategory` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:247-266`), `RestoreScrollPosition` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:62-63`), `CategoryButtonMixin:SetCategory` (`Gui/WindowFrames/CategoryButton/CategoryButtonMixin.lua:81`), browsing history (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:71`), `Filters.lua:341`
 - **Flags:** UNCLEAR (`CategoryScrollPercentage` is read at `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:62-63` but no writer was found in the shipped tree; Hypothesis: left over from a removed remember-the-category-scroll feature, so `RestoreScrollPosition` never acts)
 - **Notes:** `ForceUpdate` clears a tab's SelectedAchievement when the filters now reject it (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:258-266`) and reads `tabButton.SelectedCategory.IgnoreFilters` without a nil check. When the tab's selected category is no longer displayed, the first displayed category is selected (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:136-139`).
@@ -484,7 +484,7 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.lua:5-14`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.xml:5-54`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:5-38`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:82-93`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:107-119`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:179-218`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:228-244`
 - **Clients:** Retail, Classic (`Gui/WindowFrames/FilesModern.xml:8`, `Gui/WindowFrames/FilesClassic.xml:8`)
-- **Shape:** a Frame on AchievementFrame: TOPLEFT to `KrowiAF_CategoriesFrame` TOPRIGHT (y = -(HeaderDetails height - 2) when `AchievementFrame.HeaderDetails` exists, else 0), BOTTOM (0, 20), RIGHT (-20, 0). Children: ScrollBox (WowScrollBoxList), ScrollBar (WowTrimScrollBar, hidden when not needed), gold Border, Background texture, Artwork (black, alpha 0.75), Text (centre message, width 490, 189 px from the top). The message is one of `L["Categories failed to load"]`, `L["Categories not loaded"]`, `L["No category selected"]` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:107-119`) or `L["This category has no achievements"]` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:208-211`). Rows: WIN-001 Small or Normal by `achievements.compact`; each row's height is the dummy row's CollapsedHeight plus `tab.Extend` for the selected row; padding (0, 0, 5, 5, 0); scroll speed `achievements.mouseWheelPanScalar` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:83-84`, live: `Options/Layout.lua:444`). `ScrollToNearest` scrolls just enough to show a row (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:228-244`).
+- **Shape:** a Frame on AchievementFrame: TOPLEFT to `KrowiAF_CategoriesFrame` TOPRIGHT (y = -(HeaderDetails height - 2) when `AchievementFrame.HeaderDetails` exists, else 0), BOTTOM (0, 20), RIGHT (-20, 0). Children: ScrollBox (WowScrollBoxList), ScrollBar (WowTrimScrollBar, hidden when not needed), gold Border, Background texture, Artwork (black, alpha 0.75), Text (centre message, width 490, 189 px from the top). The message is one of `L["Categories failed to load"]`, `L["Categories not loaded"]`, `L["No category selected"]` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:107-119`) or `L["This category has no achievements"]` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:208-211`). Rows: WIN-001 Small or Normal by `achievements.compact`; each row's height is the dummy row's CollapsedHeight plus `tab.Extend` for the selected row; padding (0, 0, 5, 5, 0); scroll speed `achievements.mouseWheelPanScalar` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:83-84`, live: `Options/Layout.lua:445`). `ScrollToNearest` scrolls just enough to show a row (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:228-244`).
 - **Default:** hidden (`Gui/WindowFrames/AchievementsFrame/AchievementsFrame.xml:5`)
 - **Lifetime:** session; scroll position not persisted (kept only within an update by `retainScrollPosition`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:179-185`)
 - **Writers:** `achievementsFrame:Load` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrame.lua:5-14`, from `Gui/Gui.lua:102`), `KrowiAF_AchievementsFrameMixin:Update` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:188-218`), `ShowNoCategoryText` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:107-119`)
@@ -500,7 +500,7 @@
 - **Default:** nothing selected
 - **Lifetime:** session; not persisted
 - **Writers:** `AddSelectionBehavior` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:77-80`), row `Select` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:159`), `ClearFullSelection` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:246-250`), `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:293`), `ShowSubFrames` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:24`), `Api/API.lua:14`, row `OnSizeChanged` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:275`), `Tests/Pictures.lua:332`
-- **Readers:** `CreateScrollView` extent (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:16`), row `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:580`)
+- **Readers:** `CreateScrollView` extent (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:16`), row `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:569`)
 - **Flags:** none
 - **Notes:** a selection change event whose achievement has `selected == nil` is ignored (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:50-52`, comment: fixes partial selections when switching tabs). `ClearFullSelection` also hides the objectives (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:247`).
 
@@ -532,10 +532,10 @@
 - **Category:** RUNTIME
 - **Location:** `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:121-127`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:268-277`
 - **Clients:** Retail, Classic
-- **Shape:** `updateOnNextShow`: true?; set by every `ForceUpdate`, cleared when it reached a shown list with a selected tab. `addon.AchievementEarnedUpdateAchievementsFrameOnNextShow` (true?, set at `Data/AchievementCache.lua:250`) is consumed and cleared here.
+- **Shape:** `updateOnNextShow`: true?; set by every `ForceUpdate`, cleared when it reached a shown list with a selected tab. `addon.AchievementEarnedUpdateAchievementsFrameOnNextShow` (true?, set at `Data/AchievementCache.lua:269`) is consumed and cleared here.
 - **Default:** nil
 - **Lifetime:** session
-- **Writers:** `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:268`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:277`), `OnShow` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:126`), `Data/AchievementCache.lua:250`, `Tests/Earned.lua:487`, `Tests/Earned.lua:611`
+- **Writers:** `ForceUpdate` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:268`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:277`), `OnShow` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:126`), `Data/AchievementCache.lua:269`, `Tests/Earned.lua:487`, `Tests/Earned.lua:611`
 - **Readers:** `OnShow` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:124`)
 - **Flags:** none
 - **Notes:** on show, a Current Zone category always forces a rebuild (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:142-144`).
@@ -584,7 +584,7 @@
 - **Shape:** one frame (125x20) made with no parent at window load, moved into the selected row on display: parent = row, TOP under HiddenDescription (0, -8), LEFT to the row's ObjectivesLeftAnchor, RIGHT to the Shield. Shows criteria (text, progress bars, meta achievements) or, for a completed achievement in a chain, the chain as mini icons (`DisplayProgressiveAchievement`). Its height plus the description, reward (+4) and guide block (`addon.Gui.Guide.Content.DisplayUnderObjectives`) make the expanded row height, at least `MinExpandedHeight` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:298-326`).
 - **Default:** hidden until a row is selected
 - **Lifetime:** session
-- **Writers:** `achievementsObjectives:Load` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua:5-8`, from `Gui/Gui.lua:100`), `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:284-327`), row `Update` hides it (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:573-577`), `ClearFullSelection` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:247`)
+- **Writers:** `achievementsObjectives:Load` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua:5-8`, from `Gui/Gui.lua:100`), `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:284-327`), row `Update` hides it (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:562-566`), `ClearFullSelection` (`Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua:247`)
 - **Readers:** `Plugins/ElvUI.lua:200`, `Plugins/EllesmereUI.lua:812`, `Plugins/GW2_UI/GW2_UI.lua:577-653`
 - **Flags:** none
 - **Notes:** popouts make their own instance of the template (`Features/PopOut/AchievementPopout.xml:37`).
@@ -608,7 +608,7 @@
 - **Default:** empty pools at OnLoad (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:37-43`)
 - **Lifetime:** session
 - **Writers:** `OnLoad` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:37-43`), `OnEvent` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:45-61`), `OnShow` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:63-72`), `Get*` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:97-139`), `DisplayProgressiveAchievement` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:189`), `DisplayCriteria` (`Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:409`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:453`), `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:291-325`)
-- **Readers:** `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:286-300`), row `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:575`)
+- **Readers:** `DisplayObjectives` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:286-300`), row `Update` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:564`)
 - **Flags:** none
 - **Notes:** none
 
@@ -652,7 +652,7 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/CategoriesFrame/CategoriesFrame.lua:5-12`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrame.xml:5-28`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:5-44`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:67-80`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:105-111`
 - **Clients:** Retail, Classic (`Gui/WindowFrames/FilesModern.xml:11`, `Gui/WindowFrames/FilesClassic.xml:11`)
-- **Shape:** TOPLEFT to Blizzard's `AchievementFrameCategories`, BOTTOM (0, 20), RIGHT to `AchievementFrameCategories` RIGHT + `window.categoriesFrameWidthOffset`; `AchievementFrameCategoriesBG` width = this frame's width - 4 while shown, 195 when hidden. While shown, Blizzard's `AchievementFrameCategories` is hidden and `AchievementFrameWaterMark` shows the tab's watermark. ScrollBox rows: WIN-047, indent `2 + (Level - 1) * categories.indentation` px; scroll speed `categories.mouseWheelPanScalar` (live: `Options/Layout.lua:443`).
+- **Shape:** TOPLEFT to Blizzard's `AchievementFrameCategories`, BOTTOM (0, 20), RIGHT to `AchievementFrameCategories` RIGHT + `window.categoriesFrameWidthOffset`; `AchievementFrameCategoriesBG` width = this frame's width - 4 while shown, 195 when hidden. While shown, Blizzard's `AchievementFrameCategories` is hidden and `AchievementFrameWaterMark` shows the tab's watermark. ScrollBox rows: WIN-047, indent `2 + (Level - 1) * categories.indentation` px; scroll speed `categories.mouseWheelPanScalar` (live: `Options/Layout.lua:444`).
 - **Default:** hidden; width offset 50 (`Settings/Declarations.lua:102`)
 - **Lifetime:** session; scroll position not persisted (see WIN-024 CategoryScrollPercentage)
 - **Writers:** `categoriesFrame:Load` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrame.lua:5-12`, from `Gui/Gui.lua:101`), `SetRightPoint` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:33-36`, also from `Gui/Gui.lua:141`), `OnShow` / `OnHide` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:67-80`)
@@ -1005,7 +1005,7 @@
 - **Default:** 'Account' (`Filters.lua:45`)
 - **Lifetime:** saved (`KrowiAF_Settings`, filter profile, `filters`)
 - **Writers:** `OnRadioSelect` (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:123-133`)
-- **Readers:** `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:460`), `trackingSlots` `GetEarnedByFilter` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24`), `filters.IsEarned` (`Filters.lua:161-166`)
+- **Readers:** `SetCompletionState` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:449`), `trackingSlots` `GetEarnedByFilter` (`Gui/WindowFrames/AchievementButton/TrackingSlots.lua:24`), `filters.IsEarned` (`Filters.lua:161-166`)
 - **Flags:** none
 - **Notes:** a change marks every tab for a recount and redraws tree, list and Summary (`Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:125-130`).
 - **See also:** ROOT-091
@@ -1075,7 +1075,7 @@
 - **Default:** hidden, empty
 - **Lifetime:** session
 - **Writers:** `search:Load` (`Gui/WindowFrames/Search/Search.lua:5-23`, from `Gui/Gui.lua:106`), `OnLoad` / `OnShow` / `OnHide` / `OnMouseDown` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:45-84`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:334-340`)
-- **Readers:** `Gui/Gui.lua:124`, `Gui/Gui.lua:184-186`, `Gui/BlizzardOverrides.lua:207`, `Gui/BlizzardOverrides.lua:226`, `Options/Layout.lua:441`, `Options/Window/Help/ShowMe.lua:231-233`, `Features/EventReminders/Timeline/Button.lua:61`, `Plugins/ElvUI.lua:345-418`, `Plugins/EllesmereUI.lua:577-816`, `Plugins/GW2_UI/GW2_UI.lua:803-878`, `Tests/Pictures.lua:378`, `Tests/Pictures.lua:494-500`, `Tests/Pictures.lua:892-894`
+- **Readers:** `Gui/Gui.lua:124`, `Gui/Gui.lua:184-186`, `Gui/BlizzardOverrides.lua:207`, `Gui/BlizzardOverrides.lua:226`, `Options/Layout.lua:442`, `Options/Window/Help/ShowMe.lua:231-233`, `Features/EventReminders/Timeline/Button.lua:61`, `Plugins/ElvUI.lua:345-418`, `Plugins/EllesmereUI.lua:577-816`, `Plugins/GW2_UI/GW2_UI.lua:803-878`, `Tests/Pictures.lua:379`, `Tests/Pictures.lua:495-501`, `Tests/Pictures.lua:892-894`
 - **Flags:** none
 - **Notes:** Enter clicks the highlighted preview row or "show all" row, only when the text has `searchBox.minimumCharactersToSearch` letters or starts with "#" (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:86-102`).
 
@@ -1223,9 +1223,9 @@
 - **Default:** hidden
 - **Lifetime:** session; hidden on focus loss, on a pick, and with the box
 - **Writers:** `LoadPreviewContainer` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:12-36`), `ShowSearchPreviewResults` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:250-289`), `OnShow` (`Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:50-53`)
-- **Readers:** `GetNumButtons` (`Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:55-57`), `Plugins/ElvUI.lua:384-391`, `Plugins/EllesmereUI.lua:612`, `Plugins/GW2_UI/GW2_UI.lua:860-869`, `Tests/Pictures.lua:497-500`
+- **Readers:** `GetNumButtons` (`Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua:55-57`), `Plugins/ElvUI.lua:384-391`, `Plugins/EllesmereUI.lua:612`, `Plugins/GW2_UI/GW2_UI.lua:860-869`, `Tests/Pictures.lua:498-501`
 - **Flags:** none
-- **Notes:** the rows are made once with the setting's value at load (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:19`), so a higher value needs a reload (the option says so, `Options/Layout.lua:776`) while a lower one applies at once through `GetNumButtons`. The option's maximum follows the window height (`Options/Options.lua:101-103`). A hidden row clears `AchievementID`, not `Achievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:270`), so a hidden row keeps its last achievement.
+- **Notes:** the rows are made once with the setting's value at load (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:19`), so a higher value needs a reload (the option says so, `Options/Layout.lua:777`) while a lower one applies at once through `GetNumButtons`. The option's maximum follows the window height (`Options/Options.lua:101-103`). A hidden row clears `AchievementID`, not `Achievement` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:270`), so a hidden row keeps its last achievement.
 
 ### WIN-086 KrowiAF_SearchPreviewButton_Template (preview rows)
 - **Category:** UI
@@ -1279,7 +1279,7 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/Search/ResultsFrame/ResultsFrame.xml:4-118`, `Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:1-71`, `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:38-43`
 - **Clients:** Retail, Classic
-- **Shape:** a 600 px wide frame on AchievementFrame, TOP (0, -112) and BOTTOM (0, 7), framed like a window with a close button, title `ENCOUNTER_JOURNAL_SEARCH_RESULTS` (query, count), a ScrollBox of result rows (WIN-092, 49 px each; scroll speed `searchBox.mouseWheelPanScalar`, live `Options/Layout.lua:441`). On each update the top moves down so the frame is no taller than the rows (`Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:66-69`). Opening and closing play the spellbook sounds; frame level parent + 10.
+- **Shape:** a 600 px wide frame on AchievementFrame, TOP (0, -112) and BOTTOM (0, 7), framed like a window with a close button, title `ENCOUNTER_JOURNAL_SEARCH_RESULTS` (query, count), a ScrollBox of result rows (WIN-092, 49 px each; scroll speed `searchBox.mouseWheelPanScalar`, live `Options/Layout.lua:442`). On each update the top moves down so the frame is no taller than the rows (`Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:66-69`). Opening and closing play the spellbook sounds; frame level parent + 10.
 - **Default:** hidden
 - **Lifetime:** session; hidden by the box's focus, a result click, the close button, or the box hiding
 - **Writers:** `LoadResultsFrame` (`Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua:38-43`), `Update` (`Gui/WindowFrames/Search/ResultsFrame/ResultsFrameMixin.lua:59-71`)
@@ -1319,9 +1319,9 @@
 - **Default:** hidden
 - **Lifetime:** session
 - **Writers:** `summaryFrame:Load` (`Gui/WindowFrames/SummaryFrame/SummaryFrame.lua:5-14`, from `Gui/Gui.lua:103`), `Update` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:356-363`)
-- **Readers:** `ShowSubFrames` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:14-16`), `ShowSubFrame` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:229-233`), `Options/Layout.lua:381`, `Tests/Progress.lua:364`
+- **Readers:** `ShowSubFrames` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:14-16`), `ShowSubFrame` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:229-233`), `Options/Layout.lua:382`, `Tests/Progress.lua:364`
 - **Flags:** none
-- **Notes:** the last-completed list is rebuilt into the saved variable when needed (WIN-M03). Light rows here are not expandable; a click selects the achievement in its tab. Scroll speed of the list: `summary.mouseWheelPanScalar` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`, live `Options/Layout.lua:442`).
+- **Notes:** the last-completed list is rebuilt into the saved variable when needed (WIN-M03). Light rows here are not expandable; a click selects the achievement in its tab. Scroll speed of the list: `summary.mouseWheelPanScalar` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`, live `Options/Layout.lua:443`).
 
 ### WIN-094 Summary progress bars (TotalStatusBar, statusBars)
 - **Category:** UI
@@ -1366,7 +1366,7 @@
 - **Shape:** true?; passed to the light list as its refresh flag (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:353`).
 - **Default:** nil
 - **Lifetime:** session; once true it stays true
-- **Writers:** `UpdateAchievementsOnNextShow` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:365-370`) from `Gui/Gui.lua:465`, `Gui/Gui.lua:473`, `Options/Layout.lua:466`, `Options/Layout.lua:516`, `Features/RewardPreview/Options.lua:14`, `Tests/Pictures.lua:861`
+- **Writers:** `UpdateAchievementsOnNextShow` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:365-370`) from `Gui/Gui.lua:460`, `Gui/Gui.lua:468`, `Options/Layout.lua:467`, `Options/Layout.lua:517`, `Features/RewardPreview/Options.lua:14`, `Tests/Pictures.lua:863`
 - **Readers:** `UpdateAchievements` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:353`)
 - **Flags:** none
 - **Notes:** never cleared, so after its first set every Summary row is redrawn in full each time (refresh flag of WIN-037).
@@ -1375,10 +1375,10 @@
 - **Category:** EXTERNAL
 - **Location:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:96-108`
 - **Clients:** Retail, Classic
-- **Shape:** `ACHIEVEMENT_EARNED` registered while shown → `Update(event)` after 1 s (`addon.Util.DelayFunction("KrowiAF_SummaryFrame_OnEvent", ...)`); on show, `addon.AchievementEarnedUpdateSummaryFrameOnNextShow` (set at `Data/AchievementCache.lua:249`) makes the update act as an earn, then is cleared.
+- **Shape:** `ACHIEVEMENT_EARNED` registered while shown → `Update(event)` after 1 s (`addon.Util.DelayFunction("KrowiAF_SummaryFrame_OnEvent", ...)`); on show, `addon.AchievementEarnedUpdateSummaryFrameOnNextShow` (set at `Data/AchievementCache.lua:268`) makes the update act as an earn, then is cleared.
 - **Default:** none
 - **Lifetime:** while shown
-- **Writers:** `OnShow` / `OnHide` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:100-108`), `Data/AchievementCache.lua:249`, `Tests/Earned.lua:487`, `Tests/Earned.lua:611`
+- **Writers:** `OnShow` / `OnHide` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:100-108`), `Data/AchievementCache.lua:268`, `Tests/Earned.lua:487`, `Tests/Earned.lua:611`
 - **Readers:** `OnEvent` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:96-98`), `OnShow` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:102`)
 - **Flags:** none
 - **Notes:** none
@@ -1429,7 +1429,7 @@
 - **Risk:** players used to a fresh start after a reload would need the reset option; a saved achievement or category that no longer exists must fall back cleanly.
 
 ### WIN-C02 The list follows a filter profile switch at once
-- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:73`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:71`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, counts and menu always use the active profile's filters.
 - **Why more intuitive for the player:** what the menu shows is what the list does.
 - **Impact on existing saved data:** none.
@@ -1443,7 +1443,7 @@
 - **Risk:** a missed translated value would reset that player's sort to Default.
 
 ### WIN-C04 "Exclude from points tooltip" always honoured
-- **Current behaviour:** with "keep current character" off, the points tooltip ignores the per-character exclusion (WIN-015, `Gui/WindowFrames/AchievementFrameHeader.lua:70-75`).
+- **Current behaviour:** with "keep current character" off, the points tooltip ignores the per-character exclusion (WIN-015, `Gui/WindowFrames/AchievementFrameHeader.lua:71-76`).
 - **Proposed behaviour:** excluded characters never show, whatever the other option.
 - **Why more intuitive for the player:** the exclusion does what it says.
 - **Impact on existing saved data:** none.
@@ -1559,11 +1559,11 @@
 - Filters slice: `Filters:RefreshFilters` updates `addon.Tabs[t].Filters` only (`Filters.lua:134-141`); the tab buttons' copies stay on the old tables (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:58`).
 - Gui slice: `ResetView` indexes `gui.SelectedTab.Categories[1]` (`Gui/Gui.lua:180`), the copy that is nil when the window loaded before the categories (WIN-025).
 - Objects slice: achievement objects get display-cache fields from the rows (`IsTracked`, `IsCompleted`, `IsAccountWide`, WIN-009) and from search (`Name`, WIN-077); category objects get `NotHidden`, `NotCollapsed`, `CountsDirty` writes here (WIN-045, WIN-046, WIN-089).
-- Data slice: `addon.AchievementEarnedUpdateSummaryFrameOnNextShow` / `...AchievementsFrameOnNextShow` are set at `Data/AchievementCache.lua:249-250` and consumed here (WIN-034, WIN-098).
-- Saved data slice: `KrowiAF_Achievements.LastCompleted` (`Data/SavedData/AchievementData.lua:22`, `Data/SavedData/AchievementData.lua:147`, `Data/SavedData/AchievementData.lua:185-192`) is rebuilt from the Summary (WIN-M03); `KrowiAF_SavedData.CharacterList[*].ExcludeFromHeaderTooltip` is written by the Data Manager (`Features/DataManager/Characters.lua:13`, `Features/DataManager/Characters.lua:58`) and read by the points tooltip.
+- Data slice: `addon.AchievementEarnedUpdateSummaryFrameOnNextShow` / `...AchievementsFrameOnNextShow` are set at `Data/AchievementCache.lua:268-269` and consumed here (WIN-034, WIN-098).
+- Saved data slice: `KrowiAF_Achievements.LastCompleted` (`Data/SavedData/AchievementData.lua:22`, `Data/SavedData/AchievementData.lua:147`, `Data/SavedData/AchievementData.lua:185-192`) is rebuilt from the Summary (WIN-M03); `KrowiAF_SavedData.CharacterList[*].ExcludeFromHeaderTooltip` is written by the Data Manager (`Features/DataManager/Characters.lua:14`, `Features/DataManager/Characters.lua:59`) and read by the points tooltip.
 - Calendar slice: `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:31` (`AlwaysHideBorder`) sets a flag shared with the Summary's list, whose border then does not come back after the list was once empty (WIN-037).
 - Side buttons: no file of this slice defines one; the window's side buttons are the Event Reminders feature's (`Features/EventReminders/SideButtonSystem.lua`, `Features/EventReminders/SideButton/SideButtonMixin.lua`).
 - Collections slice: `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:7`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:42`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:118-133` repeat the tab and category code of this slice (category rows, `NotHidden`, tab selection fields).
 - After window load the module tables `addon.Gui.Search`, `FilterButton`, `AchievementsFrame`, `CategoriesFrame`, `SummaryFrame`, `AchievementsObjectives` are set to nil (`Gui/WindowFrames/Search/Search.lua:22`, `Gui/WindowFrames/FilterButton/FilterButton.lua:24`, `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.lua:13`, `Gui/WindowFrames/CategoriesFrame/CategoriesFrame.lua:11`, `Gui/WindowFrames/SummaryFrame/SummaryFrame.lua:13`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua:7`).
-- Global names made here besides the `KrowiAF_` frames: `AchievementFrameTab<N>` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:49`), `ExtraIcon<n>` (`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:27`), the fonts `AchievementPointsFontHighlight` / `AchievementPointsFontHighlightSmall` (`Gui/WindowFrames/AchievementButton/AchievementButton.xml:5-10`), `AchievementFrameHeaderLeftDDLInset` (`Gui/WindowFrames/AchievementFrameHeader.lua:15`); global write `AchievementFrameTab_OnClick` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:42`).
+- Global names made here besides the `KrowiAF_` frames: `AchievementFrameTab<N>` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:49`), `ExtraIcon<n>` (`Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua:27`), the fonts `AchievementPointsFontHighlight` / `AchievementPointsFontHighlightSmall` (`Gui/WindowFrames/AchievementButton/AchievementButton.xml:5-10`), `AchievementFrameHeaderLeftDDLInset` (`Gui/WindowFrames/AchievementFrameHeader.lua:16`); global write `AchievementFrameTab_OnClick` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua:42`).
 - Options set by changing a live settings object (sort priority, sort reverse, filter menu) fire no settings change event (`Settings/Store.lua:348-349`).

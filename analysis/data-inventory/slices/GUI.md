@@ -5,8 +5,8 @@ Scope: `Gui/AchievementCalendar`, `Gui/AchievementTooltip`, `Gui/Collections`, `
 Load facts for the whole slice: `Gui/FilesModern.xml` (Retail) and `Gui/FilesClassic.xml` (Wrath/Cata/Mists) both include `AchievementTooltip\Files.xml` (`Gui/FilesModern.xml:10`, `Gui/FilesClassic.xml:10`), `Guide\Guide.xml` (`:14` / `:13`), `AchievementCalendar\Files.xml` (`:15` / `:14`) and `MapVerifier\MapVerifier.xml` (`:17` / `:16`). `Collections\Files.xml` is commented out in `Gui/FilesModern.xml:12` and absent from `Gui/FilesClassic.xml`, so **nothing under `Gui/Collections` loads on any client**. `Gui/Collections/AchievementFrame/AchievementFrame.lua` is also fully commented out (`Gui/Collections/AchievementFrame/AchievementFrame.lua:1-12`).
 
 Premises from the task prompt that the code does not match:
-- The calendar does **not hook Blizzard's calendar**. It only reads `C_Calendar.GetMonthInfo` (`Gui/AchievementCalendar/MonthCursor.lua:33,37`), `C_Calendar.GetMinDate` (`Gui/AchievementCalendar/Frame/FrameMixin.lua:294`), `C_Calendar.GetMaxCreateDate` (`FrameMixin.lua:303`) and `C_DateAndTime.GetCurrentCalendarTime`, and keeps its own month cursor so it never changes Blizzard's selected month (`MonthCursor.lua:6-8`). Its one hook into Blizzard is `AchievementFrame:HookScript("OnShow")` (`Gui/AchievementCalendar/Calendar.lua:37`).
-- The achievement tooltip **hooks no tooltip**. All lines go to `Krowi_Tooltip`, a `GameTooltip` the library Krowi_Util creates (`Libs/Krowi_Util/Krowi_Util.xml:7`), shown from three addon callers (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:99,652`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:10`).
+- The calendar does **not hook Blizzard's calendar**. It only reads `C_Calendar.GetMonthInfo` (`Gui/AchievementCalendar/MonthCursor.lua:33,37`), `C_Calendar.GetMinDate` (`Gui/AchievementCalendar/Frame/FrameMixin.lua:293`), `C_Calendar.GetMaxCreateDate` (`FrameMixin.lua:303`) and `C_DateAndTime.GetCurrentCalendarTime`, and keeps its own month cursor so it never changes Blizzard's selected month (`MonthCursor.lua:6-8`). Its one hook into Blizzard is `AchievementFrame:HookScript("OnShow")` (`Gui/AchievementCalendar/Calendar.lua:37`).
+- The achievement tooltip **hooks no tooltip**. All lines go to `Krowi_Tooltip`, a `GameTooltip` the library Krowi_Util creates (`Libs/Krowi_Util/Krowi_Util.xml:7`), shown from three addon callers (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:99,641`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:10`).
 - **BetterWardrobe** is not handled in this slice. It lives in `Plugins/BetterWardrobe.lua` and `Features/RightClickMenu/TransmogSets.lua:10-19`. The Collections code here does not touch the wardrobe or BetterWardrobe.
 
 ## Entries
@@ -30,7 +30,7 @@ Premises from the task prompt that the code does not match:
 - **Shape:** A named 40x40 `Button` on `AchievementFrame.Header` (`Calendar.lua:6,9`). It is anchored `LEFT` to `AchievementFrame.Header.PointBorder` `RIGHT`, at the offsets of the settings `window.calendarButton.offsetX` / `offsetY` (`Calendar.lua:8`; declared in `Settings/Declarations.lua:100-101`, default 0, range -50..50). Its textures are `Interface/Calendar/UI-Calendar-Button` (normal and pushed) and `Interface/Minimap/UI-Minimap-ZoomButton-Highlight` (`Calendar.lua:11-27`). Its text is today's day of the month (GUI-003). A click shows the calendar frame (`Calendar.lua:33-35`).
 - **Default:** created at `calendar:Load()` (`Calendar.lua:46`)
 - **Lifetime:** session; created once the achievement window loads
-- **Writers:** `CreateCalendarButton` (`Calendar.lua:5-41`); position re-applied by the settings change handler (`Options/Layout.lua:421-422`)
+- **Writers:** `CreateCalendarButton` (`Calendar.lua:5-41`); position re-applied by the settings change handler (`Options/Layout.lua:422-423`)
 - **Readers:** the EventReminders Timeline button anchors to it (`Features/EventReminders/Timeline/Button.lua:55-65`)
 - **Flags:** none
 - **Notes:** The position is not saved separately: it is the two settings. A line left commented out shows an older hard-coded offset of 10, 30 (`Calendar.lua:7`).
@@ -59,13 +59,13 @@ Premises from the task prompt that the code does not match:
   - `TodayFrame` (GUI-007), `PrevMonthButton` / `NextMonthButton` (GUI-008) and `CloseButton` (`Frame.xml:297-305`);
   - 42 day buttons (GUI-012) and the side frame (GUI-015), created in `OnLoad` (`FrameMixin.lua:217-230`).
 
-  The mouse wheel moves a month back (wheel up) or forward (`FrameMixin.lua:262-272`). Its position comes from `KrowiAF_SavedData.RememberLastPosition.Calendar` through `addon.Gui:SetFrameToLastPosition` (`Calendar.lua:45`, `Gui/Gui.lua:443-457`; GUI-014). It is registered for closing with Escape (`FrameMixin.lua:218`). Sounds play on show and hide (`FrameMixin.lua:254,259`).
+  The mouse wheel moves a month back (wheel up) or forward (`FrameMixin.lua:262-272`). Its position comes from `KrowiAF_SavedData.RememberLastPosition.Calendar` through `addon.Gui:SetFrameToLastPosition` (`Calendar.lua:45`, `Gui/Gui.lua:439-452`; GUI-014). It is registered for closing with Escape (`FrameMixin.lua:218`). Sounds play on show and hide (`FrameMixin.lua:254,259`).
 - **Default:** hidden; the position defaults to X=150, Y=-80 TOPLEFT (GUI-014)
 - **Lifetime:** session; created at `Blizzard_AchievementUI` load (`Gui/Gui.lua:107`)
-- **Writers:** `calendar:Load` (`Calendar.lua:44`); movable / static setup (`Gui/MovableFrames.lua:24,67`)
-- **Readers:** the calendar button (`Calendar.lua:34`); `Options/Layout.lua:364,446,524-525,574`; `Options/Window/Help/ShowMe.lua:261-262`; `Plugins/ElvUI.lua:506-554`; `Plugins/EllesmereUI.lua:730-766`; `Tests/Escape.lua:267-268,326`; `Tests/Pictures.lua:714-736,902-908`
+- **Writers:** `calendar:Load` (`Calendar.lua:44`); movable / static setup (`Gui/MovableFrames.lua:24,66`)
+- **Readers:** the calendar button (`Calendar.lua:34`); `Options/Layout.lua:365,447,525-526,575`; `Options/Window/Help/ShowMe.lua:261-262`; `Plugins/ElvUI.lua:506-554`; `Plugins/EllesmereUI.lua:730-766`; `Tests/Escape.lua:267-268,326`; `Tests/Pictures.lua:715-737,902-908`
 - **Flags:** none
-- **Notes:** The frame stays movable or static according to the `window.movable` setting (`Gui/MovableFrames.lua:24,67`).
+- **Notes:** The frame stays movable or static according to the `window.movable` setting (`Gui/MovableFrames.lua:24,66`).
 
 ### GUI-005 darkFlag constants and darkDayTopTexCoords / darkDayBottomTexCoords
 - **Category:** STATIC
@@ -97,7 +97,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-007 TodayFrame (pulsing today marker)
 - **Category:** UI
-- **Location:** `Gui/AchievementCalendar/Frame/Frame.xml:234-264`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:67-78,328-336`
+- **Location:** `Gui/AchievementCalendar/Frame/Frame.xml:234-264`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:67-78,327-335`
 - **Clients:** Retail, Classic
 - **Shape:** A 145x140 child frame with a glow (`Interface\Calendar\CurrentDay`). It is re-parented onto today's day button on every update (`SetToday`, documented as public for skinning, `FrameMixin.lua:328`). Its KeyValues are `Timer=0`, `FadeTime=1.5`, `FadeIn=true` (`Frame.xml:256-260`). `OnUpdate` fades the glow in and out on a 1.5 s cycle (`FrameMixin.lua:69-78`).
 - **Default:** hidden (`Frame.xml:234`)
@@ -109,7 +109,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-008 PrevMonthButton / NextMonthButton
 - **Category:** UI
-- **Location:** `Gui/AchievementCalendar/Frame/Frame.xml:265-296`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:80-90,293-309`
+- **Location:** `Gui/AchievementCalendar/Frame/Frame.xml:265-296`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:80-90,292-308`
 - **Clients:** Retail, Classic
 - **Shape:** Two 32x32 buttons with the KeyValue `MonthOffset` (-1 or +1, `Frame.xml:270-272,286-288`). A click plays a sound, moves the month cursor (GUI-009) by the offset and redraws (`FrameMixin.lua:82-86`). Prev is disabled when the viewed year <= `C_Calendar.GetMinDate().year` and the viewed month <= its month (`:293-300`). Next is disabled when the viewed year >= `C_Calendar.GetMaxCreateDate().year` and the viewed month >= its month (`:302-309`).
 - **Default:** enabled
@@ -133,7 +133,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-010 Calendar viewed month (ViewedMonth, ViewedYear) and dead lowercase fields
 - **Category:** RUNTIME
-- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:225-229,491-503`
+- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:225-229,490-502`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -144,13 +144,13 @@ Premises from the task prompt that the code does not match:
 - **Default:** nil (`FrameMixin.lua:225-229`)
 - **Lifetime:** session; rebuilt by `Update()` (`FrameMixin.lua:501-502`)
 - **Writers:** `OnLoad` (`:225-229`); `Update` (`:501-502`)
-- **Readers:** `UpdateTitle` (`:289-290`, month name from `addon.MonthNames`, `Globals.lua:343`); `UpdatePrevMonthButtons` / `UpdateNextMonthButtons` (`:295,304`)
+- **Readers:** `UpdateTitle` (`:289-290`, month name from `addon.MonthNames`, `Globals.lua:345`); `UpdatePrevMonthButtons` / `UpdateNextMonthButtons` (`:295,304`)
 - **Flags:** UNCLEAR (Hypothesis: the lowercase `selectedMonth/selectedDay/selectedYear` set to nil in `OnLoad` are leftovers of an earlier naming; the live fields are `SelectedDay/SelectedMonth/SelectedYear` in GUI-011)
 - **Notes:** The lowercase fields are read nowhere (grep found only `FrameMixin.lua:225-227`).
 
 ### GUI-011 Calendar day selection and highlight state
 - **Category:** UI
-- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:102-166,174-182,209-214,338-352`
+- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:102-166,174-182,209-214,337-351`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -196,7 +196,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-013 Month totals (NumAchievements, TotalPoints) and the calendar's data query
 - **Category:** RUNTIME
-- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:461-489`
+- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:460-488`
 - **Clients:** Retail, Classic
 - **Shape:** `frame.NumAchievements` and `frame.TotalPoints` are numbers, shown as "`<n>` Achievements (`<p>` Points)" in `MonthAchievementsAndPoints` (`:467-469`). The data comes from `addon.Data.SavedData.AchievementData.GetEarnedByCharacterWithinDateRange(UnitGUID("player"), firstCellNoon, lastCellNoon)` (`:461-465`), which returns `{ {Id, Date} }` (`Data/SavedData/AchievementData.lua:113-126`). The date is `KrowiAF_Achievements.Completed[id].EarnedBy[playerGuid]` or, failing that, `.FirstCompletedOn` (`Data/SavedData/AchievementData.lua:117`). Each achievement goes to cell `floor((Date - firstCellNoon)/86400 + 0.5) + 1` (`FrameMixin.lua:480`), with its icon and points from `addon.GetAchievementInfo` (`:478`). Only achievements on non-dark cells (inside the viewed month) count toward the totals (`:483-486`).
 - **Default:** 0, 0 (`FrameMixin.lua:474`)
@@ -208,7 +208,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-014 KrowiAF_SavedData.RememberLastPosition.Calendar (written by the calendar)
 - **Category:** PERSISTED
-- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281`
+- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -218,12 +218,12 @@ Premises from the task prompt that the code does not match:
     Point: string?   -- nil for the calendar (MakeMovable is called without point)
   }
   ```
-- **Default:** `{X = 150, Y = -80}` (`FrameMixin.lua:276-279`), applied as `TOPLEFT` (`Gui/Gui.lua:456`)
+- **Default:** `{X = 150, Y = -80}` (`FrameMixin.lua:276-279`), applied as `TOPLEFT` (`Gui/Gui.lua:451`)
 - **Lifetime:** saved (`KrowiAF_SavedData`, account-wide: one position for all characters)
-- **Writers:** `KrowiAF_AchievementCalendarFrameMixin:ResetPosition` (`FrameMixin.lua:275-280`); the drag end in `addon.MakeMovable`, only while `window.rememberPosition.calendar` is on (`Gui/MovableFrames.lua:45-57`; setting `Settings/Declarations.lua:108`, default false)
-- **Readers:** `gui:SetFrameToLastPosition` (`Gui/Gui.lua:443-457`), from `calendar:Load` (`Calendar.lua:45`) and `Gui/MovableFrames.lua:9,33`
+- **Writers:** `KrowiAF_AchievementCalendarFrameMixin:ResetPosition` (`FrameMixin.lua:275-280`); the drag end in `addon.MakeMovable`, only while `window.rememberPosition.calendar` is on (`Gui/MovableFrames.lua:45-56`; setting `Settings/Declarations.lua:108`, default false)
+- **Readers:** `gui:SetFrameToLastPosition` (`Gui/Gui.lua:439-452`), from `calendar:Load` (`Calendar.lua:45`) and `Gui/MovableFrames.lua:9,33`
 - **Flags:** LEAK (a default position is written into the saved variable: on first load, `SetFrameToLastPosition` finds no entry and calls `ResetPosition`, which saves `{150, -80}`, so a default and a remembered position look the same)
-- **Notes:** The table `RememberLastPosition` itself is owned by `Gui/Gui.lua`; this entry covers the `Calendar` key, whose default lives in this slice. `SetFrameToLastPosition` never checks `window.rememberPosition.calendar`: a stored position is always applied. Turning the option off resets the position through `ResetPosition` (`Options/Layout.lua:362-366`).
+- **Notes:** The table `RememberLastPosition` itself is owned by `Gui/Gui.lua`; this entry covers the `Calendar` key, whose default lives in this slice. `SetFrameToLastPosition` never checks `window.rememberPosition.calendar`: a stored position is always applied. Turning the option off resets the position through `ResetPosition` (`Options/Layout.lua:363-367`).
 
 ### GUI-015 KrowiAF_AchievementCalendarFrameSideFrame
 - **Category:** UI
@@ -233,7 +233,7 @@ Premises from the task prompt that the code does not match:
 - **Default:** hidden
 - **Lifetime:** session
 - **Writers:** `LoadSideFrame` (`FrameMixin.lua:204-215`); `SetHighlightedDay` / `DeselectDay` show and hide it (`FrameMixin.lua:113-120,152-154`)
-- **Readers:** `Options/Layout.lua:445-446`; `Plugins/ElvUI.lua:548-554`; `Plugins/EllesmereUI.lua:762-766`; `Tests/Escape.lua:267`
+- **Readers:** `Options/Layout.lua:446-447`; `Plugins/ElvUI.lua:548-554`; `Plugins/EllesmereUI.lua:762-766`; `Tests/Escape.lua:267`
 - **Flags:** none
 - **Notes:** A left click on an achievement row in the side frame closes the calendar (GUI-016) and, through the row's own handler, selects the achievement in the main window.
 
@@ -308,7 +308,7 @@ Premises from the task prompt that the code does not match:
 - **Default:** hidden
 - **Lifetime:** while hovered
 - **Writers:** `tooltip:ShowTooltip`
-- **Readers:** callers `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:99,652`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:10`; `TransmogObjectives.lua:86,141,201` (owner check)
+- **Readers:** callers `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:99,641`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:10`; `TransmogObjectives.lua:86,141,201` (owner check)
 - **Flags:** none
 - **Notes:** A commented-out debug block once wrote the achievement id into `GameTooltip` (`:134-138`).
 
@@ -326,7 +326,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-023 Tooltip section BlizzardDefault (Earned by / Not earned by)
 - **Category:** UI
-- **Location:** `Gui/AchievementTooltip/BlizzardDefault.lua:1-80`
+- **Location:** `Gui/AchievementTooltip/BlizzardDefault.lua:1-81`
 - **Clients:** Retail, Classic
 - **Shape:** Always shown (`:5-7`). For an account-wide achievement it shows only `ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED` or `ACCOUNT_WIDE_ACHIEVEMENT` (`:64-71`). Otherwise it walks `KrowiAF_SavedData.CharacterList`, starting with the current character (`:46-61`). It skips characters with `ExcludeFromEarnedByAchievementTooltip` (`:20-22`). Each name is shown in its class colour, with " (Faction)" when the achievement has an other-faction twin and the faction differs, and " - Realm" when the realm differs or `tooltips.earnedBy.alwaysShowRealm` is on (`:23-31`). A character goes on the earned list when `IsEarnedByCharacter` is true for the achievement or its other-faction twin (`:32`). Otherwise it goes on the not-earned list when the factions match, the achievement has no faction, or it has a twin (`:37`). The lists are capped by `tooltips.earnedBy.characters` and `tooltips.earnedBy.notCharacters` (defaults 1 and 1, `Settings/Declarations.lua:71,73`). The not-earned line is hidden when `tooltips.earnedBy.hideNotEarnedByIfEarnedByCurrentCharacter` is on and the current character earned it (`:78`).
 - **Default:** none
@@ -345,7 +345,7 @@ Premises from the task prompt that the code does not match:
 - **Lifetime:** per hover
 - **Writers:** not found
 - **Readers:** `ShowTooltip`
-- **Flags:** UNCLEAR (Hypothesis: achievements the cache adds without curated data, through `addon.Data.AddAchievementIfNil` in `Data/AchievementCache.lua:13`, have no `BuildVersion`, and showing the current game version is meant as "new in this build")
+- **Flags:** UNCLEAR (Hypothesis: achievements the cache adds without curated data, through `addon.Data.AddAchievementIfNil` in `Data/AchievementCache.lua:31`, have no `BuildVersion`, and showing the current game version is meant as "new in this build")
 - **Notes:** none
 
 ### GUI-025 Tooltip section Rewards
@@ -386,7 +386,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-028 Tooltip section OtherFaction
 - **Category:** UI
-- **Location:** `Gui/AchievementTooltip/OtherFaction.lua:1-30`
+- **Location:** `Gui/AchievementTooltip/OtherFaction.lua:1-32`
 - **Clients:** Retail, Classic
 - **Shape:** Shown when `tooltips.showOtherFaction` is on and the achievement has `OtherFactionAchievementId`. Header "Other faction (Horde|Alliance|Neutral)", from the player's own faction (`:22-28`). One line for the twin achievement, marked completed when `KrowiAF_Achievements.Completed[twinId].FirstCompletedOn` exists (`:12-19`).
 - **Default:** none
@@ -418,7 +418,7 @@ Premises from the task prompt that the code does not match:
 - **Category:** UI
 - **Location:** `Gui/AchievementTooltip/TransmogObjectives.lua:28-239`
 - **Clients:** Retail, Classic
-- **Shape:** Shown for achievements with `TransmogSetIds` under the same visibility rules as GUI-029 (`:29-42`). The sets are filtered to those the player's class and faction can use (`addon.GetUsableSets`, `Globals.lua:272-287`). With no usable set it shows two red lines saying this character cannot earn it (`:238-239`). Otherwise it adds "Collecting data" and, in a coroutine, gathers per set and per slot whether each primary appearance is collected (`C_TransmogSets.GetSetInfo`, `GetSetPrimaryAppearances`, `C_TransmogCollection.GetSourceInfo`, `C_Item.GetItemInfo`, `:44-83`). It yields while item data is not cached. It then rebuilds the tooltip and adds one line per slot, sorted by `invType`: "icon `<slot name>`: set1desc, set2desc, ..." (`:166-193`). Each description is green when collected and grey when not; "Not part of set" fills the gaps (`:94-105`). A slot's icon is the check when the most-collected set has that slot collected (`:153-188`).
+- **Shape:** Shown for achievements with `TransmogSetIds` under the same visibility rules as GUI-029 (`:29-42`). The sets are filtered to those the player's class and faction can use (`addon.GetUsableSets`, `Globals.lua:274-289`). With no usable set it shows two red lines saying this character cannot earn it (`:238-239`). Otherwise it adds "Collecting data" and, in a coroutine, gathers per set and per slot whether each primary appearance is collected (`C_TransmogSets.GetSetInfo`, `GetSetPrimaryAppearances`, `C_TransmogCollection.GetSourceInfo`, `C_Item.GetItemInfo`, `:44-83`). It yields while item data is not cached. It then rebuilds the tooltip and adds one line per slot, sorted by `invType`: "icon `<slot name>`: set1desc, set2desc, ..." (`:166-193`). Each description is green when collected and grey when not; "Not part of set" fills the gaps (`:94-105`). A slot's icon is the check when the most-collected set has that slot collected (`:153-188`).
 - **Default:** none
 - **Lifetime:** per hover
 - **Writers:** not found
@@ -440,7 +440,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-032 Tooltip section MostProgress (and sortFuncs)
 - **Category:** UI
-- **Location:** `Gui/AchievementTooltip/MostProgress.lua:1-155`
+- **Location:** `Gui/AchievementTooltip/MostProgress.lua:1-165`
 - **Clients:** Retail, Classic
 - **Shape:** Shown when all of these hold (`:6-16`):
   - the achievement is not completed and not account-wide;
@@ -641,7 +641,7 @@ Premises from the task prompt that the code does not match:
 - **Default:** not created until first use
 - **Lifetime:** session; the position is not saved
 - **Writers:** `panel:ShowUnpinned`, `TogglePin`, `HideIfUnpinned`, `Close`
-- **Readers:** `AchievementButtonExtraIconFactory.lua:178-193`; `Options/Layout.lua:477-480`; `Options/Window/Help/ShowMe.lua:251`; `Tests/Guide.lua:51`
+- **Readers:** `AchievementButtonExtraIconFactory.lua:178-193`; `Options/Layout.lua:478-481`; `Options/Window/Help/ShowMe.lua:251`; `Tests/Guide.lua:51`
 - **Flags:** none
 - **Notes:** A drag position is lost on the next show, because `AnchorSidePanel` re-anchors the panel (`:109`).
 
@@ -746,7 +746,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-053 KrowiAF_MapVerifier
 - **Category:** PERSISTED
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-90`; declared in `Krowi_AchievementFilter.toc:7`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-89`; declared in `Krowi_AchievementFilter.toc:7`
 - **Clients:** Retail, Classic
 - **Shape:** A maintainer's tool state for tagging every UiMap id. It is the in-game side of the canonical file `raw/MapVerifier.csv` (`:373-376`; skill `sync-mapverifier`).
   ```
@@ -767,12 +767,12 @@ Premises from the task prompt that the code does not match:
 - **Writers:** `GetData` (`:78-88`); `UpdateDisplay` / `OnShow` move `Cursor` (`:193,1262`); `NavigateTo` (`:329`); `SetVerdict` (`:336`); `SetExpansion` (`:356`); the parent Set/Clear buttons (`:715,726`); Link / Link to Pin, which also moves the primary's own subzones to the new primary (`:767-772,934-939`); Unlink, which also unlinks the subzones (`:793-798`); name override Set/Clear (`:838-840,852`); comment Set/Clear (`:879-881,893`); Clear Verdict (`:1168`); Clear Expansion (`:1205`); Apply Range / Reset Range (`:993-994,1225-1226`); `ImportCSV`, which wipes and replaces all six maps but keeps Cursor and Range (`:637-646`)
 - **Readers:** `FindNext` / `FindPrev` / `FindLastTaggedPrimary` / `GetReviewedCount` (`:112-176`); `UpdateDisplay` (`:183-326`); `BuildExportCSV` (`:396-430`); `ImportCSV` (`:624-635`). No shipped code outside this file reads it (grep: only `.claude/skills/sync-mapverifier/` and docs).
 - **Flags:** none
-- **Notes:** The tool is debug-gated: `mapVerifier.Open()` refuses unless `advanced.debugInfo` is on (`:1274-1278`). It opens from `/kafmapverify` (`Globals.lua:136-139`) and from the Debug section of the General options (`Options/General.lua:541-546`). Players can therefore create it only by turning on debug mode. The data feeds the maintainer's offline zone-data work through the CSV, not the shipped addon at run time. `docs/work/2026-11-25-settings-store/spec.md:142` records the decision to keep it outside the migration runner.
+- **Notes:** The tool is debug-gated: `mapVerifier.Open()` refuses unless `advanced.debugInfo` is on (`:1274-1278`). It opens from `/kafmapverify` (`Globals.lua:136-139`) and from the Debug section of the General options (`Options/General.lua:542-547`). Players can therefore create it only by turning on debug mode. The data feeds the maintainer's offline zone-data work through the CSV, not the shipped addon at run time. `docs/work/2026-11-25-settings-store/spec.md:142` records the decision to keep it outside the migration runner.
 - **See also:** SV-008
 
 ### GUI-054 Map Verifier valid-id cache (validIds, cachedRangeStart, cachedRangeEnd)
 - **Category:** RUNTIME
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:94-110`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:93-109`
 - **Clients:** Retail, Classic
 - **Shape:** `validIds` is an ascending list of ids in `[RangeStart, RangeEnd]` for which `C_Map.GetMapInfo(id)` returns info. `cachedRangeStart` and `cachedRangeEnd` record the range it was built for, and the cache is rebuilt when the range changes or the list is empty (`:99-101`).
 - **Default:** `{}`, nil, nil
@@ -784,7 +784,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-055 Map Verifier CSV format (CSV_COLUMNS, export, import)
 - **Category:** STATIC
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:378-647`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:377-646`
 - **Clients:** Retail, Classic
 - **Shape:** Columns `id,name,mapType,parentMapID,verdict,expansion,link,parentOverride,nameOverride,comment` (`:378`).
   - **Export** writes one row for every id that is valid in range or appears in any saved map, sorted. `name`, `mapType` and `parentMapID` come live from `C_Map.GetMapInfo` ("?" when unknown). A linked row's `expansion` falls back to its primary's (`:396-430`). Values are quoted RFC-4180 style when they contain `,` `"` or newlines (`:380-386`).
@@ -798,7 +798,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-056 KrowiAF_MapVerifierFrame
 - **Category:** UI
-- **Location:** `Gui/MapVerifier/MapVerifier.xml:4-13`, `Gui/MapVerifier/MapVerifierMixin.lua:180-181`, `Gui/MapVerifier/MapVerifierMixin.lua:650-1281` (among the controls: the parent-override edit box and its Set button at `Gui/MapVerifier/MapVerifierMixin.lua:695` and `Gui/MapVerifier/MapVerifierMixin.lua:702`, Import and Export at `Gui/MapVerifier/MapVerifierMixin.lua:1234` and `Gui/MapVerifier/MapVerifierMixin.lua:1244`)
+- **Location:** `Gui/MapVerifier/MapVerifier.xml:4-13`, `Gui/MapVerifier/MapVerifierMixin.lua:179-180`, `Gui/MapVerifier/MapVerifierMixin.lua:649-1280` (among the controls: the parent-override edit box and its Set button at `Gui/MapVerifier/MapVerifierMixin.lua:694` and `Gui/MapVerifier/MapVerifierMixin.lua:701`, Import and Export at `Gui/MapVerifier/MapVerifierMixin.lua:1233` and `Gui/MapVerifier/MapVerifierMixin.lua:1243`)
 - **Clients:** Retail, Classic
 - **Shape:** A named frame from `KrowiAF_MapVerifier_Template` (`ButtonFrameTemplate`, 500x892, toplevel, centred), created on the first `Open()` (`:1279`). The file-local `mapVerifierFrame` holds it (`:181,651`). Its controls, all built in `OnLoad`:
   - 10 info lines;
@@ -819,7 +819,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-057 Map Verifier mode check buttons
 - **Category:** UI
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:1035-1081`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:1034-1080`
 - **Clients:** Retail, Classic
 - **Shape:**
   - `UnreviewedCheck` ("Next skips already-reviewed IDs", default unchecked);
@@ -835,7 +835,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-058 StaticPopupDialogs["KrowiAF_ConfirmMapVerifierImport"] and the import confirmation
 - **Category:** EXTERNAL
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:590-610`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:589-609`
 - **Clients:** Classic writes into Blizzard's global `StaticPopupDialogs` table and calls `StaticPopup_Show` (`:591-602`). Retail uses `StaticPopup_ShowCustomGenericConfirmation{referenceKey = "KrowiAF_ConfirmMapVerifierImport"}` (`:604-608`).
 - **Shape:** `{text, button1 = YES, button2 = NO, OnAccept = callback, hideOnEscape = 1, timeout = 0, whileDead = 1, wide = 1}`, rewritten on every import
 - **Default:** none
@@ -847,7 +847,7 @@ Premises from the task prompt that the code does not match:
 
 ### GUI-059 Map Verifier world map control
 - **Category:** EXTERNAL
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:323-325,1105-1115`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:322-324,1104-1114`
 - **Clients:** Retail, Classic
 - **Shape:** While the world map is shown, every `UpdateDisplay` calls `WorldMapFrame:SetMapID(cursorId)` (`:323-325`). "Open World Map" calls `WorldMapFrame:Show()` and then `SetMapID` (`:1109-1115`).
 - **Default:** none
@@ -860,22 +860,22 @@ Premises from the task prompt that the code does not match:
 ## Migrations
 
 ### GUI-M01 KrowiAF_MapVerifier defaults
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-90`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:77-89`
 - **Trigger:** if nil then set, on every `GetData()` call
 - **What it does:** creates `KrowiAF_MapVerifier` as `{}` if nil, then sets each missing field: `Cursor=1`, `RangeStart=1`, `RangeEnd=3000`, and `Maps`, `NameOverrides`, `ParentOverrides`, `Links`, `Expansions`, `Comments` as `{}`. It deletes nothing.
 - **Saved variable(s):** `KrowiAF_MapVerifier`
 - **Runs:** every time any Map Verifier function reads the data (on show and on every action), never at login
 
 ### GUI-M02 Map Verifier cursor auto-correction
-- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:190-195,1259-1263`
+- **Location:** `Gui/MapVerifier/MapVerifierMixin.lua:189-194,1258-1262`
 - **Trigger:** the saved `Cursor` is not a valid map id on this client
 - **What it does:** sets `Cursor` to the next valid id after `Cursor - 1` within the cached range, and leaves it unchanged when there is none
 - **Saved variable(s):** `KrowiAF_MapVerifier.Cursor`
 - **Runs:** on every show and every `UpdateDisplay`
 
 ### GUI-M03 Calendar default position written
-- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-281` (called from `Gui/Gui.lua:449-451`)
-- **Trigger:** `KrowiAF_SavedData.RememberLastPosition.Calendar` is nil when the calendar loads; also the Reset button and turning off "Remember frame position" (`Options/Layout.lua:362-366,567-576`)
+- **Location:** `Gui/AchievementCalendar/Frame/FrameMixin.lua:274-280` (called from `Gui/Gui.lua:445-447`)
+- **Trigger:** `KrowiAF_SavedData.RememberLastPosition.Calendar` is nil when the calendar loads; also the Reset button and turning off "Remember frame position" (`Options/Layout.lua:363-367,568-577`)
 - **What it does:** creates `KrowiAF_SavedData.RememberLastPosition` if nil, then overwrites `.Calendar` with `{X = 150, Y = -80}`. Any earlier position, including its `Point`, is lost.
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** at `Blizzard_AchievementUI` load when the key is missing, and on the player's reset actions
@@ -897,7 +897,7 @@ Premises from the task prompt that the code does not match:
 - **Risk:** none
 
 ### GUI-C03 Other-faction line uses the Required For icon option
-- **Current behaviour:** Whether the tooltip's "Other faction" line shows the current-character icon follows `tooltips.showCurrentCharacterIconsRequiredFor` (GUI-028, `Gui/AchievementTooltip/OtherFaction.lua:30`).
+- **Current behaviour:** Whether the tooltip's "Other faction" line shows the current-character icon follows `tooltips.showCurrentCharacterIconsRequiredFor` (GUI-028, `Gui/AchievementTooltip/OtherFaction.lua:32`).
 - **Proposed behaviour:** Give it its own option, or name the existing option so it covers both sections.
 - **Why more intuitive for the player:** Changing a "Required for" option silently changes another section.
 - **Impact on existing saved data:** A new option would copy the current value of the Required For option.
@@ -984,10 +984,10 @@ Premises from the task prompt that the code does not match:
   - tooltips: `tooltips.*` (`:70-92`);
   - categories: `categories.indentation` and `categories.mouseWheelPanScalar` (used only by the unloaded Collections code).
 - `advanced.experimental.collectionsAchievementWindow` (`Settings/Declarations.lua:26`, account scope, renamed from `Experimental.CollectionsAchievementWindow` in `Settings/Renames.lua:117,196`) has no options row (grep of `Options/`), and its only reader is the unloaded `Gui/Collections/Collections.lua:51`: a dead setting.
-- `gui:SetFrameToLastPosition` (`Gui/Gui.lua:443-457`) never checks a frame's "remember position" setting; it applies any stored position. It belongs to the slice that owns `Gui/Gui.lua`.
+- `gui:SetFrameToLastPosition` (`Gui/Gui.lua:439-452`) never checks a frame's "remember position" setting; it applies any stored position. It belongs to the slice that owns `Gui/Gui.lua`.
 - `addon.MakeMovable` derives the setting key `window.rememberPosition.<lowerFirst(name)>` from the position key at run time (`Gui/MovableFrames.lua:49`), a string-built settings key.
 - The calendar's earn dates are stored at 12:00 of the earn date (`Data/SavedData/AchievementData.lua:26-35`), and `GetEarnedByCharacterWithinDateRange` falls back to `FirstCompletedOn` (`:117`): relevant to the SavedData slice.
 - The `BetterWardrobe` integration (the transmog set link to BetterWardrobe's window) is in `Plugins/BetterWardrobe.lua:3-25` and `Features/RightClickMenu/TransmogSets.lua:10-19`, outside this slice.
 - `/kafmapverify` is registered in `Globals.lua:136-139` (`SLASH_KAFMV1`), outside this slice.
 - ElvUI skinning hooks the calendar with `hooksecurefunc(KrowiAF_AchievementCalendarFrame, "SetToday", ...)` (`Plugins/ElvUI.lua:540`), so `SetToday` is a public contract for skins (`FrameMixin.lua:328`).
-- `KrowiAF_SavedData.CharacterList[guid]` fields read by the tooltip: `Name`, `Realm`, `Class`, `Faction` (a numeric enum), `ExcludeFromEarnedByAchievementTooltip`, `ExcludeFromMostProgressAchievementTooltip` (written by `Features/DataManager/Characters.lua:14-22,56-60`); `KrowiAF_Achievements.NotCompleted[id][guid][criteriaIndex] = true|number` (`Data/AchievementCache.lua:41`).
+- `KrowiAF_SavedData.CharacterList[guid]` fields read by the tooltip: `Name`, `Realm`, `Class`, `Faction` (a numeric enum), `ExcludeFromEarnedByAchievementTooltip`, `ExcludeFromMostProgressAchievementTooltip` (written by `Features/DataManager/Characters.lua:15-23,57-61`); `KrowiAF_Achievements.NotCompleted[id][guid][criteriaIndex] = true|number` (`Data/AchievementCache.lua:60`).
