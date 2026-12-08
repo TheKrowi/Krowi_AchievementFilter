@@ -1,6 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewLocale("esMX", true)
-if not L then return end
+local L = addon.NewLocaleWriter("esMX.Plugins")
 
 KrowiAF.PluginsApi:LoadPluginLocalization(L)
 

@@ -1,6 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewLocale("frFR")
-if not L then return end
+local L = addon.NewLocaleWriter("frFR")
 
 KrowiAF.PluginsApi:LoadPluginLocalization(L)
 

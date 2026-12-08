@@ -1480,15 +1480,11 @@ suites.guide = function(c)
     end
 
     -- --- The addon -------------------------------------------------------------------------------------------------
-    -- The real enUS strings, written the way AceLocale's default locale stores them (true is the key itself), so the
-    -- observed lines read as the game shows them
-    local strings = setmetatable({}, { __index = function(_, key) return key end })
-    addon.Localization = { NewDefaultLocale = function()
-        return setmetatable({}, { __newindex = function(_, key, value) rawset(strings, key, value == true and key or value) end })
-    end }
+    -- The real enUS strings, through the addon's own text table (Localization/Locale.lua), so the observed lines read
+    -- as the game shows them
     env.KrowiAF.PluginsApi = { LoadPluginLocalization = function() end }
+    c.loadAddonFile("Localization/Locale.lua")
     c.loadAddonFile("Localization/enUS.lua")
-    addon.L = strings
     c.frames.lenient = true -- the guide frames keep their pools in fields that start out nil, as the game allows
     addon.Gui = { AchievementTooltip = { Sections = {} },
         RegisterFrameForClosing = function() end } -- Gui/FramesForClosing.lua, which the escape suite covers

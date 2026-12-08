@@ -1,6 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewLocale("frFR", true)
-if not L then return end
+local L = addon.NewLocaleWriter("frFR.Plugins")
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 

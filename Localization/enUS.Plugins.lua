@@ -1,5 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewDefaultLocale(true)
+local L = addon.NewLocaleWriter("enUS.Plugins")
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 

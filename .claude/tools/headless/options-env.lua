@@ -357,7 +357,7 @@ local function New(root, client, opts)
         for _, p in ipairs(skip) do if rel:match(p) then return true end end
         if rel:match("Localization/") then
             local base = rel:match("([^/]+)%.lua$")
-            return not (base:match("^enUS") or base == "Shared")
+            return not (base:match("^enUS") or base == "Shared" or base == "Locale")
         end
         return false
     end

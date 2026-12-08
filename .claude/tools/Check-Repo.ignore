@@ -10,3 +10,4 @@ collections-journal Features/RightClickMenu/TransmogSets.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
+background-jobs Localization/SpikeEnd.lua   # spike/2026-12-09-locale-toc only: one record per load, never merged

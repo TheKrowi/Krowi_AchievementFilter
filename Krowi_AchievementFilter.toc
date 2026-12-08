@@ -36,7 +36,44 @@ Api\Files.xml
 Plugins\Files.xml
 
 Localization\Spike.lua
-Localization\Files.xml
+Localization\Locale.lua
+Localization\ProbeSuffix.lua [AllowLoadTextLocale enUS]
+[AllowLoadTextLocale: enUS] Localization\ProbeColon.lua
+Localization\ProbeTwo.lua [AllowLoadTextLocale enUS] [AllowLoadGameType mists]
+Localization\enUS.lua
+Localization\enUS.WrathClassic.lua [AllowLoadGameType wrath, cata, mists]
+Localization\enUS.Plugins.lua
+Localization\deDE.lua [AllowLoadTextLocale deDE]
+Localization\deDE.WrathClassic.lua [AllowLoadTextLocale deDE] [AllowLoadGameType wrath, cata, mists]
+Localization\deDE.Plugins.lua [AllowLoadTextLocale deDE]
+Localization\frFR.lua [AllowLoadTextLocale frFR]
+Localization\frFR.WrathClassic.lua [AllowLoadTextLocale frFR] [AllowLoadGameType wrath, cata, mists]
+Localization\frFR.Plugins.lua [AllowLoadTextLocale frFR]
+Localization\ptBR.lua [AllowLoadTextLocale ptBR]
+Localization\ptBR.WrathClassic.lua [AllowLoadTextLocale ptBR] [AllowLoadGameType wrath, cata, mists]
+Localization\ptBR.Plugins.lua [AllowLoadTextLocale ptBR]
+Localization\ruRU.lua [AllowLoadTextLocale ruRU]
+Localization\ruRU.WrathClassic.lua [AllowLoadTextLocale ruRU] [AllowLoadGameType wrath, cata, mists]
+Localization\ruRU.Plugins.lua [AllowLoadTextLocale ruRU]
+Localization\zhCN.lua [AllowLoadTextLocale zhCN]
+Localization\zhCN.WrathClassic.lua [AllowLoadTextLocale zhCN] [AllowLoadGameType wrath, cata, mists]
+Localization\zhCN.Plugins.lua [AllowLoadTextLocale zhCN]
+Localization\zhTW.lua [AllowLoadTextLocale zhTW]
+Localization\zhTW.WrathClassic.lua [AllowLoadTextLocale zhTW] [AllowLoadGameType wrath, cata, mists]
+Localization\zhTW.Plugins.lua [AllowLoadTextLocale zhTW]
+Localization\esES.lua [AllowLoadTextLocale esES]
+Localization\esES.WrathClassic.lua [AllowLoadTextLocale esES] [AllowLoadGameType wrath, cata, mists]
+Localization\esES.Plugins.lua [AllowLoadTextLocale esES]
+Localization\esMX.lua [AllowLoadTextLocale esMX]
+Localization\esMX.WrathClassic.lua [AllowLoadTextLocale esMX] [AllowLoadGameType wrath, cata, mists]
+Localization\esMX.Plugins.lua [AllowLoadTextLocale esMX]
+Localization\itIT.lua [AllowLoadTextLocale itIT]
+Localization\itIT.WrathClassic.lua [AllowLoadTextLocale itIT] [AllowLoadGameType wrath, cata, mists]
+Localization\itIT.Plugins.lua [AllowLoadTextLocale itIT]
+Localization\koKR.lua [AllowLoadTextLocale koKR]
+Localization\koKR.WrathClassic.lua [AllowLoadTextLocale koKR] [AllowLoadGameType wrath, cata, mists]
+Localization\koKR.Plugins.lua [AllowLoadTextLocale koKR]
+Localization\Shared.lua
 Localization\SpikeEnd.lua
 
 Krowi_AchievementFilter.lua

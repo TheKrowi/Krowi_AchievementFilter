@@ -1,5 +1,5 @@
 local _, addon = ...
-local L = addon.Localization.NewDefaultLocale()
+local L = addon.NewLocaleWriter("enUS")
 
 KrowiAF.PluginsApi:LoadPluginLocalization(L)
 

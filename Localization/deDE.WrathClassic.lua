@@ -1,9 +1,5 @@
 local _, addon = ...
-if not addon.Util.IsClassicWithAchievements then
-    return
-end
-local L = addon.Localization.NewLocale("deDE", true)
-if not L then return end
+local L = addon.NewLocaleWriter("deDE.WrathClassic")
 
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
