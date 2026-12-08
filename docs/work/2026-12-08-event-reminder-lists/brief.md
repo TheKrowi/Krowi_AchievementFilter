@@ -13,7 +13,7 @@ The saved-data owners release waits on this fix.
 ## Done when
 1. A refresh before the login pass reminds no active event; the login pass reminds it once; a refresh after it reminds only an event that was not reminded yet. Evidence: `events` scenario `active-refresh-before-login`, Recorded "refresh 1, login 1, refresh after 1" before the fix, "refresh 0, login 1, refresh after 1" after.
 2. The same for upcoming holidays, with their own login pass. Evidence: `events` scenario `upcoming-refresh-before-login` (headless only: it needs the calendar model), "refresh 1, login 1, refresh after 0" before, "refresh 0, login 1, refresh after 0" after.
-3. Upcoming Holidays turned on mid-session, after a login with it off, reminds nothing until a reload (per Decision 1). Evidence: `events` scenario `upcoming-switched-on-mid-session` (headless only), "refresh after switching on 1" before, "refresh after switching on 0" after.
+3. Upcoming Holidays turned on mid-session, after a login with it off, reminds each holiday within Days Ahead once at the next refresh, as today (Decision 1 B), and the fix for case 1 does not change that. Evidence: `events` scenario `upcoming-switched-on-mid-session` (headless only), "refresh after switching on 1, again 0" before and after.
 4. The other suites that load `AlertSystem.lua` stay green: `popups`, `memory`, headless; `Check-Repo.ps1 -ChangedOnly` is clean.
 5. In game, `Run-GameTests.ps1 events, popups` passes on Retail and Mists (scenario 1 runs there; 2 and 3 SKIP), and `Read-GameErrors.ps1` shows no new KAF row.
 6. Reviews: `krowi:taint-reviewer` and `/code-review`; findings fixed or listed in the PR.
@@ -31,13 +31,13 @@ The saved-data owners release waits on this fix.
 - **B. Each holiday within Days Ahead once, at the next refresh (within Refresh Interval).** This is what the game does today; the row's text then says something that is not true, and the burst comes through the "When an event starts" settings for holidays that did not just start.
 
 Without a decision the scenario has no target. Recommended A: it matches the option's own text, and the event-start reminders then only remind what started during the session.
-Answer: (open)
+Answer: B (Krowi, 2026-12-08, relayed by the legacy audit session: "B"). Case 2 needs no fix; a scenario keeps today's behaviour.
 
 **Decided by the session:**
 - The refresh reminds nothing of a kind (active events, upcoming holidays) until that kind's login pass has run this session; the side-button callbacks and the clean-up of ended records keep running. Why: the login pass is what decides, by the login settings, what the player sees for events already running at login. Reminding them earlier through the event-start settings is what doubles them. The alternative, keeping what the early refresh recorded across the login pass, would show running events through the event-start settings even when the player turned login reminders off.
-- One mark per kind, set at the start of its login pass, before the returns for "nothing to show". A pass with every login trigger off still opens the event-start reminders. Upcoming's mark is set only when its switch is on at login, which gives Decision 1 A.
+- One mark per kind, set at the start of its login pass, before the returns for "nothing to show". A pass with every login trigger off still opens the event-start reminders. Upcoming's mark is set also when its switch is off at login (before that return), so turning it on later reminds at the next refresh (Decision 1 B).
 - The refresh's reminder step becomes a method of its own (`RemindOnRefresh`) that the `events` suite calls, and the login passes take an optional event list, as `ShowActiveEvents` already does, so the scenarios run on test events and never on the player's real ones. The marks are exposed as the lists are (`eventReminderAlertSystem.Shown`), so a scenario can reset and restore them.
-- A changelog line under Fixed for case 1: 107.1 players with a long login delay could already see an event twice. Case 2 gets none: the row already says a reload is needed.
+- A changelog line under Fixed for case 1: 107.1 players with a long login delay could already see an event twice. Case 2 gets none: its behaviour does not change.
 
 ## Rollout
 1. Work folder and brief (this commit), signed by Krowi.
@@ -83,4 +83,5 @@ The signature covers: the branch `fix/2026-12-08-event-reminder-lists` and its w
 ## Out of scope
 - Whether a login with every login trigger off ever starts the refresh (`AlertSystem.lua:759-763` return before `StartRefresh`), so event-start reminders depend on the side buttons then. It predates #520; checked and, if real, noted in `docs/backlog.md`.
 - An upcoming record written for a holiday beyond Days Ahead keeps it quiet for the session once it comes within Days Ahead (`AlertSystem.lua:557-558`); predates #520.
+- The Upcoming Holidays row's "reload required" note (`Features/EventReminders/Options.lua:224`), which is not true for turning it on, given Decision 1 B. Changing it is a text change in every locale; it goes to `docs/backlog.md`.
 - The release of the saved-data owners work.
