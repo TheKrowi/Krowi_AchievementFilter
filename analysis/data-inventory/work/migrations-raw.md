@@ -52,7 +52,7 @@
 - **Runs:** once per session, when Blizzard's achievement window loads and the filter button is made (`Gui/Gui.lua:104`)
 
 ### ROOT-M09 Minimap icon hide flag rewritten
-- **Location:** `Krowi_AchievementFilter.lua:43-45`, `Libs/Krowi_Util/Icon.lua:52-54`
+- **Location:** `Krowi_AchievementFilter.lua:45-47`, `Libs/Krowi_Util/Icon.lua:52-54`
 - **Trigger:** every load
 - **What it does:** `minimap.icon.hide = not minimap.showIcon`, written into the live saved `minimap.icon` table
 - **Saved variable(s):** `KrowiAF_Settings` (`minimap.icon`)
@@ -314,11 +314,11 @@
 - **Runs:** at every login until done
 
 ### SV-M19 Micro button tab index repaired
-- **Location:** `Globals.lua:293-301`
+- **Location:** `Globals.lua:291-299`
 - **Trigger:** "fix" of an out-of-range index
 - **What it does:** If `window.microButtonTab > #KrowiAF_SavedData.Tabs`, it sets it to KAF's Achievements tab's index.
 - **Saved variable(s):** `KrowiAF_Settings`
-- **Runs:** every login (`Krowi_AchievementFilter.lua:119`)
+- **Runs:** every login (`Krowi_AchievementFilter.lua:106`)
 
 ### SV-M20 Character list created and the logged-in character upserted
 - **Location:** `SavedVariables/SavedData.lua:21,78-107,146-148`; `Krowi_AchievementFilter.lua:77-79`; `Data/AchievementCache.lua:241-242`
@@ -885,7 +885,7 @@
 - **Trigger:** every load, unconditional
 - **What it does:** sets the saved `minimap.icon.hide` to `not minimap.showIcon` before registering the icon. Before: whatever `hide` was saved (possibly stale from a session where the icon was shown or hidden through the setting, since `Icon:Show/Hide` never write it). After: `hide` matches `minimap.showIcon`. Deletes nothing; `minimapPos` and `lock` untouched.
 - **Saved variable(s):** `KrowiAF_Settings.Options.Profiles[<profile of the logged-in character>]["minimap.icon"]` (written back at logout as a difference from `{ hide = true }`)
-- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:43-44`)
+- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:45-46`)
 
 ## BULK
 none (no file in this slice reads or writes a saved variable)

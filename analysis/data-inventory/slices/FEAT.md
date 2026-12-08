@@ -1284,7 +1284,7 @@
 ### FEAT-104 AchievementsTabFixes plugin registration
 - **Category:** RUNTIME
 - **Location:** `Plugins/AchievementsTabFixes.lua:2-3`
-- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:37`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
+- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:36`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
 - **Shape:** `KrowiAF.PluginsApi.Plugins.AchievementsTabFixes = { InjectOptions, Load }`
 - **Default:** registered at file load
 - **Lifetime:** session

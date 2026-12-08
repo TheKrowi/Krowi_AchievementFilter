@@ -179,7 +179,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Shape:** object (live table), profile scope: LibDBIcon's own db table `{ hide = boolean, minimapPos = number?, lock = boolean? }` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168,252,272,331,343`).
 - **Default:** `{ hide = true }` (`Settings/Declarations.lua:126`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["minimap.icon"]`, profile; as its difference from the default, written at logout)
-- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:43`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
+- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
 - **Readers:** LibDBIcon (registered with this table, `Libs/Krowi_Util/Icon.lua:54`)
 - **Flags:** DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:43-47`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
@@ -990,7 +990,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Category:** UI
 - **Location:** `Gui/AchievementTooltip/TransmogObjectives.lua:28-239`
 - **Clients:** Retail, Classic
-- **Shape:** Shown for achievements with `TransmogSetIds` under the same visibility rules as GUI-029 (`:29-42`). The sets are filtered to those the player's class and faction can use (`addon.GetUsableSets`, `Globals.lua:276-291`). With no usable set it shows two red lines saying this character cannot earn it (`:238-239`). Otherwise it adds "Collecting data" and, in a coroutine, gathers per set and per slot whether each primary appearance is collected (`C_TransmogSets.GetSetInfo`, `GetSetPrimaryAppearances`, `C_TransmogCollection.GetSourceInfo`, `C_Item.GetItemInfo`, `:44-83`). It yields while item data is not cached. It then rebuilds the tooltip and adds one line per slot, sorted by `invType`: "icon `<slot name>`: set1desc, set2desc, ..." (`:166-193`). Each description is green when collected and grey when not; "Not part of set" fills the gaps (`:94-105`). A slot's icon is the check when the most-collected set has that slot collected (`:153-188`).
+- **Shape:** Shown for achievements with `TransmogSetIds` under the same visibility rules as GUI-029 (`:29-42`). The sets are filtered to those the player's class and faction can use (`addon.GetUsableSets`, `Globals.lua:274-289`). With no usable set it shows two red lines saying this character cannot earn it (`:238-239`). Otherwise it adds "Collecting data" and, in a coroutine, gathers per set and per slot whether each primary appearance is collected (`C_TransmogSets.GetSetInfo`, `GetSetPrimaryAppearances`, `C_TransmogCollection.GetSourceInfo`, `C_Item.GetItemInfo`, `:44-83`). It yields while item data is not cached. It then rebuilds the tooltip and adds one line per slot, sorted by `invType`: "icon `<slot name>`: set1desc, set2desc, ..." (`:166-193`). Each description is green when collected and grey when not; "Not part of set" fills the gaps (`:94-105`). A slot's icon is the check when the most-collected set has that slot collected (`:153-188`).
 - **Default:** none
 - **Lifetime:** per hover
 - **Writers:** not found
@@ -1156,7 +1156,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-001 KrowiAF_EventReminderAlertFrame_Small_OnLoad / KrowiAF_EventReminderAlertFrame_Normal_OnLoad
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertFrame/AlertFrame.lua:3-33`
-- **Clients:** Retail, Classic (feature files load unconditionally: `Krowi_AchievementFilter.toc:59`, `Features/Files.xml:6`); the texture swap acts on Classic only (`Features/EventReminders/AlertFrame/AlertFrame.lua:4`)
+- **Clients:** Retail, Classic (feature files load unconditionally: `Krowi_AchievementFilter.toc:58`, `Features/Files.xml:6`); the texture swap acts on Classic only (`Features/EventReminders/AlertFrame/AlertFrame.lua:4`)
 - **Shape:** two global OnLoad functions of the pop-up templates. Small: background `Media/AlertFrameCompact` (coords 0..1), name at LEFT 50, second line at TOP -35 / LEFT 50, glow height 116, shine height 65, icon frame 50x50 at LEFT 5,-1, icon texture 36x36, overlay 50x50 (`Features/EventReminders/AlertFrame/AlertFrame.lua:16-29`). Both: on clients with `IsClassicWithAchievements` the glow, shine and icon overlay use the addon's own `Media/AchievementToast` with fixed tex coords (`Features/EventReminders/AlertFrame/AlertFrame.lua:3-14`).
 - **Default:** none (fixed layout values, `Features/EventReminders/AlertFrame/AlertFrame.lua:18-28`)
 - **Lifetime:** static
@@ -1168,7 +1168,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-002 KrowiAF_EventReminderAlertFrame_Template / _Normal_Template / _Small_Template
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertFrame/AlertFrame.xml:5-131`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** virtual `ContainedAlertFrame` templates (pop-up look, also inherited by the side buttons). Base: mixin `KrowiAF_EventReminderAlertFrameMixin`, inherits `AlertFrameTemplate`, parent UIParent, hidden, strata DIALOG, anchor BOTTOM (`Features/EventReminders/AlertFrame/AlertFrame.xml:5-8`); animations `animIn` (0.2 s fade in, `Features/EventReminders/AlertFrame/AlertFrame.xml:10-13`) and `waitAndAnimOut` (start delay 4.05 s, 1.5 s fade, hides the frame, `Features/EventReminders/AlertFrame/AlertFrame.xml:14-22`); background texture `Media/AlertFrame` coords top 0 bottom 0.65625 (`Features/EventReminders/AlertFrame/AlertFrame.xml:26-28`); `Name` font string (GameFontHighlight, 1 line, `Features/EventReminders/AlertFrame/AlertFrame.xml:29-35`), `Unlocked` font string (GameFontBlack, 2 lines, the time text, `Features/EventReminders/AlertFrame/AlertFrame.xml:36-42`); `glow` (314x136) and `shine` (67x85) toast textures with their own animations (`Features/EventReminders/AlertFrame/AlertFrame.xml:45-81`); `Icon` frame 116x116 with `Texture` 50x50 and `Overlay` 74x74 (`Features/EventReminders/AlertFrame/AlertFrame.xml:85-109`); scripts OnUpdate, OnEnter (append), OnLeave (append), OnClick (`Features/EventReminders/AlertFrame/AlertFrame.xml:111-116`). Normal size 256x84 (`Features/EventReminders/AlertFrame/AlertFrame.xml:119-124`), Small 256x64 (`Features/EventReminders/AlertFrame/AlertFrame.xml:126-131`).
 - **Default:** the template's own values above
 - **Lifetime:** static (templates); frames made from them live for the session
@@ -1180,7 +1180,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-003 KrowiAF_EventReminderAlertFrameMixin (per pop-up frame state: Event, TimeSinceLastUpdate, duration)
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:3-86`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** global mixin; each pop-up or side button carries
   ```
   {
@@ -1200,7 +1200,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-004 addon.EventReminders.ShowCategory (temporary category note)
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertFrame/AlertFrameMixin.lua:21-37`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** function; plays `SOUNDKIT.IG_CHARACTER_INFO_TAB`, loads `Blizzard_AchievementUI` if needed, calls `KrowiAF_SelectCategory(category)` (`Api/API.lua:87`), and when the shown category has 0 achievements sets `KrowiAF_AchievementsFrame.Text` to `L["Category shown temporarily"]` with the event name (`Features/EventReminders/AlertFrame/AlertFrameMixin.lua:32-36`).
 - **Default:** none
 - **Lifetime:** static (function); the note text is session UI state on `KrowiAF_AchievementsFrame`
@@ -1212,7 +1212,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-009 eventReminderAlertSystem.Holder (the pop-ups' own alert container)
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertSystem.lua:227-234`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); made only while `eventReminders.enabled` is on at ADDON_LOADED (`Features/EventReminders/AlertSystem.lua:222-224`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); made only while `eventReminders.enabled` is on at ADDON_LOADED (`Features/EventReminders/AlertSystem.lua:222-224`)
 - **Shape:** unnamed 10x10 frame on UIParent with `AlertContainerMixin` mixed in and `OnLoad` run; on Classic its `OnEvent` is set as script (`Features/EventReminders/AlertSystem.lua:231-233`). Placed BOTTOM of UIParent at (offsetX, offsetY) under "Only event reminders" or while following another addon (`Features/EventReminders/AlertSystem.lua:168-169`, `Features/EventReminders/AlertSystem.lua:215-216`), or hung at the end of Blizzard's toast stack under "Every alert" (`Features/EventReminders/AlertSystem.lua:190-191`). Its alerts are disabled with reason `"KrowiAF_EventTimeline"` while the timeline is open (`Features/EventReminders/AlertSystem.lua:299`), and mirror `AlertFrame:SetAlertsEnabled` (`Features/EventReminders/AlertSystem.lua:240-242`).
 - **Default:** position per settings at `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:196-219`)
 - **Lifetime:** session; position not persisted beyond the settings
@@ -1224,7 +1224,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-011 eventReminderAlertSystem.SubSystem
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertSystem.lua:236-237`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** Blizzard queued alert subsystem in the Holder: template ER-010, setup `SetUp`, max shown `eventReminders.popUps.maxAlerts`, max queued 100; its `AdjustAnchors` replaced by the addon's own stacking by grow direction and spacing (`Features/EventReminders/AlertSystem.lua:78-86`).
 - **Default:** none until `Load`
 - **Lifetime:** session
@@ -1236,7 +1236,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-012 eventReminderAlertSystem.FollowSubSystem
 - **Category:** UI
 - **Location:** `Features/EventReminders/AlertSystem.lua:252-260`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** a second queued alert subsystem added to Blizzard's `AlertFrame` (same template, max, queue 100), made once, the first time a pop-up is added while following another addon that places the alerts.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:256`)
 - **Lifetime:** session
@@ -1272,7 +1272,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-071 addon.Gui.EventReminderMenu (side buttons' right-click menu)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Menu/EventReminderMenu.lua:2-28`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); Blizzard-style menu on modern clients (`modern = IsModern`, `Features/EventReminders/Menu/EventReminderMenu.lua:6`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); Blizzard-style menu on modern clients (`modern = IsModern`, `Features/EventReminders/Menu/EventReminderMenu.lua:6`)
 - **Shape:** `{ Sections = { section... } }` in load order: Stop tracking (ER-073), Open Event Timeline (ER-072). Menu title = `event.EventDetails.Name` or `L["Unknown"]` (`Features/EventReminders/Menu/EventReminderMenu.lua:9`). `menuBuilder` made at file load.
 - **Default:** `Sections = {}` (`Features/EventReminders/Menu/EventReminderMenu.lua:3`)
 - **Lifetime:** static after load
@@ -1284,7 +1284,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-072 Open Event Timeline (menu section)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Menu/OpenTimeline.lua:2-14`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** section `{CheckAdd = always true, Add = button L["Open Event Timeline"] -> Timeline.Open}`.
 - **Default:** as written
 - **Lifetime:** static
@@ -1296,7 +1296,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-073 Stop tracking (menu section)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Menu/StopTracking.lua:2-34`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** section with one button `L["Stop tracking"]` that sets the event's id and its linked ids to false in `eventReminders.<calendar|widget|world>Events` (key built from the `KrowiAF.Enum.EventType` name, `Features/EventReminders/Menu/StopTracking.lua:9-16,23-24`) and refreshes the side buttons.
 - **Default:** as written
 - **Lifetime:** static
@@ -1308,7 +1308,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-134 KrowiAF_EventReminderSideButton_Template / _Normal_Template / _Small_Template
 - **Category:** UI
 - **Location:** `Features/EventReminders/SideButton/SideButton.xml:4-29`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** virtual Button templates with mixin `KrowiAF_EventReminderSideButtonMixin`, inheriting the pop-up templates (ER-002) of the same size; scripts OnShow, OnEnter, OnLeave, OnClick.
 - **Default:** as written
 - **Lifetime:** static
@@ -1320,7 +1320,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-135 KrowiAF_EventReminderSideButtonMixin
 - **Category:** UI
 - **Location:** `Features/EventReminders/SideButton/SideButtonMixin.lua:3-32`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** global mixin: OnShow redraws the time text; OnEnter plays the shine and shows the tooltip; left click opens the event's category, right click opens ER-071; `Reset` re-parents the button to the current anchor and clears `Event`.
 - **Default:** none
 - **Lifetime:** static
@@ -1332,7 +1332,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-137 sideButtons (side button pool)
 - **Category:** UI
 - **Location:** `Features/EventReminders/SideButtonSystem.lua:20-35`, `Features/EventReminders/SideButtonSystem.lua:63-95`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [index] = Button }`, global names `KrowiAF_AchievementFrameSideButton<index>` (also when on the world map), made on demand with the Normal or Small template by Compact, parented to the anchor. Shown buttons stack downward from the anchor's TOPRIGHT, each TOPLEFT on the previous one's BOTTOMLEFT (`Features/EventReminders/SideButtonSystem.lua:63-74`); active events first, then upcoming holidays when enabled (`Features/EventReminders/SideButtonSystem.lua:83-92`); buttons without an event are hidden (`Features/EventReminders/SideButtonSystem.lua:49-55`).
 - **Default:** `{}` (`Features/EventReminders/SideButtonSystem.lua:20`)
 - **Lifetime:** session (frames never released)
@@ -1344,7 +1344,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-140 timeline.Button (achievement window header button)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Timeline/Button.lua:54-83`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); made after `Blizzard_AchievementUI` loads (`Features/EventReminders/EventReminders.lua:87`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); made after `Blizzard_AchievementUI` loads (`Features/EventReminders/EventReminders.lua:87`)
 - **Shape:** unnamed 40x40 Button on `AchievementFrame.Header`: right of KAF's calendar button (Retail/modern), or right of KAF's search box on Classic (`Features/EventReminders/Timeline/Button.lua:61-66`); gold ring normal/pushed textures, dark round trace, pocket-watch icon (`INV_Misc_PocketWatch_01`), minimap zoom highlight; click toggles the timeline; tooltip title and description. Fields `Trace`, `Icon`, `IconMask` set on it for the skins.
 - **Default:** none until `LoadButton`
 - **Lifetime:** session (made once; needs `KrowiAF_AchievementFrameCalendarButton`, `Features/EventReminders/Timeline/Button.lua:55-58`)
@@ -1356,7 +1356,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-153 KrowiAF_EventTimeline (timeline window)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:1693-1855`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** global frame `KrowiAF_EventTimeline` (ButtonFrameTemplate) on UIParent, strata HIGH, toplevel, clamped, movable by drag, resizable with a `PanelResizeButtonTemplate` grip (`HookScript("OnMouseUp", SaveFrame)`, `Features/EventReminders/Timeline/Timeline.lua:1792`); title "Event Timeline", pocket-watch portrait; top bar Edit / Show untracked / Hide completed / Now buttons and the weekly reset text (`C_DateAndTime.GetSecondsUntilWeeklyReset`, `Features/EventReminders/Timeline/Timeline.lua:1047-1054`); body with hour axis, lanes area, grid, now line and label, past shade, empty text, legend and hint. Escape closes it (`addon.Gui:RegisterFrameForClosing`, `Features/EventReminders/Timeline/Timeline.lua:1854`); the close button is a plain Hide (`Features/EventReminders/Timeline/Timeline.lua:1853`).
 - **Default:** size and place from the settings (`Features/EventReminders/Timeline/Timeline.lua:1695-1698`); hidden (`Features/EventReminders/Timeline/Timeline.lua:1709`)
 - **Lifetime:** session (made at first open, never destroyed); place and size saved through ER-121..124
@@ -1368,7 +1368,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-154 bars / lines / labels (and barCount, lineCount, labelCount)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:615-616`, `Features/EventReminders/Timeline/Timeline.lua:881-1001`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** frame pools: bars (Frame with Fill, Edge, Text; fields `LaneName, Label, Start, End, Kind, Lane, EventId, On, Faded, Over, OverAt`, `Features/EventReminders/Timeline/Timeline.lua:959-961`), hour lines (textures), axis labels (font strings); counts of those in use this draw.
 - **Default:** `{}` and `0`
 - **Lifetime:** session; reused every draw, never released
@@ -1380,7 +1380,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-155 headers
 - **Category:** UI
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:1223-1282`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [expansion: number | "Holidays"] = Frame }`: a dark band with `_G["EXPANSION_NAME" .. n]` or `L["Holidays"]`; in edit mode a click toggles all its lanes.
 - **Default:** `{}` (`Features/EventReminders/Timeline/Timeline.lua:1223`)
 - **Lifetime:** session
@@ -1392,7 +1392,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-156 offset (timeline scroll)
 - **Category:** UI
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:617`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number of seconds the view is moved ahead by the mouse wheel, 0..6 days in steps of an hour.
 - **Default:** `0` (`Features/EventReminders/Timeline/Timeline.lua:617`)
 - **Lifetime:** session (kept across close and reopen; not saved)
@@ -2125,8 +2125,8 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Lifetime:** saved (`KrowiAF_Settings`, profile scope of the options system)
 - **Writers:** `icon:Load` (`Libs/Krowi_Util/Icon.lua:53`); drag `onUpdate` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); `Settings.GetObject` builds it (`Settings/Store.lua:333-358`)
 - **Readers:** LibDBIcon `createButton` (`:252`, `:271-272`), login frame (`:296-297`), `Show` (`:357`), `Refresh` (`:371-377`)
-- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:43-44`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
-- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:43-44`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
+- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:45-46`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
+- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:45-46`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
 - **See also:** SET-160
 
 ### LIBS-047 LibDBIconTooltip

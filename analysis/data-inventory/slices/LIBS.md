@@ -286,7 +286,7 @@
 ### LIBS-017 Minimap launcher LDB data object (Krowi_AchievementFilterLDB)
 - **Category:** EXTERNAL
 - **Location:** `Libs/Krowi_Util/Icon.lua:17-47`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:49`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:48`)
 - **Shape:** `addon.Icon.LdbObject`, a LibDataBroker launcher named `addonName .. 'LDB'` = `"Krowi_AchievementFilterLDB"` (`:22`):
   ```
   { type = "launcher", label = Metadata.Title, icon = Metadata.Icon,
@@ -689,8 +689,8 @@
 - **Lifetime:** saved (`KrowiAF_Settings`, profile scope of the options system)
 - **Writers:** `icon:Load` (`Libs/Krowi_Util/Icon.lua:53`); drag `onUpdate` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); `Settings.GetObject` builds it (`Settings/Store.lua:333-358`)
 - **Readers:** LibDBIcon `createButton` (`:252`, `:271-272`), login frame (`:296-297`), `Show` (`:357`), `Refresh` (`:371-377`)
-- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:43-44`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
-- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:43-44`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
+- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:45-46`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
+- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:45-46`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
 - **See also:** SET-160
 
 ### LIBS-046 LibDBIcon PLAYER_LOGIN positioning frame
@@ -820,12 +820,12 @@
 - **Trigger:** every load, unconditional
 - **What it does:** sets the saved `minimap.icon.hide` to `not minimap.showIcon` before registering the icon. Before: whatever `hide` was saved (possibly stale from a session where the icon was shown or hidden through the setting, since `Icon:Show/Hide` never write it). After: `hide` matches `minimap.showIcon`. Deletes nothing; `minimapPos` and `lock` untouched.
 - **Saved variable(s):** `KrowiAF_Settings.Options.Profiles[<profile of the logged-in character>]["minimap.icon"]` (written back at logout as a difference from `{ hide = true }`)
-- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:43-44`)
+- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:45-46`)
 
 ## Suggestion candidates
 
 ### LIBS-C01 Minimap icon position follows the settings profile
-- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:43-44`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
+- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
 - **Proposed behaviour:** Keep the minimap icon position account-wide (or per character), independent of settings profiles; or, if it stays per profile, move the icon and rebind it on every profile switch, copy and reset.
 - **Why more intuitive for the player:** Players see the minimap icon as part of their screen layout, not of the achievement filter's settings; a drag should always stick, and a profile switch should not silently save positions into another profile.
 - **Impact on existing saved data:** Converting to account scope needs one value picked from the profiles (for example the `Default` profile's, or the current character's profile's) and the per-profile `minimapPos` removed. The saved `hide` field (never read, LIBS-045) can be dropped at the same time.

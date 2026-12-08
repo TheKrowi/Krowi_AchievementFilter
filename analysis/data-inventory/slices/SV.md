@@ -938,11 +938,11 @@
 - **Runs:** at every login until done
 
 ### SV-M19 Micro button tab index repaired
-- **Location:** `Globals.lua:293-301`
+- **Location:** `Globals.lua:291-299`
 - **Trigger:** "fix" of an out-of-range index
 - **What it does:** If `window.microButtonTab > #KrowiAF_SavedData.Tabs`, it sets it to KAF's Achievements tab's index.
 - **Saved variable(s):** `KrowiAF_Settings`
-- **Runs:** every login (`Krowi_AchievementFilter.lua:119`)
+- **Runs:** every login (`Krowi_AchievementFilter.lua:106`)
 
 ### SV-M20 Character list created and the logged-in character upserted
 - **Location:** `SavedVariables/SavedData.lua:21,78-107,146-148`; `Krowi_AchievementFilter.lua:77-79`; `Data/AchievementCache.lua:241-242`

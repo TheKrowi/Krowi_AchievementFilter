@@ -281,7 +281,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Writers:** `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:180`
 - **Readers:** `Filters.lua:248,367`; `Api/API.lua:55`
 - **Flags:** none
-- **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:255`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
+- **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:253`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
 - **See also:** WIN-064
 
 ### ROOT-085 Filter: Excluded
@@ -707,7 +707,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** false (`Settings/Declarations.lua:25`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account["advanced.debugInfo"]`, account; only when not the default)
 - **Writers:** row (`Options/General.lua:465`); section Defaults (SET-040); `Tests/Tests.lua:314,379,470,495,560,615`
-- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:112`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
+- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:99`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
 - **Flags:** none
 - **Notes:** account scope: profile actions do not touch it (`Settings/Store.lua:92-95,398`).
 
@@ -731,7 +731,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** false (`Settings/Declarations.lua:28`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when not the default)
 - **Writers:** row; `PrintMapInfoWithoutReload` (`Options/General.lua:204`); section Defaults (SET-040)
-- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:112-117`)
+- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:99-104`)
 - **Flags:** none
 - **Notes:** takes effect at the next login; SET-008 applies it at once.
 
@@ -743,7 +743,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** true (`Settings/Declarations.lua:29`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when false)
 - **Writers:** row; section Defaults (SET-040)
-- **Readers:** `TaintDiagnostics.lua:181`; `Tests/Memory.lua:283,410`
+- **Readers:** `TaintDiagnostics.lua:183`; `Tests/Memory.lua:283,410`
 - **Flags:** none
 - **Notes:** on by default for every player.
 
@@ -1039,7 +1039,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Category:** SETTING
 - **Location:** `Settings/Declarations.lua:54`; row `Options/General.lua:366-371`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:310-321`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
+- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:308-319`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
 - **Default:** 4 Shift (`Settings/Declarations.lua:54`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
@@ -1057,7 +1057,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:141`
 - **Flags:** none
-- **Notes:** None never matches (`Globals.lua:324-325`), so by default no click excludes.
+- **Notes:** None never matches (`Globals.lua:322-323`), so by default no click excludes.
 
 ### SET-095 keys.modifiers.toggleTracking
 - **Category:** SETTING
@@ -1091,7 +1091,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** false (`Settings/Declarations.lua:58`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when true)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:43`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
+- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
 - **Flags:** DUPLICATE (of `minimap.icon.hide`, SET-160, written as `not showIcon` at every load: `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the minimap icon is hidden by default.
 
@@ -1523,7 +1523,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** true (`Settings/Declarations.lua:94`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:48`)
+- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:50`)
 - **Flags:** LEAK (saved state never read in play: the unit, item and spell tooltip feature is switched off)
 - **Notes:** the section's help says the feature is off and these options change nothing (`Options/Window/Help/Help.lua:247-252`, L["Help Criteria Off"]).
 
@@ -1655,7 +1655,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** true (`Settings/Declarations.lua:105`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Krowi_AchievementFilter.lua:59`; change listener (`Options/Layout.lua:335-341`)
+- **Readers:** `Krowi_AchievementFilter.lua:61`; change listener (`Options/Layout.lua:335-341`)
 - **Flags:** none
 - **Notes:** none
 
@@ -2214,7 +2214,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-069 eventReminders.enabled (feature switch)
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/EventReminders.lua:93`, declared at `Features.lua:89`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Event reminders" on top of the Event reminders section, reload required (`Features.lua:166-172`).
 - **Default:** `true` (`Features.lua:89`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["eventReminders.enabled"]`, options profile per character via `Options.ProfileOf`; saved only when it differs from the default, `Settings/Store.lua:185-198,540-553`)
@@ -2227,7 +2227,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-074 eventReminders.chatMessages.onEventStart.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:22`; row `Features/EventReminders/Options.lua:565-569`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for active events, "When an event starts".
 - **Default:** `false` (`Features/EventReminders/Options.lua:22`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>][key]`, per options profile; only when not default, `Settings/Store.lua:185-198,540-553`)
@@ -2239,7 +2239,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-075 eventReminders.chatMessages.onEventStart.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:23`; row `Features/EventReminders/Options.lua:570-575`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances"; greyed while Show is off.
 - **Default:** `false` (`Features/EventReminders/Options.lua:23`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile, `Settings/Store.lua:185-198`)
@@ -2251,7 +2251,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-076 eventReminders.chatMessages.onEventStart.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:24`; row `Features/EventReminders/Options.lua:576-581`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available" (column "Only with a time").
 - **Default:** `true` (`Features/EventReminders/Options.lua:24`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2263,7 +2263,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-077 eventReminders.chatMessages.onEventStartUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:25`; row `Features/EventReminders/Options.lua:628-632`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for upcoming calendar events, "When an event starts".
 - **Default:** `true` (`Features/EventReminders/Options.lua:25`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2275,7 +2275,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-078 eventReminders.chatMessages.onEventStartUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:26`; row `Features/EventReminders/Options.lua:633-638`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2287,7 +2287,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-079 eventReminders.chatMessages.onLogin.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:27`; row `Features/EventReminders/Options.lua:519-523`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for active events, "On login".
 - **Default:** `false` (`Features/EventReminders/Options.lua:27`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2299,7 +2299,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-080 eventReminders.chatMessages.onLogin.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:28`; row `Features/EventReminders/Options.lua:524-529`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:28`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2311,7 +2311,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-081 eventReminders.chatMessages.onLogin.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:29`; row `Features/EventReminders/Options.lua:530-535`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available".
 - **Default:** `true` (`Features/EventReminders/Options.lua:29`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2323,7 +2323,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-082 eventReminders.chatMessages.onLoginUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:30`; row `Features/EventReminders/Options.lua:594-598`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for upcoming calendar events, "On login".
 - **Default:** `true` (`Features/EventReminders/Options.lua:30`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2335,7 +2335,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-083 eventReminders.chatMessages.onLoginUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:31`; row `Features/EventReminders/Options.lua:599-604`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:31`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2347,7 +2347,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-084 eventReminders.chatMessages.onReload.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:32`; row `Features/EventReminders/Options.lua:542-546`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for active events, "On reload".
 - **Default:** `false` (`Features/EventReminders/Options.lua:32`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2359,7 +2359,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-085 eventReminders.chatMessages.onReload.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:33`; row `Features/EventReminders/Options.lua:547-552`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:33`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2371,7 +2371,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-086 eventReminders.chatMessages.onReload.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:34`; row `Features/EventReminders/Options.lua:553-558`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available".
 - **Default:** `true` (`Features/EventReminders/Options.lua:34`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2383,7 +2383,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-087 eventReminders.chatMessages.onReloadUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:35`; row `Features/EventReminders/Options.lua:611-615`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Chat messages for upcoming calendar events, "On reload".
 - **Default:** `true` (`Features/EventReminders/Options.lua:35`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2395,7 +2395,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-088 eventReminders.chatMessages.onReloadUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:36`; row `Features/EventReminders/Options.lua:616-621`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:36`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2407,7 +2407,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-089 eventReminders.compact
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:37`; row `Features/EventReminders/Options.lua:226-230`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Compact Reminders" (reload required): small pop-up and side-button templates, and only the first time line.
 - **Default:** `false` (`Features/EventReminders/Options.lua:37`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2419,7 +2419,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-090 eventReminders.dateTimeFormat.startTimeAndEndTime
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:38`; rows `Features/EventReminders/Options.lua:666-679`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** string, a Lua `date()` format, set by a Presets dropdown or a free Custom input; used for "End Time" lines.
 - **Default:** `"%d/%m/%Y %R"` (`Features/EventReminders/Options.lua:38`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2431,7 +2431,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-091 eventReminders.onLoginDelay
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:39`; row `Features/EventReminders/Options.lua:267-271`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Delay for Active Events", seconds, 1-600 step 1.
 - **Default:** `5` (`Features/EventReminders/Options.lua:39`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2443,7 +2443,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-092 eventReminders.onLoginUpcomingDelay
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:40`; row `Features/EventReminders/Options.lua:272-276`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Delay for Upcoming Holidays", seconds, 1-600 step 1.
 - **Default:** `6` (`Features/EventReminders/Options.lua:40`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2455,7 +2455,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-093 eventReminders.popUps.appliesTo
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:41`; row `Features/EventReminders/Options.lua:432-439`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** dropdown "Position Applies To": `PopUpsAppliesTo` 1 Every alert (the game's toasts move too and the pop-ups continue their stack), 2 Only event reminders.
 - **Default:** `1` EveryAlert (`Features/EventReminders/Options.lua:41`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2467,7 +2467,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-094 eventReminders.popUps.fadeDelay
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:42`; row `Features/EventReminders/Options.lua:497-501`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Fade After", seconds, 1-120.
 - **Default:** `10` (`Features/EventReminders/Options.lua:42`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2479,7 +2479,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-095 eventReminders.popUps.growDirection
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:43`; row `Features/EventReminders/Options.lua:440-447`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** dropdown "Grow Direction": `PopUpsGrowDirection` 1 Up, 2 Down.
 - **Default:** `1` Up (`Features/EventReminders/Options.lua:43`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2491,7 +2491,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-096 eventReminders.popUps.maxAlerts
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:44`; row `Features/EventReminders/Options.lua:492-496`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Pop-Ups at Once", 1-100.
 - **Default:** `5` (`Features/EventReminders/Options.lua:44`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2503,7 +2503,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-097 eventReminders.popUps.offsetX
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:45`; row `Features/EventReminders/Options.lua:455-461`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Horizontal Position", -2000..2000 from the screen's bottom centre.
 - **Default:** `0` (`Features/EventReminders/Options.lua:45`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2515,7 +2515,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-098 eventReminders.popUps.offsetY
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:46`; row `Features/EventReminders/Options.lua:462-468`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Vertical Position", 0..2000 from the screen's bottom.
 - **Default:** `128` (`Features/EventReminders/Options.lua:46`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2527,7 +2527,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-099 eventReminders.popUps.onEventStart.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:47`; row `Features/EventReminders/Options.lua:350-354`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for active events, "When an event starts".
 - **Default:** `true` (`Features/EventReminders/Options.lua:47`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2539,7 +2539,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-100 eventReminders.popUps.onEventStart.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:48`; row `Features/EventReminders/Options.lua:355-360`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:48`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2551,7 +2551,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-101 eventReminders.popUps.onEventStart.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:49`; row `Features/EventReminders/Options.lua:361-366`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available".
 - **Default:** `true` (`Features/EventReminders/Options.lua:49`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2563,7 +2563,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-102 eventReminders.popUps.onEventStartUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:50`; row `Features/EventReminders/Options.lua:413-417`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for upcoming calendar events, "When an event starts".
 - **Default:** `true` (`Features/EventReminders/Options.lua:50`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2575,7 +2575,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-103 eventReminders.popUps.onEventStartUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:51`; row `Features/EventReminders/Options.lua:418-423`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:51`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2587,7 +2587,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-104 eventReminders.popUps.onLogin.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:52`; row `Features/EventReminders/Options.lua:304-308`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for active events, "On login".
 - **Default:** `true` (`Features/EventReminders/Options.lua:52`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2599,7 +2599,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-105 eventReminders.popUps.onLogin.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:53`; row `Features/EventReminders/Options.lua:309-314`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:53`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2611,7 +2611,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-106 eventReminders.popUps.onLogin.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:54`; row `Features/EventReminders/Options.lua:315-320`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available".
 - **Default:** `true` (`Features/EventReminders/Options.lua:54`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2623,7 +2623,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-107 eventReminders.popUps.onLoginUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:55`; row `Features/EventReminders/Options.lua:379-383`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for upcoming calendar events, "On login".
 - **Default:** `true` (`Features/EventReminders/Options.lua:55`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2635,7 +2635,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-108 eventReminders.popUps.onLoginUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:56`; row `Features/EventReminders/Options.lua:384-389`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:56`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2647,7 +2647,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-109 eventReminders.popUps.onReload.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:57`; row `Features/EventReminders/Options.lua:327-331`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for active events, "On reload".
 - **Default:** `true` (`Features/EventReminders/Options.lua:57`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2659,7 +2659,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-110 eventReminders.popUps.onReload.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:58`; row `Features/EventReminders/Options.lua:332-337`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:58`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2671,7 +2671,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-111 eventReminders.popUps.onReload.showOnlyWhenTimeDataIsAvailable
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:59`; row `Features/EventReminders/Options.lua:338-343`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Only when time data is available".
 - **Default:** `true` (`Features/EventReminders/Options.lua:59`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2683,7 +2683,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-112 eventReminders.popUps.onReloadUpcoming.show
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:60`; row `Features/EventReminders/Options.lua:396-400`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Show", Pop ups for upcoming calendar events, "On reload".
 - **Default:** `true` (`Features/EventReminders/Options.lua:60`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2695,7 +2695,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-113 eventReminders.popUps.onReloadUpcoming.showInInstances
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:61`; row `Features/EventReminders/Options.lua:401-406`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "In instances".
 - **Default:** `false` (`Features/EventReminders/Options.lua:61`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2707,7 +2707,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-114 eventReminders.popUps.spacing
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:62`; row `Features/EventReminders/Options.lua:448-454`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Spacing", 0-100 pixels between pop-ups (and the game's toasts under Every alert).
 - **Default:** `10` (`Features/EventReminders/Options.lua:62`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2719,7 +2719,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-115 eventReminders.refreshInterval
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:63`; row `Features/EventReminders/Options.lua:277-281`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Refresh Every", seconds, 1-3600.
 - **Default:** `60` (`Features/EventReminders/Options.lua:63`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2731,7 +2731,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-116 eventReminders.sideButtonsAnchor
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:64`; row `Features/EventReminders/Options.lua:232-238`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** dropdown "Side Buttons Beside": `SideButtonsAnchor` 1 Achievement Window (`AchievementFrame`), 2 World Map (`WorldMapFrame`).
 - **Default:** `1` AchievementWindow (`Features/EventReminders/Options.lua:64`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2743,7 +2743,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-117 eventReminders.timeDisplay.line1
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:65`; row `Features/EventReminders/Options.lua:246-252`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** dropdown "First Line": `TimeDisplayLine1` 1 End Time, 2 Time Left. For an upcoming holiday, End Time shows the start (preceded by "In").
 - **Default:** `1` EndTime (`Features/EventReminders/Options.lua:65`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2755,7 +2755,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-118 eventReminders.timeDisplay.line2
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:66`; row `Features/EventReminders/Options.lua:253-260`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** dropdown "Second Line": `TimeDisplayLine2` 1 None, 2 End Time, 3 Time Left; greyed while Compact is on.
 - **Default:** `3` TimeLeft (`Features/EventReminders/Options.lua:66`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2767,7 +2767,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-119 eventReminders.upcomingCalendarEvents.days
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:67`; row `Features/EventReminders/Options.lua:282-286`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number slider "Days Ahead", 1-60 (reload required).
 - **Default:** `14` (`Features/EventReminders/Options.lua:67`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2779,7 +2779,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-120 eventReminders.upcomingCalendarEvents.enabled
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:68`; row `Features/EventReminders/Options.lua:221-225`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean toggle "Upcoming Holidays" (reload required).
 - **Default:** `true` (`Features/EventReminders/Options.lua:68`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2791,7 +2791,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-121 eventReminders.timeline.offsetX
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:70`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number: horizontal offset of the timeline window's top centre from the screen's top centre, -4000..4000; set by dragging the window, no slider row.
 - **Default:** `0` (`timeline.Defaults.X`, `Features/EventReminders/Timeline/Timeline.lua:24,26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2803,7 +2803,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-122 eventReminders.timeline.offsetY
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:71`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number: vertical offset of the window's top from the screen's top, -4000..0.
 - **Default:** `-41` (`Features/EventReminders/Timeline/Timeline.lua:24,26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2815,7 +2815,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-123 eventReminders.timeline.width
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:72`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number: window width, 820..2400, set with the resize grip.
 - **Default:** `1618` (`Features/EventReminders/Timeline/Timeline.lua:23,26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2827,7 +2827,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-124 eventReminders.timeline.height
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:73`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number: the height the player last dragged the window to, 100..4000; the shown height stays within what the lanes allow.
 - **Default:** `883` (`Features/EventReminders/Timeline/Timeline.lua:23,26`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2839,7 +2839,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-125 eventReminders.timeline.showUntracked
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:74`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean, the timeline's "Show untracked" top button (no options row).
 - **Default:** `false` (`Features/EventReminders/Options.lua:74`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2851,7 +2851,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-126 eventReminders.timeline.hideCompleted
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:75`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean, the timeline's "Hide completed" top button: lanes whose achievements are all earned are left out.
 - **Default:** `false` (`Features/EventReminders/Options.lua:75`)
 - **Lifetime:** saved (`KrowiAF_Settings`, options profile)
@@ -2863,7 +2863,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-127 eventReminders.calendarEvents
 - **Category:** SETTING
 - **Location:** `Features/EventReminders/Options.lua:76`; entry defaults `Features/EventReminders/EventOptions.lua:16-24`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** map, depth 1: which calendar events (holidays) are tracked.
   ```
   { [eventId: number] = boolean }   -- saved only when it differs from the entry default

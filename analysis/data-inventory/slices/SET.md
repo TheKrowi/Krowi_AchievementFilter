@@ -5,7 +5,7 @@
 ### SET-001 options.OptionsTable.args.Credits
 - **Category:** STATIC
 - **Location:** `Options/Credits.lua:1-63`
-- **Clients:** Retail, Classic (Options/Files.xml:8, loaded from `Krowi_AchievementFilter.toc:47` on every client)
+- **Clients:** Retail, Classic (Options/Files.xml:8, loaded from `Krowi_AchievementFilter.toc:46` on every client)
 - **Shape:** AceConfig-style group "Credits" with three inline groups whose rows are generated at `credits.PostLoad` from Krowi_Util's credit lists:
   ```
   { type = "group", name = L["Credits"], args = {
@@ -112,7 +112,7 @@
 - **Writers:** debug row PrintMapInfoWithoutReload (`Options/General.lua:514-519`)
 - **Readers:** the game calls the hook
 - **Flags:** none
-- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:112-117`). Each press adds another hook (no guard), so pressing twice prints every map twice.
+- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:99-104`). Each press adds another hook (no guard), so pressing twice prints every map twice.
 
 ### SET-009 Open Current Zone Category key binding (two key slots)
 - **Category:** SETTING
@@ -838,7 +838,7 @@
 - **Default:** false (`Settings/Declarations.lua:25`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account["advanced.debugInfo"]`, account; only when not the default)
 - **Writers:** row (`Options/General.lua:465`); section Defaults (SET-040); `Tests/Tests.lua:314,379,470,495,560,615`
-- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:112`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
+- **Readers:** `diagnostics.DebugEnabled` (`Diagnostics.lua:34`), used e.g. by `Krowi_AchievementFilter.lua:99`, `Options/General.lua:195`, `Options/Window/Help/ShowMe.lua:372,474`; the window shows the debug-only rows only while it is on (`Options/Window/Map.lua:207-217`)
 - **Flags:** none
 - **Notes:** account scope: profile actions do not touch it (`Settings/Store.lua:92-95,398`).
 
@@ -874,7 +874,7 @@
 - **Default:** false (`Settings/Declarations.lua:28`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when not the default)
 - **Writers:** row; `PrintMapInfoWithoutReload` (`Options/General.lua:204`); section Defaults (SET-040)
-- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:112-117`)
+- **Readers:** `LoadPlayerLogin` hooks `WorldMapFrame.OnMapChanged` to print map ids (`Krowi_AchievementFilter.lua:99-104`)
 - **Flags:** none
 - **Notes:** takes effect at the next login; SET-008 applies it at once.
 
@@ -886,7 +886,7 @@
 - **Default:** true (`Settings/Declarations.lua:29`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Account`, account; only when false)
 - **Writers:** row; section Defaults (SET-040)
-- **Readers:** `TaintDiagnostics.lua:181`; `Tests/Memory.lua:283,410`
+- **Readers:** `TaintDiagnostics.lua:183`; `Tests/Memory.lua:283,410`
 - **Flags:** none
 - **Notes:** on by default for every player.
 
@@ -1182,7 +1182,7 @@
 - **Category:** SETTING
 - **Location:** `Settings/Declarations.lua:54`; row `Options/General.lua:366-371`
 - **Clients:** Retail, Classic
-- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:310-321`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
+- **Shape:** number dropdown, profile scope. Choices `addon.Modifiers` (`Globals.lua:308-319`, numbers `Settings/Enum.lua:14-15`): 1 None, 2 Alt, 3 Ctrl, 4 Shift, 5 Right Alt, 6 Right Ctrl, 7 Right Shift, 8 Left Alt, 9 Left Ctrl, 10 Left Shift. Shown: section `keys` > Click modifiers (`Options/Window/Map.lua:182-184`), label L["Paste to Chat"].
 - **Default:** 4 Shift (`Settings/Declarations.lua:54`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
@@ -1200,7 +1200,7 @@
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
 - **Readers:** `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:141`
 - **Flags:** none
-- **Notes:** None never matches (`Globals.lua:324-325`), so by default no click excludes.
+- **Notes:** None never matches (`Globals.lua:322-323`), so by default no click excludes.
 
 ### SET-095 keys.modifiers.toggleTracking
 - **Category:** SETTING
@@ -1234,7 +1234,7 @@
 - **Default:** false (`Settings/Declarations.lua:58`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when true)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:43`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
+- **Readers:** at load copied into `minimap.icon.hide` as its inverse (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); change listener shows or hides the icon (`Options/General.lua:32-38`)
 - **Flags:** DUPLICATE (of `minimap.icon.hide`, SET-160, written as `not showIcon` at every load: `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the minimap icon is hidden by default.
 
@@ -1666,7 +1666,7 @@
 - **Default:** true (`Settings/Declarations.lua:94`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:48`)
+- **Readers:** `Data/TooltipData.lua:70,103,135`, which run only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:50`)
 - **Flags:** LEAK (saved state never read in play: the unit, item and spell tooltip feature is switched off)
 - **Notes:** the section's help says the feature is off and these options change nothing (`Options/Window/Help/Help.lua:247-252`, L["Help Criteria Off"]).
 
@@ -1798,7 +1798,7 @@
 - **Default:** true (`Settings/Declarations.lua:105`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]`, profile; only when not the default)
 - **Writers:** row; section Defaults (SET-040); profile copy/reset (SET-024)
-- **Readers:** `Krowi_AchievementFilter.lua:59`; change listener (`Options/Layout.lua:335-341`)
+- **Readers:** `Krowi_AchievementFilter.lua:61`; change listener (`Options/Layout.lua:335-341`)
 - **Flags:** none
 - **Notes:** none
 
@@ -2001,7 +2001,7 @@
 - **Shape:** object (live table), profile scope: LibDBIcon's own db table `{ hide = boolean, minimapPos = number?, lock = boolean? }` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168,252,272,331,343`).
 - **Default:** `{ hide = true }` (`Settings/Declarations.lua:126`)
 - **Lifetime:** saved (`KrowiAF_Settings`, `Options.Profiles[<profile>]["minimap.icon"]`, profile; as its difference from the default, written at logout)
-- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:43`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
+- **Writers:** `hide = not minimap.showIcon` at load (`Krowi_AchievementFilter.lua:45`, `Libs/Krowi_Util/Icon.lua:53`); LibDBIcon on drag (`minimapPos`, `Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); logout flush (`Settings/Store.lua:361-373`)
 - **Readers:** LibDBIcon (registered with this table, `Libs/Krowi_Util/Icon.lua:54`)
 - **Flags:** DUPLICATE (`hide` is the inverse of `minimap.showIcon`, SET-097, `Settings/Declarations.lua:58`; copied at `Libs/Krowi_Util/Icon.lua:53`)
 - **Notes:** the table is handed to LibDBIcon once, at load (`Krowi_AchievementFilter.lua:43-47`). After a settings-profile switch LibDBIcon keeps the old profile's table, so the icon's position stays the one from the profile current at load and later drags go into that profile (`Settings/Store.lua:331-358,453-463`). After a profile copy or reset, the store drops its own copy of the live table (`Settings/Store.lua:474,506`) while LibDBIcon keeps writing into the dropped one, which the logout save no longer writes (Hypothesis from the code paths; not proven in game).
@@ -2023,7 +2023,7 @@
 - **Default:** static
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `Settings/Declarations.lua:8-124`, `Options/Layout.lua:299-322`, `Globals.lua:309-345`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:318,320`, `Gui/Guide/Content.lua:161`, `Plugins/GW2_UI/GW2_UI.lua:874`
+- **Readers:** `Settings/Declarations.lua:8-124`, `Options/Layout.lua:299-322`, `Globals.lua:307-343`, `Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua:318,320`, `Gui/Guide/Content.lua:161`, `Plugins/GW2_UI/GW2_UI.lua:874`
 - **Flags:** none
 - **Notes:** the numbers are what saved files hold for the dropdown settings.
 

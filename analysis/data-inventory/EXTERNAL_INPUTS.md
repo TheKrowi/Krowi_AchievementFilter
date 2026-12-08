@@ -150,7 +150,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Location:** `TaintDiagnostics.lua:130-138`
 - **Clients:** Retail, Classic
 - **Shape:** `seterrorhandler` wraps the previous handler: every error of every addon passes `RecordError` (under `pcall`) first, then the previous handler
-- **Default:** installed at ADDON_LOADED when `advanced.taintDiagnostics` is on (`TaintDiagnostics.lua:180-188`)
+- **Default:** installed at ADDON_LOADED when `advanced.taintDiagnostics` is on (`TaintDiagnostics.lua:182-190`)
 - **Lifetime:** session (never removed)
 - **Writers:** `InstallErrorHandler` (`TaintDiagnostics.lua:130-138`)
 - **Readers:** the game's error path
@@ -340,7 +340,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Writers:** debug row PrintMapInfoWithoutReload (`Options/General.lua:514-519`)
 - **Readers:** the game calls the hook
 - **Flags:** none
-- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:112-117`). Each press adds another hook (no guard), so pressing twice prints every map twice.
+- **Notes:** returns without hooking when debug info is on (`Options/General.lua:195-197`), because the login already hooked it then (`Krowi_AchievementFilter.lua:99-104`). Each press adds another hook (no guard), so pressing twice prints every map twice.
 
 ### SET-020 string.KAF_InjectAddonName / string.KAF_AddDefaultValueText
 - **Category:** EXTERNAL
@@ -503,7 +503,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Location:** `Data/TooltipData.lua:221-259`
 - **Clients:** Retail, Classic (path chosen by interface version, `:222-223`)
 - **Shape:** hook registrations. Interface below 100002: `HookScript` on `GameTooltip` `OnTooltipSetUnit`/`OnTooltipSetItem`/`OnTooltipSetSpell` and `ItemRefTooltip` `OnTooltipSetItem` (`:224-237`); 100002 and later: `TooltipDataProcessor.AddTooltipPostCall` for Unit, Item, Spell (`:239-241`).
-- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:48`, issue #300 taint diagnostic)
+- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:50`, issue #300 taint diagnostic)
 - **Lifetime:** never installed in the shipped build
 - **Writers:** not found (no live caller)
 - **Readers:** not found
@@ -514,7 +514,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Category:** EXTERNAL
 - **Location:** `Gui/BlizzardOverrides.lua:32-144`
 - **Clients:** Retail, Classic; parts Retail-interface only (`IsModern`)
-- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:65`):
+- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:67`):
   - `AchievementFrame_ToggleAchievementFrame` (`:33-58`): Blizzard tab 1 or 2 (guild) or statistics tab (2 on Wrath, 3 elsewhere), toggles closed when that tab is already shown; resets `AchievementFrameTab_OnClick` to `AchievementFrameBaseTab_OnClick` and hides the comparison.
   - `AchievementFrame_DisplayComparison` (`:60-83`): comparison view; on modern clears points of `AchievementFrameTab1..3` first; on Classic sets `AchievementFrame.wasShown = nil`.
   - `AchievementFrame_SetTabs` (`:85-87`): replaced by the addon's tab layout (`ShowHideTabs`, DATA-089).
@@ -534,7 +534,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Clients:** Retail, Classic; each global only when missing on that client
 - **Shape:** globals defined when absent: `IsTrackedAchievement(id)` → `C_ContentTracking.IsTracking`; `RemoveTrackedAchievement(id)` → `securecall(C_ContentTracking.StopTracking, ..., Manual)`; `GetNumTrackedAchievements()` → `#C_ContentTracking.GetTrackedIDs`; `MAX_TRACKED_ACHIEVEMENTS` = `Constants.ContentTrackingConsts.MaxTrackedAchievements`; `AddTrackedAchievement(id)` → `securecall(C_ContentTracking.StartTracking, ...)`; `WatchFrame_Update` and `SetFocusedAchievement` as empty functions.
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:66`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:68`)
 - **Writers:** `addon.LoadBlizzardApiChanges`
 - **Readers:** addon code and any other addon reading those globals
 - **Flags:** none
@@ -546,7 +546,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Clients:** Retail, Classic (some hooks per client, see Shape)
 - **Shape:** hook registrations. Classic: `hooksecurefunc("PanelTemplates_SetTab")` re-lays the tabs when the frame is `AchievementFrame` (`:190-198`). Retail interface: `hooksecurefunc("AchievementFrame_SetComparisonTabs")` and `hooksecurefunc("AchievementFrame_SetRestrictedMode")` re-lay the tabs, the second also re-hides `AchievementFrame.SearchBox` while the addon's search box shows (`:200-211`). Both: `AchievementFrameFilterDropdown:HookScript("OnShow"/"OnHide")` shows/hides the header inset `RightDDLInset` (Classic) or `LeftDDLInset` (modern) (`:213-234`).
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:67`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:69`)
 - **Writers:** `addon.HookFunctions`
 - **Readers:** the game
 - **Flags:** none
@@ -961,7 +961,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-015 AlertFrame hooks and AlertFrame placement
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/AlertSystem.lua:204-205`, `Features/EventReminders/AlertSystem.lua:238-247`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); `SetBaseAnchorFrame`/`ResetBaseAnchorFrame` only where they exist (Retail) (`Features/EventReminders/AlertSystem.lua:244`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); `SetBaseAnchorFrame`/`ResetBaseAnchorFrame` only where they exist (Retail) (`Features/EventReminders/AlertSystem.lua:244`)
 - **Shape:** `hooksecurefunc(AlertFrame, "SetAlertsEnabled")` mirrors into the Holder (`Features/EventReminders/AlertSystem.lua:240-242`); `hooksecurefunc(AlertFrame, "UpdateAnchors", Restack)` (`Features/EventReminders/AlertSystem.lua:243`); `hooksecurefunc(AlertFrame, "SetBaseAnchorFrame"/"ResetBaseAnchorFrame", Restack)` (`Features/EventReminders/AlertSystem.lua:245-246`). Under "Every alert" the addon calls `AlertFrame:ClearAllPoints()` and `SetPoint("BOTTOM", UIParent, "BOTTOM", offsetX, offsetY)` (`Features/EventReminders/AlertSystem.lua:204-205`), and `GiveBack` puts it back at (0, 128) (`Features/EventReminders/AlertSystem.lua:132-133`); `WalkAlertFrame` re-anchors Blizzard's showing toasts (`Features/EventReminders/AlertSystem.lua:94-121`). Also reads `AlertFrame.alertFrameSubSystems`, `baseAnchorFrame`, each subsystem's `alertFramePool`/`anchorFrame` (`Features/EventReminders/AlertSystem.lua:95-112`).
 - **Default:** none
 - **Lifetime:** session (hooks cannot be undone)
@@ -973,7 +973,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-032 CalendarFrame Show/Hide hooks
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/Data/EventData.lua:17-24`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `hooksecurefunc(CalendarFrame, "Show")` sets `stopCalendarEventsRefresh = true`; `hooksecurefunc(CalendarFrame, "Hide")` clears it.
 - **Default:** none
 - **Lifetime:** session; installed when `Blizzard_Calendar` is or becomes loaded (`Features/EventReminders/EventReminders.lua:51-53,73-77`)
@@ -1045,7 +1045,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-064 KrowiAF.InjectEventDataDynamicOptions / KrowiAF.RegisterEventDataOptions
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/EventOptions.lua:121-127`, `Features/EventReminders/EventOptions.lua:137-160`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** public functions on the global `KrowiAF` table (kept for plugins). `InjectEventDataDynamicOptions` walks `KrowiAF.EventData[expansion][i]` (positional rows whose first element is `KrowiAF.AddEventData`, inserted by `DataAddons/Loaders/EventData.lua:6`) and calls `RegisterEventDataOptions(eventIds, eventType, categoryId, icon, eventName, eventGroup, groupOrder, expansionId, hideByDefault, mapId, source)`, which registers the per-event defaults (ER-127..129) and the rows (ER-063). A table `eventName` uses its second part (`Features/EventReminders/EventOptions.lua:141-143`).
 - **Default:** none
 - **Lifetime:** static
@@ -1057,7 +1057,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-066 eventReminders.Listener (login and calendar listener)
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/EventReminders.lua:48-55`, `Features/EventReminders/EventReminders.lua:69-77`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); made only when the feature starts
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); made only when the feature starts
 - **Shape:** unnamed frame; events `PLAYER_ENTERING_WORLD` (`Features/EventReminders/EventReminders.lua:72`; acts only when isLogin or isReload, `Features/EventReminders/EventReminders.lua:27-29`) and `ADDON_LOADED` for `Blizzard_Calendar` (`Features/EventReminders/EventReminders.lua:76`, unregistered after it, `Features/EventReminders/EventReminders.lua:52`), unless the calendar is already loaded (`Features/EventReminders/EventReminders.lua:73-74`).
 - **Default:** none
 - **Lifetime:** session
@@ -1069,7 +1069,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-068 Minimap icon Shift click (IconClicks slot entry)
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/EventReminders.lua:68`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); added only when the feature starts
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); added only when the feature starts
 - **Shape:** `{Modifier = "Shift", Label = L["Icon Shift Left click"], Run = Timeline.Open}` added to `addon.Slots.IconClicks` (`Slots.lua:151-155`): Shift + left click on the minimap icon / addon compartment opens the event timeline, and the icon tooltip names it (`Icon.lua:8-17`).
 - **Default:** as written
 - **Lifetime:** session
@@ -1081,7 +1081,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-133 Event timeline key binding (KrowiAF_TOGGLE_EVENT_TIMELINE)
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/Options.lua:870-904`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** binding command `KrowiAF_TOGGLE_EVENT_TIMELINE` (`Bindings.xml:23-24`), registered with `addon.Features.AddBinding` to run `Timeline.Toggle` (`Features/EventReminders/Options.lua:900-904`); three rows in the core Keybindings "Custom" group (label, key 1, key 2), greyed with the switch, reading `GetBindingKey` and writing through `addon.Options.SetKeyBinding` (`Features/EventReminders/Options.lua:872-889`).
 - **Default:** no key
 - **Lifetime:** the keys are saved by the game's binding system (not by the addon)
@@ -1093,7 +1093,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-138 hookedAnchors and the anchor Show/Hide hooks
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/SideButtonSystem.lua:101-122`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `hookedAnchors = { [frame] = true }`; per anchor frame once per session `hooksecurefunc(anchor, "Show")` (registers the "SideButtonSystem" refresh callback and refreshes) and `hooksecurefunc(anchor, "Hide")` (unregisters it). Hooks act only while that frame is the current anchor.
 - **Default:** `{}` (`Features/EventReminders/SideButtonSystem.lua:103`)
 - **Lifetime:** session (hooks cannot be removed)
@@ -1105,7 +1105,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-144 game (timeline's source seam)
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:38-97`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** API list: `GetServerTime()`, `GetCurrentRegion()`, `IsShiftKeyDown()`, `C_Map.GetBestMapForUnit("player")` and `C_Map.GetMapInfo` parents (OnMap), `C_VignetteInfo.GetVignettes`, `GetVignetteInfo`, `GetVignettePosition` (BossUp), `C_Map.GetMapInfo(mapId).name` (MapName).
 - **Default:** `source = game` (`Features/EventReminders/Timeline/Timeline.lua:97`)
 - **Lifetime:** static; swapped by `UseSourceForTest` (`Features/EventReminders/Timeline/Timeline.lua:1916-1918`)
@@ -1129,7 +1129,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-163 /kaftimeline (SLASH_KAFTIMELINE1, SlashCmdList.KAFTIMELINE)
 - **Category:** EXTERNAL
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:1900-1903`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`); registered at feature start (`Features/EventReminders/EventReminders.lua:67`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`); registered at feature start (`Features/EventReminders/EventReminders.lua:67`)
 - **Shape:** slash command `/kaftimeline` toggling the timeline window.
 - **Default:** none
 - **Lifetime:** session
@@ -1559,7 +1559,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### LIBS-017 Minimap launcher LDB data object (Krowi_AchievementFilterLDB)
 - **Category:** EXTERNAL
 - **Location:** `Libs/Krowi_Util/Icon.lua:17-47`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:49`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:48`)
 - **Shape:** `addon.Icon.LdbObject`, a LibDataBroker launcher named `addonName .. 'LDB'` = `"Krowi_AchievementFilterLDB"` (`:22`):
   ```
   { type = "launcher", label = Metadata.Title, icon = Metadata.Icon,

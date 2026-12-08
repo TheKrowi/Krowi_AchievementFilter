@@ -204,7 +204,7 @@
 - **Risk:** minor; a longer Recently Added list.
 
 ### DATA-C04 Unit, item and spell tooltip criteria
-- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1370-1396`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:48`).
+- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1370-1396`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:50`).
 - **Proposed behaviour:** either ship the feature (with a taint-safe hook) or remove the options until it works.
 - **Why more intuitive for the player:** options that change nothing.
 - **Impact on existing saved data:** none, or drop the four settings.
@@ -247,7 +247,7 @@
 - **Risk:** players used to a fresh start after a reload would need the reset option; a saved achievement or category that no longer exists must fall back cleanly.
 
 ### WIN-C02 The list follows a filter profile switch at once
-- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:69`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:71`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, counts and menu always use the active profile's filters.
 - **Why more intuitive for the player:** what the menu shows is what the list does.
 - **Impact on existing saved data:** none.
@@ -520,7 +520,7 @@
 
 ## LIBS
 ### LIBS-C01 Minimap icon position follows the settings profile
-- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:43-44`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
+- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
 - **Proposed behaviour:** Keep the minimap icon position account-wide (or per character), independent of settings profiles; or, if it stays per profile, move the icon and rebind it on every profile switch, copy and reset.
 - **Why more intuitive for the player:** Players see the minimap icon as part of their screen layout, not of the achievement filter's settings; a drag should always stick, and a profile switch should not silently save positions into another profile.
 - **Impact on existing saved data:** Converting to account scope needs one value picked from the profiles (for example the `Default` profile's, or the current character's profile's) and the per-profile `minimapPos` removed. The saved `hide` field (never read, LIBS-045) can be dropped at the same time.
@@ -549,7 +549,7 @@
 - **Risk:** none.
 
 ### BULK-C03 Decide on the unit, item and spell tooltip criteria
-- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:48`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
+- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:50`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
 - **Proposed behaviour:** either ship the feature in a taint-safe way or drop the data and the option.
 - **Why more intuitive for the player:** an option that does nothing is confusing.
 - **Impact on existing saved data:** removing the option leaves its saved value unread.

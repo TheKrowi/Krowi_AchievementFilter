@@ -233,7 +233,7 @@
 - **Default:** `Globals.lua:112-113`
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** every `addon.GetAchievementInfo` caller (e.g. `Filters.lua:299`, `Globals.lua:73,148,255`, `Settings/Migrations.lua:430`, `Options/General.lua:221`)
+- **Readers:** every `addon.GetAchievementInfo` caller (e.g. `Filters.lua:299`, `Globals.lua:73,148,253`, `Settings/Migrations.lua:430`, `Options/General.lua:221`)
 - **Flags:** none
 - **Notes:** The text is English only (not localized). Placeholder achievements are hidden by filter rule 13 unless both `advanced.placeholdersFilter` and `ShowPlaceholders` are on (ROOT-092).
 
@@ -317,7 +317,7 @@
 
 ### ROOT-021 addon.Modifiers
 - **Category:** STATIC
-- **Location:** `Globals.lua:308-321`
+- **Location:** `Globals.lua:306-319`
 - **Clients:** Retail, Classic
 - **Shape:**
   ```
@@ -325,8 +325,8 @@
     [.RightAlt] = L["Right Alt"], [.RightCtrl] = L["Right Ctrl"], [.RightShift] = L["Right Shift"],
     [.LeftAlt] = L["Left Alt"], [.LeftCtrl] = L["Left Ctrl"], [.LeftShift] = L["Left Shift"] }   -- number -> label
   ```
-  `addon.IsCustomModifierKeyDown(chosen)` maps each number to the game's key test (`Globals.lua:323-345`); `None` returns nil.
-- **Default:** `Globals.lua:310-321` (numbers from `Settings/Enum.lua`, other slice)
+  `addon.IsCustomModifierKeyDown(chosen)` maps each number to the game's key test (`Globals.lua:321-343`); `None` returns nil.
+- **Default:** `Globals.lua:308-319` (numbers from `Settings/Enum.lua`, other slice)
 - **Lifetime:** static
 - **Writers:** not found
 - **Readers:** dropdown values `Options/General.lua:369-388`, `Features/PopOut/Options.lua:63-64`, `Features/PopOut/Help.lua:33`; key tests `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:117,129,133,141`, `Features/PopOut/Modifier.lua:8`
@@ -335,10 +335,10 @@
 
 ### ROOT-022 addon.MonthNames
 - **Category:** STATIC
-- **Location:** `Globals.lua:347-360`
+- **Location:** `Globals.lua:345-358`
 - **Clients:** Retail, Classic
 - **Shape:** array of 12 localized month names, index 1 = January
-- **Default:** `Globals.lua:347-360`
+- **Default:** `Globals.lua:345-358`
 - **Lifetime:** static
 - **Writers:** not found (Tests swap it, `Tests/Events.lua:492,509`)
 - **Readers:** `Features/EventReminders/AlertSystem.lua:370,373`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:288`
@@ -515,11 +515,11 @@
   MAX_SESSIONS   = 5       -- sessions kept in KrowiAF_DebugTable.TaintDiagnostics.Sessions
   globalWatch    = {"GameTooltip", "UIWidgetManager"}   -- globals checked with issecurevariable
   ```
-  `taintProbe.SweepsPerMinute = 60 / SWEEP_INTERVAL` (`TaintDiagnostics.lua:195`).
+  `taintProbe.SweepsPerMinute = 60 / SWEEP_INTERVAL` (`TaintDiagnostics.lua:197`).
 - **Default:** as above
 - **Lifetime:** static
 - **Writers:** not found
-- **Readers:** `TaintDiagnostics.lua:50,84,118,167,174`; `Tests/Memory.lua:282,412` (SweepsPerMinute)
+- **Readers:** `TaintDiagnostics.lua:50,84,118,169,176`; `Tests/Memory.lua:282,412` (SweepsPerMinute)
 - **Flags:** none
 - **Notes:** Built for issue #300 (GameTooltip widget-container secret-number taint).
 
@@ -565,7 +565,7 @@
   ```
 - **Default:** `TaintDiagnostics.lua:21-25`
 - **Lifetime:** session
-- **Writers:** `Report`, `SweepTable`, `RecordError`, `StartSession`, `OnUpdate`, `taintProbe.Load` (`TaintDiagnostics.lua:38-192`)
+- **Writers:** `Report`, `SweepTable`, `RecordError`, `StartSession`, `OnUpdate`, `taintProbe.Load` (`TaintDiagnostics.lua:38-194`)
 - **Readers:** same functions
 - **Flags:** none
 - **Notes:** A key reported once is never reported again in the session.
@@ -575,7 +575,7 @@
 - **Location:** `TaintDiagnostics.lua:130-138`
 - **Clients:** Retail, Classic
 - **Shape:** `seterrorhandler` wraps the previous handler: every error of every addon passes `RecordError` (under `pcall`) first, then the previous handler
-- **Default:** installed at ADDON_LOADED when `advanced.taintDiagnostics` is on (`TaintDiagnostics.lua:180-188`)
+- **Default:** installed at ADDON_LOADED when `advanced.taintDiagnostics` is on (`TaintDiagnostics.lua:182-190`)
 - **Lifetime:** session (never removed)
 - **Writers:** `InstallErrorHandler` (`TaintDiagnostics.lua:130-138`)
 - **Readers:** the game's error path
@@ -584,12 +584,12 @@
 
 ### ROOT-039 Taint probe OnUpdate frame
 - **Category:** RUNTIME
-- **Location:** `TaintDiagnostics.lua:172-192`
+- **Location:** `TaintDiagnostics.lua:174-194`
 - **Clients:** Retail, Classic
 - **Shape:** an anonymous `Frame` with an `OnUpdate` script that runs `Sweep` (`TaintDiagnostics.lua:83-100`) every 0.5 s for the whole session: `issecurevariable` on the two watched globals, then a walk of `GameTooltip` and `GameTooltip.widgetContainer` keys
 - **Default:** created only when `advanced.taintDiagnostics` is on at ADDON_LOADED
 - **Lifetime:** session (turning the setting off later does not stop it)
-- **Writers:** `taintProbe.Load` (`TaintDiagnostics.lua:190-191`)
+- **Writers:** `taintProbe.Load` (`TaintDiagnostics.lua:192-193`)
 - **Readers:** the game
 - **Flags:** none
 - **Notes:** Allocates nothing on a sweep that finds nothing new (`TaintDiagnostics.lua:61-64`).
@@ -1274,7 +1274,7 @@
 - **Writers:** `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:180`
 - **Readers:** `Filters.lua:248,367`; `Api/API.lua:55`
 - **Flags:** none
-- **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:255`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
+- **Notes:** Uses the game's `completed`, not Earned By (`Globals.lua:253`, `Filters.lua:255`). Skipped in a category with `IgnoreFilters.CollapsedChainFilter`, and in every count: `addon.GetAchievementNumbers` always passes `ignoreCollapseSeries = true` (`Globals.lua:69`), so category counts include steps the list hides.
 - **See also:** WIN-064
 
 ### ROOT-085 Filter: Excluded
@@ -2262,7 +2262,7 @@
 - **Default:** the table from `DataAddons/Shared/TooltipData.lua:2`
 - **Lifetime:** rebuilt at data load
 - **Writers:** `AddTooltipDatum` (`Api/TooltipDataApi.lua:5-13`)
-- **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:48`)
+- **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:50`)
 - **Flags:** UNCLEAR (built at every login but never read while `addon.TooltipData.Load()` stays disabled for issue #300; Hypothesis: kept for when the tooltip feature returns)
 - **Notes:** Object ids of different types (unit, item, spell) share one key space.
 - **See also:** DATA-064
@@ -2275,7 +2275,7 @@
 - **Default:** `{}`
 - **Lifetime:** static (data)
 - **Writers:** data files
-- **Readers:** the loaders; `TransmogSetIds` read by `Gui/AchievementTooltip/Objectives.lua:7`, `Gui/AchievementTooltip/TransmogObjectives.lua:30-40`, `Features/RightClickMenu/TransmogSets.lua:35-41` (filtered by `addon.GetUsableSets`, `Globals.lua:276-291`, to the player's class and faction)
+- **Readers:** the loaders; `TransmogSetIds` read by `Gui/AchievementTooltip/Objectives.lua:7`, `Gui/AchievementTooltip/TransmogObjectives.lua:30-40`, `Features/RightClickMenu/TransmogSets.lua:35-41` (filtered by `addon.GetUsableSets`, `Globals.lua:274-289`, to the player's class and faction)
 - **Flags:** none
 - **Notes:** A second call replaces the first list.
 - **See also:** BULK-015
@@ -2401,7 +2401,7 @@
 - **Runs:** once per session, when Blizzard's achievement window loads and the filter button is made (`Gui/Gui.lua:104`)
 
 ### ROOT-M09 Minimap icon hide flag rewritten
-- **Location:** `Krowi_AchievementFilter.lua:43-45`, `Libs/Krowi_Util/Icon.lua:52-54`
+- **Location:** `Krowi_AchievementFilter.lua:45-47`, `Libs/Krowi_Util/Icon.lua:52-54`
 - **Trigger:** every load
 - **What it does:** `minimap.icon.hide = not minimap.showIcon`, written into the live saved `minimap.icon` table
 - **Saved variable(s):** `KrowiAF_Settings` (`minimap.icon`)

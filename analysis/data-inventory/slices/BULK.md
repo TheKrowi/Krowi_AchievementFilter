@@ -387,8 +387,8 @@
 - **Default:** `{}` at `Api/TooltipDataApi.lua:3`
 - **Lifetime:** static; becomes `addon.Data.TooltipData` at `PLAYER_LOGIN` (`Data/Data.lua:91-98`, `Api/TooltipDataApi.lua:5-26`)
 - **Writers:** the TooltipData.lua files; `DataAddons/Loaders/TooltipData.lua`
-- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:48`)
-- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:48`; Hypothesis: kept for when the #300 taint investigation re-enables it)
+- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:50`)
+- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:50`; Hypothesis: kept for when the #300 taint investigation re-enables it)
 - **Notes:**
   ```
   key                 file                                     rows  achIds  criteria  objectIds  rows without properties
@@ -701,7 +701,7 @@ none (no file in this slice reads or writes a saved variable)
 - **Risk:** none.
 
 ### BULK-C03 Decide on the unit, item and spell tooltip criteria
-- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:48`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
+- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:50`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
 - **Proposed behaviour:** either ship the feature in a taint-safe way or drop the data and the option.
 - **Why more intuitive for the player:** an option that does nothing is confusing.
 - **Impact on existing saved data:** removing the option leaves its saved value unread.

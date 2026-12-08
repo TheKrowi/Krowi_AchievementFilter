@@ -19,8 +19,8 @@ ROOT-017	ROOT	EXTERNAL	Slash command /kafait	`Globals.lua:141-153`	none
 ROOT-018	ROOT	EXTERNAL	Slash command /kafwhere	`Globals.lua:155-248`	none
 ROOT-019	ROOT	PERSISTED	KrowiAF_DebugTable.Where	`Globals.lua:203-240`	LEAK (saved and never read back by the addon; kept for writing guide data by hand, `Globals.lua:155-158`, `SavedVariables/DebugTable.lua:12`)
 ROOT-020	ROOT	EXTERNAL	AchievementMicroButton OnClick replacement	`Globals.lua:291-304`	none
-ROOT-021	ROOT	STATIC	addon.Modifiers	`Globals.lua:308-321`	none
-ROOT-022	ROOT	STATIC	addon.MonthNames	`Globals.lua:347-360`	none
+ROOT-021	ROOT	STATIC	addon.Modifiers	`Globals.lua:306-319`	none
+ROOT-022	ROOT	STATIC	addon.MonthNames	`Globals.lua:345-358`	none
 ROOT-023	ROOT	STATIC	addon.WeekdayNames	`Globals.lua:360-368`	none
 ROOT-024	ROOT	RUNTIME	Slots owned / listOf	`Slots.lua:12-30`	none
 ROOT-025	ROOT	RUNTIME	Slots protected-call scratch variables	`Slots.lua:59-70`	none
@@ -37,7 +37,7 @@ ROOT-035	ROOT	STATIC	Taint probe limits	`TaintDiagnostics.lua:16-19,27`	none
 ROOT-036	ROOT	PERSISTED	KrowiAF_DebugTable.TaintDiagnostics.Sessions	`TaintDiagnostics.lua:153-172`	none
 ROOT-037	ROOT	RUNTIME	Taint probe session state	`TaintDiagnostics.lua:21-25`	none
 ROOT-038	ROOT	EXTERNAL	Taint probe error handler chain	`TaintDiagnostics.lua:130-138`	none
-ROOT-039	ROOT	RUNTIME	Taint probe OnUpdate frame	`TaintDiagnostics.lua:172-192`	none
+ROOT-039	ROOT	RUNTIME	Taint probe OnUpdate frame	`TaintDiagnostics.lua:174-194`	none
 ROOT-040	ROOT	RUNTIME	Feature registry records and order	`Features.lua:41,46-53,78-92`	none
 ROOT-041	ROOT	RUNTIME	Feature started / failed	`Features.lua:42-43,352-384`	none
 ROOT-042	ROOT	RUNTIME	Feature registry run-once latches	`Features.lua:44,130,389,415`	none
@@ -429,7 +429,7 @@ DATA-060	DATA	RUNTIME	Season function overrides without C_MythicPlus	`Data/Tempo
 DATA-061	DATA	STATIC	Obtainable state vocabulary	`Data/TemporaryObtainable.lua:102-168`, `:489-648`	none
 DATA-062	DATA	RUNTIME	Not-obtainable text scratch variables	`Data/TemporaryObtainable.lua:267-288`, `:351-467`	none
 DATA-063	DATA	EXTERNAL	Season, reset and build reads	`Data/TemporaryObtainable.lua:10`, `:20-34`, `:47`, `:51`, `:97`	none
-DATA-064	DATA	RUNTIME	addon.Data.TooltipData	`Data/TooltipData.lua:4`	UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:48`)
+DATA-064	DATA	RUNTIME	addon.Data.TooltipData	`Data/TooltipData.lua:4`	UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:50`)
 DATA-065	DATA	EXTERNAL	Unit/item/spell tooltip hooks (addon.TooltipData.Load)	`Data/TooltipData.lua:221-259`	UNCLEAR (Hypothesis: disabled on purpose while issue #300 is open; the feature and its four options are dead in game)
 DATA-066	DATA	STATIC	Loader task-prefix injection (DataAddons/Loaders)	`DataAddons/Loaders/CustomCriteriaData.lua:3-9`, `DataAddons/Loaders/EventData.lua:3-9`, `DataAddons/Loaders/PetBattleLinkData.lua:3-9`, `DataAddons/Loaders/TooltipData.lua:3-9`, `DataAddons/Loaders/TransmogSetData.lua:3-9`, `DataAddons/Loaders/TabData.lua:3-9` (TabData's loop is commented out entirely)	none
 DATA-067	DATA	RUNTIME	hookedButtons (Blizzard category button tooltip)	`Gui/BlizzardOverrides.lua:15-30`	none
@@ -1086,7 +1086,7 @@ LIBS-041	LIBS	EXTERNAL	WorldMapFrame.OnMapChanged hook (per added button)	`Libs/
 LIBS-042	LIBS	STATIC	LibDBIcon static tables (radius, minimapShapes)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:20`, `:103-118`	none
 LIBS-043	LIBS	RUNTIME	LibDBIcon registries (objects, notCreated, loggedIn, isDraggingButton)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:16-23`, `:283-321`	none
 LIBS-044	LIBS	UI	Minimap button frame (LibDBIcon10_Krowi_AchievementFilterLDB)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:216-279`	none
-LIBS-045	LIBS	UI	minimap.icon (LibDBIcon db table)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:166-172`, `:252`, `:271-276`, `:331`, `:343`; declared `Settings/Declarations.lua:126`	DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:43-44`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
+LIBS-045	LIBS	UI	minimap.icon (LibDBIcon db table)	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:166-172`, `:252`, `:271-276`, `:331`, `:343`; declared `Settings/Declarations.lua:126`	DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:45-46`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
 LIBS-046	LIBS	EXTERNAL	LibDBIcon PLAYER_LOGIN positioning frame	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:292-307`	none
 LIBS-047	LIBS	UI	LibDBIconTooltip	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:22`, `:60-96`	none
 LIBS-048	LIBS	EXTERNAL	Minimap OnEnter/OnLeave hooks	`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:390-409`	none
@@ -1108,7 +1108,7 @@ BULK-008	BULK	STATIC	KrowiAF.ZoneData (achievements per map)	`DataAddons/Shared/
 BULK-009	BULK	STATIC	addon.Data.ZoneData.Shared lists (OldWorldPetAchievements, CrossExpansionDelves, GenericBattleground)	`DataAddons/Shared/ZoneData.lua:6-12`, `:14-29`, `:100-104`	none
 BULK-010	BULK	STATIC	KrowiAF.EventData (event reminder rows)	`DataAddons/Shared/0{1..4}_*/EventData.lua`, `DataAddons/Retail/{06..12}_*/EventData.lua`; registry `Api/EventDataApi.lua:18`	none
 BULK-011	BULK	STATIC	KrowiAF.EventSchedules (fixed event schedules)	`DataAddons/Retail/07_Legion/EventSchedules.lua:8-17`, `DataAddons/Retail/08_BattleForAzeroth/EventSchedules.lua:7,19,26`, `DataAddons/Retail/09_Shadowlands/EventSchedules.lua:7-16`, `DataAddons/Retail/10_Dragonflight/EventSchedules.lua:9,21,31,41,50,57,64,71,79`, `DataAddons/Retail/11_TheWarWithin/EventSchedules.lua:8-16`; registry `Api/EventDataApi.lua:19`	none
-BULK-012	BULK	STATIC	KrowiAF.TooltipData (criteria on unit, item and spell tooltips)	`DataAddons/Shared/0{3..5}_*/TooltipData.lua`, `DataAddons/Retail/{06..11}_*/TooltipData.lua`; `DataAddons/Retail/12_Midnight/TooltipData.lua:5-6` (empty, not loaded); registry `Api/TooltipDataApi.lua:3`	UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:48`; Hypothesis: kept for when the #300 taint investigation re-enables it)
+BULK-012	BULK	STATIC	KrowiAF.TooltipData (criteria on unit, item and spell tooltips)	`DataAddons/Shared/0{3..5}_*/TooltipData.lua`, `DataAddons/Retail/{06..11}_*/TooltipData.lua`; `DataAddons/Retail/12_Midnight/TooltipData.lua:5-6` (empty, not loaded); registry `Api/TooltipDataApi.lua:3`	UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:50`; Hypothesis: kept for when the #300 taint investigation re-enables it)
 BULK-013	BULK	STATIC	KrowiAF.PetBattleLinkData (Xu-Fu pet battle guide links)	`DataAddons/Shared/05_MistsOfPandaria/PetBattleLinkData.lua:5-72`, `DataAddons/Retail/{06..11}_*/PetBattleLinkData.lua`; `DataAddons/Retail/12_Midnight/PetBattleLinkData.lua:5-6` (empty, not loaded); registry `Api/PetBattleLinkDataApi.lua:3`	none
 BULK-014	BULK	STATIC	addon.Data.PetBattleLinkData.Shared URL bases	`DataAddons/Shared/PetBattleLinkData.lua:6-8`	none
 BULK-015	BULK	STATIC	KrowiAF.TransmogSetData	`DataAddons/Retail/{07..11}_*/TransmogSetData.lua`; `DataAddons/Retail/12_Midnight/TransmogSetData.lua:4-5` (empty, not loaded); registry `Api/TransmogSetDataApi.lua:3`	none

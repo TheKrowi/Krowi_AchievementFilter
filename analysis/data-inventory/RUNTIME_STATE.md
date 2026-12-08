@@ -195,19 +195,19 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
   ```
 - **Default:** `TaintDiagnostics.lua:21-25`
 - **Lifetime:** session
-- **Writers:** `Report`, `SweepTable`, `RecordError`, `StartSession`, `OnUpdate`, `taintProbe.Load` (`TaintDiagnostics.lua:38-192`)
+- **Writers:** `Report`, `SweepTable`, `RecordError`, `StartSession`, `OnUpdate`, `taintProbe.Load` (`TaintDiagnostics.lua:38-194`)
 - **Readers:** same functions
 - **Flags:** none
 - **Notes:** A key reported once is never reported again in the session.
 
 ### ROOT-039 Taint probe OnUpdate frame
 - **Category:** RUNTIME
-- **Location:** `TaintDiagnostics.lua:172-192`
+- **Location:** `TaintDiagnostics.lua:174-194`
 - **Clients:** Retail, Classic
 - **Shape:** an anonymous `Frame` with an `OnUpdate` script that runs `Sweep` (`TaintDiagnostics.lua:83-100`) every 0.5 s for the whole session: `issecurevariable` on the two watched globals, then a walk of `GameTooltip` and `GameTooltip.widgetContainer` keys
 - **Default:** created only when `advanced.taintDiagnostics` is on at ADDON_LOADED
 - **Lifetime:** session (turning the setting off later does not stop it)
-- **Writers:** `taintProbe.Load` (`TaintDiagnostics.lua:190-191`)
+- **Writers:** `taintProbe.Load` (`TaintDiagnostics.lua:192-193`)
 - **Readers:** the game
 - **Flags:** none
 - **Notes:** Allocates nothing on a sweep that finds nothing new (`TaintDiagnostics.lua:61-64`).
@@ -727,7 +727,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Default:** the table from `DataAddons/Shared/TooltipData.lua:2`
 - **Lifetime:** rebuilt at data load
 - **Writers:** `AddTooltipDatum` (`Api/TooltipDataApi.lua:5-13`)
-- **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:48`)
+- **Readers:** `Data/TooltipData.lua:88,120,152`, reachable only through `tooltipData.Load` (`Data/TooltipData.lua:221-241`), whose call is commented out (`Krowi_AchievementFilter.lua:50`)
 - **Flags:** UNCLEAR (built at every login but never read while `addon.TooltipData.Load()` stays disabled for issue #300; Hypothesis: kept for when the tooltip feature returns)
 - **Notes:** Object ids of different types (unit, item, spell) share one key space.
 - **See also:** DATA-064
@@ -1749,7 +1749,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 - **Lifetime:** session; filled by the tooltip data tasks at login (`Data/Data.lua:91-98`)
 - **Writers:** `AddTooltipDatum` (`Api/TooltipDataApi.lua:6-12`)
 - **Readers:** `ProcessUnit` (`Data/TooltipData.lua:88`), `ProcessItem` (`:120`), `ProcessSpell` (`:152`), all reachable only through the hooks of DATA-065, which are never installed
-- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:48`)
+- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:50`)
 - **Notes:** an NPC, an item and a spell with the same numeric id share one list; the `ObjectType` check per line keeps them apart (`:94`, `:126`, `:158`). Lines: green check icon `136814` when the criterion is done, red cross `136813` when not (`:52-58`); shown per the four `unitTooltips.criteria.*` settings (`:25-49`, `:70`).
 - **See also:** ROOT-154
 
@@ -2416,7 +2416,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-006 placedX / placedY
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:29`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** two numbers: where the addon last put Blizzard's `AlertFrame` under "Every alert"; nil while it is where Blizzard put it.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:29`)
 - **Lifetime:** session
@@ -2428,7 +2428,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-007 restacked
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:30`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: the game's showing toasts carry anchor points set by the addon, not Blizzard.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:30`)
 - **Lifetime:** session
@@ -2440,7 +2440,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-010 eventReminderAlertSystem.Template
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:235`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** string, `"KrowiAF_EventReminderAlertFrame_Small_Template"` or `"..._Normal_Template"`.
 - **Default:** chosen from `eventReminders.compact` at load (`Features/EventReminders/AlertSystem.lua:235`)
 - **Lifetime:** session (set once at `Load`)
@@ -2452,7 +2452,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-013 eventReminderAlertSystem.Following
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:155-171`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: another addon (ElvUI, GW2_UI, EllesmereUI's mover, Dominos Roll) moved `AlertFrame` away from both Blizzard's spot and the addon's; once true it stays true for the session.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:156`)
 - **Lifetime:** session (sticky)
@@ -2464,7 +2464,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-014 eventReminderAlertSystem.AppliesTo
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:202`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number, `addon.EventReminders.Enum.PopUpsAppliesTo` (1 Every alert, 2 Only event reminders).
 - **Default:** nil until `ApplyLocation` (`Features/EventReminders/AlertSystem.lua:202`)
 - **Lifetime:** session
@@ -2476,8 +2476,8 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-017 eventReminderAlertSystem.LocalizeDateNames (gameLocale, firstThreeCharacters)
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:341-355`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
-- **Shape:** boolean, true when `GetLocale()` (enGB mapped to enUS) is not enUS; then `%A %a %B %b` in the date format are replaced by `addon.MonthNames` / `addon.WeekdayNames` (`Globals.lua:347,362`), abbreviated to the first three UTF-8 characters by pattern `firstThreeCharacters` (`Features/EventReminders/AlertSystem.lua:352-355,358-383`).
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
+- **Shape:** boolean, true when `GetLocale()` (enGB mapped to enUS) is not enUS; then `%A %a %B %b` in the date format are replaced by `addon.MonthNames` / `addon.WeekdayNames` (`Globals.lua:345,360`), abbreviated to the first three UTF-8 characters by pattern `firstThreeCharacters` (`Features/EventReminders/AlertSystem.lua:352-355,358-383`).
 - **Default:** `GetLocale() ~= "enUS"` at load (`Features/EventReminders/AlertSystem.lua:348`)
 - **Lifetime:** session
 - **Writers:** load (`Features/EventReminders/AlertSystem.lua:348`); `Tests/Events.lua:490,508`
@@ -2517,7 +2517,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-021 eventReminderAlertSystem.Print
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:492-494`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** function field forwarding to `print` (the chat frame); a seam the events suite swaps to count lines.
 - **Default:** `function(...) print(...) end` (`Features/EventReminders/AlertSystem.lua:492-494`)
 - **Lifetime:** session
@@ -2529,7 +2529,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-022 printOnceActiveEvents / printOnceUpcomingCalendarEvents
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:496`, `Features/EventReminders/AlertSystem.lua:565`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** booleans: the chat header was printed in this pass.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:496,565`)
 - **Lifetime:** session; reset per pass (`Features/EventReminders/AlertSystem.lua:536,541,605`)
@@ -2565,7 +2565,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-025 refreshCallbacks
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:610`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [key: string] = function(currentTime, activeEvents, upcomingCalendarEvents) }`; only key in use: `"SideButtonSystem"`.
 - **Default:** `{}` (`Features/EventReminders/AlertSystem.lua:610`)
 - **Lifetime:** session
@@ -2577,7 +2577,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-026 refreshTicker / lastRefreshInterval
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:612-613`, `Features/EventReminders/AlertSystem.lua:652-663`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** a `C_Timer.NewTicker(interval, Refresh)` and the interval it was made with; `Refresh` runs the "When an event starts" reminders, the ended-record clean-up and the callbacks.
 - **Default:** nil (`Features/EventReminders/AlertSystem.lua:612-613`)
 - **Lifetime:** session; remade when `eventReminders.refreshInterval` changes (checked at each tick, `Features/EventReminders/AlertSystem.lua:675,654`)
@@ -2589,7 +2589,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-027 refreshStartReasons
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/AlertSystem.lua:615-618`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ Alerts = boolean, Callbacks = boolean }`
 - **Default:** both false (`Features/EventReminders/AlertSystem.lua:615-618`)
 - **Lifetime:** session
@@ -2601,7 +2601,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-033 stopCalendarEventsRefresh
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Data/EventData.lua:16`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: Blizzard's calendar window is shown.
 - **Default:** nil (`Features/EventReminders/Data/EventData.lua:16`)
 - **Lifetime:** session
@@ -2613,7 +2613,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-034 upcomingCalendarEvents
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Data/EventData.lua:26-47`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** array of core calendar event objects whose next occurrence starts after now and within `eventReminders.upcomingCalendarEvents.days` days, and whose toggle in `eventReminders.calendarEvents` is on; each gets `UpcomingEventDetails` (ER-037).
 - **Default:** `{}` (`Features/EventReminders/Data/EventData.lua:26`)
 - **Lifetime:** session; built on the first call that finds it empty and never rebuilt or wiped after it holds one event (`Features/EventReminders/Data/EventData.lua:28-30`)
@@ -2625,7 +2625,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-035 activeEvents
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Data/EventData.lua:49`, `Features/EventReminders/Data/EventData.lua:213-230`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** array of core event objects (calendar, widget, world) that are on now and whose toggle is on; each carries `EventDetails` (ER-036).
 - **Default:** nil until first call, then a table reused (`Features/EventReminders/Data/EventData.lua:222-223`)
 - **Lifetime:** session; rebuilt by `GetActiveEvents(true)` (`Features/EventReminders/Data/EventData.lua:218-227`)
@@ -2637,7 +2637,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-036 event.EventDetails / event._EventDetails
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Data/EventData.lua:11-14`, `Features/EventReminders/Data/EventData.lua:60-68`, `Features/EventReminders/Data/EventData.lua:76-202`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** fields the feature writes onto the core event objects (`Objects/Event.lua:16-28`).
   ```
   event._EventDetails = {   -- one reused table per world/widget event
@@ -2658,7 +2658,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-037 event.UpcomingEventDetails
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Data/EventData.lua:36-41`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** on calendar event objects: the core calendar cache's occurrence `{StartTime, EndTime, Name}` (`Data/EventData.lua:55-57`) when the holiday starts within Days Ahead, else nil.
 - **Default:** nil
 - **Lifetime:** session; written only while ER-034 is being built
@@ -2856,7 +2856,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-067 Login / reload reminder timers
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/EventReminders.lua:34-45`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** two `C_Timer.After(0, ...)` then `C_Timer.After(delay, ...)` chains per login or reload: active events after `eventReminders.onLoginDelay` (ensures scheduler data, shows active reminders, starts the watcher), upcoming holidays after `eventReminders.onLoginUpcomingDelay`.
 - **Default:** delays 5 and 6 s (`Features/EventReminders/Options.lua:39-40`)
 - **Lifetime:** session (one-shot timers)
@@ -2868,7 +2868,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-136 eventReminderSideButtonSystem.AttachedAnchor / .Loaded
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/SideButtonSystem.lua:8-18`, `Features/EventReminders/SideButtonSystem.lua:126-135`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `AttachedAnchor`: the frame the buttons hang on (`AchievementFrame` or `WorldMapFrame`), kept until the anchor setting changes or a reload; `Loaded`: boolean, false while reminders are off or the anchor frame does not exist yet.
 - **Default:** nil
 - **Lifetime:** session
@@ -2906,7 +2906,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-147 playerFaction / seen / trackedAchievements
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:339-341`, `Features/EventReminders/Timeline/Timeline.lua:355-362`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `playerFaction` = `KrowiAF.Enum.Faction[UnitFactionGroup("player")]`; `seen = {[achievementId] = true}` per walk; `trackedAchievements = {[achievementId] = true}` from `GetTrackedAchievements()` (Classic) or `C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)`.
 - **Default:** nil, `{}`, `{}`
 - **Lifetime:** session; re-read on every `Render` (`Features/EventReminders/Timeline/Timeline.lua:482-483`)
@@ -2918,7 +2918,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-148 showUntracked / hideCompleted (timeline locals)
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:468-469`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** booleans mirroring the two timeline settings.
 - **Default:** `false` (`Features/EventReminders/Timeline/Timeline.lua:468-469`); read from the settings at every open (`Features/EventReminders/Timeline/Timeline.lua:1816-1817`)
 - **Lifetime:** session
@@ -2930,7 +2930,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-149 editMode
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:470`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** boolean: the Edit button is on: untracked events shown dimmed, and a click on a bar, lane or expansion header tracks/untracks instead of opening.
 - **Default:** `false` (`Features/EventReminders/Timeline/Timeline.lua:470`); turned off at every open (`Features/EventReminders/Timeline/Timeline.lua:1818-1823`)
 - **Lifetime:** session
@@ -2978,7 +2978,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-157 ticker / confirmTimer (timeline)
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:618-619`, `Features/EventReminders/Timeline/Timeline.lua:1591-1600`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `C_Timer.NewTicker(30, Render)` while the window is shown; `C_Timer.NewTimer(31, ConfirmDue)` for a surge boss's second check.
 - **Default:** nil
 - **Lifetime:** session; only while the window is shown (cancelled in OnHide, `Features/EventReminders/Timeline/Timeline.lua:1838-1845`)
@@ -2990,7 +2990,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-158 menuBuilder (timeline)
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:624`, `Features/EventReminders/Timeline/Timeline.lua:689`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `addon.MenuBuilder` (modern = IsModern), made at the first right click; the menu lists a checkbox per lane entry (or one "Track"), then Track All / Track None.
 - **Default:** nil
 - **Lifetime:** session
@@ -3002,7 +3002,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-159 preferredHeight
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:626`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** number: the height the player last dragged the window to; the shown height is it clamped to what the shown lanes allow.
 - **Default:** `883`, then the setting at window creation (`Features/EventReminders/Timeline/Timeline.lua:626,1695`)
 - **Lifetime:** session
@@ -3026,7 +3026,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-161 holidayLanes
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:1406-1487`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `{ [lowest id among the holiday and its linked ids] = lane }`; a lane per holiday on now or starting within Days Ahead, sorted by start, under the Holidays header on top.
 - **Default:** `{}` (`Features/EventReminders/Timeline/Timeline.lua:1406`)
 - **Lifetime:** session; not updated while Blizzard's calendar is shown (`Features/EventReminders/Timeline/Timeline.lua:1453-1457`)
@@ -3038,7 +3038,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-164 Timeline per-draw scratch state
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:22`, `Features/EventReminders/Timeline/Timeline.lua:395`, `Features/EventReminders/Timeline/Timeline.lua:414`, `Features/EventReminders/Timeline/Timeline.lua:426`, `Features/EventReminders/Timeline/Timeline.lua:471`, `Features/EventReminders/Timeline/Timeline.lua:536`, `Features/EventReminders/Timeline/Timeline.lua:550`, `Features/EventReminders/Timeline/Timeline.lua:620-621`, `Features/EventReminders/Timeline/Timeline.lua:825`, `Features/EventReminders/Timeline/Timeline.lua:1058`, `Features/EventReminders/Timeline/Timeline.lua:1492`, `Features/EventReminders/Timeline/Timeline.lua:1654`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** `laneHeight` (row height from the window height), `earnedCount/totalCount/trackedCount`, `listNames/listTracked` (tooltip names), `oneCategory`, `anyOnOffer`, `checkChanged/checkPending/checkNow/checking`, `current/viewStart/trackWidth/renderNow`, `pixel` (UI units per physical pixel), `nextStart/nextEnd/nextLabel`, `untrackedCount` (shown on the Show untracked button), `relayoutPending`.
 - **Default:** as declared at the lines above
 - **Lifetime:** session; recomputed per render, draw or tooltip
@@ -3050,7 +3050,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### ER-165 Timeline test seams
 - **Category:** RUNTIME
 - **Location:** `Features/EventReminders/Timeline/Timeline.lua:1905-1966`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:59`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:58`)
 - **Shape:** functions for `Tests/Timeline.lua`: `ClearEndedForTest`, `UseSourceForTest`, `ReadForTest` (snapshot of frame, lanes, bars, headers, buttons, edit mode, Render, FrameHeight), `SetHeightForTest`, `ApplySettingsForTest`, `DropLanesForTest`.
 - **Default:** none
 - **Lifetime:** static
@@ -3335,7 +3335,7 @@ Inventory of Krowi_AchievementFilter at commit `19ea0037` (first written at `717
 ### FEAT-104 AchievementsTabFixes plugin registration
 - **Category:** RUNTIME
 - **Location:** `Plugins/AchievementsTabFixes.lua:2-3`
-- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:37`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
+- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:36`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
 - **Shape:** `KrowiAF.PluginsApi.Plugins.AchievementsTabFixes = { InjectOptions, Load }`
 - **Default:** registered at file load
 - **Lifetime:** session

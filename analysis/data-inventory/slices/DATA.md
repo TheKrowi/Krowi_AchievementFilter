@@ -851,7 +851,7 @@
 - **Lifetime:** session; filled by the tooltip data tasks at login (`Data/Data.lua:91-98`)
 - **Writers:** `AddTooltipDatum` (`Api/TooltipDataApi.lua:6-12`)
 - **Readers:** `ProcessUnit` (`Data/TooltipData.lua:88`), `ProcessItem` (`:120`), `ProcessSpell` (`:152`), all reachable only through the hooks of DATA-065, which are never installed
-- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:48`)
+- **Flags:** UNCLEAR (Hypothesis: built every login and never read, because `addon.TooltipData.Load` is commented out, `Krowi_AchievementFilter.lua:50`)
 - **Notes:** an NPC, an item and a spell with the same numeric id share one list; the `ObjectType` check per line keeps them apart (`:94`, `:126`, `:158`). Lines: green check icon `136814` when the criterion is done, red cross `136813` when not (`:52-58`); shown per the four `unitTooltips.criteria.*` settings (`:25-49`, `:70`).
 - **See also:** ROOT-154
 
@@ -860,7 +860,7 @@
 - **Location:** `Data/TooltipData.lua:221-259`
 - **Clients:** Retail, Classic (path chosen by interface version, `:222-223`)
 - **Shape:** hook registrations. Interface below 100002: `HookScript` on `GameTooltip` `OnTooltipSetUnit`/`OnTooltipSetItem`/`OnTooltipSetSpell` and `ItemRefTooltip` `OnTooltipSetItem` (`:224-237`); 100002 and later: `TooltipDataProcessor.AddTooltipPostCall` for Unit, Item, Spell (`:239-241`).
-- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:48`, issue #300 taint diagnostic)
+- **Default:** not installed: the only call is commented out (`Krowi_AchievementFilter.lua:50`, issue #300 taint diagnostic)
 - **Lifetime:** never installed in the shipped build
 - **Writers:** not found (no live caller)
 - **Readers:** not found
@@ -870,7 +870,7 @@
 ### DATA-066 Loader task-prefix injection (DataAddons/Loaders)
 - **Category:** STATIC
 - **Location:** `DataAddons/Loaders/CustomCriteriaData.lua:3-9`, `DataAddons/Loaders/EventData.lua:3-9`, `DataAddons/Loaders/PetBattleLinkData.lua:3-9`, `DataAddons/Loaders/TooltipData.lua:3-9`, `DataAddons/Loaders/TransmogSetData.lua:3-9`, `DataAddons/Loaders/TabData.lua:3-9` (TabData's loop is commented out entirely)
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:68`, after every data file)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:67`, after every data file)
 - **Shape:** at file load, for every group `k1` and row `k2` of `KrowiAF.CustomCriteriaData`, `KrowiAF.EventData`, `KrowiAF.PetBattleLinkData`, `KrowiAF.TooltipData`, `KrowiAF.TransmogSetData`: when the row is a table whose first element is not a function, the matching API function is inserted at position 1, turning the bare data row into a task `{KrowiAF.AddXData, args...}` for DATA-014.
   ```
   KrowiAF.EventData[group][row] = { <args> }  -->  { KrowiAF.AddEventData, <args> }
@@ -898,7 +898,7 @@
 - **Category:** EXTERNAL
 - **Location:** `Gui/BlizzardOverrides.lua:32-144`
 - **Clients:** Retail, Classic; parts Retail-interface only (`IsModern`)
-- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:65`):
+- **Shape:** global functions of `Blizzard_AchievementUI` replaced by addon functions, at the window addon's load (`Krowi_AchievementFilter.lua:67`):
   - `AchievementFrame_ToggleAchievementFrame` (`:33-58`): Blizzard tab 1 or 2 (guild) or statistics tab (2 on Wrath, 3 elsewhere), toggles closed when that tab is already shown; resets `AchievementFrameTab_OnClick` to `AchievementFrameBaseTab_OnClick` and hides the comparison.
   - `AchievementFrame_DisplayComparison` (`:60-83`): comparison view; on modern clears points of `AchievementFrameTab1..3` first; on Classic sets `AchievementFrame.wasShown = nil`.
   - `AchievementFrame_SetTabs` (`:85-87`): replaced by the addon's tab layout (`ShowHideTabs`, DATA-089).
@@ -918,7 +918,7 @@
 - **Clients:** Retail, Classic; each global only when missing on that client
 - **Shape:** globals defined when absent: `IsTrackedAchievement(id)` → `C_ContentTracking.IsTracking`; `RemoveTrackedAchievement(id)` → `securecall(C_ContentTracking.StopTracking, ..., Manual)`; `GetNumTrackedAchievements()` → `#C_ContentTracking.GetTrackedIDs`; `MAX_TRACKED_ACHIEVEMENTS` = `Constants.ContentTrackingConsts.MaxTrackedAchievements`; `AddTrackedAchievement(id)` → `securecall(C_ContentTracking.StartTracking, ...)`; `WatchFrame_Update` and `SetFocusedAchievement` as empty functions.
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:66`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:68`)
 - **Writers:** `addon.LoadBlizzardApiChanges`
 - **Readers:** addon code and any other addon reading those globals
 - **Flags:** none
@@ -930,7 +930,7 @@
 - **Clients:** Retail, Classic (some hooks per client, see Shape)
 - **Shape:** hook registrations. Classic: `hooksecurefunc("PanelTemplates_SetTab")` re-lays the tabs when the frame is `AchievementFrame` (`:190-198`). Retail interface: `hooksecurefunc("AchievementFrame_SetComparisonTabs")` and `hooksecurefunc("AchievementFrame_SetRestrictedMode")` re-lay the tabs, the second also re-hides `AchievementFrame.SearchBox` while the addon's search box shows (`:200-211`). Both: `AchievementFrameFilterDropdown:HookScript("OnShow"/"OnHide")` shows/hides the header inset `RightDDLInset` (Classic) or `LeftDDLInset` (modern) (`:213-234`).
 - **Default:** none
-- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:67`)
+- **Lifetime:** session, from `Blizzard_AchievementUI` load (`Krowi_AchievementFilter.lua:69`)
 - **Writers:** `addon.HookFunctions`
 - **Readers:** the game
 - **Flags:** none
@@ -1538,7 +1538,7 @@
 - **Risk:** minor; a longer Recently Added list.
 
 ### DATA-C04 Unit, item and spell tooltip criteria
-- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1370-1396`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:48`).
+- **Current behaviour:** the four `unitTooltips.criteria.*` options exist (`Options/Layout.lua:1370-1396`) and the data is built every login (DATA-064), but the tooltip hooks are never installed (DATA-065, `Krowi_AchievementFilter.lua:50`).
 - **Proposed behaviour:** either ship the feature (with a taint-safe hook) or remove the options until it works.
 - **Why more intuitive for the player:** options that change nothing.
 - **Impact on existing saved data:** none, or drop the four settings.
