@@ -654,10 +654,17 @@ function eventReminderAlertSystem:ForgetEndedReminders(currentTime)
 end
 
 -- The refresh's "When an event starts" reminders and the clean-up after them; the events suite runs it on its own
--- events (Tests/Events.lua, the login stories). Without lists, each kind reads its events itself.
+-- events (Tests/Events.lua, the login stories). Without lists, each kind reads its events itself. A kind reminds nothing
+-- until its login pass ran: the side buttons start the refresh as soon as their window shows, and a refresh within the
+-- login delays reminded every running event, which the login pass then reminded again
+-- (docs/work/2026-12-08-event-reminder-lists).
 function eventReminderAlertSystem:RemindOnRefresh(currentTime, activeEvents, upcomingCalendarEvents)
-    self:ShowActiveEvents(triggers["popUps.onEventStart"], triggers["chatMessages.onEventStart"], currentTime, activeEvents)
-    self:ShowUpcomingCalendarEvents(triggers["popUps.onEventStartUpcoming"], triggers["chatMessages.onEventStartUpcoming"], currentTime, upcomingCalendarEvents)
+    if loginPassRan.Active then
+        self:ShowActiveEvents(triggers["popUps.onEventStart"], triggers["chatMessages.onEventStart"], currentTime, activeEvents)
+    end
+    if loginPassRan.Upcoming then
+        self:ShowUpcomingCalendarEvents(triggers["popUps.onEventStartUpcoming"], triggers["chatMessages.onEventStartUpcoming"], currentTime, upcomingCalendarEvents)
+    end
     self:ForgetEndedReminders(currentTime)
 end
 
@@ -750,6 +757,7 @@ function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOp
     if not addon.Settings.Get("eventReminders.enabled") then
         return
     end
+    loginPassRan.Active = true -- also when it shows nothing below: the refresh may remind from now on
 
     wipe(shown.ActiveEventPopUpsShown)
     wipe(shown.ActiveEventChatMessagesShown)
@@ -775,7 +783,13 @@ function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOp
 end
 
 function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions, upcomingCalendarEvents)
-    if not addon.Settings.Get("eventReminders.enabled") or not addon.Settings.Get("eventReminders.upcomingCalendarEvents.enabled") then
+    if not addon.Settings.Get("eventReminders.enabled") then
+        return
+    end
+    -- Also with Upcoming Holidays off: switched on later this session, the refresh reminds each holiday once, as Krowi
+    -- chose on 2026-12-08 (docs/work/2026-12-08-event-reminder-lists, Decision 1)
+    loginPassRan.Upcoming = true
+    if not addon.Settings.Get("eventReminders.upcomingCalendarEvents.enabled") then
         return
     end
 

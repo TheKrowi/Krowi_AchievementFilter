@@ -145,9 +145,9 @@ events.Scenarios = {
     {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
     {Name = "active-refresh-before-login", Kind = "LoginPass", Story = "ActiveBeforeLogin",
-        Recorded = "refresh 1, login 1, refresh after 1", Target = "refresh 0, login 1, refresh after 1"},
+        Recorded = "refresh 0, login 1, refresh after 1", Target = "refresh 0, login 1, refresh after 1"},
     {Name = "upcoming-refresh-before-login", Kind = "LoginPass", Story = "UpcomingBeforeLogin", Calendar = true,
-        Recorded = "refresh 1, login 1, refresh after 0", Target = "refresh 0, login 1, refresh after 0"},
+        Recorded = "refresh 0, login 1, refresh after 0", Target = "refresh 0, login 1, refresh after 0"},
     {Name = "upcoming-switched-on-mid-session", Kind = "LoginPass", Story = "UpcomingSwitchedOn", Calendar = true,
         Recorded = "refresh after switching on 1, again 0", Target = "refresh after switching on 1, again 0"}
 }
