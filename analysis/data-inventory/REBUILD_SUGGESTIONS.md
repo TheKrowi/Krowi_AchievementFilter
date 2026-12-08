@@ -154,7 +154,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Tab buttons keep the filter tables of the profile that was active when the window loaded (WIN-025).
   - After a filter profile switch, copy or reset, the list keeps filtering with the old values while the filter menu shows the new ones.
-  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:71`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:69`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, the counts and the menu always use the active profile's filters.
 - **Why more intuitive for the player:** the list does what the menu shows.
 - **Impact on existing saved data:** none.
@@ -331,7 +331,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - The four `unitTooltips.criteria.*` options are saved and shown (SET-133 to SET-136; `Options/Layout.lua:1370-1396`).
   - About 1840 objects of tooltip data are built at every login on Retail (DATA-064, BULK-012).
-  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:50`).
+  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:48`).
   - The experimental Collections setting is saved but cannot be reached (SET-065).
 - **Proposed behaviour:** either ship the criteria feature with a taint-safe hook, or leave the data and the options out until it works. Drop the Collections value.
 - **Why more intuitive for the player:** no switches that do nothing.
@@ -404,7 +404,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-042 The minimap icon stays where it was dragged, whatever the profile
 - **Sources:** SET-C05, LIBS-C01
 - **Current behaviour:**
-  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`).
+  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:43-44`).
   - Switching profile does not move the icon, and later drags save into the old profile. After a profile reset or copy, drags in that session are not saved.
   - The saved `hide` repeats `minimap.showIcon` and is never read (SET-097, M-023).
 - **Proposed behaviour:** keep the icon's place account-wide (or per character), independent of settings profiles, and work out "hidden" from Show Minimap Icon alone. Or, if it stays per profile, move and rebind the icon on every profile switch, copy and reset.
@@ -439,7 +439,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Some leaves the migration does not read fail at every load: an AceDB `global` or `char` section, or a search profile other than Default.
   - They also fail at every update, because retries never pass "unread" records.
-  - While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:81-84`).
+  - While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:83-97`).
 - **Proposed behaviour:** the rebuild imports legacy settings once, best effort. What it can map is carried, and the rest is dropped (or listed once). It never blocks or repeats a message.
 - **Why more intuitive for the player:** no recurring warning about something the player cannot fix.
 - **Impact on existing saved data:** the rebuild reads `KrowiAF_Settings` once (and `KrowiAF_Options` etc. where still present), then removes them.

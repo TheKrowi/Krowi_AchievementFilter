@@ -19,7 +19,7 @@ The files, all in `analysis/data-inventory/`:
   - the addon's own code;
   - the embedded libraries under `Libs/`;
   - the bulk data under `DataAddons/` and `Localization/`;
-  - the shipped `Tests/` folder, which `Krowi_AchievementFilter.toc:69` loads for every player.
+  - the shipped `Tests/` folder, which `Krowi_AchievementFilter.toc:70` loads for every player.
 
   Files in the tree that the game never loads were also inventoried, and are marked as such (see "Files in the tree the game never loads").
 - **Not scanned:** `.claude/`, `docs/`, `raw/`, and the libraries' own tests and docs (for example `Libs/Krowi_Options/Tests/`).
@@ -133,7 +133,7 @@ Two things to keep in mind when reading these numbers:
 Two loaded files do nothing:
 
 - `DataAddons/Loaders/TabData.lua` is entirely commented out (BULK-018).
-- The call to `addon.TooltipData.Load()` is commented out (`Krowi_AchievementFilter.lua:50`). So the hooks of `Data/TooltipData.lua` are never installed, while the tooltip data is still built at every login (DATA-064, DATA-065, BULK-012).
+- The call to `addon.TooltipData.Load()` is commented out (`Krowi_AchievementFilter.lua:48`). So the hooks of `Data/TooltipData.lua` are never installed, while the tooltip data is still built at every login (DATA-064, DATA-065, BULK-012).
 
 ## Migrations
 
@@ -334,7 +334,7 @@ From the `Flags` field of every entry (`work/index.tsv`). An entry with several 
 | DATA-058 | Task runner frame budget | RUNTIME_STATE | The same formula in the cache walk (`Data/AchievementCache.lua:246`) |
 | DATA-078 | addon.Gui.Tabs | UI_STATE | `addon.Tabs[t].Button` (`Gui/Gui.lua:128`) |
 | DATA-104 | addon.WorldMapButtons | RUNTIME_STATE | `LibStub("Krowi_WorldMapButtons-1.4")` (`Gui/WorldMapButton/WorldMapButton.lua:22`) |
-| WIN-009 | Achievement display cache fields | RUNTIME_STATE | The game's `IsTrackedAchievement` and `GetAchievementInfo`, read live (`AchievementButtonMixin.lua:560,564`) |
+| WIN-009 | Achievement display cache fields | RUNTIME_STATE | The game's `IsTrackedAchievement` and `GetAchievementInfo`, read live (`AchievementButtonMixin.lua:549,553`) |
 | WIN-025 | Tab button copies (tab.Filters, tab.Categories) | RUNTIME_STATE | `addon.Tabs[t].Filters` (`Filters.lua:137,149`) and `addon.Tabs[t].Categories` (`Api/CategoryDataApi.lua:7`) |
 | WIN-077 | achievement.Name (search name cache) | RUNTIME_STATE | The name from `GetAchievementInfo(id)`, asked again (`BoxFrameMixin.lua:181`) |
 | GUI-037 | KrowiAF_Collections_AchievementFrame | UI_STATE | Its `waterMarks` list repeats `Gui/Gui.lua:115-122` |
@@ -353,7 +353,7 @@ From the `Flags` field of every entry (`work/index.tsv`). An entry with several 
 | ER-145 | RetailLanes | STATIC_DATA | The ids repeat event data rows and schedules in `DataAddons/Retail/*` |
 | ER-148 | showUntracked / hideCompleted | RUNTIME_STATE | The settings `eventReminders.timeline.showUntracked` and `.hideCompleted` |
 | ER-159 | preferredHeight | RUNTIME_STATE | The setting `eventReminders.timeline.height` |
-| FEAT-009 | characters.Sorted row list | RUNTIME_STATE | A copy of `CharacterList` fields; the header builds a similar copy (`AchievementFrameHeader.lua:36-43`) |
+| FEAT-009 | characters.Sorted row list | RUNTIME_STATE | A copy of `CharacterList` fields; the header builds a similar copy (`AchievementFrameHeader.lua:37-44`) |
 | FEAT-027 | KrowiAF_SavedData.LastPopoutPosition | UI_STATE | A chain top's point is also saved in its `AchievementPopouts[id]` entry |
 | FEAT-033 | minWidth, minHeight | STATIC_DATA | The slider minimum of `popOut.defaultWidth` (360) |
 | FEAT-043 | popOut.defaultWidth | SETTINGS | The template's own width, 434 (`Features/PopOut/AchievementPopout.xml:4`) |
@@ -412,7 +412,7 @@ A group that is only one object inventoried twice is listed apart, in the next s
 
 - `minimap.showIcon` (SET-097).
 - `minimap.icon.hide` (SET-160/LIBS-045), rewritten from `minimap.showIcon` at each load (M-023).
-- `addon.Options.db.profile.ShowMinimapIcon` during the load (ROOT-012; `Krowi_AchievementFilter.lua:45-47`).
+- `addon.Options.db.profile.ShowMinimapIcon` during the load (ROOT-012; `Krowi_AchievementFilter.lua:43-45`).
 
 **D-04 Whether an achievement is excluded or watched.**
 
@@ -616,15 +616,15 @@ From `work/notes-raw.md`, deduplicated. Notes already covered by a migration, a 
 ### Load order
 
 - `Api/Files.xml:2` loads `Api.lua`, but the file is `Api/API.lua`. It is found only because the file system ignores case.
-- `Data/TooltipData.lua:4` and `DataAddons/Shared/TooltipData.lua:2` both set `addon.Data.TooltipData = {}`; the second wins (`Krowi_AchievementFilter.toc:60,62`).
-- Plugins load before the localization (`Krowi_AchievementFilter.toc:36,38`) and run nothing at file load except registration.
+- `Data/TooltipData.lua:4` and `DataAddons/Shared/TooltipData.lua:2` both set `addon.Data.TooltipData = {}`; the second wins (`Krowi_AchievementFilter.toc:61,63`).
+- Plugins load before the localization (`Krowi_AchievementFilter.toc:37,39`) and run nothing at file load except registration.
 - `DataAddons\Loaders\Files.xml` loads after both client folders. The loaders change the registered rows in place at file load, by inserting the processing function at index 1 (`DataAddons/Loaders/EventData.lua:3-9`).
 - `Plugins/AchievementsTabFixes.lua:56-60` replaces `addon.Data.LoadBlizzardTabAchievements` on Retail. This works because `Data/Data.lua:178` reads the function at `PLAYER_LOGIN`, after the plugins load.
-- `Tests/` ships and loads for every player (`Krowi_AchievementFilter.toc:69`), and there is no `.pkgmeta` ignore list in the tree. Its login handlers run in every session (`Tests/Tests.lua:594-625`, `Tests/Pictures.lua:870-875`). No shipped code ever clears `KrowiAF_DebugTable`.
+- `Tests/` ships and loads for every player (`Krowi_AchievementFilter.toc:70`), and there is no `.pkgmeta` ignore list in the tree. Its login handlers run in every session (`Tests/Tests.lua:594-625`, `Tests/Pictures.lua:870-875`). No shipped code ever clears `KrowiAF_DebugTable`.
 
 ### Entry points
 
-- Slash commands: `/kaf [section]` (`Options/Window/Window.lua:146-149`), `/kaftest` (`Tests/Tests.lua:566`), `/kaftimeline` (`Features/EventReminders/Timeline/Timeline.lua:1901`), `/kafmapverify` (`Globals.lua:136-139`) and `/kafwhere` (`Globals.lua:203-240`).
+- Slash commands: `/kaf [section]` (`Options/Window/Window.lua:146-149`), `/kaftest` (`Tests/Tests.lua:566`), `/kaftimeline` (`Features/EventReminders/Timeline/Timeline.lua:1901`), `/kafmapverify` (`Globals.lua:136-139`) and `/kafwhere` (`Globals.lua:207-242`).
 - Besides `/kaf`, the options window opens from:
   - the Settings > AddOns stub (`Options/Window/Stub.lua:10-45`);
   - the minimap icon (`Icon.lua:25`);

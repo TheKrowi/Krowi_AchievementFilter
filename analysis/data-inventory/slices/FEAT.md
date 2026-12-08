@@ -17,7 +17,7 @@
 - **Default:** as above, `Features/DataManager/Characters.lua:13-17`
 - **Lifetime:** static
 - **Writers:** not found (never changed)
-- **Readers:** `characters.SetShown` (`Features/DataManager/Characters.lua:91,91`), `characters.SetIgnored` (`Features/DataManager/Characters.lua:101,103`), `FlagOption` (`Features/DataManager/Options.lua:68`)
+- **Readers:** `characters.SetShown`, which passes one field name to `savedData.SetCharacterShown` (`Features/DataManager/Characters.lua:91`), `characters.SetIgnored`, which passes the whole table to `savedData.SetCharacterIgnored` (`Features/DataManager/Characters.lua:99`, `SavedVariables/SavedData.lua:172-174`), `FlagOption` (`Features/DataManager/Options.lua:68`)
 - **Flags:** none
 - **Notes:** the field names are stored in the saved variable; the box names are only code keys.
 
@@ -67,57 +67,57 @@
 
 ### FEAT-005 CharacterList[guid].ExcludeFromHeaderTooltip (Data Manager "Points tooltip" box)
 - **Category:** SETTING
-- **Location:** `Features/DataManager/Characters.lua:90-92`, row `Features/DataManager/Options.lua:84`
+- **Location:** `Features/DataManager/Characters.lua:89-92`, row `Features/DataManager/Options.lua:84`; the write itself in the saved data's owner, `SavedVariables/SavedData.lua:152-163`
 - **Clients:** Retail, Classic
-- **Shape:** `true` or nil inside `KrowiAF_SavedData.CharacterList[guid]`; the box shows ticked when the field is not true. True leaves the character out of the points tooltip on the window header.
-- **Default:** nil (ticked, shown); the field is never set by `characterData.Upsert` (`Data/SavedData/CharacterData.lua:10-21`)
-- **Lifetime:** saved (`KrowiAF_SavedData.CharacterList`, account scope, keyed per character GUID)
-- **Writers:** `characters.SetShown` (`Features/DataManager/Characters.lua:91,91`), `characters.SetIgnored` (`Features/DataManager/Characters.lua:101,103`), `dataManager.ImportCharacter` (whole entry, `Features/DataManager/Transfer.lua:125`)
-- **Readers:** `FlagOption` Get (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:59`), header tooltip (`Gui/WindowFrames/AchievementFrameHeader.lua:44,82`), export (`Features/DataManager/Transfer.lua:53`)
+- **Shape:** `true` or nil inside `KrowiAF_SavedData.CharacterList[guid]`, read through `addon.SavedVariables.SavedData.Get("CharacterList")`; the box shows ticked when the field is not true. True leaves the character out of the points tooltip on the window header.
+- **Default:** nil (ticked, shown); the field is never set by `savedData.Upsert` (`SavedVariables/SavedData.lua:91-107`)
+- **Lifetime:** saved (`KrowiAF_SavedData.CharacterList`, account scope, keyed per character GUID; the same record holds the character's registry `Id`)
+- **Writers:** `characters.SetShown` through `savedData.SetCharacterShown` (`Features/DataManager/Characters.lua:91`, `SavedVariables/SavedData.lua:157-162`), `characters.SetIgnored` through `savedData.SetCharacterIgnored` (`Features/DataManager/Characters.lua:99`, `SavedVariables/SavedData.lua:171-174`), `dataManager.ImportCharacter` through `savedData.PutImportedCharacter` (whole entry, `Features/DataManager/Transfer.lua:125`, `SavedVariables/SavedData.lua:257`)
+- **Readers:** `FlagOption` Get (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:59`), header tooltip (`Gui/WindowFrames/AchievementFrameHeader.lua:44,82`), export (copied with the rest of the entry, `Features/DataManager/Transfer.lua:40-49`)
 - **Flags:** none
-- **Notes:** ticking it also clears `Ignore` (`Features/DataManager/Characters.lua:91`) but does not rebuild the cache as unticking Ignore does (`Features/DataManager/Characters.lua:104-107`).
+- **Notes:** ticking it also clears `Ignore` (`SavedVariables/SavedData.lua:157-159`) but does not rebuild the cache as unticking Ignore does (`Features/DataManager/Characters.lua:104-107`). A GUID without a record changes nothing (`SavedVariables/SavedData.lua:153-156`).
 
 ### FEAT-006 CharacterList[guid].ExcludeFromEarnedByAchievementTooltip (Data Manager "Earned By" box)
 - **Category:** SETTING
-- **Location:** `Features/DataManager/Characters.lua:90-92`, row `Features/DataManager/Options.lua:85`
+- **Location:** `Features/DataManager/Characters.lua:89-92`, row `Features/DataManager/Options.lua:85`; the write in `SavedVariables/SavedData.lua:152-163`
 - **Clients:** Retail, Classic
 - **Shape:** `true` or nil in `KrowiAF_SavedData.CharacterList[guid]`; true leaves the character out of the achievement tooltip's Earned By list.
 - **Default:** nil (shown)
 - **Lifetime:** saved (`KrowiAF_SavedData.CharacterList`, account scope, per character GUID)
-- **Writers:** `characters.SetShown` (`Features/DataManager/Characters.lua:91,91`), `characters.SetIgnored` (`Features/DataManager/Characters.lua:101,103`), `dataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:125`)
-- **Readers:** `FlagOption` (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:60`), `Gui/AchievementTooltip/BlizzardDefault.lua:21`, export (`Features/DataManager/Transfer.lua:53`)
+- **Writers:** `characters.SetShown` through `savedData.SetCharacterShown` (`Features/DataManager/Characters.lua:91`, `SavedVariables/SavedData.lua:157-162`), `characters.SetIgnored` through `savedData.SetCharacterIgnored` (`Features/DataManager/Characters.lua:99`, `SavedVariables/SavedData.lua:171-174`), `dataManager.ImportCharacter` through `savedData.PutImportedCharacter` (`Features/DataManager/Transfer.lua:125`)
+- **Readers:** `FlagOption` (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:60`), `Gui/AchievementTooltip/BlizzardDefault.lua:21`, export (`Features/DataManager/Transfer.lua:40-49`)
 - **Flags:** none
-- **Notes:** ticking it clears `Ignore` (`Features/DataManager/Characters.lua:91`).
+- **Notes:** ticking it clears `Ignore` (`SavedVariables/SavedData.lua:157-159`).
 
 ### FEAT-007 CharacterList[guid].ExcludeFromMostProgressAchievementTooltip (Data Manager "Most progress" box)
 - **Category:** SETTING
-- **Location:** `Features/DataManager/Characters.lua:90-92`, row `Features/DataManager/Options.lua:86`
+- **Location:** `Features/DataManager/Characters.lua:89-92`, row `Features/DataManager/Options.lua:86`; the write in `SavedVariables/SavedData.lua:152-163`
 - **Clients:** Retail, Classic
 - **Shape:** `true` or nil in `KrowiAF_SavedData.CharacterList[guid]`; true leaves the character out of the Most Progress tooltip.
 - **Default:** nil (shown)
 - **Lifetime:** saved (`KrowiAF_SavedData.CharacterList`, account scope, per character GUID)
-- **Writers:** `characters.SetShown` (`Features/DataManager/Characters.lua:91,91`), `characters.SetIgnored` (`Features/DataManager/Characters.lua:101,103`), `dataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:125`)
-- **Readers:** `FlagOption` (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:61`), `Gui/AchievementTooltip/MostProgress.lua:23`, export (`Features/DataManager/Transfer.lua:53`)
+- **Writers:** `characters.SetShown` through `savedData.SetCharacterShown` (`Features/DataManager/Characters.lua:91`, `SavedVariables/SavedData.lua:157-162`), `characters.SetIgnored` through `savedData.SetCharacterIgnored` (`Features/DataManager/Characters.lua:99`, `SavedVariables/SavedData.lua:171-174`), `dataManager.ImportCharacter` through `savedData.PutImportedCharacter` (`Features/DataManager/Transfer.lua:125`)
+- **Readers:** `FlagOption` (`Features/DataManager/Options.lua:72-75`), `characters.Sorted` (`Features/DataManager/Characters.lua:61`), `Gui/AchievementTooltip/MostProgress.lua:23`, export (`Features/DataManager/Transfer.lua:40-49`)
 - **Flags:** none
-- **Notes:** ticking it clears `Ignore` (`Features/DataManager/Characters.lua:91`).
+- **Notes:** ticking it clears `Ignore` (`SavedVariables/SavedData.lua:157-159`).
 
 ### FEAT-008 CharacterList[guid].Ignore (Data Manager "Ignore" box)
 - **Category:** SETTING
-- **Location:** `Features/DataManager/Characters.lua:97-108`, row `Features/DataManager/Options.lua:87-95`
+- **Location:** `Features/DataManager/Characters.lua:94-108`, row `Features/DataManager/Options.lua:87-95`; the write in `SavedVariables/SavedData.lua:165-175`
 - **Clients:** Retail, Classic
 - **Shape:** `true` or nil in `KrowiAF_SavedData.CharacterList[guid]`.
 - **Default:** nil (not ignored)
 - **Lifetime:** saved (`KrowiAF_SavedData.CharacterList`, account scope, per character GUID)
-- **Writers:** `characters.SetIgnored` (`Features/DataManager/Characters.lua:101,103`), `characters.SetShown` clears it (`Features/DataManager/Characters.lua:91`), `dataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:125`)
-- **Readers:** Ignore Get (`Features/DataManager/Options.lua:90-93`), `characters.Sorted` as `IgnoreCharacter` (`Features/DataManager/Characters.lua:62`), `achievementData.SetNotEarnedBy` / `SetCriteriaProgress` (`Data/SavedData/AchievementData.lua:71,79`), `Data/AchievementCache.lua:91`
+- **Writers:** `characters.SetIgnored` through `savedData.SetCharacterIgnored` (`Features/DataManager/Characters.lua:99`, `SavedVariables/SavedData.lua:171`), `characters.SetShown` clears it (`SavedVariables/SavedData.lua:159`), `dataManager.ImportCharacter` through `savedData.PutImportedCharacter` (`Features/DataManager/Transfer.lua:125`)
+- **Readers:** Ignore Get (`Features/DataManager/Options.lua:90-93`), `characters.Sorted` as `IgnoreCharacter` (`Features/DataManager/Characters.lua:62`), `IsIgnored` in `SetNotEarnedBy` / `SetCriteriaProgress` (`SavedVariables/Achievements.lua:40-42,90,117`), `Data/AchievementCache.lua:91`
 - **Flags:** none
-- **Notes:** ticked: sets all three Exclude fields true and deletes the character's not-earned progress from `KrowiAF_Achievements.NotCompleted` (`Features/DataManager/Characters.lua:100-101`, `Data/SavedData/AchievementData.lua:136-142`); earned dates and points stay. Unticked: clears Ignore and all three Exclude fields; only for the logged-in character it resets and rebuilds the achievement cache, then redraws the section (`Features/DataManager/Characters.lua:103-107`, `Features/DataManager/Options.lua:94`). Another character's progress comes back only at its next login (comment `Features/DataManager/Characters.lua:94-96`).
+- **Notes:** ticked: sets all three Exclude fields true (`SavedVariables/SavedData.lua:171-174`) and deletes the character's not-earned slots from `KrowiAF_Achievements.NotCompleted`, found by its registry id (`Features/DataManager/Characters.lua:100-101`, `SavedVariables/Achievements.lua:186-192,201-206`; nothing is deleted for a GUID without an id); earned dates and points stay. Unticked: clears Ignore and all three Exclude fields; only for the logged-in character it resets and rebuilds the achievement cache, then redraws the section (`Features/DataManager/Characters.lua:104-107`, `Features/DataManager/Options.lua:94`). Another character's progress comes back only at its next login (comment `Features/DataManager/Characters.lua:94-96`). A GUID without a record changes nothing (`Features/DataManager/Characters.lua:98`).
 
 ### FEAT-009 characters.Sorted row list
 - **Category:** RUNTIME
 - **Location:** `Features/DataManager/Characters.lua:42-85`
 - **Clients:** Retail, Classic
-- **Shape:** a fresh array built on every call from `KrowiAF_SavedData.CharacterList`.
+- **Shape:** a fresh array built on every call from `KrowiAF_SavedData.CharacterList` (through `savedData.Get`, `Features/DataManager/Characters.lua:52`); the record's registry `Id` is not copied.
   ```
   [ { Name, Realm, Class, Faction, Points, ExcludeFromHeaderTooltip, ExcludeFromEarnedByAchievementTooltip,
       ExcludeFromMostProgressAchievementTooltip, IgnoreCharacter (= entry.Ignore), Guid } ]
@@ -126,7 +126,7 @@
 - **Lifetime:** rebuilt on every `characters.Sorted` (`Features/DataManager/Characters.lua:51-84`)
 - **Writers:** `characters.Sorted` (`Features/DataManager/Characters.lua:53-64`)
 - **Readers:** `CharacterElements` (`Features/DataManager/Options.lua:165`)
-- **Flags:** DUPLICATE (a copy of `KrowiAF_SavedData.CharacterList` fields, `Data/SavedData/CharacterData.lua:10-21`, and the header builds a similar copy at `Gui/WindowFrames/AchievementFrameHeader.lua:37-44`)
+- **Flags:** DUPLICATE (a copy of `KrowiAF_SavedData.CharacterList` fields, written at `SavedVariables/SavedData.lua:91-107`, and the header builds a similar copy at `Gui/WindowFrames/AchievementFrameHeader.lua:37-46`)
 - **Notes:** none
 
 ### FEAT-010 dataManager.SectionId
@@ -212,7 +212,7 @@
 - **Writers:** `CellOptions` (`Features/DataManager/Options.lua:116`)
 - **Readers:** `CellOptions` (`Features/DataManager/Options.lua:81-82`), `Row` (`Features/DataManager/Options.lua:138`)
 - **Flags:** none
-- **Notes:** entries for deleted characters stay until reload. Export opens FEAT-020's text. The Delete option (the Data Manager's only wipe) asks for confirmation naming the character and Ignore (`Features/DataManager/Options.lua:106-112`), is not offered for the logged-in character (`Features/DataManager/Characters.lua:112-114`), and removes the `CharacterList` entry, the character's `EarnedBy` dates, its not-earned progress and its `LastCompleted` list (`Features/DataManager/Characters.lua:118-122`, `Data/SavedData/CharacterData.lua:27-29`, `Data/SavedData/AchievementData.lua:128-148`). It keeps each achievement's `Completed[id]` record and its account-level `FirstCompletedOn` (which may come from that character), and character-specific watch-list marks `Watched[id][guid]`. The character comes back at its next login (`Features/DataManager/Characters.lua:116-117`).
+- **Notes:** entries for deleted characters stay until reload. Export opens FEAT-020's text. The Delete option (the Data Manager's only wipe) asks for confirmation naming the character and Ignore (`Features/DataManager/Options.lua:106-112`), is not offered for the logged-in character (`Features/DataManager/Characters.lua:112-114`), and, through `savedData.Delete`, removes the `CharacterList` entry and the registry's lookups for its id, then everything keyed by that id: its `EarnedBy` dates, its `NotCompleted` slots and its character-specific Watch List marks `Watched[achievementId][characterId]`, dropping a `Watched` entry left empty (`Features/DataManager/Characters.lua:118-122`, `SavedVariables/SavedData.lua:130-143`, `SavedVariables/Achievements.lua:177-192,209-221`). A record without an id loses only the entry (`SavedVariables/SavedData.lua:137-142`). It keeps each achievement's `Completed[id]` record and its account-level `FirstCompletedOn` (which may come from that character), and `NextCharacterId` is not lowered, so the id is never given again (comment `SavedVariables/SavedData.lua:128-129`). The Summary's latest list is in memory only, keyed by GUID, and is not cleared (`SavedVariables/Achievements.lua:225,262-272`). The character comes back at its next login with a new id (`Features/DataManager/Characters.lua:116-117`).
 
 ### FEAT-016 factionAtlas
 - **Category:** STATIC
@@ -236,7 +236,7 @@
 - **Writers:** `Row`, `CharacterCell` (`Features/DataManager/Options.lua:126-153`)
 - **Readers:** Krowi_Options table element (`Features/DataManager/Options.lua:171`)
 - **Flags:** none
-- **Notes:** `Points` defaults to -1 at `Data/SavedData/CharacterData.lua:18`, which shows as "-".
+- **Notes:** `Points` defaults to -1 at `SavedVariables/SavedData.lua:105`, which shows as "-".
 
 ### FEAT-018 importOption
 - **Category:** UI
@@ -270,9 +270,12 @@
   ```
   {
     Guid = string,                         -- "Player-<server id>-<hex id>"
-    Character = <the CharacterList entry, by reference: Name, Realm, Class, Faction, Points, Exclude* flags, Ignore>,
-    Completed = [ { Id = achievementId, Date = epoch } ],      -- from KrowiAF_Achievements.Completed[id].EarnedBy[guid]
-    NotCompleted = [ { Id = achievementId, Progress = { [criteriaIndex] = value } } ]  -- from KrowiAF_Achievements.NotCompleted[id][guid]
+    Character = <a shallow copy of the CharacterList entry without its registry Id: Name, Realm, Class, Faction, Points,
+                 Exclude* flags, Ignore>,  -- nil when the GUID has no entry
+    Completed = [ { Id = achievementId, Date = epoch } ],      -- from KrowiAF_Achievements.Completed[id].EarnedBy[characterId]
+    NotCompleted = [ { Id = achievementId, Progress = { [criteriaIndex] = value } } ]
+                 -- from KrowiAF_Achievements.NotCompleted[id][characterId]; a slot `true` (no progress) goes out as {},
+                 -- a slot false or nil is left out
   }
   ```
 - **Default:** none
@@ -280,7 +283,7 @@
 - **Writers:** `dataManager.GatherCharacter`, `dataManager.EncodeCharacter` (`Features/DataManager/Transfer.lua:17-66`)
 - **Readers:** `DecodeCharacter` and `IsCharacterExport` (`Features/DataManager/Transfer.lua:70-106`), `dataManager.ImportCharacter` (`Features/DataManager/Transfer.lua:112-145`), `Tests/DataManager.lua:51,99,107`
 - **Flags:** none
-- **Notes:** account-wide achievements have no `EarnedBy` and are never exported (`Data/SavedData/AchievementData.lua:60-62`). Import refuses text that does not decode to that shape ("notExport", nothing written), the logged-in character ("ownCharacter") and an existing GUID unless replace is confirmed ("exists"). Import writes the entry as is into `CharacterList`, then per earned achievement `SetEarnedBy(guid, id, accountWide, true, year-2000, month, day)` (time of day dropped, the store sets 12:00) and per not-earned one `SetNotEarnedBy` and `SetCriteriaProgress` (`Features/DataManager/Transfer.lua:125-143`). Account-wide is read from the importing client's game data (`Features/DataManager/Transfer.lua:128-131`); an id the game does not know has flags 0 (`Globals.lua:111-113`). Each imported earned date also lowers the account-level `Completed[id].FirstCompletedOn` when it is earlier, creating `Completed[id]` if missing (`Data/SavedData/AchievementData.lua:37-43,57-59`). A replace merges: existing earned dates win (`Data/SavedData/AchievementData.lua:46`) and nothing absent from the export is removed. An imported character marked Ignore gets no progress (`Data/SavedData/AchievementData.lua:71,79`). Export of the logged-in character is offered; its import is refused.
+- **Notes:** the exchange format is keyed by GUID and carries no registry id, which means nothing in another saved file, so it is the same as before ids (comment `Features/DataManager/Transfer.lua:13-16`). Export looks the character's records up by its registry id (`Features/DataManager/Transfer.lua:18,21,31`); a GUID without an id gives empty lists, as no record is keyed by nil (not found in normal play: every record gets an id at `SavedVariables/SavedData.lua:78-87`). Account-wide achievements have no `EarnedBy` and are never exported (`SavedVariables/Achievements.lua:67-69`). Import refuses text that does not decode to that shape ("notExport", nothing written; an export with `Character` nil is refused here, `Features/DataManager/Transfer.lua:71`), the logged-in character ("ownCharacter") and an existing GUID unless replace is confirmed ("exists"). Import puts the decoded entry table into `CharacterList` through `savedData.PutImportedCharacter`, keeping the id the GUID's existing record had or taking the next one (FEAT-M07), and fills a missing name or realm (FEAT-M01) (`Features/DataManager/Transfer.lua:125`, `SavedVariables/SavedData.lua:252-265`); then per earned achievement `SetEarnedBy(guid, id, accountWide, true, year-2000, month, day)` (time of day dropped, the store sets 12:00, `SavedVariables/Achievements.lua:44-53`) and per not-earned one `SetNotEarnedBy(..., nil, true)`, which starts the slot over as `true`, and `SetCriteriaProgress` per criterion, which turns it into a table (`Features/DataManager/Transfer.lua:132-143`, `SavedVariables/Achievements.lua:101-103,122-127`). Account-wide is read from the importing client's game data (`Features/DataManager/Transfer.lua:128-131`); an id the game does not know has flags 0 (`Globals.lua:111-113`). Each imported earned date also lowers the account-level `Completed[id].FirstCompletedOn` when it is earlier, creating `Completed[id]` if missing (`SavedVariables/Achievements.lua:60-66`). A replace merges: existing earned dates win (`SavedVariables/Achievements.lua:75`), a not-earned achievement in the export loses its old criteria progress (the fresh slot), and nothing absent from the export is removed; the kept id keeps the character's Watch List marks. An imported character marked Ignore gets no progress (`SavedVariables/Achievements.lua:90,117`). Export of the logged-in character is offered; its import is refused.
 
 ### FEAT-021 textFrame (import window reference)
 - **Category:** RUNTIME
@@ -292,7 +295,7 @@
 - **Writers:** `dataManager.OpenImport` (`Features/DataManager/Transfer.lua:207`)
 - **Readers:** `Imported` (`Features/DataManager/Transfer.lua:184`)
 - **Flags:** none
-- **Notes:** the same text window shows the export (`Features/DataManager/Transfer.lua:216-218`); its position is kept by the core (`Gui/TextFrame/TextFrameMixin.lua:54`).
+- **Notes:** the same text window shows the export (`Features/DataManager/Transfer.lua:216-218`); its position is kept by the core (`Gui/TextFrame/TextFrameMixin.lua:53-59`, through `addon.SavedVariables.SavedData.SetPosition`).
 
 ### FEAT-022 Import popups (StaticPopupDialogs["KrowiAF_DataManagerImportReplace"] and notifications)
 - **Category:** EXTERNAL
@@ -319,34 +322,16 @@
 - **Notes:** a Pop Out is removed from the table on any hide (`Features/PopOut/AchievementPopout.lua:183`), but its saved entry only on a close by the player (FEAT-026).
 
 ### FEAT-024 KrowiAF_SavedData.PopoutLifecycleLog
-- **Category:** PERSISTED
-- **Location:** `Features/PopOut/AchievementPopout.lua:10`
-- **Clients:** Retail, Classic (only while Pop Out is started)
-- **Shape:** array of at most 40 strings, oldest first: `"<YYYY-MM-DD HH:MM:SS> <event> <state>"`, event `Start`, `Load:start` or `PLAYER_LOGOUT`, state `nil`, `empty` or `ids=<id>,<id>,...` describing `KrowiAF_SavedData.AchievementPopouts`.
-- **Default:** created as `{}` on first write (`Features/PopOut/AchievementPopout.lua:10`)
-- **Lifetime:** saved (`KrowiAF_SavedData`, account scope)
-- **Writers:** `LogPopoutLifecycle` from `achievementPopout.StartLog` (ADDON_LOADED), `achievementPopout:Load` (after the data load) and PLAYER_LOGOUT (`Features/PopOut/AchievementPopout.lua:10,227`)
-- **Readers:** not found
-- **Flags:** LEAK (saved, never read: a forensic log for the "Pop Outs randomly empty" bug, comment `Features/PopOut/AchievementPopout.lua:8-9`)
-- **Notes:** capped at 40 lines (`Features/PopOut/AchievementPopout.lua:10`). Not written when `KrowiAF_SavedData` is nil (`Features/PopOut/AchievementPopout.lua:10`). Written every session even with persistence off.
+- **Removed:** at 19ea0037; the log and its writers are gone from `Features/PopOut/AchievementPopout.lua` (nothing took their place). The key is a retired key of the saved data's owner (`SavedVariables/SavedData.lua:39-48`), deleted from old files by migration 4 (`Settings/Conversion.lua:336-338,383-387`, `Settings/Migrations.lua:331-355,364`).
 
 ### FEAT-025 logoutLogFrame (PLAYER_LOGOUT listener)
-- **Category:** EXTERNAL
-- **Location:** `Features/PopOut/AchievementPopout.lua:10`
-- **Clients:** Retail, Classic (only while Pop Out is started)
-- **Shape:** an anonymous frame registered for `PLAYER_LOGOUT` (`Features/PopOut/AchievementPopout.lua:10`) that appends a log line (FEAT-024).
-- **Default:** made in `StartLog`, called last in the feature's Start (`Features/PopOut/PopOut.lua:14`)
-- **Lifetime:** session
-- **Writers:** `achievementPopout.StartLog`
-- **Readers:** the game (event)
-- **Flags:** none
-- **Notes:** none
+- **Removed:** at 19ea0037; the feature's Start no longer starts a log or any listener (`Features/PopOut/PopOut.lua:11-15`), and nothing took its place.
 
 ### FEAT-026 KrowiAF_SavedData.AchievementPopouts
 - **Category:** UI
-- **Location:** `Features/PopOut/AchievementPopout.lua:24-26`
+- **Location:** `Features/PopOut/AchievementPopout.lua:9,24-26`
 - **Clients:** Retail, Classic
-- **Shape:** the open Pop Outs to restore at the next login, with their placement.
+- **Shape:** the open Pop Outs to restore at the next login, with their placement; every access goes through `addon.SavedVariables.SavedData.Table("AchievementPopouts")` (`Features/PopOut/AchievementPopout.lua:24-26`).
   ```
   {
     [achievementId: number] = {
@@ -356,36 +341,27 @@
     }
   }
   ```
-- **Default:** `{}` made on first use (`Features/PopOut/AchievementPopout.lua:25`); an entry `{}` is made when a Pop Out opens with persistence on (`Features/PopOut/AchievementPopout.lua:89-92`)
-- **Lifetime:** saved (`KrowiAF_SavedData`, account scope); persisted UI
+- **Default:** `{}` made on first use by `savedData.Table`, which also makes `KrowiAF_SavedData` when it is absent (`Features/PopOut/AchievementPopout.lua:25`, `SavedVariables/Owner.lua:107-122`); an entry `{}` is made when a Pop Out opens with persistence on (`Features/PopOut/AchievementPopout.lua:88-92`)
+- **Lifetime:** saved (`KrowiAF_SavedData.AchievementPopouts`, account scope); persisted UI
 - **Writers:** `Open` (`Features/PopOut/AchievementPopout.lua:91`), `SaveSnapParent` (`Features/PopOut/AchievementPopout.lua:154`), `SavePosition` (`Features/PopOut/AchievementPopout.lua:196-204`), `OnPopoutHide` deletes the entry on a close by the player (`Features/PopOut/AchievementPopout.lua:190`), `Load` clears a cyclic `SnappedParentId` (`Features/PopOut/AchievementPopout.lua:272`)
-- **Readers:** `Open` (`Features/PopOut/AchievementPopout.lua:88,94-99`), `Load` (`Features/PopOut/AchievementPopout.lua:232-285`), `DescribePopoutState` (`Features/PopOut/AchievementPopout.lua:10`)
+- **Readers:** `Open` (`Features/PopOut/AchievementPopout.lua:88,94-99`), `Load` (`Features/PopOut/AchievementPopout.lua:232-285`)
 - **Flags:** LEAK (an entry whose achievement id the addon no longer has is skipped and kept forever, `Features/PopOut/AchievementPopout.lua:244-250`, and entries stay saved, unread, while `popOut.persistAcrossSessions` is off, `Features/PopOut/AchievementPopout.lua:228-230`)
-- **Notes:** account-wide, not per character: every character reopens the same Pop Outs. A hide that is not a close by the player (logout, reload) keeps the entry (`Features/PopOut/AchievementPopout.lua:184-187`). At `Load`, `Blizzard_AchievementUI` is loaded first if any entry exists (`Features/PopOut/AchievementPopout.lua:238-240`), the Pop Outs open in `next` order, then the snap chains are rebuilt (`Features/PopOut/AchievementPopout.lua:277-285`). A restored position is passed through `ValidateFramePosition` (`Features/PopOut/AchievementPopout.lua:99`).
+- **Notes:** the key is declared to the saved data's owner by this file while it loads, with the file as the only writer, so it stays a known key while Pop Out is switched off (`Features/PopOut/AchievementPopout.lua:8-9`, `SavedVariables/Owner.lua:71-75`). Account-wide, not per character: every character reopens the same Pop Outs. A hide that is not a close by the player (logout, reload) keeps the entry (`Features/PopOut/AchievementPopout.lua:184-187`). At `Load`, `Blizzard_AchievementUI` is loaded first if any entry exists (`Features/PopOut/AchievementPopout.lua:238-240`), the Pop Outs open in `next` order, then the snap chains are rebuilt (`Features/PopOut/AchievementPopout.lua:277-285`). A restored position is passed through `ValidateFramePosition` (`Features/PopOut/AchievementPopout.lua:99`).
 
 ### FEAT-027 KrowiAF_SavedData.LastPopoutPosition
 - **Category:** UI
-- **Location:** `Features/PopOut/AchievementPopout.lua:213-219`
+- **Location:** `Features/PopOut/AchievementPopout.lua:10,213-219`
 - **Clients:** Retail, Classic
 - **Shape:** `{ Point, RelativePoint, X, Y, AchievementId }`, where the top of the chain the player last moved stands, and which Pop Out that is.
 - **Default:** nil
-- **Lifetime:** saved (`KrowiAF_SavedData`, account scope)
-- **Writers:** `SaveLastPosition` (`Features/PopOut/AchievementPopout.lua:218`), called from `SavePosition` for a chain top (`Features/PopOut/AchievementPopout.lua:208-210`), `OnSnapped` (`Features/PopOut/AchievementPopout.lua:162-165`), `OnSnapClosed` (`Features/PopOut/AchievementPopout.lua:175-178`)
-- **Readers:** `Open` (`Features/PopOut/AchievementPopout.lua:103,117-120`), `OnSnapped` (`Features/PopOut/AchievementPopout.lua:162`)
+- **Lifetime:** saved (`KrowiAF_SavedData.LastPopoutPosition`, account scope; declared to the owner by this file while it loads, `Features/PopOut/AchievementPopout.lua:10`)
+- **Writers:** `SaveLastPosition`, replacing the whole value through `savedData.Set` (`Features/PopOut/AchievementPopout.lua:218`), called from `SavePosition` for a chain top (`Features/PopOut/AchievementPopout.lua:208-210`), `OnSnapped` (`Features/PopOut/AchievementPopout.lua:162-165`), `OnSnapClosed` (`Features/PopOut/AchievementPopout.lua:175-178`)
+- **Readers:** through `savedData.Get`: `Open` (`Features/PopOut/AchievementPopout.lua:103-104,117-120`), `OnSnapped` (`Features/PopOut/AchievementPopout.lua:162`)
 - **Flags:** DUPLICATE (a chain top's point is written both here and into its `AchievementPopouts[id]` entry by `SavePosition`, `Features/PopOut/AchievementPopout.lua:193-211`)
 - **Notes:** used only while `popOut.rememberLastPosition` is on: the first Pop Out of a session without its own saved position opens there; later ones dock under the end of that chain (or of any open chain) (`Features/PopOut/AchievementPopout.lua:101-124`). With the setting off the value stays saved and stale (`Features/PopOut/AchievementPopout.lua:214-216`).
 
 ### FEAT-028 KrowiAF_SavedData.PopoutHideDebug
-- **Category:** PERSISTED
-- **Location:** `Features/PopOut/AchievementPopout.lua:182`
-- **Clients:** Retail, Classic
-- **Shape:** `{ [achievementId: number] = string }`, the `debugstack(2, 3, 0)` of the last hide of each Pop Out.
-- **Default:** `{}` on first hide (`Features/PopOut/AchievementPopout.lua:182`)
-- **Lifetime:** saved (`KrowiAF_SavedData`, account scope)
-- **Writers:** `achievementPopout:OnPopoutHide` (`Features/PopOut/AchievementPopout.lua:182`)
-- **Readers:** not found
-- **Flags:** LEAK (runtime debug data saved on every hide, never read, never pruned: one string per achievement ever popped out)
-- **Notes:** written in normal play, not only in debug mode.
+- **Removed:** at 19ea0037; `OnPopoutHide` no longer records a stack (`Features/PopOut/AchievementPopout.lua:182-191`), and nothing took its place. The key is a retired key of the saved data's owner (`SavedVariables/SavedData.lua:39-48`), deleted from old files by migration 4 (`Settings/Conversion.lua:336-338,383-387`, `Settings/Migrations.lua:331-355,364`).
 
 ### FEAT-029 KrowiAF_AchievementPopout<achievementId> frames
 - **Category:** UI
@@ -697,7 +673,7 @@
 - **Writers:** the registry's switch row (`Features.lua:462`)
 - **Readers:** `IsOn` (`Features.lua:74-76`), `Tests/Features.lua:34`
 - **Flags:** none
-- **Notes:** on: Start adds the menu entry, the row modifier and the lifecycle log (`Features/PopOut/PopOut.lua:11-15`); after the data load it restores saved Pop Outs (`Features/PopOut/PopOut.lua:18-20`). Renamed from `Features.PopOut` (`Settings/Renames.lua:118`).
+- **Notes:** on: Start adds the menu entry and the row modifier (`Features/PopOut/PopOut.lua:11-15`); after the data load it restores saved Pop Outs (`Features/PopOut/PopOut.lua:18-20`). Renamed from `Features.PopOut` (`Settings/Renames.lua:118`).
 - **See also:** ROOT-049
 
 ### FEAT-055 DEFAULT_THRESHOLD
@@ -1118,7 +1094,7 @@
 - **Writers:** file load; `section:Add` (`Features/RightClickMenu/More.lua:56`)
 - **Readers:** `CreateMenu`
 - **Flags:** none
-- **Notes:** the actions call `addon.WatchAchievement`, `addon.ClearWatchAchievement`, `addon.ExcludeAchievement`, `addon.IncludeAchievement`, which write `KrowiAF_Achievements.Watched` and `KrowiAF_SavedData.ExcludedAchievements` (`Data/SavedData/AchievementData.lua:225-253`, `Objects/Achievement.lua:139-144`).
+- **Notes:** the actions call `addon.WatchAchievement`, `addon.ClearWatchAchievement`, `addon.ExcludeAchievement`, `addon.IncludeAchievement`, which write `KrowiAF_Achievements.Watched` (a character-specific mark keyed by the character's registry id) and `KrowiAF_SavedData.ExcludedAchievements` through their owners (`Objects/Achievement.lua:137-153`, `SavedVariables/Achievements.lua:290-321`, `SavedVariables/SavedData.lua:180-194`).
 
 ### FEAT-089 wowheadRelatedTabs (dropdown labels)
 - **Category:** STATIC
@@ -1308,7 +1284,7 @@
 ### FEAT-104 AchievementsTabFixes plugin registration
 - **Category:** RUNTIME
 - **Location:** `Plugins/AchievementsTabFixes.lua:2-3`
-- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:36`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
+- **Clients:** Retail, Classic (Plugins/Files.xml loads everywhere, `Krowi_AchievementFilter.toc:37`); it acts on Retail only (`Plugins/AchievementsTabFixes.lua:52-54`)
 - **Shape:** `KrowiAF.PluginsApi.Plugins.AchievementsTabFixes = { InjectOptions, Load }`
 - **Default:** registered at file load
 - **Lifetime:** session
@@ -1656,16 +1632,16 @@
 ## Migrations
 
 ### FEAT-M01 Imported character: name and realm from the GUID
-- **Location:** `Features/DataManager/Transfer.lua:126`
+- **Location:** `Features/DataManager/Transfer.lua:125`, done in `savedData.PutImportedCharacter` (`SavedVariables/SavedData.lua:261-263`)
 - **Trigger:** if-nil-then-set on import
 - **What it does:** when the imported `Character` has no `Name` or `Realm`, splits the GUID on "-" and sets `Realm` to the second part and `Name` to the third. For a `Player-<server id>-<hex id>` GUID this gives the numeric server id as realm and the hex id as name, not a readable name.
 - **Saved variable(s):** `KrowiAF_SavedData.CharacterList`
 - **Runs:** on every successful import
 
 ### FEAT-M02 AchievementPopouts table creation
-- **Location:** `Features/PopOut/AchievementPopout.lua:24-26`
+- **Location:** `Features/PopOut/AchievementPopout.lua:24-26`, done in the owner's `Table` (`SavedVariables/Owner.lua:107-122`)
 - **Trigger:** if-nil-then-set
-- **What it does:** `KrowiAF_SavedData.AchievementPopouts = KrowiAF_SavedData.AchievementPopouts or {}`
+- **What it does:** `savedData.Table("AchievementPopouts")` makes `KrowiAF_SavedData` as `{}` when the variable is nil, then `AchievementPopouts` as `{}` when absent, and returns it.
 - **Saved variable(s):** `KrowiAF_SavedData`
 - **Runs:** every call of `SavedPopouts()` (open, move, close, Load)
 
@@ -1677,18 +1653,10 @@
 - **Runs:** every Pop Out open
 
 ### FEAT-M04 Pop Out lifecycle log creation and cap
-- **Location:** `Features/PopOut/AchievementPopout.lua:10`
-- **Trigger:** if-nil-then-set; cleanup
-- **What it does:** creates `PopoutLifecycleLog` as `{}`, appends a line, then removes the oldest lines until 40 remain.
-- **Saved variable(s):** `KrowiAF_SavedData.PopoutLifecycleLog`
-- **Runs:** at ADDON_LOADED (Start), after the data load (Load) and at PLAYER_LOGOUT, while Pop Out is started
+- **Removed:** at 19ea0037; the log is gone (FEAT-024); migration 4 deletes the saved key (`Settings/Conversion.lua:336-338,383-387`, `Settings/Migrations.lua:331-355,364`).
 
 ### FEAT-M05 PopoutHideDebug creation
-- **Location:** `Features/PopOut/AchievementPopout.lua:182`
-- **Trigger:** if-nil-then-set
-- **What it does:** creates `PopoutHideDebug` as `{}`; never pruned.
-- **Saved variable(s):** `KrowiAF_SavedData.PopoutHideDebug`
-- **Runs:** on every Pop Out hide
+- **Removed:** at 19ea0037; the hide record is gone (FEAT-028); migration 4 deletes the saved key (`Settings/Conversion.lua:336-338,383-387`, `Settings/Migrations.lua:331-355,364`).
 
 ### FEAT-M06 Cyclic SnappedParentId repair
 - **Location:** `Features/PopOut/AchievementPopout.lua:256-275`
@@ -1697,10 +1665,17 @@
 - **Saved variable(s):** `KrowiAF_SavedData.AchievementPopouts`
 - **Runs:** every login with persistence on and at least one saved Pop Out (after the data load)
 
+### FEAT-M07 Imported character: registry id
+- **Location:** `Features/DataManager/Transfer.lua:125`, done in `savedData.PutImportedCharacter` (`SavedVariables/SavedData.lua:256-260`) and `GiveId` (`SavedVariables/SavedData.lua:78-87`)
+- **Trigger:** if-nil-then-set on import
+- **What it does:** the decoded export entry replaces the GUID's record; its `Id` is set to the id the replaced record had, else nil, and a nil id is then given `NextCharacterId` (1 when that is nil), which is raised by one; the registry's lookups learn the new id. So a replace keeps the character's id (and with it its earned dates, progress and Watch List marks), and a new or deleted-then-imported character gets a new id.
+- **Saved variable(s):** `KrowiAF_SavedData.CharacterList[guid].Id`, `KrowiAF_SavedData.NextCharacterId`
+- **Runs:** on every successful import
+
 ## Suggestion candidates
 
 ### FEAT-C01 Importing over an existing character replaces it
-- **Current behaviour:** a confirmed replace writes the export's list entry but merges achievements: existing earned dates win and achievements or progress absent from the export stay (FEAT-020, `Features/DataManager/Transfer.lua:125-143`, `Data/SavedData/AchievementData.lua:46`).
+- **Current behaviour:** a confirmed replace writes the export's list entry (keeping the character's registry id) but merges achievements: existing earned dates win and achievements or progress absent from the export stay; only a not-earned achievement in the export starts its progress over (FEAT-020, `Features/DataManager/Transfer.lua:125-143`, `SavedVariables/Achievements.lua:75,101-103`).
 - **Proposed behaviour:** a replace first deletes the character's saved achievements and progress, then imports, so the result matches the export.
 - **Why more intuitive for the player:** "Replace" in the dialog reads as replace; today an older export cannot undo newer data and a corrected export cannot fix a wrong date.
 - **Impact on existing saved data:** none.
@@ -1812,11 +1787,13 @@
 - `Plugins/GW2_UI/GW2_UI.lua` full
 - `Plugins/InstanceAchievementTracker.lua` full
 - `Plugins/ZygorGuidesViewer.lua` full
-- Outside the slice, for writers and readers: `Api/PluginsApi.lua` full, `Slots.lua` full, `Krowi_AchievementFilter.lua` full, `Data/SavedData/CharacterData.lua` full, `Data/SavedData/AchievementData.lua` full; parts of `Features.lua`, `Data/Data.lua`, `Api/AchievementDataApi.lua`, `Api/TabDataApi.lua`, `Settings/Store.lua`, `Gui/WindowFrames/AchievementFrameHeader.lua`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua`, `Globals.lua`; `wow-ui-source/live/Interface/AddOns/Blizzard_SharedXMLBase/EnumUtil.lua` (MakeEnum)
+- Outside the slice, for writers and readers: `Api/PluginsApi.lua` full, `Slots.lua` full, `Krowi_AchievementFilter.lua` full; at 19ea0037 `SavedVariables/SavedData.lua` full, `SavedVariables/Achievements.lua` full to line 322; parts of `SavedVariables/Owner.lua` (60-159), `Settings/Conversion.lua` (330-399), `Settings/Migrations.lua` (320-379), `Objects/Achievement.lua` (120-160), `Data/AchievementCache.lua` (80-99), `Gui/TextFrame/TextFrameMixin.lua` (45-59), `Data/SpecialCategoryAchievements.lua` (148-255, grep); parts of `Features.lua`, `Data/Data.lua`, `Api/AchievementDataApi.lua`, `Api/TabDataApi.lua`, `Settings/Store.lua`, `Gui/WindowFrames/AchievementFrameHeader.lua`, `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua`, `Globals.lua`; `wow-ui-source/live/Interface/AddOns/Blizzard_SharedXMLBase/EnumUtil.lua` (MakeEnum)
 
 ## Notes
-- `KrowiAF_SavedData.CharacterList` and `KrowiAF_Achievements.Completed/NotCompleted/LastCompleted` are defined outside this slice (`Data/SavedData/CharacterData.lua:6-29`, `Data/SavedData/AchievementData.lua:18-24`); the Data Manager reads and writes them (FEAT-005 to FEAT-008, FEAT-020).
-- `characters.Delete` removes the list entry, earned dates, progress and `LastCompleted[guid]` but not character-specific watch-list marks `KrowiAF_Achievements.Watched[id][guid]` (`Features/DataManager/Characters.lua:118-122`, `Data/SavedData/AchievementData.lua:144-148,232-237`).
+- `KrowiAF_SavedData.CharacterList` (with the registry's `Id` and `NextCharacterId`) and `KrowiAF_Achievements.Completed/NotCompleted/Watched` are defined outside this slice, by their owners (`SavedVariables/SavedData.lua:11-50,91-175,252-265`, `SavedVariables/Achievements.lua:15-35`); the Data Manager reads them through `Get` and writes them only through the owners' write functions (FEAT-005 to FEAT-008, FEAT-020). `LastCompleted` is no longer saved (retired, `SavedVariables/Achievements.lua:34`).
+- `characters.Delete` now also clears the character's Watch List marks, as everything keyed by its id goes (`Features/DataManager/Characters.lua:116-122`, `SavedVariables/Achievements.lua:208-221`).
+- `Data/AchievementCache.lua:91` checks `Ignore` before `HandleNotCompletedAchievement`, the same check `SetNotEarnedBy` makes again (`SavedVariables/Achievements.lua:90`); `IsIgnored` indexes the GUID's record without a nil check (`SavedVariables/Achievements.lua:40-42`).
+- The Pop Out's two forensic logs are gone; old files lose `PopoutLifecycleLog` and `PopoutHideDebug` in migration 4 (`Settings/Conversion.lua:336-338,383-387`). When migration 4 finds the file converted already it skips the conversion and this deletion with it (`Settings/Migrations.lua:336-342`); a retired key still in the file is then only reported in the owner's log (`SavedVariables/Owner.lua:213-226`).
 - The plugin registry `KrowiAF.PluginsApi.Plugins` (`Api/PluginsApi.lua:3-7`) is walked with `next`, so plugin Load, options and menu-line order is undefined; its single event frame passes every registered event to every plugin (`Api/PluginsApi.lua:9-21`).
 - Plugins load before the localization (`Krowi_AchievementFilter.toc:36,38`) and run nothing at file load except registration.
 - Retired settings `dataManager.mouseWheelPanScalar` and `window.rememberPosition.dataManager` (the old Data Manager window) are handled by `Settings/Migrations.lua:266-268`; the old keys of this slice's settings are renamed in `Settings/Renames.lua:27-42,118-142`.

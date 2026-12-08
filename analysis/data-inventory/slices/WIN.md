@@ -274,7 +274,7 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:67-137`
 - **Clients:** Retail, Classic
-- **Shape:** a Button over `AchievementFrame.Header.PointBorder` (insets 11,-10 / -10,8). Hover tooltip (Krowi_Tooltip, ANCHOR_TOPLEFT): title `L["Achievement points earned by"]`, then per character in `KrowiAF_SavedData.CharacterList` (PERSISTED, other slice: Name, Realm, Class, Faction, Points, ExcludeFromHeaderTooltip): the name, " - <realm>" when `tooltips.points.alwaysShowRealm` or another realm, a faction atlas (Alliance, Horde, or a question mark for neutral) when `tooltips.points.showFaction`, and the points (BreakUpLargeNumbers, -1 when nil) in class colour, sorted by WIN-016, limited to `tooltips.points.maxNumCharacters`.
+- **Shape:** a Button over `AchievementFrame.Header.PointBorder` (insets 11,-10 / -10,8). Hover tooltip (Krowi_Tooltip, ANCHOR_TOPLEFT): title `L["Achievement points earned by"]`, then per character in `KrowiAF_SavedData.CharacterList` (PERSISTED, other slice: Name, Realm, Class, Faction, Points, ExcludeFromHeaderTooltip; read through its owner, `addon.SavedVariables.SavedData.Get("CharacterList")`, `Gui/WindowFrames/AchievementFrameHeader.lua:4,37`): the name, " - <realm>" when `tooltips.points.alwaysShowRealm` or another realm, a faction atlas (Alliance, Horde, or a question mark for neutral) when `tooltips.points.showFaction`, and the points (BreakUpLargeNumbers, -1 when nil) in class colour, sorted by WIN-016, limited to `tooltips.points.maxNumCharacters`.
 - **Default:** none
 - **Lifetime:** session (window load)
 - **Writers:** `CreateTooltip` (`Gui/WindowFrames/AchievementFrameHeader.lua:129-137`)
@@ -355,7 +355,7 @@
 - **Category:** EXTERNAL
 - **Location:** `Gui/WindowFrames/AchievementFrameHeader.lua:216-244`
 - **Clients:** Retail, Classic
-- **Shape:** `hooksecurefunc(AchievementFrame.Header.Points, "SetText", ...)`; also re-anchors Points (TOP of PointBorder, -10, -13) and sets PointBorder width 175. On each SetText: guild view shows `GetTotalAchievementPoints(true)`; else by `window.pointsFormat` (`Settings/Enum.lua:10`): Account (1) leaves Blizzard's text; CharacterAndAccount (2) "<character points> / <account points>"; Character (3) the character's points from `KrowiAF_SavedData.CharacterList[UnitGUID("player")].Points`. `processHook` (boolean, default true) stops the hook re-entering its own SetText.
+- **Shape:** `hooksecurefunc(AchievementFrame.Header.Points, "SetText", ...)`; also re-anchors Points (TOP of PointBorder, -10, -13) and sets PointBorder width 175. On each SetText: guild view shows `GetTotalAchievementPoints(true)`; else by `window.pointsFormat` (`Settings/Enum.lua:10`): Account (1) leaves Blizzard's text; CharacterAndAccount (2) "<character points> / <account points>"; Character (3) the character's points from `KrowiAF_SavedData.CharacterList[UnitGUID("player")].Points`, read through `savedData.Get("CharacterList")` (`Gui/WindowFrames/AchievementFrameHeader.lua:234`; the record exists from `PLAYER_LOGIN` on, `Krowi_AchievementFilter.lua:79`, keeping its last saved `Points`, or -1 for a new character, `SavedVariables/SavedData.lua:105`, until the login walk counts them again from zero, `Data/AchievementCache.lua:85,241-242`). `processHook` (boolean, default true) stops the hook re-entering its own SetText.
 - **Default:** `window.pointsFormat` = CharacterAndAccount (`Settings/Declarations.lua:106`)
 - **Lifetime:** installed once at Blizzard_AchievementUI load (`Krowi_AchievementFilter.lua:66`)
 - **Writers:** `header:HookSetPointsText` (`Gui/WindowFrames/AchievementFrameHeader.lua:217-244`)
@@ -1315,13 +1315,13 @@
 - **Category:** UI
 - **Location:** `Gui/WindowFrames/SummaryFrame/SummaryFrame.lua:5-14`, `Gui/WindowFrames/SummaryFrame/SummaryFrame.xml:5-100`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:90-108`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:298-370`
 - **Clients:** Retail, Classic (`Gui/WindowFrames/FilesModern.xml:12`, `Gui/WindowFrames/FilesClassic.xml:12`)
-- **Shape:** placed as the list (WIN-030). Top: "LATEST_UNLOCKED_ACHIEVEMENTS" header and below it a light list (WIN-036) of the character's last completed achievements (`KrowiAF_Achievements.LastCompleted[guid]`, saved by another slice), `summary.numAchievements` of them (default 25), or as many as fit with `summary.autoNumAchievements`. Bottom: "ACHIEVEMENT_CATEGORY_PROGRESS" header with the progress bars (WIN-094), pinned to the frame's bottom; the list takes the space between, and with auto count the bar section moves up by the list's leftover space (`AlignCategoriesHeader`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:298-305`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:356-363`). Shown instead of the list when the summary category is selected.
+- **Shape:** placed as the list (WIN-030). Top: "LATEST_UNLOCKED_ACHIEVEMENTS" header and below it a light list (WIN-036) of the character's last completed achievements (`addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player"))`, an in-memory list by GUID owned by another slice, `SavedVariables/Achievements.lua:223-272`; no longer saved), `summary.numAchievements` of them (default 25), or as many as fit with `summary.autoNumAchievements`. Bottom: "ACHIEVEMENT_CATEGORY_PROGRESS" header with the progress bars (WIN-094), pinned to the frame's bottom; the list takes the space between, and with auto count the bar section moves up by the list's leftover space (`AlignCategoriesHeader`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:298-305`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:356-363`). Shown instead of the list when the summary category is selected.
 - **Default:** hidden
 - **Lifetime:** session
 - **Writers:** `summaryFrame:Load` (`Gui/WindowFrames/SummaryFrame/SummaryFrame.lua:5-14`, from `Gui/Gui.lua:103`), `Update` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:356-363`)
 - **Readers:** `ShowSubFrames` (`Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua:14-16`), `ShowSubFrame` (`Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua:229-233`), `Options/Layout.lua:382`, `Tests/Progress.lua:364`
 - **Flags:** none
-- **Notes:** the last-completed list is rebuilt into the saved variable when needed (WIN-M03). Light rows here are not expandable; a click selects the achievement in its tab. Scroll speed of the list: `summary.mouseWheelPanScalar` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`, live `Options/Layout.lua:443`).
+- **Notes:** the last-completed list is rebuilt in memory when needed (WIN-100), at least once per session. Light rows here are not expandable; a click selects the achievement in its tab. Scroll speed of the list: `summary.mouseWheelPanScalar` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:92-93`, live `Options/Layout.lua:443`).
 
 ### WIN-094 Summary progress bars (TotalStatusBar, statusBars)
 - **Category:** UI
@@ -1396,6 +1396,18 @@
 - **Flags:** none
 - **Notes:** none
 
+### WIN-100 Summary latest-list rebuild rule (BuildLastCompleted)
+- **Category:** RUNTIME
+- **Location:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-354`
+- **Clients:** Retail, Classic
+- **Shape:** before each Summary list update, `BuildLastCompleted(event)` asks the in-memory list `addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player"))` (`{achievementId}` or nil before the first refresh of the session, `SavedVariables/Achievements.lua:225,269-272`) and calls `RefreshLastCompleted(UnitGUID("player"))` unless all of these hold: the list is a table, its length equals `summary.numAchievements` (or 25 when that reads nil, WIN-M02), the event is not `ACHIEVEMENT_EARNED`, and it was built once this session (WIN-096) (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:340-348`). `UpdateAchievements` then hands the list to the light list (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:351-354`). The refresh starts from the game's `GetLatestCompletedAchievements` cut to the setting, adds this session's newly earned ids (`RegisterNewAchievementEarned`, from `Data/AchievementCache.lua:293`) until the list reaches the setting, then up to the setting's number of the character's own earned ids by date, with no cap on the total (`SavedVariables/Achievements.lua:227-267`).
+- **Default:** nil (no list) at every load
+- **Lifetime:** session; the list lives in a file-local table of the owner, by GUID, and is never saved
+- **Writers:** `RefreshLastCompleted` (`SavedVariables/Achievements.lua:262-267`), called only from `BuildLastCompleted` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:346`)
+- **Readers:** `BuildLastCompleted` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:342-343`), `UpdateAchievements` (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:353`)
+- **Flags:** none
+- **Notes:** the rebuilt list's length can differ from the setting (the session's new ids can push it one past the setting, and the character's own earned ids are added without a cap), and then the length test fails on every update, so the list is rebuilt every time the Summary updates. Until format 2 the same list was saved per GUID in `KrowiAF_Achievements.LastCompleted` (WIN-M03, removed). The owner's `InitLastCompleted` reads `summary.numAchievements` without the fallback of 25 (`SavedVariables/Achievements.lua:229`).
+
 ## Migrations
 
 ### WIN-M01 Faction filters reset at window load
@@ -1413,11 +1425,7 @@
 - **Runs:** every Summary update
 
 ### WIN-M03 Last completed list rebuild
-- **Location:** `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:340-348` (calls `Data/SavedData/AchievementData.lua:185-192`, another slice)
-- **Trigger:** the saved list for this character is not a table, or its length differs from `summary.numAchievements`, or the update comes from `ACHIEVEMENT_EARNED`, or it is the first Summary update of the session
-- **What it does:** replaces `KrowiAF_Achievements.LastCompleted[<character GUID>]` with a freshly built list of the character's last completed achievement ids
-- **Saved variable(s):** `KrowiAF_Achievements` (per character inside, keyed by GUID)
-- **Runs:** on Summary show and update, when the trigger holds. The rebuilt list starts from the game's `GetLatestCompletedAchievements` cut to the setting, adds this session's newly earned ids up to the setting, then up to the setting's number of the character's own earned ids by date with no cap on the total (`Data/SavedData/AchievementData.lua:150-192`), so its length can differ from the setting and the trigger then holds on every update
+- **Removed:** at 19ea0037; the list is no longer saved: `RefreshLastCompleted` keeps it in memory by GUID (`SavedVariables/Achievements.lua:223-272`), migration 4 deletes the old saved `KrowiAF_Achievements.LastCompleted` (`Settings/Conversion.lua:380`; retired key, `SavedVariables/Achievements.lua:34`), and the Summary's rebuild rule is now a runtime entry, WIN-100 (`Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:339-348`)
 
 ## Suggestion candidates
 
@@ -1429,7 +1437,7 @@
 - **Risk:** players used to a fresh start after a reload would need the reset option; a saved achievement or category that no longer exists must fall back cleanly.
 
 ### WIN-C02 The list follows a filter profile switch at once
-- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:71`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+- **Current behaviour:** tab buttons keep the filter tables of the profile active when the window loaded (WIN-025), so after switching, copying or resetting a filter profile the list keeps filtering with the old values while the filter menu shows the new ones. The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:69`), so this lasts until a reload; the profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, counts and menu always use the active profile's filters.
 - **Why more intuitive for the player:** what the menu shows is what the list does.
 - **Impact on existing saved data:** none.
@@ -1549,7 +1557,8 @@
 - `Krowi_AchievementFilter.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
 - `Options/Layout.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
 - `Options/Profiles.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
-- `Data/SavedData/AchievementData.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
+- `Data/SavedData/AchievementData.lua` skimmed at `71729da4` (deleted at `19ea0037`; its code is in `SavedVariables/Achievements.lua`)
+- Update to `19ea0037`: the diffs from `71729da4` of `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua`, `Gui/WindowFrames/AchievementFrameHeader.lua` and `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua`, and those three files again; `SavedVariables/Achievements.lua` and `SavedVariables/SavedData.lua` full; `Krowi_AchievementFilter.lua:14-75` with its diff and `Settings/Conversion.lua:370-404` skimmed: outside the slice, for the writers, readers and defaults cited
 - `Libs/Krowi_Util/Krowi_Util.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
 - `Libs/Krowi_Menu/Krowi_MenuBuilder.lua` skimmed: outside the slice, read only for the writers, readers and defaults cited
 
@@ -1560,7 +1569,10 @@
 - Gui slice: `ResetView` indexes `gui.SelectedTab.Categories[1]` (`Gui/Gui.lua:180`), the copy that is nil when the window loaded before the categories (WIN-025).
 - Objects slice: achievement objects get display-cache fields from the rows (`IsTracked`, `IsCompleted`, `IsAccountWide`, WIN-009) and from search (`Name`, WIN-077); category objects get `NotHidden`, `NotCollapsed`, `CountsDirty` writes here (WIN-045, WIN-046, WIN-089).
 - Data slice: `addon.AchievementEarnedUpdateSummaryFrameOnNextShow` / `...AchievementsFrameOnNextShow` are set at `Data/AchievementCache.lua:268-269` and consumed here (WIN-034, WIN-098).
-- Saved data slice: `KrowiAF_Achievements.LastCompleted` (`Data/SavedData/AchievementData.lua:22`, `Data/SavedData/AchievementData.lua:147`, `Data/SavedData/AchievementData.lua:185-192`) is rebuilt from the Summary (WIN-M03); `KrowiAF_SavedData.CharacterList[*].ExcludeFromHeaderTooltip` is written by the Data Manager (`Features/DataManager/Characters.lua:14`, `Features/DataManager/Characters.lua:59`) and read by the points tooltip.
+- Saved data slice: the Summary's latest list is no longer saved; it lives in memory in `SavedVariables/Achievements.lua:223-272` and is rebuilt from the Summary (WIN-100), and migration 4 deletes the old `KrowiAF_Achievements.LastCompleted` (`Settings/Conversion.lua:380`). `KrowiAF_SavedData.CharacterList[*].ExcludeFromHeaderTooltip` is written through `SavedVariables/SavedData.lua:152-175` from the Data Manager (`Features/DataManager/Characters.lua:14`, `Features/DataManager/Characters.lua:91`, `Features/DataManager/Characters.lua:99`) and read by the points tooltip (`Gui/WindowFrames/AchievementFrameHeader.lua:44,82`).
+- While migration 4 has not succeeded, `CharacterList` is read from a session stand-in (`SavedVariables/Owner.lua:185-209`, `SavedVariables/SavedData.lua:18`), so the points tooltip (WIN-015) lists only the logged-in character.
+- WIN-100 describes the Summary's rule for rebuilding its latest list; the list's own table is defined in `SavedVariables/Achievements.lua:225`, which the slice owning that file may inventory as well.
+- The commented-out "show other faction warband as completed" block that sat at the top of `SetCompletionState` is gone at `19ea0037` (`Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua:448-449`); no entry rested on it.
 - Calendar slice: `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:31` (`AlwaysHideBorder`) sets a flag shared with the Summary's list, whose border then does not come back after the list was once empty (WIN-037).
 - Side buttons: no file of this slice defines one; the window's side buttons are the Event Reminders feature's (`Features/EventReminders/SideButtonSystem.lua`, `Features/EventReminders/SideButton/SideButtonMixin.lua`).
 - Collections slice: `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:7`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:42`, `Gui/Collections/AchievementFrame/AchievementFrameMixin.lua:118-133` repeat the tab and category code of this slice (category rows, `NotHidden`, tab selection fields).

@@ -286,7 +286,7 @@
 ### LIBS-017 Minimap launcher LDB data object (Krowi_AchievementFilterLDB)
 - **Category:** EXTERNAL
 - **Location:** `Libs/Krowi_Util/Icon.lua:17-47`
-- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:48`)
+- **Clients:** Retail, Classic (`Krowi_AchievementFilter.toc:49`)
 - **Shape:** `addon.Icon.LdbObject`, a LibDataBroker launcher named `addonName .. 'LDB'` = `"Krowi_AchievementFilterLDB"` (`:22`):
   ```
   { type = "launcher", label = Metadata.Title, icon = Metadata.Icon,
@@ -307,7 +307,7 @@
 - **Clients:** Retail, Classic
 - **Shape:** `icon:Load` reads `addon.Options.db.profile.Minimap` (the live `minimap.icon` settings object, LIBS-045) and `ShowMinimapIcon` (`minimap.showIcon`), sets `Minimap.hide = not ShowMinimapIcon`, then `LibDBIcon:Register("Krowi_AchievementFilterLDB", LdbObject, Minimap)`. `Show`/`Hide` call `LibDBIcon:Show/Hide` by name.
 - **Default:** `Krowi_AchievementFilter.lua:45-47` builds a throwaway `addon.Options.db = { profile = { Minimap = addon.Settings.GetObject("minimap.icon"), ShowMinimapIcon = addon.Settings.Get("minimap.showIcon") } }`, calls `addon.Icon:Load()`, then sets `addon.Options.db = nil`
-- **Lifetime:** registered once per session at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:21`, `:47-49`)
+- **Lifetime:** registered once per session at `ADDON_LOADED` (`Krowi_AchievementFilter.lua:21`, `:45-47`)
 - **Writers:** `Krowi_AchievementFilter.lua:45-47`; `Options/General.lua:32-38` (`minimap.showIcon` change calls `addon.Icon:Show()`/`Hide()`)
 - **Readers:** LibDBIcon (LIBS-044)
 - **Flags:** none
@@ -334,7 +334,7 @@
 - **Default:** `1` (`:25`)
 - **Lifetime:** session (only grows)
 - **Writers:** `injectOptions.AutoOrderPlusPlus` (`:26-30`), `injectOptions.PlusPlusAutoOrder` (`:32-35`)
-- **Readers:** same; callers e.g. `Api/TabDataApi.lua:52`, `:63-75`, `Libs/Krowi_Util/Options/InjectOptions.lua:89-110`, and the options pages (grep `AutoOrderPlusPlus`: `Options/Layout.lua`, `Options/General.lua`, `Features/EventReminders/Options.lua`)
+- **Readers:** same; callers e.g. `Api/TabDataApi.lua:52`, `:65-77`, `Libs/Krowi_Util/Options/InjectOptions.lua:89-110`, and the options pages (grep `AutoOrderPlusPlus`: `Options/Layout.lua`, `Options/General.lua`, `Features/EventReminders/Options.lua`)
 - **Flags:** none
 - **Notes:** `autoOrder + (1 or amount)` always adds 1; the `amount` argument is ignored (`:28`, `:33`). One counter is shared by every options page.
 
@@ -469,7 +469,7 @@
 - **Default:** `text = ''`, `button1 = ''` (`:18-19`)
 - **Lifetime:** session; `text`/`button1` overwritten on each show
 - **Writers:** `Libs/Krowi_PopupDialog/Krowi_PopupDialog.lua:17-55`, `lib.ShowExternalLink` (`:57-70`)
-- **Readers:** Blizzard's StaticPopup system; callers `Features/RightClickMenu/WowheadLink.lua:47`, `Gui/PetBattleLinks/MenuEntry.lua:31`, `:42`, `:76`, `Options/General.lua:255`, `:266`, `:272`
+- **Readers:** Blizzard's StaticPopup system; callers `Features/RightClickMenu/WowheadLink.lua:47`, `Gui/PetBattleLinks/MenuEntry.lua:31`, `:42`, `:76`, `Options/General.lua:255`, `:267`, `:273`
 - **Flags:** none
 - **Notes:** The player cannot change the link text; the dialog exists only to copy it.
 
@@ -689,8 +689,8 @@
 - **Lifetime:** saved (`KrowiAF_Settings`, profile scope of the options system)
 - **Writers:** `icon:Load` (`Libs/Krowi_Util/Icon.lua:53`); drag `onUpdate` (`Libs/LibDBIcon-1.0/LibDBIcon-1.0.lua:168`); `Settings.GetObject` builds it (`Settings/Store.lua:333-358`)
 - **Readers:** LibDBIcon `createButton` (`:252`, `:271-272`), login frame (`:296-297`), `Show` (`:357`), `Refresh` (`:371-377`)
-- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:45-46`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
-- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:45-46`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
+- **Flags:** DUPLICATE (`hide` repeats `minimap.showIcon`, `Settings/Declarations.lua:58`, inverted; the comment there says "hide is not minimap.showIcon", but `Libs/Krowi_Util/Icon.lua:53` overwrites it from that setting every load and `Icon:Show/Hide` never update it, so during a session the saved `hide` can disagree with the shown state) ; LEAK (saved `hide` is never read: the only path to it, `Krowi_AchievementFilter.lua:43-44`, overwrites it at `Libs/Krowi_Util/Icon.lua:53` before LibDBIcon reads it) ; UNCLEAR (Hypothesis: the button not following a profile switch, copy or reset, see Notes, is unintended; only `minimap.showIcon` was wired to profile changes, `Options/General.lua:32-38`)
+- **Notes:** Classified UI, not SETTING: the position is set by dragging the button, not through an option; the visibility option is `minimap.showIcon` (Settings slice). The button keeps the object it got at load (`Krowi_AchievementFilter.lua:43-44`). After a settings profile switch (`Settings/Store.lua:453-464`) the button keeps the first profile's position and further drags write into the first profile's object, which the logout save still writes back into that first profile (`built` is not cleared on switch). After a profile reset or copy into the current profile (`Settings/Store.lua:466-479`, `:502-510`) the store drops the built object (`built[store] = nil`), so drags in the rest of that session write into a table no longer saved, and the reset/copied position is not applied until the next load.
 - **See also:** SET-160
 
 ### LIBS-046 LibDBIcon PLAYER_LOGIN positioning frame
@@ -797,7 +797,7 @@
 - **Default:** none
 - **Lifetime:** static
 - **Writers:** `Libs/LibSerialize/LibSerialize.lua:313-317`
-- **Readers:** `Features/DataManager/Transfer.lua:61-63`, `:74`, `:85`
+- **Readers:** `Features/DataManager/Transfer.lua:61-63`, `:90`, `:101`
 - **Flags:** none
 - **Notes:** Skimmed. The export string format of the data manager depends on this library's serialization version.
 
@@ -809,7 +809,7 @@
 - **Default:** none
 - **Lifetime:** static
 - **Writers:** `Libs/LibDeflate/LibDeflate.lua:109-122`
-- **Readers:** `Features/DataManager/Transfer.lua:62-65`, `:75-81` (`CompressDeflate`, `EncodeForPrint`, `DecodeForPrint`, `DecompressDeflate`)
+- **Readers:** `Features/DataManager/Transfer.lua:62-65`, `:91-97` (`CompressDeflate`, `EncodeForPrint`, `DecodeForPrint`, `DecompressDeflate`)
 - **Flags:** none
 - **Notes:** Skimmed.
 
@@ -820,12 +820,12 @@
 - **Trigger:** every load, unconditional
 - **What it does:** sets the saved `minimap.icon.hide` to `not minimap.showIcon` before registering the icon. Before: whatever `hide` was saved (possibly stale from a session where the icon was shown or hidden through the setting, since `Icon:Show/Hide` never write it). After: `hide` matches `minimap.showIcon`. Deletes nothing; `minimapPos` and `lock` untouched.
 - **Saved variable(s):** `KrowiAF_Settings.Options.Profiles[<profile of the logged-in character>]["minimap.icon"]` (written back at logout as a difference from `{ hide = true }`)
-- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:45-46`)
+- **Runs:** every load (`ADDON_LOADED`, `Krowi_AchievementFilter.lua:43-44`)
 
 ## Suggestion candidates
 
 ### LIBS-C01 Minimap icon position follows the settings profile
-- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
+- **Current behaviour:** The position (`minimapPos`) lives in the per-profile settings object `minimap.icon` (LIBS-045, `Settings/Declarations.lua:126`), but the button is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:43-44`). Switching profile does not move the icon; dragging afterwards saves into the old profile; after a profile reset or copy, drags in that session are not saved.
 - **Proposed behaviour:** Keep the minimap icon position account-wide (or per character), independent of settings profiles; or, if it stays per profile, move the icon and rebind it on every profile switch, copy and reset.
 - **Why more intuitive for the player:** Players see the minimap icon as part of their screen layout, not of the achievement filter's settings; a drag should always stick, and a profile switch should not silently save positions into another profile.
 - **Impact on existing saved data:** Converting to account scope needs one value picked from the profiles (for example the `Default` profile's, or the current character's profile's) and the per-profile `minimapPos` removed. The saved `hide` field (never read, LIBS-045) can be dropped at the same time.
@@ -887,6 +887,7 @@
 - `Libs/LibSerialize/LibSerialize.lua` skimmed: third-party serializer, allowed by the prompt; registration and version checked
 - `Libs/LibSerialize/lib.xml` full
 - `Libs/MetaLua/MetaLua.lua` skimmed: third-party table printer, allowed by the prompt; first 80 lines and end read, one global function
+- Update to `19ea0037`: no file of the slice changed; re-checked the touched and short citations into `Krowi_AchievementFilter.lua:14-75`, `Icon.lua` (root, full), `Api/TabDataApi.lua` (diff and the `OrderPP` lines), `Options/General.lua:205-276`, `Features/DataManager/Transfer.lua` (the LibSerialize and LibDeflate lines), `Tests/Pictures.lua:266-270,578-583` and `Diagnostics.lua:15-24`
 - Outside the slice, for writers/readers: `Krowi_AchievementFilter.toc`, `Krowi_AchievementFilter.lua:16-54`, `Icon.lua`, `Options/Files.xml`, `Options/Options.lua:1-65`, `Options/General.lua:25-50`, `Settings/Declarations.lua:1-30`, `:120-126`, `Settings/Store.lua:60-126`, `:325-430`, `:440-560`, `Gui/WorldMapButton/WorldMapButton.lua:1-31`, `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua:15-35`, `Gui/WindowFrames/Search/OptionsMenuButton/OptionsMenuButtonMixin.lua:1-25`, `Gui/WindowFrames/SummaryFrame/SummaryFrameMixin.lua:45-60`, `Gui/Gui.lua:295-310`, `Libs/Krowi_Util/Localization/Files.xml`, plus greps
 
 ## Notes
@@ -894,6 +895,6 @@
 - `Libs/Krowi_Util/Localization/*` and `Libs/Krowi_PopupDialog/Localization/*` are loaded (`Libs/Krowi_Util/Krowi_Util.xml:20`, `Libs/Krowi_PopupDialog/Krowi_PopupDialog.xml:8`) but excluded from this slice.
 - `addon.Options.Defaults` (`Options/Options.lua:21`) is written by `InjectOptions:AddDefaults` and, per the comment at `Options/Options.lua:19-20`, never read.
 - `minimap.icon` is profile-scoped by default (`Settings/Store.lua:134`), and the settings worker should note that the LibDBIcon binding is never refreshed on profile switch/copy/reset (LIBS-045).
-- The root `Icon.lua:20` reads `KrowiAF_SavedData.Tabs[...]` directly for the icon's left click (other slice).
+- The root `Icon.lua:20` reads `KrowiAF_SavedData.Tabs[...]` for the icon's left click, through the saved-data owner (`addon.SavedVariables.SavedData.Get("Tabs")`, other slice), no longer directly.
 - `Plugins/EllesmereUI.lua:860` hooks `Krowi_ProgressBarMixin.UpdateTextures`, a library mixin global.
 - `Tests/Menu.lua:187-193` swaps `Krowi_PopupDialog_2.ShowExternalLink` at runtime during a test and puts it back.

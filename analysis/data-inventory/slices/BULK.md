@@ -357,8 +357,8 @@
     Requires: questId?,                            -- CovenantAssaults: 64556
     Fixed: true?,                                  -- run on this schedule (Features/EventReminders/Data/EventSchedules.lua:37); without it the family is only watched
     Observe: true?,                                -- the watcher reads the POIs of Rotation/Variants/Windows to learn starts (Features/EventReminders/Data/EventObserver.lua:63-69,276)
-    MapId: number?,                                -- map of the watched POIs when no event row gives one (EventObserver.lua:58)
-    ByInfo: true?                                  -- debug mode only: a POI without a timer counts as up when its POI info exists (EventObserver.lua:214-215)
+    MapId: number?,                                -- map of the watched POIs when no event row gives one (EventObserver.lua:59)
+    ByInfo: true?                                  -- debug mode only: a POI without a timer counts as up when its POI info exists (EventObserver.lua:215-216)
   }
   ```
   Field use over the 15 families: Name 15, Observe 12, Window 11, Interval 10, Variants 9, Fixed 7, Reset 5, Windows 5, Anchor 4, Anchors 3, ByInfo 2, Rotation 2, MapId 1, Requires 1, RotationAnchors 1.
@@ -387,8 +387,8 @@
 - **Default:** `{}` at `Api/TooltipDataApi.lua:3`
 - **Lifetime:** static; becomes `addon.Data.TooltipData` at `PLAYER_LOGIN` (`Data/Data.lua:91-98`, `Api/TooltipDataApi.lua:5-26`)
 - **Writers:** the TooltipData.lua files; `DataAddons/Loaders/TooltipData.lua`
-- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:50`)
-- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:50`; Hypothesis: kept for when the #300 taint investigation re-enables it)
+- **Readers:** `Data.RegisterTooltipDataTasks` (`Data/Data.lua:91-98`); `addon.Data.TooltipData` by `Data/TooltipData.lua:88,120,152`, whose hooks are installed only by `tooltipData.Load` (`Data/TooltipData.lua:221`), and that call is commented out (`Krowi_AchievementFilter.lua:48`)
+- **Flags:** UNCLEAR (the table is built at every login, 1842 objects on Retail, but nothing reads it while `addon.TooltipData.Load()` is disabled, `Krowi_AchievementFilter.lua:48`; Hypothesis: kept for when the #300 taint investigation re-enables it)
 - **Notes:**
   ```
   key                 file                                     rows  achIds  criteria  objectIds  rows without properties
@@ -559,23 +559,24 @@
 - **Default:** none
 - **Lifetime:** static (built at addon load)
 - **Writers:** the locale files; `Localization/Shared.lua` (BULK-023)
-- **Readers:** the whole addon (1256 distinct literal keys read through `addon.L` or `local L = addon.L`)
+- **Readers:** the whole addon (1257 distinct literal keys read through `addon.L` or `local L = addon.L`)
 - **Flags:** UNCLEAR (263 defined keys have no literal use; part is read dynamically, the rest looks dead; Hypothesis: leftovers of removed features such as the old Dragonflight event reminders and dragon-race lists); DUPLICATE (12 keys also in Krowi_Util's table, `Libs/Krowi_Util/Localization/enUS.lua`: Credits, Deselect All, Donations, Left click, Loaded, Loaded Desc, Localizations, Minimap, Plugins, Right click, Select All, Special thanks; 2 in Krowi_Options: None, Search; 1 in Krowi_PopupDialog: Close)
 - **Notes:** counts by script (loc.lua executes each file against a recording table):
   ```
   locale  keys   missing vs enUS  `= true`  exported
-  enUS    1304        -             831     2026-12-04 14-32-57
-  deDE    1304        0              86     same
-  frFR    1304        0              59
-  ruRU    1304        0              35
-  zhCN    1304        0              14
-  zhTW    1299        5              13     missing: Collections Achievement Window, Collections Achievement Window Desc, Curse of Ula'tek, Export to CSV Desc, Vaults of Atal'Utek
-  ptBR    1256       48              41     e.g. Bur's Mount Collection, Central Circuit, Collections Achievement Window, Curse of Ula'tek, Dragon Racing, Drops, Enable Desc, Error Tabs Order, Experimental, Export to CSV Desc, FixTabs, Gathering, Going away with, Grand Hunts: Ohn'ahran Plains, Grand Hunts: Thaldraszus, Grand Hunts: The Azure Span, Grand Hunts: The Waking Shore, Highmountain
-  koKR    1202      102               8     e.g. Academy Ascent, Central Circuit, Collections Achievement Window Desc, Curse of Ula'tek, Emberflow Flight, Emerald Garden Ascent, Enable Desc, Error Tabs Order, Experimental, Export to CSV Desc, Fated Raids: Castle Nathria (and its CN/EU/US variants), Fated Raids: Sanctum of Domination (+3), Fated Raids: Sepulcher of the First Ones
-  esES    1165      139               7     e.g. Academy Ascent, Aki the Chosen, Apex Canopy River Run, Archive Ambit, Assault on Azsuna, Assault on Highmountain, Assault on Stormheim, Assault on Val'sharah, Assault: Amathet, Assault: Aqir, Assault: Mantid, Assault: Mogu, Assault: N'Zoth (Uldum), Assault: N'Zoth (Vale of Eternal Blossoms), Awakening the Machine, Azsuna, Broken Isles Cup, Bur's Mount Collection, Cataclysm (pre-patch), Caverns Criss-Cross
-  esMX    1165      139               7     same list as esES
-  itIT    1165      139               8     same list as esES
+  enUS    1305        -             831     2026-12-04 14-32-57
+  deDE    1305        0              86     same
+  frFR    1305        0              59
+  ruRU    1305        0              35
+  zhCN    1305        0              14
+  zhTW    1300        5              13     missing: Collections Achievement Window, Collections Achievement Window Desc, Curse of Ula'tek, Export to CSV Desc, Vaults of Atal'Utek
+  ptBR    1257       48              41     e.g. Bur's Mount Collection, Central Circuit, Collections Achievement Window, Curse of Ula'tek, Dragon Racing, Drops, Enable Desc, Error Tabs Order, Experimental, Export to CSV Desc, FixTabs, Gathering, Going away with, Grand Hunts: Ohn'ahran Plains, Grand Hunts: Thaldraszus, Grand Hunts: The Azure Span, Grand Hunts: The Waking Shore, Highmountain
+  koKR    1203      102               8     e.g. Academy Ascent, Central Circuit, Collections Achievement Window Desc, Curse of Ula'tek, Emberflow Flight, Emerald Garden Ascent, Enable Desc, Error Tabs Order, Experimental, Export to CSV Desc, Fated Raids: Castle Nathria (and its CN/EU/US variants), Fated Raids: Sanctum of Domination (+3), Fated Raids: Sepulcher of the First Ones
+  esES    1166      139               7     e.g. Academy Ascent, Aki the Chosen, Apex Canopy River Run, Archive Ambit, Assault on Azsuna, Assault on Highmountain, Assault on Stormheim, Assault on Val'sharah, Assault: Amathet, Assault: Aqir, Assault: Mantid, Assault: Mogu, Assault: N'Zoth (Uldum), Assault: N'Zoth (Vale of Eternal Blossoms), Awakening the Machine, Azsuna, Broken Isles Cup, Bur's Mount Collection, Cataclysm (pre-patch), Caverns Criss-Cross
+  esMX    1166      139               7     same list as esES
+  itIT    1166      139               8     same list as esES
   ```
+  Since 19ea0037 every locale file also has `L["Saved Data Conversion Failed"]` (the chat line of a failed saved-data conversion, read at `Krowi_AchievementFilter.lua:89`), placed right under the export stamp (`Localization/enUS.lua:9`, others `:10`) rather than in sorted order; translated in all eleven, none `= true`.
   No locale has a key enUS lacks, no key is assigned twice in one file, no key sits above the marker, and the only non-string value is `true`. Code use (receiver-attributed scan of every shipped .lua outside the locale folders and `Api/ApiDocumentation.lua`, which `Api/Files.xml` does not load): one literal key used but defined nowhere, `"after the end of"` (`Data/TemporaryObtainable.lua:255`), which therefore shows in English in every language. The 263 keys with no literal use, per file: `Localization/enUS.lua` 160 (12 reached dynamically: 6 reward type names, 4 guide ternary keys, 2 question keys; 148 remain, e.g. Academy Ascent, Aki the Chosen, Apex Canopy River Run, Archive Ambit, Assault on Azsuna, Assault on Highmountain, Assault on Stormheim, Assault on Val'sharah, Assault: Amathet, Assault: Aqir, Assault: Mantid, Assault: Mogu, Assault: N'Zoth (Uldum), Assault: N'Zoth (Vale of Eternal Blossoms), Awakening the Machine, Azsuna, Bound Silver (read at `Localization/Shared.lua:64`, outside the scan), Broken Isles Cup, Bur's Mount Collection, Cataclysm (pre-patch)); `Localization/enUS.WrathClassic.lua` 62 (all `EJ_GetInstanceInfo<id>`, dynamic); `Localization/enUS.Plugins.lua` 31 (30 plugin skin keys, dynamic; 1 remains: Alert System Overwrite Desc); `Localization/Shared.lua` 10 (5 reward type names; 5 remain: Bindings, Cities, Close, Disabled, Enabled). Dynamic lookups: `L[rewardTypeName]` (`Gui/WindowFrames/FilterButton/FilterButtonRewardTypes.lua:21`, the RewardType names AlliedRace ... WarbandCampsite), `"EJ_GetInstanceInfo" .. id` (`Localization/Shared.lua:20`), the plugin skin keys built as `"ElvUI " .. localizationName .. " Desc"` (`Plugins/ElvUI.lua:611`, `Plugins/EllesmereUI.lua:889`, `Plugins/GW2_UI/GW2_UI.lua:1008`), `L[question]` (`Options/Layout.lua:125`), `L[textKey]` (`Gui/Gui.lua:294`), `L[reason]` (`Gui/Guide/Waypoint.lua:74`), `L[entry.Modifier]` (`Icon.lua:9`), the ternaries at `Gui/Guide/Guide.lua:69,183`.
 
 ### BULK-021 KAF Classic-only locale subset (Localization/<locale>.WrathClassic.lua)
@@ -700,7 +701,7 @@ none (no file in this slice reads or writes a saved variable)
 - **Risk:** none.
 
 ### BULK-C03 Decide on the unit, item and spell tooltip criteria
-- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:50`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
+- **Current behaviour:** about 1840 objects (Retail) of tooltip data are loaded at every login, but the tooltip hooks that would show "criterion of achievement X" on units, items and spells are disabled (BULK-012, `Krowi_AchievementFilter.lua:48`); the option `unitTooltips.criteria.show` still exists (`Data/TooltipData.lua:70`).
 - **Proposed behaviour:** either ship the feature in a taint-safe way or drop the data and the option.
 - **Why more intuitive for the player:** an option that does nothing is confusing.
 - **Impact on existing saved data:** removing the option leaves its saved value unread.
