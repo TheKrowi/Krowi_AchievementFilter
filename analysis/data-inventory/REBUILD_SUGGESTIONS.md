@@ -2,9 +2,9 @@
 
 **These are proposals for Krowi to approve or reject. Nothing is decided.**
 
-They come from the 77 suggestion candidates of the twelve slices (`work/candidates-raw.md`). Candidates that propose the same change, or describe the same current behaviour, are merged, and every source id is listed. Where the workers proposed different fixes for the same behaviour, the fixes are listed as options; no new one is made up. The result is 66 suggestions, grouped by what the player sees.
+They come from the 78 suggestion candidates of the twelve slices (`work/candidates-raw.md`). Candidates that propose the same change, or describe the same current behaviour, are merged, and every source id is listed. Where the workers proposed different fixes for the same behaviour, the fixes are listed as options; no new one is made up. The result is 67 suggestions, grouped by what the player sees.
 
-Every source candidate is player-facing, so none is dropped (see the end). Entry ids point into the slice files and the category files; `file:line` is at baseline commit `71729da4`.
+Every source candidate is player-facing, so none is dropped (see the end). Entry ids point into the slice files and the category files; `file:line` is at baseline commit `19ea0037` (`main`). The file was first written at `71729da4`; ten merges later, the suggestions whose current behaviour changed were rewritten in place, and where the legacy addon now does what a suggestion proposes, a **Now in the legacy addon** line says so (S-024, S-051, S-052). No suggestion was deleted; S-067 is new. Migration ids `M-nnn` point into `MIGRATIONS.md`; a slice id such as `SV-M37` points at a source item not yet merged there.
 
 ## Window and navigation
 
@@ -14,7 +14,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
   - Three settings store a tab as a list position, per options profile:
     - `window.microButtonTab` and `window.tabPriority.tab` index the account-wide `KrowiAF_SavedData.Tabs` (ROOT-144, SET-143, SET-150; `Settings/Declarations.lua:104,111`);
     - `categories.shownOnTab` indexes `addon.TabsOrder` (SET-157, DATA-050; `Data/SpecialCategories.lua:322-329`, `Options/Layout.lua:268-269`).
-  - The first tab-list read of a session deletes the order, the visibility and the `Tabs` rows of every tab whose addon is not loaded, then renumbers the rest (M-017; `Gui/Gui.lua:326-355`). Later tabs move up, and the saved positions then point at another tab. Only a position past the end is repaired (M-032).
+  - The first tab-list read of a session deletes the order, the visibility and the `Tabs` and `TabKeys` rows of every tab whose addon is not loaded, then renumbers the rest (M-017; `Gui/Gui.lua:326-355`, `SavedVariables/SavedData.lua:214-222`). Only addons the current options profile saved an order for are reached (SV-C03). Later tabs move up, and the saved positions then point at another tab. Only a position past the end is repaired (M-032).
   - Tab labels in `TabKeys` are localised once and never refreshed (`Api/TabDataApi.lua:34`).
   - Defaults sets the micro button to index 1, which on a new install is Blizzard's tab.
 - **Proposed behaviour:**
@@ -65,7 +65,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-006 "Remember frame position" off means the default place
 - **Sources:** SET-C08
-- **Current behaviour:** with "Remember frame position" off, the window and the calendar still open at their last saved place, which is account-wide. Only new drags are not saved, and turning the option off resets the place (SET-146, SET-147; `Gui/Gui.lua:439-451`, `Gui/MovableFrames.lua:49-56`).
+- **Current behaviour:** with "Remember frame position" off, the window and the calendar still open at their last saved place, which is account-wide. Only new drags are not saved, and turning the option off resets the place (SET-146, SET-147; `Gui/Gui.lua:439-452`, `Gui/MovableFrames.lua:49-56`).
 - **Proposed behaviour:** off means the default place on every open, and the setting and the place have the same scope (see S-044).
 - **Why more intuitive for the player:** the option's name then says whether the window comes back where it was left.
 - **Impact on existing saved data:** none; saved places stay for when it is on.
@@ -154,7 +154,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Tab buttons keep the filter tables of the profile that was active when the window loaded (WIN-025).
   - After a filter profile switch, copy or reset, the list keeps filtering with the old values while the filter menu shows the new ones.
-  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:69`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+  - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:56,71`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
 - **Proposed behaviour:** the list, the counts and the menu always use the active profile's filters.
 - **Why more intuitive for the player:** the list does what the menu shows.
 - **Impact on existing saved data:** none.
@@ -188,7 +188,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-019 Watch List: per character and per account at once
 - **Sources:** DATA-C08
-- **Current behaviour:** the Watch List shows either the account-wide marks or this character's marks, switched by `categories.watchList.characterSpecific` (DATA-046). The copy action copies every character's marks to this one (M-047).
+- **Current behaviour:** the Watch List shows either the account-wide marks or this character's marks, switched by `categories.watchList.characterSpecific` (SV-007; `Data/SpecialCategories.lua:50-61`). The copy action copies every watched id to this character, other characters' marks included, though its comment says account-wide only (M-047; `SavedVariables/Achievements.lua:281-288`).
 - **Proposed behaviour:** show the account-wide marks plus this character's own, or make the copy take only the account-wide marks.
 - **Why more intuitive for the player:** switching the option makes the list look emptied, and the copy pulls in other characters' choices.
 - **Impact on existing saved data:** none; the shape already holds both.
@@ -196,7 +196,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-020 Watched and excluded achievements survive a gap in the data
 - **Sources:** DATA-C06
-- **Current behaviour:** at each login, a watched or excluded id with no achievement object is deleted from the saved data (M-030, M-031).
+- **Current behaviour:** at each login, a watched or excluded id with no achievement object is deleted from the saved data (M-030, M-031; `Data/SpecialCategories.lua:38,63`).
 - **Proposed behaviour:** keep unknown ids, or keep them for a while, and only hide them.
 - **Why more intuitive for the player:** an achievement missing for one session loses the player's watch or exclusion for good. This happens after a data error, or a reload of the Watch List during the login walk (M-030).
 - **Impact on existing saved data:** none.
@@ -236,10 +236,11 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ### S-024 "Already reminded" records kept for the session only
 - **Sources:** ER-C03
-- **Current behaviour:** four tables in `KrowiAF_SavedData` record reminded events (ER-018, ER-019, ER-023, ER-024). They are reset at every login and reload, so the saved copy serves nothing (M-036). With a long login delay, a refresh can read last session's copy or a table that does not exist yet.
+- **Current behaviour:** four lists record the events already reminded of (ER-018, ER-019, ER-023, ER-024). They are held in memory for the session (`Features/EventReminders/AlertSystem.lua:5-13`) and emptied at every login and reload (M-036; `Features/EventReminders/AlertSystem.lua:741-742,771-772`). A refresh before the login pass sees empty lists.
+- **Now in the legacy addon:** the four lists live in memory only (`Features/EventReminders/AlertSystem.lua:7-13`), emptied with `wipe` at login and reload (`Features/EventReminders/AlertSystem.lua:741-742,771-772`); migration 4 deletes the old keys from the saved file (`Settings/Conversion.lua:337-338,383-386`) and the owner lists them as retired (`SavedVariables/SavedData.lua:43-49`). The index error is gone; a refresh before the login pass now sees empty lists (ER-018, ER-023).
 - **Proposed behaviour:** hold these records for the session only.
 - **Why more intuitive for the player:** no visible change except that a possible error goes away (after a first install with a long "Delay for Active Events"). Kept as borderline: the only player-facing part is that error.
-- **Impact on existing saved data:** the four keys can be dropped from `KrowiAF_SavedData`.
+- **Impact on existing saved data:** the four keys can be dropped from `KrowiAF_SavedData`; migration 4 already does so.
 - **Risk:** none known.
 
 ### S-025 Say when a reminder setting needs a reload, or apply it live
@@ -331,7 +332,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - The four `unitTooltips.criteria.*` options are saved and shown (SET-133 to SET-136; `Options/Layout.lua:1370-1396`).
   - About 1840 objects of tooltip data are built at every login on Retail (DATA-064, BULK-012).
-  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:48`).
+  - But the tooltip hooks are never installed: `addon.TooltipData.Load()` is commented out for issue #300 (DATA-065; `Krowi_AchievementFilter.lua:50`).
   - The experimental Collections setting is saved but cannot be reached (SET-065).
 - **Proposed behaviour:** either ship the criteria feature with a taint-safe hook, or leave the data and the options out until it works. Drop the Collections value.
 - **Why more intuitive for the player:** no switches that do nothing.
@@ -346,12 +347,12 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-036 The calendar and the last-completed list show this character's earns
 - **Sources:** GUI-C01, DATA-C02
 - **Current behaviour:**
-  - For an achievement another character earned (not account-wide), `GetEarnedByCharacter` returns it for this character, dated at its first earn (DATA-043; `Data/SavedData/AchievementData.lua:107,117`).
+  - For an achievement another character earned (not account-wide), `GetEarnedByCharacter` and `GetEarnedByCharacterWithinDateRange` return it for this character, dated at its first earn (SV-007; `SavedVariables/Achievements.lua:155,166`).
   - So it appears on this character's calendar, counts toward the month totals (GUI-013), and appears in the Summary's latest-completed list.
-  - That list can grow to twice `summary.numAchievements` (DATA-045, M-038).
+  - That list can grow to twice `summary.numAchievements` (SV-028, WIN-100, M-038; `SavedVariables/Achievements.lua:249-267`). Since `19ea0037` it is kept in memory only, so nothing saved changes with it.
 - **Proposed behaviour:** this character's calendar and list hold what this character earned, plus account-wide achievements, and the list is capped at the chosen number. The calendar could mark other characters' achievements instead, or offer a toggle "Include achievements earned by other characters".
 - **Why more intuitive for the player:** on an alt, "recently earned" shows the main's achievements, the totals overstate the alt's history, and the list ignores the chosen length.
-- **Impact on existing saved data:** none; it is computed from `Completed` (`EarnedBy[guid]`, `FirstCompletedOn`).
+- **Impact on existing saved data:** none; it is computed from `Completed` (`EarnedBy[characterId]`, `FirstCompletedOn`).
 - **Risk:** players who use the calendar as an account-wide earn history lose it unless the toggle exists. Account-wide achievements need a rule for which date they show.
 
 ### S-037 No error when an achievement is earned while a calendar day is selected
@@ -404,7 +405,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-042 The minimap icon stays where it was dragged, whatever the profile
 - **Sources:** SET-C05, LIBS-C01
 - **Current behaviour:**
-  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:43-44`).
+  - The icon's position (`minimapPos`) and hide flag live in the per-profile object `minimap.icon` (LIBS-045, SET-160; `Settings/Declarations.lua:126`). LibDBIcon is bound to the object of the profile active at load (`Krowi_AchievementFilter.lua:45-46`).
   - Switching profile does not move the icon, and later drags save into the old profile. After a profile reset or copy, drags in that session are not saved.
   - The saved `hide` repeats `minimap.showIcon` and is never read (SET-097, M-023).
 - **Proposed behaviour:** keep the icon's place account-wide (or per character), independent of settings profiles, and work out "hidden" from Show Minimap Icon alone. Or, if it stays per profile, move and rebind the icon on every profile switch, copy and reset.
@@ -427,11 +428,11 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Sources:** SV-C01
 - **Current behaviour:** three settings scopes do not match the data they act on:
   - Window positions are account-wide (SV-004 `RememberLastPosition`), but "Remember position" is a per-profile toggle (`Settings/Declarations.lua:107-108`). The code notes this itself (`Options/Layout.lua:343-346`).
-  - Saved Pop Outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:12-22,227-251`).
-  - The Excluded list is account-wide only (SV-004). The Watch List can be per character through a per-profile toggle (SV-007; `Data/SavedData/AchievementData.lua:233-237`).
+  - Saved Pop Outs are account-wide, but persistence is a per-profile toggle (`Features/PopOut/AchievementPopout.lua:9-14,227-251`).
+  - The Excluded list is account-wide only (SV-004). The Watch List can be per character through a per-profile toggle (SV-007; `SavedVariables/Achievements.lua:301-315`, `Data/SpecialCategories.lua:50-61`).
 - **Proposed behaviour:** each remembered place, open Pop Out and list has one stated scope that matches its toggle. For example: positions and Pop Outs per character, or account-wide with an account-wide toggle; Watch List and Excluded with the same per-character or account choice. Related: S-006, S-019, S-059.
 - **Why more intuitive for the player:** a toggle changed on one character no longer moves windows or reopens Pop Outs on another, and a profile switch no longer swaps which Watch List is shown.
-- **Impact on existing saved data:** positions and Pop Outs are copied to every character, or kept account-wide. The Watch List's mixed keys (`AccountWide` plus GUIDs) need sorting into the chosen scope.
+- **Impact on existing saved data:** positions and Pop Outs are copied to every character, or kept account-wide. The Watch List's mixed keys (`AccountWide` plus character ids) need sorting into the chosen scope.
 - **Risk:** players who rely on one shared place or list across characters would need to set it per character.
 
 ### S-045 The legacy settings imported once, never a failure that repeats
@@ -439,7 +440,7 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Current behaviour:**
   - Some leaves the migration does not read fail at every load: an AceDB `global` or `char` section, or a search profile other than Default.
   - They also fail at every update, because retries never pass "unread" records.
-  - While that lasts, the old tables are kept, migrations 2 and 3 never run, and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:83-97`).
+  - While that lasts, the old tables are kept, migrations 2 to 4 never run (so the saved data also stays unconverted, see S-067), and the "Settings Move Failed" line prints every session (M-008; `Settings/Check.lua:102-129,208-211`, `Krowi_AchievementFilter.lua:82-84`).
 - **Proposed behaviour:** the rebuild imports legacy settings once, best effort. What it can map is carried, and the rest is dropped (or listed once). It never blocks or repeats a message.
 - **Why more intuitive for the player:** no recurring warning about something the player cannot fix.
 - **Impact on existing saved data:** the rebuild reads `KrowiAF_Settings` once (and `KrowiAF_Options` etc. where still present), then removes them.
@@ -448,12 +449,12 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 ### S-046 The profile choice follows the character through a rename or transfer
 - **Sources:** SV-C05
 - **Current behaviour:**
-  - A character's options and filter profile choice is keyed `"<name> - <realm>"` (`Settings/Store.lua:542,550`). Its achievement data is keyed by GUID (SV-004, SV-007).
+  - A character's options and filter profile choice is keyed `"<name> - <realm>"` (`Settings/Store.lua:542,550`). Its achievement data is keyed by the registry's character id, found through the GUID (SV-004, SV-007; `SavedVariables/SavedData.lua:67-70`).
   - A renamed or transferred character silently falls back to the "Default" profile.
   - Its old `ProfileOf` entries, one in `Options` and one in `Filters`, stay under the old name and are never read again.
-- **Proposed behaviour:** key per-character choices by GUID, as the character data is, and keep the name for display only.
+- **Proposed behaviour:** key per-character choices by the same character identity as the character data, and keep the name for display only.
 - **Why more intuitive for the player:** settings survive a name change or a realm transfer.
-- **Impact on existing saved data:** map the `ProfileOf` keys to GUIDs through `CharacterList` (`Name`, `Realm`). The realm spelling differs (`GetRealmName` against `UnitFullName`).
+- **Impact on existing saved data:** map the `ProfileOf` keys to characters through `CharacterList` (`Name`, `Realm`). The realm spelling differs (`GetRealmName` against `UnitFullName`).
 - **Risk:** entries with no matching character in `CharacterList` would need keeping by name until that character logs in.
 
 ### S-047 The options window's reload bar goes away when nothing needs a reload
@@ -494,34 +495,36 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Sources:** ROOT-C05, SV-C06
 - **Current behaviour:**
   - The taint probe is on for every player by default (`Settings/Declarations.lua:29`). It chains the error handler and sweeps twice a second. It saves the character name, the realm, the full loaded-addon list, errors and stacks of the last 5 sessions (ROOT-036 to ROOT-039, SV-001, M-025).
-  - The Pop Out keeps an uncapped `PopoutHideDebug` stack per achievement, and a 40-line lifecycle log (FEAT-024, FEAT-028, M-020).
   - None of this is read in game, except by the taint export button.
+- **Now in the legacy addon:** the Pop Out's `PopoutHideDebug` stacks and 40-line lifecycle log are no longer written, and migration 4 deletes them (`Features/PopOut/AchievementPopout.lua:182-191`, `Settings/Conversion.lua:337-338,383-387`). The taint diagnostics are unchanged.
 - **Proposed behaviour:** off by default. Collect only when the player turns diagnostics on (for example when asked to help with a taint report) or in debug mode, capped, and clear them when turned off.
 - **Why more intuitive for the player:** no background job, no hidden logging, no personal data stored unless the player chooses it, and smaller saved files.
-- **Impact on existing saved data:** drop `PopoutHideDebug`, `PopoutLifecycleLog` and the old taint sessions, or keep the sessions; no conversion.
+- **Impact on existing saved data:** drop the old taint sessions, or keep them; no conversion. The Pop Out logs are already gone.
 - **Risk:** Krowi loses the passive reports from players who never turned anything on, and a player who reports a taint error has no data from before they switched it on.
 
 ### S-052 Deleting a character removes everything kept for it; Ignore says what it keeps
 - **Sources:** SV-C07
 - **Current behaviour:**
-  - Delete removes earned, progress and last-completed data, but not the character's `Watched` flags. Ignore removes only progress; earned dates and points stay (M-049; `Features/DataManager/Characters.lua:94-121`).
-  - Saved records of removed achievements stay in `Completed` and `NotCompleted`; no clean-up was found.
-- **Proposed behaviour:** Delete removes everything keyed by that GUID, and the Data Manager states what Ignore keeps.
+  - Delete removes the character's registry entry and every record keyed by its id: earned dates, progress and Watch List marks. The character comes back with a new id at its next login (M-049; `Features/DataManager/Characters.lua:116-122`, `SavedVariables/SavedData.lua:128-143`, `SavedVariables/Achievements.lua:208-221`).
+  - Ignore removes only progress; earned dates and points stay (`Features/DataManager/Characters.lua:94-108`). The Data Manager does not say so.
+  - Saved records of removed achievements stay in `Completed` and `NotCompleted`; no clean-up was found. A row slot set to `false` on an earn, and a row with no slot left, are never removed either (SV-007).
+- **Now in the legacy addon:** Delete removes the character's `Watched` entries along with its earned and progress records (`SavedVariables/SavedData.lua:130-143`, `SavedVariables/Achievements.lua:209-221`), and migration 4 dropped the orphaned watches of characters deleted earlier (`Settings/Conversion.lua:182-187`). `LastCompleted` is no longer saved (SV-028).
+- **Proposed behaviour:** Delete removes everything kept for that character, and the Data Manager states what Ignore keeps.
 - **Why more intuitive for the player:** a deleted character is fully gone, and a re-imported one starts clean.
-- **Impact on existing saved data:** one pass removes the `Watched` GUID keys that have no `CharacterList` entry.
+- **Impact on existing saved data:** none beyond what migration 4 already did.
 - **Risk:** none for current characters.
 
 ### S-053 No GUID parts in place of a character's name and realm
 - **Sources:** SV-C08
-- **Current behaviour:** a character without a name or realm, after the old-data migration or a Data Manager import, gets its realm set to the numeric server id and its name to the hex player id from the GUID. The Data Manager and the tooltips then show those (M-005, M-049).
-- **Proposed behaviour:** leave the name and realm unknown and show a placeholder until that character logs in, which rewrites them (`Data/SavedData/CharacterData.lua:14-15`).
+- **Current behaviour:** a character without a name or realm, after the old-data migration or a Data Manager import, gets its realm set to the numeric server id and its name to the hex player id from the GUID. The Data Manager and the tooltips then show those (M-005, M-049; `SavedVariables/SavedData.lua:261-263`).
+- **Proposed behaviour:** leave the name and realm unknown and show a placeholder until that character logs in, which rewrites them (`SavedVariables/SavedData.lua:101-102`).
 - **Why more intuitive for the player:** no hex strings in place of a character name.
 - **Impact on existing saved data:** names that match the GUID's hex part can be cleared.
 - **Risk:** none.
 
 ### S-054 Importing over an existing character replaces it
 - **Sources:** FEAT-C01
-- **Current behaviour:** a confirmed replace writes the export's list entry but merges the achievements: existing earned dates win, and achievements or progress absent from the export stay (FEAT-020; `Features/DataManager/Transfer.lua:125-143`, `Data/SavedData/AchievementData.lua:46`).
+- **Current behaviour:** a confirmed replace writes the export's list entry, keeping the character's registry id, but merges the achievements: existing earned dates win, and achievements or progress absent from the export stay. Only a not-earned achievement in the export starts its progress over (FEAT-020; `Features/DataManager/Transfer.lua:125-143`, `SavedVariables/SavedData.lua:259`, `SavedVariables/Achievements.lua:75,101-103`).
 - **Proposed behaviour:** a replace first deletes the character's saved achievements and progress, then imports, so the result matches the export.
 - **Why more intuitive for the player:** "Replace" in the dialog reads as replace. Today an older export cannot undo newer data, and a corrected export cannot fix a wrong date.
 - **Impact on existing saved data:** none.
@@ -538,6 +541,17 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 - **Why more intuitive for the player:** today one click changes two columns, with different side effects.
 - **Impact on existing saved data:** none.
 - **Risk:** none found.
+
+### S-067 Old saved data converted best effort, never a session on stand-ins
+- **Sources:** SV-C10
+- **Current behaviour:**
+  - Migration 4 converts `KrowiAF_SavedData.CharacterList` and the whole of `KrowiAF_Achievements` to character ids, all or nothing, after a round-trip check (SV-M37; `Settings/Migrations.lua:331-355`). While it fails, or while migration 1 waits for an update (S-045), the character list and every achievement record are stand-ins for the session, and nothing of them is saved (SV-M39, SV-M40; `SavedVariables/Owner.lua:185-209`). A file from a newer KAF is also run on a stand-in (`SavedVariables/Owner.lua:162-173`).
+  - Per code, the Data Manager, the header's character tooltip, and the Earned By and Most Progress tooltips then list only the logged-in character (`SavedVariables/Owner.lua:101`, `Features/DataManager/Characters.lua:52`, `Gui/AchievementTooltip/BlizzardDefault.lua:56`). Other characters' watches are hidden, and Watch List changes and the login walk's results are not saved.
+  - With a failed conversion, a chat line and a Lua error appear at every login (SV-036; `Krowi_AchievementFilter.lua:87-91`). The file stays wholly in its old shape and is retried at every load. Not verified in game.
+- **Proposed behaviour:** the rebuild converts legacy records best effort, skipping what it cannot read and saying so once, so it never needs to run a session on stand-ins.
+- **Why more intuitive for the player:** other characters never disappear from tooltips and the Data Manager because one entry of the file is odd.
+- **Impact on existing saved data:** best effort would convert the rest of a file whose check fails at once. Entries of an unreadable shape are already dropped today when the conversion passes, and reported in debug mode (`Settings/Conversion.lua:350-361`, `Krowi_AchievementFilter.lua:92-95`).
+- **Risk:** in a file that fails the round-trip check, the entries that cause the difference would be lost instead of kept for a fixed version.
 
 ## Plugins and skins
 
@@ -651,4 +665,4 @@ Every source candidate is player-facing, so none is dropped (see the end). Entry
 
 ## Dropped candidates
 
-None. All 77 candidates describe something the player sees, sets or loses, so none is code style or internal only. Three are kept as borderline, and their "Why" says so: ER-C03 (S-024), TEST-C02 (S-064) and TEST-C03 (S-065).
+None. All 78 candidates describe something the player sees, sets or loses, so none is code style or internal only. Three are kept as borderline, and their "Why" says so: ER-C03 (S-024), TEST-C02 (S-064) and TEST-C03 (S-065). ER-C03 (S-024) is now done in the legacy addon, and is kept as the record of the rule.
