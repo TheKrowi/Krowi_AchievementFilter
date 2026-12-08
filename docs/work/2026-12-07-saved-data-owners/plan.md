@@ -1,5 +1,5 @@
 # Plan: one owner per saved variable, and a leaner saved file
-Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: accepted (stage 1 in progress)
+Brief: [brief.md](brief.md), signed by Krowi, 2026-12-07. Status: stages 1-3 merged ([#514](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/514), [#518](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/518), [#520](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/520)); stage 4, the release, waits on Krowi's go (Krowi, 2026-12-08: "Release later this week")
 
 The agent's working file. Four stages (brief, Rollout), each a PR off `main` merged by the session once its checks pass.
 
@@ -385,6 +385,7 @@ Session review, 2026-12-07: answers 1-7 and 9-12 accepted as proposed (mechanics
 
 ## Follow-ups
 
+Check after: 2026-12-11 | stage 4 | ask Krowi for the release go (`krowi:release`, main checkout); the new string and its 10 translations are on CurseForge since 2026-12-08
 Check after: 2026-12-21 | Done when 13 | the release (stage 4) gate's in-game runs on WoW Forever, once KAF loads there (no 16001 in the `.toc` yet), or noted as not yet: a converted file logs in with no new `Read-GameErrors.ps1` row
 Check after: 2026-12-21 | Done when 13 | Classic Era at the release gate, or noted as not reachable: KAF's file on Era converts and loads with no new row
 Check after: 2026-12-28 | Done when 7 | a week after the release: `Read-GameErrors.ps1` on Retail and Mists, GitHub issues and the CurseForge comments page (from `README.md`) for the conversion's failure line or a conversion error report; none, or each one a work item
