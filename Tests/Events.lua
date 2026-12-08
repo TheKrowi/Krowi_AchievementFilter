@@ -57,6 +57,16 @@ local line1, line2 = addon.EventReminders.Enum.TimeDisplayLine1, addon.EventRemi
 --     open, which walked the months and left the calendar on today's ("month +0, holiday found" for
 --     open-after-restriction); the cache now waits until the calendar closes, as Krowi chose on 2026-12-05
 --     (docs/work/2026-12-05-calendar-month-jump).
+--   LoginPass: the chat lines of the reminders around the login passes, in the story Story, on test events and with
+--     the session put back to before the login passes (the reminder lists empty, neither pass run) and restored after;
+--     the refresh is its reminder step (RemindOnRefresh) with chat-only event-start triggers. Calendar: on the holiday of
+--     the headless calendar model (SKIP in game). ActiveBeforeLogin: a refresh, the active login pass, a refresh with a
+--     second event that started since; UpcomingBeforeLogin: the same for a holiday, with no second one;
+--     UpcomingSwitchedOn: the upcoming login pass with Upcoming Holidays off, then switched on, two refreshes. "<step>
+--     <lines>" per step. Until 2026-12-08 a refresh before the login pass reminded every event, which the login pass
+--     then reminded again ("refresh 1, login 1"), when a side button's window opened within the login delays; a
+--     regression of #520, which moved the lists into memory (docs/work/2026-12-08-event-reminder-lists). Upcoming
+--     Holidays switched on mid-session reminds each holiday once at the next refresh, as Krowi chose on 2026-12-08.
 -- Until 2026-10-21 no Curse Surge event existed, nothing kept scheduler data, and the soup was only shown while its
 -- widget was there, in its zone (the Recorded values of the before-run, verified in game on Retail 12.1.5). The code
 -- review of 2026-10-21 found what the scheduler stories record, and Krowi chose that the soup's Next shows only in the
@@ -133,7 +143,13 @@ events.Scenarios = {
     {Name = "calendar-closed-after-restriction", Kind = "CalendarMonth", Story = "closed-after-restriction",
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
     {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
-        Recorded = "month +0, holiday found", Target = "month +0, holiday found"}
+        Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
+    {Name = "active-refresh-before-login", Kind = "LoginPass", Story = "ActiveBeforeLogin",
+        Recorded = "refresh 0, login 1, refresh after 1", Target = "refresh 0, login 1, refresh after 1"},
+    {Name = "upcoming-refresh-before-login", Kind = "LoginPass", Story = "UpcomingBeforeLogin", Calendar = true,
+        Recorded = "refresh 0, login 1, refresh after 0", Target = "refresh 0, login 1, refresh after 0"},
+    {Name = "upcoming-switched-on-mid-session", Kind = "LoginPass", Story = "UpcomingSwitchedOn", Calendar = true,
+        Recorded = "refresh after switching on 1, again 0", Target = "refresh after switching on 1, again 0"}
 }
 -- RetailOnly: the Curse Surges and the soup are DataAddons/Retail events, and the POI scenarios read the world event
 -- toggles, which Classic does not have; FeastTimes runs on every client
@@ -557,6 +573,128 @@ local function DescribeChatPasses(scenario, observations)
     return ("headers %d, lines %d"):format(headers, lines) .. (lineFirst and ", a line before its header" or "")
 end
 
+-- [[ The login passes and the refresh around them ]] --
+
+local eventStartTriggers = {"popUps.onEventStart", "chatMessages.onEventStart", "popUps.onEventStartUpcoming", "chatMessages.onEventStartUpcoming"}
+local upcomingSwitch = "eventReminders.upcomingCalendarEvents.enabled"
+
+-- The session as before the login passes: the four reminder lists empty and neither pass run; the event-start triggers
+-- chat only and the chat lines counted. Returns what Restore puts back.
+local function BeforeLoginPasses(alertSystem, counter)
+    local saved = {Lists = {}, Marks = {}, Triggers = {}, Print = alertSystem.Print, Switch = addon.Settings.Get(upcomingSwitch)}
+    for key, list in next, alertSystem.Shown do
+        local copy = {}
+        for id, value in next, list do
+            copy[id] = value
+        end
+        saved.Lists[key] = copy
+        wipe(list)
+    end
+    for kind, ran in next, alertSystem.LoginPassRan do
+        saved.Marks[kind] = ran
+        alertSystem.LoginPassRan[kind] = false
+    end
+    for _, key in ipairs(eventStartTriggers) do
+        saved.Triggers[key] = alertSystem.Triggers[key]
+        alertSystem.Triggers[key] = key:find("^popUps") and popUpsOff or chatMessagesOn
+    end
+    alertSystem.Print = function(first)
+        if first == "    -" then
+            counter.Lines = counter.Lines + 1
+        end
+    end
+    return saved
+end
+
+local function RestoreSession(alertSystem, saved)
+    for key, list in next, alertSystem.Shown do
+        wipe(list)
+        for id, value in next, saved.Lists[key] do
+            list[id] = value
+        end
+    end
+    for kind, ran in next, saved.Marks do
+        alertSystem.LoginPassRan[kind] = ran
+    end
+    for key, trigger in next, saved.Triggers do
+        alertSystem.Triggers[key] = trigger
+    end
+    alertSystem.Print = saved.Print
+    addon.Settings.Set(upcomingSwitch, saved.Switch)
+end
+
+local loginStories = {}
+
+-- Each step's chat lines, as "<step> <lines>"
+local function Steps(counter, steps)
+    local parts = {}
+    for _, step in ipairs(steps) do
+        local before = counter.Lines
+        step[2]()
+        tinsert(parts, ("%s %d"):format(step[1], counter.Lines - before))
+    end
+    return table.concat(parts, ", ")
+end
+
+function loginStories.ActiveBeforeLogin(alertSystem, counter, now)
+    local first = {Id = "kaftest-login-1", Name = "Test", EventDetails = {Name = "Test", EndTime = now + 600}}
+    local second = {Id = "kaftest-login-2", Name = "Test", EventDetails = {Name = "Test", EndTime = now + 900}}
+    return Steps(counter, {
+        {"refresh", function() alertSystem:RemindOnRefresh(now, {first}, {}) end},
+        {"login", function() alertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOff, chatMessagesOn, {first}) end},
+        {"refresh after", function() alertSystem:RemindOnRefresh(now, {first, second}, {}) end}
+    })
+end
+
+function loginStories.UpcomingBeforeLogin(alertSystem, counter, now, holiday)
+    addon.Settings.Set(upcomingSwitch, true)
+    return Steps(counter, {
+        {"refresh", function() alertSystem:RemindOnRefresh(now, {}, {holiday}) end},
+        {"login", function() alertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsOff, chatMessagesOn, {holiday}) end},
+        {"refresh after", function() alertSystem:RemindOnRefresh(now, {}, {holiday}) end}
+    })
+end
+
+function loginStories.UpcomingSwitchedOn(alertSystem, counter, now, holiday)
+    addon.Settings.Set(upcomingSwitch, false)
+    alertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsOff, chatMessagesOn, {holiday})
+    addon.Settings.Set(upcomingSwitch, true)
+    return Steps(counter, {
+        {"refresh after switching on", function() alertSystem:RemindOnRefresh(now, {}, {holiday}) end},
+        {"again", function() alertSystem:RemindOnRefresh(now, {}, {holiday}) end}
+    })
+end
+
+-- In game the login passes ran long before: the story runs on the session put back to before them, and the player's
+-- lists, marks, triggers and switch come back after it, also when it raised. The real active login pass starts the
+-- refresh ticker, which a normal login has already started unless every login reminder is off.
+local function TellLoginStory(env, scenario, observations)
+    local alertSystem = addon.Gui.EventReminderAlertSystem
+    local calendar = scenario.Calendar and env.Calendar
+    if calendar then
+        calendar.Install()
+    end
+    local counter = {Lines = 0}
+    local saved = BeforeLoginPasses(alertSystem, counter)
+    local ran, got = pcall(function()
+        local holiday
+        if calendar then
+            calendar.Fresh()
+            holiday = {Id = calendar.HolidayId, Name = "Test"}
+        end
+        return loginStories[scenario.Story](alertSystem, counter, GetServerTime(), holiday)
+    end)
+    RestoreSession(alertSystem, saved)
+    if calendar then
+        calendar.Remove()
+    end
+    if not ran then
+        tinsert(observations, scenario.Name .. " " .. DescribeError(got))
+        return "error"
+    end
+    return got
+end
+
 local poiTestId, poiTestMap = 999999, 1
 
 -- env.SetPoi(id, mapId, secondsLeft) puts the POI on the map in the model, SetPoi(id) takes it off
@@ -651,6 +789,12 @@ local function RunScenario(env, scenario, observations)
             blocked = "needs a model of Blizzard's calendar: test code never opens it, and the game's C_Calendar cannot be swapped for a model; the headless run has one"
         else
             got = TellCalendarStory(env, scenario, observations)
+        end
+    elseif scenario.Kind == "LoginPass" then
+        if scenario.Calendar and not env.Calendar then
+            blocked = "needs a holiday from a model of Blizzard's calendar, which the game's C_Calendar cannot be swapped for; the headless run has one"
+        else
+            got = TellLoginStory(env, scenario, observations)
         end
     else
         blocked = "unknown kind " .. tostring(scenario.Kind)

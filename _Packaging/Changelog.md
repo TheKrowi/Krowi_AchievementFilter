@@ -56,6 +56,7 @@ All notable changes to this project will be documented in this file.
 - Points, Uncategorized, saved progress and Required for stay complete when one achievement gives an error at login
 - A feature that gives an error at login now stays off completely, and its help page asks you to report it
 - The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
+- Event reminders no longer remind you of the same event twice when you open the achievement window or the world map right after logging in
 
 ## 107.1 - 2026-12-04
 ### Added

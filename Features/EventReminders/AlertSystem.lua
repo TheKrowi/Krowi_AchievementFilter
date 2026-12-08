@@ -12,6 +12,11 @@ local shown = {
 }
 eventReminderAlertSystem.Shown = shown -- the events suite's chat passes clear their test events from it
 
+-- Whether each kind's login pass (ShowActiveEventsOnPlayerEnteringWorld, ShowUpcomingCalendarEventsOnPlayerEnteringWorld)
+-- ran this session; the events suite's login stories put it back to before the pass and restore it
+local loginPassRan = {Active = false, Upcoming = false}
+eventReminderAlertSystem.LoginPassRan = loginPassRan
+
 -- Where the pop-ups live (issue #188, docs/work/188-event-reminder-popups). They are a queued alert system in an alert
 -- container of the addon's own, the holder, so Blizzard's AlertFrame never holds or calls the addon's code. Position
 -- applies to:
@@ -648,6 +653,21 @@ function eventReminderAlertSystem:ForgetEndedReminders(currentTime)
     ForgetEnded(shown.ActiveEventChatMessagesShown, currentTime)
 end
 
+-- The refresh's "When an event starts" reminders and the clean-up after them; the events suite runs it on its own
+-- events (Tests/Events.lua, the login stories). Without lists, each kind reads its events itself. A kind reminds nothing
+-- until its login pass ran: the side buttons start the refresh as soon as their window shows, and a refresh within the
+-- login delays reminded every running event, which the login pass then reminded again
+-- (docs/work/2026-12-08-event-reminder-lists).
+function eventReminderAlertSystem:RemindOnRefresh(currentTime, activeEvents, upcomingCalendarEvents)
+    if loginPassRan.Active then
+        self:ShowActiveEvents(triggers["popUps.onEventStart"], triggers["chatMessages.onEventStart"], currentTime, activeEvents)
+    end
+    if loginPassRan.Upcoming then
+        self:ShowUpcomingCalendarEvents(triggers["popUps.onEventStartUpcoming"], triggers["chatMessages.onEventStartUpcoming"], currentTime, upcomingCalendarEvents)
+    end
+    self:ForgetEndedReminders(currentTime)
+end
+
 local Refresh
 local function EnsureRefreshTicker(self)
     local interval = GetRefreshInterval()
@@ -685,9 +705,7 @@ function Refresh(self)
     end
 
     local currentTime = GetServerTime() -- the realm's clock, which the events' sources use
-    self:ShowActiveEvents(triggers["popUps.onEventStart"], triggers["chatMessages.onEventStart"], currentTime, refreshedActiveEvents)
-    self:ShowUpcomingCalendarEvents(triggers["popUps.onEventStartUpcoming"], triggers["chatMessages.onEventStartUpcoming"], currentTime, refreshedUpcomingCalendarEvents)
-    self:ForgetEndedReminders(currentTime)
+    self:RemindOnRefresh(currentTime, refreshedActiveEvents, refreshedUpcomingCalendarEvents)
 
     for _, callback in next, refreshCallbacks do
         local ok, err = pcall(callback, currentTime, refreshedActiveEvents, refreshedUpcomingCalendarEvents)
@@ -733,10 +751,13 @@ function eventReminderAlertSystem:UnregisterOnRefresh(key)
     end
 end
 
-function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions)
+-- The login passes, after their delays (EventReminders.lua). Given a list (the events suite's login stories), a pass
+-- reads its events from it instead of the game.
+function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions, activeEvents)
     if not addon.Settings.Get("eventReminders.enabled") then
         return
     end
+    loginPassRan.Active = true -- also when it shows nothing below: the refresh may remind from now on
 
     wipe(shown.ActiveEventPopUpsShown)
     wipe(shown.ActiveEventChatMessagesShown)
@@ -744,27 +765,31 @@ function eventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUpsOp
     local currentTime = GetServerTime()
 
     if popUpsOptions and not TriggerOn(popUpsOptions, "Show") then
-        local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
-        for _, event in next, activeEvents do
+        for _, event in next, activeEvents or addon.EventReminders.EventData.GetActiveEvents(true) do
             shown.ActiveEventPopUpsShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
     if chatMessagesOptions and not TriggerOn(chatMessagesOptions, "Show") then
-        local activeEvents = addon.EventReminders.EventData.GetActiveEvents(true)
-        for _, event in next, activeEvents do
+        for _, event in next, activeEvents or addon.EventReminders.EventData.GetActiveEvents(true) do
             shown.ActiveEventChatMessagesShown[event.Id] = event.EventDetails and event.EventDetails.EndTime or placeholderEpoch
         end
     end
 
-    if not self:ShowActiveEvents(popUpsOptions, chatMessagesOptions, currentTime) then
+    if not self:ShowActiveEvents(popUpsOptions, chatMessagesOptions, currentTime, activeEvents) then
         return
     end
 
     StartRefresh(self, "Alerts")
 end
 
-function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions)
-    if not addon.Settings.Get("eventReminders.enabled") or not addon.Settings.Get("eventReminders.upcomingCalendarEvents.enabled") then
+function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsOptions, chatMessagesOptions, upcomingCalendarEvents)
+    if not addon.Settings.Get("eventReminders.enabled") then
+        return
+    end
+    -- Also with Upcoming Holidays off: switched on later this session, the refresh reminds each holiday once, as Krowi
+    -- chose on 2026-12-08 (docs/work/2026-12-08-event-reminder-lists, Decision 1)
+    loginPassRan.Upcoming = true
+    if not addon.Settings.Get("eventReminders.upcomingCalendarEvents.enabled") then
         return
     end
 
@@ -774,8 +799,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
     local currentTime = GetServerTime()
 
     if popUpsOptions and not TriggerOn(popUpsOptions, "Show") then
-        local upcomingCalendarEvents = addon.EventReminders.EventData.GetUpcomingCalendarEvents()
-        for _, event in next, upcomingCalendarEvents do
+        for _, event in next, upcomingCalendarEvents or addon.EventReminders.EventData.GetUpcomingCalendarEvents() do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
                 shown.UpcomingCalendarEventPopUpsShown[event.Id] = occurrence.StartTime
@@ -783,8 +807,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         end
     end
     if chatMessagesOptions and not TriggerOn(chatMessagesOptions, "Show") then
-        local upcomingCalendarEvents = addon.EventReminders.EventData.GetUpcomingCalendarEvents()
-        for _, event in next, upcomingCalendarEvents do
+        for _, event in next, upcomingCalendarEvents or addon.EventReminders.EventData.GetUpcomingCalendarEvents() do
             local occurrence = addon.EventData.GetNextEventOccurance(event.Id)
             if occurrence and occurrence.StartTime then
                 shown.UpcomingCalendarEventChatMessagesShown[event.Id] = occurrence.StartTime
@@ -792,7 +815,7 @@ function eventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorl
         end
     end
 
-    if not self:ShowUpcomingCalendarEvents(popUpsOptions, chatMessagesOptions, currentTime) then
+    if not self:ShowUpcomingCalendarEvents(popUpsOptions, chatMessagesOptions, currentTime, upcomingCalendarEvents) then
         return
     end
 
