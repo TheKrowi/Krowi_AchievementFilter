@@ -1,5 +1,0 @@
-# The C_X.Y list the fixtures run with: the Check-Repo.c-api format
-C_CVar.SetCVar
-C_Map.GetMapInfo
-C_PtrOnly.Going live-only
-C_PtrOnly.Stays

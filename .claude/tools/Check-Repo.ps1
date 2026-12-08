@@ -26,11 +26,12 @@
       set-cvar         [Error]   no addon file (Tests/ included) sets a CVar: SetCVar, SetCVarBitfield, C_CVar.Set*/Reset*
       c-namespace-write [Error]  no addon file assigns into a C_* table
       blizzard-frames  [Error]   no field written on a Blizzard frame or table, no SetScript or HookScript on one, no
-                                 hooksecurefunc on a Blizzard method or function, unless Check-Repo.blizzard-api lists
+                                 hooksecurefunc on a Blizzard method or function, unless .claude/blizzard-api.allow lists
                                  the case with its reason; an allowlist line matching nothing is an error
-      c-api            [Error]   no addon file reads a C_X.Y Check-Repo.c-api lacks (Update-CApi.ps1, from the
+      c-api            [Error]   no addon file reads a C_X.Y the Retail client lacks (the kit's list from the
                                  wow-ui-source live clone); a warning when only a newer PTR lacks it; always tree-wide.
-                                 These four run headless/blizzard-api.lua on the globals rule's luac listing
+                                 These four are the kit's (tools/blizzard-api.lua, tools/BlizzardApi.ps1), run here on
+                                 the globals rule's luac listing; the kit's edit hook runs them on each edited file too
       library-names    [Error]   every library name addon code (and Libs/Libs.lua) passes to LibStub( or
                                  KROWI_LIBMAN:GetLibrary( is one a NewLibrary( call in Libs/ registers; always
                                  tree-wide, because a library rename breaks call sites nobody touched
@@ -563,22 +564,38 @@ if ($luac -and (Test-Path $luac)) {
     Write-Timing 'globals'
 
     # --- set-cvar, c-namespace-write, blizzard-frames, c-api: the addon's reach into Blizzard's code -----------------
-    # headless/blizzard-api.lua follows each function's registers through the listing above (no second compile) and
-    # reports a CVar set, an assignment into a C_ table, a field, SetScript, HookScript or hooksecurefunc on a Blizzard
-    # frame, table or function, and a C_X.Y read Retail no longer has (Check-Repo.c-api, from Update-CApi.ps1). The
-    # existing cases are listed with their reasons in Check-Repo.blizzard-api, so only a new one fails. Tests/ code
-    # counts too: it runs in the player's game. A frame reached through a parameter, upvalue or table is not seen
-    # (docs/work/2026-12-07-blizzard-api-lint). c-api and stale allowlist lines are tree-wide, the rest per file.
-    $apiScript = Join-Path $PSScriptRoot 'headless\blizzard-api.lua'
-    $cApiFile = Join-Path $PSScriptRoot 'Check-Repo.c-api'
-    $apiAllowRel = '.claude/tools/Check-Repo.blizzard-api'
-    if ($KitLua -and (Test-Path $KitLua) -and (Test-Path $apiScript) -and (Test-Path $cApiFile)) {
+    # The kit's tools/blizzard-api.lua follows each function's registers through the listing above (no second compile)
+    # and reports a CVar set, an assignment into a C_ table, a field, SetScript, HookScript or hooksecurefunc on a
+    # Blizzard frame, table or function, and a C_X.Y read Retail no longer has (the kit's list from the wow-ui-source
+    # live clone, tools/BlizzardApi.ps1). The existing cases are listed with their reasons in .claude/blizzard-api.allow,
+    # so only a new one fails. Tests/ code counts too: it runs in the player's game. A frame reached through a
+    # parameter, upvalue or table is not seen (docs/work/2026-12-07-blizzard-api-lint; the kit's copy:
+    # Krowi_ClaudeKit docs/work/2026-12-07-blizzard-api-rules). c-api and stale allowlist lines are tree-wide, the rest
+    # per file. A missing tracker or clone is an error, never a silent skip.
+    $apiScript = Join-Path $KitTools 'blizzard-api.lua'
+    $apiAllowRel = '.claude/blizzard-api.allow'
+    $cApiFile = $null
+    $cApiError = $null
+    try {
+        . (Join-Path $KitTools 'BlizzardApi.ps1')
+        $cApiFile = Get-CApiList
+    }
+    catch { $cApiError = "$_" }
+    if (-not (Test-Path $apiScript)) {
+        Add-Finding 'blizzard-frames' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's Blizzard-API tracker $apiScript is missing, so set-cvar, c-namespace-write, blizzard-frames and c-api did not run"
+    }
+    elseif ($KitLua -and (Test-Path $KitLua)) {
+        if (-not $cApiFile) {
+            # the other three rules still run; the tracker leaves c-api out without a list
+            Add-Finding 'c-api' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's C_X.Y list could not be had, so c-api did not run: $cApiError"
+            $cApiFile = ''
+        }
         # The listing goes in through standard input: written to a 13 MB temp file it cost half a second more
         $psi = [Diagnostics.ProcessStartInfo]::new($KitLua)
         $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
         $psi.WorkingDirectory = $root
         $psi.StandardInputEncoding = [Text.UTF8Encoding]::new($false); $psi.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
-        foreach ($arg in $apiScript, '-', $cApiFile, $apiAllowRel) { $psi.ArgumentList.Add($arg) }
+        foreach ($arg in $apiScript, '-', $cApiFile, $apiAllowRel, '.claude/rules/taint.md', 'all') { $psi.ArgumentList.Add($arg) }
         $proc = [Diagnostics.Process]::Start($psi)
         $outTask = $proc.StandardOutput.ReadToEndAsync()   # drain both pipes so neither blocks
         $errTask = $proc.StandardError.ReadToEndAsync()
@@ -587,7 +604,7 @@ if ($luac -and (Test-Path $luac)) {
         $proc.WaitForExit()
         $apiOut = @($outTask.Result -split "`r?`n" | Where-Object { $_ })
         if ($proc.ExitCode -ne 0) {
-            Add-Finding 'blizzard-frames' 'Error' '.claude/tools/headless/blizzard-api.lua' 1 "the Blizzard-API rules did not run: $($errTask.Result.Trim())"
+            Add-Finding 'blizzard-frames' 'Error' '.claude/tools/Check-Repo.ps1' 1 "the kit's Blizzard-API rules did not run: $($errTask.Result.Trim())"
         }
         # luac skips a whole chunk of files when one of them does not parse, so the allowlist lines of those files would
         # all read as stale: while the lua-syntax rule has an error, stale lines are not reported
@@ -600,9 +617,6 @@ if ($luac -and (Test-Path $luac)) {
             if ($f[0] -ne 'c-api' -and $path -ne $apiAllowRel -and -not $targetSet.ContainsKey($path)) { continue }
             Add-Finding $f[0] $f[1] $path ([int]$f[3]) $f[6]
         }
-    }
-    elseif (-not (Test-Path $cApiFile)) {
-        Add-Finding 'c-api' 'Error' '.claude/tools/Check-Repo.c-api' 1 'missing: run .claude/tools/Update-CApi.ps1'
     }
 }
 Write-Timing 'blizzard-api'
