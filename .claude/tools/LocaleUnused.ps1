@@ -8,6 +8,9 @@
     it starts with a prefix the code builds keys from at run time ($localeRuntimePrefixes below). Shared.lua counts as
     code. A key read only by a test, or only in a comment, is unread: no player sees it.
     A new L[prefix .. x] needs its prefix listed below, or the rule calls its keys unread.
+    Limits, both accepted: every key with a listed prefix counts as read, so an unused plugin text ("ElvUI Skin Foo")
+    is not caught; and a line comment is cut from its "--" even inside a string, so a key quoted after a "--" string on
+    the same line is called unread (a false finding, never a false pass), as in Check-Repo's other rules.
     Origin: docs/work/2026-12-09-locale-unused-texts (Krowi, 2026-12-09: the 139 texts nothing read).
 #>
 
