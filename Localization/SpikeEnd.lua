@@ -34,6 +34,10 @@ frame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingUi)
         probes[#probes + 1] = name
     end
     sort(probes)
+    local all = {} -- every text, before the Missing sample below adds one
+    for key, value in next, addon.L do
+        all[key] = value
+    end
     KrowiAF_LocaleSpike = KrowiAF_LocaleSpike or {}
     tinsert(KrowiAF_LocaleSpike, {
         Variant = spike.Variant,
@@ -54,6 +58,7 @@ frame:SetScript("OnEvent", function(self, event, isInitialLogin, isReloadingUi)
         BetterWardrobe = Sample("Better Wardrobe"),
         SavedDataConversionFailed = Sample("Saved Data Conversion Failed"),
         Missing = tostring(addon.L["No such text in any locale file"]),
+        AllTexts = all,
     })
     C_Timer.After(1, function()
         if KrowiGameInput and KrowiGameInput.Done then
