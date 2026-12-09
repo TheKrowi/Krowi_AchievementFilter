@@ -191,7 +191,4 @@ L["Inscription"] = INSCRIPTION
 L["Timewalking"] = PLAYER_DIFFICULTY_TIMEWALKER
 L["Legacy"] = LFG_LIST_LEGACY
 
-local l = addon.Localization.GetLocale(addon)
-L["Not earned by:"] = l["Not earned by:"]:SetColorRed() .. " %s"
-
-addon.L = addon.Localization.GetLocale(addon)
+L["Not earned by:"] = L["Not earned by:"]:SetColorRed() .. " %s"

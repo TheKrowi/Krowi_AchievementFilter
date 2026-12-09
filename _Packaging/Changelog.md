@@ -26,8 +26,11 @@ All notable changes to this project will be documented in this file.
 - Spanish (Spain) and Spanish (Latin America) are now complete, plugin options and old raid names on Mists included
 - Italian is now complete, plugin options and old raid names on Mists included
 - Korean is now complete, plugin options and old raid names on Mists included
+- Logging in and reloading now load only the English texts and those of your own language, which takes less time
 
 ### Fixed
+- In English, the "Not earned by:" line in the achievement tooltip shows the characters' names again
+- The tooltip line of an achievement you could earn after the end of a patch is now translated
 - On Mists, the PvP and Specials tabs now list the Mists of Pandaria achievements that showed in no category, such as Deepwind Gorge, Silvershard Mines, Temple of Kotmogu and Realm First! Level 90
 - Include all on Excluded no longer reads "Clear all" in Chinese
 - German, French and Russian texts that said something else now read right, such as Paste to Chat, the Warband header color and the week ranges of a season

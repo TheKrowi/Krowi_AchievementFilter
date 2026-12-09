@@ -57,17 +57,9 @@ local categoryName = addon.L["My New Category"]
 
 ---
 
-## Variant Locale Files
+## One File per Language
 
-Some strings live in dedicated variant files rather than the main locale file:
-
-| File | When to use |
-|------|------------|
-| `Localization/enUS.lua` | All general strings (default) |
-| `Localization/enUS.Plugins.lua` | Strings used only in plugin integrations (ElvUI, GW2 UI, etc.) |
-| `Localization/enUS.WrathClassic.lua` | Strings used only on Wrath of the Lich King Classic |
-
-Add new strings to the appropriate file. The same `true`/explicit-value pattern applies. All have the same `AUTOGENTOKEN` marker and `Exported at` line — always add directly below the `Exported at` line.
+Every text of a language is in its one file, `Localization/<lang>.lua`: plugin texts and Classic-only texts too. The game loads only `enUS.lua` and the player's own language's file (`[AllowLoadTextLocale: deDE] Localization\deDE.lua` in the `.toc`), into KAF's own text table (`Localization/Locale.lua`): a text the player's language lacks shows in English, and a key no file has shows as the key itself. The `locale-missing` lint rule fails on a key the code reads that `enUS.lua` lacks.
 
 ---
 

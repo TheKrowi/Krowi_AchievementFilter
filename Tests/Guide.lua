@@ -686,7 +686,7 @@ function gameEnv.IsRetail()
     return addon.Util.IsMainline
 end
 
--- rawget: AceLocale reports a missing key as an error, and the guide strings do not exist until the feature does
+-- rawget: a missing key reads as itself (Localization/Locale.lua), and the guide strings do not exist until the feature does
 function gameEnv.Text(key)
     return rawget(addon.L, key)
 end

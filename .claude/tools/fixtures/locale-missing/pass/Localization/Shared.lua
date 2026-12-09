@@ -1,0 +1,3 @@
+local _, addon = ...
+local L = addon.L
+L["Shared Key"] = SOME_GLOBAL

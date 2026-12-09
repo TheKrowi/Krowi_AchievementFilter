@@ -324,7 +324,6 @@ env.bit = { band = function(a, b)
 end }
 rawset(env, "ACHIEVEMENT_FLAGS_ACCOUNT", accountFlag)
 rawset(env, "ACHIEVEMENT_EARNED_BY", "Earned by: %s")
-if type(addon.L) == "table" then rawset(addon.L, "Not earned by:", "Not earned by: %s") end
 
 local factionName = "Neutral"
 for name, value in next, KrowiAF.Enum.Faction do

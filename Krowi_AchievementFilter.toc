@@ -35,7 +35,19 @@ Api\Files.xml
 
 Plugins\Files.xml
 
-Localization\Files.xml
+Localization\Locale.lua
+Localization\enUS.lua
+[AllowLoadTextLocale: deDE] Localization\deDE.lua
+[AllowLoadTextLocale: frFR] Localization\frFR.lua
+[AllowLoadTextLocale: ptBR] Localization\ptBR.lua
+[AllowLoadTextLocale: ruRU] Localization\ruRU.lua
+[AllowLoadTextLocale: zhCN] Localization\zhCN.lua
+[AllowLoadTextLocale: zhTW] Localization\zhTW.lua
+[AllowLoadTextLocale: esES] Localization\esES.lua
+[AllowLoadTextLocale: esMX] Localization\esMX.lua
+[AllowLoadTextLocale: itIT] Localization\itIT.lua
+[AllowLoadTextLocale: koKR] Localization\koKR.lua
+Localization\Shared.lua
 
 Krowi_AchievementFilter.lua
 Globals.lua
