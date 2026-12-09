@@ -1,6 +1,6 @@
 # Brief: the 139 texts nothing reads leave every locale file
 Asked by Krowi (maintainer), 2026-12-09, after the locale spike's findings ([plan.md on spike/2026-12-09-locale-toc](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/spike/2026-12-09-locale-toc/docs/work/2026-12-09-locale-toc/plan.md), "Next idea"): "briefs for: 1 file per language, 139 unused texts". Source: idea; the [docs/backlog.md](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/backlog.md) entry "140 locale keys nothing reads" from the [translation sweep](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-06-translation-sweep/brief.md).
-Status: signed (Krowi, 2026-12-09: "Signed")
+Status: done (2026-12-09; signed by Krowi, 2026-12-09: "Signed")
 
 ## What you want and why
 

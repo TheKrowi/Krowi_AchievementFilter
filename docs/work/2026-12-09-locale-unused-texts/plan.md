@@ -1,5 +1,5 @@
 # Plan: the 139 texts nothing reads leave every locale file
-Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: stay on CurseForge; D2 A: Export to CSV gets its description). Status: accepted
+Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: stay on CurseForge; D2 A: Export to CSV gets its description). Status: done
 
 ## Files that change
 
@@ -38,4 +38,4 @@ Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: stay on CurseForge; D2 A: 
 
 ## Follow-ups
 
-- Check after: 2026-12-09 | Done when 5 | the CurseForge delete and export from `main`, and the report after it.
+- Check after: 2026-12-09 | Done when 5 | the CurseForge delete and export from `main`, and the report after it | proven 2026-12-09 from `main` at 1e988edf (#525 merged): the report listed exactly the 141 keys of `keys.md` on CurseForge only, holding 840 translations, and `Export to CSV Desc` to change with one translation to send per language; `-Export` sent it ("CurseForge now has every enUS phrase", "CurseForge has them all" in all ten languages); `-Export -Delete` of the 140 base keys ("140 deleted"), then `-Namespace Plugins` for `Alert System Overwrite Desc` ("1 deleted"). The report after it: nothing to add, change or send, nothing on CurseForge only in any namespace; the files differ from CurseForge only in order, which the next import sorts. `main` deployed to Retail and Mists (the 11 base locale files, now with the reworded Export to CSV description); not reloaded since, as the text is the only change since the in-game run.
