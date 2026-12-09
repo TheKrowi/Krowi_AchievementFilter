@@ -30,7 +30,7 @@ Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D
 ## Risks
 
 - **English clients now take every text `Shared.lua` sets** (AceLocale's English table kept the first value). Checked offline on 2026-12-09 against the game's English strings (`globalstrings`, Retail 12.1.7.71368 and Mists 5.5.4.71317): no English text changes beyond the brief's two. Every text `Shared.lua` sets equals enUS's own or had no enUS line (so it already showed Blizzard's word); `Not Completed` differs ("Not completed"), but on Retail `Shared.lua` already set it, as the Classic file never loaded there, and on Mists it does not set it. (A first run said "World map" changes: a case-insensitive table in the comparing script mixed `World Map` with `World map`; with ordinal keys it does not.) The English Mists recorder run shows it in game.
-- **A plugin's text** now replaces KAF's on English too, as it already did in every other language.
+- **A plugin's text for a key KAF also has** now loses to KAF's on English too, as it already did in every other language: each language file hands the writer to the plugins before its own lines, and AceLocale's English table kept the first value, the new one the last (code review, 2026-12-09). No plugin KAF knows writes such a key.
 - **The prefix condition** (`[AllowLoadTextLocale: deDE] path`): the spike ran it only as a probe; the recorder run proves it on the real files. Every tool that reads the `.toc` drops `[...]` wherever it stands, so the headless loaders and `files-xml` read it.
 - **The count is 118, not 119:** `Alert System Overwrite Desc` left with the unused-texts work.
 
