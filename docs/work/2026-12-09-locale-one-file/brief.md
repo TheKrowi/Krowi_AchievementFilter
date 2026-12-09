@@ -1,6 +1,6 @@
 # Brief: one locale file per language, chosen by the .toc
 Asked by Krowi (maintainer), 2026-12-09: "I want to move away from curseforge i think and have just the files in github versioned. I also want to explore if we can get rid of certain texts and maybe merge files so we don't need 3 files per language", then "briefs for: 1 file per language, 139 unused texts". Source: idea, after the locale spike ([plan.md on spike/2026-12-09-locale-toc](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/spike/2026-12-09-locale-toc/docs/work/2026-12-09-locale-toc/plan.md)).
-Status: signed (Krowi, 2026-12-09: "with typo check added")
+Status: done (2026-12-09; signed by Krowi, 2026-12-09: "with typo check added")
 
 ## What you want and why
 

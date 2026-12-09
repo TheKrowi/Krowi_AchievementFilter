@@ -4,10 +4,6 @@
 files-xml Benchmark.lua                  # dev tool, added to the .toc by hand while benchmarking
 files-xml Api/ApiDocumentation.lua       # documentation only
 locale-missing Api/ApiDocumentation.lua  # documentation only: its examples name made-up categories
-# Kept, loaded by nothing, until their phrases are deleted from CurseForge's two namespaces; the closing PR of
-# docs/work/2026-12-09-locale-one-file removes both files and these two lines
-files-xml Localization/enUS.Plugins.lua
-files-xml Localization/enUS.WrathClassic.lua
 # Krowi_Util's own text table (addon.Util.L), not KAF's
 locale-missing Options/Window/Model.lua Checked
 locale-missing Options/Window/Model.lua Unchecked

@@ -1,5 +1,5 @@
 # Plan: one locale file per language, chosen by the .toc
-Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D2 A: the `.toc` picks the files, KAF's own text table; the typo check added). Status: accepted
+Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D2 A: the `.toc` picks the files, KAF's own text table; the typo check added). Status: done (2026-12-09)
 
 ## Files that change
 
@@ -55,4 +55,4 @@ Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D
 
 ## Follow-ups
 
-- Check after: 2026-12-10 | Done when 7 | the Plugins (54) and WrathClassic (64) namespaces emptied on CurseForge, by Krowi on CurseForge's localization page (the API cannot send an empty upload; Krowi, 2026-12-09: "I'll delete them"); then the closing PR removes `enUS.Plugins.lua`, `enUS.WrathClassic.lua` and their two `Check-Repo.ignore` lines, and the report shows nothing to send, take or delete.
+- Done 2026-12-09: Krowi deleted the Plugins and WrathClassic namespaces on CurseForge's localization page (the API cannot send an empty upload; Krowi: "I'll delete them", then "They're deleted"). The report, run with the two enUS files removed, shows only the Base Namespace: nothing to add, change or delete, no translation to send, take or in conflict; all 11 files "same phrases, other order or layout" (the merge sorted them; the next import puts them in CurseForge's order). The closing PR removes `enUS.Plugins.lua`, `enUS.WrathClassic.lua` and their two `Check-Repo.ignore` lines.
