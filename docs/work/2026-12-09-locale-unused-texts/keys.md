@@ -1,6 +1,6 @@
 # The 139 texts nothing reads
 
-Found 2026-12-09 on `main` 9195aa9e: no code file outside `Localization/` quotes the key (comments do not count), and no key built at run time can produce it (`brief.md`, What you want). Translations held: deDE, frFR, ruRU, zhCN 139 each; zhTW 135; ptBR 91; koKR 38; esES, esMX, itIT none; 820 in all.
+Found 2026-12-09 on `main` 9195aa9e: no code file outside `Localization/` quotes the key, except four quoted only in comments or commented-out code (`Enable Desc`, `Keybindings Desc`, `Show Other Faction Warband as Completed` and its `Desc`), and no key built at run time can produce it (`brief.md`, What you want). In `Libs/`, only Krowi_Util quotes `Loaded` and `Loaded Desc`, from its own table (`addon.Util.L`, `Libs/Krowi_Util/Options/InjectOptions.lua:96`), not KAF's. Translations held: deDE, frFR, ruRU, zhCN 139 each; zhTW 135; ptBR 91; koKR 38; esES, esMX, itIT none; 820 in all.
 
 | Namespace | Key |
 |---|---|
