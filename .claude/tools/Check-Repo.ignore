@@ -3,6 +3,10 @@
 # Files that are intentionally never loaded by the game
 files-xml Benchmark.lua                  # dev tool, added to the .toc by hand while benchmarking
 files-xml Api/ApiDocumentation.lua       # documentation only
+locale-missing Api/ApiDocumentation.lua  # documentation only: its examples name made-up categories
+# Krowi_Util's own text table (addon.Util.L), not KAF's
+locale-missing Options/Window/Model.lua Checked
+locale-missing Options/Window/Model.lua Unchecked
 # The Transmog Sets entry opens Blizzard's journal while the player keeps "Open Collections Journal" on, its default
 # (docs/work/2026-12-06-transmog-sets-taint, decision 1); the setting off prints a link instead
 collections-journal Features/RightClickMenu/TransmogSets.lua OpenTransmogLink

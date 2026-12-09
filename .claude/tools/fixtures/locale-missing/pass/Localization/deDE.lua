@@ -1,0 +1,3 @@
+local _, addon = ...
+local L = addon.NewLocaleWriter()
+L["Only German"] = "Nur Deutsch"

@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["after the end of"] = "- 自以下结束后"
 L["Saved Data Conversion Failed"] = "无法将你的保存数据转换为新格式。你的数据是安全的，并保持原样。请在 CurseForge 或 GitHub 上报告此问题。"
 L["Feature Failed Help"] = "{feature}功能无法启动。请报告此问题，并附上BugSack中的Lua错误。"
 L["Open Collections Journal"] = "打开收藏"

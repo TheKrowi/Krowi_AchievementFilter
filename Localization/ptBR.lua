@@ -7,6 +7,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["after the end of"] = "após o fim de"
 L["Saved Data Conversion Failed"] = "Não foi possível converter seus dados salvos para o novo formato. Seus dados estão seguros e foram mantidos como estavam. Por favor, relate isso no CurseForge ou no GitHub."
 L["(pre-patch)"] = "(pré-patch)"
 L["Abyss Anglers"] = "Pescadores do Abismo"

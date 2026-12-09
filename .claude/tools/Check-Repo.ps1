@@ -55,6 +55,9 @@
       locale-unused    [Error]   every enUS text is read by code: quoted outside comments, Libs/, Tests/ and the
                                  language files, or built from a prefix LocaleUnused.ps1 lists (its fixtures
                                  Test-LocaleUnused.ps1); always tree-wide
+      locale-missing   [Error]   every literal key the code reads (L["..."], addon.L["..."]) has an enUS line or a
+                                 Shared.lua line, so no player sees a raw key (LocaleMissing.ps1, its fixtures
+                                 Test-LocaleMissing.ps1); always on
       event-clock      [Error]   the event reminder and obtainability files (Features/EventReminders/, Data/Event*.lua,
                                  Data/TemporaryObtainable.lua) never call time(): they
                                  judge times by the realm's clock, GetServerTime(), which the sources use
@@ -915,6 +918,16 @@ foreach ($f in @(Get-LocaleUnusedFindings $root 'Localization')) {
 }
 Write-Timing 'locale-unused'
 
+# --- locale-missing: every literal key the code reads has a text ----------------------------------------------------
+# Krowi, 2026-12-09 (docs/work/2026-12-09-locale-one-file, "with typo check added"): a misspelled or never-added key
+# shows as the key itself, in every language, and nothing said so. The rule is in LocaleMissing.ps1, so its fixtures
+# can run it (Test-LocaleMissing.ps1). Always on: removing an enUS line leaves the reading file unchanged.
+. (Join-Path $PSScriptRoot 'LocaleMissing.ps1')
+foreach ($f in @(Get-LocaleMissingFindings $root)) {
+    Add-Finding 'locale-missing' 'Error' $f.Path $f.Line $f.Message
+}
+Write-Timing 'locale-missing'
+
 # --- options-templates: the options window draws Blizzard's Settings look without Blizzard's Settings code --------
 # Blizzard's category list keeps its selection in one file-level variable that every SettingsCategoryListTemplate
 # overwrites on load: one copy made by addon code and every category click in Esc > Options runs tainted, then sets
@@ -1711,7 +1724,7 @@ if (Test-Path $ignoreFile) {
         if ($t -match '^(\S+)\s+(\S+)(?:\s+(\S+))?$') { $ignore += @{ Rule = $Matches[1]; Path = $Matches[2]; Name = $Matches[3] } }
     }
 }
-$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices', 'saved-data', 'saved-data-writes')
+$alwaysOn = @('section-order', 'dup-id', 'client-copy', 'saved-variables', 'lua-syntax', 'globals', 'removed-api', 'deprecated-api', 'library-names', 'util-flags', 'background-jobs', 'luarc', 'data-load', 'unit-tests', 'category-snapshot', 'data-snapshot', 'zone-decisions', 'mapverifier', 'changelog', 'kit', 'feature-boundary', 'feature-texts', 'locale-missing', 'instructions', 'settings-direct', 'settings-keys', 'settings-choices', 'saved-data', 'saved-data-writes')
 $report = $findings | Where-Object {
     $f = $_
     -not ($ignore | Where-Object { ($_.Rule -eq '*' -or $_.Rule -eq $f.Rule) -and $f.Path -like $_.Path -and (-not $_.Name -or $f.Message.Contains("'$($_.Name)'")) })
