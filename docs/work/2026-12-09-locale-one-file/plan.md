@@ -1,0 +1,39 @@
+# Plan: one locale file per language, chosen by the .toc
+Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D2 A: the `.toc` picks the files, KAF's own text table; the typo check added). Status: accepted
+
+## Files that change
+
+- `Localization/<lang>.lua` (11): each takes its `Plugins` and `WrathClassic` texts below the marker, in one list sorted by key, case ignored (CurseForge's order; the next import re-sorts by CurseForge's exact rule). Head: `local L = addon.NewLocaleWriter()`; `enUS.lua` and the ten keep `KrowiAF.PluginsApi:LoadPluginLocalization(L)` as each does today. The base file keeps its path and its `Exported at` line, so the sync's baseline still holds.
+- `Localization/Locale.lua` (new): `addon.L`, a table whose missing key reads as itself, and `addon.NewLocaleWriter()`, which writes into it, `true` as the key. No language is named: the `.toc` loads only the right files.
+- `Localization/Shared.lua`: the two AceLocale lines out; `L["Not earned by:"] = L["Not earned by:"]:SetColorRed() .. " %s"`.
+- `Localization/Files.xml` and the 20 translated `Plugins` and `WrathClassic` files: removed.
+- `Localization/enUS.Plugins.lua`, `enUS.WrathClassic.lua`: kept until the CurseForge step as a head and the marker with no texts, loaded by nothing, so `Sync-Localization.ps1` still sees the two namespaces and `-Export -Delete` empties them from `main` (it finds a namespace only through its enUS file). Removed by the closing PR. `Check-Repo.ignore` lists them for `files-xml` until then.
+- `Krowi_AchievementFilter.toc`: `Localization\Files.xml` becomes `Locale.lua`, `enUS.lua`, `[AllowLoadTextLocale: <lang>] Localization\<lang>.lua` for the ten, then `Shared.lua`, in the order `Files.xml` had.
+- `Libs/Libs.lua`: `InitLocalization` and `SilentLocalization` out (only `Localization` came from them; nothing else in `Libs/` reads KAF's).
+- `.claude/tools/LocaleMissing.ps1` (new), `Test-LocaleMissing.ps1`, `fixtures/locale-missing/{pass,fail}`: the `locale-missing` rule. A literal key KAF's code reads (`L["..."]`, `addon.L["..."]`, either quote), in the files `locale-unused` reads, with comments removed the same way, that no `enUS*.lua` line and no `L["..."] =` in `Shared.lua` defines. One finding per read, named by its key so `Check-Repo.ignore` can except one key.
+- `.claude/tools/Check-Repo.ps1`: the rule and its help line. `Check-Repo.ignore`: `Api/ApiDocumentation.lua` (never loaded; its examples name made-up categories) and `Options/Window/Model.lua` `Checked`, `Unchecked` (Krowi_Util's table, `addon.Util.L`).
+- `.claude/tools/Check-Repo.locale-skip`: the 40 dungeon names move from `WrathClassic` to the base namespace.
+- `.claude/tools/headless/options-env.lua`, `run-tests.lua`: `Locale.lua` loads with `enUS.lua` (the spike's change); the English globals `Shared.lua` now really puts over enUS (`ACHIEVEMENTS`, `CATEGORIES`, `WORLDMAP_BUTTON`) in the stand-in client.
+- `Localization/*.lua`: `after the end of` added in all 11 (the rule's one real finding: `Data/TemporaryObtainable.lua` reads it, no file has it).
+- Docs: `.claude/rules/localization.md`, `.claude/tools/README.md`, `docs/how-to/update-localization.md`, `CONTRIBUTING.md`, `docs/architecture.md` (load order), `_Packaging/Changelog.md`.
+
+## Order of work
+
+1. `locale-missing` and its test first, on the tree as it is: exactly the 7 reads of the sizing run (2026-12-09), then the exceptions, then `after the end of` in every language: no finding.
+2. The merge by a script that moves whole statements: per language, the keys and values of the three old files (read with Lua 5.1) equal those of the new one; no key twice.
+3. `Locale.lua`, the heads, `Shared.lua`, the `.toc`, `Libs/Libs.lua`, the removals; the tools and the docs.
+4. Checks: `Check-Repo.ps1` (whole tree), Lua 5.1 syntax of every file, headless `load-data.lua` Both, `run-tests.lua` `options`, `help`, `guide` and every suite that loads the locale files, on Retail and Classic.
+5. The recorder build (the spike's `Spike.lua`/`SpikeEnd.lua`, not committed): German Retail and English Mists, `main` then the branch; the text lists compared offline; then the branch without it, `/reload`, `Read-GameErrors.ps1`.
+6. A read-only `Sync-Localization.ps1` report from the branch: Base has exactly the 118 to add, translations to send per language, no conflict.
+7. `/code-review`, the PR, the merge; then from `main`: `-Export` (the 118 into Base), `-Export -Delete -Namespace Plugins` (54) and `-Namespace WrathClassic` (64), the report; the closing PR removes the two empty enUS files.
+
+## Risks
+
+- **English clients now take every text `Shared.lua` sets** (AceLocale's English table kept the first value). Checked offline on 2026-12-09 against the game's English strings (`globalstrings`, Retail 12.1.7.71368 and Mists 5.5.4.71317): the only text that changes beyond the brief's two is "World map", which becomes Blizzard's "World Map" on both. Every other one equals enUS's own or had no enUS line (so it already showed Blizzard's word). The English Mists recorder run shows it in game.
+- **A plugin's text** now replaces KAF's on English too, as it already did in every other language.
+- **The prefix condition** (`[AllowLoadTextLocale: deDE] path`): the spike ran it only as a probe; the recorder run proves it on the real files. Every tool that reads the `.toc` drops `[...]` wherever it stands, so the headless loaders and `files-xml` read it.
+- **The count is 118, not 119:** `Alert System Overwrite Desc` left with the unused-texts work.
+
+## Proof
+
+## Follow-ups
