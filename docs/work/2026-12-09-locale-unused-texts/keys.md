@@ -2,6 +2,8 @@
 
 Found 2026-12-09 on `main` 9195aa9e: no code file outside `Localization/` quotes the key, except four quoted only in comments or commented-out code (`Enable Desc`, `Keybindings Desc`, `Show Other Faction Warband as Completed` and its `Desc`), and no key built at run time can produce it (`brief.md`, What you want). In `Libs/`, only Krowi_Util quotes `Loaded` and `Loaded Desc`, from its own table (`addon.Util.L`, `Libs/Krowi_Util/Options/InjectOptions.lua:96`), not KAF's. Translations held: deDE, frFR, ruRU, zhCN 139 each; zhTW 135; ptBR 91; koKR 38; esES, esMX, itIT none; 820 in all.
 
+**Added (Krowi, 2026-12-09: "Yes, remove them"):** `Left` and `Right`, marked "(added)" below, which the `locale-unused` rule found on the same `main`. They were quoted only as XML `parentKey`s (`Gui/WindowFrames/AchievementButton/AchievementButton.xml:214`, `:221`), which the first count took for readers. Every one of the ten languages translated both: 20 translations. With them the list holds 141 keys (140 base, 1 Plugins) and 840 translations.
+
 | Namespace | Key |
 |---|---|
 | base | `Academy Ascent` |
@@ -74,6 +76,7 @@ Found 2026-12-09 on `main` 9195aa9e: no code file outside `Localization/` quotes
 | base | `Highmountain` |
 | base | `Iskaara Flyover` |
 | base | `Keybindings Desc` |
+| base | `Left` (added) |
 | base | `Loaded` |
 | base | `Loaded Desc` |
 | base | `Maruukai Dash` |
@@ -89,6 +92,7 @@ Found 2026-12-09 on `main` 9195aa9e: no code file outside `Localization/` quotes
 | base | `Ravine River Run` |
 | base | `Recruit-a-Friend` |
 | base | `Refresh Events` |
+| base | `Right` (added) |
 | base | `River Rapids Route` |
 | base | `Ruby Lifeshrine Loop` |
 | base | `Searing Gorge` |

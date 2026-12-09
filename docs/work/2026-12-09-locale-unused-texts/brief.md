@@ -86,7 +86,7 @@ On CurseForge the 139 hold translations too: deDE, frFR, ruRU and zhCN all 139, 
 - **D1, D2**, then the signature.
 - Step 1 only on a conflict or an unexpected translation to send; step 5 only if the report shows a key other than the 139 on CurseForge only, or a translation to take for one of them.
 
-The signature covers: the branch and its pushes, the PR and its merge, the deploy and `/reload` on Retail and Mists, with D1 A step 1's import, and with D1 B step 5's `Sync-Localization.ps1 -Export` and `-Export -Delete` of exactly the 139 keys in [keys.md](keys.md) with their translations on CurseForge (820 in the repo's files).
+The signature covers: the branch and its pushes, the PR and its merge, the deploy and `/reload` on Retail and Mists, with D1 A step 1's import, and with D1 B step 5's `Sync-Localization.ps1 -Export` and `-Export -Delete` of exactly the 139 keys in [keys.md](keys.md) with their translations on CurseForge (820 in the repo's files). Amended before the merge (Krowi, 2026-12-09: "Yes, remove them"): `Left` and `Right`, found by the `locale-unused` rule, join the list, which then holds 141 keys and 840 translations.
 
 ## Out of scope
 
