@@ -216,6 +216,8 @@ local function New(root, client, opts)
     env.CallErrorHandler = function(e) Fail("errorhandler", e) end -- Krowi_Options 2 refreshes each row in xpcall with it
     env.seterrorhandler = function() end
     env.GetLocale = function() return "enUS" end
+    -- Blizzard's words that Localization/Shared.lua puts over enUS.lua's own, as the English client has them
+    env.ACHIEVEMENTS, env.CATEGORIES, env.WORLDMAP_BUTTON = "Achievements", "Categories", "World Map"
     env.UnitName = function() return "Player" end
     env.GetRealmName = function() return "Realm" end
     env.GetNormalizedRealmName = function() return "Realm" end
@@ -357,7 +359,7 @@ local function New(root, client, opts)
         for _, p in ipairs(skip) do if rel:match(p) then return true end end
         if rel:match("Localization/") then
             local base = rel:match("([^/]+)%.lua$")
-            return not (base:match("^enUS") or base == "Shared")
+            return not (base:match("^enUS") or base == "Shared" or base == "Locale")
         end
         return false
     end
