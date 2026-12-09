@@ -34,7 +34,7 @@ On CurseForge the 139 hold translations too: deDE, frFR, ruRU and zhCN all 139, 
 - **A (recommended): yes, GitHub only.** Players notice nothing. This work runs one last report and import first, so no translation made on CurseForge is lost (in October a ruRU translator sent 31 there; the imports since the AI translation pass brought none). From then on KAF's files are the only source: a text is added and translated in all eleven files by the change that needs it, as the `feature-texts` and `locale-complete` rules already demand, and translators send a pull request or an issue. Nothing is deleted on CurseForge, so going back stays possible. The one-file work removes the marker, changes the docs and the kit; a note on the CurseForge project pointing to GitHub is an optional click of yours.
 - **B: stay.** This work deletes the 139 keys on CurseForge after the merge (irreversible there; the repo keeps the translations). The one-file work then moves the 119 Plugins and WrathClassic phrases into CurseForge's Base namespace and deletes them from their two namespaces; every later work item keeps its export step.
 - Without a decision: B, today's route.
-- Answer: —
+- Answer: **B** (Krowi, 2026-12-09: "D1 B: stay"). Step 1 does not run; step 5 does.
 
 **D2. Does Export to CSV get its description in this work?**
 - **A (recommended): yes.** The Debug page's Export to CSV tooltip says what the button does, in every language; one English line and ten translations, a changelog line under Fixed. It touches the same files, and the key would otherwise stay the one skip-list exception nobody owns.
