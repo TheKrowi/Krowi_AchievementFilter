@@ -38,6 +38,7 @@ All notable changes to this project will be documented in this file.
 - Switching tabs in the Character or Friends window no longer resizes the achievement window on Titan Reforged
 - The Data Manager's list keeps its sort and no longer shows a character after it is deleted
 - The character you are logged in with can no longer be deleted in the Data Manager
+- The Export to CSV button on the Debug page now says what it does, instead of "Export to CSV Desc"
 - Blizzard's calendar no longer jumps back to the current month when you leave an instance with it open
 - Time Limited no longer misses the current holiday's achievements after logging in inside an instance
 - Required for no longer stays missing from an achievement's tooltip and right-click menu until a reload when it was first hovered or right-clicked right after logging in

@@ -18,7 +18,6 @@ L["AchievementsTabFixes"] = "Corrections de l'onglet des Hauts faits"
 L["AchievementsTabFixes Desc"] = "Ce plugin offre quelques corrections pour l'onglet des Hauts faits, que vous pouvez activer ou désactiver ci-dessous."
 L["Add To Right Click Menu"] = "Ajouter au menu clic droit"
 L["Add To Right Click Menu Desc"] = "Ajouter une option au menu clic droit qui vous dirigera vers les tactiques si {iat} possède des données pour cela."
-L["Alert System Overwrite Desc"] = "Les paramètres de localisation ne sont pas actifs lorsque {addon} est activé. Déplacer l'ancre des cadres de Butin / Alertes donnera le même résultat."
 L["At least version is required"] = "La version minimum '{version}' est requise."
 L["Better Wardrobe"] = true
 L["Better Wardrobe Desc"] = "Ce plugin corrige le lien vers la garde-robe qui est rompu par {betterWardrobe}. Il n'y a pas d'options."
