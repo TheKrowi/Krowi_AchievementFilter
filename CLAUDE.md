@@ -85,6 +85,6 @@ Only through `krowi:release`. This repo's facts for it: the release branch is `m
 
 - `.claude/tools/README.md`: every tool and lint rule, the headless pipeline, deploy targets, the data-verification scripts. `Tests/README.md`: each suite, the in-game runner, the matrix.
 - `docs/architecture.md`: load order, root files, directories, file map, data chunk execution, external references. `docs/obtainability.md`, `docs/zone-decisions.md`, `docs/how-to/`.
-- `docs/work/<id>-<slug>/`: one folder per work item. `docs/backlog.md`: follow-ups not yet a work item. `docs/codebase-analysis.md`: known debt, whose priority table carries each item's status (check it before trusting the prose). `docs/harness-roadmap.md`: the tooling's steps.
+- `docs/work/<id>-<slug>/`: one folder per work item. `docs/backlog.md`: follow-ups not yet a work item. `docs/codebase-analysis.md`: known debt, whose priority table carries each item's status (check it before trusting the prose). `docs/rebuild-suggestions.md`: the legacy audit's proposals, each with its status, which a work item updates before it closes. `docs/harness-roadmap.md`: the tooling's steps.
 - `raw/MapVerifier.csv` is the canonical Map Verifier state (`sync-mapverifier`, `mapverifier` rule); `raw/ZoneDataDecisions.md` tracks the highest achievement id analysed for zone coverage.
 - None of `docs/`, `raw/`, `.claude/` or any `.md` file ships: the release zip skips them.
