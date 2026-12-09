@@ -43,3 +43,15 @@ From here on `SpikeEnd.lua` also saves every text, so a run before and after the
 
 - `Sync-Localization.ps1`'s report on these files: its run was refused by auto mode. It reads only below `AUTOGENTOKEN` and keeps the head as it is (`LocaleFiles.ps1`), so the new heads should not matter to it.
 - Mists before the change: only Retail ran variant A.
+
+## Next idea: one file per language, GitHub only (2026-12-09, Krowi)
+
+Krowi wants KAF's texts versioned only on GitHub, without CurseForge, fewer texts, and one file per language instead of three. Findings, offline:
+
+- **Texts nothing reads: 139** of 1424 English ones (`Check-Repo.locale-skip`'s 141 minus two it holds wrongly). 135 are quoted nowhere in code (old event names such as `Assault on Azsuna`, race tracks, `Tutorial`, `FixTabs`; `Alert System Overwrite Desc` in Plugins), and `Enable Desc`, `Keybindings Desc` and `Show Other Faction Warband as Completed` with its `Desc` (only in commented-out code in `Options/Layout.lua`). The keys read at run time (`L[rewardTypeName]`, `L[character.Faction]`, `L[entry.Modifier]`, `L[reason]`, the plugins' `"ElvUI " .. name`, `"EJ_GetInstanceInfo" .. id`) were traced; none of the 139 comes from them.
+- **The skip list holds two keys the code reads:** `Bound Silver` (the reward type's fallback name, `Shared.lua`) and `Export to CSV Desc` (`Options/General.lua:524`). The second's English text is its key (`= true`), so English players see "Export to CSV Desc" as the tooltip.
+- **16 key pairs differ only in case** (`World Map`/`World map`, `Event Reminders`/`Event reminders`, `Tab`/`tab`, ...), all read; the Title Case ones are setting names, the others sit in sentences. Merging a pair needs a look at each place it shows.
+- **The three files per language overlap nowhere:** no key is in more than one of base, Plugins and WrathClassic in any language, so merging them changes no text.
+- **WrathClassic holds 64 texts:** `Completed` and `Not Completed` (Mists lacks `CRITERIA_COMPLETED`; `Shared.lua` sets Blizzard's on Retail and would still win there in one file) and 62 dungeon names the journal gives itself on Mists (the translation sweep checked all 40 it reads). Titan (38002) has the Cata journal in its UI source, but whether its data names those dungeons cannot be checked here.
+- **What CurseForge still brought:** the last three imports (2026-11-09 twice, 2026-12-04) only re-sorted; 2026-10-31 brought 5 new and 26 changed ruRU Plugins translations and 1 zhCN, from a CurseForge translator. What is on CurseForge now and not here is unknown: the report has not run since the sweep.
+- **Leaving CurseForge touches the kit:** `WowAddons.md` (Localization), `WowPlaybook.md` (the standing export permission, step 6) and the guard hook's `AUTOGENTOKEN` check, besides KAF's `.claude/rules/localization.md`, `docs/how-to/update-localization.md`, the `enus-autogen`, `locale-complete` and `feature-texts` lint rules and their fixtures.
