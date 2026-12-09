@@ -40,7 +40,7 @@ On CurseForge the 139 hold translations too: deDE, frFR, ruRU and zhCN all 139, 
 - **A (recommended): yes.** The Debug page's Export to CSV tooltip says what the button does, in every language; one English line and ten translations, a changelog line under Fixed. It touches the same files, and the key would otherwise stay the one skip-list exception nobody owns.
 - **B: no, a later item.** The tooltip keeps showing "Export to CSV Desc"; the key stays on the skip list.
 - Without a decision: B by default.
-- Answer: —
+- Answer: **A** (Krowi, 2026-12-09: "D2 A: yes").
 
 **Decided by the session:**
 - **A lint rule, not a list.** `locale-unused` replaces the skip list's "nothing reads" part, so a text that loses its last reader is caught in the change that removes it. It is harness work: its plan is in `plan.md` before the build (the signature covers it).
