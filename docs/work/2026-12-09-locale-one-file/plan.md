@@ -55,4 +55,4 @@ Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D
 
 ## Follow-ups
 
-- Check after: 2026-12-10 | Done when 7 | the Plugins (54) and WrathClassic (64) namespaces emptied on CurseForge, by the route Krowi picks (the API cannot send an empty upload); then the closing PR removes `enUS.Plugins.lua`, `enUS.WrathClassic.lua` and their two `Check-Repo.ignore` lines, and the report shows nothing to send, take or delete.
+- Check after: 2026-12-10 | Done when 7 | the Plugins (54) and WrathClassic (64) namespaces emptied on CurseForge, by Krowi on CurseForge's localization page (the API cannot send an empty upload; Krowi, 2026-12-09: "I'll delete them"); then the closing PR removes `enUS.Plugins.lua`, `enUS.WrathClassic.lua` and their two `Check-Repo.ignore` lines, and the report shows nothing to send, take or delete.
