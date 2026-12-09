@@ -9,7 +9,6 @@ L["AchievementsTabFixes"] = "成就标签修复"
 L["AchievementsTabFixes Desc"] = "修复成就标签，可在下方切换。"
 L["Add To Right Click Menu"] = "添加到右键菜单"
 L["Add To Right Click Menu Desc"] = "在右键菜单中添加一个选项，如果{iat}有成就相关数据将跳转到战术。"
-L["Alert System Overwrite Desc"] = "{addon}启用时位置设置不生效，移动“拾取/警报”框架锚点将实现相同效果。"
 L["At least version is required"] = [=[至少需要版本“{version}”。
 ]=]
 L["Better Wardrobe"] = true

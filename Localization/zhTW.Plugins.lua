@@ -18,7 +18,6 @@ L["AchievementsTabFixes"] = "成就標籤修復"
 L["AchievementsTabFixes Desc"] = "該插件為成就標籤提供了一些修復，可在下方切換"
 L["Add To Right Click Menu"] = "新增至右鍵選單"
 L["Add To Right Click Menu Desc"] = "在右鍵選單中新增一個選項，如果{iat}有成就相關資料將跳轉至戰術"
-L["Alert System Overwrite Desc"] = "{addon}啟用時位置設定不生效，移動\"拾取/警報\"框架錨點將實現相同效果"
 L["At least version is required"] = "至少需要版本\"{version}\""
 L["Better Wardrobe"] = true
 L["Better Wardrobe Desc"] = [=[該插件為{betterWardrobe}破壞的塑形連結進行了修復
