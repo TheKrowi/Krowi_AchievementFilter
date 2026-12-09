@@ -52,6 +52,9 @@
       locale-complete  [Error]   every enUS text of a namespace has a line in each language's file of that namespace,
                                  except the keys Check-Repo.locale-skip lists (LocaleComplete.ps1, its fixtures
                                  Test-LocaleComplete.ps1); "= true" counts; always tree-wide
+      locale-unused    [Error]   every enUS text is read by code: quoted outside comments, Libs/, Tests/ and the
+                                 language files, or built from a prefix LocaleUnused.ps1 lists (its fixtures
+                                 Test-LocaleUnused.ps1); always tree-wide
       event-clock      [Error]   the event reminder and obtainability files (Features/EventReminders/, Data/Event*.lua,
                                  Data/TemporaryObtainable.lua) never call time(): they
                                  judge times by the realm's clock, GetServerTime(), which the sources use
@@ -900,6 +903,17 @@ foreach ($f in @(Get-LocaleCompleteFindings (Join-Path $root 'Localization') (Jo
     Add-Finding 'locale-complete' 'Error' $f.Path $f.Line $f.Message
 }
 Write-Timing 'locale-complete'
+
+# --- locale-unused: every enUS text is read by some code ------------------------------------------------------------
+# Krowi, 2026-12-09 (docs/work/2026-12-09-locale-unused-texts): texts nobody read were kept and translated for
+# years. A text whose last reader goes is removed in the same change, in every language. The rule is in
+# LocaleUnused.ps1, so its fixtures can run it (Test-LocaleUnused.ps1); it lists the prefixes the code builds keys from.
+# Always tree-wide: removing a reader anywhere leaves its text unread.
+. (Join-Path $PSScriptRoot 'LocaleUnused.ps1')
+foreach ($f in @(Get-LocaleUnusedFindings $root 'Localization')) {
+    Add-Finding 'locale-unused' 'Error' $f.Path $f.Line $f.Message
+}
+Write-Timing 'locale-unused'
 
 # --- options-templates: the options window draws Blizzard's Settings look without Blizzard's Settings code --------
 # Blizzard's category list keeps its selection in one file-level variable that every SettingsCategoryListTemplate

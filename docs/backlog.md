@@ -2,6 +2,11 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the unused texts (2026-12-09, docs/work/2026-12-09-locale-unused-texts)
+
+- **16 text pairs differ only in case**, and both halves are read: `World Map`/`World map`, `Event Reminders`/`Event reminders`, `Reward Preview`/`Reward preview`, `Tab`/`tab` and 12 more (`Localization/enUS.lua`). The Title Case one is mostly a setting name, the other sits in a sentence. Merging a pair means checking every place it shows, in every language.
+- **Texts whose English is a Blizzard global string** could use the global instead, as `Localization/Shared.lua` does for about 100, if it means the same in every language (`WowAddons.md`, Working with Krowi). Not counted yet: needs the GlobalStrings table from the game database.
+
 ## From the load-time benchmark (2026-12-07, the spike `spike/2026-12-07-data-load-bench`, never pushed)
 
 Measured on Retail with `C_AddOnProfiler` on 2026-12-07. On a reload's loading screen KAF's files take 166-182 ms and its saved file 107-116 ms; after login KAF's work takes 416-494 ms of CPU at 8.4 ms a frame. The spike's largest saving, compact progress records (`NotCompleted`), went into docs/work/2026-12-07-saved-data-owners. Krowi put the others here on 2026-12-09, the first one to be looked at before the rest:
@@ -23,11 +28,6 @@ Measured on Retail with `C_AddOnProfiler` on 2026-12-07. On a reload's loading s
 
 - **The retired keys leave players' files**: done in stage 3 of docs/work/2026-12-07-saved-data-owners, whose migration 4 deletes `Characters`, `BrowsingHistory`, the four reminder lists and the Pop Out's two logs (`Settings/Conversion.lua`, `DroppedKeys`).
 - **`TabKeys` keeps the tab names in the language they were first registered in** (`Api/TabDataApi.lua`, `GetIndexOrInsertTab`: only a new tab is added), so the tab priority dropdown may show old names after the game's language changes. Seen while mapping the keys, not checked in game.
-
-## From the translation sweep (2026-12-06, docs/work/2026-12-06-translation-sweep)
-
-- **140 locale keys nothing reads** (139 in the base namespace, `Alert System Overwrite Desc` in Plugins): no code file outside `Localization/` quotes them, and none is built at run time. Most are old event names that the event data now composes from parts (`Community Feast: Active`, `Assault on Azsuna`, `Fated Raids: Castle Nathria (EU)`), and race tracks; also `Tutorial`, `FixTabs`, `Show Date Completed Time` and `for achievement`. The list is in the work folder's `plan.md`. Removing them from enUS deletes them and their translations on CurseForge (`Sync-Localization.ps1 -Export -Delete`, which asks Krowi). Until then the sweep leaves them untranslated, and the `locale-complete` rule skips them.
-- **`Export to CSV Desc` has no English text**: enUS sets it to `true`, so the option's description is its own key in every language. deDE and frFR translated the key ("Als CSV exportieren – Beschreibung"). It needs a real enUS description, then translations.
 
 ## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 

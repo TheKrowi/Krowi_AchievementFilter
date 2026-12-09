@@ -1,0 +1,3 @@
+local _, addon = ...
+local L = addon.L
+print(L['Shared Key'])

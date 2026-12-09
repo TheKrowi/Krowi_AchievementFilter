@@ -18,7 +18,6 @@ L["AchievementsTabFixes"] = "\"Erfolge\" Tab Korrekturen"
 L["AchievementsTabFixes Desc"] = "Dieses Plugin bietet einige Korrekturen für den Tab \"Erfolge\", die unten umgeschaltet werden können."
 L["Add To Right Click Menu"] = "Zum Rechtsklick-Menü hinzufügen "
 L["Add To Right Click Menu Desc"] = "Füge eine Option zum Rechtsklick-Menü hinzu, die dich zur Taktik führt, wenn {iat} Daten für den Erfolg besitzt."
-L["Alert System Overwrite Desc"] = "Die Positionseinstellungen sind nicht aktiv, wenn {addon} aktiviert ist. Das Verschieben des Beute-/Alarm Rahmenankers führt zum gleichen Ergebnis."
 L["At least version is required"] = "Erforderlich ist mindestens die Version '{version}'."
 L["Better Wardrobe"] = true
 L["Better Wardrobe Desc"] = "Dieses Plugin repariert den Link zum Kleiderschrank (Vorlagen), der durch {betterWardrobe} fehlerhaft ist. Es gibt keine Optionen."
