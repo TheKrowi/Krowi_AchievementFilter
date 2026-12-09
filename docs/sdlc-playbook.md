@@ -40,9 +40,10 @@ Each item: a value, `as WowPlaybook.md` where the kit already covers it, or `non
 - **Instruction file, skills, backlog:**
   - instructions: `CLAUDE.md`, the path rules in `.claude/rules/`, `REVIEW.md`;
   - skills and agents: the data skills in `.claude/skills/`, `data-verifier` in `.claude/agents/`, the kit's skills;
-  - backlog: GitHub issues, `docs/backlog.md`, and the known debt in `docs/codebase-analysis.md`.
+  - backlog: GitHub issues, `docs/backlog.md`, and the known debt in `docs/codebase-analysis.md`;
+  - rebuild suggestions: `docs/rebuild-suggestions.md`, the legacy audit's proposals with a status per suggestion (Krowi, 2026-12-09: "keep this file in main and up to date").
 
-  At stage 6 a lesson goes to `CLAUDE.md` only when every task needs it, otherwise to its path rule, a skill, a `Check-Repo` rule or a scenario; a deferred finding goes to `docs/codebase-analysis.md`.
+  At stage 6 a lesson goes to `CLAUDE.md` only when every task needs it, otherwise to its path rule, a skill, a `Check-Repo` rule or a scenario; a deferred finding goes to `docs/codebase-analysis.md`. Before a work item closes, `docs/rebuild-suggestions.md` gets its line: the status and note of each suggestion it did in full or in part, with a **Now in the legacy addon** line where the behaviour changed, or, for a change players see that matches no suggestion, a new item with the next free number, in its topic, with its status.
 
 ## Stricter rules
 
