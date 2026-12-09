@@ -25,8 +25,21 @@ Spike only, never merged (Krowi, 2026-12-09: "Test for kaf alone first. Do not c
 - No English key is set in more than one English file (checked offline), so no other English text changes.
 - The login figure is one load per variant, read from disk right after the client starts; the reloads are the comparable ones.
 
+## German Retail (2026-12-09, Krowi switched the client to deDE)
+
+From here on `SpikeEnd.lua` also saves every text, so a run before and after the change can be compared in full. Variant A ran as the A commit's `.toc` and locale files with that recorder.
+
+| Client | Variant | Login | Reloads | Lua memory during the files | Files that ran |
+|---|---|---|---|---|---|
+| Retail deDE | A: `main` | 17.8 ms | 15.0, 15.1 ms | 4686 KB | all |
+| Retail deDE | B: the spike | 17.1, 3.9 ms | 2.8, 2.9, 2.8, 3.4 ms | 894 KB | enUS, enUS.Plugins, deDE, deDE.Plugins |
+
+- All 1454 texts are the same before and after: none only before, none only after, none different.
+- The English probes did not load on the German client, and the German files did: a condition loads its file only on its own language.
+- "Not earned by:" was already right in German on `main` (`|cffff1919Nicht erzielt durch:|r %s`); only English had the bug.
+- No KAF Lua error.
+
 ## Not checked
 
-- A client in another language loading its own file: both clients here are English. The probes prove that a condition matching the client's language loads and the others do not.
 - `Sync-Localization.ps1`'s report on these files: its run was refused by auto mode. It reads only below `AUTOGENTOKEN` and keeps the head as it is (`LocaleFiles.ps1`), so the new heads should not matter to it.
 - Mists before the change: only Retail ran variant A.
