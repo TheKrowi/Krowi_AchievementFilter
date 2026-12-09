@@ -1,6 +1,6 @@
 # Brief: one locale file per language, chosen by the .toc
 Asked by Krowi (maintainer), 2026-12-09: "I want to move away from curseforge i think and have just the files in github versioned. I also want to explore if we can get rid of certain texts and maybe merge files so we don't need 3 files per language", then "briefs for: 1 file per language, 139 unused texts". Source: idea, after the locale spike ([plan.md on spike/2026-12-09-locale-toc](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/spike/2026-12-09-locale-toc/docs/work/2026-12-09-locale-toc/plan.md)).
-Status: draft
+Status: signed (Krowi, 2026-12-09: "with typo check added")
 
 ## What you want and why
 
@@ -25,7 +25,7 @@ This builds on [the unused-texts brief](https://github.com/TheKrowi/Krowi_Achiev
 3. **Every text is the same as on `main`, with two expected differences:** Retail now also holds the 64 former WrathClassic texts (never read there: `Shared.lua` sets Blizzard's `Completed` and `Not Completed` after the files, and the game names the dungeons), and with D2 A the English "Not earned by:" line has its `%s`. Shown by: the recorder's full text list before and after, on German Retail and English Mists, compared offline; for the other eight languages, the same keys and values before and after, compared offline by a script.
 4. **(D2 A) Loading the texts is faster**: on German Retail the locale files take under 5 ms per `/reload` (15 ms on `main`). Shown by: the recorder.
 5. **No KAF Lua error** on either client after the runs. Shown by: `Read-GameErrors.ps1`.
-6. **The checks know the new layout.** `locale-complete`, `feature-texts` and `locale-unused` read one file per language; a new rule, `locale-order`, fails when a language file's keys are not in enUS's order (with D1 A of the unused-texts brief; with D1 B the imports keep CurseForge's order); each has a test with a failing fixture; `Check-Repo.ps1` is clean. The headless pipeline and the suites `Tests/README.md` names for the locale files are green.
+6. **The checks know the new layout.** `locale-complete`, `feature-texts` and `locale-unused` read one file per language; a new rule, `locale-order`, fails when a language file's keys are not in enUS's order (with D1 A of the unused-texts brief; with D1 B the imports keep CurseForge's order); a new rule, `locale-missing`, fails when KAF's code reads a literal key enUS does not have (added at the signature); each has a test with a failing fixture; `Check-Repo.ps1` is clean. The headless pipeline and the suites `Tests/README.md` names for the locale files are green.
 7. **(Unused-texts D1 A) Nothing in KAF still routes texts through CurseForge:** no `AUTOGENTOKEN` marker or "Exported at" stamp, the `enus-autogen` rule retired, `.claude/rules/localization.md`, `docs/how-to/update-localization.md`, `CONTRIBUTING.md` and the other how-tos say how a text is added and translated here, and how a translator sends one (a pull request or an issue). The kit's PR (Rollout 5) is merged. **(D1 B)** instead: CurseForge's Base namespace holds the 119 former Plugins and WrathClassic phrases with their translations, the two namespaces are empty, and the report shows nothing to send or take.
 8. **Krowi_Util and the other `Libs/` are unchanged** (`git diff main -- Libs` shows only KAF's own `Libs/Libs.lua`).
 9. A changelog line for the English tooltip fix and the faster load.
@@ -35,13 +35,15 @@ This builds on [the unused-texts brief](https://github.com/TheKrowi/Krowi_Achiev
 **D1. Does KAF leave CurseForge's localization project?** Decided once, in the [unused-texts brief's D1](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/feature/2026-12-09-locale-unused-texts/docs/work/2026-12-09-locale-unused-texts/brief.md), which is signed first and runs the last import if KAF leaves. What it means here:
 - **A (leave):** this work removes the `AUTOGENTOKEN` marker and the stamps, retires `enus-autogen`, adds `locale-order`, rewrites the docs, and opens the kit PR: `WowAddons.md`'s Localization line and `WowPlaybook.md`'s standing export permission name only the repos still on CurseForge, and `Sync-Localization.ps1` refuses a checkout whose files have no marker, so nobody runs it on KAF by mistake. Nothing is deleted on CurseForge.
 - **B (stay):** the merged files map to the Base namespace; the 119 Plugins and WrathClassic phrases are exported into it with their translations, then deleted from their two namespaces (`-Export -Delete -Namespace Plugins`, then `WrathClassic`), after the merge. The marker stays and the kit is unchanged.
-- Answer: as the unused-texts brief's D1.
+- Answer: **B** (unused-texts D1, Krowi, 2026-12-09: "D1 B: stay"). The D1 A paths below are not built.
 
 **D2. Does the `.toc` choose the language files, with KAF's own text table instead of AceLocale?**
 - **A (recommended): yes, as the spike did.** Each `/reload` and login spends about 3 ms on texts instead of 15 (German Retail), and English players see the character names on "Not earned by:" again. The same 33 file heads change anyway; doing it with the merge is one change instead of two. Krowi_Util stays as it is: only KAF's `Libs/Libs.lua` stops asking it for AceLocale (`InitLocalization`). The plugin API (`KrowiAF.PluginsApi:LoadPluginLocalization(L)`) still hands plugins a table they write into.
 - **B: merge only, AceLocale stays.** All eleven files still load on every client (about 15 ms per reload); the English tooltip bug stays for its own fix.
 - Without a decision: B.
-- Answer: —
+- Answer: **A** (Krowi, 2026-12-09: "D2A"). Krowi asked whether AceLocale goes completely: no, only for KAF's own texts; Krowi_Util, Krowi_Options and Krowi_PopupDialog keep theirs (Out of scope).
+
+**Added at the signature** (Krowi, 2026-12-09, after asking whether globals as Blizzard's would be better and hearing why not: "with typo check added"): a check that every key the code reads as a literal (`L["..."]`, `addon.L["..."]`) has an enUS line, the reverse of `locale-unused`, for all of KAF's own code; `feature-texts` does this today for feature files only. Done when 6.
 
 **Decided by the session:**
 - **Order inside a file:** one list in enUS's order, which is CurseForge's today (alphabetical, case ignored), with the Plugins and WrathClassic texts merged into it and the few texts added since the last import moved to their place. Every language file follows enUS's order, so a diff between two languages lines up; with D1 A `locale-order` keeps it, with D1 B each import does. No sections: the key names already group (`ElvUI ...`, `Timeline ...`).
