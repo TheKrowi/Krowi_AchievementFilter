@@ -97,8 +97,7 @@ Every issue, feature and fix follows the work-item lifecycle in [`docs/sdlc-play
 
 - All new localization strings go in `Localization/enUS.lua` directly **below** the `-- [[ Exported at ... ]] --` line under the `AUTOGENTOKEN` marker, never above the marker.
 - A string that is added or renamed is updated in every locale file (`deDE.lua`, `frFR.lua`, etc.) the same way, directly below its `Exported at` line: carry an existing translation over to a renamed key, and translate a new one.
-- For plugin-related strings: use `Localization/enUS.Plugins.lua`.
-- For Wrath Classic-specific strings: use `Localization/enUS.WrathClassic.lua`.
+- Each language has one file: plugin and Classic-only strings go in `Localization/<lang>.lua` too.
 - See [`docs/how-to/update-localization.md`](docs/how-to/update-localization.md) for the full guide.
 
 ---

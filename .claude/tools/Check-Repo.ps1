@@ -899,8 +899,8 @@ Write-Timing 'feature-texts'
 # --- locale-complete: every enUS text has a line in every language ------------------------------------------------
 # Krowi, 2026-12-06 (docs/work/2026-12-06-translation-sweep): after the sweep every language has every phrase, so a new
 # or renamed text that skips a language fails here, not only a feature's. The rule is in LocaleComplete.ps1, so its
-# fixtures can run it (Test-LocaleComplete.ps1); keys nothing reads, and WrathClassic's dungeon names the game gives
-# outside Titan, are in Check-Repo.locale-skip. Always tree-wide: a removed line breaks a text nobody touched.
+# fixtures can run it (Test-LocaleComplete.ps1); the dungeon names the game gives outside Titan are in
+# Check-Repo.locale-skip. Always tree-wide: a removed line breaks a text nobody touched.
 . (Join-Path $PSScriptRoot 'LocaleComplete.ps1')
 foreach ($f in @(Get-LocaleCompleteFindings (Join-Path $root 'Localization') (Join-Path $PSScriptRoot 'Check-Repo.locale-skip') 'Localization')) {
     Add-Finding 'locale-complete' 'Error' $f.Path $f.Line $f.Message
