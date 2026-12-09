@@ -36,4 +36,19 @@ Brief: [brief.md](brief.md), signed 2026-12-09 (D1 B: KAF stays on CurseForge; D
 
 ## Proof
 
+- **`locale-missing`** (step 1): on the tree before the merge exactly the 7 reads of the sizing run; with the three `Check-Repo.ignore` lines and `after the end of` in all 11 languages, none. `Test-LocaleMissing.ps1` PASS.
+- **The merge** (step 2): per language, the three old files' statements are the new file's, byte for byte, no key twice (enUS 54 + 64 added to 1166, 1284). A first run lost the 16 case pairs (`Achievement Window`/`Achievement window`): the script's PowerShell hashtable ignored case, and its own proof used the same table. Rerun with ordinal dictionaries, and proven independently in Lua 5.1: the old three files (from the commit before) and the new one write the same keys and values in all 11 languages ("SAME"). No file has a bare LF or CR; Lua 5.1 syntax OK.
+- **Checks** (step 4): `Check-Repo.ps1` whole tree 0 errors (the warnings are other work items'); `Test-LocaleComplete`, `Test-LocaleUnused`, `Test-LocaleMissing` PASS; headless `load-data.lua` Both 0 problems; `run-tests.lua`, every suite, Retail and Classic: no failure, exit 0.
+- **In game, 2026-12-09** (step 5; PC idle 8 h; the kit started each client twice, `main` then the branch, each with the recorder added in the game folder only): both clients turned out English, Retail (12.1.7, 120107) and Mists (5.5.4, 50504).
+
+  | Client | Build | Files that ran | Texts on a `/reload` | Lua memory during the files |
+  |---|---|---|---|---|
+  | Retail | `main` | all 33 | 12.9-13.1 ms | 4569 KB |
+  | Retail | branch | `enUS` | 1.57-1.59 ms | 468 KB |
+  | Mists | `main` | all 33 | 17.0-17.5 ms | 5592 KB |
+  | Mists | branch | `enUS` | 1.79-1.84 ms | 468 KB |
+
+  Every text compared, last `main` record against last branch record. Retail: the 62 dungeon names and `after the end of` are new on the branch (the first never read on Retail, the second this work's), "Not earned by:" gains its `%s` (`|cffff1919Not earned by:|r %s`); nothing else differs. Mists: `after the end of` new, "Not earned by:" the same fix; 24 `EJ_GetInstanceInfo<id>` keys only on `main`, each its own key: AceLocale's silent table stores a missing key it was read with, the new table returns the key without storing it, so the tooltip shows the same. `Read-GameErrors.ps1`: 0 KAF errors on both.
+  Not shown in game: a second language loading. With English clients, the run proves that the prefix condition leaves every other language out (only `enUS` ran); that the matching language's file runs rests on the spike's German Retail run (2026-12-09, the suffix form: enUS and deDE ran) and on Blizzard's Titan `.toc` using the prefix form, and its texts on the offline Lua comparison above.
+
 ## Follow-ups
