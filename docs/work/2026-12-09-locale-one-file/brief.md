@@ -20,23 +20,22 @@ This builds on [the unused-texts brief](https://github.com/TheKrowi/Krowi_Achiev
 
 ## Done when
 
-1. **`Localization/` holds one file per language** (`enUS.lua` and ten more), `Locale.lua` and `Shared.lua`; `Files.xml` and the 22 `Plugins` and `WrathClassic` files are gone, and the `.toc` lists `enUS.lua` and each language file with its `AllowLoadTextLocale` condition. Shown by: the diff.
-2. **Each client runs only English and its own language's file.** Shown by: a temporary recorder build (the spike's `Spike.lua`/`SpikeEnd.lua`, not committed) on German Retail (enUS and deDE ran) and English Mists (enUS only).
-3. **Every text is the same as on `main`, except the English "Not earned by:" line, which now has its `%s`.** Shown by: the recorder's full text list before and after, on German Retail and English Mists, compared offline.
-4. **Loading the texts is faster**: on German Retail the locale files take under 5 ms per `/reload` (15 ms on `main`). Shown by: the recorder.
+1. **`Localization/` holds one file per language** (`enUS.lua` and ten more) and `Shared.lua` (with D2 A also `Locale.lua`); `Files.xml` (D2 A) and the 22 `Plugins` and `WrathClassic` files are gone. With D2 A the `.toc` lists `enUS.lua` and each language file as `[AllowLoadTextLocale: deDE] Localization\deDE.lua`, the form Blizzard's own Titan `.toc` uses (`wow-ui-source\classic_titan\...\Blizzard_FullscreenBrowser.toc:7`). Shown by: the diff.
+2. **(D2 A) Each client runs only English and its own language's file.** Shown by: a temporary recorder build (the spike's `Spike.lua`/`SpikeEnd.lua`, not committed) on German Retail (enUS and deDE ran) and English Mists (enUS only).
+3. **Every text is the same as on `main`, with two expected differences:** Retail now also holds the 64 former WrathClassic texts (never read there: `Shared.lua` sets Blizzard's `Completed` and `Not Completed` after the files, and the game names the dungeons), and with D2 A the English "Not earned by:" line has its `%s`. Shown by: the recorder's full text list before and after, on German Retail and English Mists, compared offline; for the other eight languages, the same keys and values before and after, compared offline by a script.
+4. **(D2 A) Loading the texts is faster**: on German Retail the locale files take under 5 ms per `/reload` (15 ms on `main`). Shown by: the recorder.
 5. **No KAF Lua error** on either client after the runs. Shown by: `Read-GameErrors.ps1`.
-6. **The checks know the new layout.** `locale-complete`, `feature-texts` and `locale-unused` read one file per language; a new rule, `locale-order`, fails when a language file's keys are not in enUS's order; each has a test with a failing fixture; `Check-Repo.ps1` is clean. The headless pipeline and the suites `Tests/README.md` names for the locale files are green.
-7. **(D1 A) Nothing in KAF still routes texts through CurseForge:** no `AUTOGENTOKEN` marker or "Exported at" stamp, the `enus-autogen` rule retired, `.claude/rules/localization.md`, `docs/how-to/update-localization.md`, `CONTRIBUTING.md` and the other how-tos say how a text is added and translated here, and how a translator sends one (a pull request or an issue). The last CurseForge import is committed before the merge (Rollout 2). The kit's PR (Rollout 6) is merged.
+6. **The checks know the new layout.** `locale-complete`, `feature-texts` and `locale-unused` read one file per language; a new rule, `locale-order`, fails when a language file's keys are not in enUS's order (with D1 A of the unused-texts brief; with D1 B the imports keep CurseForge's order); each has a test with a failing fixture; `Check-Repo.ps1` is clean. The headless pipeline and the suites `Tests/README.md` names for the locale files are green.
+7. **(Unused-texts D1 A) Nothing in KAF still routes texts through CurseForge:** no `AUTOGENTOKEN` marker or "Exported at" stamp, the `enus-autogen` rule retired, `.claude/rules/localization.md`, `docs/how-to/update-localization.md`, `CONTRIBUTING.md` and the other how-tos say how a text is added and translated here, and how a translator sends one (a pull request or an issue). The kit's PR (Rollout 5) is merged. **(D1 B)** instead: CurseForge's Base namespace holds the 119 former Plugins and WrathClassic phrases with their translations, the two namespaces are empty, and the report shows nothing to send or take.
 8. **Krowi_Util and the other `Libs/` are unchanged** (`git diff main -- Libs` shows only KAF's own `Libs/Libs.lua`).
 9. A changelog line for the English tooltip fix and the faster load.
 
 ## Decisions
 
-**D1. Does KAF leave CurseForge's localization project?**
-- **A (recommended): yes, GitHub only.** Players notice nothing. Before leaving, one last report and import, so no translation made on CurseForge is lost. Then KAF's files are the only source: the `AUTOGENTOKEN` marker and the stamps go, new texts are added in order in all eleven files by the change that needs them (as the `feature-texts` and `locale-complete` rules already demand), and `krowi:localization` is no longer run for KAF. Costs: a kit PR (`WowAddons.md`'s Localization line and `WowPlaybook.md`'s standing export permission name only the repos still on CurseForge; `Sync-Localization.ps1` refuses a checkout whose files have no marker, so nobody runs it on KAF by mistake); the CurseForge translators (one ruRU translator in October) lose their channel unless they come to GitHub. A note on the CurseForge project pointing to GitHub is a click of yours (Needs you, optional). CurseForge keeps its phrases; nothing is deleted there, so going back stays possible.
-- **B: stay on CurseForge with one namespace.** The merged files map to the Base namespace; the 119 Plugins and WrathClassic phrases are exported into it with their translations and deleted from their namespaces (`-Export -Delete`, twice). The kit stays as it is, and every work item keeps its export step. The marker stays, and imports keep CurseForge's order.
-- Without a decision: the merge cannot map its files; nothing starts.
-- Answer: —
+**D1. Does KAF leave CurseForge's localization project?** Decided once, in the [unused-texts brief's D1](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/feature/2026-12-09-locale-unused-texts/docs/work/2026-12-09-locale-unused-texts/brief.md), which is signed first and runs the last import if KAF leaves. What it means here:
+- **A (leave):** this work removes the `AUTOGENTOKEN` marker and the stamps, retires `enus-autogen`, adds `locale-order`, rewrites the docs, and opens the kit PR: `WowAddons.md`'s Localization line and `WowPlaybook.md`'s standing export permission name only the repos still on CurseForge, and `Sync-Localization.ps1` refuses a checkout whose files have no marker, so nobody runs it on KAF by mistake. Nothing is deleted on CurseForge.
+- **B (stay):** the merged files map to the Base namespace; the 119 Plugins and WrathClassic phrases are exported into it with their translations, then deleted from their two namespaces (`-Export -Delete -Namespace Plugins`, then `WrathClassic`), after the merge. The marker stays and the kit is unchanged.
+- Answer: as the unused-texts brief's D1.
 
 **D2. Does the `.toc` choose the language files, with KAF's own text table instead of AceLocale?**
 - **A (recommended): yes, as the spike did.** Each `/reload` and login spends about 3 ms on texts instead of 15 (German Retail), and English players see the character names on "Not earned by:" again. The same 33 file heads change anyway; doing it with the merge is one change instead of two. Krowi_Util stays as it is: only KAF's `Libs/Libs.lua` stops asking it for AceLocale (`InitLocalization`). The plugin API (`KrowiAF.PluginsApi:LoadPluginLocalization(L)`) still hands plugins a table they write into.
@@ -45,40 +44,41 @@ This builds on [the unused-texts brief](https://github.com/TheKrowi/Krowi_Achiev
 - Answer: —
 
 **Decided by the session:**
-- **Order inside a file:** one list in enUS's order, which is CurseForge's today (alphabetical, case ignored), with the Plugins and WrathClassic texts merged into it and the few texts added since the last import moved to their place. Every language file follows enUS's order; `locale-order` keeps it, so a diff between two languages lines up. No sections: the key names already group (`ElvUI ...`, `Timeline ...`).
-- **The 62 dungeon names stay**, in the language files, under one comment: Titan may need them and cannot be checked here. On Retail and Mists they cost 62 table entries and are never read.
+- **Order inside a file:** one list in enUS's order, which is CurseForge's today (alphabetical, case ignored), with the Plugins and WrathClassic texts merged into it and the few texts added since the last import moved to their place. Every language file follows enUS's order, so a diff between two languages lines up; with D1 A `locale-order` keeps it, with D1 B each import does. No sections: the key names already group (`ElvUI ...`, `Timeline ...`).
+- **The 62 dungeon names stay**, in the language files: Titan may need them and cannot be checked here. On Retail and Mists they cost 62 table entries and are never read.
+- **The prefix form of the condition** (`[AllowLoadTextLocale: zhCN] file`), because Blizzard's own Titan `.toc` uses exactly that form; the spike proved both forms on five other clients.
 - **`Completed` and `Not Completed`** go into every language's file; `Shared.lua` keeps setting Blizzard's strings on Retail after the files.
 - **The spike's probes and recorder stay out of `main`**; the recorder runs only as a temporary build for Done when 2-4.
 - **The checks first:** the rule changes are harness work and are planned in `plan.md` before the build (the signature covers it).
 
 ## Rollout
 
-1. Once the unused-texts work is merged: this branch merged with `main`.
-2. **(D1 A) The last import:** `Sync-Localization.ps1` report, then `-Import -WhatIf` and `-Import`, in its own commit. A conflict or a translation to send stops here and comes back to you.
-3. The merge: eleven files, the `.toc`, `Locale.lua` and the heads (D2 A), `Shared.lua`'s "Not earned by:" line, `Libs/Libs.lua`; `Files.xml` and the 22 files removed.
-4. The checks: `locale-complete`, `feature-texts`, `locale-unused`, the new `locale-order`, the headless loader; `enus-autogen` retired (D1 A); their fixtures and README rows.
-5. The docs: `.claude/rules/localization.md`, the how-tos, `CONTRIBUTING.md`, `docs/architecture.md`'s load order, the changelog line.
-6. **(D1 A) The kit PR** (from a kit worktree, merged by the session): `WowAddons.md`, `WowPlaybook.md`, `Sync-Localization.ps1`'s refusal with its test.
-7. In game: deploy the recorder build, German Retail and English Mists, `main` first, then the branch (Done when 2-5); then the branch without the recorder, `/reload`, `Read-GameErrors.ps1`. The client starts follow the `-State` rule.
-8. `/code-review`, the PR, the merge. Back on `main`: the deploys put `main` back on both clients.
+1. Once the unused-texts work is merged (with D1 A, its last import included): this branch merged with `main`.
+2. The merge: eleven files; with D2 A the `.toc`, `Locale.lua`, the heads, `Shared.lua`'s "Not earned by:" line and `Libs/Libs.lua`, and `Files.xml` removed; the 22 files removed.
+3. The checks: `locale-complete`, `feature-texts`, `locale-unused`, the headless loader; with D1 A the new `locale-order` and `enus-autogen` retired; their fixtures and README rows.
+4. The docs: `.claude/rules/localization.md`, the how-tos, `CONTRIBUTING.md`, `docs/architecture.md`'s load order, the changelog line.
+5. **(D1 A) The kit PR** (from a kit worktree, merged by the session): `WowAddons.md`, `WowPlaybook.md`, `Sync-Localization.ps1`'s refusal with its test.
+6. In game: deploy the recorder build, German Retail and English Mists, `main` first, then the branch (Done when 2-5); then the branch without the recorder, `/reload`, `Read-GameErrors.ps1`. The client starts follow the `-State` rule.
+7. `/code-review`, the PR, the merge. Back on `main`: the deploys put `main` back on both clients.
+8. **(D1 B)** From the updated `main`: `-Export` (the 119 phrases into Base, with their translations), then `-Export -Delete` of those 119 in Plugins and WrathClassic.
 
 ## Undo
 
-- Steps 1-5 and 7-8: revert the merge commit; the 33 files and AceLocale come back.
-- Step 2: the import's commit is a normal commit; reverting it puts the files back as they were.
-- Step 6: revert the kit PR. CurseForge still holds every phrase (D1 A deletes nothing there), so going back to it is the revert plus one export.
+- Steps 1-4 and 6-7: revert the merge commit; the 33 files and AceLocale come back.
+- Step 5: revert the kit PR. With D1 A, CurseForge still holds every phrase, so going back to it is the revert plus one export.
+- Step 8 (D1 B): the deletion in the two namespaces cannot be undone through the API; the phrases and translations stay in Base and in git, and a reverted repo re-exports them.
 
 ## Areas of concern
 
-- Data leaving the machine: only the read of the last report and import (step 2); nothing is sent to CurseForge.
+- Data leaving the machine: with D1 A none (the last import belongs to the unused-texts work); with D1 B the export and delete of step 8.
 - Money, live devices: none.
-- Irreversible: none; CurseForge keeps its data.
+- Irreversible: with D1 A none, CurseForge keeps its data; with D1 B the namespace deletion (Undo).
 - Taint and secret values: none; the files write only KAF's own table, no Blizzard global, no frame.
-- Every client the TOCs claim: Retail and Mists tested in game; Titan (38002) not testable here. The condition syntax was proven on five other clients, not on Titan; if Titan ignores the condition, it loads all eleven files and shows the last one's language. Its zhCN and zhTW files load in the `.toc`'s order, as now.
+- Every client the TOCs claim: Retail and Mists tested in game; Titan (38002) not testable here. Titan's client reads the condition: Blizzard's own Titan files use `[AllowLoadTextLocale: zhCN]` (`Blizzard_FullscreenBrowser.toc:7`) and `AllowLoadGameType` in about 300 lines, so KAF uses the same prefix form.
 - Blizzard API changes: `AllowLoadTextLocale` is a `.toc` feature of the current clients; nothing in the API changes.
 - Other addons on the same frames, plugins and skins: third-party plugins keep `LoadPluginLocalization(L)`; their texts still land in KAF's table.
 - Saved variables and migrations: none (the recorder's saved variable stays out of `main`).
-- Every locale: all eleven files change; Done when 3 shows no text changes in German and English. The other eight are checked offline only: same keys and values before and after the merge, compared by a script.
+- Every locale: all eleven files change; Done when 3 shows no text changes in German and English beyond the two expected. The other eight are checked offline only, by the script.
 - Embedded libraries: none changed; Krowi_Util's, Krowi_Options' and the others' texts keep their AceLocale and their CurseForge projects.
 - Data snapshots and the headless pipeline: the loader reads `enUS.lua` through `Locale.lua`; the snapshots do not hold texts.
 - Background jobs: none.
@@ -87,16 +87,15 @@ This builds on [the unused-texts brief](https://github.com/TheKrowi/Krowi_Achiev
 ### Rules nothing enforces
 
 - A translator's pull request is reviewed like any change; nothing checks a translation's meaning (as today).
-- Titan's handling of the `.toc` condition is assumed from the five clients tested.
+- Titan is not run in game: that it loads only its own language rests on Blizzard's own Titan `.toc` using the same form.
 
 ## Needs you
 
-- **D1, D2**, then the signature.
-- Step 2, only if the last import shows a conflict or a translation to send.
+- **D2** (D1 is the unused-texts brief's), then the signature.
 - Optional, D1 A: a note on [KAF's CurseForge localization page](https://legacy.curseforge.com/wow/addons/krowi-achievement-filter/localization) that translations now go to GitHub (a click of yours; I prepare the text).
-- Client starts in step 7 when `-State` shows input within 5 minutes.
+- Client starts in step 6 when `-State` shows input within 5 minutes.
 
-The signature covers: the branch and its pushes, the last import (D1 A), the kit worktree, its PR and its merge, the deploys and client runs of step 7, the PR and its merge.
+The signature covers: the branch and its pushes, the kit worktree, its PR and its merge (D1 A), the deploys and client runs of step 6, the PR and its merge, and with D1 B step 8's export and the deletion of exactly the 119 Plugins and WrathClassic phrases from those two namespaces.
 
 ## Out of scope
 
