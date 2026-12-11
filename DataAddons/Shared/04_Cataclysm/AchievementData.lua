@@ -179,7 +179,7 @@ KrowiAF.AchievementData["04_00_03_S"] = {
 	Ach(5294), -- Straw That Broke the Camel's Back
 	Ach(5295), -- Sun of a....
 	Ach(5296), -- Faster Than the Speed of Light
-	Ach(5297), -- Umbrage for Umbriss
+	Ach(5297):Obtainable("Before", "Version", {11, 0, 0}), -- Umbrage for Umbriss
 	Ach(5298), -- Don't Need to Break Eggs to Make an Omelet
 	Ach(5300), -- The Only Escape
 	Ach(5301), -- The Boy Who Would be King

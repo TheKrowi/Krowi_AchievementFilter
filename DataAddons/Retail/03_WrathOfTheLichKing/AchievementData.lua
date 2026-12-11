@@ -18,7 +18,7 @@ KrowiAF.AchievementData["03_00_02"] = {
 	Ach(418):PvP(2), -- Merciless Gladiator
 	Ach(419):PvP(3), -- Vengeful Gladiator
 	Ach(420):PvP(4), -- Brutal Gladiator
-	Ach(546), -- Safe Deposit
+	Ach(546):Obtainable("Before", "Version", {11, 2, 0}), -- Safe Deposit
 	Ach(611):IsPvP():FactionSplit(faction.Alliance, 616):Obtainable("Before", "Version", {9, 0, 1}):Obtainable("From", "Date", {2021, 12, 17}), -- Bleeding Bloodhoof
 	Ach(662), -- Collector's Edition: Mini-Diablo
 	Ach(663), -- Collector's Edition: Panda

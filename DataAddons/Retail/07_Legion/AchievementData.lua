@@ -376,8 +376,8 @@ KrowiAF.AchievementData["07_02_00"] = {
 	Ach(11580):Obtainable("Before", "Version", {7, 2, 5}), -- Cutting Edge: Helya
 	Ach(11581):Obtainable("Before", "Version", {7, 2, 5}), -- Ahead of the Curve: Helya
 	Ach(11607), -- They See Me Rolling
-	Ach(11609), -- Power Unbound
-	Ach(11610), -- Power Unleashed
+	Ach(11609):Obtainable("Before", "Version", {8, 0, 1}), -- Power Unbound
+	Ach(11610):Obtainable("Before", "Version", {8, 0, 1}), -- Power Unleashed
 	Ach(11611):Obtainable("Before", "Version", {8, 0, 1}), -- A Challenging Look
 	Ach(11612):Obtainable("Before", "Version", {8, 0, 1}), -- Fighting with Style: Challenging
 	Ach(11628), -- That's So Last Millennium

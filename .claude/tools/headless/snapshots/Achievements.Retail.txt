@@ -238,7 +238,7 @@ ACH 522 | patch=3.0.2
 ACH 523 | patch=3.0.2
 ACH 524 | patch=3.0.2
 ACH 545 | patch=3.0.2
-ACH 546 | patch=3.0.2
+ACH 546 | patch=3.0.2 | obtainable=[From Version 3.0.2 (own patch) .. Before Version 11.2.0]
 ACH 547 | patch=3.0.2
 ACH 556 | patch=3.0.2 | obtainable=[From Version 3.0.2 (own patch) .. Before Version 8.0.1]
 ACH 557 | patch=3.0.2 | obtainable=[From Version 3.0.2 (own patch) .. Before Version 8.0.1]
@@ -1489,7 +1489,7 @@ ACH 5293 | patch=4.0.3
 ACH 5294 | patch=4.0.3
 ACH 5295 | patch=4.0.3
 ACH 5296 | patch=4.0.3
-ACH 5297 | patch=4.0.3
+ACH 5297 | patch=4.0.3 | obtainable=[From Version 4.0.3 (own patch) .. Before Version 11.0.0]
 ACH 5298 | patch=4.0.3
 ACH 5300 | patch=4.0.3
 ACH 5301 | patch=4.0.3
@@ -3675,8 +3675,8 @@ ACH 11579 | patch=7.2.0 | pvp | obtainable=[From PvP Season 20 .. Until PvP Seas
 ACH 11580 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 7.2.5]
 ACH 11581 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 7.2.5]
 ACH 11607 | patch=7.2.0
-ACH 11609 | patch=7.2.0
-ACH 11610 | patch=7.2.0
+ACH 11609 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 8.0.1]
+ACH 11610 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 8.0.1]
 ACH 11611 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 8.0.1]
 ACH 11612 | patch=7.2.0 | obtainable=[From Version 7.2.0 (own patch) .. Before Version 8.0.1]
 ACH 11628 | patch=7.2.0
@@ -5906,7 +5906,7 @@ ACH 17798 | patch=10.1.0 | pvp | obtainable=[From PvP Season 35 .. Until PvP Sea
 ACH 17799 | patch=10.1.0 | reward=Title | pvp | obtainable=[From PvP Season 35 .. Until PvP Season 35]
 ACH 17800 | patch=10.1.0 | pvp | obtainable=[From PvP Season 35 .. Until PvP Season 35]
 ACH 17801 | patch=10.1.0 | reward=Title | pvp | obtainable=[From PvP Season 35 .. Until PvP Season 35]
-ACH 17830 | patch=10.1.0
+ACH 17830 | patch=10.1.0 | obtainable=[From Version 10.1.0 (own patch) .. Before Version 11.0.2]
 ACH 17831 | patch=10.1.0 | reward=Title | pvp | obtainable=[From PvP Season 35 .. Until PvP Season 35]
 ACH 17832 | patch=10.1.0
 ACH 17833 | patch=10.1.0
@@ -5937,8 +5937,8 @@ ACH 17916 | patch=10.1.0
 ACH 17917 | patch=10.1.0
 ACH 17918 | patch=10.1.0
 ACH 17934 | patch=10.1.0 | reward=Pet | preview=PetSpeciesId 3294
-ACH 17977 | patch=10.1.0
-ACH 17978 | patch=10.1.0
+ACH 17977 | patch=10.1.0 | obtainable=[From Version 10.1.0 (own patch) .. Before Version 11.0.2]
+ACH 17978 | patch=10.1.0 | obtainable=[From Version 10.1.0 (own patch) .. Before Version 11.0.2]
 ACH 18027 | patch=10.1.0 | reward=Other | obtainable=[From PvP Season 35 .. Until PvP Season 35] [From PvE Season 10 .. Until PvE Season 10]
 ACH 18100 | patch=10.1.0 | reward=Toy
 ACH 18149 | patch=10.1.0
@@ -15751,7 +15751,7 @@ GUIDE 60973 # 3 Criteria Operator=Any
 achievements           8789
   with a faction       976
   with a reward type   2245
-  temporarily obtain.  2488   (2526 records)
+  temporarily obtain.  2495   (2533 records)
   with a preview       515
   with custom criteria 19
   in an event          991
