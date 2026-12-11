@@ -357,9 +357,9 @@ end
 -- Migration 5 (docs/work/2026-12-09-tabs-every-profile, D1 B): the defaults of the micro button and of the two
 -- Achievements tabs' order now give KAF's tab first, as a new install got it (Api/TabDataApi.lua). Every options profile
 -- made before keeps what it showed: where one holds no value of its own, the old default is written, the micro button on
--- the list's first tab and each Achievements tab at its own place in the saved tab list. Default is always among them,
--- since a character with no profile of its own reads it. A first install has no tab list yet: nothing to keep. Safe to
--- run twice: it only fills what is empty.
+-- the list's first tab and each Achievements tab at its own place in the saved tab list. The profiles are those saved and
+-- those a character is on; a deleted Default stays deleted (a character that falls back to it gets a new profile). A first
+-- install has no tab list yet: nothing to keep. Safe to run twice: it only fills what is empty.
 local function KeepTabDefaults(sv)
     local tabs = type(sv.SavedData) == "table" and sv.SavedData.Tabs
     local options = sv.Settings.Options
@@ -373,7 +373,7 @@ local function KeepTabDefaults(sv)
     local olds = { { "Blizzard_AchievementUI", place.Blizzard_AchievementUI }, { "Krowi_AchievementFilter", place.Krowi_AchievementFilter } }
     if not (olds[1][2] and olds[2][2]) then return 0 end
     if type(options.Profiles) ~= "table" then options.Profiles = {} end
-    local names = { Default = true }
+    local names = {}
     for name in next, options.Profiles do names[name] = true end
     if type(options.ProfileOf) == "table" then
         for _, name in next, options.ProfileOf do

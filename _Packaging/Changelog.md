@@ -29,7 +29,7 @@ All notable changes to this project will be documented in this file.
 - Logging in and reloading now load only the English texts and those of your own language, which takes less time
 
 ### Fixed
-- A new options profile, or one you reset, now starts with the addon's Achievements tab first and on the achievement button of the menu bar, as a new install does; your existing profiles keep what they show
+- A new or reset options profile now starts with the addon's Achievements tab first and on the menu bar's achievement button, as a new install does
 - In English, the "Not earned by:" line in the achievement tooltip shows the characters' names again
 - The tooltip line of an achievement you could earn after the end of a patch is now translated
 - On Mists, the PvP and Specials tabs now list the Mists of Pandaria achievements that showed in no category, such as Deepwind Gorge, Silvershard Mines, Temple of Kotmogu and Realm First! Level 90

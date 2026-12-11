@@ -3,13 +3,15 @@ local thisAddonName, addon = ...
 KrowiAF.TabData = {}
 local savedData = addon.SavedVariables.SavedData
 
--- A registered tab's place in the saved tab list, or nil
+-- A registered tab's place in the saved tab list, or nil; the last match, as GetIndexOrInsertTab and migration 5 take it
 local function TabIndex(addonName, tabName)
+    local index
     for i, tab in next, savedData.Get("Tabs") or {} do
         if tab.AddonName == addonName and tab.Name == tabName then
-            return i
+            index = i
         end
     end
+    return index
 end
 
 -- A new or reset options profile starts as a new install: KAF's Achievements tab first and on the micro button, Blizzard's
