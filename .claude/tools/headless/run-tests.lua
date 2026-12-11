@@ -4483,6 +4483,13 @@ local settingsScenarios = {
     {Name = "first-install-boot",
         Recorded = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=4}',
         Target = 'saved={Account={},Filters={ProfileOf={},Profiles={Default={}}},Options={ProfileOf={},Profiles={Default={["calendar.firstWeekDay"]=1,["tabs.order"]={Blizzard_AchievementUI={Achievements=4},Krowi_AchievementFilter={Achievements=1}},["window.microButtonTab"]=4}}},Version=4}'},
+    -- the micro button's tab and the first tab (docs/work/2026-12-09-tabs-every-profile): a new install's profile, a new
+    -- profile and a reset one all start with KAF's Achievements tab, as the first-run swap gave only the profile that was
+    -- active then
+    {Name = "tabs-new-profile", Recorded = "install: micro=KAF/Achievements first=KAF/Achievements / new: micro=Blizzard/Achievements first=Blizzard/Achievements / reset: micro=Blizzard/Achievements first=Blizzard/Achievements", Target = "install: micro=KAF/Achievements first=KAF/Achievements / new: micro=KAF/Achievements first=KAF/Achievements / reset: micro=KAF/Achievements first=KAF/Achievements"},
+    -- a file from before that change (Version 4) with three options profiles: the one that got the first-run swap, one
+    -- that never touched the tabs and one with the micro button set by hand; each keeps what it showed (D1 B)
+    {Name = "tabs-existing-profiles", Recorded = "Default: micro=KAF/Achievements first=KAF/Achievements / Untouched: micro=Blizzard/Achievements first=Blizzard/Achievements / ByHand: micro=KAF/Expansions first=Blizzard/Achievements", Target = "Default: micro=KAF/Achievements first=KAF/Achievements / Untouched: micro=Blizzard/Achievements first=Blizzard/Achievements / ByHand: micro=KAF/Expansions first=Blizzard/Achievements"},
     -- the rename table (Settings/Renames.lua, generate-renames.lua; docs/work/2026-11-25-settings-store): every path an
     -- option of the old code writes (fixtures/settings-option-paths-<client>.lua), every leaf of the old defaults
     -- (settings-old-defaults-<client>.lua) and every options value of the old file (settings-baseline-<client>.lua)
@@ -4672,6 +4679,22 @@ suites.settings = function(c)
             t = t[key]
         end
         return t
+    end
+    -- The current options profile's micro button tab and first tab (the lowest order), by addon and tab name
+    local function TabState(addon)
+        local s = addon.Settings
+        local tabs = addon.SavedVariables.SavedData.Get("Tabs")
+        local function Name(tab)
+            if not tab then return "none" end
+            return (tab.AddonName == "Blizzard_AchievementUI" and "Blizzard" or "KAF") .. "/" .. tab.Name
+        end
+        local first, firstOrder
+        for addonName in s.Entries("tabs.order") do
+            for tabName, order in s.Entries("tabs.order", addonName) do
+                if not firstOrder or order < firstOrder then first, firstOrder = { AddonName = addonName, Name = tabName }, order end
+            end
+        end
+        return ("micro=%s first=%s"):format(Name(tabs[s.Get("window.microButtonTab")]), Name(first))
     end
     -- The old file (fixtures/settings-baseline-<client>.lua) as a boot reads it, with the mark every file the old code
     -- wrote since 104 holds (the DataIntegrityManager set it at the first load): the fixture writer never ran it, and
@@ -5046,6 +5069,42 @@ suites.settings = function(c)
             local ctx = Boot()
             ctx.Logout()
             return "saved=" .. Compact(rawget(ctx.env, "KrowiAF_Settings"))
+        end,
+        ["tabs-new-profile"] = function()
+            local ctx = Boot()
+            local s = ctx.addon.Settings
+            local install = TabState(ctx.addon)
+            s.SetProfile("options", "TabsNew")
+            local new = TabState(ctx.addon)
+            s.Set("window.microButtonTab", 2)
+            s.ResetProfile("options")
+            local reset = TabState(ctx.addon)
+            s.SetProfile("options", "Default")
+            s.DeleteProfile("options", "TabsNew")
+            return ("install: %s / new: %s / reset: %s"):format(install, new, reset)
+        end,
+        ["tabs-existing-profiles"] = function()
+            local first = Boot()
+            first.Logout()
+            local store, savedData = rawget(first.env, "KrowiAF_Settings"), rawget(first.env, "KrowiAF_SavedData")
+            local index = {}
+            for i, tab in ipairs(savedData.Tabs) do index[tab.AddonName .. "/" .. tab.Name] = i end
+            local blizzard, kaf = index["Blizzard_AchievementUI/Achievements"], index["Krowi_AchievementFilter/Achievements"]
+            store.Version = 4
+            store.Options.Profiles = {
+                Default = { ["tabs.order"] = { Blizzard_AchievementUI = { Achievements = kaf }, Krowi_AchievementFilter = { Achievements = blizzard } },
+                    ["window.microButtonTab"] = kaf },
+                Untouched = {},
+                ByHand = { ["window.microButtonTab"] = index["Krowi_AchievementFilter/Expansions"] },
+            }
+            local again = Boot({ SavedVariables = { KrowiAF_Settings = store, KrowiAF_SavedData = savedData,
+                KrowiAF_Achievements = rawget(first.env, "KrowiAF_Achievements") } })
+            local s, out = again.addon.Settings, {}
+            for _, name in ipairs({ "Default", "Untouched", "ByHand" }) do
+                s.SetProfile("options", name)
+                out[#out + 1] = name .. ": " .. TabState(again.addon)
+            end
+            return table.concat(out, " / ")
         end,
         ["renames-cover"] = function()
             local renames, check = Renames()
@@ -5719,6 +5778,11 @@ local storeScenarios = {
     -- settings untouched after, also when fn errors; whether a setting was read
     {Name = "store-with-defaults", Recorded = "read=true inner=1/9/true/7 after=5/2/false events=0 default=1 error=boom/5 noread=false",
         Target = "read=true inner=1/9/true/7 after=5/2/false events=0 default=1 error=boom/5 noread=false"},
+    -- a value's default set at run time (the micro button's tab, a position in the saved tab list; docs/work/2026-12-09-
+    -- tabs-every-profile): a saved value stays, a profile without one reads the new default, a value equal to the new
+    -- default is not saved and one equal to the old default is
+    {Name = "store-set-default", Recorded = "no SetDefault",
+        Target = 'default=3 second=4 equal=absent old=1 declared=4 saved={Default={["o.x"]=3},Second={["o.x"]=1}}'},
     -- the logout save is a PLAYER_LOGOUT handler on a frame of its own, made at Load
     {Name = "store-logout", Recorded = "frames=0/1 registered=yes saved={[\"o.obj\"]={N=4}}", Target = "frames=0/1 registered=yes saved={[\"o.obj\"]={N=4}}"},
     -- while a failed migration waits for its retry, every key the player sets is recorded (requirement 15), never
@@ -6846,6 +6910,23 @@ suites.store = function(c)
                 table.concat(x, ","), events, changed, filterEvents, settings.CurrentProfile("filters"),
                 tostring(settings.Get("acc.debug")), copyObj, resetObj, profiles,
                 saved.Options.ProfileOf["Other - Realm"] or "Default", deleteActive, deleteMissing, deleteSilent,
+                Compact(saved.Options.Profiles))
+        end,
+        ["store-set-default"] = function()
+            local saved = { Options = { Profiles = { Default = { ["o.x"] = 3 }, Second = {} } } }
+            local s = store.New(root, { Saved = saved, Declarations = { ["o.x"] = { Default = 1 } } })
+            local settings = s.Settings
+            if not settings.SetDefault then return "no SetDefault" end
+            settings.SetDefault("o.x", 4)
+            local default = settings.Get("o.x")
+            settings.SetProfile("options", "Second")
+            local second = settings.Get("o.x")
+            settings.Set("o.x", 4)
+            local equal = saved.Options.Profiles.Second["o.x"] == nil and "absent" or "saved"
+            settings.Set("o.x", 1)
+            s.Logout()
+            return ("default=%s second=%s equal=%s old=%s declared=%s saved=%s"):format(tostring(default), tostring(second),
+                equal, tostring(saved.Options.Profiles.Second["o.x"]), tostring(settings.Declaration("o.x").Default),
                 Compact(saved.Options.Profiles))
         end,
         ["store-profile-list"] = function()

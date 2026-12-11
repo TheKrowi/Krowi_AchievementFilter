@@ -309,8 +309,31 @@ local function ProfileCallsLine()
     return table.concat(out, " ")
 end
 
+-- The tab a new or reset options profile starts with (docs/work/2026-12-09-tabs-every-profile), read from the defaults
+-- only, so no profile is switched in game: the micro button's default tab and the tab with the lowest default order, by
+-- addon and tab name, from the saved tab list of this client
+local function TabDefaultsLine()
+    local settings = addon.Settings
+    local tabs = addon.SavedVariables.SavedData.Get("Tabs")
+    if type(tabs) ~= "table" then return nil, "no tab list" end
+    local function Name(tab)
+        if not tab then return "none" end
+        return (tab.AddonName == "Blizzard_AchievementUI" and "Blizzard" or "KAF") .. "/" .. tostring(tab.Name)
+    end
+    local first, firstOrder
+    for _, tab in ipairs(tabs) do
+        local order = settings.EntryDefault("tabs.order", tab.AddonName, tab.Name)
+        if order and (not firstOrder or order < firstOrder) then first, firstOrder = tab, order end
+    end
+    return ("micro=%s first=%s"):format(Name(tabs[settings.Declaration("window.microButtonTab").Default]), Name(first))
+end
+
 -- Observe: a function returning the line's value, or nil and the reason it could not run
 options.Scenarios = {
+    {Name = "tab-defaults",
+        Observe = TabDefaultsLine,
+        Recorded = "micro=Blizzard/Achievements first=Blizzard/Achievements",
+        Target = "micro=KAF/Achievements first=KAF/Achievements"},
     {Name = "settings-entry",
         Observe = function()
             local stub = addon.Options.Window and addon.Options.Window.StubCategory and "yes" or "no"

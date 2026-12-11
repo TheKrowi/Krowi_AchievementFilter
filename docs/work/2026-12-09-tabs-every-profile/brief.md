@@ -1,6 +1,6 @@
 # Brief: KAF's Achievements tab on every options profile
 Asked by Krowi (maintainer), 2026-12-09, from [rebuild suggestion S-002](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/rebuild-suggestions.md#s-002-the-first-run-tab-swap-and-y-key-for-every-profile) ("S-002 now, S-001 later"). Source: idea.
-Status: draft
+Status: signed (Krowi, 2026-12-11: "Signed")
 
 ## What you want and why
 
