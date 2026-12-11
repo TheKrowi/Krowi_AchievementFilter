@@ -14,8 +14,8 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 
 | Topic | Id | Suggestion | Status | Note |
 |---|---|---|---|---|
-| Window and navigation | [S-001](#s-001-tabs-remembered-by-addon-and-tab-name-and-kept-while-their-addon-is-disabled) | Tabs remembered by addon and tab name, and kept while their addon is disabled | Open |  |
-|  | [S-002](#s-002-the-first-run-tab-swap-and-y-key-for-every-profile) | The first-run tab swap and Y key for every profile | Open |  |
+| Window and navigation | [S-001](#s-001-tabs-remembered-by-addon-and-tab-name-and-kept-while-their-addon-is-disabled) | Tabs remembered by addon and tab name, and kept while their addon is disabled | Open | for the rebuild (Krowi, 2026-12-09: "S-002 now, S-001 later"); today only Blizzard's and KAF's own tabs register, so no tab moves |
+|  | [S-002](#s-002-the-first-run-tab-swap-and-y-key-for-every-profile) | The first-run tab swap and Y key for every profile | Done | the defaults give KAF's tab, existing profiles kept by migration 5 ([work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-09-tabs-every-profile)) |
 |  | [S-003](#s-003-remember-where-the-player-was) | Remember where the player was | Open |  |
 |  | [S-004](#s-004-a-modifier-click-with-no-action-bound-still-selects-the-row) | A modifier click with no action bound still selects the row | Open |  |
 |  | [S-005](#s-005-the-text-window-and-the-floating-tooltip-stay-where-they-were-moved) | The text window and the floating tooltip stay where they were moved | Open |  |
@@ -113,6 +113,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 ### S-002 The first-run tab swap and Y key for every profile
 - **Sources:** SV-C02
 - **Current behaviour:** the swap of KAF's and Blizzard's Achievements tabs, and the micro-button tab, are written into the current options profile only, while the "done" mark is account-wide (M-018; `Gui/Gui.lua:357-371,388-394`). Characters on another profile keep Blizzard's tab on the micro button (default `window.microButtonTab = 1`, `Settings/Declarations.lua:104`).
+- **Now in the legacy addon:** the swap is gone; the defaults themselves put KAF's Achievements tab first and on the micro button, found by name in the saved tab list (`Api/TabDataApi.lua`, `SetAchievementsTabDefaults`), so every new or reset profile starts as a new install does. Migration 5 wrote the old defaults into every profile that existed before, so those show what they showed (Krowi, 2026-12-11, D1 B). The Y key was already account-wide. docs/work/2026-12-09-tabs-every-profile.
 - **Proposed behaviour:** the first-run defaults apply to every profile, or the default order itself puts KAF's tab where the swap puts it.
 - **Why more intuitive for the player:** every character opens the same window from the micro button and Y.
 - **Impact on existing saved data:** profiles without saved `tabs.order` entries would change behaviour; saved entries stay.
