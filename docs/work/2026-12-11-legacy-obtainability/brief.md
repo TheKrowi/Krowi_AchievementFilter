@@ -1,6 +1,6 @@
 # Brief: Legacy achievements shown as obtainable that the game no longer offers
 Asked by Krowi (maintainer), 2026-12-11 ("Yes, the 16 next"), after the [obtainability audit](https://claude.ai/artifact/82vryyddkSCHM6k21cd1fr) and [PR #532](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/532). Source: error report.
-Status: signed (Krowi, 2026-12-11: "Signed")
+Status: done (2026-12-11; signed by Krowi, 2026-12-11: "Signed")
 
 ## What you want and why
 
@@ -12,7 +12,7 @@ Blizzard keeps 16 achievements in its Legacy category that KAF shows as simply o
 2. **Nothing else changes.** Evidence: the snapshot diff touches only these seven ids' lines, and in each only `obtainable=`; the category snapshots are unchanged.
 3. **The data loads.** Evidence: the headless pipeline with `Both` reports no problem, and `Check-Repo.ps1 -ChangedOnly` is clean.
 4. **The ids are right.** Evidence: the `data-verifier` subagent's report on the seven ids on both builds (5297 on Mists as well).
-5. **The changelog** has a line under 108.0's Fixed.
+5. **The changelog**: the 108.0 Fixed line on obtainability names Safe Deposit and the Flightstone achievements.
 
 | Id | Achievement | Record added | Source |
 |---|---|---|---|

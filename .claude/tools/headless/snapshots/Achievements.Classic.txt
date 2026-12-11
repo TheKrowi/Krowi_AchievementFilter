@@ -1489,7 +1489,7 @@ ACH 5293 | patch=4.0.3
 ACH 5294 | patch=4.0.3
 ACH 5295 | patch=4.0.3
 ACH 5296 | patch=4.0.3
-ACH 5297 | patch=4.0.3
+ACH 5297 | patch=4.0.3 | obtainable=[From Version 4.0.3=>4.4.0 (own patch) .. Before Version 11.0.0=>none]
 ACH 5298 | patch=4.0.3
 ACH 5300 | patch=4.0.3
 ACH 5301 | patch=4.0.3
@@ -4336,7 +4336,7 @@ PETBATTLE 8518 # criteria 13: https://www.wow-petguide.com/Encounter/50
 achievements           2752
   with a faction       438
   with a reward type   355
-  temporarily obtain.  880   (881 records)
+  temporarily obtain.  881   (882 records)
   with a preview       54
   with custom criteria 0
   in an event          193

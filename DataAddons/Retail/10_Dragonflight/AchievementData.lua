@@ -552,7 +552,7 @@ KrowiAF.AchievementData["10_01_00"] = {
 	Ach(17799):Title():PvP(35), -- Combatant I: Dragonflight Season 2
 	Ach(17800):PvP(35), -- Combatant II: Dragonflight Season 2
 	Ach(17801):Title():PvP(35), -- Legend: Dragonflight Season 2
-	Ach(17830), -- Stones Can't Fly!
+	Ach(17830):Obtainable("Before", "Version", {11, 0, 2}), -- Stones Can't Fly!
 	Ach(17831):Title():PvP(35), -- Elite: Dragonflight Season 2
 	Ach(17832), -- Sniffen Around
 	Ach(17833), -- Sniffen Sage
@@ -583,8 +583,8 @@ KrowiAF.AchievementData["10_01_00"] = {
 	Ach(17917), -- Mechanical Battler of Zaralek Cavern
 	Ach(17918), -- Undead Battler of Zaralek Cavern
 	Ach(17934):Pet(3294), -- Family Battler of Zaralek Cavern
-	Ach(17977), -- Stones Can Try To Fly!
-	Ach(17978), -- Stones Can Fly!
+	Ach(17977):Obtainable("Before", "Version", {11, 0, 2}), -- Stones Can Try To Fly!
+	Ach(17978):Obtainable("Before", "Version", {11, 0, 2}), -- Stones Can Fly!
 	Ach(18027):Other():Obtainable("PvP Season", 35):Obtainable("PvE Season", 10), -- Dragonflight Season 2 Master
 	Ach(18100):Toy(), -- Cavern Clawbbering
 	Ach(18149), -- Objects in Transit May Shatter
