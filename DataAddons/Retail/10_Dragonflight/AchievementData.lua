@@ -635,7 +635,7 @@ KrowiAF.AchievementData["10_01_00"] = {
 	Ach(18271), -- He'sSss All Mine
 	Ach(18284):Title(), -- A Niffen's Best Buddy
 	Ach(18361), -- To All the Squirrels Burrowed Beneath
-	Ach(18380):Transmog(), -- Dragonflight Season 2 Hero
+	Ach(18380):Transmog():PvE(10), -- Dragonflight Season 2 Hero
 	Ach(18542):PvE(10), -- Dragonflight Keystone Master: Season Two
 }
 
@@ -892,7 +892,7 @@ KrowiAF.AchievementData["10_01_07"] = {
 	Ach(19105):Obtainable("Event", 1407), -- Outland Racing Completionist
 	Ach(19106):Obtainable("Event", 1407), -- Outland Racing Completionist: Silver
 	Ach(19107):Tabard():Title():Obtainable("Event", 1407), -- Outland Racing Completionist: Gold
-	Ach(19192), -- Lil' Frostwing
+	Ach(19192):Obtainable("From", "Date", {2023, 11, 11}, "Until", "Date", {2023, 12, 7}), -- Lil' Frostwing
 }
 
 KrowiAF.AchievementData["10_02_00"] = {
@@ -1014,7 +1014,7 @@ KrowiAF.AchievementData["10_02_00"] = {
 	Ach(19416):IsPvP(), -- Learning the Ropes
 	Ach(19417):IsPvP(), -- Brawlroom Blitzer
 	Ach(19418):IsPvP(), -- Battle-scarred Battler
-	Ach(19420):Transmog(), -- Dragonflight Season 3 Hero
+	Ach(19420):Transmog():PvE(11), -- Dragonflight Season 3 Hero
 	Ach(19442), -- Fire Catwalk With Me
 	Ach(19443):PvP(36), -- Battle Mender: Dragonflight Season 3
 	Ach(19449):Title():PvE(11), -- Dreaming Hero: Dragonflight Season 3

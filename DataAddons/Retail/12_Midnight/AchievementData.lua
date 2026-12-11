@@ -115,7 +115,7 @@ KrowiAF.AchievementData["12_00_00"] = {
 	Ach(61185):Title():PvP(41), -- Rival I: Midnight Season 1
 	Ach(61186):PvP(41), -- Rival II: Midnight Season 1
 	Ach(61187):Title():PvP(41), -- Duelist: Midnight Season 1
-	Ach(61188):Title(), -- Gladiator: Midnight Season 1
+	Ach(61188):Title():PvP(41), -- Gladiator: Midnight Season 1
 	Ach(61190):Title():Toy():PvP(41), -- Legend: Midnight Season 1
 	Ach(61194):Title():Toy():PvP(41), -- Strategist: Midnight Season 1
 	Ach(61195):AutoFactionSplit(faction.Alliance, 61196):PvP(41), -- Hero of the Alliance / Horde: Galactic
@@ -211,7 +211,7 @@ KrowiAF.AchievementData["12_00_00"] = {
 	Ach(61447):IsPvP(), -- Partake in the Rise
 	Ach(61448):IsPvP(), -- Frequent the Rise
 	Ach(61449):IsPvP(), -- Customary Rise
-	Ach(61450):IsPvP(), -- Galactic Gladiator's Goredrake
+	Ach(61450):PvP(41), -- Galactic Gladiator's Goredrake
 	Ach(61452), -- Sojourner of Zul'Aman
 	Ach(61453), -- Making an Amani Out of You
 	Ach(61454), -- Falling Between The Quacks
@@ -221,7 +221,7 @@ KrowiAF.AchievementData["12_00_00"] = {
 	Ach(61487), -- Chimaerus, the Undreamt God
 	Ach(61488), -- Heroic: Chimaerus, the Undreamt God
 	Ach(61489):Title(), -- Mythic: Chimaerus, the Undreamt God
-	Ach(61490):Transmog(), -- Midnight Season 1: Champion of the Dawn
+	Ach(61490):Transmog():PvE(17), -- Midnight Season 1: Champion of the Dawn
 	Ach(61491):PvE(17), -- Ahead of the Curve: Chimaerus, the Undreamt God
 	Ach(61492):PvE(17), -- Cutting Edge: Chimaerus, the Undreamt God
 	Ach(61506):AlliedRace(), -- Allied Race: Haranir
@@ -654,7 +654,7 @@ KrowiAF.AchievementData["12_00_05"] = {
 }
 
 KrowiAF.AchievementData["12_00_07"] = {
-	Ach(61335):AutoFactionSplit(faction.Horde, 61336), -- Flame Keeper / Warden of Midnight
+	Ach(61335):AutoFactionSplit(faction.Horde, 61336):Obtainable("Event", 341), -- Flame Keeper / Warden of Midnight
 	Ach(61442):HousingDecor(21857), -- Lorewalking: The Loa
 	Ach(61463):Mount(2806):Obtainable("Event", 1425), -- Master of the Turbulent Timeways V
 	-- Ach(62413), -- The Curse of Ula'tek
@@ -764,7 +764,7 @@ KrowiAF.AchievementData["12_01_00"] = {
 	Ach(62604), -- Dance While Everyone Watches
 	Ach(62649), -- A Lone Wanderer
 	Ach(62871):Transmog():PvE(18), -- Midnight Season 2: Catalyst Unbound
-	Ach(62872):NotCategorized(), -- Midnight Season 2: Serpent Scion
+	Ach(62872):NotCategorized():PvE(18), -- Midnight Season 2: Serpent Scion
 	Ach(62889):Other():PvE(18), -- Midnight Delves: Tier 4 (Season 2)
 	Ach(62890):Other():PvE(18), -- Midnight Delves: Tier 5 (Season 2)
 	Ach(62891):Other():PvE(18), -- Midnight Delves: Tier 6 (Season 2)
@@ -814,7 +814,7 @@ KrowiAF.AchievementData["12_01_00"] = {
 	Ach(63416), -- That's a Wrap
 	Ach(63418), -- Well, Well, Little Sky
 	Ach(63432):HousingDecor(5130), -- Mysterious Mix Master
-	Ach(63433), -- Midnight: Journey's End (Season 2)
+	Ach(63433):PvE(18), -- Midnight: Journey's End (Season 2)
 	Ach(63434), -- Buddy System VII: Valeera
 	Ach(63435), -- Buddy System VIII: Valeera
 	Ach(63436), -- The Ring of Glory Stories
@@ -905,10 +905,10 @@ KrowiAF.AchievementData["12_01_05"] = {
 	Ach(62501):Obtainable("Event", 324), -- I Ain't Afraid of no Ghost
 	Ach(62502):Obtainable("Event", 141), -- Master of Merry Mayhem
 	Ach(63519):Title(), -- The Promise of Tomorrow
-	Ach(63657), -- Aqir Research Associate
-	Ach(63658), -- No Hives Left Standing
-	Ach(63659):Title(), -- Bane of the Swarm
-	Ach(63680), -- Driving Back the Swarm
+	Ach(63657):Obtainable("Before", "Version", {12, 1, 7}), -- Aqir Research Associate
+	Ach(63658):Obtainable("Before", "Version", {12, 1, 7}), -- No Hives Left Standing
+	Ach(63659):Title():Obtainable("Before", "Version", {12, 1, 7}), -- Bane of the Swarm
+	Ach(63680):Obtainable("Before", "Version", {12, 1, 7}), -- Driving Back the Swarm
 	Ach(63690):Mount():Title():PvE(18), -- Midnight Keystone Myth: Season 2
 	Ach(63692), -- Kith'ix
 	Ach(63693), -- Heroic: Kith'ix

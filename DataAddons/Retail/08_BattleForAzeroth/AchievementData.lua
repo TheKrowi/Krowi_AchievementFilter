@@ -278,7 +278,7 @@ KrowiAF.AchievementData["08_00_01"] = {
 	Ach(13061), -- Three Sheets to the Wind
 	Ach(13062):Pet(2442):FactionSplit(faction.Alliance, nil), -- Let's Bee Friends
 	Ach(13064), -- Drust the Facts, Ma'am
-	Ach(13075), -- Battle for Azeroth Keymaster
+	Ach(13075):Obtainable("Before", "Version", {9, 0, 1}), -- Battle for Azeroth Keymaster
 	Ach(13076):Transmog():FactionSplit(faction.Alliance, nil), -- Heritage of the Dark Iron
 	Ach(13077):Transmog():FactionSplit(faction.Horde, nil), -- Heritage of the Mag'har
 	Ach(13078):IsRealmFirst(), -- Realm First! Battle for Azeroth Keystone Master
