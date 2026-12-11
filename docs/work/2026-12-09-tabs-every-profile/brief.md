@@ -11,13 +11,13 @@ On a new install KAF swaps its own Achievements tab with Blizzard's: KAF's becom
 
 Players who keep the one "Default" profile, shared by every character, never see it. A player who makes a second profile or resets one does.
 
-The outcome: every profile, new, reset or existing, starts from what a new install gets: KAF's Achievements tab first and opened by the micro button. The Y key needs nothing: it is moved once in the account's key bindings, not in a profile (#197), so it is already the same on every profile.
+The outcome: every profile made or reset from now on starts from what a new install gets: KAF's Achievements tab first and opened by the micro button. Existing profiles stay as they are (D1). The Y key needs nothing: it is moved once in the account's key bindings, not in a profile (#197), so it is already the same on every profile.
 
 ## Done when
 
 1. **A new and a reset profile get KAF's tab.** On a profile made after the first-run setup, and on a profile after Reset Profile, the micro button opens KAF's Achievements tab, KAF's Achievements tab is first in the tab order and Blizzard's sits where KAF's sat. Evidence: a whole-addon scenario in the headless `settings` suite (`.claude/tools/headless/run-tests.lua`), written first with `Recorded` the behaviour today; in game, a step of the `options` suite (`Tests/Options.lua`) that makes a temporary profile, reads the micro button's tab and the first tab, resets it and reads again, then switches back and deletes it, on Retail and Mists.
 2. **A new install looks as it does today.** First tab, micro button and Y key on a new install are unchanged. Evidence: the `first-install-boot` scenario (its saved file then holds no tab entries, since they equal the defaults) and the options suite's Y scenarios, unchanged. `defaults-unchanged` (every default equals the old code's) then lists the micro button's default as the one intended difference.
-3. **Existing profiles,** per D1. Evidence: a scenario with a saved file from before the change: a profile that got the first-run swap keeps it, a profile that did not behaves as D1 says, and a tab order or micro button the player set to something else stays.
+3. **Existing profiles stay as they are** (D1 B). A migration writes today's defaults into every options profile that holds no value of its own for them: the micro button, and the order of Blizzard's and KAF's Achievements tabs, found by name in the saved tab list. Evidence: a scenario on a saved file from before the change with three profiles: one that got the first-run swap keeps KAF's tab, one that never touched the tabs keeps Blizzard's, one where the player set another tab keeps it; a new install has nothing to migrate.
 4. **The options' Defaults agree.** "Micro Button" and the tab order show KAF's Achievements tab as the default value. Evidence: the scenario of 1 reads the defaults the options window shows.
 5. **Every client.** The tabs are found by name, never by a position written in the code, so Retail and Mists (whose tab lists differ) both work. Evidence: the in-game runs of 1 on Retail and Mists, 0 KAF errors in `Read-GameErrors.ps1`.
 6. **The suggestions page.** `docs/rebuild-suggestions.md`: S-002 Done with a **Now in the legacy addon** line; S-001's note says it waits for the rebuild (Krowi, 2026-12-09).
@@ -34,7 +34,7 @@ The store saves only what differs from a default. A profile made before this cha
 
 Without a decision the code does A, since a change of defaults reaches every profile that holds no value. Recommended: A. KAF's own tab first is what the addon sets up on purpose, and the players who chose Blizzard's tab on a profile are the few who already know where to change it; B keeps the reported problem for everyone who has it today.
 
-Answer:
+Answer: B (Krowi, 2026-12-11: "D1 B: leave them").
 
 ### Decided by the session
 
@@ -51,8 +51,8 @@ Answer:
 
 ## Undo
 
-- Revert the PR. Under A, no saved value was changed by a migration; but a profile that got the first-run swap had its tab entries dropped once they equalled the new defaults, so after a revert it shows Blizzard's tab first again until the player changes it. The account flag stays set, so the swap does not run again by itself.
-- Under B, the migration's written values stay after a revert; they are today's defaults, so nothing changes for the player.
+- Revert the PR. The migration runs once, one way; the values it wrote stay after a revert, and since they are today's defaults nothing changes for the player on those profiles.
+- A profile that got the first-run swap has its two tab entries and its micro button dropped from the saved file once they equal the new defaults. After a revert it shows Blizzard's tab first again until the player changes it; the account flag stays set, so the swap does not run again by itself. The store drops a value equal to its default at every save, so this cannot be prevented ahead; a revert would come with a migration that writes KAF's tab back into the profiles that hold nothing.
 
 ## Areas of concern
 
@@ -61,7 +61,7 @@ Answer:
 - Taint and secret values: none; settings only, no Blizzard frame, hook, CVar or protected API.
 - Retail, Mists and Forever: the tab lists differ per client (KAF's Achievements tab is the fourth on Retail, the third on Mists), which is why the tabs are found by name; KAF does not load on Forever.
 - Plugins and skins: none; skins style the tab buttons, not their order.
-- Saved variables and migrations: no saved shape changes; under B one migration (with its undo above).
+- Saved variables and migrations: no saved shape changes; one migration in `Settings/Migrations.lua` (D1 B) that only adds values, with its undo above.
 - Every locale: no new text; the changelog only.
 - The data snapshots and the headless pipeline: none.
 - Background jobs that allocate: none.
