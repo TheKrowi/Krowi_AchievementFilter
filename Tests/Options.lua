@@ -404,11 +404,13 @@ options.Scenarios = {
         -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline). Its key binding added one row,
         -- a label and two keys, to Keybindings, Custom (407 / 4503992d and 309 / d4fa7d4c before;
         -- docs/work/2026-12-06-timeline-keybinding). The right-click menu's Open Collections Journal row and its Transmog
-        -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint)
-        Recorded = "options=409 hash=a425c320",
-        Target = "options=409 hash=a425c320",
-        RecordedClassic = "options=311 hash=dd0a409f",
-        TargetClassic = "options=311 hash=dd0a409f"},
+        -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint). The defaults that
+        -- are a place in the saved tab list count as "tab list", since their number follows each file's list (62fa43dd and
+        -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install)
+        Recorded = "options=409 hash=37c1affd",
+        Target = "options=409 hash=37c1affd",
+        RecordedClassic = "options=311 hash=10ac5fbc",
+        TargetClassic = "options=311 hash=10ac5fbc"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

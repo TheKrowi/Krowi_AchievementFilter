@@ -167,12 +167,23 @@ local function Hash(text)
     return ("%08x"):format(h)
 end
 
+-- A default that is a place in the saved tab list (the micro button, the tab order's rows) is the player's data, not the
+-- option's definition: the list's order differs per file, and since docs/work/2026-12-09-tabs-every-profile these
+-- defaults follow it. It counts as "tab list"; the options suite's tab-defaults checks what they point at.
+local function TabListDefault(option, default)
+    local values = option.Node.values
+    if type(values) == "function" then values = values(option.Info) end
+    if values ~= nil and values == addon.SavedVariables.SavedData.Get("TabKeys") then return "tab list" end
+    return default
+end
+
 function model.Fingerprint()
     local parts = {}
     for _, item in ipairs(model.Options()) do
         local option = item.Option
         if option.Node then -- an option a section's code makes itself stands apart from AceConfig
             local hasDefault, default = option:GetDefault()
+            if hasDefault and option.Type == "select" then default = TabListDefault(option, default) end
             parts[#parts + 1] = table.concat({ item.Section, option.Id, option.Type or "?", hasDefault and tostring(default) or "-" }, "|")
         end
     end
