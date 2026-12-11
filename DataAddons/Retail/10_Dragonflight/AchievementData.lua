@@ -1100,8 +1100,8 @@ KrowiAF.AchievementData["10_02_06"] = {
 	Ach(20209):Obtainable("Event", 181), -- Quacked Killer
 	Ach(20481):Transmog():Obtainable("PvP Season", 37):Obtainable("PvE Season", 12), -- Dragonflight Season 4 Master
 	Ach(20501):HousingDecor(4181):Mount(2114), -- Back from the Beyond
-	Ach(20508), -- Plunder Wonder
-	Ach(20509), -- Plunderkind
+	Ach(20508):Obtainable("From", "Date", {2024, 3, 19}, "Until", "Date", {2024, 5, 1}):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Plunder Wonder
+	Ach(20509):Obtainable("From", "Date", {2024, 3, 19}, "Until", "Date", {2024, 5, 1}):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Plunderkind
 }
 
 KrowiAF.AchievementData["10_02_07"] = {

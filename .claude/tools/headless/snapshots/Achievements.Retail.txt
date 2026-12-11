@@ -6567,8 +6567,8 @@ ACH 20209 | patch=10.2.6 | obtainable=[From Event 181 .. Until Event 181] | even
 ACH 20481 | patch=10.2.6 | reward=Transmog | obtainable=[From PvP Season 37 .. Until PvP Season 37] [From PvE Season 12 .. Until PvE Season 12]
 ACH 20500 | patch=10.2.7 | faction=Alliance | otherFaction=19932 | reward=RemixBronze | obtainable=[From Event 1514 .. Until Event 1514] | events=Calendar 1514,1515,1516,1525
 ACH 20501 | patch=10.2.6 | reward=HousingDecor,Mount | preview=HousingDecorId 4181, MountId 2114
-ACH 20508 | patch=10.2.6
-ACH 20509 | patch=10.2.6 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 1000000
+ACH 20508 | patch=10.2.6 | obtainable=[From Date 2024-03-19 .. Until Date 2024-05-01] [From Date 2025-01-14 .. Until Date 2025-02-25]
+ACH 20509 | patch=10.2.6 | obtainable=[From Date 2024-03-19 .. Until Date 2024-05-01] [From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 1000000
 ACH 20510 | patch=11.0.0 | events=Calendar 141
 ACH 20511 | patch=11.0.0 | events=Calendar 141
 ACH 20523 | patch=11.0.0 | obtainable=[From PvE Season 13 .. Until PvE Season 13]
@@ -7071,15 +7071,15 @@ ACH 41130 | patch=11.0.7 | obtainable=[From Event 327 .. Until Event 327] | even
 ACH 41131 | patch=11.0.7
 ACH 41133 | patch=11.0.7 | reward=Mount | preview=MountId 2332
 ACH 41149 | patch=11.0.7
-ACH 41152 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 2000
-ACH 41153 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 10000
-ACH 41154 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 25000
-ACH 41156 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 50000
-ACH 41157 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 100000
-ACH 41160 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 250000
+ACH 41152 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 2000
+ACH 41153 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 10000
+ACH 41154 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 25000
+ACH 41156 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 50000
+ACH 41157 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 100000
+ACH 41160 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 250000
 ACH 41161 | patch=11.0.7
 ACH 41162 | patch=11.0.7
-ACH 41163 | patch=11.0.7 | custom=NumCriteria 1, QuantityFunc, ReqQuantity 150000
+ACH 41163 | patch=11.0.7 | obtainable=[From Date 2025-01-14 .. Until Date 2025-02-25] | custom=NumCriteria 1, QuantityFunc, ReqQuantity 150000
 ACH 41164 | patch=11.0.7
 ACH 41165 | patch=11.0.7
 ACH 41166 | patch=11.0.7
@@ -15751,7 +15751,7 @@ GUIDE 60973 # 3 Criteria Operator=Any
 achievements           8789
   with a faction       976
   with a reward type   2245
-  temporarily obtain.  2495   (2533 records)
+  temporarily obtain.  2504   (2544 records)
   with a preview       515
   with custom criteria 19
   in an event          991
