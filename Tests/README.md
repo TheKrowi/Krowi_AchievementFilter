@@ -50,9 +50,9 @@ A model of a secret value keeps the type the real value has: a secret name is a 
 - `/kaftest run <entry>[, <entry> ...]` runs several in order (an entry is a suite, or a suite and what to run of it: `options smoke`). Suites that need the achievement window's first draw of the session (`addon.Tests.FirstDraw`: `plugins` on Retail) run first, the others in the order typed. At the end a panel with each entry's counts and failed and skipped lines is screenshotted (`Read-GameScreenshot.ps1`), since the full results reach disk only at the next `/reload` or logout.
 - `.claude/tools/Run-GameTests.ps1 <entries>` does a whole run with the kit's game-input tools, with nothing typed or clicked by anyone and nothing written into the game's files (Krowi, 2026-11-05; Krowi_ClaudeKit's `docs/work/2026-11-05-kit-test-runs`):
   - **The client:** it starts one, or reloads one that runs, then enters the world.
-  - **The run:** it types `/kaftest run`, then waits for "done" from the kit's marker addon, then types `/reload`.
-  - **Results:** it reads the results and BugGrabber's errors.
-  - **Closing:** it closes a client it started.
+  - **The run:** it types `/kaftest run`, then waits for "done" from the kit's marker addon.
+  - **Closing:** a client it started is closed with the kit's `-Quit`, whose logout writes the saved variables, so no `/reload` comes first; `-Quit` clicks Exit Now when the game counts down (Krowi_ClaudeKit's `docs/work/2026-12-11-faster-run-end`). A client it did not start, or `-KeepOpen`, gets a `/reload` instead and stays open.
+  - **Results:** it reads the results and BugGrabber's errors, with the client closed.
   - **The mouse:** a step that needs the mouse (`pictures` `map-button`, `options` `settings-*`) asks the kit through the marker for its hover, key or click, so it no longer waits for a hand.
   - **Debug mode:** with the marker loaded and debug mode off, `/kaftest run` turns it on for the run and off again after the summary. Without the marker it asks for debug mode like `/kaftest`.
   - **Deploy:** deploying stays a separate step, before the run.

@@ -11,9 +11,12 @@
        while another client runs: they share one Battle.net account) and enters the world.
     3. /kaftest run <entries>, then Send-GameInput.ps1 -WaitForDone: it serves the hovers and keys the suites ask for
        (the pictures suite's world map) and returns when the summary is up.
-    4. /reload, so the results reach the saved variables. After every /reload it reads the saved variables only once
-       the game has written them since (up to 60 s): the kit can report the UI back while the reload has only begun.
-    5. -Quit for a client this tool started, unless -KeepOpen, before the reads: each read replays its suite headless
+    4. The results reach the saved variables. A client this tool started, without -KeepOpen, is closed with -Quit: its
+       logout writes them, so no /reload comes first, and -Quit clicks Exit Now when the game counts down (Krowi,
+       2026-12-11; Krowi_ClaudeKit docs/work/2026-12-11-faster-run-end). Any other client gets a /reload. After either,
+       it reads the saved variables only once the game has written them since (up to 60 s): the kit can report the UI
+       back while the reload has only begun. A client still running after -Quit fails the run.
+    5. The client is closed before the reads: each read replays its suite headless
        (minutes per suite on a small machine beside the game), and a client left idle in the world that long is
        disconnected by the game after 30 minutes, which the wowgate night reads as a kick (Krowi_ClaudeKit
        docs/work/2026-12-06-wowgate-runner, 2026-12-08).
@@ -105,15 +108,19 @@ function Invoke-Kit([string]$What, [hashtable]$Arguments) {
     }
 }
 $started = $false
-# A client this tool started is closed whatever happens after
+# A client this tool started is closed whatever happens after (a second call tries again while it still runs). Returns
+# only $true once it is gone, or when there is none to close, judged by the process, not by -Quit's exit code: a client
+# can close while -Quit still reads its strip
 function Close-Started {
     if ($script:started -and -not $KeepOpen) {
-        "Closing the $Client client this tool started"
+        Write-Host "Closing the $Client client this tool started"
         $null = Invoke-Kit 'closing' @{ Quit = $true }
+        if ((& $send -Client $Client -State 2>&1 | Out-String) -notmatch 'client: not running') { return $false }
         $script:started = $false
     }
+    $true
 }
-function Stop-Run([string]$Reason) { Close-Started; "Run-GameTests: $Reason"; exit 1 }
+function Stop-Run([string]$Reason) { $null = Close-Started; "Run-GameTests: $Reason"; exit 1 }
 
 # The saved variables this tool reads: the newest Krowi_AchievementFilter.lua of the client's accounts, as
 # Read-GameTests.ps1 picks it
@@ -208,7 +215,7 @@ if ($Matrix) {
             [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture) -ge $runStart.AddSeconds(-1) }
         & (Join-Path $KitTools 'Read-GameErrors.ps1') -Client $Client
     }
-    Close-Started
+    $null = Close-Started
     if ($waited -ne 0) { Stop-Run 'a step did not report done in time (see above)' }
     if ($reloaded -ne 0) { Stop-Run 'a /reload failed, so the plan stopped on a step' }
     if (-not $record) { Stop-Run 'no finished matrix run reached the saved variables' }
@@ -229,16 +236,24 @@ if ((Invoke-Kit '/kaftest run' @{ Command = "/kaftest run $runText" }) -ne 0) { 
 'Waiting for the run to be done'
 $waited = Invoke-Kit 'waiting' @{ WaitForDone = $true; Timeout = $Timeout }
 
-# Also after a timeout: the suites that finished reach the saved variables
-'/reload, so the results reach the saved variables'
-$reloaded = Invoke-Kit '/reload' @{ Command = '/reload' }
-if ($reloaded -eq 0 -and -not (Wait-SavedVariables $lastAttempt)) {
-    $timedOut = if ($waited -ne 0) { 'the run did not report done in time, and ' } else { '' }
-    Stop-Run "$($timedOut)the saved variables were not written after the /reload, so the runs could not be read (see above)"
+# Also after a timeout: the suites that finished reach the saved variables. A client this tool closes anyway is not
+# reloaded first: its logout writes them (step 4 above)
+$timedOut = if ($waited -ne 0) { 'the run did not report done in time, and ' } else { '' }
+if ($started -and -not $KeepOpen) {
+    $quitStart = Get-Date
+    if (-not (Close-Started)) { Stop-Run 'the client still runs after -Quit, so the results are not on disk (see above)' }
+    $reloaded = 0
+    if (-not (Wait-SavedVariables $quitStart)) { Stop-Run "$($timedOut)the saved variables were not written by the quit, so the runs could not be read (see above)" }
+} else {
+    '/reload, so the results reach the saved variables'
+    $reloaded = Invoke-Kit '/reload' @{ Command = '/reload' }
+    if ($reloaded -eq 0 -and -not (Wait-SavedVariables $lastAttempt)) {
+        Stop-Run "$($timedOut)the saved variables were not written after the /reload, so the runs could not be read (see above)"
+    }
+    # The results are on disk: close a client this tool started (-KeepOpen leaves it) before the reads, which take
+    # minutes (step 5 above)
+    $null = Close-Started
 }
-
-# The results are on disk: close a client this tool started before the reads, which take minutes (step 5 above)
-Close-Started
 
 if ($reloaded -eq 0) {
     # Only the kept runs of this run, oldest first, by their time in the reader's list ("  2. 2026-11-05 17:28:23 ...")
