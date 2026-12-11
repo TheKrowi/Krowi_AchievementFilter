@@ -354,6 +354,59 @@ local function ConvertSavedData(sv)
     return characters
 end
 
+-- Migration 5 (docs/work/2026-12-09-tabs-every-profile, D1 B): the defaults of the micro button and of the two
+-- Achievements tabs' order now give KAF's tab first, as a new install got it (Api/TabDataApi.lua). Every options profile
+-- made before keeps what it showed: where one holds no value of its own, the old default is written, the micro button on
+-- the list's first tab and each Achievements tab at its own place in the saved tab list. Default is always among them,
+-- since a character with no profile of its own reads it. A first install has no tab list yet: nothing to keep. Safe to
+-- run twice: it only fills what is empty.
+local function KeepTabDefaults(sv)
+    local tabs = type(sv.SavedData) == "table" and sv.SavedData.Tabs
+    local options = sv.Settings.Options
+    if type(tabs) ~= "table" or type(options) ~= "table" then return 0 end
+    local place = {}
+    for i, tab in next, tabs do
+        if type(tab) == "table" and tab.Name == "Achievements" and type(tab.AddonName) == "string" then
+            place[tab.AddonName] = i
+        end
+    end
+    local olds = { { "Blizzard_AchievementUI", place.Blizzard_AchievementUI }, { "Krowi_AchievementFilter", place.Krowi_AchievementFilter } }
+    if not (olds[1][2] and olds[2][2]) then return 0 end
+    if type(options.Profiles) ~= "table" then options.Profiles = {} end
+    local names = { Default = true }
+    for name in next, options.Profiles do names[name] = true end
+    if type(options.ProfileOf) == "table" then
+        for _, name in next, options.ProfileOf do
+            if type(name) == "string" then names[name] = true end
+        end
+    end
+    local written = 0
+    for name in next, names do
+        if options.Profiles[name] == nil then options.Profiles[name] = {} end
+        local profile = options.Profiles[name]
+        if type(profile) == "table" then
+            if profile["window.microButtonTab"] == nil then
+                profile["window.microButtonTab"] = 1
+                written = written + 1
+            end
+            for _, old in ipairs(olds) do
+                local order = profile["tabs.order"]
+                local entries = type(order) == "table" and order[old[1]]
+                if not (type(entries) == "table" and entries.Achievements ~= nil) then
+                    if type(order) ~= "table" then
+                        order = {}
+                        profile["tabs.order"] = order
+                    end
+                    if type(order[old[1]]) ~= "table" then order[old[1]] = {} end
+                    order[old[1]].Achievements = old[2]
+                    written = written + 1
+                end
+            end
+        end
+    end
+    return written
+end
+
 -- The migrations in order; entry n sets Version n. Migration 1 keeps its own Version, failure record and retry after
 -- the next update (RunFirst, Own; only the first entry may be Own, since the walk does not gate it). Every later one is
 -- a Run(sv) that returns how many values it changed, run by RunStep.
@@ -362,6 +415,7 @@ migrations.Steps = {
     { Name = "the Data Manager window's saved values dropped", Run = DropDataManagerWindow },
     { Name = "the filters' working flags dropped", Run = DropFilterFlags },
     { Name = "the saved data converted to character ids", Run = ConvertSavedData, Tell = true },
+    { Name = "the old tab defaults kept in existing profiles", Run = KeepTabDefaults },
 }
 
 migrations.ConversionFailed = nil -- KrowiAF_Settings.MigrationFailed of a failing step with Tell: the chat line's cue

@@ -332,7 +332,7 @@ end
 options.Scenarios = {
     {Name = "tab-defaults",
         Observe = TabDefaultsLine,
-        Recorded = "micro=Blizzard/Achievements first=Blizzard/Achievements",
+        Recorded = "micro=KAF/Achievements first=KAF/Achievements",
         Target = "micro=KAF/Achievements first=KAF/Achievements"},
     {Name = "settings-entry",
         Observe = function()
@@ -405,10 +405,10 @@ options.Scenarios = {
         -- a label and two keys, to Keybindings, Custom (407 / 4503992d and 309 / d4fa7d4c before;
         -- docs/work/2026-12-06-timeline-keybinding). The right-click menu's Open Collections Journal row and its Transmog
         -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint)
-        Recorded = "options=409 hash=62fa43dd",
-        Target = "options=409 hash=62fa43dd",
-        RecordedClassic = "options=311 hash=9bdec15c",
-        TargetClassic = "options=311 hash=9bdec15c"},
+        Recorded = "options=409 hash=a425c320",
+        Target = "options=409 hash=a425c320",
+        RecordedClassic = "options=311 hash=dd0a409f",
+        TargetClassic = "options=311 hash=dd0a409f"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

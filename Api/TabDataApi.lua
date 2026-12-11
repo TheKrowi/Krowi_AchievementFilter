@@ -1,7 +1,30 @@
-local _, addon = ...
+local thisAddonName, addon = ...
 
 KrowiAF.TabData = {}
 local savedData = addon.SavedVariables.SavedData
+
+-- A registered tab's place in the saved tab list, or nil
+local function TabIndex(addonName, tabName)
+    for i, tab in next, savedData.Get("Tabs") or {} do
+        if tab.AddonName == addonName and tab.Name == tabName then
+            return i
+        end
+    end
+end
+
+-- A new or reset options profile starts as a new install: KAF's Achievements tab first and on the micro button, Blizzard's
+-- in its place (docs/work/2026-12-09-tabs-every-profile). Until then a swap at the first run gave this only to the profile
+-- active at that moment; migration 5 kept the old defaults in every profile made before. Found by name, since the list's
+-- order differs per client and per file.
+local function SetAchievementsTabDefaults()
+    local blizzard, kaf = TabIndex("Blizzard_AchievementUI", "Achievements"), TabIndex(thisAddonName, "Achievements")
+    if not (blizzard and kaf) then
+        return
+    end
+    addon.Settings.RegisterEntryDefault("tabs.order", "Blizzard_AchievementUI", "Achievements", kaf)
+    addon.Settings.RegisterEntryDefault("tabs.order", thisAddonName, "Achievements", blizzard)
+    addon.Settings.SetDefault("window.microButtonTab", kaf)
+end
 
 function KrowiAF.InjectTabDataDynamicOptions()
     KrowiAF.RegisterTabDataOptions{"Blizzard_AchievementUI", addon.L["Blizzard"], "Achievements", addon.L["Achievements"], "TOGGLEACHIEVEMENT", false}
@@ -19,6 +42,8 @@ function KrowiAF.InjectTabDataDynamicOptions()
             KrowiAF.RegisterTabDataOptions(tab)
         end
     end
+
+    SetAchievementsTabDefaults()
 end
 
 local function GetIndexOrInsertTab(addonName, addonDisplayName, tabName, tabDisplayName, bindingName)
