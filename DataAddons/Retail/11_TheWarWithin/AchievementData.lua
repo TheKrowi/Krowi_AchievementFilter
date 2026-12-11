@@ -65,8 +65,8 @@ KrowiAF.AchievementData["11_00_00"] = {
 	Ach(40139), -- Algari Dungeon Damage Dealer
 	Ach(40140), -- Algari Dungeon Healer
 	Ach(40141), -- Algari Dungeon Tank
-	Ach(40146), -- War Within Superior
-	Ach(40147), -- War Within Epic
+	Ach(40146):Obtainable("Before", "Version", {12, 0, 0}), -- War Within Superior
+	Ach(40147):Obtainable("Before", "Version", {12, 0, 0}), -- War Within Epic
 	Ach(40150), -- Children's Entertainer
 	Ach(40151), -- Mereldar Menace
 	Ach(40153), -- Battle on Khaz Algar
@@ -318,7 +318,7 @@ KrowiAF.AchievementData["11_00_00"] = {
 	Ach(40643), -- The Stonevault
 	Ach(40644), -- Heroic: The Stonevault
 	Ach(40648), -- Mythic: The Stonevault
-	Ach(40660):Transmog(), -- The War Within Season 1: Spelunker Supreme
+	Ach(40660):Transmog():PvE(13), -- The War Within Season 1: Spelunker Supreme
 	Ach(40662):Title(), -- It's Not Much, But It's Honest Work
 	Ach(40702):Mount(2181), -- Khaz Algar Glyph Hunter
 	Ach(40703), -- The Ringing Deeps Glyph Hunter
@@ -506,7 +506,7 @@ KrowiAF.AchievementData["11_01_00"] = {
 	Ach(40145), -- So Much Sharing
 	Ach(40894):HousingDecor(1271), -- Sojourner of Undermine
 	Ach(40900), -- Undermined
-	Ach(40911):Transmog(), -- The War Within Season 2: Master Blaster
+	Ach(40911):Transmog():PvE(14), -- The War Within Season 2: Master Blaster
 	Ach(40936), -- Undermine Skyrocketing: Bronze
 	Ach(40937), -- Undermine Skyrocketing: Silver
 	Ach(40938):Title(), -- Undermine Skyrocketing: Gold
@@ -766,8 +766,8 @@ KrowiAF.AchievementData["11_02_00"] = {
 	Ach(41617), -- Breaking the Fourth Wall
 	Ach(41618), -- King's Ransom
 	Ach(41619), -- Defying Gravity
-	Ach(41624), -- Ahead of the Curve: Dimensius, the All-Devouring
-	Ach(41625), -- Cutting Edge: Dimensius, the All-Devouring
+	Ach(41624):PvE(15), -- Ahead of the Curve: Dimensius, the All-Devouring
+	Ach(41625):PvE(15), -- Cutting Edge: Dimensius, the All-Devouring
 	Ach(41778), -- Brokers Don't Care How You Win
 	Ach(41808), -- Otherworldly Ecologist
 	Ach(41809), -- Ecological Variety
@@ -777,8 +777,8 @@ KrowiAF.AchievementData["11_02_00"] = {
 	Ach(41886):Other():PvE(15), -- Weathered of the Ethereal
 	Ach(41887):Other():PvE(15), -- Carved of the Ethereal
 	Ach(41888):Other():PvE(15), -- Runed of the Ethereal
-	Ach(41892), -- Gilded of the Ethereal
-	Ach(41937):Transmog(), -- The War Within Season 3: Voidborne Victor
+	Ach(41892):PvE(15), -- Gilded of the Ethereal
+	Ach(41937):Transmog():PvE(15), -- The War Within Season 3: Voidborne Victor
 	Ach(41970):WarbandCampsite(), -- The Knife's Edge
 	Ach(41973):Mount(2633):PvE(15), -- The War Within Keystone Master: Season Three
 	Ach(41978):Transmog(), -- Moonlighter
@@ -995,7 +995,7 @@ KrowiAF.AchievementData["11_02_05"] = {
 	Ach(42697):RemixInfiniteKnowledge():Obtainable("Event", 1640), -- Greater Invasion Points II
 	Ach(42698):RemixBronze():Obtainable("Event", 1640), -- Greater Invasion Points III
 	Ach(42699):RemixBronze():Obtainable("Event", 1640), -- You Were Not Prepared!
-	Ach(42807), -- Cloudy With a Chance of Infernals
+	Ach(42807):Obtainable("Event", 1640), -- Cloudy With a Chance of Infernals
 	Ach(60803):RemixBronze():Obtainable("Event", 1640), -- Explore Highmountain
 	Ach(60804):RemixBronze():Obtainable("Event", 1640), -- Elusive Foes: Highmountain
 	Ach(60805):RemixBronze():Obtainable("Event", 1640), -- Hidden Treasures: Highmountain

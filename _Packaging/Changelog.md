@@ -62,6 +62,7 @@ All notable changes to this project will be documented in this file.
 - A feature that gives an error at login now stays off completely, and its help page asks you to report it
 - The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
 - Event reminders no longer remind you of the same event twice when you open the achievement window or the world map right after logging in
+- 24 achievements you can no longer earn no longer show as obtainable, such as Lil' Frostwing, the Aqir Invasions, last seasons' Hero achievements and Gladiator: Midnight Season 1
 
 ## 107.1 - 2026-12-04
 ### Added
