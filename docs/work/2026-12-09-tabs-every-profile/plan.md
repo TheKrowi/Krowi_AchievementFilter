@@ -1,5 +1,5 @@
 # Plan: KAF's Achievements tab on every options profile
-Brief: [brief.md](brief.md), signed 2026-12-11 (D1 B: existing profiles stay as they are). Status: accepted
+Brief: [brief.md](brief.md), signed 2026-12-11 (D1 B: existing profiles stay as they are). Status: done (2026-12-11)
 
 ## Files that change
 
@@ -40,4 +40,9 @@ Brief: [brief.md](brief.md), signed 2026-12-11 (D1 B: existing profiles stay as 
 - **Review** (`/code-review` high, REVIEW.md at 1a262416): 4 findings, all fixed: migration 5 no longer brings back a deleted Default; `TabIndex` takes the last match as `GetIndexOrInsertTab` does; the changelog line shortened; the pre-mark files case added to Risks.
 - **Taint review** (`krowi:taint-reviewer`): no taint or secret-value findings; no Blizzard frame, hook, CVar, global or protected API is reached, and the Y move keeps its guards (once, account binding set, out of combat). One edge case, accepted by the session as within #197's intent: an install whose Y move is still pending (every login so far on a character binding set or in combat) that logs in on a profile made or reset after this change now moves Y to KAF's tab once, where before that profile's default (Blizzard's tab) cleared the flag without a bind.
 
+- **Mists, first run** (5.5.4, 19:23): `options` 43 passed, 1 failed: `options-fingerprint` hashed the micro button's default, now a place in each file's tab list (Krowi's Mists list has KAF's Achievements tab third, a new install fourth, since Blizzard's Guild tab was added at its end later). The fingerprint now counts a default that is a place in the saved tab list as "tab list" (`Options/Window/Model.lua`); `tab-defaults` checks what those defaults point at.
+- **Both clients after that** (Krowi: "Yes, rerun both"): Mists 5.5.4 at 19:35:07 and Retail 12.1.7 at 19:37:20, `options` 44 passed, 0 failed, 2 skipped (headless only) each; `tab-defaults` and `options-fingerprint` the same in game as headless; 0 KAF errors on both. Krowi's Mists file: migration 5 ran (`Version` 5), its one profile `Default` kept the micro button it had saved.
+
 ## Follow-ups
+
+None: every Done when is proven before the merge. Not run in game: a new profile and a reset one (the repo keeps profile switches headless); headless only, on both clients (`tabs-new-profile`).
