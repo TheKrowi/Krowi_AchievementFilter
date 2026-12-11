@@ -201,6 +201,13 @@ function settings.Reset(key)
     settings.Set(key, nil)
 end
 
+-- A value's default known only at run time (the micro button's tab: a position in the saved tab list, which differs
+-- per client and per file; docs/work/2026-12-09-tabs-every-profile). Saved values stay; a profile without one reads the
+-- new default from now on, and the next Set compares with it.
+function settings.SetDefault(key, value)
+    Declared(key, "value").Default = value
+end
+
 --[[ Maps ]]
 
 local function EntryOf(t, depth, a, b)

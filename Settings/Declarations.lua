@@ -101,7 +101,7 @@ Declare("window.calendarButton.offsetX", { Type = "number", Default = 0, Min = -
 Declare("window.calendarButton.offsetY", { Type = "number", Default = 0, Min = -50, Max = 50, Step = 1 })
 Declare("window.categoriesFrameWidthOffset", { Type = "number", Default = 50, Min = -125, Max = 250, Step = 1 })
 Declare("window.centerHeader", { Type = "boolean", Default = true })
-Declare("window.microButtonTab", { Type = "number", Default = 1 })
+Declare("window.microButtonTab", { Type = "number", Default = 1 }) -- KAF's Achievements tab once the tabs register (Api/TabDataApi.lua)
 Declare("window.movable", { Type = "boolean", Default = true })
 Declare("window.pointsFormat", { Type = "number", Default = enum.PointsFormat.CharacterAndAccount })
 Declare("window.rememberPosition.achievementWindow", { Type = "boolean", Default = false })

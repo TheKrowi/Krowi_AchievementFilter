@@ -309,8 +309,31 @@ local function ProfileCallsLine()
     return table.concat(out, " ")
 end
 
+-- The tab a new or reset options profile starts with (docs/work/2026-12-09-tabs-every-profile), read from the defaults
+-- only, so no profile is switched in game: the micro button's default tab and the tab with the lowest default order, by
+-- addon and tab name, from the saved tab list of this client
+local function TabDefaultsLine()
+    local settings = addon.Settings
+    local tabs = addon.SavedVariables.SavedData.Get("Tabs")
+    if type(tabs) ~= "table" then return nil, "no tab list" end
+    local function Name(tab)
+        if not tab then return "none" end
+        return (tab.AddonName == "Blizzard_AchievementUI" and "Blizzard" or "KAF") .. "/" .. tostring(tab.Name)
+    end
+    local first, firstOrder
+    for _, tab in ipairs(tabs) do
+        local order = settings.EntryDefault("tabs.order", tab.AddonName, tab.Name)
+        if order and (not firstOrder or order < firstOrder) then first, firstOrder = tab, order end
+    end
+    return ("micro=%s first=%s"):format(Name(tabs[settings.Declaration("window.microButtonTab").Default]), Name(first))
+end
+
 -- Observe: a function returning the line's value, or nil and the reason it could not run
 options.Scenarios = {
+    {Name = "tab-defaults",
+        Observe = TabDefaultsLine,
+        Recorded = "micro=KAF/Achievements first=KAF/Achievements",
+        Target = "micro=KAF/Achievements first=KAF/Achievements"},
     {Name = "settings-entry",
         Observe = function()
             local stub = addon.Options.Window and addon.Options.Window.StubCategory and "yes" or "no"
@@ -381,11 +404,13 @@ options.Scenarios = {
         -- (404 / 90adfd23 and 306 / 208614ab before; docs/work/2026-12-05-event-timeline). Its key binding added one row,
         -- a label and two keys, to Keybindings, Custom (407 / 4503992d and 309 / d4fa7d4c before;
         -- docs/work/2026-12-06-timeline-keybinding). The right-click menu's Open Collections Journal row and its Transmog
-        -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint)
-        Recorded = "options=409 hash=62fa43dd",
-        Target = "options=409 hash=62fa43dd",
-        RecordedClassic = "options=311 hash=9bdec15c",
-        TargetClassic = "options=311 hash=9bdec15c"},
+        -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint). The defaults that
+        -- are a place in the saved tab list count as "tab list", since their number follows each file's list (62fa43dd and
+        -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install)
+        Recorded = "options=409 hash=37c1affd",
+        Target = "options=409 hash=37c1affd",
+        RecordedClassic = "options=311 hash=10ac5fbc",
+        TargetClassic = "options=311 hash=10ac5fbc"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

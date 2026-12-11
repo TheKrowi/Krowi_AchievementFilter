@@ -354,29 +354,6 @@ local function AssignProperTabsOrder()
     return tabsOrder
 end
 
-local function SwitchAchievementTabs()
-    local blizzAchId, addonAchId = 1, 1
-    local tabs = savedData.Get("Tabs")
-    for i, _ in next, tabs do
-        if tabs[i].AddonName == "Blizzard_AchievementUI" and tabs[i].Name == "Achievements" then
-            blizzAchId = i
-        end
-        if tabs[i].AddonName == addonName and tabs[i].Name == "Achievements" then
-            addonAchId = i
-        end
-    end
-    addon.Settings.SetEntry("tabs.order", "Blizzard_AchievementUI", "Achievements", addonAchId)
-    addon.Settings.SetEntry("tabs.order", addonName, "Achievements", blizzAchId)
-    addon.Settings.Set("window.microButtonTab", addonAchId)
-end
-
-local function SafeSwitchAchievementTabs()
-    local success, err = pcall(SwitchAchievementTabs)
-    if not success then
-        print("Error switching achievement tabs: " .. err)
-    end
-end
-
 local needsCleanup = true
 function gui:TabsOrderGetActiveKeys()
     if not needsCleanup then
@@ -387,8 +364,9 @@ function gui:TabsOrderGetActiveKeys()
 
     local setUp = savedData.Table("FirstTimeSetUp")
 
+    -- The first run on this account. KAF's Achievements tab comes first and on the micro button through the defaults
+    -- (Api/TabDataApi.lua, docs/work/2026-12-09-tabs-every-profile); this mark now only starts the move of Y
     if not setUp.AchievementTabsSwitched then
-        SafeSwitchAchievementTabs()
         setUp.AchievementTabsSwitched = true
         setUp.YBindingPending = true -- moved at login, once the key bindings are loaded (gui:MoveYToMicroButtonTab)
     end
