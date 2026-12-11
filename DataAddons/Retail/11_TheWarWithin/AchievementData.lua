@@ -457,15 +457,15 @@ KrowiAF.AchievementData["11_00_07"] = {
 	Ach(41131), -- Treasures of the Storm
 	Ach(41133):Mount(2332), -- Isle Remember You
 	Ach(41149), -- The Severed Threads
-	Ach(41152), -- Lub and Plunder
-	Ach(41153), -- Swabbie Swag
-	Ach(41154), -- Decked Out
-	Ach(41156), -- Buckled Up
-	Ach(41157), -- Plunder Siege
-	Ach(41160), -- It's a Plunderful Life
+	Ach(41152):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Lub and Plunder
+	Ach(41153):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Swabbie Swag
+	Ach(41154):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Decked Out
+	Ach(41156):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Buckled Up
+	Ach(41157):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Plunder Siege
+	Ach(41160):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- It's a Plunderful Life
 	Ach(41161), -- Council of Dornogal
 	Ach(41162), -- Cornerstone of Dornogal
-	Ach(41163), -- Lord of the Bling
+	Ach(41163):Obtainable("From", "Date", {2025, 1, 14}, "Until", "Date", {2025, 2, 25}), -- Lord of the Bling
 	Ach(41164), -- We Rise Anew
 	Ach(41165), -- Assembly of the Deeps
 	Ach(41166), -- From Many, One

@@ -62,7 +62,7 @@ All notable changes to this project will be documented in this file.
 - A feature that gives an error at login now stays off completely, and its help page asks you to report it
 - The transmog sets section of the achievement tooltip no longer stays on "Collecting data" for a set the game does not know
 - Event reminders no longer remind you of the same event twice when you open the achievement window or the world map right after logging in
-- Lil' Frostwing, the Aqir Invasions, past seasons' Hero achievements, Gladiator: Midnight Season 1, Safe Deposit, the Flightstone achievements and other achievements you can no longer earn now show as such
+- Lil' Frostwing, the Aqir Invasions, past seasons' Hero achievements, Gladiator: Midnight Season 1, Safe Deposit, the Flightstone achievements, Plunderstorm and other achievements you can no longer earn now show as such
 
 ## 107.1 - 2026-12-04
 ### Added

@@ -1,6 +1,6 @@
 # Brief: Plunderstorm achievements get their two event periods
 Asked by Krowi (maintainer), 2026-12-11: "plunderstorm was obtianable twice with date periods", after the [obtainability audit](https://claude.ai/artifact/82vryyddkSCHM6k21cd1fr). Source: error report.
-Status: signed (Krowi, 2026-12-11: "Signed")
+Status: done (2026-12-11; signed by Krowi, 2026-12-11: "Signed")
 
 ## What you want and why
 
