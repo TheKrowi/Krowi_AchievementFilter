@@ -1,7 +1,7 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 107.2
+## 108.0
 ### Added
 - Event Timeline, a window with the coming hours of every repeating event whose times the addon knows and the holidays on or near, with their achievements; open it with the clock button at the top of the achievement window, a side button's right-click menu, the options, Shift + Left click on the minimap icon, /kaftimeline or a key binding; Shift + Left click on a Curse Surge puts a map pin on its place; a Curse Surge whose boss is down shows as over while you are on The Coiled Isle
 - Open Collections Journal setting for the right-click menu's Transmog Sets, to print the set's link in chat instead of opening the window
