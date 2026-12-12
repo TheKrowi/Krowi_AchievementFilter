@@ -22,3 +22,4 @@ None.
 | No lesson | abc1234 |  |
 | A lesson that is gone | abc1234 | .claude/rules/no-such-rule.md |
 | An empty why | abc1234 | none: |
+| A word, not a repo | abc1234 | Later: add a rule |

@@ -38,9 +38,10 @@ $expected = [ordered]@{
         'plan.md: review finding ''No lesson'' names no lesson'
         'plan.md: review finding ''A lesson that is gone'' names .claude/rules/no-such-rule.md, which does not exist'
         'plan.md: review finding ''An empty why'' names no lesson'
+        'plan.md: review finding ''A word, not a repo'' names Later:, which does not exist'
     )
 }
-$passFolders = @('2026-12-01-new-shape', '12-old-shape', '2099-01-01-lessons', '2099-01-01-draft', '14-early-issue')
+$passFolders = @('2026-12-01-new-shape', '12-old-shape', '2099-01-01-lessons', '2099-01-01-draft', '2099-01-01-building', '14-early-issue')
 
 $failures = [System.Collections.Generic.List[string]]::new()
 foreach ($name in $passFolders) {

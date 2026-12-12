@@ -23,3 +23,4 @@ None.
 | A slip | abc1234 | none: fixed in this change |
 | A kit gap | Krowi_ClaudeKit abc1234 | Krowi_ClaudeKit: tools/blizzard-api.lua |
 | A review gap | abc1234 | [REVIEW.md](../../../../../../REVIEW.md) |
+| An escaped \| and a `a|b` in it | abc1234 | none: fixed in this change |

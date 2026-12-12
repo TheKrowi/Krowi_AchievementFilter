@@ -51,7 +51,7 @@ function Test-WorkItemLesson([string]$Cell, [string]$RepoRoot, [string]$PlanDir)
         if ($target -match '^https?://') { return $null }
         $path = [IO.Path]::Combine($PlanDir, $target)
     }
-    elseif ($lesson -cmatch '^[A-Za-z][\w.-]*:\s') { return $null }   # another repo's file, not checked here
+    elseif ($lesson -cmatch '^[A-Za-z][\w.-]*:\s+\S*[/.]\S') { return $null }   # <Repo>: <path>, another repo's file, not checked here
     else {
         $target = ($lesson -split '[\s,]', 2)[0] -replace ':\d+$', ''
         $path = [IO.Path]::Combine($RepoRoot, $target)
@@ -123,7 +123,9 @@ function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix, [string]$Re
         }
         if (-not (& $has 'plan.md')) { continue }
         $planLines = [string[]]@(Get-Content -LiteralPath (Join-Path $dir.FullName 'plan.md') -Encoding UTF8)
-        if (-not @($planLines | Where-Object { $_ -cmatch 'Status: done\b' }).Count) { continue }
+        # the plan's own status line, the first one (a later mention of 'Status: done' is text, not the status)
+        $status = @($planLines | Where-Object { $_ -cmatch 'Status: (draft|accepted|done)\b' } | Select-Object -First 1)
+        if (-not $status -or $status[0] -cnotmatch 'Status: done\b') { continue }
         $start = [Array]::IndexOf($planLines, '## Review findings')
         if ($start -lt 0) {
             & $finding "$dirRel/plan.md" 1 "a done plan has a '## Review findings' table: each finding, where it was fixed, its lesson (the ai-native-sdlc skill, stage 5)"
@@ -134,8 +136,9 @@ function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix, [string]$Re
             $row = $planLines[$i].Trim()
             if (-not $row.StartsWith('|')) { continue }
             if ($header -or $row -match '^\|[\s:|-]+\|$') { $header = $false; continue }
-            $cells = @($row.Trim('|') -split '\|' | ForEach-Object { $_.Trim() })
-            $why = Test-WorkItemLesson $(if ($cells.Count -ge 3) { $cells[2] } else { '' }) $RepoRoot $dir.FullName
+            # cells split on unescaped pipes outside backticks; the lesson is the last cell
+            $cells = @([regex]::Replace($row, '`[^`]*`', { param($m) $m.Value.Replace('|', '/') }).Trim('|') -split '(?<!\\)\|' | ForEach-Object { $_.Trim() })
+            $why = Test-WorkItemLesson $(if ($cells.Count -ge 3) { $cells[-1] } else { '' }) $RepoRoot $dir.FullName
             if ($why) { & $finding "$dirRel/plan.md" ($i + 1) "review finding '$($cells[0])' $why" }
         }
     }
