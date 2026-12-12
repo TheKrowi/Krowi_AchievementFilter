@@ -135,7 +135,7 @@ function Get-SavedVariablesFile {
 # typed) and the file has stayed the same for a second, so it is whole; $false after $Seconds. Says which on the host.
 # The kit's -Command '/reload' can report the UI back while the reload has only begun, and a read then gets the file
 # from before it (docs/work/2026-11-12-matrix-run-length).
-function Wait-SavedVariables([datetime]$Since, [int]$Seconds = 60) {
+function Wait-SavedVariables([datetime]$Since, [int]$Seconds = 60, [string]$After = 'the /reload') {
     $until = (Get-Date).AddSeconds($Seconds)
     $seen = $null
     while ($true) {
@@ -149,7 +149,7 @@ function Wait-SavedVariables([datetime]$Since, [int]$Seconds = 60) {
             $seen = $now
         }
         if ((Get-Date) -gt $until) {
-            Write-Host "  the saved variables were not written within $Seconds s of the /reload"
+            Write-Host "  the saved variables were not written within $Seconds s of $After"
             return $false
         }
         Start-Sleep -Seconds 1
@@ -243,16 +243,13 @@ if ($started -and -not $KeepOpen) {
     $quitStart = Get-Date
     if (-not (Close-Started)) { Stop-Run 'the client still runs after -Quit, so the results are not on disk (see above)' }
     $reloaded = 0
-    if (-not (Wait-SavedVariables $quitStart)) { Stop-Run "$($timedOut)the saved variables were not written by the quit, so the runs could not be read (see above)" }
+    if (-not (Wait-SavedVariables $quitStart -After 'the quit')) { Stop-Run "$($timedOut)the saved variables were not written by the quit, so the runs could not be read (see above)" }
 } else {
     '/reload, so the results reach the saved variables'
     $reloaded = Invoke-Kit '/reload' @{ Command = '/reload' }
     if ($reloaded -eq 0 -and -not (Wait-SavedVariables $lastAttempt)) {
         Stop-Run "$($timedOut)the saved variables were not written after the /reload, so the runs could not be read (see above)"
     }
-    # The results are on disk: close a client this tool started (-KeepOpen leaves it) before the reads, which take
-    # minutes (step 5 above)
-    $null = Close-Started
 }
 
 if ($reloaded -eq 0) {
