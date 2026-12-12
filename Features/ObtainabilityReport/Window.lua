@@ -149,9 +149,16 @@ local function Dropdown(row, choices, isSelected, setSelected)
     select.Dropdown:SetPoint("CENTER")
     Mixin(select, DropdownWithSteppersMixin)
     select:OnLoad()
+    -- An arrow's click picks the next radio through DropdownButtonMixin:Pick, which updates the text but not the arrows:
+    -- only a pick in the open menu signals the update that sets them (Blizzard_Menu DropdownButton.lua, OnMenuResponse).
+    -- So every set signals it; the options window gets the same from its row refresh after a change
+    local function Set(value)
+        setSelected(value)
+        select.Dropdown:SignalUpdate()
+    end
     select.Dropdown:SetupMenu(function(_, rootDescription)
         for _, choice in ipairs(choices) do
-            rootDescription:CreateRadio(choice.Text, isSelected, setSelected, choice.Value)
+            rootDescription:CreateRadio(choice.Text, isSelected, Set, choice.Value)
         end
     end)
     return select
