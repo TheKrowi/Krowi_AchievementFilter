@@ -1,7 +1,9 @@
 local _, addon = ...
 local L = addon.L
 
--- The Report Obtainability window (docs/work/2026-12-12-obtainability-report, the mock Krowi drew on 2026-12-12): the
+-- The Report Obtainability window (docs/work/2026-12-12-obtainability-report), in the look of the addon's options window
+-- (Krowi_Options, Krowi's choice on 2026-12-12): the game's Options frame, the achievement's name as the page title over
+-- the Options divider, section headers, and rows with the name on the left and the control in a column on the right. The
 -- facts the game gives, the player's three answers, then GitHub or CurseForge with the boxes to copy. Made on the first
 -- Open, never while the files load. An addon-owned frame only: no Blizzard frame is changed, and Escape reaches it
 -- through the addon's own closing list (Gui/FramesForClosing.lua). The addon opens no browser and sends nothing.
@@ -12,23 +14,19 @@ local report = reportWindow.Report
 local frame, achievement, facts
 local answers = {}
 local destination = "GitHub"
-local factValues, answerButtons, destinationButtons = {}, {}, {}
+local factRows = {}
+local earnedDropdown, destinationDropdown
 local whenBox, howBox, githubLink, curseForgeLink, curseForgeText
-local githubPart, curseForgePart, lastHint
+local githubPart, curseForgePart
 
-local width, padding, labelWidth = 520, 14, 130
-local boxWidth = width - 2 * padding - 23
+-- The window and its rows, at the options window's proportions (Krowi_Options RowMixins.lua: the name 16 in, the control
+-- column; Kinds.lua: a header 34 high, an option 30)
+local width, margin = 640, 20
+local nameLeft, controlLeft = 16, 220
+local controlWidth = width - 2 * margin - controlLeft - nameLeft
+local headerHeight, optionHeight = 34, 30
 
--- The text window's black backdrop and grey border (Gui/TextFrame/TextFrame.lua), so the one-line boxes look and line up
--- as the multi-line ones do
-local backdrop = {
-    bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],
-    edgeFile = [[Interface\Tooltips\UI-Tooltip-Border]], edgeSize = 16,
-    insets = {left = 4, right = 3, top = 4, bottom = 3}
-}
-
--- A box whose text can be selected and copied but not changed: any change is undone. Hooked, not set: the scrolling
--- box's own OnTextChanged keeps its scroll range
+-- A box whose text can be selected and copied but not changed: any change is undone
 local function KeepText(editBox)
     editBox:HookScript("OnTextChanged", function(self)
         if self.Wanted and self:GetText() ~= self.Wanted then
@@ -46,14 +44,110 @@ local function SetKeptText(editBox, text)
     editBox:SetCursorPosition(0)
 end
 
--- Fits the window's height to its content: the CurseForge part's last line (the taller part, laid out also while
--- hidden), 8 below it, and the space under the body. Only once the game has laid it out; until then it keeps the
--- height Make gave it
+-- [[ Rows ]] --
+
+-- A row of the given height under previous (or at the top of parent), as wide as its parent
+local function Row(parent, previous, height)
+    local row = CreateFrame("Frame", nil, parent)
+    if previous then
+        row:SetPoint("TOPLEFT", previous, "BOTTOMLEFT")
+        row:SetPoint("TOPRIGHT", previous, "BOTTOMRIGHT")
+    else
+        row:SetPoint("TOPLEFT")
+        row:SetPoint("TOPRIGHT")
+    end
+    row:SetHeight(height)
+    return row
+end
+
+local function HeaderRow(parent, previous, text)
+    local row = Row(parent, previous, headerHeight)
+    row.Text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
+    row.Text:SetPoint("BOTTOMLEFT", 6, 6)
+    row.Text:SetText(text)
+    return row
+end
+
+-- An option's name: in the middle of a row of one control, at the top of a taller one
+local function OptionRow(parent, previous, text, height)
+    local row = Row(parent, previous, height or optionHeight)
+    row.Label = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    row.Label:SetJustifyH("LEFT")
+    row.Label:SetWordWrap(true)
+    row.Label:SetMaxLines(3)
+    row.Label:SetWidth(controlLeft - nameLeft - 12)
+    if height then
+        row.Label:SetPoint("TOPLEFT", nameLeft, -8)
+    else
+        row.Label:SetPoint("LEFT", nameLeft, 0)
+    end
+    row.Label:SetText(text)
+    return row
+end
+
+-- A fact: its value in the control column, the row as tall as the value's lines (Open sets it)
+local function FactRow(parent, previous, text)
+    local row = OptionRow(parent, previous, text, 26)
+    row.Value = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    row.Value:SetJustifyH("LEFT")
+    row.Value:SetPoint("TOPLEFT", controlLeft, -8)
+    row.Value:SetPoint("RIGHT", -nameLeft, 0)
+    return row
+end
+
+local function HintRow(parent, previous, text)
+    local row = Row(parent, previous, 20)
+    local hint = row:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    hint:SetPoint("TOPLEFT", controlLeft, -2)
+    hint:SetPoint("RIGHT", -nameLeft, 0)
+    hint:SetJustifyH("LEFT")
+    hint:SetText(text)
+    return row
+end
+
+-- [[ Controls ]] --
+
+-- The settings dropdown (WowStyle2DropdownTemplate, as the options window's selects) with one radio per choice
+local function Dropdown(row, choices, isSelected, setSelected)
+    local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle2DropdownTemplate")
+    dropdown:SetSize(220, 26)
+    dropdown:SetPoint("LEFT", row, "LEFT", controlLeft, 0)
+    dropdown:SetDefaultText(NONE)
+    dropdown:SetupMenu(function(_, rootDescription)
+        for _, choice in ipairs(choices) do
+            rootDescription:CreateRadio(choice.Text, isSelected, setSelected, choice.Value)
+        end
+    end)
+    return dropdown
+end
+
+-- The game's one-line box (InputBoxTemplate, as the options window's inputs): its border reaches 5 before the frame
+local function LineBox(row)
+    local box = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+    box:SetPoint("LEFT", row, "LEFT", controlLeft + 6, 0)
+    box:SetSize(controlWidth - 6, 20)
+    box:SetAutoFocus(false)
+    return box
+end
+
+-- The game's rounded multi-line box (Templates.xml); returns its edit box. Its border reaches 5 around the frame
+local function TextBox(row, height)
+    local scroll = CreateFrame("ScrollFrame", nil, row, "KrowiAF_ObtainabilityReportBoxTemplate")
+    scroll:SetPoint("TOPLEFT", controlLeft + 6, -6)
+    scroll:SetSize(controlWidth - 12, height)
+    scroll.EditBox:SetWidth(controlWidth - 12 - 18)
+    scroll.EditBox:SetFontObject(GameFontHighlightSmall)
+    return scroll.EditBox
+end
+
+-- [[ The window ]] --
+
+-- Fits the window's height to its content: the CurseForge part's last row (the taller part, laid out also while hidden)
+-- and the Close button's strip under it. Only once the game has laid it out; until then it keeps the height Make gave it
 local function Fit()
-    local top, bottom = frame:GetTop(), lastHint:GetBottom()
-    local bodyBottom, frameBottom = frame.Body:GetBottom(), frame:GetBottom()
-    if top and bottom and bodyBottom and frameBottom then
-        frame:SetHeight(top - bottom + 8 + (bodyBottom - frameBottom))
+    local top, bottom = frame:GetTop(), curseForgePart:GetBottom()
+    if top and bottom then
+        frame:SetHeight(top - bottom + 56)
     end
 end
 
@@ -63,97 +157,32 @@ local function Refresh()
     end
     answers.When = whenBox:GetText()
     answers.How = howBox:GetText()
-    SetKeptText(githubLink:GetEditBox(), report.GitHubLink(facts, answers))
+    SetKeptText(githubLink, report.GitHubLink(facts, answers))
     SetKeptText(curseForgeLink, report.CurseForgeComments)
-    SetKeptText(curseForgeText:GetEditBox(), report.CurseForgeText(facts, answers))
+    SetKeptText(curseForgeText, report.CurseForgeText(facts, answers))
     githubPart:SetShown(destination == "GitHub")
     curseForgePart:SetShown(destination == "CurseForge")
-    for value, button in next, answerButtons do
-        button:SetChecked(answers.StillEarnable == value)
-    end
-    for value, button in next, destinationButtons do
-        button:SetChecked(destination == value)
-    end
     if frame:IsShown() then
         Fit()
     end
 end
 
-local function Heading(text, anchor, offsetY, offsetX)
-    local heading = frame.Body:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    heading:SetPoint("TOPLEFT", anchor, anchor == frame.Body and "TOPLEFT" or "BOTTOMLEFT", offsetX or 0, offsetY)
-    heading:SetText(text)
-    return heading
-end
-
-local function Label(parent, text, anchor, offsetY, offsetX)
-    local label = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    label:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", offsetX or 0, offsetY)
-    label:SetText(text)
-    return label
-end
-
-local function Hint(parent, text, anchor)
-    local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    hint:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -3)
-    hint:SetText(text)
-    return hint
-end
-
--- A row of radio buttons under anchor; returns the last button
-local function RadioRow(parent, anchor, choices, buttons, onClick)
-    local previous
-    for _, choice in ipairs(choices) do
-        local button = CreateFrame("CheckButton", nil, parent, "UIRadioButtonTemplate")
-        if previous then
-            button:SetPoint("LEFT", previous.Label, "RIGHT", 16, 0)
-        else
-            button:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
-        end
-        button.Label = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        button.Label:SetPoint("LEFT", button, "RIGHT", 4, 0)
-        button.Label:SetText(choice.Text)
-        button:SetHitRectInsets(0, -(button.Label:GetStringWidth() + 4), 0, 0)
-        button:SetScript("OnClick", function()
-            onClick(choice.Value)
-            Refresh()
-        end)
-        buttons[choice.Value] = button
-        previous = button
+-- A part's rows, in a frame as tall as they are
+local function Part(parent, previous, build)
+    local part = Row(parent, previous, 1)
+    local height, last = 0, nil
+    for _, make in ipairs(build) do
+        last = make(part, last)
+        height = height + last:GetHeight()
     end
-    return buttons[choices[1].Value]
-end
-
--- A multi-line box of the given height under anchor (the text window's box, Gui/TextFrame/TextFrame.lua)
-local function TextBox(parent, anchor, height, onTextChanged)
-    local holder = CreateFrame("Frame", nil, parent)
-    holder:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -6)
-    holder:SetSize(boxWidth + 3, height)
-    local box = addon.Gui.TextFrame.NewTextBox(parent, holder, onTextChanged)
-    return box, holder
-end
-
--- A one-line box under anchor, in the multi-line box's border and at its left edge; returns the edit box and its border
-local function LineBox(parent, anchor)
-    local border = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    border:SetBackdrop(backdrop)
-    border:SetBackdropColor(0, 0, 0)
-    border:SetBackdropBorderColor(0.4, 0.4, 0.4)
-    border:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
-    border:SetSize(boxWidth, 28)
-    local box = CreateFrame("EditBox", nil, border)
-    box:SetPoint("TOPLEFT", 8, -4)
-    box:SetPoint("BOTTOMRIGHT", -8, 4)
-    box:SetFontObject(ChatFontNormal)
-    box:SetAutoFocus(false)
-    box:SetScript("OnEscapePressed", box.ClearFocus)
-    box:SetScript("OnEnterPressed", box.ClearFocus)
-    return box, border
+    part:SetHeight(height)
+    return part
 end
 
 local function Make()
-    frame = CreateFrame("Frame", "KrowiAF_ObtainabilityReport", UIParent, "ButtonFrameTemplate")
-    frame:SetSize(width, 640)
+    frame = CreateFrame("Frame", "KrowiAF_ObtainabilityReport", UIParent, "SettingsFrameTemplate")
+    frame:Hide()
+    frame:SetSize(width, 700)
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
@@ -163,79 +192,98 @@ local function Make()
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
-    frame:SetTitle(L["Report Obtainability"])
-    ButtonFrameTemplate_HidePortrait(frame)
-    ButtonFrameTemplate_HideAttic(frame)
-    frame:Hide()
+    frame.NineSlice.Text:SetText(L["Report Obtainability"])
+    frame.ClosePanelButton:SetScript("OnClick", function() frame:Hide() end)
 
-    local body = CreateFrame("Frame", nil, frame.Inset)
-    body:SetPoint("TOPLEFT", padding - 4, -10)
-    body:SetPoint("BOTTOMRIGHT", -padding + 4, 10)
-    frame.Body = body
+    -- The page title and the divider under it, as the options window draws them
+    frame.PageTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
+    frame.PageTitle:SetPoint("TOPLEFT", margin + 7, -40)
+    frame.PageTitle:SetPoint("RIGHT", -margin - 7, 0)
+    frame.PageTitle:SetJustifyH("LEFT")
+    frame.PageTitle:SetWordWrap(false)
+    local divider = frame:CreateTexture(nil, "ARTWORK")
+    divider:SetAtlas("Options_HorizontalDivider", true)
+    divider:SetWidth(width - 2 * margin)
+    divider:SetPoint("TOP", 0, -68)
+
+    local page = CreateFrame("Frame", nil, frame)
+    page:SetPoint("TOPLEFT", margin, -74)
+    page:SetPoint("BOTTOMRIGHT", -margin, 48)
 
     -- The facts from the game
-    -- Each row goes under the value above it, which can wrap onto more lines than its label
-    local heading = Heading(L["Report From The Game"], body, 0)
-    local previous
+    local previous = HeaderRow(page, nil, L["Report From The Game"])
     for _, fact in ipairs({
-        {Key = "Achievement", Text = L["Report Achievement"]},
         {Key = "Client", Text = L["Report Client"]},
         {Key = "AddonVersion", Text = L["Report Addon"]},
         {Key = "AddonSays", Text = L["Report Addon Says"]}
     }) do
-        local label = previous and Label(body, fact.Text, previous, -4, -(labelWidth + 6))
-            or Label(body, fact.Text, heading, -6)
-        label:SetWidth(labelWidth)
-        label:SetJustifyH("LEFT")
-        local value = body:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        value:SetPoint("TOPLEFT", label, "TOPRIGHT", 6, 0)
-        value:SetPoint("RIGHT", body, "RIGHT")
-        value:SetJustifyH("LEFT")
-        factValues[fact.Key] = value
-        previous = value
+        previous = FactRow(page, previous, fact.Text)
+        factRows[fact.Key] = previous
     end
 
     -- What the player knows
-    heading = Heading(L["Report What You Know"], previous, -14, -(labelWidth + 6))
-    local label = Label(body, L["Report Can It Still Be Earned"], heading, -6)
+    previous = HeaderRow(page, previous, L["Report What You Know"])
+    previous = OptionRow(page, previous, L["Report Can It Still Be Earned"])
     local choices = {}
     for _, value in ipairs({report.Answers.Yes, report.Answers.No, report.Answers.Event, report.Answers.NotSure}) do
         tinsert(choices, {Value = value, Text = L[report.AnswerKeys[value]]})
     end
-    local radio = RadioRow(body, label, choices, answerButtons, function(value) answers.StillEarnable = value end)
-    label = Label(body, L["Report Since Or Until When"], radio, -8)
-    local holder
-    whenBox, holder = LineBox(body, label)
-    whenBox:SetScript("OnTextChanged", Refresh)
-    label = Label(body, L["Report How Do You Know"], holder, -8)
-    howBox, holder = TextBox(body, label, 54, Refresh)
+    earnedDropdown = Dropdown(previous, choices,
+        function(value) return answers.StillEarnable == value end,
+        function(value)
+            answers.StillEarnable = value
+            Refresh()
+        end)
+    previous = OptionRow(page, previous, L["Report Since Or Until When"])
+    whenBox = LineBox(previous)
+    whenBox:HookScript("OnTextChanged", Refresh)
+    previous = OptionRow(page, previous, L["Report How Do You Know"], 72)
+    howBox = TextBox(previous, 58)
+    howBox:HookScript("OnTextChanged", Refresh)
 
-    -- Where it goes
-    heading = Heading(L["Report Send It Through"], holder, -14)
-    radio = RadioRow(body, heading, {{Value = "GitHub", Text = "GitHub"}, {Value = "CurseForge", Text = "CurseForge"}},
-        destinationButtons, function(value) destination = value end)
+    -- Where it goes: the header holds the choice, as the options window's family headings hold their buttons
+    previous = HeaderRow(page, previous, L["Report Send It Through"])
+    destinationDropdown = Dropdown(previous, {{Value = "GitHub", Text = "GitHub"}, {Value = "CurseForge", Text = "CurseForge"}},
+        function(value) return destination == value end,
+        function(value)
+            destination = value
+            Refresh()
+        end)
+    destinationDropdown:ClearAllPoints()
+    destinationDropdown:SetPoint("BOTTOMLEFT", previous, "BOTTOMLEFT", controlLeft, 2)
+    local header = previous
 
-    githubPart = CreateFrame("Frame", nil, body)
-    githubPart:SetPoint("TOPLEFT", radio, "BOTTOMLEFT", 0, -8)
-    githubPart:SetPoint("BOTTOMRIGHT")
-    label = Label(githubPart, L["Report GitHub Link"], githubPart, 0)
-    label:SetPoint("TOPLEFT")
-    githubLink, holder = TextBox(githubPart, label, 66)
-    KeepText(githubLink:GetEditBox())
-    Hint(githubPart, L["Report GitHub Hint"], holder)
+    githubPart = Part(page, header, {
+        function(part, last)
+            local row = OptionRow(part, last, L["Report GitHub Link"], 72)
+            githubLink = TextBox(row, 58)
+            KeepText(githubLink)
+            return row
+        end,
+        function(part, last) return HintRow(part, last, L["Report GitHub Hint"]) end
+    })
+    curseForgePart = Part(page, header, {
+        function(part, last)
+            local row = OptionRow(part, last, L["Report CurseForge Link"])
+            curseForgeLink = LineBox(row)
+            KeepText(curseForgeLink)
+            return row
+        end,
+        function(part, last) return HintRow(part, last, L["Report CurseForge Link Hint"]) end,
+        function(part, last)
+            local row = OptionRow(part, last, L["Report CurseForge Text"], 86)
+            curseForgeText = TextBox(row, 72)
+            KeepText(curseForgeText)
+            return row
+        end,
+        function(part, last) return HintRow(part, last, L["Report CurseForge Text Hint"]) end
+    })
 
-    curseForgePart = CreateFrame("Frame", nil, body)
-    curseForgePart:SetAllPoints(githubPart)
-    label = Label(curseForgePart, L["Report CurseForge Link"], curseForgePart, 0)
-    label:SetPoint("TOPLEFT")
-    curseForgeLink, holder = LineBox(curseForgePart, label)
-    KeepText(curseForgeLink)
-    local hint = Hint(curseForgePart, L["Report CurseForge Link Hint"], holder)
-    label = Label(curseForgePart, L["Report CurseForge Text"], hint, -8)
-    curseForgeText, holder = TextBox(curseForgePart, label, 66)
-    KeepText(curseForgeText:GetEditBox())
-    -- The CurseForge part is the taller one: the window's height is fitted to its last line
-    lastHint = Hint(curseForgePart, L["Report CurseForge Text Hint"], holder)
+    local close = CreateFrame("Button", nil, frame, "UIPanelButtonNoTooltipTemplate")
+    close:SetSize(96, 22)
+    close:SetPoint("BOTTOMRIGHT", -26, 16)
+    close:SetText(CLOSE)
+    close:SetScript("OnClick", function() frame:Hide() end)
 
     addon.Gui:RegisterFrameForClosing(frame)
 end
@@ -248,13 +296,16 @@ function reportWindow:Open(selectedAchievement)
     achievement = selectedAchievement
     facts = report.Facts(achievement)
     answers = {}
-    for key, value in next, facts do
-        if factValues[key] then
-            factValues[key]:SetText(value)
-        end
+    local _, name = addon.GetAchievementInfo(achievement.Id)
+    frame.PageTitle:SetText(("%s (%d)"):format(name or "?", achievement.Id))
+    for key, row in next, factRows do
+        row.Value:SetText(facts[key])
+        row:SetHeight(math.max(26, row.Value:GetStringHeight() + 12))
     end
     whenBox:SetText("")
     howBox:SetText("")
+    earnedDropdown:GenerateMenu()
+    destinationDropdown:GenerateMenu()
     Refresh()
     frame:Show()
     Fit()

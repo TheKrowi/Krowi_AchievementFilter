@@ -2,6 +2,7 @@
     <!-- The registration first: the other files add their parts to it (Features.lua) -->
     <Script file="ObtainabilityReport.lua" />
     <Script file="Report.lua" />
+    <Include file="Templates.xml" />
     <Script file="Window.lua" />
     <Script file="MenuEntry.lua" />
     <Script file="Options.lua" />
