@@ -66,8 +66,21 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 | Kit: `unpack`, `table.*` and `wipe` on the table were not seen | Krowi_ClaudeKit `de11fc7` | Krowi_ClaudeKit: tests/fixtures/blizzard-api/secret/Fail.lua |
 | Kit: hook changed without `claude plugin validate .` | not fixed; said in [PR #60](https://github.com/TheKrowi/Krowi_ClaudeKit/pull/60) | none: `claude` is not on PATH in this session; `plugin.json` and `hooks.json` are unchanged |
 | Kit: test synopsis and README left out `secret-list` | Krowi_ClaudeKit `de11fc7` | none: a docs slip in this PR, fixed in it |
+| Global: recording an answer counted as a change that needs another brief check | claude-global `e80ba79` | claude-global: home/skills/ai-native-sdlc/playbook.md |
+| Global: the tester was said to see only the brief, though it loads the instruction files | claude-global `e80ba79` | claude-global: home/skills/ai-native-sdlc/reference/brief-tester.md |
+| Global: `brief-tester.md` had no final newline | claude-global `e80ba79` | none: a slip in this PR, fixed in it |
+| Global: a five-line brief pays the same check | not changed | none: D2 accepted one run per brief; the follow-up measures the first three runs |
 
 ## Results
+**The brief-tester on the surge brief as signed (`18c26f24`), 2026-12-12** (Done when 10).
+- **Run:** Sonnet, fresh subagent, the prompt of `reference/brief-tester.md` on the claude-global branch; 1 tool call (the one file read), about 83k tokens, 42 s.
+- **Result:** 24 cases, 6 conflicts, 8 gaps.
+- **Conflict 1 is the one the two builds diverged on:** Done when 1's "missing once, back, missing again ... still not over" against decision (1)'s "counts at once when the window saw it alive".
+- **Two findings `/code-review` caught on the original build are in the report too:**
+  - Conflict 3: nothing fires at the 30 s mark without a vignette update (review finding R2).
+  - Gap 8: a pending miss when the window hides, the player leaves the island or the map changes (R1).
+- **Its other conflicts** (Classic in Done when 1 against "Retail only", `Recorded` against `Target`) are real wording slips the original session corrected while building.
+
 **secret-list, the list's sources (2026-12-12, kit `1f2f282`).**
 - The rule on the hand list passes every fixture: `Surge-54b6cc48.lua` one finding (line 11, `#guids`), `Surge-fd77c6fa.lua` none.
 - The documented part (live 12.1.7 (71263)): 263 functions carry a function-level secret marker, 42 of them return a table or a structure first.
