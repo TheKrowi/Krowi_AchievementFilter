@@ -1,0 +1,63 @@
+name: Obtainability report
+description: Tell us whether an achievement can still be earned. The addon's Report Obtainability window fills this in for you.
+title: "Obtainability: "
+labels: ["obtainability"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling us. If you came here from the addon's Report Obtainability window, everything below is filled in: check it and press Create.
+
+  - type: input
+    id: achievement
+    attributes:
+      label: Achievement
+      description: Its name and id, e.g. "Old Faithful (5285)"
+    validations:
+      required: true
+
+  - type: input
+    id: client
+    attributes:
+      label: Client
+      description: The game client and its version, e.g. "Retail 12.1.7.71401"
+    validations:
+      required: true
+
+  - type: input
+    id: addon-version
+    attributes:
+      label: Addon version
+      placeholder: "108.0"
+
+  - type: input
+    id: addon-says
+    attributes:
+      label: What the addon says
+      description: Whether the addon shows it as obtainable, and the period it shows
+
+  - type: dropdown
+    id: still-earnable
+    attributes:
+      label: Can it still be earned?
+      options:
+        - "Yes"
+        - "No"
+        - Only during an event or season
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: when
+    attributes:
+      label: Since or until when?
+      description: A patch or a date, if you know it
+
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you know?
+      description: A link, or what you saw in game
+    validations:
+      required: true
