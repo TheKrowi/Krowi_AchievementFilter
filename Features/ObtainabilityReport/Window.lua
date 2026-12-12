@@ -38,6 +38,10 @@ local function KeepText(editBox)
     editBox:HookScript("OnEditFocusGained", function(self)
         self:HighlightText()
     end)
+    -- The selection goes with the focus, so only the box being copied from shows one
+    editBox:HookScript("OnEditFocusLost", function(self)
+        self:HighlightText(0, 0)
+    end)
 end
 
 local function SetKeptText(editBox, text)
