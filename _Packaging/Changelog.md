@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Event Timeline, a window with the coming hours of every repeating event whose times the addon knows and the holidays on or near, with their achievements; open it with the clock button at the top of the achievement window, a side button's right-click menu, the options, Shift + Left click on the minimap icon, /kaftimeline or a key binding; Shift + Left click on a Curse Surge puts a map pin on its place; a Curse Surge whose boss is down shows as over while you are on The Coiled Isle
 - Open Collections Journal setting for the right-click menu's Transmog Sets, to print the set's link in chat instead of opening the window
+- Report Obtainability in the right-click menu, to tell us whether an achievement can still be earned through a filled-in GitHub issue or a CurseForge comment; achievements we are not sure about say so in their tooltip
 
 ### Changed
 - Logging in now takes less time and the addon uses less memory, more so the more characters you have
