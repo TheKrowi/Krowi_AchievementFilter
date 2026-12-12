@@ -57,7 +57,8 @@ local function AddonSays(achievement)
         local records = addon.Data.TemporaryObtainable:GetNotObtainableTexts(achievement)
         local last = records[#records]
         if last and last.Text then
-            text = text .. " (" .. StripColors(last.Text) .. ")"
+            -- The record's text is a sentence: its full stop would end up inside the brackets
+            text = text .. " (" .. StripColors(last.Text):gsub("%.%s*$", "") .. ")"
         end
     end
     if achievement.IsUnconfirmed then
