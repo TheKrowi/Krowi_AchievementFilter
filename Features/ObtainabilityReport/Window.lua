@@ -25,6 +25,8 @@ local width, margin = 640, 20
 local nameLeft, controlLeft = 16, 220
 local controlWidth = width - 2 * margin - controlLeft - nameLeft
 local headerHeight, optionHeight = 34, 30
+-- One font in every box, one- and multi-line alike: the facts' values'
+local boxFont = GameFontHighlight
 
 -- A box whose text can be selected and copied but not changed: any change is undone
 local function KeepText(editBox)
@@ -126,6 +128,7 @@ local function LineBox(row)
     local box = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
     box:SetPoint("LEFT", row, "LEFT", controlLeft + 6, 0)
     box:SetSize(controlWidth - 6, 20)
+    box:SetFontObject(boxFont)
     box:SetAutoFocus(false)
     return box
 end
@@ -136,7 +139,7 @@ local function TextBox(row, height)
     scroll:SetPoint("TOPLEFT", controlLeft + 6, -6)
     scroll:SetSize(controlWidth - 12, height)
     scroll.EditBox:SetWidth(controlWidth - 12 - 18)
-    scroll.EditBox:SetFontObject(GameFontHighlightSmall)
+    scroll.EditBox:SetFontObject(boxFont)
     return scroll.EditBox
 end
 
