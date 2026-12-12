@@ -77,6 +77,7 @@ In the kit (Krowi_ClaudeKit, D1 = B):
     - It shows whether the new rule texts actually reach a builder.
   - **(B) Only the brief check on the surge brief.**
     - Cheap, but the rule texts stay unproven until a real build hits one.
+  - **Answer** (Krowi, 2026-12-12): "A: full rerun".
 - **Decided by the session:**
   - **The brief check's record is one line in the brief.** The lint can see a line; it can't see that the agent ran.
   - **The lesson table lives in `plan.md`,** where the Results already are. The lint checks that a named file exists, not that the lesson in it is good.
