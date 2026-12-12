@@ -2,6 +2,11 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the cold-start test (2026-12-12, docs/work/2026-12-12-cold-start-gaps)
+
+- **`Check-Repo.ps1` runs the kit's `secret-list` rule.** It pipes its own listing into the kit's `blizzard-api.lua` without the secret list, so the rule runs here only through the edit hook and the kit's `Check-BlizzardApi.ps1`. Passing `tools/secret-list.txt` as the tracker's sixth argument wires it in, but its changed-file promotion turns the warning into an error at the Stop hook: decide that first. KAF has 0 hits today.
+- **Older work folders' review findings never became lessons.** The folders before the `work-items` cutoff (`WorkItems.ps1`, `$LessonRulesFrom`) carry their findings in their Results and in code comments; a pass through them would move each lesson into a rule, a scenario or this list.
+
 ## From the unused texts (2026-12-09, docs/work/2026-12-09-locale-unused-texts)
 
 - **16 text pairs differ only in case**, and both halves are read: `World Map`/`World map`, `Event Reminders`/`Event reminders`, `Reward Preview`/`Reward preview`, `Tab`/`tab` and 12 more (`Localization/enUS.lua`). The Title Case one is mostly a setting name, the other sits in a sentence. Merging a pair means checking every place it shows, in every language.
