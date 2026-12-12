@@ -247,7 +247,8 @@ end
 -- are done a panel shows each one's counts and its failed and skipped lines and a screenshot is taken, which
 -- Read-GameScreenshot.ps1 finds while the game still runs. Then the kit's marker addon (KrowiGameInput, dev only,
 -- Krowi_ClaudeKit's docs/work/2026-11-05-kit-test-runs) is told the run is done, and the kit's Send-GameInput.ps1
--- -WaitForDone, which .claude/tools/Run-GameTests.ps1 runs, types /reload.
+-- -WaitForDone, which .claude/tools/Run-GameTests.ps1 runs, quits a client it started (the logout writes the saved
+-- variables) or types /reload.
 -- The entries whose suite needs the achievement window's first draw of the session (tests.FirstDraw: plugins on Retail) run first,
 -- since any suite before them could load the window, the others in the order typed. Until the summary, History keeps
 -- keepRuns runs more than the run has entries, so every one of its runs stays there for Run-GameTests.ps1 to read, also
