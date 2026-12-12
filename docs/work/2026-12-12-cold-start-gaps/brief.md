@@ -70,6 +70,7 @@ In the kit (Krowi_ClaudeKit, D1 = B):
     - No extra cost, but it has the same blind spot: the session that wrote the surge brief didn't see the conflict.
   - **(C) Nothing.**
     - The next contradiction shows up as a build you didn't expect.
+  - **Answer** (Krowi, 2026-12-12): "A: brief-tester".
 - **D3: The proof run (Done when 6).**
   - **(A) Recommended: rerun the cold-start test.**
     - Cost: about 270k tokens and 20 minutes, from the first run.
