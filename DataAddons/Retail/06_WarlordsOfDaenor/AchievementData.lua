@@ -609,7 +609,7 @@ KrowiAF.AchievementData["06_02_02"] = {
 	Ach(10309), -- Collector's Edition: Zeradar
 	Ach(10320), -- Collector's Edition: Illidari Felstalker
 	Ach(10321), -- Collector's Edition: Nibbles
-	Ach(10322), -- Murkidan
+	Ach(10322):Unconfirmed(), -- Murkidan
 	Ach(10335), -- Did Someone Say...?
 	Ach(10337), -- Crashin' Thrashin' Flamer
 	Ach(10353):Obtainable("Event", 141), -- Iron Armada

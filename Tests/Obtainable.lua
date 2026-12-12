@@ -62,7 +62,7 @@ obtainable.Scenarios = {
     -- Old Faithful, Shared data: nobody could say whether it can still be earned since Throne of the Tides was reworked in
     -- 10.2.0, so its data line says so with :Unconfirmed(), which changes no state (docs/work/2026-12-12-obtainability-report)
     {Name = "data-5285-unconfirmed", Id = 5285, -- DataAddons/Shared/04_Cataclysm/AchievementData.lua
-        Recorded = "none; state=none",
+        Recorded = "none; state=none; unconfirmed",
         Target = "none; state=none; unconfirmed"}
 }
 

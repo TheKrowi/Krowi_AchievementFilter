@@ -186,7 +186,7 @@ KrowiAF.AchievementData["10_00_00"] = {
 	Ach(16434), -- See Me After Class
 	Ach(16438), -- Knowledge is... Preserved?
 	Ach(16440), -- Are You My Broodmother?
-	Ach(16441), -- Squad Goals
+	Ach(16441):Unconfirmed(), -- Squad Goals
 	Ach(16442), -- Incubation Extermination
 	Ach(16443):Title(), -- Soupervisor
 	Ach(16444):Transmog(), -- Leftovers' Revenge
