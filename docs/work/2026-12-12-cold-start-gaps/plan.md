@@ -1,5 +1,5 @@
 # Plan: what a fresh builder missed becomes rules and checks
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 Harness work in three repos; the brief's signature (Krowi, 2026-12-12) approves this plan.
 
@@ -70,6 +70,11 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 | Global: the tester was said to see only the brief, though it loads the instruction files | claude-global `e80ba79` | claude-global: home/skills/ai-native-sdlc/reference/brief-tester.md |
 | Global: `brief-tester.md` had no final newline | claude-global `e80ba79` | none: a slip in this PR, fixed in it |
 | Global: a five-line brief pays the same check | not changed | none: D2 accepted one run per brief; the follow-up measures the first three runs |
+| KAF: any `Status: done` line in a plan counted as the plan's status | `831e52b1` | .claude/tools/fixtures/work-items/pass/2099-01-01-building/plan.md |
+| KAF: a lesson `Later: add a rule` passed as `<Repo>: <path>` | `831e52b1` | .claude/tools/fixtures/work-items/fail/2099-01-01-bad-lessons/plan.md |
+| KAF: a pipe inside a cell shifted the lesson cell | `831e52b1` | .claude/tools/fixtures/work-items/pass/2099-01-01-lessons/plan.md |
+| KAF: the forget rule did not load for the map and guide code | `831e52b1` | none: the rule's own `paths:`, fixed in this change |
+| KAF: `Recorded` read as the in-game result, not the headless run's | `831e52b1` | none: wording in this change, fixed in it |
 
 ## Results
 **The cold-start rerun, 2026-12-12** (Done when 6, D3).
@@ -97,6 +102,20 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
   - Conflict 3: nothing fires at the 30 s mark without a vignette update (review finding R2).
   - Gap 8: a pending miss when the window hides, the player leaves the island or the map changes (R1).
 - **Its other conflicts** (Classic in Done when 1 against "Retail only", `Recorded` against `Target`) are real wording slips the original session corrected while building.
+
+**Brief check on this brief, 2026-12-12** (the `Brief check:` line in [brief.md](brief.md)).
+- **Why after the signature:** the lint checks folders from the global skill's merge on ([claude-global #2](https://github.com/TheKrowi/claude-global/pull/2), 2026-12-12), and this folder carries that date. The brief was not changed for it: the build already settled each case.
+- **Run:** Sonnet, fresh subagent, the merged `reference/brief-tester.md` prompt; one file read, about 97k tokens, 104 s. 61 cases, 6 conflicts, 19 gaps.
+- **Conflicts, and what settled them:**
+  1. Done when 2's "probed with `canaccesstable`" against D5's per-field calendar probe: `taint.md` and `WowAddons.md` as built name the field probe for a readable table.
+  2. Done when 9's "enforced by `secret-list`" against the hand list: the built text says the rule warns for the calls its hand list names.
+  3. Done when 4's "names a file that doesn't exist" against `none: <why>`: the lint accepts `none:` with a reason (fixture `2099-01-01-lessons`).
+  4. `Update-UiSource.ps1` in Rollout 3 against D5: not changed (*Results*, secret-list).
+  5. The shape check's failing repo: none failed (the global run, `Test-Playbooks.ps1`).
+  6. D2's three briefs measured in this plan: the 2026-12-31 `Check after:` line.
+- **Conflicts 1 to 4 all come from D5,** a decision added after the signature. The merged skill now asks for another check then; this brief predates that rule.
+- **Gaps:** the lint's start date and this line (3); the lint's fixtures (4 to 6, though an empty `Brief check:` line or an empty table is not checked); the kit's tests and its hand list (7 to 10, a direct `ipairs(C_X.GetList())` included in `Fail.lua`); the rerun covering both misses at once (11); the merged skill and templates (12, 13, 15, 16); the kit and global rows of *Review findings* (14); the merge order kit, global, KAF (17); the backlog's `Check-Repo.ps1` line (18); the publisher publishing only `home/` (19). The rule text answers 1 and 2: no named scenario proves hide, and `PLAYER_ENTERING_WORLD` forgets with or without a map change.
+- **For the 2026-12-31 check:** 19 gaps on a brief whose build answered all of them says the report is long; whether the gaps earn their reading is part of that measure.
 
 **secret-list, the list's sources (2026-12-12, kit `1f2f282`).**
 - The rule on the hand list passes every fixture: `Surge-54b6cc48.lua` one finding (line 11, `#guids`), `Surge-fd77c6fa.lua` none.

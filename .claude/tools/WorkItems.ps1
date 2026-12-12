@@ -28,8 +28,9 @@ $script:WorkItemShapes = @{
 }
 
 # The brief check and the review findings table (the global ai-native-sdlc skill, stages 2 and 5) are checked in the
-# folders dated from this day on (docs/work/2026-12-12-cold-start-gaps); older folders keep their shape
-$script:LessonRulesFrom = '2026-12-13'
+# folders dated from the day the skill took them in (claude-global #2, merged 2026-12-12,
+# docs/work/2026-12-12-cold-start-gaps); older folders keep their shape
+$script:LessonRulesFrom = '2026-12-12'
 
 # The lines of one '## <name>' section, up to the next '## ' heading
 function Get-WorkItemSection([string[]]$Lines, [string]$Name) {

@@ -1,6 +1,6 @@
 # Brief: what a fresh builder missed becomes rules and checks
 Asked by Krowi (maintainer), 2026-12-11. Source: idea, from the cold-start test ([cold-start.md](cold-start.md)).
-Status: signed (Krowi, 2026-12-12)
+Status: done (signed by Krowi, 2026-12-12)
 
 ## What you want and why
 Before any autonomous setup (a watcher, drafter or builder), the project has to teach a fresh agent what it needs, so that knowledge isn't lost when work passes from one agent to the next. A cold-start test on [2026-12-07-surge-end-delay](../2026-12-07-surge-end-delay/brief.md) showed what it doesn't teach yet:
@@ -103,6 +103,8 @@ In the global skill (`claude-global`, D4):
   - **The `brief-tester` model:** Sonnet first, since it reads one file and writes cases. Its first three runs show whether it finds what Opus would; the result goes in `plan.md`.
   - **`secret-list` starts as a warning.** It changes every enrolled repo at once, and their existing hits are addon code, which this brief doesn't change. The hits go to `docs/backlog.md` in KAF and to one kit issue for the other repos. The warning becomes an error in the work item that clears them.
   - **The kit and global parts have no work folder of their own.** Their PRs link this brief, which holds their decisions and proof, as the kit brief of 2026-11-30 did the other way round.
+
+Brief check: 2026-12-12, Sonnet, 61 cases, 6 conflicts, 19 gaps: run after the signature and the build, since the check started on this folder's own day; the build or D5 settled each conflict and the build, its tests or the backlog each gap ([plan.md](plan.md), *Brief check*).
 
 ## Rollout
 1. Krowi signs. This is harness work in all three repos (`Get-ChangeClass.ps1`: lint, rules, playbook, kit tools; the global skill), so the signature also approves `plan.md`.
