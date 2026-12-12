@@ -22,6 +22,22 @@ Harness work; the brief's signature approves this plan. Branch `feature/2026-12-
 - The test list: every case of the brief's four checks (Done when 2's fixtures, Done when 6's scenarios, and the edge cases under *Decided by the session*); a case not turned into a test is named here with why.
 - `.claude/tools/README.md`, `Tests/README.md` (*Which suites to run*, *The matrix run*), `docs/sdlc-playbook.md` (*Feedback loop*, the *Rules nothing enforces* row), `.claude/rules/features.md` (D4).
 
+## Edge cases (the brief check's sixth run, decided by the session)
+Each becomes a fixture in `Test-AffectedSuites.ps1` or a `runner` scenario.
+1. **Clients of a suite:** a suite runs in game on a client when `Tests/Files.xml` loads its file there and the headless runner does not mark it headless only; the tool reads both from the `-Root` tree. A suite the Mists model runs but the Mists client skips is still printed; its run SKIPs there, as today.
+2. **Probe files:** a change to `Tests/Scheduler.lua`, `Tests/EventSources.lua` or `Tests/Pictures.lua` goes under *For the session to decide* (probes are never selected). A suite's file is `Tests/<Suite>.lua` as `run-tests.lua` loads it (`@Tests/<File>.lua`), mapped from the suite table. A `help` suite missing from the tree is skipped with a note, like a `.reach` line.
+3. **A renamed Lua file with edits:** the old path goes to rule 4; the new path's changed lines are placed by rule 6 as for any file (no bytecode check, since it is not changed on both sides).
+4. **A multi-line closure's header line** holding outer code maps to the closure and to the function around it, like a one-line closure.
+5. **The key** is computed from file contents as they are, not after the comment filter: a comment edit to a Lua file changes the key and measures again. The measurements live in `%TEMP%\KrowiAF-coverage\`.
+6. **Order of checks:** the errors (`-Base`, `-Root`, `.reach`) come first, then the diff; an empty diff prints "no changes".
+7. **Runner arguments that reduce to nothing** (`/kaftest matrix ,`) are refused ("name at least one step"); when a step and a suite are both unknown, both lists are shown.
+8. **The record:** a narrowed run never replaces the whole run's record the release gate reads; it is kept beside it.
+9. **A whole feature folder deleted:** rule 4 (deleted Lua files) for the suites; the matrix picks all on and all off on both clients, and no alone step (the feature is gone).
+10. **A deleted XML or texture:** XML goes to rule 7 by its old folder; a texture goes to rule 8.
+11. **A change only a headless-only suite reaches** is listed under *For the session to decide* and under *Headless*, not under *Selects nothing*.
+12. **An old tree's runner the wrapper cannot run** (Done when 5): its suites count as stopped, and the proof says so in Results instead of passing.
+13. **A non-compiling locale file** goes to rule 3 (`help`), which fails on it anyway; rule 4's compile check is for code outside rules 1 to 3, as the brief says.
+
 ## Order of work
 1. The coverage wrapper; check `menu`, `events` and `features` against the prototype (`earned` must list `DataAddons/` and `Data/` files).
 2. `Test-AffectedSuites.ps1` with its fixtures first, failing; then `Get-AffectedSuites.ps1` until it passes.
