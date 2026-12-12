@@ -58,7 +58,12 @@ obtainable.Scenarios = {
         Recorded = "From Version 3.0.2 own .. Before Version 9.0.1 | From Date 2021-12-17 .. Until Date 2100-1-1; state=Current",
         Target = "From Version 3.0.2 own .. Before Version 9.0.1 | From Date 2021-12-17 .. Until Date 2100-1-1; state=Current",
         RecordedClassic = "none; state=none",
-        TargetClassic = "none; state=none"} -- Mists Classic never reaches 9.0.1, so it shows as obtainable there
+        TargetClassic = "none; state=none"}, -- Mists Classic never reaches 9.0.1, so it shows as obtainable there
+    -- Old Faithful, Shared data: nobody could say whether it can still be earned since Throne of the Tides was reworked in
+    -- 10.2.0, so its data line says so with :Unconfirmed(), which changes no state (docs/work/2026-12-12-obtainability-report)
+    {Name = "data-5285-unconfirmed", Id = 5285, -- DataAddons/Shared/04_Cataclysm/AchievementData.lua
+        Recorded = "none; state=none",
+        Target = "none; state=none; unconfirmed"}
 }
 
 local function DescribeValue(side)
@@ -115,6 +120,9 @@ local function Observe(achievement, reports)
     local text = (#records > 0 and table.concat(records, " | ") or "none") .. "; state=" .. tostring(achievement:GetObtainableState() or "none")
     if reports then
         text = text .. "; reports=" .. reports
+    end
+    if achievement.IsUnconfirmed then
+        text = text .. "; unconfirmed"
     end
     return text
 end
