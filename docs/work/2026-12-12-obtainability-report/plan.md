@@ -1,0 +1,45 @@
+# Plan: Players report whether an achievement can still be earned
+Brief: [brief.md](brief.md). Status: draft
+
+The agent's working file. No gate unless a layer adds one.
+
+## Files that change
+- `Api/AchievementDataBuilder.lua`: `AchBuilder:Unconfirmed()` (D1 A), writing `IsUnconfirmed` into the builder's extras.
+- `Api/AchievementDataApi.lua`: `KrowiAF.AddAchievementData` sets `IsUnconfirmed = true` on the achievement and on its `AutoFactionSplit` mirror.
+- `Gui/AchievementTooltip/NotObtainable.lua`: one muted line "Not confirmed whether this can still be earned" under the record lines, behind the same `tooltips.temporarilyObtainable.show` switch; the section also shows for a marked achievement with no record.
+- `DataAddons/Shared/04_Cataclysm/AchievementData.lua` (5285, 5286), `DataAddons/Retail/07_Legion/AchievementData.lua` (10561, 10679), `DataAddons/Retail/10_Dragonflight/AchievementData.lua` (16441), the files of 8793 and 10322: `:Unconfirmed()` (D4 A).
+- `.claude/tools/headless/data-format.lua`: the snapshot line shows `unconfirmed`; the snapshots regenerated.
+- `Features/ObtainabilityReport/` (D3 A), modelled on `Features/PopOut/`: `ObtainabilityReport.lua` (registration, switch `obtainabilityReport.enabled`, on by default), `Report.lua` (the facts, the GitHub link and the CurseForge text, pure functions), `Window.lua` (the window, an addon-owned `ButtonFrameTemplate` frame registered with `addon.Gui:RegisterFrameForClosing` for Escape, as the Event Timeline), `MenuEntry.lua` (the menu slot's entry, on every achievement, D2 A), `Options.lua` (the switch's section, window group, Order 95, between the right-click menu and Pop Out), `Help.lua` (a short page and a Show me that opens the window), `Files.xml`; `Features/Files.xml` includes it.
+- `.github/ISSUE_TEMPLATE/obtainability.yml`: the issue form of D6 A, label `obtainability`, field ids `achievement`, `client`, `addon-version`, `addon-says`, `still-earnable`, `when`, `how`.
+- `Localization/*.lua`: every new text in all 11 languages (D5).
+- `Tests/Obtainable.lua`: a scenario on 5285 that reads the marker. `Tests/Menu.lua` and `.claude/tools/headless/run-tests.lua`: a report scenario. `Tests/Features.lua`: the feature in `Known`; the features suite's headless boot sets a switch that has no old path by its key.
+- `_Packaging/Changelog.md`: a line under 108.0's Added.
+
+## Order of work
+1. This plan.
+2. The `obtainable` scenario on 5285, recording today's "none; state=none" with the target "none; state=none; unconfirmed"; then the builder, the API, the scenario's reading, the snapshot field and the tooltip line.
+3. The seven `:Unconfirmed()` lines; the scenario's Recorded set to its Target; load-data `Both`, the snapshots regenerated and their diff read.
+4. The feature, the window and the report functions.
+5. The issue form.
+6. The texts in 11 languages.
+7. The `menu` report scenario and the `features` entry; the suites `obtainable`, `menu`, `features` headless; `Check-Repo.ps1 -ChangedOnly`, then the whole tree once.
+8. The changelog.
+9. `krowi:taint-reviewer` (by the main session: the builder of this plan runs as a fork that starts no agent).
+10. Main session: the look in Retail (gated, after 13:00 and scheduled with the other sessions' runs), then the suites in game on Retail and Mists, the matrix, the memory with the feature off and on; reviews, PR, merge; the label; the link opened on the real repository.
+
+## Risks
+- **The marker changes a state by accident:** the scenario and the snapshot diff show only `unconfirmed` added on seven lines.
+- **The link breaks on non-ASCII names:** the encoder works on bytes; the report scenario uses a non-ASCII answer and checks it encoded.
+- **A personal name in the report:** the facts take no unit, realm or account name; the scenario checks the character's name and realm are absent.
+- **Escape:** the window goes through the addon's own closing list (`Gui/FramesForClosing.lua`), never `UISpecialFrames` itself.
+- **Mists:** `ButtonFrameTemplate`, `SetTitle`, `InputBoxTemplate`, `UIRadioButtonTemplate` and `UIPanelButtonTemplate` exist on both clients (the Event Timeline and the Map Verifier use them); checked in game.
+
+## Proof
+- `run-tests.lua <repo> obtainable`, `menu`, `features`: every line PASS, the new targets met.
+- `load-data.lua <repo> Both`: 0 problems; `snapshot-data.lua Both -write` diff: seven Retail lines and two Classic lines gain `unconfirmed`; `snapshot-categories.lua Both -check`: 0 mismatches.
+- `Check-Repo.ps1`: 0 errors.
+- In game (main session): `Run-GameTests.ps1 obtainable, menu, features` on Retail and Mists, `-Matrix` on both, `Read-GameErrors.ps1` 0 KAF errors, the memory with the feature off and on.
+- After the merge: the link from the window opened on the real repository shows the filled form.
+
+## Follow-ups
+Check after: 2026-12-19 | Done when 4 | the link opened on the real repository once the form is on `main`
