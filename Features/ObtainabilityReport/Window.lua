@@ -128,26 +128,20 @@ local function Dropdown(row, choices, isSelected, setSelected)
     return dropdown
 end
 
--- The game's one-line box (InputBoxTemplate, as the options window's inputs): its border reaches 5 before the frame
-local function LineBox(row)
-    local box = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
-    box:SetPoint("LEFT", row, "LEFT", controlLeft + 6, 0)
-    box:SetSize(controlWidth - 6, 20)
-    box:SetFontObject(boxFont)
-    box:SetAutoFocus(false)
-    tinsert(boxes, box)
-    return box
-end
-
--- The game's rounded multi-line box (Templates.xml); returns its edit box. Its border reaches 5 around the frame
-local function TextBox(row, height)
+-- An option with the game's rounded box (Templates.xml) as tall as the given number of lines of the box font (Krowi,
+-- 2026-12-12: 3 for since or until when, 5 for how, 2 for the CurseForge link, 10 for each text to copy); returns the row
+-- and the box's edit box. The box's border reaches 5 around its frame
+local function BoxRow(parent, previous, text, lines)
+    local _, fontHeight = boxFont:GetFont()
+    local height = math.ceil(lines * (fontHeight + boxFont:GetSpacing())) + 2
+    local row = OptionRow(parent, previous, text, height + 14)
     local scroll = CreateFrame("ScrollFrame", nil, row, "KrowiAF_ObtainabilityReportBoxTemplate")
     scroll:SetPoint("TOPLEFT", controlLeft + 6, -6)
     scroll:SetSize(controlWidth - 12, height)
     scroll.EditBox:SetWidth(controlWidth - 12 - 18)
     scroll.EditBox:SetFontObject(boxFont)
     tinsert(boxes, scroll.EditBox)
-    return scroll.EditBox
+    return row, scroll.EditBox
 end
 
 -- [[ The window ]] --
@@ -253,11 +247,9 @@ local function Make()
             answers.StillEarnable = value
             Refresh()
         end)
-    previous = OptionRow(page, previous, L["Report Since Or Until When"])
-    whenBox = LineBox(previous)
+    previous, whenBox = BoxRow(page, previous, L["Report Since Or Until When"], 3)
     whenBox:HookScript("OnTextChanged", Refresh)
-    previous = OptionRow(page, previous, L["Report How Do You Know"], 72)
-    howBox = TextBox(previous, 58)
+    previous, howBox = BoxRow(page, previous, L["Report How Do You Know"], 5)
     howBox:HookScript("OnTextChanged", Refresh)
 
     -- Where it goes: the header holds the choice, as the options window's family headings hold their buttons
@@ -274,8 +266,8 @@ local function Make()
 
     githubPart = Part(page, header, {
         function(part, last)
-            local row = OptionRow(part, last, L["Report GitHub Link"], 72)
-            githubLink = TextBox(row, 58)
+            local row
+            row, githubLink = BoxRow(part, last, L["Report GitHub Link"], 10)
             KeepText(githubLink)
             return row
         end,
@@ -283,15 +275,15 @@ local function Make()
     })
     curseForgePart = Part(page, header, {
         function(part, last)
-            local row = OptionRow(part, last, L["Report CurseForge Link"])
-            curseForgeLink = LineBox(row)
+            local row
+            row, curseForgeLink = BoxRow(part, last, L["Report CurseForge Link"], 2)
             KeepText(curseForgeLink)
             return row
         end,
         function(part, last) return HintRow(part, last, L["Report CurseForge Link Hint"]) end,
         function(part, last)
-            local row = OptionRow(part, last, L["Report CurseForge Text"], 86)
-            curseForgeText = TextBox(row, 72)
+            local row
+            row, curseForgeText = BoxRow(part, last, L["Report CurseForge Text"], 10)
             KeepText(curseForgeText)
             return row
         end,
