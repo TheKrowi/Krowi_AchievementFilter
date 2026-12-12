@@ -22,7 +22,7 @@ local boxes = {}
 
 -- The window and its rows, at the options window's proportions (Krowi_Options RowMixins.lua: the name 16 in, the control
 -- column; Kinds.lua: a header 34 high, an option 30)
-local width, margin = 640, 20
+local width, margin = 640, 28
 local nameLeft, controlLeft = 16, 220
 local controlWidth = width - 2 * margin - controlLeft - nameLeft
 local headerHeight, optionHeight = 34, 30
@@ -114,18 +114,83 @@ end
 
 -- [[ Controls ]] --
 
--- The settings dropdown (WowStyle2DropdownTemplate, as the options window's selects) with one radio per choice
+-- The settings dropdown with an arrow on each side, put together as the options window's selects are (Krowi_Options
+-- RowFrames.lua, build.Select: DropdownWithSteppersTemplate's pieces with Blizzard's own mixins, the same on Retail and
+-- Mists), with one radio per choice; returns the frame, whose Dropdown is the dropdown. Its left arrow starts 2.5 in from
+-- the control column, as the options window's do
+local iconButtonScripts = {"OnShow", "OnMouseDown", "OnMouseUp", "OnEnter", "OnLeave", "OnEnable", "OnDisable"}
+
+local function IconButton(parent, normalAtlas, disabledAtlas)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(26, 25)
+    button.Background = button:CreateTexture(nil, "BACKGROUND")
+    button.Background:SetPoint("CENTER")
+    button.Icon = button:CreateTexture(nil, "OVERLAY")
+    button.Icon:SetPoint("CENTER")
+    Mixin(button, WowStyle2IconButtonMixin)
+    button.normalAtlas, button.disabledAtlas = normalAtlas, disabledAtlas
+    for _, script in ipairs(iconButtonScripts) do
+        if button[script] then
+            button:SetScript(script, button[script])
+        end
+    end
+    button:OnLoad()
+    return button
+end
+
 local function Dropdown(row, choices, isSelected, setSelected)
-    local dropdown = CreateFrame("DropdownButton", nil, row, "WowStyle2DropdownTemplate")
-    dropdown:SetSize(220, 26)
-    dropdown:SetPoint("LEFT", row, "LEFT", controlLeft, 0)
-    dropdown:SetDefaultText(NONE)
-    dropdown:SetupMenu(function(_, rootDescription)
+    local select = CreateFrame("Frame", nil, row)
+    select:SetSize(250, 26)
+    select:SetPoint("LEFT", row, "LEFT", controlLeft + 18.5, 0)
+    select.IncrementButton = IconButton(select, "common-dropdown-icon-next", "common-dropdown-icon-next-disabled")
+    select.DecrementButton = IconButton(select, "common-dropdown-icon-back", "common-dropdown-icon-back-disabled")
+    select.Dropdown = CreateFrame("DropdownButton", nil, select, "WowStyle2DropdownTemplate")
+    select.Dropdown:SetSize(220, 26)
+    select.Dropdown:SetPoint("CENTER")
+    Mixin(select, DropdownWithSteppersMixin)
+    select:OnLoad()
+    select.Dropdown:SetupMenu(function(_, rootDescription)
         for _, choice in ipairs(choices) do
             rootDescription:CreateRadio(choice.Text, isSelected, setSelected, choice.Value)
         end
     end)
-    return dropdown
+    return select
+end
+
+-- The options window's inner frame (Options_InnerFrame), drawn in slices as Krowi_Options WindowLayout.lua draws it: the
+-- shaded edges keep their size and only the flat part stretches. The cuts are its, measured on the atlas: x from, x to,
+-- and y from, y to, in the atlas's pixels; each slice spans from an edge of the frame and an offset to another
+local innerColumns = {
+    {Atlas = {0, 30}, Anchors = {"LEFT", 0, "LEFT", 30}},
+    {Atlas = {201, 856}, Anchors = {"LEFT", 30, "RIGHT", -30}},
+    {Atlas = {856, 886}, Anchors = {"RIGHT", -30, "RIGHT", 0}}
+}
+local innerRows = {
+    {Atlas = {0, 90}, Anchors = {"TOP", 0, "TOP", -90}},
+    {Atlas = {90, 440}, Anchors = {"TOP", -90, "BOTTOM", 178}},
+    {Atlas = {440, 618}, Anchors = {"BOTTOM", 178, "BOTTOM", 0}}
+}
+
+local function InnerFrame(window)
+    local info = C_Texture.GetAtlasInfo("Options_InnerFrame")
+    if not info then
+        return
+    end
+    local function U(x) return info.leftTexCoord + (info.rightTexCoord - info.leftTexCoord) * x / info.width end
+    local function V(y) return info.topTexCoord + (info.bottomTexCoord - info.topTexCoord) * y / info.height end
+    local inner = CreateFrame("Frame", nil, window)
+    inner:SetPoint("TOPLEFT", 17, -26)
+    inner:SetPoint("BOTTOMRIGHT", -17, 42)
+    for _, column in ipairs(innerColumns) do
+        for _, row in ipairs(innerRows) do
+            -- Under the window's text: the game draws its text in child frames above the art
+            local slice = window:CreateTexture(nil, "BACKGROUND", nil, 1)
+            slice:SetTexture(info.file or info.filename)
+            slice:SetTexCoord(U(column.Atlas[1]), U(column.Atlas[2]), V(row.Atlas[1]), V(row.Atlas[2]))
+            slice:SetPoint("TOPLEFT", inner, row.Anchors[1] .. column.Anchors[1], column.Anchors[2], row.Anchors[2])
+            slice:SetPoint("BOTTOMRIGHT", inner, row.Anchors[3] .. column.Anchors[3], column.Anchors[4], row.Anchors[4])
+        end
+    end
 end
 
 -- An option with the game's rounded box (Templates.xml) as tall as the given number of lines of the box font (Krowi,
@@ -198,6 +263,7 @@ local function Make()
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame.NineSlice.Text:SetText(L["Report Obtainability"])
     frame.ClosePanelButton:SetScript("OnClick", function() frame:Hide() end)
+    InnerFrame(frame)
     -- A box keeps the keyboard, and its selection, until something takes it: a click elsewhere in the window or closing it
     -- does
     local function ClearFocus()
@@ -261,7 +327,7 @@ local function Make()
             Refresh()
         end)
     destinationDropdown:ClearAllPoints()
-    destinationDropdown:SetPoint("BOTTOMLEFT", previous, "BOTTOMLEFT", controlLeft, 2)
+    destinationDropdown:SetPoint("BOTTOMLEFT", previous, "BOTTOMLEFT", controlLeft + 18.5, 2)
     local header = previous
 
     githubPart = Part(page, header, {
@@ -306,7 +372,8 @@ function reportWindow:Open(selectedAchievement)
     end
     achievement = selectedAchievement
     facts = report.Facts(achievement)
-    answers = {}
+    -- Not sure until the player says otherwise (Krowi, 2026-12-12)
+    answers = {StillEarnable = report.Answers.NotSure}
     local _, name = addon.GetAchievementInfo(achievement.Id)
     frame.PageTitle:SetText(("%s (%d)"):format(name or "?", achievement.Id))
     for key, row in next, factRows do
@@ -315,8 +382,8 @@ function reportWindow:Open(selectedAchievement)
     end
     whenBox:SetText("")
     howBox:SetText("")
-    earnedDropdown:GenerateMenu()
-    destinationDropdown:GenerateMenu()
+    earnedDropdown.Dropdown:GenerateMenu()
+    destinationDropdown.Dropdown:GenerateMenu()
     Refresh()
     frame:Show()
     Fit()
