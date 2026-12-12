@@ -72,6 +72,23 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 | Global: a five-line brief pays the same check | not changed | none: D2 accepted one run per brief; the follow-up measures the first three runs |
 
 ## Results
+**The cold-start rerun, 2026-12-12** (Done when 6, D3).
+- **Setup:** a spike worktree at `18c26f24` with only this work's rule changes laid over it as a patch (`.claude/rules/`, `REVIEW.md`, `CONTRIBUTING.md`, `docs/sdlc-playbook.md`, after the KAF review). The first run's prompt, word for word. The builder has to be started from a session inside the target worktree: a subagent inherits its parent's worktree, and the first attempt from this worktree was refused at once.
+- **Cost:** about 290k tokens, 117 tool calls, 23 minutes (the first run: 270k, 89, 21).
+- **The two misses of the first run are now covered,** checked in its code, not only its report:
+  - forget what was seen on leaving the island, at `PLAYER_ENTERING_WORLD` and on hide (`Timeline.lua:1695`, `:1684`, `:1893`), with a scenario step for each and a mutation check that turns each step red when its forget is removed;
+  - the vignette list probed with `canaccesstable` before it is walked (`Timeline.lua:76`).
+- **The brief's contradiction came back,** as expected: the brief at `18c26f24` has no brief check. The builder resolved it a third way: a miss taken back once always waits for the second check. Two signed builds, three behaviours, which is the case for the brief check (Done when 10).
+- **Confounds:**
+  - One run.
+  - `events.md` names the scenario (`fast-end`) and its step names, which the builder took from it. A builder on another item gets the rule, not the names.
+  - No in-game step, no review.
+  - The edit hook ran from the installed kit, without `secret-list` (PR #60 not merged).
+- **What it still had to guess, for later:**
+  - test first when the test needs a seam in addon code (`tests.md` doesn't say);
+  - Lua 5.1's limit of 200 locals per chunk, which `Timeline.lua` nears (191);
+  - whether a `SynchronousEvent` handler can re-enter itself.
+
 **The brief-tester on the surge brief as signed (`18c26f24`), 2026-12-12** (Done when 10).
 - **Run:** Sonnet, fresh subagent, the prompt of `reference/brief-tester.md` on the claude-global branch; 1 tool call (the one file read), about 83k tokens, 42 s.
 - **Result:** 24 cases, 6 conflicts, 8 gaps.
