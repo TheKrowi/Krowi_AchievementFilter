@@ -64,3 +64,10 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 |---|---|---|
 
 ## Results
+**secret-list, the list's sources (2026-12-12, kit `1f2f282`).**
+- The rule on the hand list passes every fixture: `Surge-54b6cc48.lua` one finding (line 11, `#guids`), `Surge-fd77c6fa.lua` none.
+- The documented part (live 12.1.7 (71263)): 263 functions carry a function-level secret marker, 42 of them return a table or a structure first.
+- Whole-tree counts in the 17 repos that load the kit:
+  - hand list alone: 0 everywhere;
+  - with the documented part: 1, `Krowi_AchievementFilter` `Data/EventData.lua:39`, `C_Calendar.GetDayEvent`.
+- That hit is correct code. `GetDayEvent` returns a readable table whose fields turn secret, and KAF probes a field (`canaccessvalue(event.calendarType)`), which play has proven. The markers say a return can turn secret, not whether the table or its fields do, so for a structure the rule's lesson (`canaccesstable` before walking) is the wrong one. Per *Order of work* 2 this departure from Done when 8 goes to Krowi.
