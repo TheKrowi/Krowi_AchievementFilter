@@ -29,6 +29,7 @@ This project uses **Conventional Commits** with a custom `data:` type for the mo
 | `locale:` | Localization string additions or changes |
 | `chore:` | Maintenance: TOC version bump, lib updates, file cleanup, gitignore |
 | `refactor:` | Code restructuring with no behavior change |
+| `test:` | Scenarios, in-game test steps and their fixtures, with no addon code change (a fix's failing scenario first, then the fix) |
 | `docs:` | Documentation-only changes (README, how-to guides, comments) |
 
 ### Optional Scopes
