@@ -1,6 +1,6 @@
 # Brief: what a fresh builder missed becomes rules and checks
 Asked by Krowi (maintainer), 2026-12-11. Source: idea, from the cold-start test ([cold-start.md](cold-start.md)).
-Status: draft
+Status: signed (Krowi, 2026-12-12)
 
 ## What you want and why
 Before any autonomous setup (a watcher, drafter or builder), the project has to teach a fresh agent what it needs, so that knowledge isn't lost when work passes from one agent to the next. A cold-start test on [2026-12-07-surge-end-delay](../2026-12-07-surge-end-delay/brief.md) showed what it doesn't teach yet:
