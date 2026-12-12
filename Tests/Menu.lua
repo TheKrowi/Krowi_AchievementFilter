@@ -40,6 +40,7 @@ local menu = addon.Tests.Menu
 --   whether all of them load; no achievement is involved
 -- Wowhead: read the site path of that achievement's Wowhead link (WowheadPath below)
 -- Report: build the Report Obtainability report of that achievement and check it (ReportCheck below)
+-- Arrows: open the Report Obtainability window and click its dropdowns' arrows (gameEnv.Arrows below)
 -- Click: build the Transmog Sets submenu of an achievement with a set the character can use and click its first entry:
 --   link            with "Open Collections Journal" off
 --   journal         with it at its default
@@ -102,7 +103,14 @@ menu.Scenarios = {
     -- a non-ASCII one among them, through the feature's own functions (Features/ObtainabilityReport/Report.lua), as the
     -- window builds it; see ReportCheck
     {Name = "obtainability-report", Id = 6, Report = true,
-        Recorded = "github ok; curseforge ok", Target = "github ok; curseforge ok"}
+        Recorded = "github ok; curseforge ok", Target = "github ok; curseforge ok"},
+    -- The report window's dropdown arrows, clicked as the player clicks them (see gameEnv.Arrows). Before the fix an arrow's
+    -- click changed the choice but left both arrows as they were: on "No" the right arrow stayed greyed and the left one
+    -- active (Krowi, in game on Retail 12.1.7 on 2026-12-12). Each set now signals the dropdown's update. GameOnly: the
+    -- dropdowns are Blizzard's (DropdownWithSteppersMixin, Blizzard_Menu), which the headless model does not have
+    {Name = "obtainability-report-arrows", Arrows = true, GameOnly = true,
+        Recorded = "earned back|back forward|back forward|forward|back forward; destination forward|back",
+        Target = "earned back|back forward|back forward|forward|back forward; destination forward|back"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -287,8 +295,13 @@ local function RunScenario(env, scenario, observations)
         end
     elseif scenario.Picture then
         got = DescribePicture(env, scenario, observations)
-    elseif scenario.Click then
-        local clicked, result, note = pcall(env.Click, scenario.Click)
+    elseif scenario.Click or scenario.Arrows then
+        local clicked, result, note
+        if scenario.Arrows then
+            clicked, result, note = pcall(env.Arrows)
+        else
+            clicked, result, note = pcall(env.Click, scenario.Click)
+        end
         if not clicked then
             got = "error"
             tinsert(observations, scenario.Name .. " " .. DescribeError(result))
@@ -312,6 +325,7 @@ local function RunScenario(env, scenario, observations)
         Name = scenario.Name,
         Status = status,
         TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
         Line = ("menu/%s: %s recorded=%s %s"):format(scenario.Name, status, recorded, tail)
     }
 end
@@ -322,10 +336,12 @@ function menu.Run(env, observations)
     local results = {}
     local off = env.IsOff and env.IsOff()
     for _, scenario in ipairs(menu.Scenarios) do
-        if off then
-            tinsert(results, {Name = scenario.Name, Status = "SKIP",
+        -- A step only the game runs (Tests/Tests.lua, GameOnly) is left out of the headless run
+        local runs = env.InGame or not scenario.GameOnly
+        if runs and off then
+            tinsert(results, {Name = scenario.Name, Status = "SKIP", GameOnly = scenario.GameOnly,
                 Line = ("menu/%s: SKIP recorded=%s %s"):format(scenario.Name, scenario.Recorded, off)})
-        else
+        elseif runs then
             tinsert(results, RunScenario(env, scenario, observations))
         end
     end
@@ -334,7 +350,7 @@ end
 
 -- [[ Environment: the real menu builder and data; the headless runner provides a model of the same calls ]] --
 
-local gameEnv = {}
+local gameEnv = {InGame = true}
 menu.GameEnv = gameEnv
 
 local highestIdToScan = 100000 -- past the highest achievement id of either client; the first hit is a low id
@@ -560,6 +576,50 @@ function gameEnv.Click(kind)
         error(problem, 0)
     end
     return got or "nothing", ("clicked %s of achievement %d"):format(entry.Text, achievement.Id)
+end
+
+-- The report window's dropdown arrows (Features/ObtainabilityReport/Window.lua): opened for Level 10 (6), each arrow
+-- clicked through Click(), as the player's click runs it, and after each click which arrows are active: "back" for the
+-- left one, "forward" for the right one, "none". The answer starts on Not sure, the last choice: left three times to Yes,
+-- right once. The destination is set to GitHub, the first, then right once; the window is put back on the destination it
+-- had and closed
+local function Arrows(select)
+    local active = {}
+    if select.DecrementButton:IsEnabled() then
+        tinsert(active, "back")
+    end
+    if select.IncrementButton:IsEnabled() then
+        tinsert(active, "forward")
+    end
+    return #active > 0 and table.concat(active, " ") or "none"
+end
+
+function gameEnv.Arrows()
+    local reportWindow = addon.Gui.ObtainabilityReport
+    if not (addon.Features.IsStarted("ObtainabilityReport") and reportWindow and reportWindow.Open) then
+        return nil, "Report Obtainability is off"
+    end
+    local frame = reportWindow:Open(addon.Data.Achievements[6])
+    local earned, destination = frame.EarnedSelect, frame.DestinationSelect
+    local wasCurseForge = destination.DecrementButton:IsEnabled()
+    if wasCurseForge then
+        destination.DecrementButton:Click()
+    end
+    local earnedSteps, destinationSteps = {Arrows(earned)}, {Arrows(destination)}
+    for _ = 1, 3 do
+        earned.DecrementButton:Click()
+        tinsert(earnedSteps, Arrows(earned))
+    end
+    earned.IncrementButton:Click()
+    tinsert(earnedSteps, Arrows(earned))
+    destination.IncrementButton:Click()
+    tinsert(destinationSteps, Arrows(destination))
+    if not wasCurseForge then
+        destination.DecrementButton:Click()
+    end
+    reportWindow:Close()
+    return ("earned %s; destination %s"):format(table.concat(earnedSteps, "|"), table.concat(destinationSteps, "|")),
+        "clicked the arrows of the report window of achievement 6"
 end
 
 addon.Tests.Ready.menu = function()

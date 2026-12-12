@@ -336,6 +336,8 @@ local function Make()
     destinationDropdown:ClearAllPoints()
     destinationDropdown:SetPoint("BOTTOMLEFT", previous, "BOTTOMLEFT", controlLeft + 18.5, 2)
     local header = previous
+    -- The menu suite's arrows scenario clicks them (Tests/Menu.lua, gameEnv.Arrows)
+    frame.EarnedSelect, frame.DestinationSelect = earnedDropdown, destinationDropdown
 
     githubPart = Part(page, header, {
         function(part, last)
