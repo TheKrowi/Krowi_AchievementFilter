@@ -40,9 +40,7 @@ In the kit (Krowi_ClaudeKit, D1 = B):
 
 8. **The `secret-list` check**, a new rule among the kit's Blizzard-API rules (`tools/blizzard-api.lua`, run by the edit hook and `Check-BlizzardApi.ps1` in every repo that loads the kit).
    - It flags a table returned by a listed call that is walked (`ipairs`, `pairs`, `#`) or indexed in the same function without a `canaccesstable` probe on that variable first.
-   - The list of calls has two sources:
-     - the calls whose returns Blizzard's generated API docs mark as possibly secret (`SecretReturns`, `ConditionalSecret`, `SecretWhen*`, `SecretInChatMessagingLockdown`), built by `Update-UiSource.ps1` like the `c-api` list;
-     - a hand list, each entry with its source. The docs mark nothing on `C_VignetteInfo.GetVignettes`, yet KAF found its GUIDs secret in play (the `issecretvalue(guid)` probe in `Features/EventReminders/Timeline/Timeline.lua`).
+   - The list of calls is a hand list, each entry with its source: a call goes on it once play shows its table can be secret. The docs mark nothing on `C_VignetteInfo.GetVignettes`, yet KAF found its GUIDs secret in play (the `issecretvalue(guid)` probe in `Features/EventReminders/Timeline/Timeline.lua`). Changed after the signature (D5): the calls the docs mark are left out.
    - A case `.claude/blizzard-api.allow` lists is skipped, as for the other rules.
    - Evidence: kit test cases. The surge's `BossUp` before its review (`54b6cc48`) is flagged, the merged one (`fd77c6fa`) is not, and an allowlisted case passes. A whole-tree run on every enrolled repo gives a count per repo, recorded in `plan.md`.
 9. **The general lessons in `WowAddons.md`**, *WoW facts that bite*: what the game shows around the player is forgotten when the player leaves that map, at `PLAYER_ENTERING_WORLD` and when the watching window hides; and the secret probe applies to a returned table before its entries, enforced by `secret-list`. The kit `README.md` documents the rule. Evidence: the diff, and the workspace `CLAUDE.md` republished on the merge.
@@ -92,6 +90,10 @@ In the global skill (`claude-global`, D4):
   - **(B) The kit:** every Krowi WoW repo, but not the others.
   - **(C) KAF only,** as the first draft had it.
   - **Answer** (Krowi, 2026-12-12): "yes rewrite brief", to the question whether to put both rules in the global skill.
+- **D5: The documented calls in `secret-list` (after the signature, from the sample in `plan.md` *Results*).** The docs mark 42 table-returning calls as possibly secret. Over the 17 repos that load the kit, they add one hit: `C_Calendar.GetDayEvent` in KAF, whose fields turn secret while the table stays readable, and which KAF rightly probes per field. The markers don't say whether the table or its fields turn secret.
+  - **(A) Recommended: the hand list only.** No false hits; a call joins once play proves its table secret. The documented calls stay a rule text.
+  - **(B) Keep the docs list as signed.** KAF's correct calendar code needs an allowlist line, and every new hit needs checking in play.
+  - **Answer** (Krowi, 2026-12-12): "Hand list only".
 - **Decided by the session:**
   - **The brief check's record is one line in the brief.** The lint can see a line; it can't see that the agent ran.
   - **The `brief-tester` is a prompt file in the skill, not an agent file.** The drafting session starts a fresh subagent with it, so no repo installs anything and every repo gets the same prompt.
