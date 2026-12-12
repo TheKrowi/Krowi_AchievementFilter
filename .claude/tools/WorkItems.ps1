@@ -27,8 +27,42 @@ $script:WorkItemShapes = @{
     }
 }
 
-function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix) {
+# The brief check and the review findings table (the global ai-native-sdlc skill, stages 2 and 5) are checked in the
+# folders dated from this day on (docs/work/2026-12-12-cold-start-gaps); older folders keep their shape
+$script:LessonRulesFrom = '2026-12-13'
+
+# The lines of one '## <name>' section, up to the next '## ' heading
+function Get-WorkItemSection([string[]]$Lines, [string]$Name) {
+    $start = [Array]::IndexOf($Lines, "## $Name")
+    if ($start -lt 0) { return , @() }
+    $section = for ($i = $start + 1; $i -lt $Lines.Count -and -not $Lines[$i].StartsWith('## '); $i++) { $Lines[$i] }
+    , @($section)
+}
+
+# Why a review finding's lesson cell names no lesson, or $null when it does: the file it went to (repo-relative, or a
+# Markdown link relative to the plan), '<Repo>: <path>' for another repo, or 'none: <why>'
+function Test-WorkItemLesson([string]$Cell, [string]$RepoRoot, [string]$PlanDir) {
+    $lesson = $Cell.Replace('`', '').Trim()
+    if ($lesson -cmatch '^none:\s*\S') { return $null }
+    if (-not $lesson -or $lesson -cmatch '^none:') { return 'names no lesson: the file it went to, `<Repo>: <path>` for another repo, or `none: <why>` (the ai-native-sdlc skill, stage 5)' }
+    $link = [regex]::Match($lesson, '\[[^\]]*\]\(([^)#\s]+)')
+    if ($link.Success) {
+        $target = $link.Groups[1].Value
+        if ($target -match '^https?://') { return $null }
+        $path = [IO.Path]::Combine($PlanDir, $target)
+    }
+    elseif ($lesson -cmatch '^[A-Za-z][\w.-]*:\s') { return $null }   # another repo's file, not checked here
+    else {
+        $target = ($lesson -split '[\s,]', 2)[0] -replace ':\d+$', ''
+        $path = [IO.Path]::Combine($RepoRoot, $target)
+    }
+    if (Test-Path -LiteralPath $path) { return $null }
+    "names $target, which does not exist"
+}
+
+function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix, [string]$RepoRoot) {
     if (-not (Test-Path -LiteralPath $WorkRoot)) { return }
+    if (-not $RepoRoot) { $RepoRoot = Split-Path (Split-Path ([IO.Path]::GetFullPath($WorkRoot))) }
     foreach ($dir in Get-ChildItem -LiteralPath $WorkRoot -Directory | Where-Object { -not $_.Name.StartsWith('_') }) {
         $dirRel = "$RelPrefix/$($dir.Name)"
         $has = { param($name) Test-Path -LiteralPath (Join-Path $dir.FullName $name) }
@@ -72,6 +106,37 @@ function Get-WorkItemFindings([string]$WorkRoot, [string]$RelPrefix) {
                     & $finding $rel 1 "missing heading '## $heading' ($hint)"
                 }
             }
+        }
+
+        # From the cutoff on: a signed brief records its brief check, a done plan its review findings with their lessons.
+        # The date is the folder's; an issue-numbered folder takes the first date on its brief's first lines
+        if ($kind -ne 'brief' -or -not (& $has 'brief.md')) { continue }
+        $briefLines = [string[]]@(Get-Content -LiteralPath (Join-Path $dir.FullName 'brief.md') -Encoding UTF8)
+        $date = if ($dir.Name -match '^(\d{4}-\d{2}-\d{2})-') { $Matches[1] } else {
+            $dated = @($briefLines | Select-Object -First 3 | Where-Object { $_ -match '\b\d{4}-\d{2}-\d{2}\b' } | Select-Object -First 1)
+            if ($dated) { [regex]::Match($dated[0], '\b\d{4}-\d{2}-\d{2}\b').Value }
+        }
+        if (-not $date -or [string]::CompareOrdinal($date, $script:LessonRulesFrom) -lt 0) { continue }
+        if (@($briefLines | Where-Object { $_ -cmatch '^Status: (signed|done)\b' }).Count -and
+            -not @(Get-WorkItemSection $briefLines 'Decisions' | Where-Object { $_ -cmatch '^Brief check:' }).Count) {
+            & $finding "$dirRel/brief.md" 1 "no 'Brief check:' line under '## Decisions': a signed brief records its brief check (the ai-native-sdlc skill, stage 2, reference/brief-tester.md)"
+        }
+        if (-not (& $has 'plan.md')) { continue }
+        $planLines = [string[]]@(Get-Content -LiteralPath (Join-Path $dir.FullName 'plan.md') -Encoding UTF8)
+        if (-not @($planLines | Where-Object { $_ -cmatch 'Status: done\b' }).Count) { continue }
+        $start = [Array]::IndexOf($planLines, '## Review findings')
+        if ($start -lt 0) {
+            & $finding "$dirRel/plan.md" 1 "a done plan has a '## Review findings' table: each finding, where it was fixed, its lesson (the ai-native-sdlc skill, stage 5)"
+            continue
+        }
+        $header = $true
+        for ($i = $start + 1; $i -lt $planLines.Count -and -not $planLines[$i].StartsWith('## '); $i++) {
+            $row = $planLines[$i].Trim()
+            if (-not $row.StartsWith('|')) { continue }
+            if ($header -or $row -match '^\|[\s:|-]+\|$') { $header = $false; continue }
+            $cells = @($row.Trim('|') -split '\|' | ForEach-Object { $_.Trim() })
+            $why = Test-WorkItemLesson $(if ($cells.Count -ge 3) { $cells[2] } else { '' }) $RepoRoot $dir.FullName
+            if ($why) { & $finding "$dirRel/plan.md" ($i + 1) "review finding '$($cells[0])' $why" }
         }
     }
 }

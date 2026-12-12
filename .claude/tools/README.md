@@ -103,7 +103,7 @@ The kit carries Lua 5.1.5 (`$kit\tools\lua51\lua.exe`, `luac.exe`), the exact in
 | `instructions` | `CLAUDE.md` stays within 16 KB and 200 lines, each `.claude/rules/*.md` within 8 KB and opens with `---` frontmatter holding a `paths:` key (without it a rule loads into every call); always on |
 | `zone-decisions` | the zone-decisions log `raw/ZoneDataDecisions.md` agrees with the ZoneData files |
 | `mapverifier` | the Map Verifier CSV `raw/MapVerifier.csv` is valid and in canonical form |
-| `work-items` | the work-item folders under `docs/work/`: folder name, titles, status line, required headings; a `brief.md` and `plan.md` from the global `ai-native-sdlc` skill's `templates/`, or in a folder from before 2026-11-30 its `intent.md`, `spec.md` and `plan.md` (`WorkItems.ps1`, tested by `Test-WorkItems.ps1`) |
+| `work-items` | the work-item folders under `docs/work/`: folder name, titles, status line, required headings; a `brief.md` and `plan.md` from the global `ai-native-sdlc` skill's `templates/`, or in a folder from before 2026-11-30 its `intent.md`, `spec.md` and `plan.md`; in folders from `$LessonRulesFrom` on, a signed brief's `Brief check:` line under *Decisions* and a done plan's *Review findings* table, each lesson a repo file that exists, `<Repo>: <path>` or `none: <why>` (`WorkItems.ps1`, tested by `Test-WorkItems.ps1`) |
 | `category-node-shape` | no V1 category node starts with a boolean (`{ name, true, ... }`, never `{ true, name, ... }`) |
 | `category-snapshot` | the category tree each client builds matches the baseline in `headless/snapshots/` |
 | `data-snapshot` | the achievements, zone placements and registries each client builds match their baselines in `headless/snapshots/` |

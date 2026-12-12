@@ -12,6 +12,7 @@
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'WorkItems.ps1')
 $fixtures = Join-Path $PSScriptRoot 'fixtures\work-items'
+$repoRoot = Split-Path (Split-Path $PSScriptRoot)   # a lesson path is repo-relative
 
 # Folder -> the findings it must give, each as '<file>: <part of the message>'
 $expected = [ordered]@{
@@ -29,19 +30,28 @@ $expected = [ordered]@{
     '2026-12-01-Bad-Name'       = @("brief.md: work folder '2026-12-01-Bad-Name' is not named")
     '2026-12-01-old-shape-late' = @('intent.md: a work folder from 2026-11-30 on starts with brief.md')
     '2026-12-01-neither'        = @('2026-12-01-neither: work folder has no brief.md')
+    # The brief check and the review findings table, for folders from the cutoff on (2099 is after any cutoff)
+    '2099-01-01-no-brief-check'  = @("brief.md: no 'Brief check:' line under '## Decisions'")
+    '15-late-issue'              = @("brief.md: no 'Brief check:' line under '## Decisions'")
+    '2099-01-01-no-review-table' = @("plan.md: a done plan has a '## Review findings' table")
+    '2099-01-01-bad-lessons'     = @(
+        'plan.md: review finding ''No lesson'' names no lesson'
+        'plan.md: review finding ''A lesson that is gone'' names .claude/rules/no-such-rule.md, which does not exist'
+        'plan.md: review finding ''An empty why'' names no lesson'
+    )
 }
-$passFolders = @('2026-12-01-new-shape', '12-old-shape')
+$passFolders = @('2026-12-01-new-shape', '12-old-shape', '2099-01-01-lessons', '2099-01-01-draft', '14-early-issue')
 
 $failures = [System.Collections.Generic.List[string]]::new()
 foreach ($name in $passFolders) {
     if (-not (Test-Path -LiteralPath (Join-Path $fixtures "pass\$name"))) { $failures.Add("pass fixture $name is missing") }
 }
 
-foreach ($f in @(Get-WorkItemFindings (Join-Path $fixtures 'pass') 'pass')) {
+foreach ($f in @(Get-WorkItemFindings (Join-Path $fixtures 'pass') 'pass' $repoRoot)) {
     $failures.Add("pass fixture gave a finding: $($f.Path): $($f.Message)")
 }
 
-$fail = @(Get-WorkItemFindings (Join-Path $fixtures 'fail') 'fail')
+$fail = @(Get-WorkItemFindings (Join-Path $fixtures 'fail') 'fail' $repoRoot)
 foreach ($folder in $expected.Keys) {
     $got = @($fail | Where-Object { $_.Folder -eq $folder })
     foreach ($want in $expected[$folder]) {
