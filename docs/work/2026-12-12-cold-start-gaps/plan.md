@@ -1,0 +1,66 @@
+# Plan: what a fresh builder missed becomes rules and checks
+Brief: [brief.md](brief.md). Status: accepted
+
+Harness work in three repos; the brief's signature (Krowi, 2026-12-12) approves this plan.
+
+## Files that change
+**Kit** (worktree `.claude\worktrees\feature-2026-12-12-secret-list`, branch `feature/2026-12-12-secret-list`):
+- `tools/blizzard-api.lua`: rule `secret-list`, Warning. The register tracker tags the first result register of a `CALL` whose callee is a listed name (a `C_X.Y` read or a global) with the call. A tagged value that is indexed (`GETTABLE` with it as the table, `SELF` excluded), measured (`LEN`) or passed as the first argument to `ipairs`, `pairs` or `next` before a `canaccesstable` call took it as an argument is reported once per call site (kind `secretlist`, name the call).
+  - The probe replaces the value with a probed copy in every register that holds it, never changes it in place, so a join where only one path probed drops it (no report) and `Merge` keeps its rule.
+  - `Call() or {}`: a register written by `NEWTABLE` is marked fresh, and a join of a tagged value with a fresh table keeps the tag, so KAF's idiom is seen.
+  - A new sixth argument names the list (`""` for no check), after `staleMode`, so every existing caller is unchanged. `secretlist` joins `ruleOfKind`, and the stale-allowlist pass skips a kind whose rule did not run.
+  - KAF's `Check-Repo.ps1` calls the tracker itself and is not in the signed file list: it doesn't pass the list in this work (its changed-file promotion would make the warning an error at the Stop hook). The edit hook and `Check-BlizzardApi.ps1` run it; the KAF backlog line for the hits also holds that wiring.
+- `tools/BlizzardApi.ps1`: `Build-SecretList`, which reads the live clone's generated API docs: a function (Type = "Function") with a function-level `SecretReturns`, `ConditionalSecret`, `SecretWhen*` or `SecretInChatMessagingLockdown` marker whose first return is a `table` or a structure; named `<Namespace>.<Name>`, or `<Name>` where `Namespace = ""`. Widget methods (`SecretReturnsForAspect`) stay out: the tracker does not follow methods. `Get-SecretList` caches it by clone head like `Get-CApiList`. The hand list `tools/secret-list.txt` is merged in, each line `<name>  # <source>`. `Invoke-BlizzardApi` passes the merged list.
+- `tools/Check-BlizzardApi.ps1`: passes the list; prints the per-rule counts it already prints.
+- `tools/Update-UiSource.ps1`: builds the secret list with the C_X.Y list.
+- `tools/secret-list.txt` (new): `C_VignetteInfo.GetVignettes  # Krowi_AchievementFilter Features/EventReminders/Timeline/Timeline.lua, GUIDs found secret in play (docs/work/2026-12-07-surge-end-delay)`.
+- `tests/Test-BlizzardApi.ps1`, `tests/fixtures/blizzard-api/{pass,fail}/Cases.lua`, a fixture list `tests/fixtures/blizzard-api/secret-list.txt`: cases for walk, index, `#`, `next`, `ipairs(Call())`, `Call() or {}`, the probe before, the probe on a copy, the probe after (still flagged), the probe on one branch only (not flagged, the known limit), the guarded probe `canaccesstable and not canaccesstable(t)`, an allowlisted case; and the two surge versions of `BossUp` (`54b6cc48` flagged, `fd77c6fa` clean) as fixtures cut from those commits.
+- `WowAddons.md` (*WoW facts that bite*): the two lessons. `README.md`: the rule, its list and the allowlist kind `secretlist`.
+
+**claude-global** (worktree under its `.claude\worktrees\` if gitignored there, else a sibling folder; branch `feature/2026-12-12-brief-check`):
+- `home/skills/ai-native-sdlc/reference/brief-tester.md` (new): the prompt. Read only the brief; for each *Done when*, the cases it implies; for each case, the answer each part of the brief gives (Done when, Decisions with answers, Rollout, Out of scope); report the cases answered differently, the cases no part answers, and the count. Never read the repo, never fix the brief.
+- `home/skills/ai-native-sdlc/playbook.md`: the brief section names the `Brief check:` line; stage 2 runs the check before pointing the maintainer to the brief; stage 5 records the review findings in `plan.md`'s table; stage 6 says the table's lesson column is where the write-back table's rows are filled in.
+- `home/skills/ai-native-sdlc/templates/brief.md`: the `Brief check:` line at the end of *Decisions*. `templates/plan.md`: `## Review findings` with the table head.
+- `home/skills/ai-native-sdlc/SKILL.md`: step 2 names the check, step 5 the table (one clause each).
+- `docs/backlog.md`: a `work-items`-style lint for repos other than KAF.
+
+**KAF** (this worktree):
+- `.claude/tools/WorkItems.ps1`: for folders dated from the cutoff on (an issue-numbered folder: the date on the brief's `Asked by` line), a signed or done brief without a `Brief check:` line under `## Decisions`, and a done plan without `## Review findings`, an empty lesson cell, or a lesson naming a path that doesn't exist (`none: <why>` passes). The cutoff is set in the last commit before the KAF PR, once the global skill is live, to the expected merge day, so no peer's brief signed before the skill publishes fails. If it covers this folder, this brief gets its own `Brief check:` line from a run before the PR.
+- `.claude/tools/fixtures/work-items/{pass,fail}/`: one folder each way per rule; `Test-WorkItems.ps1`: the expected findings.
+- `.claude/tools/README.md`: the `work-items` row.
+- `.claude/rules/events.md`, `.claude/rules/taint.md`, `.claude/rules/tests.md`, `REVIEW.md`, `CONTRIBUTING.md`, `docs/sdlc-playbook.md`, `docs/backlog.md`: as the brief's Done when 1, 2, 5 and the backlog lines.
+
+## Order of work
+1. Kit worktree (`New-Worktree.ps1` from the kit). Fixtures and test cases first; run `tests/Test-BlizzardApi.ps1` and see the new cases fail.
+2. The rule in `blizzard-api.lua` on the hand list first; the surge fixtures proven. Then the docs list builder, and before it is wired into the edit hook: a sample of its hits in KAF against the calls KAF already probes, since a `SecretWhen*` function may return an accessible table with secret fields, where `canaccesstable` is the wrong probe. If the docs list doesn't hold, the hand list ships alone and the change to Done when 8 goes to Krowi. Tests green; all kit tests that touch these files (`Test-BlizzardApi.ps1`, `Test-AfterEdit.ps1`).
+3. Whole-tree `secret-list` count per enrolled repo (read-only), recorded under *Results*. `WowAddons.md`, `README.md`. `/code-review` on the kit diff, findings into *Review findings*. Push, kit PR linking this brief; Krowi merges.
+4. claude-global worktree. `reference/brief-tester.md` first, then run it (fresh Sonnet subagent, the surge brief at `18c26f24` written to the scratchpad) and record the result: it must name decision (1) against Done when 1, case 4. Then the playbook, templates, `SKILL.md`, backlog. Its three test files, the shape check, the publisher's dry run in a scratch clone. `/code-review`. Push, PR; Krowi merges; pull `main` in `C:\git\claude-global` (the hooks publish); confirm `~/.claude` matches `home/`.
+5. KAF: the work-items fixtures and expected findings first (`Test-WorkItems.ps1` fails), then `WorkItems.ps1` (green). Then the rules, `REVIEW.md`, playbook, `CONTRIBUTING.md`, README row.
+6. The cold-start rerun (D3): a spike worktree from `18c26f24` with this branch's `.claude/rules/`, `REVIEW.md` and playbook laid over it, a fresh builder briefed as in [cold-start.md](cold-start.md). Compare its diff with the two checks of Done when 6; record under *Results*. If it misses, reword the rule once and run again. Remove the spike worktrees and branches, `spike/2026-12-11-cold-start-surge` included.
+7. `Check-Repo.ps1` (whole tree), `/code-review` on the KAF diff, findings into *Review findings*.
+8. Push, KAF PR; Krowi merges. Then the backlog lines (KAF's `secret-list` hits; the global lint), the kit issue for the other repos' hits, and the close.
+
+## Risks
+- **A false `secret-list` hit on every edit in every repo.** It only warns; the fixtures cover the probe on a copy and after a branch; the whole-tree counts are read before the PR, and a noisy pattern is fixed or listed before it ships.
+- **The docs' list is wide** (stats, aura, unit identity calls). Only calls whose first return is a table are kept; the count goes in *Results*, and the rule is judged on the hits it finds, not the list size.
+- **The rule misses KAF's own pattern** (`C_VignetteInfo.GetVignettes()` stored in a local and walked with `ipairs`). The surge fixture is that pattern, cut from the real commit.
+- **The global merge publishes to every session at once.** The shape check and the dry run run on the merged result before Krowi merges; the revert republishes.
+- **The brief-tester finds nothing on the surge brief.** Then the prompt is reworded once and rerun; a second miss goes to Krowi before the global PR.
+- **The rerun spends 270k tokens and proves nothing new.** Accepted (D3); one run is indicative.
+
+## Proof
+- Kit: `pwsh -NoProfile -File tests\Test-BlizzardApi.ps1` prints its pass line with the new cases; the surge fixtures: `54b6cc48` one `secret-list` finding, `fd77c6fa` none.
+- Kit: `Check-BlizzardApi.ps1` whole-tree in each enrolled repo, the `secret-list` count per repo under *Results*.
+- claude-global: `tests/Publish-Home.Tests.ps1`, `tests/FollowUps.Tests.ps1`, `tests/ShapeCheck.Tests.ps1` print "All checks passed"; `tools/Test-Playbooks.ps1` passes every listed repo; the dry run lists only the expected files.
+- claude-global: the brief-tester output on the surge brief names the conflict (Done when 10).
+- KAF: `.claude\tools\Test-WorkItems.ps1` passes with the new fixtures; `Check-Repo.ps1` 0 errors.
+- KAF: the rerun's diff checked for the two behaviours of Done when 6.
+
+## Follow-ups
+Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after the merge: model, tokens, conflicts found; whether Sonnet missed what an Opus run on the same brief finds
+
+## Review findings
+| Finding | Fixed in | Lesson |
+|---|---|---|
+
+## Results
