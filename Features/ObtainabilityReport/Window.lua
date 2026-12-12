@@ -18,6 +18,7 @@ local factRows = {}
 local earnedDropdown, destinationDropdown
 local whenBox, howBox, githubLink, curseForgeLink, curseForgeText
 local githubPart, curseForgePart
+local boxes = {}
 
 -- The window and its rows, at the options window's proportions (Krowi_Options RowMixins.lua: the name 16 in, the control
 -- column; Kinds.lua: a header 34 high, an option 30)
@@ -134,6 +135,7 @@ local function LineBox(row)
     box:SetSize(controlWidth - 6, 20)
     box:SetFontObject(boxFont)
     box:SetAutoFocus(false)
+    tinsert(boxes, box)
     return box
 end
 
@@ -144,6 +146,7 @@ local function TextBox(row, height)
     scroll:SetSize(controlWidth - 12, height)
     scroll.EditBox:SetWidth(controlWidth - 12 - 18)
     scroll.EditBox:SetFontObject(boxFont)
+    tinsert(boxes, scroll.EditBox)
     return scroll.EditBox
 end
 
@@ -201,6 +204,15 @@ local function Make()
     frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
     frame.NineSlice.Text:SetText(L["Report Obtainability"])
     frame.ClosePanelButton:SetScript("OnClick", function() frame:Hide() end)
+    -- A box keeps the keyboard, and its selection, until something takes it: a click elsewhere in the window or closing it
+    -- does
+    local function ClearFocus()
+        for _, box in ipairs(boxes) do
+            box:ClearFocus()
+        end
+    end
+    frame:SetScript("OnMouseDown", ClearFocus)
+    frame:HookScript("OnHide", ClearFocus)
 
     -- The page title and the divider under it, as the options window draws them
     frame.PageTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
