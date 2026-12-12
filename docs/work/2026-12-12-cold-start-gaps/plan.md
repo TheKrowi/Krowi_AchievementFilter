@@ -25,7 +25,7 @@ Harness work in three repos; the brief's signature (Krowi, 2026-12-12) approves 
 - `docs/backlog.md`: a `work-items`-style lint for repos other than KAF.
 
 **KAF** (this worktree):
-- `.claude/tools/WorkItems.ps1`: for folders dated from the cutoff on (an issue-numbered folder: the date on the brief's `Asked by` line), a signed or done brief without a `Brief check:` line under `## Decisions`, and a done plan without `## Review findings`, an empty lesson cell, or a lesson naming a path that doesn't exist (`none: <why>` passes). The cutoff is set in the last commit before the KAF PR, once the global skill is live, to the expected merge day, so no peer's brief signed before the skill publishes fails. If it covers this folder, this brief gets its own `Brief check:` line from a run before the PR.
+- `.claude/tools/WorkItems.ps1` (a lesson in another repo is written `<Repo>: <path>` and its existence isn't checked): for folders dated from the cutoff on (an issue-numbered folder: the date on the brief's `Asked by` line), a signed or done brief without a `Brief check:` line under `## Decisions`, and a done plan without `## Review findings`, an empty lesson cell, or a lesson naming a path that doesn't exist (`none: <why>` passes). The cutoff is set in the last commit before the KAF PR, once the global skill is live, to the expected merge day, so no peer's brief signed before the skill publishes fails. If it covers this folder, this brief gets its own `Brief check:` line from a run before the PR.
 - `.claude/tools/fixtures/work-items/{pass,fail}/`: one folder each way per rule; `Test-WorkItems.ps1`: the expected findings.
 - `.claude/tools/README.md`: the `work-items` row.
 - `.claude/rules/events.md`, `.claude/rules/taint.md`, `.claude/rules/tests.md`, `REVIEW.md`, `CONTRIBUTING.md`, `docs/sdlc-playbook.md`, `docs/backlog.md`: as the brief's Done when 1, 2, 5 and the backlog lines.
@@ -62,6 +62,10 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Kit: only `canaccesstable` counted as a probe on the table | Krowi_ClaudeKit `de11fc7` | Krowi_ClaudeKit: tests/fixtures/blizzard-api/secret/Pass.lua |
+| Kit: `unpack`, `table.*` and `wipe` on the table were not seen | Krowi_ClaudeKit `de11fc7` | Krowi_ClaudeKit: tests/fixtures/blizzard-api/secret/Fail.lua |
+| Kit: hook changed without `claude plugin validate .` | not fixed; said in [PR #60](https://github.com/TheKrowi/Krowi_ClaudeKit/pull/60) | none: `claude` is not on PATH in this session; `plugin.json` and `hooks.json` are unchanged |
+| Kit: test synopsis and README left out `secret-list` | Krowi_ClaudeKit `de11fc7` | none: a docs slip in this PR, fixed in it |
 
 ## Results
 **secret-list, the list's sources (2026-12-12, kit `1f2f282`).**
@@ -70,4 +74,6 @@ Check after: 2026-12-31 | Done when 10 | the first three brief-tester runs after
 - Whole-tree counts in the 17 repos that load the kit:
   - hand list alone: 0 everywhere;
   - with the documented part: 1, `Krowi_AchievementFilter` `Data/EventData.lua:39`, `C_Calendar.GetDayEvent`.
+  - After D5 (hand list only), the kit PR [#60](https://github.com/TheKrowi/Krowi_ClaudeKit/pull/60): 0 `secret-list` hits in every enrolled repo; Krowi_AchievementFilter's whole tree gives the same 57 findings as `main` (`-DryCount`); KAF's `Check-Repo.ps1` against the kit branch: 0 errors.
+  - The edit hook reports only errors, so a warning would never reach a builder: it now hands a `secret-list` warning to the session as context (`hookSpecificOutput.additionalContext`) and the edit stands. `Update-UiSource.ps1` needed no change once the documented part was dropped.
 - That hit is correct code. `GetDayEvent` returns a readable table whose fields turn secret, and KAF probes a field (`canaccessvalue(event.calendarType)`), which play has proven. The markers say a return can turn secret, not whether the table or its fields do, so for a structure the rule's lesson (`canaccesstable` before walking) is the wrong one. Per *Order of work* 2 this departure from Done when 8 goes to Krowi.
