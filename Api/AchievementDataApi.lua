@@ -65,6 +65,9 @@ function KrowiAF.AddAchievementData(id, extras)
         end
     end
     AddAchievementData(id, extras.Faction, extras.AltId, extras.RewardType, extras.IsPvP, extras.IsRealmFirst, temporaryObtainables)
+    if extras.IsUnconfirmed then
+        addon.Data.Achievements[id].IsUnconfirmed = true
+    end
     -- The builder's fields the core does not process itself go to the feature that took them, if one started
     -- (Slots.lua, AchievementData); the value is as the builder wrote it, an id or a list of them
     for _, field in ipairs(handedOnFields) do
@@ -77,5 +80,8 @@ function KrowiAF.AddAchievementData(id, extras)
             and KrowiAF.Enum.Faction.Horde
             or KrowiAF.Enum.Faction.Alliance
         AddAchievementData(extras.AltId, mirrorFaction, id, extras.RewardType, extras.IsPvP, extras.IsRealmFirst, temporaryObtainables)
+        if extras.IsUnconfirmed then
+            addon.Data.Achievements[extras.AltId].IsUnconfirmed = true
+        end
     end
 end

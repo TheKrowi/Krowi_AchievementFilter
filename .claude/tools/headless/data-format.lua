@@ -254,7 +254,7 @@ function M.New(ctx)
     -- --- achievements -----------------------------------------------------------------------------
     -- Category and MoreCategories are snapshot-categories.lua's; TransmogSetIds and Guide have their own sections
     local achievementFields = { Id = true, BuildVersion = true, Faction = true, OtherFactionAchievementId = true, RewardType = true,
-        IsPvP = true, IsRealmFirst = true, TemporaryObtainable = true, GetCustomCriteria = true, TransmogSetIds = true,
+        IsPvP = true, IsRealmFirst = true, IsUnconfirmed = true, TemporaryObtainable = true, GetCustomCriteria = true, TransmogSetIds = true,
         Guide = true, Category = true, MoreCategories = true }
     local previews = type(data.RewardPreviewData) == "table" and data.RewardPreviewData or {}
     fmt.Previews = previews
@@ -281,6 +281,7 @@ function M.New(ctx)
             -- an empty list still reads as Past in Data/TemporaryObtainable.lua, so it is recorded
             add("obtainable=" .. (#records > 0 and table.concat(records, " ") or "(empty)"))
         end
+        flag("unconfirmed", ach.IsUnconfirmed)
         if type(previews[id]) == "table" then
             local parts = {}
             for _, p in ipairs(previews[id]) do

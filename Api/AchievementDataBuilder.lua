@@ -67,6 +67,13 @@ function AchBuilder:Obtainable(...)
     return self
 end
 
+-- Nobody could confirm whether the achievement can still be earned: its records, if any, are a guess. Changes no state;
+-- the tooltip says so (docs/work/2026-12-12-obtainability-report)
+function AchBuilder:Unconfirmed()
+    GetExtras(self).IsUnconfirmed = true
+    return self
+end
+
 for key, value in pairs(rewardType) do
     assert(AchBuilder[key] == nil, "RewardType key '" .. key .. "' conflicts with an existing AchBuilder method")
     AchBuilder[key] = function(self)
