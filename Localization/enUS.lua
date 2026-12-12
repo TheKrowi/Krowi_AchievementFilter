@@ -6,6 +6,32 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Obtainability Report"] = true
+L["Report Obtainability"] = true
+L["Card Obtainability Report"] = "Tell us whether an achievement can still be earned."
+L["Not confirmed whether this can still be earned"] = true
+L["Report From The Game"] = "From the game"
+L["Report Achievement"] = "Achievement"
+L["Report Client"] = "Client"
+L["Report Addon"] = "Addon"
+L["Report Addon Says"] = "The addon says"
+L["Report What You Know"] = "What you know"
+L["Report Can It Still Be Earned"] = "Can it still be earned?"
+L["Report Yes"] = "Yes"
+L["Report No"] = "No"
+L["Report Only During"] = "Only during an event or season"
+L["Report Not Sure"] = "Not sure"
+L["Report Since Or Until When"] = "Since or until when?"
+L["Report How Do You Know"] = "How do you know?"
+L["Report Send It Through"] = "Send it through"
+L["Report GitHub Link"] = "Link: open it in your browser, then press Create"
+L["Report GitHub Hint"] = "Ctrl+C to copy. Needs a GitHub account."
+L["Report CurseForge Link"] = "1. Link to the comments page"
+L["Report CurseForge Link Hint"] = "Ctrl+C to copy. Needs a CurseForge account."
+L["Report CurseForge Text"] = "2. Text to paste as your comment"
+L["Report CurseForge Text Hint"] = "Ctrl+C to copy, then paste it into the comment box."
+L["Help Obtainability Report {entry}"] = "Not sure whether an achievement can still be earned, or know that the addon has it wrong? Pick {entry} in its right-click menu. Answer the questions, then copy the link into your browser to open a GitHub issue with everything filled in, or copy the text into a comment on CurseForge. Nothing is sent from the game."
+L["Help Obtainability Not Confirmed"] = "An achievement whose tooltip says this is one we are not sure about. If you know, please report it."
 L["10th Anniversary"] = true
 L["450 skill"] = true
 L["525 skill"] = true

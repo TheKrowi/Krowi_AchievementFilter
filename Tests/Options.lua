@@ -407,10 +407,10 @@ options.Scenarios = {
         -- Sets header (408 / 983bca08 and 310 / 8160c9e7 before; docs/work/2026-12-06-transmog-sets-taint). The defaults that
         -- are a place in the saved tab list count as "tab list", since their number follows each file's list (62fa43dd and
         -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install)
-        Recorded = "options=409 hash=37c1affd",
-        Target = "options=409 hash=37c1affd",
-        RecordedClassic = "options=311 hash=10ac5fbc",
-        TargetClassic = "options=311 hash=10ac5fbc"},
+        Recorded = "options=410 hash=0e38d22b",
+        Target = "options=410 hash=0e38d22b",
+        RecordedClassic = "options=312 hash=4e6020ca",
+        TargetClassic = "options=312 hash=4e6020ca"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -612,10 +612,10 @@ options.Scenarios = {
     {Name = "overview-cards",
         Observe = OverviewLine,
         -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
-        Recorded = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23",
-        Target = "links=0 cards=23 rows=9 pictures=15 icons=8 lines=23",
-        TargetClassic = "links=0 cards=23 rows=9 pictures=14 icons=9 lines=23"},
+        Recorded = "links=0 cards=24 rows=9 pictures=15 icons=9 lines=24", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=24 rows=9 pictures=14 icons=10 lines=24",
+        Target = "links=0 cards=24 rows=9 pictures=15 icons=9 lines=24",
+        TargetClassic = "links=0 cards=24 rows=9 pictures=14 icons=10 lines=24"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back
@@ -623,8 +623,8 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=4 switch-first=4 greyed-when-off=4",
-        Target = "sections=4 switch-first=4 greyed-when-off=4"},
+        Recorded = "sections=5 switch-first=5 greyed-when-off=4",
+        Target = "sections=5 switch-first=5 greyed-when-off=4"},
     -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
     -- (docs/work/2026-12-05-ask-before-wiping). "clear-all=none/none include-all=none asking=delete,delete" before: only
     -- the two Delete a Profile rows asked, which are the library's since

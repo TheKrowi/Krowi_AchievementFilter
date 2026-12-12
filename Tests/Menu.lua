@@ -39,6 +39,7 @@ local menu = addon.Tests.Menu
 -- Picture: load each picture of the row's menu button (RowButtonArt, Features/RightClickMenu/RowButton.lua) and record
 --   whether all of them load; no achievement is involved
 -- Wowhead: read the site path of that achievement's Wowhead link (WowheadPath below)
+-- Report: build the Report Obtainability report of that achievement and check it (ReportCheck below)
 -- Click: build the Transmog Sets submenu of an achievement with a set the character can use and click its first entry:
 --   link            with "Open Collections Journal" off
 --   journal         with it at its default
@@ -96,7 +97,12 @@ menu.Scenarios = {
     {Name = "transmog-set-click-journal", Click = "journal",
         Recorded = "journal", Target = "journal"},
     {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
-        Recorded = "betterwardrobe", Target = "betterwardrobe"}
+        Recorded = "betterwardrobe", Target = "betterwardrobe"},
+    -- Report Obtainability (docs/work/2026-12-12-obtainability-report): the report of an achievement with sample answers,
+    -- a non-ASCII one among them, through the feature's own functions (Features/ObtainabilityReport/Report.lua), as the
+    -- window builds it; see ReportCheck
+    {Name = "obtainability-report", Id = 6, Report = true,
+        Recorded = "github ok; curseforge ok", Target = "github ok; curseforge ok"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -201,6 +207,49 @@ local function WowheadPath(id)
     return path == "" and "retail" or (path:gsub("/$", ""))
 end
 
+-- The report of an achievement (Report = true): "github ok" when the GitHub link names the issue form and carries every
+-- fact and answer, percent-encoded (the non-ASCII answer as its UTF-8 bytes), "curseforge ok" when the CurseForge text
+-- carries them as written; otherwise what is missing. Either one holding the character's name or realm fails it: nothing
+-- personal goes out. "no report" when the feature's files did not load
+local function ReportCheck(id)
+    local reportWindow = addon.Gui.ObtainabilityReport
+    local report = reportWindow and reportWindow.Report
+    if not report then
+        return "no report"
+    end
+    local how = "Geyser \195\182 & more" -- "Geyser ö & more"
+    local answers = {StillEarnable = report.Answers.No, When = "10.2.0", How = how}
+    local facts = report.Facts(addon.Data.Achievements[id])
+    local link, text = report.GitHubLink(facts, answers), report.CurseForgeText(facts, answers)
+    local personal = {UnitName("player"), GetRealmName()}
+    local function Check(name, haystack, needles)
+        local missing = {}
+        for _, needle in ipairs(needles) do
+            if not haystack:find(needle, 1, true) then
+                tinsert(missing, needle)
+            end
+        end
+        for _, word in ipairs(personal) do
+            if type(word) == "string" and word ~= "" and (haystack:find(word, 1, true) or haystack:find(report.Encode(word), 1, true)) then
+                tinsert(missing, "no personal name")
+            end
+        end
+        return #missing == 0 and name .. " ok" or name .. " missing " .. table.concat(missing, ", ")
+    end
+    local github = Check("github", link, {
+        report.GitHubIssue .. "?template=" .. report.IssueForm .. "&",
+        "&achievement=" .. report.Encode(facts.Achievement),
+        "&client=" .. report.Encode(facts.Client),
+        "&addon-version=" .. report.Encode(facts.AddonVersion),
+        "&addon-says=" .. report.Encode(facts.AddonSays),
+        "&still-earnable=No",
+        "&when=10.2.0",
+        "&how=Geyser%20%C3%B6%20%26%20more"
+    })
+    local curseForge = Check("curseforge", text, {facts.Achievement, facts.Client, facts.AddonVersion, facts.AddonSays, "No", "10.2.0", how})
+    return github .. "; " .. curseForge
+end
+
 -- env: Find(kind) -> id, note[, cleanup] or nil, reason; Build(id) -> root; BuildMenu(id) -> root;
 -- Open(id) -> "menu" or "no menu"; ReadEntry(root) -> enabled, text or nil, reason; ReadTitle(root) -> text;
 -- HasPicture(file) -> loaded, note; Click(kind) -> got, note or nil, reason
@@ -222,14 +271,14 @@ local function RunScenario(env, scenario, observations)
     end
     local got
     if id then
-        local built, root = pcall(scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
+        local built, root = pcall(scenario.Report and ReportCheck or scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
         if cleanup then -- before anything else can raise, so a stand-in never stays registered
             cleanup()
         end
         if not built then
             got = "error"
             tinsert(observations, scenario.Name .. " " .. DescribeError(root))
-        elseif scenario.Open or scenario.Wowhead then
+        elseif scenario.Open or scenario.Wowhead or scenario.Report then
             got = root
         elseif scenario.Menu then
             got = DescribeTitle(id, env.ReadTitle(root))

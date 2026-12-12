@@ -1553,6 +1553,7 @@ end
 -- 6 and the fake missing id; the model's data registers 6 and the fake placeholder; the fake unknown id is in neither
 -- (sources in Tests/Menu.lua). Of the section files only Features/RightClickMenu/WowheadLink.lua is loaded, for the Wowhead
 -- link's scenario, so a whole menu is its title, the Wowhead entry and the plugin entries, of which the model has none.
+-- Features/ObtainabilityReport/Report.lua is loaded for the report scenario; its menu entry is not.
 suites.menu = function(c)
     local env, addon = c.env, c.addon
     c.loadAddonFile("Tests/Menu.lua")
@@ -1603,6 +1604,13 @@ suites.menu = function(c)
         return libStub(name, ...)
     end)
     c.loadAddonFile("Features/RightClickMenu/WowheadLink.lua")
+    -- Report Obtainability's report functions (Features/ObtainabilityReport/Report.lua; docs/work/2026-12-12-obtainability-report),
+    -- the one file of that feature loaded: the model's build, and a character and realm whose names the report must leave out
+    rawset(env, "GetBuildInfo", function() return c.isRetail and "12.1.7" or "5.5.4", "70000" end)
+    rawset(env, "UnitName", function() return "Krowitest" end)
+    rawset(env, "GetRealmName", function() return "Testrealm" end)
+    addon.Metadata = addon.Metadata or { Version = "0.0" }
+    c.loadAddonFile("Features/ObtainabilityReport/Report.lua")
     local achievementMenu = addon.Gui.RightClickMenu.AchievementMenu
     achievementMenu.Create() -- the builder, as the feature's Start makes it (Features/RightClickMenu/RightClickMenu.lua)
 
@@ -3592,10 +3600,13 @@ suites.features = function(c)
         local oldPathOf = {}
         for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
         local profile = {}
+        local newSwitches = {} -- [key] = value: the switches newer than the settings store, which no old path names
         for _, feature in ipairs(known) do
-            if feature.Switch then -- a feature without one is always on
+            if feature.Switch and not oldPathOf[feature.Switch] then
+                newSwitches[feature.Switch] = state == "on"
+            elseif feature.Switch then -- a feature without one is always on
                 local segments = {}
-                for segment in assert(oldPathOf[feature.Switch], "no old path for " .. feature.Switch):gmatch("[^%.]+") do segments[#segments + 1] = segment end
+                for segment in oldPathOf[feature.Switch]:gmatch("[^%.]+") do segments[#segments + 1] = segment end
                 local tbl = profile
                 for depth = 1, #segments - 1 do
                     tbl[segments[depth]] = tbl[segments[depth]] or {}
@@ -3605,7 +3616,15 @@ suites.features = function(c)
             end
         end
         local loadCalls = {}
-        local ctx = optionsEnv.New(root, c.client, { Profile = profile, XmlFrames = true,
+        -- the new switches go into the store as it loads, after the migrations and before the features start
+        local function BeforeLoad(_, bootAddon)
+            local load = bootAddon.Settings.Load
+            bootAddon.Settings.Load = function(...)
+                load(...)
+                for key, value in next, newSwitches do bootAddon.Settings.Set(key, value) end
+            end
+        end
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile, XmlFrames = true, BeforeLoad = BeforeLoad,
             Watch = function(file, what) loadCalls[#loadCalls + 1] = { File = file, What = what } end })
         for _, err in ipairs(ctx.Errors) do
             results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("features/%s/load-error: FAIL %s"):format(state, err) }
@@ -4631,18 +4650,18 @@ local settingsScenarios = {
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=7 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
     -- (docs/work/2026-12-06-transmog-sets-taint)
-    {Name = "rows-round-trip", Recorded = "options=352 back=352 differ=0", Target = "options=352 back=352 differ=0",
-        RecordedClassic = "options=254 back=254 differ=0", TargetClassic = "options=254 back=254 differ=0"},
+    {Name = "rows-round-trip", Recorded = "options=353 back=353 differ=0", Target = "options=353 back=353 differ=0",
+        RecordedClassic = "options=255 back=255 differ=0", TargetClassic = "options=255 back=255 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
