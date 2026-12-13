@@ -407,7 +407,7 @@ if ($needMeasure) {
     if ($Measurement) { Read-Measurement $Measurement }
     else {
         $wrapper = Join-Path $PSScriptRoot 'headless\coverage.lua'
-        $cacheRoot = Join-Path ([IO.Path]::GetTempPath()) 'KrowiAF-coverage'
+        $cacheRoot = if ($env:KROWIAF_COVERAGE_CACHE) { $env:KROWIAF_COVERAGE_CACHE } else { Join-Path ([IO.Path]::GetTempPath()) 'KrowiAF-coverage' } # the override is for the tests
         New-Item -ItemType Directory -Force $cacheRoot | Out-Null
         Get-ChildItem -LiteralPath $cacheRoot -Directory | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-7) } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
         # the key: every top-level entry of HEAD's tree outside rule 1, the headless runner and models, the working tree's
@@ -430,7 +430,7 @@ if ($needMeasure) {
         else {
             $work = "$kept.tmp-$PID"
             New-Item -ItemType Directory -Force $work | Out-Null
-            [Console]::Error.WriteLine("Get-AffectedSuites: measuring $($headlessSuites.Count) suites on 2 clients (about 2 minutes)...")
+            [Console]::Error.WriteLine("Get-AffectedSuites: measuring $($headlessSuites.Count) suites on 2 clients (under a minute)...")
             $queue = [System.Collections.Generic.Queue[object]]::new()
             foreach ($c in $clients) { foreach ($s in $headlessSuites) { $queue.Enqueue(@($s, $c)) } }
             $running = [System.Collections.Generic.List[object]]::new()
@@ -569,7 +569,8 @@ foreach ($c in $clients) {
             $ranHere = $false; $ranAnywhere = $false
             foreach ($cc in $clients) {
                 foreach ($s in $headlessSuites) {
-                    foreach ($k in $coverage[$cc][$s]) { if ($k.StartsWith("Features/$f/")) { $ranAnywhere = $true; if ($cc -eq $c) { $ranHere = $true }; break } }
+                    # a function of the feature, not only its files' load (every boot loads every feature)
+                    foreach ($k in $coverage[$cc][$s]) { if ($k.StartsWith("Features/$f/") -and -not $k.EndsWith(':0-0')) { $ranAnywhere = $true; if ($cc -eq $c) { $ranHere = $true }; break } }
                 }
             }
             if (-not $features.ContainsKey($f) -or -not $ranAnywhere) {
