@@ -1,6 +1,6 @@
 # Brief: a tool picks the in-game test runs from the diff
 Asked by Krowi (maintainer), 2026-12-12, through the session that started this one. Source: idea (why a feature PR needs about 40 minutes of in-game runs).
-Status: draft
+Status: signed (Krowi, 2026-12-13: "Signed", which also confirms the reading of D2)
 
 ## What you want and why
 A feature PR runs four suites on Retail and Mists, then the whole matrix on both: about 40 minutes of game time. A colleague runs only the tests that touch the changed code. This repo already says "only the suites the change can affect" (`docs/sdlc-playbook.md`, *Feedback loop*), but nothing tells a session which ones; its own table of rules nothing enforces says so: "No tool knows which suites a change can reach". So each session guesses, and the features rule (`.claude/rules/features.md`) asks for the whole matrix on every feature PR regardless.

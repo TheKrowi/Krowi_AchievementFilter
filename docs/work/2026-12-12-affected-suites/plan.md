@@ -1,5 +1,5 @@
 # Plan: a tool picks the in-game test runs from the diff
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: accepted (approved with the brief's signature, Krowi, 2026-12-13)
 
 Harness work; the brief's signature approves this plan. Branch `feature/2026-12-12-affected-suites`, kit worktree `.claude\worktrees\feature-2026-12-12-affected-suites`. This file is the tool's spec: the brief says what Krowi sees, this says how the tool decides. Every rule below becomes a fixture in `Test-AffectedSuites.ps1` or a `runner` scenario; a rule that does not is named in *Results* with why.
 
