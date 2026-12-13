@@ -38,7 +38,14 @@ The agent's working file. No gate unless a layer adds one.
 - `run-tests.lua <repo> obtainable`, `menu`, `features`: every line PASS, the new targets met.
 - `load-data.lua <repo> Both`: 0 problems; `snapshot-data.lua Both -write` diff: seven Retail lines and two Classic lines gain `unconfirmed`; `snapshot-categories.lua Both -check`: 0 mismatches.
 - `Check-Repo.ps1`: 0 errors.
-- In game (main session): `Run-GameTests.ps1 obtainable, menu, features` on Retail and Mists, `-Matrix` on both, `Read-GameErrors.ps1` 0 KAF errors, the memory with the feature off and on.
+- In game (main session), what `Get-AffectedSuites.ps1` printed on 2026-12-13 after the rebase onto `main` (the menu suite's arrows step added to `Get-AffectedSuites.reach`): `Run-GameTests.ps1 help, features, menu, obtainable, options, filters, popups, special, timeline` on Retail and Mists, `-Matrix -Steps all-on, all-off, EventReminders-alone, ObtainabilityReport-alone, PopOut-alone, RewardPreview-alone, RightClickMenu-alone` with those suites on both (`Features/Files.xml` changed), `Read-GameErrors.ps1` 0 KAF errors, the memory with the feature off and on.
+- What the tool left to the session:
+  - decided: none beyond the list, because `Features/Files.xml` and the feature's `Files.xml` (the load order) are proven by every suite and matrix step loading the addon on both clients.
+  - decided: none beyond the list, because the shared load of `Api/AchievementDataApi.lua` and `Api/AchievementDataBuilder.lua` (the `Unconfirmed()` marker) is proven by every suite loading the data, and the obtainable suite's `data-5285-unconfirmed` checks the marker.
+  - decided: none beyond the list, because the feature's files' top levels (registration, options, help) run in every suite that loads them, and features, help and options check what they register.
+  - decided: menu (its arrows step, now in the `.reach` file), because the window's functions run only when the window opens, which no headless suite does.
+  - decided: none, because `Gui/AchievementTooltip/NotObtainable.lua`'s new line is one `AddLine` on the unconfirmed flag the obtainable suite checks.
+  - decided: none, because `.github/ISSUE_TEMPLATE/obtainability.yml` is GitHub's, proven by opening the link after the merge (Done when 4).
 - After the merge: the link from the window opened on the real repository shows the filled form.
 
 ## Follow-ups
