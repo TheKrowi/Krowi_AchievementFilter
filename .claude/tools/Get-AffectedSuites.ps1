@@ -17,7 +17,9 @@
                                   renamed Lua file's old path, a Lua file that does not compile: for the session
       5 a suite's own file        Tests/<Suite>.lua: that suite
       6 Lua code                  each changed line's innermost function: the suites that ran it; a top-level line:
-                                  every suite that loads the file
+                                  every suite that loads the file. Code that every suite loading the file also runs (its
+                                  top level, what every boot calls), in 6 suite runs or more, is the shared load: for
+                                  the session
       7 XML                       the suites that run a function of a Lua file in its folder
       8 anything else             for the session
     On top of rules 6 to 8, Get-AffectedSuites.reach adds the suites whose game-only steps reach a path.
@@ -58,8 +60,7 @@ param(
     [string[]]$Exclude = @(),
     [string]$Measurement,
     [string]$ReachFile,
-    [switch]$Json,
-    [switch]$BootAsShared
+    [switch]$Json
 )
 
 $ErrorActionPreference = 'Stop'
@@ -479,21 +480,20 @@ foreach ($r in $reach) { if ($inGameSuites -notcontains $r.Suite -and $headlessS
 foreach ($place in $luaPlaces) {
     $reachedInGame = $false # by a suite measured whole, or a reach line; a suite measured incomplete does not count
     $topLevel = $place.Key.EndsWith(':0-0')
-    if ($BootAsShared) {
-        # code that every suite loading the file also runs (its top level, what every boot calls) is the shared load
-        $shared = $true; $loaders = 0
-        foreach ($c in $clients) {
-            foreach ($s in $headlessSuites) {
-                if (-not $coverage[$c][$s].Contains("$($place.Path):0-0")) { continue }
-                $loaders++
-                if (-not $coverage[$c][$s].Contains($place.Key)) { $shared = $false }
-            }
+    # Code that every suite loading the file also runs (its top level, what every boot calls), in at least 6 suite runs,
+    # is the shared load: it selects none of them and goes to the session (Krowi, 2026-12-13: "Yes, narrow it")
+    $shared = $true; $loaders = 0
+    foreach ($c in $clients) {
+        foreach ($s in $headlessSuites) {
+            if (-not $coverage[$c][$s].Contains("$($place.Path):0-0")) { continue }
+            $loaders++
+            if (-not $coverage[$c][$s].Contains($place.Key)) { $shared = $false }
         }
-        if ($shared -and $loaders -ge 6) {
-            foreach ($c in $clients) { foreach ($s in $headlessSuites) { if ($coverage[$c][$s].Contains($place.Key)) { Add-Headless $s $c } } }
-            Add-Session $place.Path $place.What 'every suite that loads the file runs it: the shared load'
-            continue
-        }
+    }
+    if ($shared -and $loaders -ge 6) {
+        foreach ($c in $clients) { foreach ($s in $headlessSuites) { if ($coverage[$c][$s].Contains($place.Key)) { Add-Headless $s $c } } }
+        Add-Session $place.Path $place.What "every suite that loads the file runs it ($loaders suite runs): the shared load"
+        continue
     }
     foreach ($c in $clients) {
         foreach ($s in $headlessSuites) {
