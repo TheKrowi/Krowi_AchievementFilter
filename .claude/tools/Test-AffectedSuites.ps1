@@ -90,6 +90,7 @@ $files = [ordered]@{
     'Core/Old.lua'                           = $plain
     'Core/Game/G.lua'                        = $plain
     'Core/Mists.lua'                         = $plain
+    'Core/Utf.lua'                           = "local _, addon = ...`n-- a note`naddon.Name = `"Ahn'Qiraj $([char]0x2013) R$([char]0xFC)inen`"`n"
     'Features.lua'                           = $plain
     'Features/Feat/Feat.lua'                 = $feat
     'Features/Feat/Files.xml'                = "<Ui>`n</Ui>`n"
@@ -232,6 +233,7 @@ try {
 
     # --- Rule 1: comments, whitespace, docs, the harness ----------------------------------------------------------
     Test-Case 'a comment-only change' { Edit-Line 'Core/Mod.lua' 18 '-- another comment'; Commit } @{ Retail = ''; Mists = ''; Session = ''; Nothing = 'Core/Mod.lua' }
+    Test-Case 'a comment-only change in a file with non-ASCII text' { Edit-Line 'Core/Utf.lua' 2 '-- another note'; Commit } @{ Retail = ''; Mists = ''; Session = ''; Nothing = 'Core/Utf.lua' }
     Test-Case 'a whitespace-only change' { Edit-Line 'Core/Mod.lua' 6 '        return 1'; Commit } @{ Retail = ''; Mists = ''; Nothing = 'Core/Mod.lua' }
     Test-Case 'a comment edited after code drops' { Edit-Line 'Core/Mod.lua' 6 '    return 1 -- one'; Commit } @{ Retail = ''; Mists = ''; Nothing = 'Core/Mod.lua' }
     Test-Case 'a code change on a line with a comment counts' { Edit-Line 'Core/Mod.lua' 6 '    return 5 -- five'; Commit } @{ Retail = 'alpha'; Mists = 'alpha' }

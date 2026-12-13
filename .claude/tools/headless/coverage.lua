@@ -30,6 +30,9 @@ local function Hook()
 end
 
 -- A chunk named "=#<index>": the name of the file is the caller's local rel (client-env.lua's LoadFiles)
+-- A chunk whose name is not found marks the measurement incomplete, so Get-AffectedSuites.ps1 selects the suite for every
+-- change instead of losing the files it loaded
+local unnamed = 0
 local realLoadstring = loadstring
 loadstring = function(text, name)
     if type(name) == "string" and name:match("^=#%d+$") then
@@ -42,6 +45,7 @@ loadstring = function(text, name)
                 i = i + 1
             end
         end
+        unnamed = unnamed + 1
     end
     return realLoadstring(text, name)
 end
@@ -80,6 +84,9 @@ if not ok then
     else
         exitCode, status = 2, "error " .. tostring(err):gsub("[\r\n]+", " ")
     end
+end
+if unnamed > 0 and not status:match("^error") then
+    status = ("error %d chunks named =#<index> without a rel local: their files are not counted"):format(unnamed)
 end
 
 local lines, unique = {}, {}

@@ -104,3 +104,6 @@ Check after: 2026-12-31 | Done when 4 | the next three work items' plans record 
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| `/code-review` (medium): a chunk `client-env.lua` names `=#<index>` without a `rel` local was dropped from the measurement without a word, which would drop the data-load suites | `coverage.lua` marks such a measurement incomplete, so the tool selects the suite for every change | none: a tool's own fallback, covered by its comment and the "measured incomplete" fixtures |
+| `/code-review` (medium): the old side of a file was read through PowerShell's output decoding, so a comment-only edit in a file with non-ASCII text read as a code change | `Get-AffectedSuites.ps1` `Save-OldFile` copies the blob byte for byte | `.claude/tools/Test-AffectedSuites.ps1` (the non-ASCII comment case) |
+| `krowi:taint-reviewer`: not run | the change touches only `Tests/Tests.lua`'s slash-command parsing and the matrix record, test code active in debug mode, with no hook, global, frame or protected call | none: `REVIEW.md` asks for it on GUI code, hooks, event handlers, globals and protected APIs, none of which change |

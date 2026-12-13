@@ -230,10 +230,17 @@ if ($changes.Count -eq 0) {
 # --- Lua helpers ---------------------------------------------------------------------------------------------------
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ("KrowiAF-affected-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $scratch | Out-Null
-function Get-OldText([string]$path) {
-    $text = git -C $Root -c core.quotepath=off show "${mergeBase}:$path" 2>$null
-    if ($LASTEXITCODE -ne 0) { return $null }
-    ($text -join "`n")
+# The old side of a file, byte for byte (PowerShell's native-output decoding would re-encode non-ASCII text), to a file
+function Save-OldFile([string]$path, [string]$target) {
+    $psi = [Diagnostics.ProcessStartInfo]::new('git')
+    foreach ($a in @('-C', $Root, '-c', 'core.quotepath=off', 'show', "${mergeBase}:$path")) { $psi.ArgumentList.Add($a) }
+    $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
+    $proc = [Diagnostics.Process]::Start($psi)
+    $proc.StandardError.ReadToEndAsync() | Out-Null
+    $out = [IO.File]::Create($target)
+    try { $proc.StandardOutput.BaseStream.CopyTo($out) } finally { $out.Dispose() }
+    $proc.WaitForExit()
+    $proc.ExitCode -eq 0
 }
 function Test-Compiles([string]$file) {
     & $KitLuac -p $file 2>$null | Out-Null
@@ -333,10 +340,8 @@ foreach ($change in $changes) {
         $hunks = @(Get-Hunks $change)
         if ($hunks.Count -eq 0) { Add-Nothing $path 'no changed line (rule 1)'; continue }
         if ($isLua -and (Test-Path -LiteralPath $full) -and (Test-Compiles $full)) {
-            $old = Get-OldText $path
-            if ($null -ne $old) {
-                $oldFile = Join-Path $scratch ([guid]::NewGuid().ToString('N') + '.lua')
-                [IO.File]::WriteAllText($oldFile, $old)
+            $oldFile = Join-Path $scratch ([guid]::NewGuid().ToString('N') + '.lua')
+            if (Save-OldFile $path $oldFile) {
                 $a = Get-Bytecode $oldFile; $b = Get-Bytecode $full
                 if ($a -and $b -and [Linq.Enumerable]::SequenceEqual([byte[]]$a, [byte[]]$b)) { Add-Nothing $path 'comments or whitespace only, the same bytecode (rule 1)'; continue }
             }
