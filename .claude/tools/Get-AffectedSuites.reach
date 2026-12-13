@@ -1,0 +1,29 @@
+# What the headless measurement cannot see: the in-game steps of a suite that only the game runs
+# (Get-AffectedSuites.ps1, docs/work/2026-12-12-affected-suites). One line each:
+#   <suite> <path glob> [Retail|Mists]  # the game-only step it stands for
+# The glob is relative to the root (** any depth, * within a folder); without a client the line counts on both.
+# <suite> - means the suite's game-only part fails nothing (observations), so it adds no suite; the line is there so
+# Test-AffectedSuites.ps1 knows the game-only part was looked at. Every suite whose row in Tests/README.md says
+# "game only" or "game-only" (the probes aside) needs at least one line here.
+
+datamanager Features/DataManager/**                   # the whole suite is game only: the Data Manager's text boxes
+datamanager Gui/TextFrame/**                          # the text window its export, import and log steps fill
+
+progress Gui/WindowFrames/SummaryFrame/**             # summary-total and summary-tooltip: the Events tab's Summary bar
+earned Gui/WindowFrames/SummaryFrame/**               # the select with the tab's Summary shown
+
+tracking Gui/WindowFrames/AchievementButton/**        # at-the-cap, track-at-the-cap, untracked-elsewhere on the real window
+
+options Options/Window/**                             # the smoke (open, close, restore) and the settings-* steps
+
+popups Features/EventReminders/AlertSystem.lua        # Show and Hide placeholders as steps on the real alerts
+popups Features/EventReminders/AlertFrame/**          # the same steps draw these frames
+popups Features/EventReminders/Options.lua            # the placeholders' option setters
+
+timeline Features/EventReminders/Timeline/**          # the window opened from each entry point, Show untracked, Edit
+timeline Features/EventReminders/Menu/**              # a side button's menu opens the timeline
+timeline Features/EventReminders/SideButton/**        # the side button the menu step clicks
+timeline Features/EventReminders/SideButtonSystem.lua # the side buttons beside the window
+
+memory -                                              # its game-only part is observations (bytes, the idle minute)
+events -                                              # its game-only part is live observations (the surge, the soup)

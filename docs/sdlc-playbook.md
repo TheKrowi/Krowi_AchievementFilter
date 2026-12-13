@@ -23,7 +23,7 @@ Each item: a value, `as WowPlaybook.md` where the kit already covers it, or `non
   - the `data-verifier` subagent for data changes, and `krowi:taint-reviewer` for GUI code, hooks on Blizzard frames, event handlers or protected APIs;
   - in game on each client the change touches: `Run-GameTests.ps1`, `Read-GameTests.ps1`, `Read-GameErrors.ps1`.
 
-  **The test set before work closes** (Krowi, 2026-11-07): only the suites the change can affect, never the whole set, headless and in game. Green means it failed nothing and passed something (Krowi, 2026-11-08). The suites are in `Tests/README.md`.
+  **The test set before work closes** (Krowi, 2026-11-07): only the suites the change can affect, never the whole set, headless and in game. Green means it failed nothing and passed something (Krowi, 2026-11-08). `.claude/tools/Get-AffectedSuites.ps1`, run when the code is done, prints them: the in-game suites per client, the matrix steps and suites, and the changes it leaves to the session, which picks the suites for each and records `decided: <suites or none>, because <reason>` in `plan.md` (docs/work/2026-12-12-affected-suites; Krowi, 2026-12-12: "tests specifically for code parts ... only run during dev if code changes, a full suite before a release"). The headless suites all run anyway, through the Stop hook. The suites are in `Tests/README.md`.
 - **Checks before a merge:** as `WowPlaybook.md`, plus the review passes in `REVIEW.md`.
 - **Releases, test target and production:** as `krowi:release`.
   - The repo's gate is `.claude/release-gate.ps1`; what it needs is in `.claude/rules/release.md`.
@@ -33,7 +33,7 @@ Each item: a value, `as WowPlaybook.md` where the kit already covers it, or `non
 
   | Rule | Why nothing enforces it |
   |---|---|
-  | Run only the suites the change can affect | No tool knows which suites a change can reach. |
+  | A session runs what `Get-AffectedSuites.ps1` printed and what it decided for the changes listed for it (recorded in `plan.md`), plus what a rule asks of its kind of change | The tool prints the list; nothing reads the plan against it, so review sees it. |
   | The style of player-facing text (changelog, descriptions, setting names) | It is a judgement; `REVIEW.md` checks it at review. |
   | Ask Krowi before a client start when there was input in the last 5 minutes | `Send-GameInput.ps1 -State` reports the idle time, but the asking is an instruction. |
   | The in-game before-run on GUI work (below) | Nothing reads the run before the fix starts. |

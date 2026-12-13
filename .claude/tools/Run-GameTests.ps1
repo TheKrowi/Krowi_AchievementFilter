@@ -43,6 +43,14 @@
     suite, nothing failed and something passed. -Timeout then counts per step. The release gate wants one such run on the
     newest Retail and Mists build since Features/ last changed.
 
+.PARAMETER Steps
+    With -Matrix: only these steps (all-on, all-off, <Feature>-alone), as Get-AffectedSuites.ps1 prints them for a change
+    (docs/work/2026-12-12-affected-suites). The game keeps a narrowed run's record apart, so it never counts for the
+    release gate.
+
+.PARAMETER Suites
+    With -Matrix and -Steps: only these suites in each step; without it, every matrix suite.
+
 .PARAMETER Client
     Retail (default), Ptr, Xptr, Beta, Classic or ClassicPtr; Start-Game.ps1 starts only Retail and Classic (Mists), a
     running test-realm client is used as it is.
@@ -59,11 +67,14 @@
     & ".claude\tools\Run-GameTests.ps1" "options open"
     & ".claude\tools\Run-GameTests.ps1" "options smoke", escape
     & ".claude\tools\Run-GameTests.ps1" -Matrix -Client Classic
+    & ".claude\tools\Run-GameTests.ps1" -Matrix -Steps all-on, all-off, EventReminders-alone -Suites events, popups, features
 #>
 [CmdletBinding(DefaultParameterSetName = 'Entries')]
 param(
     [Parameter(Mandatory, Position = 0, ParameterSetName = 'Entries')][string[]]$Entries,
     [Parameter(Mandatory, ParameterSetName = 'Matrix')][switch]$Matrix,
+    [Parameter(ParameterSetName = 'Matrix')][string[]]$Steps,
+    [Parameter(ParameterSetName = 'Matrix')][string[]]$Suites,
     [ValidateSet('Retail', 'Ptr', 'Xptr', 'Beta', 'Classic', 'ClassicPtr')][string]$Client = 'Retail',
     [int]$Timeout = 900,
     [switch]$KeepOpen
@@ -76,6 +87,15 @@ $send = Join-Path $KitTools 'Send-GameInput.ps1'
 if ($Matrix) {
     $list = @()
     $runText = 'matrix'
+    $stepList = @($Steps | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $suiteList = @($Suites | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    if ($suiteList.Count -and -not $stepList.Count) { throw '-Suites needs -Steps: name the matrix steps to run them in.' }
+    foreach ($name in $stepList + $suiteList) {
+        if ($name -notmatch '^[A-Za-z][A-Za-z0-9-]*$') { throw "Not a step or suite name: '$name'" }
+    }
+    # /kaftest matrix <steps> | <suites>: the game refuses an unknown name and sets nothing
+    $matrixCommand = '/kaftest matrix' + $(if ($stepList.Count) { ' ' + ($stepList -join ', ') + $(if ($suiteList.Count) { ' | ' + ($suiteList -join ', ') }) })
+    $narrowedRun = $stepList.Count -gt 0
 } else {
     $list = @($Entries | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     foreach ($entry in $list) {
@@ -188,9 +208,9 @@ if ($Matrix) {
         $sv = Get-SavedVariablesFile
         if ($sv) { @(& $KitLua $runsReader $sv.FullName 'KrowiAF_DebugTable' 'matrix' 2>$null) }
     }
-    '/kaftest matrix'
+    $matrixCommand
     $runStart = Get-Date
-    if ((Invoke-Kit '/kaftest matrix' @{ Command = '/kaftest matrix' }) -ne 0) { Stop-Run 'could not type the matrix run' }
+    if ((Invoke-Kit $matrixCommand @{ Command = $matrixCommand }) -ne 0) { Stop-Run 'could not type the matrix run' }
     $reloads = 0
     while ($true) {
         'Waiting for the step to be done'
@@ -205,7 +225,10 @@ if ($Matrix) {
         "  matrix: $($pending[0])"
         if (++$reloads -gt 64) { $waited = 1; 'Gave up after 64 steps'; break }
     }
-    $record = @($matrixState | Where-Object { $_ -like 'matrix|*' })[0]
+    # a narrowed run keeps its own record ("narrowed|..."); "matrix|..." is the whole run's, which the release gate reads
+    $recordKind = if ($narrowedRun) { 'narrowed' } else { 'matrix' }
+    $record = @($matrixState | Where-Object { $_ -like "$recordKind|*" })[0]
+    if (-not $record -and $narrowedRun) { $record = @($matrixState | Where-Object { $_ -like 'matrix|*' })[0] } # every name given: a whole run
     if ($reloaded -eq 0) {
         $reader = Join-Path $PSScriptRoot 'Read-GameTests.ps1'
         try { $listing = @(& $reader -Client $Client 2>&1 | ForEach-Object { "$_" }) }

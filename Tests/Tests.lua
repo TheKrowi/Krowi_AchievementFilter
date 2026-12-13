@@ -456,11 +456,83 @@ local function AskForReload(text)
     end)
 end
 
-local function StartMatrix()
+-- /kaftest matrix <step>[, <step> ...] [| <suite>[, <suite> ...]] (docs/work/2026-12-12-affected-suites): only the named
+-- steps, in the plan's order, with only the named suites, every matrix suite when none are named. Get-AffectedSuites.ps1
+-- prints the steps and suites a change reaches. Returns the steps, the suites and whether that is less than the whole
+-- matrix, or nil and why; a name given twice counts once, an unknown name (a probe, a feature this client does not
+-- register) refuses the lot
+local function NarrowMatrix(text, steps, suites)
+    text = text:gsub("|+", "|") -- the chat box may hand a typed | over escaped as ||
+    local _, bars = text:gsub("|", "")
+    if bars > 1 then
+        return nil, "use one | between the steps and the suites"
+    end
+    local stepText, suiteText = text:match("^([^|]*)|?(.*)$")
+    local function Split(list)
+        local names, seen = {}, {}
+        for name in list:gmatch("[^,]+") do
+            name = strtrim(name)
+            if name ~= "" and not seen[name] then
+                seen[name] = true
+                tinsert(names, name)
+            end
+        end
+        return names
+    end
+    local function Pick(all, wanted, NameOf, kind)
+        if #wanted == 0 then
+            return all
+        end
+        local known, picked, names = {}, {}, {}
+        for _, item in ipairs(all) do
+            known[NameOf(item)] = true
+            tinsert(names, NameOf(item))
+        end
+        local want = {}
+        for _, name in ipairs(wanted) do
+            if not known[name] then
+                return nil, ("unknown %s '%s'; the %ss: %s"):format(kind, name, kind, table.concat(names, ", "))
+            end
+            want[name] = true
+        end
+        for _, item in ipairs(all) do
+            if want[NameOf(item)] then
+                tinsert(picked, item)
+            end
+        end
+        return picked
+    end
+    local wantSteps = Split(stepText)
+    if #wantSteps == 0 then
+        return nil, "name at least one step"
+    end
+    local pickedSteps, why = Pick(steps, wantSteps, function(step) return step.Name end, "step")
+    if not pickedSteps then
+        return nil, why
+    end
+    local pickedSuites
+    pickedSuites, why = Pick(suites, Split(suiteText or ""), function(name) return name end, "suite")
+    if not pickedSuites then
+        return nil, why
+    end
+    return pickedSteps, pickedSuites, #pickedSteps < #steps or #pickedSuites < #suites
+end
+
+local function StartMatrix(text)
     local db = GetDb()
     if db.Matrix and db.Matrix.Pending then
         print(prefix .. "a matrix run is waiting for a /reload; /kaftest matrix stop drops it and puts the switches back")
         return
+    end
+    local steps, suites, narrowed = MatrixSteps(), MatrixSuites(), false
+    if text and text ~= "" then
+        local why
+        steps, why, narrowed = NarrowMatrix(text, steps, suites)
+        if not steps then
+            print(prefix .. "matrix not started: " .. why)
+            return
+        end
+        suites = why
     end
     local switched = false
     if not addon.Diagnostics.DebugEnabled() then
@@ -475,7 +547,7 @@ local function StartMatrix()
     for _, feature in ipairs(addon.Features.List()) do
         restore[feature.Name] = addon.Features.GetSwitch(feature.Name)
     end
-    local plan = {Steps = MatrixSteps(), Suites = MatrixSuites(), Index = 1, Restore = restore, DebugSwitched = switched,
+    local plan = {Steps = steps, Suites = suites, Narrowed = narrowed or nil, Index = 1, Restore = restore, DebugSwitched = switched,
         Started = date("%Y-%m-%d %H:%M:%S"), Results = {}, Character = UnitName("player") .. "-" .. GetRealmName()}
     for i, step in ipairs(plan.Steps) do
         plan.Results[i] = {Name = step.Name, Runs = 0, Passed = 0, Failed = 0, Skipped = 0}
@@ -486,7 +558,7 @@ local function StartMatrix()
         KrowiGameInput.Clear()
     end
     ApplySwitches(plan.Steps[1].Switches)
-    AskForReload(("matrix: %d steps of %d suites; step 1 (%s) is set, /reload to run it"):format(#plan.Steps, #plan.Suites, plan.Steps[1].Name))
+    AskForReload(("matrix%s: %d steps of %d suites; step 1 (%s) is set, /reload to run it"):format(narrowed and " (narrowed)" or "", #plan.Steps, #plan.Suites, plan.Steps[1].Name))
 end
 
 -- Drops a plan: the switches go back as they were, and debug mode off when the plan turned it on
@@ -546,7 +618,7 @@ local function RunMatrixStep()
         ApplySwitches(plan.Restore)
         local last = {Time = date("%Y-%m-%d %H:%M:%S"), Started = plan.Started, Version = addon.Metadata.Version, Build = (GetBuildInfo()),
             Steps = plan.Results, Suites = #plan.Suites, Passed = 0, Failed = 0, Skipped = 0, Complete = true}
-        local lines = {("Krowi's Achievement Filter matrix run, %s, build %s"):format(last.Time, last.Build)}
+        local lines = {("Krowi's Achievement Filter %smatrix run, %s, build %s"):format(plan.Narrowed and "narrowed " or "", last.Time, last.Build)}
         for _, result in ipairs(plan.Results) do
             last.Passed, last.Failed, last.Skipped = last.Passed + result.Passed, last.Failed + result.Failed, last.Skipped + result.Skipped
             if result.Runs < #plan.Suites then
@@ -555,7 +627,12 @@ local function RunMatrixStep()
             tinsert(lines, ("%s: %d of %d suites ran; %d passed, %d failed, %d skipped"):format(result.Name, result.Runs, #plan.Suites, result.Passed, result.Failed, result.Skipped))
         end
         tinsert(lines, "the switches are back as they were from the next /reload")
-        db.Matrix.Last = last
+        -- Last is the whole run's record, which the release gate reads (read-runs.lua matrix); a narrowed run keeps its own
+        if plan.Narrowed then
+            db.Matrix.LastNarrowed = last
+        else
+            db.Matrix.Last = last
+        end
         db.Matrix.Pending = nil
         if plan.DebugSwitched then
             addon.Settings.Set("advanced.debugInfo", false)
@@ -570,10 +647,11 @@ SlashCmdList.KAFTEST = function(msg)
     if command == "run" then
         StartRun((strtrim(msg or "")):match("^run%s+(.+)$"))
     elseif command == "matrix" then
-        if argument == "stop" then
+        local rest = (strtrim(msg or "")):match("^matrix%s+(.+)$")
+        if rest == "stop" then
             StopMatrix()
         else
-            StartMatrix()
+            StartMatrix(rest)
         end
     elseif command == "login" then
         if not argument or argument == "" or argument == "off" then
@@ -588,7 +666,7 @@ SlashCmdList.KAFTEST = function(msg)
     elseif command and command ~= "" then
         tests.Run(command, nil, nil, nil, argument ~= "" and argument or nil)
     else
-        print(prefix .. "/kaftest <suite> [what] | /kaftest run <suite>[, <suite> ...] | /kaftest matrix [stop] | /kaftest login <suite|off>; suites: " .. tests.List())
+        print(prefix .. "/kaftest <suite> [what] | /kaftest run <suite>[, <suite> ...] | /kaftest matrix [<step>, ... [| <suite>, ...]] | /kaftest matrix stop | /kaftest login <suite|off>; suites: " .. tests.List())
     end
 end
 

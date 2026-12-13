@@ -3864,6 +3864,23 @@ local runnerScenarios = {
     -- a /kaftest login run set, then PLAYER_ENTERING_WORLD as a zone change (neither login nor reload) and as a reload,
     -- through the frame Tests.lua listens on (docs/work/2026-11-25-unused-ace): the suites each one ran
     {Name = "login-run-on-reload", Recorded = "zone=[] reload=[a]", Target = "zone=[] reload=[a]"},
+    -- /kaftest matrix narrowed to some steps and suites (docs/work/2026-12-12-affected-suites), with two features that
+    -- switch (F1, F2) and one that does not (DM): the plan it sets
+    {Name = "matrix-narrowed", Recorded = "steps=all-on,F1-alone suites=a,b narrowed=yes", Target = "steps=all-on,F1-alone suites=a,b narrowed=yes"},
+    -- a narrowed plan with one step, run through the reload it asks for: the suites the step ran, and which record the end
+    -- wrote (Last is the whole run's, which the release gate reads)
+    {Name = "matrix-narrowed-across-reload", Recorded = "ran=a,b last=none narrowed=all-off", Target = "ran=a,b last=none narrowed=all-off"},
+    -- refused, nothing set: an unknown step, an unknown suite, a probe as a suite, a suite list without steps, a second |,
+    -- a list that reduces to nothing
+    {Name = "matrix-refused", Recorded = "nope=none |nope=none |scheduler=none |a=none ||=none ,=none", Target = "nope=none |nope=none |scheduler=none |a=none ||=none ,=none"},
+    -- a name given twice counts once
+    {Name = "matrix-repeated-name", Recorded = "steps=all-on suites=a narrowed=yes", Target = "steps=all-on suites=a narrowed=yes"},
+    -- no arguments: the whole matrix, as before
+    {Name = "matrix-no-arguments", Recorded = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no", Target = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no"},
+    -- every step and every suite named: recorded as a whole run
+    {Name = "matrix-every-name-is-whole", Recorded = "narrowed=no", Target = "narrowed=no"},
+    -- a plan saved before narrowing existed (no Narrowed field), run to its end: the record it writes
+    {Name = "matrix-old-plan-is-whole", Recorded = "last=all-on narrowed=none", Target = "last=all-on narrowed=none"},
 }
 
 suites.runner = function(c)
@@ -3908,12 +3925,23 @@ suites.runner = function(c)
         SlashCmdList = {},
         CallErrorHandler = function(err) return err end,
         debugstack = function() return "stack" end,
+        UnitName = function() return "Tester" end,
+        GetRealmName = function() return "Realm" end,
     }, { __index = _G })
+    -- the feature registry as the matrix reads it: two features that switch and one that does not
+    local switches = { F1 = true, F2 = true }
+    local featureList = { { Name = "F1", Switch = "f1" }, { Name = "F2", Switch = "f2" }, { Name = "DM" } }
     -- the write check around each suite (Tests/SavedWrites.lua) as a clean check: this suite is about the run's history
     local addon = {
         Diagnostics = { DebugEnabled = function() return true end },
         Options = { db = { profile = {} } },
         Metadata = { Version = "0.0" },
+        Features = {
+            List = function() return featureList end,
+            GetSwitch = function(name) return switches[name] end,
+            SetSwitch = function(name, on) switches[name] = on end,
+        },
+        Settings = { Set = function() end },
         -- the debug table's owner on the rig's own KrowiAF_DebugTable, which starts empty (SavedVariables/DebugTable.lua)
         SavedVariables = { StopWriteLog = function() end, DebugTable = {
             Get = function(key) return env.KrowiAF_DebugTable and env.KrowiAF_DebugTable[key] end,
@@ -3950,6 +3978,7 @@ suites.runner = function(c)
     FakeSuite("b")
     for n = 1, 12 do FakeSuite("t" .. n) end
     FakeSuite("x")
+    FakeSuite("scheduler") -- a probe (Tests.lua's tests.Probes): never a matrix suite
     local t6 = tests.Suites.t6
     tests.Suites.t6 = function() -- x, from outside the run, reports first
         tests.Run("x")
@@ -3961,6 +3990,42 @@ suites.runner = function(c)
     end
     local function Kept()
         return tostring(#env.KrowiAF_DebugTable.Tests.History)
+    end
+    local function RunTimers() while #timers > 0 do table.remove(timers, 1)() end end
+    local function Matrix()
+        local saved = env.KrowiAF_DebugTable.Tests
+        saved.Matrix = saved.Matrix or {}
+        return saved.Matrix
+    end
+    local function AllMatrixSuites()
+        local names = {}
+        for name in pairs(tests.Suites) do if not tests.Probes[name] then names[#names + 1] = name end end
+        table.sort(names)
+        return names
+    end
+    local function DescribePlan()
+        local plan = Matrix().Pending
+        if not plan then return "none" end
+        local steps = {}
+        for i, step in ipairs(plan.Steps) do steps[i] = step.Name end
+        local suites = #plan.Suites == #AllMatrixSuites() and "all" or table.concat(plan.Suites, ",")
+        return ("steps=%s suites=%s narrowed=%s"):format(table.concat(steps, ","), suites, plan.Narrowed and "yes" or "no")
+    end
+    local function StopMatrix()
+        if Matrix().Pending then Command("matrix stop") end
+    end
+    local function RunPlanToEnd()
+        for _ = 1, 10 do
+            if not Matrix().Pending then return end
+            Fire("PLAYER_ENTERING_WORLD", false, true)
+            RunTimers()
+        end
+    end
+    local function RecordSteps(record)
+        if not record then return "none" end
+        local names = {}
+        for i, step in ipairs(record.Steps) do names[i] = step.Name end
+        return table.concat(names, ",")
     end
     local reads = {
         ["run-of-12-keeps-12"] = function()
@@ -4002,6 +4067,58 @@ suites.runner = function(c)
             RunTimers()
             saved.RunOnLogin = nil
             return ("zone=[%s] reload=[%s]"):format(zone, table.concat(order, ","))
+        end,
+        ["matrix-narrowed"] = function()
+            Command("matrix all-on, F1-alone | b, a")
+            local got = DescribePlan()
+            StopMatrix()
+            return got
+        end,
+        ["matrix-narrowed-across-reload"] = function()
+            Matrix().Last, Matrix().LastNarrowed = nil, nil
+            Command("matrix all-off | b, a")
+            order = {}
+            Fire("PLAYER_ENTERING_WORLD", false, true)
+            RunTimers()
+            local ran = table.concat(order, ",")
+            StopMatrix()
+            return ("ran=%s last=%s narrowed=%s"):format(ran, RecordSteps(Matrix().Last), RecordSteps(Matrix().LastNarrowed))
+        end,
+        ["matrix-refused"] = function()
+            local got = {}
+            for _, case in ipairs({ { "nope", "nope" }, { "|nope", "all-on | nope" }, { "|scheduler", "all-on | scheduler" },
+                { "|a", "| a" }, { "||", "all-on | a | b" }, { ",", "," } }) do
+                Command("matrix " .. case[2])
+                got[#got + 1] = case[1] .. "=" .. (Matrix().Pending and "set" or "none")
+                StopMatrix()
+            end
+            return table.concat(got, " ")
+        end,
+        ["matrix-repeated-name"] = function()
+            Command("matrix all-on, all-on | a, a")
+            local got = DescribePlan()
+            StopMatrix()
+            return got
+        end,
+        ["matrix-no-arguments"] = function()
+            Command("matrix")
+            local got = DescribePlan()
+            StopMatrix()
+            return got
+        end,
+        ["matrix-every-name-is-whole"] = function()
+            Command("matrix all-on, all-off, F1-alone, F2-alone | " .. table.concat(AllMatrixSuites(), ", "))
+            local got = DescribePlan():match("narrowed=%a+") or DescribePlan()
+            StopMatrix()
+            return got
+        end,
+        ["matrix-old-plan-is-whole"] = function()
+            Matrix().Last, Matrix().LastNarrowed = nil, nil
+            Command("matrix all-on | a")
+            if Matrix().Pending then Matrix().Pending.Narrowed = nil end
+            RunPlanToEnd()
+            StopMatrix()
+            return ("last=%s narrowed=%s"):format(RecordSteps(Matrix().Last), RecordSteps(Matrix().LastNarrowed))
         end,
     }
     local results = {}
