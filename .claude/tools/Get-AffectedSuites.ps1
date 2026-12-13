@@ -58,7 +58,8 @@ param(
     [string[]]$Exclude = @(),
     [string]$Measurement,
     [string]$ReachFile,
-    [switch]$Json
+    [switch]$Json,
+    [switch]$BootAsShared
 )
 
 $ErrorActionPreference = 'Stop'
@@ -478,6 +479,22 @@ foreach ($r in $reach) { if ($inGameSuites -notcontains $r.Suite -and $headlessS
 foreach ($place in $luaPlaces) {
     $reachedInGame = $false # by a suite measured whole, or a reach line; a suite measured incomplete does not count
     $topLevel = $place.Key.EndsWith(':0-0')
+    if ($BootAsShared) {
+        # code that every suite loading the file also runs (its top level, what every boot calls) is the shared load
+        $shared = $true; $loaders = 0
+        foreach ($c in $clients) {
+            foreach ($s in $headlessSuites) {
+                if (-not $coverage[$c][$s].Contains("$($place.Path):0-0")) { continue }
+                $loaders++
+                if (-not $coverage[$c][$s].Contains($place.Key)) { $shared = $false }
+            }
+        }
+        if ($shared -and $loaders -ge 6) {
+            foreach ($c in $clients) { foreach ($s in $headlessSuites) { if ($coverage[$c][$s].Contains($place.Key)) { Add-Headless $s $c } } }
+            Add-Session $place.Path $place.What 'every suite that loads the file runs it: the shared load'
+            continue
+        }
+    }
     foreach ($c in $clients) {
         foreach ($s in $headlessSuites) {
             if (-not $coverage[$c][$s].Contains($place.Key)) { continue }

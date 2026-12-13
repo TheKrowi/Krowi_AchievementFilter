@@ -85,6 +85,17 @@ Headings 3 to 5 say "none" when empty.
 - `Check-Repo.ps1`: 0 errors.
 
 ## Results
+- **The wrapper** (2026-12-13): `coverage.lua` hooks calls by function value and resolves chunk and lines once at the end, faster than the prototype's per-call `getinfo(2, "S")`: all 31 suites on both clients measure in about 24 s on this PC, not 2 minutes. `earned` lists its 116 data files through the `rel` local of `client-env.lua`.
+- **Proofs on past merges** (Done when 4), each in a worktree at the merge (`New-Worktree.ps1 proof/affected-<sha> -Base <sha>`, submodules at the merge's commits), `-Base <sha>^1`, with and without `-Exclude 'Tests/**', '.claude/**'`:
+
+  | Merge | Session ran | Tool, signed rules | Tool, boot code as shared load | Fix's suite picked |
+  |---|---|---|---|---|
+  | `cab85000` (#522) | `events, popups` | 8 suites both clients: `events, features, filters, help, options, popups, special, timeline`; matrix all-on, all-off, EventReminders-alone | `events, popups` both clients; 1 change for the session (the file's top level) | `events`, both clients, also with the test changes left out |
+  | `b2090098` (#530) | `options` | 14 suites Retail, 15 Mists; no matrix | 8 suites both clients: `features, filters, help, options, popups, special, timeline, navigation`; 4 changes for the session | `options`, both clients |
+  | `e68652d1` (#515) | `timeline, tracking` | `timeline` both clients; matrix all-on, all-off, EventReminders-alone | the same | `timeline` on Mists (and Retail) |
+  | `0d852611` (#534) | nothing in game | nothing in game, no matrix | the same | none needed |
+
+  No proof misses its fix's suite. The width comes from code every whole-addon boot runs: a top-level line (file level, as signed) and functions every boot calls (`Api/TabDataApi.lua`'s registration). "Boot code as shared load" (`-BootAsShared`): a change that every suite loading the file also runs, with at least 6 such suites, selects none of them and goes to the session's list instead. It departs from the brief's "file level for top-level code", so it goes to Krowi before it becomes the default.
 
 ## Follow-ups
 Check after: 2026-12-31 | Done when 4 | the next three work items' plans record the tool's list, their decisions on what it left to them, and what they ran; a suite the tool missed is a `.reach` line or a model fix
