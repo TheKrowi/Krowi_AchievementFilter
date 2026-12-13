@@ -3866,21 +3866,21 @@ local runnerScenarios = {
     {Name = "login-run-on-reload", Recorded = "zone=[] reload=[a]", Target = "zone=[] reload=[a]"},
     -- /kaftest matrix narrowed to some steps and suites (docs/work/2026-12-12-affected-suites), with two features that
     -- switch (F1, F2) and one that does not (DM): the plan it sets
-    {Name = "matrix-narrowed", Recorded = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no", Target = "steps=all-on,F1-alone suites=a,b narrowed=yes"},
+    {Name = "matrix-narrowed", Recorded = "steps=all-on,F1-alone suites=a,b narrowed=yes", Target = "steps=all-on,F1-alone suites=a,b narrowed=yes"},
     -- a narrowed plan with one step, run through the reload it asks for: the suites the step ran, and which record the end
     -- wrote (Last is the whole run's, which the release gate reads)
-    {Name = "matrix-narrowed-across-reload", Recorded = "ran=p,a,b,s1,s10,s11,s12,s2,s3,s4,s5,s6,s7,s8,s9,t1,t10,t11,t12,t2,t3,t4,t5,x,t6,t7,t8,t9,x last=none narrowed=none", Target = "ran=a,b last=none narrowed=all-off"},
+    {Name = "matrix-narrowed-across-reload", Recorded = "ran=a,b last=none narrowed=all-off", Target = "ran=a,b last=none narrowed=all-off"},
     -- refused, nothing set: an unknown step, an unknown suite, a probe as a suite, a suite list without steps, a second |,
     -- a list that reduces to nothing
-    {Name = "matrix-refused", Recorded = "nope=set |nope=set |scheduler=set |a=set ||=set ,=set", Target = "nope=none |nope=none |scheduler=none |a=none ||=none ,=none"},
+    {Name = "matrix-refused", Recorded = "nope=none |nope=none |scheduler=none |a=none ||=none ,=none", Target = "nope=none |nope=none |scheduler=none |a=none ||=none ,=none"},
     -- a name given twice counts once
-    {Name = "matrix-repeated-name", Recorded = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no", Target = "steps=all-on suites=a narrowed=yes"},
+    {Name = "matrix-repeated-name", Recorded = "steps=all-on suites=a narrowed=yes", Target = "steps=all-on suites=a narrowed=yes"},
     -- no arguments: the whole matrix, as before
     {Name = "matrix-no-arguments", Recorded = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no", Target = "steps=all-on,all-off,F1-alone,F2-alone suites=all narrowed=no"},
     -- every step and every suite named: recorded as a whole run
     {Name = "matrix-every-name-is-whole", Recorded = "narrowed=no", Target = "narrowed=no"},
     -- a plan saved before narrowing existed (no Narrowed field), run to its end: the record it writes
-    {Name = "matrix-old-plan-is-whole", Recorded = "last=all-on,all-off,F1-alone,F2-alone narrowed=none", Target = "last=all-on narrowed=none"},
+    {Name = "matrix-old-plan-is-whole", Recorded = "last=all-on narrowed=none", Target = "last=all-on narrowed=none"},
 }
 
 suites.runner = function(c)

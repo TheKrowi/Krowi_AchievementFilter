@@ -9,7 +9,8 @@
 -- (/kotest keeps its runs under .Tests.Runs too; its full run is the suite "all").
 -- With "matrix" it prints the /kaftest matrix state instead (Tests/Tests.lua, docs/work/2026-11-08-feature-split-poc):
 --   pending|<step index>|<steps>                                         while a plan waits for a /reload
---   matrix|<build>|<passed>|<failed>|<skipped>|<time>|<complete 1 or 0>   the last finished plan
+--   matrix|<build>|<passed>|<failed>|<skipped>|<time>|<complete 1 or 0>   the last finished whole plan
+--   narrowed|<build>|<passed>|<failed>|<skipped>|<time>|<complete 1 or 0> the last finished narrowed plan (the gate skips it)
 -- With version=<v> only runs of that addon version print (each run and the matrix record keep addon.Metadata.Version):
 -- the release gate counts only runs of the version being released, so a hotfix's runs can never be main's build's (the
 -- kit's docs/work/2026-11-08-hotfix-mode). A run without a version never matches. The pending line is the runner's
@@ -44,6 +45,12 @@ if mode == "matrix" then
     end
     if type(last) == "table" and (not wanted or tostring(last.Version) == wanted) then
         io.stdout:write(("matrix|%s|%d|%d|%d|%s|%d\n"):format(tostring(last.Build), last.Passed or 0, last.Failed or 0, last.Skipped or 0, tostring(last.Time), last.Complete and 1 or 0))
+    end
+    -- a narrowed run's record (/kaftest matrix <steps> | <suites>, docs/work/2026-12-12-affected-suites): its own label,
+    -- which the release gate never takes for a whole run; Run-GameTests.ps1 -Matrix -Steps reads it
+    local narrowed = matrix.LastNarrowed
+    if type(narrowed) == "table" and (not wanted or tostring(narrowed.Version) == wanted) then
+        io.stdout:write(("narrowed|%s|%d|%d|%d|%s|%d\n"):format(tostring(narrowed.Build), narrowed.Passed or 0, narrowed.Failed or 0, narrowed.Skipped or 0, tostring(narrowed.Time), narrowed.Complete and 1 or 0))
     end
     os.exit(0)
 end
