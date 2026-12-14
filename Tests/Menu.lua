@@ -230,22 +230,26 @@ local function ReportCheck(id)
     local facts = report.Facts(addon.Data.Achievements[id])
     local link, text = report.GitHubLink(facts, answers), report.CurseForgeText(facts, answers)
     local personal = {UnitName("player"), GetRealmName()}
-    local function Check(name, haystack, needles)
+    -- The character's name and realm are looked for after the link's fixed start only: the repository's own address
+    -- holds "Krowi", the maintainer's character (in game on Retail 12.1.7, 2026-12-14)
+    local githubStart = report.GitHubIssue .. "?template=" .. report.IssueForm .. "&"
+    local function Check(name, haystack, needles, fixedStart)
         local missing = {}
         for _, needle in ipairs(needles) do
             if not haystack:find(needle, 1, true) then
                 tinsert(missing, needle)
             end
         end
+        local added = fixedStart and haystack:sub(1, #fixedStart) == fixedStart and haystack:sub(#fixedStart + 1) or haystack
         for _, word in ipairs(personal) do
-            if type(word) == "string" and word ~= "" and (haystack:find(word, 1, true) or haystack:find(report.Encode(word), 1, true)) then
+            if type(word) == "string" and word ~= "" and (added:find(word, 1, true) or added:find(report.Encode(word), 1, true)) then
                 tinsert(missing, "no personal name")
             end
         end
         return #missing == 0 and name .. " ok" or name .. " missing " .. table.concat(missing, ", ")
     end
     local github = Check("github", link, {
-        report.GitHubIssue .. "?template=" .. report.IssueForm .. "&",
+        githubStart,
         "&achievement=" .. report.Encode(facts.Achievement),
         "&client=" .. report.Encode(facts.Client),
         "&addon-version=" .. report.Encode(facts.AddonVersion),
@@ -253,7 +257,7 @@ local function ReportCheck(id)
         "&still-earnable=No",
         "&when=10.2.0",
         "&how=Geyser%20%C3%B6%20%26%20more"
-    })
+    }, githubStart)
     local curseForge = Check("curseforge", text, {facts.Achievement, facts.Client, facts.AddonVersion, facts.AddonSays, "No", "10.2.0", how})
     return github .. "; " .. curseForge
 end
