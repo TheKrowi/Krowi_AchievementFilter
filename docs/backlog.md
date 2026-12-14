@@ -2,6 +2,10 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the obtainability report (2026-12-12, docs/work/2026-12-12-obtainability-report)
+
+- **Which other achievements get `:Unconfirmed()`** (D4 B of the brief, "we analyze B later", Krowi): the wider list the 2026-12-11 audit could not confirm, beyond the seven marked now; the 34 promotions not yet looked at get a record or the marker in their own data work.
+
 ## From the cold-start test (2026-12-12, docs/work/2026-12-12-cold-start-gaps)
 
 - **`Check-Repo.ps1` runs the kit's `secret-list` rule.** It pipes its own listing into the kit's `blizzard-api.lua` without the secret list, so the rule runs here only through the edit hook and the kit's `Check-BlizzardApi.ps1`. Passing `tools/secret-list.txt` as the tracker's sixth argument wires it in, but its changed-file promotion turns the warning into an error at the Stop hook: decide that first. KAF has 0 hits today.

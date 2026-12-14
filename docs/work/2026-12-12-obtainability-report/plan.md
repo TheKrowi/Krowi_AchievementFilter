@@ -54,5 +54,19 @@ The agent's working file. No gate unless a layer adds one.
   - decided: none, because `.github/ISSUE_TEMPLATE/obtainability.yml` is GitHub's, proven by opening the link after the merge (Done when 4).
 - After the merge: the link from the window opened on the real repository shows the filled form.
 
+### Results (2026-12-14)
+- **Retail 12.1.7, the nine suites:** all green but `menu/obtainability-report`, whose personal-name check found "Krowi", the maintainer's character, in the repository's own address. A test fault: the check now looks only after the link's fixed start (commit "test: the report's personal-name check skips the link's fixed start"), PASS headless and in the matrix's menu runs on both clients. `menu/obtainability-report-arrows` PASS.
+- **Retail matrix, seven steps:** 1052 passed, 0 failed, 542 skipped (steps the headless model runs).
+- **Mists 5.5.4, the nine suites:** all green, the arrows step PASS. **Mists matrix:** 1023 passed, 0 failed, 464 skipped.
+- **Read-GameErrors.ps1:** no KAF error on either client after each run.
+- **Memory after a full collect** (the features suite, no threshold): Retail all off 66393 KB, Obtainability Report alone 66569 KB, all on 66753 KB; Mists all off 19115 KB, alone 19262 KB, all on 19379 KB.
+
+## Review findings
+| Pass | Finding | Outcome | Lesson |
+|---|---|---|---|
+| Intent | The plan described the first window (ButtonFrameTemplate, radios) and its Mists risk was stale; the departures Krowi chose were unrecorded | fixed: *Departures from the brief* and the Mists risk above | record each look change in the plan as it is made, not at review |
+| Correctness | The "not confirmed" tooltip line hides with the setting that hides the temporarily-obtainable lines | kept: the line is part of what that setting shows, and a player who hid those lines asked for less obtainability text | none |
+| Proof | (in game) the report's personal-name check matched the character name inside the repository's address | fixed in the test | a check for personal names looks only at what the code adds |
+
 ## Follow-ups
 Check after: 2026-12-19 | Done when 4 | the link opened on the real repository once the form is on `main`
