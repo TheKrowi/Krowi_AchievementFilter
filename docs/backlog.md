@@ -5,6 +5,7 @@ Follow-ups that are not a work item yet. When one is taken up, it gets its own w
 ## From the obtainability report (2026-12-12, docs/work/2026-12-12-obtainability-report)
 
 - **Which other achievements get `:Unconfirmed()`** (D4 B of the brief, "we analyze B later", Krowi): the wider list the 2026-12-11 audit could not confirm, beyond the seven marked now; the 34 promotions not yet looked at get a record or the marker in their own data work.
+- **Krowi_Options' select built in combat** (`Krowi_Libraries/Krowi_Options/RowFrames.lua`, `build.Select`): Retail's `DropdownWithSteppersMixin:OnLoad` marks its arrows for gamepad navigation through a secure helper that refuses in combat and prints "Interface action failed because of an AddOn" (krowi:taint-reviewer, 2026-12-14). The report window waits for combat to end; the library's own fix belongs in its repository.
 
 ## From the cold-start test (2026-12-12, docs/work/2026-12-12-cold-start-gaps)
 

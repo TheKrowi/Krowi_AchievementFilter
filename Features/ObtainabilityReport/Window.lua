@@ -374,8 +374,34 @@ local function Make()
     addon.Gui:RegisterFrameForClosing(frame)
 end
 
--- Opens the window for an achievement, its answers cleared
+-- The first Open in combat waits for its end: Retail's DropdownWithSteppersMixin:OnLoad marks its arrows for the game's
+-- gamepad navigation through a secure helper that refuses in combat and prints "Interface action failed because of an
+-- AddOn" (Blizzard_GamepadSmartNavigation/SecureHelper.lua; krowi:taint-reviewer, 2026-12-14). Made once, so a later
+-- Open in combat is fine
+local pendingAchievement, combatWaiter
+
+local function OpenAfterCombat(achievement)
+    pendingAchievement = achievement
+    if not combatWaiter then
+        combatWaiter = CreateFrame("Frame")
+        combatWaiter:SetScript("OnEvent", function(self)
+            self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            local waiting = pendingAchievement
+            pendingAchievement = nil
+            if waiting then
+                reportWindow:Open(waiting)
+            end
+        end)
+    end
+    combatWaiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+end
+
+-- Opens the window for an achievement, its answers cleared; nil while the first Open waits for combat to end
 function reportWindow:Open(selectedAchievement)
+    if not frame and InCombatLockdown() then
+        OpenAfterCombat(selectedAchievement)
+        return
+    end
     if not frame then
         Make()
     end

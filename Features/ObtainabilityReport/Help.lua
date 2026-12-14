@@ -15,6 +15,9 @@ local function Scene(ready)
         return false
     end
     local frame = addon.Gui.ObtainabilityReport:Open(achievement)
+    if not frame then -- the first open in combat waits for its end (Window.lua)
+        return false
+    end
     kit.Ready(ready, {Frame = frame, Achievement = achievement})
 end
 

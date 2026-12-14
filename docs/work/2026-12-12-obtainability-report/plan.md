@@ -66,6 +66,7 @@ The agent's working file. No gate unless a layer adds one.
 |---|---|---|---|
 | Intent | The plan described the first window (ButtonFrameTemplate, radios) and its Mists risk was stale; the departures Krowi chose were unrecorded | fixed: *Departures from the brief* and the Mists risk above | record each look change in the plan as it is made, not at review |
 | Correctness | The "not confirmed" tooltip line hides with the setting that hides the temporarily-obtainable lines | kept: the line is part of what that setting shows, and a player who hid those lines asked for less obtainability text | none |
+| Taint | (krowi:taint-reviewer, 2026-12-14) the first open in combat runs Retail's `DropdownWithSteppersMixin:OnLoad`, whose gamepad-navigation marks a secure helper refuses in combat, printing "Interface action failed because of an AddOn" | fixed: the first open in combat waits for `PLAYER_REGEN_ENABLED` (`Check-Repo.jobs` line); Krowi_Options' `build.Select` has the same exposure, in `docs/backlog.md` | a frame built from Blizzard's mixins is built out of combat |
 | Proof | (in game) the report's personal-name check matched the character name inside the repository's address | fixed in the test | a check for personal names looks only at what the code adds |
 
 ## Follow-ups

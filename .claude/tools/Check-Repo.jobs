@@ -14,6 +14,7 @@ Features/EventReminders/Data/EventObserver.lua NewTicker memory/observer-run    
 
 # --- Not background jobs: they run once, rarely, or only while something the player opened is shown
 Features/EventReminders/Data/EventScheduler.lua RegisterEvent:PLAYER_REGEN_ENABLED -                           # only while a scheduler read waits for combat to end; unregistered on its first run
+Features/ObtainabilityReport/Window.lua RegisterEvent:PLAYER_REGEN_ENABLED -                         # only while the report window's first open, asked for in combat, waits for its end; unregistered on its first run
 Data/AchievementCache.lua OnUpdate -                                                   # the login data load; removed when it finishes
 Gui/Guide/Panel.lua OnUpdate -                                                         # only while the guide panel is shown
 Gui/Guide/Panel.lua RegisterEvent:PLAYER_REGEN_DISABLED -                              # entering combat, once the guide panel was used
