@@ -32,7 +32,13 @@ The agent's working file. No gate unless a layer adds one.
 - **The link breaks on non-ASCII names:** the encoder works on bytes; the report scenario uses a non-ASCII answer and checks it encoded.
 - **A personal name in the report:** the facts take no unit, realm or account name; the scenario checks the character's name and realm are absent.
 - **Escape:** the window goes through the addon's own closing list (`Gui/FramesForClosing.lua`), never `UISpecialFrames` itself.
-- **Mists:** `ButtonFrameTemplate`, `SetTitle`, `InputBoxTemplate`, `UIRadioButtonTemplate` and `UIPanelButtonTemplate` exist on both clients (the Event Timeline and the Map Verifier use them); checked in game.
+- **Mists:** the window's pieces, `SettingsFrameTemplate` (its `NineSlice.Text`, `ClosePanelButton`), `WowStyle2DropdownTemplate`, `WowStyle2IconButtonMixin`, `DropdownWithSteppersMixin`, `InputScrollFrameTemplate`, the `Options_InnerFrame` atlas and `UIPanelButtonNoTooltipTemplate`, are all in `wow-ui-source/classic`, and Krowi_Options uses the same ones on Mists; the menu suite's arrows step opens the window and clicks its dropdowns there.
+
+## Departures from the brief (Krowi, in game on Retail, 2026-12-12)
+- **The look:** "i want the krowi options style": the game's Options frame, the achievement's name and id as the page title over the Options divider, section headers, names on the left and controls in a column on the right. The facts list no Achievement row, since the page title shows it; the report still carries it.
+- **The answers:** dropdowns with arrows, as the options window's selects, instead of radio buttons; "make not sure default".
+- **The boxes:** all are the game's rounded multi-line box in one font, "since or until when 3 lines, how do you know 5, curseforge link 2, text paste 10, github 10".
+- **The arrows** follow the choice after an arrow click (Krowi's report that the right arrow stayed greyed); the lesson is in the kit's `WowAddons.md` (Krowi_ClaudeKit #61).
 
 ## Proof
 - `run-tests.lua <repo> obtainable`, `menu`, `features`: every line PASS, the new targets met.
