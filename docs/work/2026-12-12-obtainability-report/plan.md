@@ -59,6 +59,7 @@ The agent's working file. No gate unless a layer adds one.
 - **Retail matrix, seven steps:** 1052 passed, 0 failed, 542 skipped (steps the headless model runs).
 - **Mists 5.5.4, the nine suites:** all green, the arrows step PASS. **Mists matrix:** 1023 passed, 0 failed, 464 skipped.
 - **Read-GameErrors.ps1:** no KAF error on either client after each run.
+- **After the combat fix** (what `Get-AffectedSuites.ps1 -Base HEAD` printed for it: menu, and the matrix steps all-on, all-off, ObtainabilityReport-alone with features and menu): menu green on both clients, `obtainability-report` and the arrows step PASS; matrix Retail 109 passed, 0 failed, Mists 109 passed, 0 failed; no KAF error. decided: none for `Help.lua`'s new early return, because it runs only when the first open is in combat, which no test enters.
 - **Memory after a full collect** (the features suite, no threshold): Retail all off 66393 KB, Obtainability Report alone 66569 KB, all on 66753 KB; Mists all off 19115 KB, alone 19262 KB, all on 19379 KB.
 
 ## Review findings
