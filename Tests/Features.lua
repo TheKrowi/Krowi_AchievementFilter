@@ -44,7 +44,10 @@ features.Known = {
         Binding = {Command = "KrowiAF_TOGGLE_EVENT_TIMELINE", Target = function() return addon.EventReminders.Timeline end}},
     -- docs/work/2026-12-05-data-manager: no switch (Krowi, 2026-11-13); it sets the header's points click once the
     -- achievement window loaded, and its help page has no Show me (the section is what it would show)
-    {Name = "DataManager", AfterAchievementUI = true}
+    {Name = "DataManager", AfterAchievementUI = true},
+    -- docs/work/2026-12-12-obtainability-report: its entry opens the report window; a switch new in 108, with no old path
+    {Name = "ObtainabilityReport", Switch = "obtainabilityReport.enabled", Help = "obtainability", MenuEntry = true,
+        Opens = function() return addon.Gui.ObtainabilityReport end}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,

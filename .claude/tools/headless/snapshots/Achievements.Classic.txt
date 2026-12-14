@@ -1477,8 +1477,8 @@ ACH 5281 | patch=4.0.3
 ACH 5282 | patch=4.0.3
 ACH 5283 | patch=4.0.3
 ACH 5284 | patch=4.0.3
-ACH 5285 | patch=4.0.3
-ACH 5286 | patch=4.0.3
+ACH 5285 | patch=4.0.3 | unconfirmed
+ACH 5286 | patch=4.0.3 | unconfirmed
 ACH 5287 | patch=4.0.3
 ACH 5288 | patch=4.0.3
 ACH 5289 | patch=4.0.3
@@ -2586,7 +2586,7 @@ ACH 8730 | patch=5.4.0
 ACH 8743 | patch=5.4.0
 ACH 8784 | patch=5.4.0
 ACH 8791 | patch=5.4.0 | reward=Title | pvp | obtainable=[From PvP Season 13 .. Until PvP Season 13]
-ACH 8793 | patch=5.4.1
+ACH 8793 | patch=5.4.1 | unconfirmed
 ACH 8794 | patch=5.4.1 | obtainable=[From Version 5.4.1=>5.5.4 (own patch) .. Before Date 2019-06-11]
 ACH 8795 | patch=5.4.2
 ACH 8913 | patch=5.5.0

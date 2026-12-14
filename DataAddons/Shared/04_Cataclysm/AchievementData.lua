@@ -167,8 +167,8 @@ KrowiAF.AchievementData["04_00_03_S"] = {
 	Ach(5282), -- Arrested Development
 	Ach(5283), -- Too Hot to Handle
 	Ach(5284), -- Ascendant Descending
-	Ach(5285), -- Old Faithful
-	Ach(5286), -- Prince of Tides
+	Ach(5285):Unconfirmed(), -- Old Faithful
+	Ach(5286):Unconfirmed(), -- Prince of Tides
 	Ach(5287), -- Rotten to the Core
 	Ach(5288), -- No Static at All
 	Ach(5289), -- Extra Credit Bonus Stage

@@ -9,6 +9,9 @@
 datamanager Features/DataManager/**                   # the whole suite is game only: the Data Manager's text boxes
 datamanager Gui/TextFrame/**                          # the text window its export, import and log steps fill
 
+menu Features/ObtainabilityReport/Window.lua         # obtainability-report-arrows: the report window's dropdown arrows clicked
+menu Features/ObtainabilityReport/Templates.xml      # the same window's boxes
+
 progress Gui/WindowFrames/SummaryFrame/**             # summary-total and summary-tooltip: the Events tab's Summary bar
 earned Gui/WindowFrames/SummaryFrame/**               # the select with the tab's Summary shown
 

@@ -1,0 +1,10 @@
+<Ui>
+    <!-- The game's rounded multi-line box (InputScrollFrameTemplate, the Group Finder's description), with the values its
+         OnLoad reads, which a CreateFrame in Lua cannot set before it runs: no letter limit, no letter count -->
+    <ScrollFrame name="KrowiAF_ObtainabilityReportBoxTemplate" inherits="InputScrollFrameTemplate" virtual="true">
+        <KeyValues>
+            <KeyValue key="maxLetters" value="0" type="number"/>
+            <KeyValue key="hideCharCount" value="true" type="boolean"/>
+        </KeyValues>
+    </ScrollFrame>
+</Ui>

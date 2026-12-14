@@ -39,6 +39,8 @@ local menu = addon.Tests.Menu
 -- Picture: load each picture of the row's menu button (RowButtonArt, Features/RightClickMenu/RowButton.lua) and record
 --   whether all of them load; no achievement is involved
 -- Wowhead: read the site path of that achievement's Wowhead link (WowheadPath below)
+-- Report: build the Report Obtainability report of that achievement and check it (ReportCheck below)
+-- Arrows: open the Report Obtainability window and click its dropdowns' arrows (gameEnv.Arrows below)
 -- Click: build the Transmog Sets submenu of an achievement with a set the character can use and click its first entry:
 --   link            with "Open Collections Journal" off
 --   journal         with it at its default
@@ -96,7 +98,19 @@ menu.Scenarios = {
     {Name = "transmog-set-click-journal", Click = "journal",
         Recorded = "journal", Target = "journal"},
     {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
-        Recorded = "betterwardrobe", Target = "betterwardrobe"}
+        Recorded = "betterwardrobe", Target = "betterwardrobe"},
+    -- Report Obtainability (docs/work/2026-12-12-obtainability-report): the report of an achievement with sample answers,
+    -- a non-ASCII one among them, through the feature's own functions (Features/ObtainabilityReport/Report.lua), as the
+    -- window builds it; see ReportCheck
+    {Name = "obtainability-report", Id = 6, Report = true,
+        Recorded = "github ok; curseforge ok", Target = "github ok; curseforge ok"},
+    -- The report window's dropdown arrows, clicked as the player clicks them (see gameEnv.Arrows). Before the fix an arrow's
+    -- click changed the choice but left both arrows as they were: on "No" the right arrow stayed greyed and the left one
+    -- active (Krowi, in game on Retail 12.1.7 on 2026-12-12). Each set now signals the dropdown's update. GameOnly: the
+    -- dropdowns are Blizzard's (DropdownWithSteppersMixin, Blizzard_Menu), which the headless model does not have
+    {Name = "obtainability-report-arrows", Arrows = true, GameOnly = true,
+        Recorded = "earned back|back forward|back forward|forward|back forward; destination forward|back",
+        Target = "earned back|back forward|back forward|forward|back forward; destination forward|back"}
 }
 
 -- The name addon.GetAchievementInfo gives an id the game does not know, or nil when the game knows it
@@ -201,6 +215,53 @@ local function WowheadPath(id)
     return path == "" and "retail" or (path:gsub("/$", ""))
 end
 
+-- The report of an achievement (Report = true): "github ok" when the GitHub link names the issue form and carries every
+-- fact and answer, percent-encoded (the non-ASCII answer as its UTF-8 bytes), "curseforge ok" when the CurseForge text
+-- carries them as written; otherwise what is missing. Either one holding the character's name or realm fails it: nothing
+-- personal goes out. "no report" when the feature's files did not load
+local function ReportCheck(id)
+    local reportWindow = addon.Gui.ObtainabilityReport
+    local report = reportWindow and reportWindow.Report
+    if not report then
+        return "no report"
+    end
+    local how = "Geyser \195\182 & more" -- "Geyser ö & more"
+    local answers = {StillEarnable = report.Answers.No, When = "10.2.0", How = how}
+    local facts = report.Facts(addon.Data.Achievements[id])
+    local link, text = report.GitHubLink(facts, answers), report.CurseForgeText(facts, answers)
+    local personal = {UnitName("player"), GetRealmName()}
+    -- The character's name and realm are looked for after the link's fixed start only: the repository's own address
+    -- holds "Krowi", the maintainer's character (in game on Retail 12.1.7, 2026-12-14)
+    local githubStart = report.GitHubIssue .. "?template=" .. report.IssueForm .. "&"
+    local function Check(name, haystack, needles, fixedStart)
+        local missing = {}
+        for _, needle in ipairs(needles) do
+            if not haystack:find(needle, 1, true) then
+                tinsert(missing, needle)
+            end
+        end
+        local added = fixedStart and haystack:sub(1, #fixedStart) == fixedStart and haystack:sub(#fixedStart + 1) or haystack
+        for _, word in ipairs(personal) do
+            if type(word) == "string" and word ~= "" and (added:find(word, 1, true) or added:find(report.Encode(word), 1, true)) then
+                tinsert(missing, "no personal name")
+            end
+        end
+        return #missing == 0 and name .. " ok" or name .. " missing " .. table.concat(missing, ", ")
+    end
+    local github = Check("github", link, {
+        githubStart,
+        "&achievement=" .. report.Encode(facts.Achievement),
+        "&client=" .. report.Encode(facts.Client),
+        "&addon-version=" .. report.Encode(facts.AddonVersion),
+        "&addon-says=" .. report.Encode(facts.AddonSays),
+        "&still-earnable=No",
+        "&when=10.2.0",
+        "&how=Geyser%20%C3%B6%20%26%20more"
+    }, githubStart)
+    local curseForge = Check("curseforge", text, {facts.Achievement, facts.Client, facts.AddonVersion, facts.AddonSays, "No", "10.2.0", how})
+    return github .. "; " .. curseForge
+end
+
 -- env: Find(kind) -> id, note[, cleanup] or nil, reason; Build(id) -> root; BuildMenu(id) -> root;
 -- Open(id) -> "menu" or "no menu"; ReadEntry(root) -> enabled, text or nil, reason; ReadTitle(root) -> text;
 -- HasPicture(file) -> loaded, note; Click(kind) -> got, note or nil, reason
@@ -222,14 +283,14 @@ local function RunScenario(env, scenario, observations)
     end
     local got
     if id then
-        local built, root = pcall(scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
+        local built, root = pcall(scenario.Report and ReportCheck or scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
         if cleanup then -- before anything else can raise, so a stand-in never stays registered
             cleanup()
         end
         if not built then
             got = "error"
             tinsert(observations, scenario.Name .. " " .. DescribeError(root))
-        elseif scenario.Open or scenario.Wowhead then
+        elseif scenario.Open or scenario.Wowhead or scenario.Report then
             got = root
         elseif scenario.Menu then
             got = DescribeTitle(id, env.ReadTitle(root))
@@ -238,8 +299,13 @@ local function RunScenario(env, scenario, observations)
         end
     elseif scenario.Picture then
         got = DescribePicture(env, scenario, observations)
-    elseif scenario.Click then
-        local clicked, result, note = pcall(env.Click, scenario.Click)
+    elseif scenario.Click or scenario.Arrows then
+        local clicked, result, note
+        if scenario.Arrows then
+            clicked, result, note = pcall(env.Arrows)
+        else
+            clicked, result, note = pcall(env.Click, scenario.Click)
+        end
         if not clicked then
             got = "error"
             tinsert(observations, scenario.Name .. " " .. DescribeError(result))
@@ -263,6 +329,7 @@ local function RunScenario(env, scenario, observations)
         Name = scenario.Name,
         Status = status,
         TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
         Line = ("menu/%s: %s recorded=%s %s"):format(scenario.Name, status, recorded, tail)
     }
 end
@@ -273,10 +340,12 @@ function menu.Run(env, observations)
     local results = {}
     local off = env.IsOff and env.IsOff()
     for _, scenario in ipairs(menu.Scenarios) do
-        if off then
-            tinsert(results, {Name = scenario.Name, Status = "SKIP",
+        -- A step only the game runs (Tests/Tests.lua, GameOnly) is left out of the headless run
+        local runs = env.InGame or not scenario.GameOnly
+        if runs and off then
+            tinsert(results, {Name = scenario.Name, Status = "SKIP", GameOnly = scenario.GameOnly,
                 Line = ("menu/%s: SKIP recorded=%s %s"):format(scenario.Name, scenario.Recorded, off)})
-        else
+        elseif runs then
             tinsert(results, RunScenario(env, scenario, observations))
         end
     end
@@ -285,7 +354,7 @@ end
 
 -- [[ Environment: the real menu builder and data; the headless runner provides a model of the same calls ]] --
 
-local gameEnv = {}
+local gameEnv = {InGame = true}
 menu.GameEnv = gameEnv
 
 local highestIdToScan = 100000 -- past the highest achievement id of either client; the first hit is a low id
@@ -511,6 +580,50 @@ function gameEnv.Click(kind)
         error(problem, 0)
     end
     return got or "nothing", ("clicked %s of achievement %d"):format(entry.Text, achievement.Id)
+end
+
+-- The report window's dropdown arrows (Features/ObtainabilityReport/Window.lua): opened for Level 10 (6), each arrow
+-- clicked through Click(), as the player's click runs it, and after each click which arrows are active: "back" for the
+-- left one, "forward" for the right one, "none". The answer starts on Not sure, the last choice: left three times to Yes,
+-- right once. The destination is set to GitHub, the first, then right once; the window is put back on the destination it
+-- had and closed
+local function Arrows(select)
+    local active = {}
+    if select.DecrementButton:IsEnabled() then
+        tinsert(active, "back")
+    end
+    if select.IncrementButton:IsEnabled() then
+        tinsert(active, "forward")
+    end
+    return #active > 0 and table.concat(active, " ") or "none"
+end
+
+function gameEnv.Arrows()
+    local reportWindow = addon.Gui.ObtainabilityReport
+    if not (addon.Features.IsStarted("ObtainabilityReport") and reportWindow and reportWindow.Open) then
+        return nil, "Report Obtainability is off"
+    end
+    local frame = reportWindow:Open(addon.Data.Achievements[6])
+    local earned, destination = frame.EarnedSelect, frame.DestinationSelect
+    local wasCurseForge = destination.DecrementButton:IsEnabled()
+    if wasCurseForge then
+        destination.DecrementButton:Click()
+    end
+    local earnedSteps, destinationSteps = {Arrows(earned)}, {Arrows(destination)}
+    for _ = 1, 3 do
+        earned.DecrementButton:Click()
+        tinsert(earnedSteps, Arrows(earned))
+    end
+    earned.IncrementButton:Click()
+    tinsert(earnedSteps, Arrows(earned))
+    destination.IncrementButton:Click()
+    tinsert(destinationSteps, Arrows(destination))
+    if not wasCurseForge then
+        destination.DecrementButton:Click()
+    end
+    reportWindow:Close()
+    return ("earned %s; destination %s"):format(table.concat(earnedSteps, "|"), table.concat(destinationSteps, "|")),
+        "clicked the arrows of the report window of achievement 6"
 end
 
 addon.Tests.Ready.menu = function()

@@ -30,7 +30,7 @@ KrowiAF.AchievementData["07_00_03"] = {
 	Ach(10553), -- You're Just Making It WORSE!
 	Ach(10554), -- I Made a Food!
 	Ach(10555), -- Buggy Fight
-	Ach(10561):IsPvP(), -- Honorable Medallion
+	Ach(10561):IsPvP():Unconfirmed(), -- Honorable Medallion
 	Ach(10575), -- Burning Bridges
 	Ach(10580):Obtainable("Before", "Version", {8, 0, 1}), -- Heroic Skills to Pay the Bills
 	Ach(10581), -- Working the Isles
@@ -75,7 +75,7 @@ KrowiAF.AchievementData["07_00_03"] = {
 	Ach(10671):Obtainable("Before", "Version", {9, 0, 1}), -- Level 110 (Legacy)
 	Ach(10672), -- Broken Isles Diplomat
 	Ach(10678), -- Cage Rematch
-	Ach(10679), -- I Ain't Even Cold
+	Ach(10679):Unconfirmed(), -- I Ain't Even Cold
 	Ach(10680), -- Who's Afraid of the Dark?
 	Ach(10681), -- Fashionista: Head
 	Ach(10682), -- Fashionista: Chest

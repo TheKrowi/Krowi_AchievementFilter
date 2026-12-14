@@ -1477,8 +1477,8 @@ ACH 5281 | patch=4.0.3
 ACH 5282 | patch=4.0.3
 ACH 5283 | patch=4.0.3
 ACH 5284 | patch=4.0.3
-ACH 5285 | patch=4.0.3
-ACH 5286 | patch=4.0.3
+ACH 5285 | patch=4.0.3 | unconfirmed
+ACH 5286 | patch=4.0.3 | unconfirmed
 ACH 5287 | patch=4.0.3
 ACH 5288 | patch=4.0.3
 ACH 5289 | patch=4.0.3
@@ -2585,7 +2585,7 @@ ACH 8730 | patch=5.4.0
 ACH 8743 | patch=5.4.0
 ACH 8784 | patch=5.4.0
 ACH 8791 | patch=5.4.0 | pvp | obtainable=[From PvP Season 13 .. Until PvP Season 13]
-ACH 8793 | patch=5.4.1
+ACH 8793 | patch=5.4.1 | unconfirmed
 ACH 8794 | patch=5.4.1 | obtainable=[From Version 5.4.1 (own patch) .. Before Date 2019-06-11]
 ACH 8795 | patch=5.4.2
 ACH 8812 | patch=6.0.2 | obtainable=[Never]
@@ -3271,7 +3271,7 @@ ACH 10307 | patch=6.2.0 | faction=Horde | otherFaction=10167
 ACH 10309 | patch=6.2.2
 ACH 10320 | patch=6.2.2
 ACH 10321 | patch=6.2.2
-ACH 10322 | patch=6.2.2
+ACH 10322 | patch=6.2.2 | unconfirmed
 ACH 10334 | patch=6.2.0 | reward=Title
 ACH 10335 | patch=6.2.2 | events=Calendar 467,484,509,514,566,589,590,693,807,808,1181,1225,1262,1397,1500,1501,1509,1587,1588,1589,1590,1592,1593,1594,1595,1808
 ACH 10337 | patch=6.2.2 | events=Calendar 141
@@ -3300,7 +3300,7 @@ ACH 10544 | patch=7.0.3
 ACH 10553 | patch=7.0.3
 ACH 10554 | patch=7.0.3
 ACH 10555 | patch=7.0.3
-ACH 10561 | patch=7.0.3 | pvp
+ACH 10561 | patch=7.0.3 | pvp | unconfirmed
 ACH 10575 | patch=7.0.3
 ACH 10580 | patch=7.0.3 | obtainable=[From Version 7.0.3 (own patch) .. Before Version 8.0.1]
 ACH 10581 | patch=7.0.3
@@ -3345,7 +3345,7 @@ ACH 10669 | patch=7.0.3
 ACH 10671 | patch=7.0.3 | obtainable=[From Version 7.0.3 (own patch) .. Before Version 9.0.1]
 ACH 10672 | patch=7.0.3
 ACH 10678 | patch=7.0.3
-ACH 10679 | patch=7.0.3
+ACH 10679 | patch=7.0.3 | unconfirmed
 ACH 10680 | patch=7.0.3
 ACH 10681 | patch=7.0.3
 ACH 10682 | patch=7.0.3
@@ -5531,7 +5531,7 @@ ACH 16432 | patch=10.0.0
 ACH 16434 | patch=10.0.0
 ACH 16438 | patch=10.0.0
 ACH 16440 | patch=10.0.0
-ACH 16441 | patch=10.0.0
+ACH 16441 | patch=10.0.0 | unconfirmed
 ACH 16442 | patch=10.0.0
 ACH 16443 | patch=10.0.0 | reward=Title | events=Widget 4731
 ACH 16444 | patch=10.0.0 | reward=Transmog | events=Widget 4731
