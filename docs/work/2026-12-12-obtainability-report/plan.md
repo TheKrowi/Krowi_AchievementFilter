@@ -69,6 +69,7 @@ The agent's working file. No gate unless a layer adds one.
 | Correctness | The "not confirmed" tooltip line hides with the setting that hides the temporarily-obtainable lines | kept: the line is part of what that setting shows, and a player who hid those lines asked for less obtainability text | none |
 | Taint | (krowi:taint-reviewer, 2026-12-14) the first open in combat runs Retail's `DropdownWithSteppersMixin:OnLoad`, whose gamepad-navigation marks a secure helper refuses in combat, printing "Interface action failed because of an AddOn" | fixed: the first open in combat waits for `PLAYER_REGEN_ENABLED` (`Check-Repo.jobs` line); Krowi_Options' `build.Select` has the same exposure, in `docs/backlog.md` | a frame built from Blizzard's mixins is built out of combat |
 | Proof | (in game) the report's personal-name check matched the character name inside the repository's address | fixed in the test | a check for personal names looks only at what the code adds |
+| Proof | (after the merge, Done when 4) the link opened on the real repository filled every field but "Can it still be earned?": GitHub fills only text fields from a link, neither the option's text nor its position picks a dropdown option | fixed: that field is a text field with the same id, the four answers in its description; the addon always writes the English answer | a link fills only an issue form's text fields |
 
 ## Follow-ups
-Check after: 2026-12-19 | Done when 4 | the link opened on the real repository once the form is on `main`
+Done when 4 (2026-12-14): the link opened in the browser pane on the real repository after the form fix; every field filled.

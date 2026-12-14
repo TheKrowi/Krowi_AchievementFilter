@@ -28,7 +28,7 @@ body:
     id: addon-version
     attributes:
       label: Addon version
-      placeholder: "108.0"
+      description: The version the addon's window shows
 
   - type: input
     id: addon-says
@@ -36,15 +36,11 @@ body:
       label: What the addon says
       description: Whether the addon shows it as obtainable, and the period it shows
 
-  - type: dropdown
+  - type: input
     id: still-earnable
     attributes:
       label: Can it still be earned?
-      options:
-        - "Yes"
-        - "No"
-        - Only during an event or season
-        - Not sure
+      description: Yes, No, Only during an event or season, or Not sure
     validations:
       required: true
 
