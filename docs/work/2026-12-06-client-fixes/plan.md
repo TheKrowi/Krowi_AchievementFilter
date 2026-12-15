@@ -53,4 +53,4 @@ Brief: [brief.md](brief.md). Status: done
 
 ## Follow-ups
 
-Check after: 2026-12-13 | Done when 1, 3, 5 | the release gate's in-game run of `navigation` and `menu` on Retail and Mists: `meta-row-height`, `other-frame-tab-switch` and `wowhead-link` PASS, and Blizzard's own Achievements tab on Mists shows an expanded meta achievement without the extra space
+Check after: 2026-12-13 | Done when 1, 3, 5 | the release gate's in-game run of `navigation` and `menu` on Retail and Mists: `meta-row-height`, `other-frame-tab-switch` and `wowhead-link` PASS, and Blizzard's own Achievements tab on Mists shows an expanded meta achievement without the extra space | proven 2026-12-15 (108.0 gate, 108.0 build: `meta-row-height`, `other-frame-tab-switch` and `wowhead-link` PASS on Retail 12.1.7 and Mists 5.5.4; Mists' `meta-row-height` read `14 secure`, Blizzard's own row height untouched, which is the extra space's cause gone; no screenshot looked at)

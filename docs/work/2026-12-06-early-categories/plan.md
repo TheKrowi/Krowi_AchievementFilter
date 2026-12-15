@@ -58,7 +58,7 @@ Brief: [brief.md](brief.md). Status: accepted (merged through [#478](https://git
 ## Follow-ups
 - Watch and exclude between the special categories and the cache (found by this work, outside its brief): the 2026-12-04 guards (`SavedForLater`, `Data/SpecialCategoryAchievements.lua`) ask `AreSpecialCategoriesLoaded`. So a watch or exclude in that window adds to the tree, and the end of the load adds it again: doubled back references (`links=4/2` in the `special` model, probed 2026-12-06). It goes into `docs/backlog.md` with the fix commit.
 
-Check after: 2026-12-13 | Done when 6 | `Run-GameTests.ps1 special, earned, options` green on Retail and Mists with this merge in, and no new `Read-GameErrors.ps1` row; at the 107.2 release gate (Krowi, 2026-12-06: "postpone tests for the release gate"), whose required suites include all three
+Check after: 2026-12-13 | Done when 6 | `Run-GameTests.ps1 special, earned, options` green on Retail and Mists with this merge in, and no new `Read-GameErrors.ps1` row; at the 107.2 release gate (Krowi, 2026-12-06: "postpone tests for the release gate"), whose required suites include all three | proven 2026-12-15 (the gate was 108.0's: `special`, `earned` and `options` green on Retail 12.1.7 and Mists 5.5.4 on the 108.0 build, 0 Krowi_AchievementFilter rows in `Read-GameErrors.ps1` on either client)
 
 ## Results
 - Headless: every suite green on Retail and Classic; `special` 43/43 and `earned` 12/12 with every target met after the fix (13 load scenarios reproduced their bug before it, recorded in 666b681c and d30e9f97). `memory`'s two open targets on Retail are the event reminders', from before.
