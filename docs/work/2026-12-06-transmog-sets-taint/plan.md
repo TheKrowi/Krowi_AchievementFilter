@@ -39,7 +39,7 @@ Brief: [brief.md](brief.md). Status: done
 - Done when 7: the reviewers' output, listed in the PR.
 
 ## Follow-ups
-Check after: 2026-12-13 | Done when 5 | the `menu` and `options` suites green on Mists in the next release gate's run (Krowi, 2026-12-06: "mists run before release gate")
+Check after: 2026-12-13 | Done when 5 | the `menu` and `options` suites green on Mists in the next release gate's run (Krowi, 2026-12-06: "mists run before release gate") | proven 2026-12-15 (108.0 gate: `menu` 11 passed and `options` 44 passed on Mists 5.5.4 on the 108.0 build, 0 failed, no Krowi_AchievementFilter error)
 Check after: 2026-12-20 | Done when 8 | Krowi clicks a printed set link inside a dungeon or raid with the setting off; Read-GameErrors.ps1 shows no new row
 
 ## Log
