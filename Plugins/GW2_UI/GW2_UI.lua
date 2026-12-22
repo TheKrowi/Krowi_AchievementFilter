@@ -1012,7 +1012,7 @@ function gw2.InjectOptions()
 end
 
 local function DisableOptions()
-    if not GW2_ADDON.GetSetting("notifications.enabled") then
+    if not GW2_ADDON.settings.notifications.enabled then
         return
     end
 
@@ -1035,11 +1035,11 @@ function gw2.Load()
         return
     end
 
-    doSkin.Achievements = GW2_ADDON.GetSetting("skins.achievement.enabled")
-    doSkin.DropDown = GW2_ADDON.GetSetting("skins.dropdown.enabled")
-    doSkin.PopUpNotifications = GW2_ADDON.GetSetting("skins.staticPopup.enabled")
-    doSkin.Tooltip = GW2_ADDON.GetSetting("tooltip.enabled")
-    doSkin.AlertFrames = GW2_ADDON.GetSetting("skins.alertFrame.enabled")
+    doSkin.Achievements = GW2_ADDON.settings.skins.achievement.enabled
+    doSkin.DropDown = GW2_ADDON.settings.skins.dropdown.enabled
+    doSkin.PopUpNotifications = GW2_ADDON.settings.skins.staticPopup.enabled
+    doSkin.Tooltip = GW2_ADDON.settings.tooltip.enabled
+    doSkin.AlertFrames = GW2_ADDON.settings.skins.alertFrame.enabled
 
     hooksecurefunc(addon.Gui, "LoadWithBlizzard_AchievementUI", function()
         SkinAll()
