@@ -40,44 +40,6 @@ end
 
 local doSkin
 
--- [[ ScrollBars ]]
-local function HandleScrollBar(self)
-    self:SetWidth(20)
-
-    self.Back:SetSize(12, 12)
-    local bgBack = self.Back:CreateTexture(nil, "BACKGROUND", nil, 0)
-    bgBack:ClearAllPoints()
-    bgBack:SetPoint("TOPLEFT", 0, 0)
-    bgBack:SetPoint("BOTTOMRIGHT", 0, 0)
-    bgBack:SetTexture("Interface/AddOns/GW2_UI/textures/uistuff/scrollbutton")
-
-    self.Forward:SetSize(12, 12)
-    local bgForward = self.Forward:CreateTexture(nil, "BACKGROUND", nil, 0)
-    bgForward:ClearAllPoints()
-    bgForward:SetPoint("TOPLEFT", 0, 0)
-    bgForward:SetPoint("BOTTOMRIGHT", 0, 0)
-    bgForward:SetTexture("Interface/AddOns/GW2_UI/textures/uistuff/scrollbutton")
-    bgForward:SetTexCoord(0, 1, 1, 0)
-
-    local track = self.Track
-    track:ClearAllPoints()
-    track:SetPoint("TOPLEFT", self.Back, "BOTTOMLEFT", 0, 0)
-    track:SetPoint("BOTTOMRIGHT", self.Forward, "TOPRIGHT", 0, 0)
-    local backdrop = self.Track.Thumb.backdrop
-    if backdrop then
-        backdrop:ClearAllPoints()
-        backdrop:SetPoint("TOP", 0, -1)
-        backdrop:SetPoint("BOTTOM", 0, 1)
-        backdrop:SetWidth(12)
-    end
-
-    local bgTrack = track:CreateTexture(nil, "BACKGROUND", nil, 0)
-    bgTrack:ClearAllPoints()
-    bgTrack:SetPoint("TOP", 0, 0)
-    bgTrack:SetPoint("BOTTOM", 0, 0)
-    bgTrack:SetTexture("Interface/AddOns/GW2_UI/textures/uistuff/scrollbg")
-end
-
 -- [[ Tabs ]]
 local function UpdateTabsLayout(_, tabsOrder)
     local x = 0
@@ -233,7 +195,7 @@ local function SkinCategoriesFrame()
 
     -- Scrollbar
     GW2_ADDON.HandleTrimScrollBar(KrowiAF_CategoriesFrame.ScrollBar)
-    HandleScrollBar(KrowiAF_CategoriesFrame.ScrollBar)
+    GW2_ADDON.HandleScrollControls(KrowiAF_CategoriesFrame)
 end
 
 --[[ GameTooltipProgressBar ]]
@@ -253,7 +215,7 @@ local function SkinGameTooltipProgressBar()
     for _, fill in next, fills do
         fill:SetTexture("Interface/Addons/GW2_UI/textures/uistuff/gwstatusbar")
     end
-    progressBar:GwCreateBackdrop(GW2_ADDON.constBackdropFrameColorBorder, true)
+    progressBar:GwCreateBackdrop(GW2_ADDON.BackdropTemplates.DefaultWithColorableBorder, true)
     progressBar.backdrop:SetPoint("TOPLEFT", 6, -5)
     progressBar.backdrop:SetPoint("BOTTOMRIGHT", -6, 5)
     progressBar.backdrop:SetBackdropBorderColor(0, 0, 0, 1)
@@ -659,7 +621,7 @@ local function SkinAchievementsFrame()
 
     -- Scrollbar
     GW2_ADDON.HandleTrimScrollBar(KrowiAF_AchievementsFrame.ScrollBar)
-    HandleScrollBar(KrowiAF_AchievementsFrame.ScrollBar)
+    GW2_ADDON.HandleScrollControls(KrowiAF_AchievementsFrame)
 end
 
 local function SkinAchievementsFrameLight(frame)
@@ -674,7 +636,7 @@ local function SkinAchievementsFrameLight(frame)
 
     -- Scrollbar
     GW2_ADDON.HandleTrimScrollBar(frame.ScrollBar)
-    HandleScrollBar(frame.ScrollBar)
+    GW2_ADDON.HandleScrollControls(frame)
 end
 
 
