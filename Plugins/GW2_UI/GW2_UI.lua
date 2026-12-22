@@ -21,7 +21,7 @@ local function IsLoaded()
     end
 
     local versionComponents = strsplittable(".", C_AddOns.GetAddOnMetadata("GW2_UI", "Version"))
-    local referenceComponents = strsplittable(".", "11.2.0")
+    local referenceComponents = strsplittable(".", "12.0.0")
 
     local i = 1
     while i <= #versionComponents and i <= #referenceComponents do
@@ -988,7 +988,7 @@ function gw2.InjectOptions()
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "Unsupported", {
         order = KrowiAF.UtilApi.InjectOptions.AutoOrderPlusPlus(), type = "description", width = "full",
         name = (addon.L["Unsupported GW2_UI Desc"]:K_ReplaceVars(C_AddOns.IsAddOnLoaded("GW2_UI") and C_AddOns.GetAddOnMetadata("GW2_UI", "Version") or "") ..
-        (addon.Util.IsModern and (" " .. addon.L["At least version is required"]:K_ReplaceVars("11.2.0")) or "\n")):SetColorRed(),
+        (addon.Util.IsModern and (" " .. addon.L["At least version is required"]:K_ReplaceVars("12.0.0")) or "\n")):SetColorRed(),
         fontSize = "medium",
         hidden = GW2_ADDON == nil or IsLoaded()
     })
