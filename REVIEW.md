@@ -31,4 +31,4 @@ A finding is **Important** when it would cause a Lua error, taint, `ADDON_ACTION
 
 ## Gate
 
-Findings never approve or block a PR by themselves. The session merges its own PR once its checks pass; a harness change (the tooling, its rules and this file) is merged by the maintainer (`docs/sdlc-playbook.md`, on the kit's `WowPlaybook.md`). Each finding is a row of the work folder's `plan.md` *Review findings* table, with its lesson. A finding the author accepts but defers goes into `docs/codebase-analysis.md`. A finding that comes back across PRs is a correction for `CLAUDE.md`, or for the path rule of the area it is about (`.claude/rules/`).
+Findings never approve or block a PR by themselves. The session merges its own PR once its checks pass, a harness change included (`docs/sdlc-playbook.md`, on the kit's `WowPlaybook.md`). Each finding is a row of the work folder's `plan.md` *Review findings* table, with its lesson. A finding the author accepts but defers goes into `docs/codebase-analysis.md`. A finding that comes back across PRs is a correction for `CLAUDE.md`, or for the path rule of the area it is about (`.claude/rules/`).
