@@ -4188,6 +4188,9 @@ local loaderScenarios = {
     {Name = "map-button-during-data-load", Recorded = "hidden=0 line=Still loading try again", Target = "hidden=0 line=Still loading try again"},
     -- "show all results" (as a category) clicked before the special categories exist
     {Name = "search-all-during-data-load", Recorded = "line=Still loading try again preview=open", Target = "line=Still loading try again preview=open"},
+    -- Up and Down in the search box before anything was searched, so without results (an error on each key before the
+    -- fix), then with the preview open: the preview's calls
+    {Name = "search-arrows-without-results", Recorded = "before=none after=previous 3,next 3", Target = "before=none after=previous 3,next 3"},
     -- the window open, then a tab without categories selected (the frame already shown, so no OnShow): the text shown,
     -- and whether the categories list still holds the tab before's categories
     {Name = "tab-switch-without-categories", Recorded = "text=Categories failed to load list=cleared", Target = "text=Categories failed to load list=cleared"},
@@ -4519,6 +4522,27 @@ suites.loader = function(c)
                 return "error"
             end
             return ("line=%s preview=%s"):format(line, previewHidden and "closed" or "open")
+        end,
+        ["search-arrows-without-results"] = function()
+            local client = BuildClient(c.client)
+            client.loadAddonFile("Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua")
+            local calls, shown = {}, false
+            local preview = { IsShown = function() return shown end,
+                SelectPrevious = function(_, count) calls[#calls + 1] = "previous " .. count end,
+                SelectNext = function(_, count) calls[#calls + 1] = "next " .. count end }
+            local box = { PreviewContainer = preview }
+            local function PressBoth()
+                calls = {}
+                for _, key in ipairs({ "UP", "DOWN" }) do
+                    if not pcall(client.env.KrowiAF_SearchBoxFrameMixin.OnKeyDown, box, key) then
+                        calls[#calls + 1] = "error"
+                    end
+                end
+                return #calls > 0 and table.concat(calls, ",") or "none"
+            end
+            local before = PressBoth()
+            box.Results, shown = { {}, {}, {} }, true
+            return ("before=%s after=%s"):format(before, PressBoth())
         end,
         ["tab-switch-without-categories"] = function()
             local client = BuildClient(c.client)

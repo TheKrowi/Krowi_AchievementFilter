@@ -324,6 +324,9 @@ end
 
 function KrowiAF_SearchBoxFrameMixin:OnKeyDown(key)
 	local previewFrame = self.PreviewContainer
+	if not previewFrame:IsShown() then -- No results to walk, or none yet
+		return
+	end
 	if key == "UP" then
 		previewFrame:SelectPrevious(#self.Results)
 	elseif key == "DOWN" then
