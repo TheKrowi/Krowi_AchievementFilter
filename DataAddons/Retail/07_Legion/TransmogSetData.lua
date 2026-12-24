@@ -73,6 +73,8 @@ KrowiAF.TransmogSetData.Legion = {
             1098, 1097, 1100, 1099, -- Vindictive Gladiator's Dragonhide Armor (Gladiator, Elite)
             1167, 1170, -- Vindictive Combatant's Felskin Armor (Combatant I)
             1110, 1109, 1112, 1111, -- Vindictive Gladiator's Felskin Armor (Gladiator, Elite)
+            4246, -- Invasion Stalkers Guise (Timewalking Vendor)
+            4245, -- Broken Shore Battlemender's Gear (Timewalking Vendor)
         }
     },
     { -- Extreme Makeover: Fel Edition
@@ -721,7 +723,7 @@ KrowiAF.TransmogSetData.Legion = {
     { -- Sha of Fabulous
         11757,
         {
-            446, 444, 445, -- Battleplate of Resounding Rings (Raid Finder, Normal, Heroic)
+            446, 444, 445, 3440, -- Battleplate of Resounding Rings (Raid Finder, Normal, Heroic, Timerunning)
             495, 493, 494, -- White Tiger Battlegear (Raid Finder, Normal, Heroic)
             546, 545, 547, -- Yaungol Slayer Battlegear (Raid Finder, Normal, Heroic)
             479, 478, 477, -- Battlegear of the Thousandfold Blades (Raid Finder, Normal, Heroic)
@@ -790,6 +792,10 @@ KrowiAF.TransmogSetData.Legion = {
             182, 179, 180, 181, -- Chains of the Chosen Dead (Raid Finder, Normal, Heroic, Mythic)
             178, 175, 176, 177, -- Garb of the Chosen Dead (Raid Finder, Normal, Heroic, Mythic)
             174, 171, 172, 173, -- Regalia of the Chosen Dead (Raid Finder, Normal, Heroic, Mythic)
+            2343, -- Battleplate of the Honored Valarjar (Trading Post)
+            2331, -- Chains of the Honored Valarjar (Trading Post)
+            2334, -- Battlewraps of the Honored Valarjar (Trading Post)
+            2321, -- Vestment of the Honored Valarjar (Trading Post)
         }
     },
     { -- Argussy Up

@@ -247,6 +247,9 @@ No script types a build. The kit's `Get-WowBuilds.ps1` picks the newest `wow` an
 & ".claude\skills\verify-achievement-data\Verify-AchievementData.ps1" "DataAddons\Retail\11_TheWarWithin\AchievementData.lua"
 & ".claude\skills\verify-achievement-data\Verify-AchievementData.ps1" "<file>" -Checks id-exists,faction,title-reward,description-lang
 
+# Compare every TransmogSetData.lua with the sets the game database counts for each achievement; -Ids lists the sets
+& ".claude\skills\verify-achievement-data\Check-TransmogSets.ps1"                                              # -Ids 61843,63472 | -All
+
 # Check every achievement in a patch block is placed in some CategoryData.lua
 & ".claude\skills\add-category-data\_evaluate_coverage.ps1" -PatchKey 12_01_00 -AchievementFile "DataAddons\Retail\12_Midnight\AchievementData.lua"
 

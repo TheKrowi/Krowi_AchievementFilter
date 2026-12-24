@@ -44,14 +44,14 @@ KrowiAF.TransmogSetData.BattleForAzeroth = {
     { -- Tall, Dark, and Sinister
         13433,
         {
-            1775, -- Wardenguard's Battleplate (Warfront)
-            1745, -- Deathguard's Battleplate (Warfront)
-            1782, -- Kaldorei Archer's Chainmail (Warfront)
-            1752, -- Blightguard's Chains (Warfront)
-            1789, -- Darkwood Sentinel's Guise (Warfront)
-            1759, -- Deathstalker's Guise (Warfront)
-            1796, -- Moonpriest's Vestments (Warfront)
-            1766, -- Plaguebringer's Raiment (Warfront)
+            1775, 5285, -- Wardenguard's Battleplate (Warfront, Heroic)
+            1745, 5290, -- Deathguard's Battleplate (Warfront, Heroic)
+            1782, 5284, -- Kaldorei Archer's Chainmail (Warfront, Heroic)
+            1752, 5289, -- Blightguard's Chains (Warfront, Heroic)
+            1789, 5283, -- Darkwood Sentinel's Guise (Warfront, Heroic)
+            1759, 5288, -- Deathstalker's Guise (Warfront, Heroic)
+            1796, 5282, -- Moonpriest's Vestments (Warfront, Heroic)
+            1766, 5287, -- Plaguebringer's Raiment (Warfront, Heroic)
             1776, 1746, -- Sinister Aspirant's Plate (Aspirant)
             1783, 1753, -- Sinister Aspirant's Chain (Aspirant)
             1790, 1760, -- Sinister Aspirant's Leathers (Aspirant)

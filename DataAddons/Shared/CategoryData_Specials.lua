@@ -377,6 +377,9 @@ playerTheFabulous:Named(CT.Raids, {
     19442, -- Fire Catwalk With Me
     40469, -- I'm Bringing Nerub-ack
     41525, -- Can You Please Spell "Gobanna?"
+    42316, -- Fractals? For Spring? Groundbreaking.
+    61843, -- Quel'Dressed
+    63472, -- Fang Fatale
 })
 playerTheFabulous:Named(CT.PvP, {
     11706, -- The Original
