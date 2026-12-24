@@ -595,6 +595,7 @@ local function SkinAchievementsFrame()
 
     -- Buttons
     SkinAchievementButton(KrowiAF_AchievementsFrame.DummyFrame)
+    KrowiAF_AchievementsFrame.ScrollView:SetPanExtent(KrowiAF_AchievementsFrame.DummyFrame.CollapsedHeight) -- the skin's rows are higher
     KrowiAF_AchievementsFrame.ScrollView:RegisterCallback(ScrollBoxListViewMixin.Event.OnAcquiredFrame, OnAchievementsFrameViewAcquiredFrame, KrowiAF_AchievementsFrame)
     KrowiAF_AchievementsFrame.ScrollView:RegisterCallback(ScrollBoxListViewMixin.Event.OnInitializedFrame, OnAchievementsFrameViewInitializedFrame, KrowiAF_AchievementsFrame)
 
