@@ -1194,6 +1194,13 @@ local function ModelShowTooltip(addon, krowiTooltip)
     end
 end
 
+-- A modelled transmog set's description: none for the four sets of Never Bothered, Anyway, as the live client answers
+-- (Retail 12.1.7, 2026-12-24), an empty one from a million up, ids no client has, and the given one for every other set
+local function ModelSetDescription(setId, description)
+    if setId >= 3055 and setId <= 3058 then return nil end
+    return setId >= 1000000 and "" or description
+end
+
 -- The real Gui/AchievementTooltip/TransmogObjectives.lua behind a copy of AchievementTooltip:ShowTooltip, against a model of
 -- Krowi_Tooltip and the transmog and item APIs: one fake set of two items, both in the item cache, so the section runs
 -- without yielding. Like 12.1.5 the environment has no global GetItemInfo, only C_Item.GetItemInfo. And the real
@@ -1246,7 +1253,7 @@ suites.tooltip = function(c)
     -- --- Transmog and item APIs (C_TransmogSets, C_TransmogCollection, C_Item on 12.1.5) ---------------------------------
     local items = { [101] = "INVTYPE_HEAD", [102] = "INVTYPE_CHEST" } -- item id -> equip slot
     rawset(env, "C_TransmogSets", {
-        GetSetInfo = function() return { description = "Normal" } end,
+        GetSetInfo = function(setId) return { name = "Set " .. setId, description = ModelSetDescription(setId, "Normal") } end,
         GetSetPrimaryAppearances = function() return { { appearanceID = 1, collected = true }, { appearanceID = 2, collected = false } } end,
     })
     rawset(env, "C_TransmogCollection", {
@@ -1331,8 +1338,9 @@ suites.tooltip = function(c)
     function headless.CollectingText() return addon.L["Collecting data"] end
     function headless.ProgressText() return addon.L["Objectives progress"] end
     function headless.MostProgressText() return addon.L["Most progress"] end
+    function headless.SetIds(scenario) return scenario.SetIds or { 1 } end
     function headless.Show(scenario)
-        local achievement = { Id = scenario.Id, TransmogSetIds = { 1 }, IsCompleted = false, IsAccountWide = false, GetObtainableState = function() return nil end }
+        local achievement = { Id = scenario.Id, TransmogSetIds = headless.SetIds(scenario), IsCompleted = false, IsAccountWide = false, GetObtainableState = function() return nil end }
         rawset(anchor, "Achievement", achievement)
         addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
         return true
@@ -1704,7 +1712,7 @@ suites.menu = function(c)
     env.UnitFactionGroup = function() return "Horde" end
     env.C_TransmogSets = {
         GetSetInfo = function(setId)
-            return { setID = setId, name = "Set " .. setId, description = "Mythic", classMask = 4095 }
+            return { setID = setId, name = "Set " .. setId, description = ModelSetDescription(setId, "Mythic"), classMask = 4095 }
         end
     }
     local plugins = {}
@@ -1753,6 +1761,15 @@ suites.menu = function(c)
     local transmogSection = sections[#sections]
     c.loadAddonFile("Plugins/BetterWardrobe.lua")
     local transmogAchievement = { Id = 999996, TransmogSetIds = { 2001 } }
+    function headless.SetIds(scenario)
+        return type(scenario.SetText) == "table" and scenario.SetText or transmogAchievement.TransmogSetIds
+    end
+    function headless.SetTexts(setIds)
+        local root, texts = { Entries = {} }, {}
+        transmogSection:Add(root, { TransmogSetIds = setIds }, builder)
+        for _, entry in ipairs(root.Submenu.Entries) do table.insert(texts, entry.Text) end
+        return texts
+    end
     function headless.Click(kind)
         clicked, frameWritten, collectionsLoaded, env.WardrobeCollectionFrame = nil, false, false, nil
         betterWardrobeLoaded = kind == "betterwardrobe"

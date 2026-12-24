@@ -25,10 +25,13 @@ local tooltip = addon.Tests.Tooltip
 -- (tooltip.ClassicScenarios); they wait for the data load.
 
 -- Kind: nil for the transmog set progress section above; "most-progress" for whether the Most progress section shows;
--- "category" and "category-leave" for Blizzard's category tooltip (below)
+-- "category" and "category-leave" for Blizzard's category tooltip (below); "set-text" for what the transmog slot lines
+-- call their sets
+-- SetIds: the sets of a "set-text" scenario, given to a stand-in of the achievement; without them its registered sets
 -- Id: the achievement whose tooltip is built (one with TransmogSetIds; the headless model uses a fake with this id)
 -- Recorded / Target: "done" or "stuck"; for "most-progress", "shown" or "hidden"; for "category", the tooltip the button
--- owns, "GameTooltip", "progress bar" (the addon's own) or "none"; for "category-leave", "shown" or "hidden"
+-- owns, "GameTooltip", "progress bar" (the addon's own) or "none"; for "category-leave", "shown" or "hidden"; for "set-text",
+-- "description", "name", "id" or "empty" when every slot line lists that of each usable set, else the first other line
 -- Before the fix the section never finished on 12.1.5 ("stuck", verified in game on the 12.1.5 PTR on 2026-10-08); it now
 -- reads the item through C_Item.GetItemInfo
 --
@@ -59,6 +62,15 @@ tooltip.Scenarios = {
         Recorded = "done", Target = "done"},
     {Name = "most-progress-transmog-set", Kind = "most-progress", Id = 40469,
         Recorded = "hidden", Target = "hidden"},
+    -- What a slot line calls its sets (docs/work/2026-12-25-transmog-set-no-description). The game gives the four sets of
+    -- Never Bothered, Anyway (18557) no description
+    {Name = "transmog-set-description", Kind = "set-text", Id = 40469,
+        Recorded = "description", Target = "description"},
+    {Name = "transmog-set-no-description", Kind = "set-text", Id = 18557, SetIds = {3055, 3056, 3057, 3058},
+        Recorded = "id", Target = "name"},
+    -- Ids no client has, which the headless model gives an empty description: a SKIP in game
+    {Name = "transmog-set-empty-description", Kind = "set-text", Id = 18557, SetIds = {1000001, 1000002},
+        Recorded = "empty", Target = "name"},
     {Name = "blizzard-category-tooltip", Kind = "category",
         Recorded = "progress bar", Target = "progress bar"},
     {Name = "blizzard-category-tooltip-leave", Kind = "category-leave",
@@ -119,11 +131,50 @@ end
 
 -- env: IsRetail(), Setup(scenario, observations) -> ok[, reason], Show(scenario) -> ok[, reason], Lines() -> list of the
 -- tooltip's left texts, CollectingText(), ProgressText(), MostProgressText(), CategoryButton() -> the stand-in category
--- button, Teardown(); optionally ObserveCategoryTooltip(observations); on Classic only TransmogSetCount() and
+-- button, SetIds(scenario) -> the set ids of a transmog scenario, Teardown(); optionally ObserveCategoryTooltip(observations); on Classic only TransmogSetCount() and
 -- CategoryTooltipGlobal()
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
-local function Inspect(env, scenario)
+-- What the slot lines call the usable sets: a line is an icon, the slot and a colon, then one text per set
+local function InspectSetText(env, scenario, lines, observations)
+    local wanted = {description = {}, name = {}, id = {}, empty = {}}
+    for _, setId in ipairs(addon.GetUsableSets(env.SetIds(scenario))) do
+        local setInfo = C_TransmogSets.GetSetInfo(setId)
+        tinsert(wanted.description, setInfo.description or "")
+        tinsert(wanted.name, setInfo.name)
+        tinsert(wanted.id, tostring(setId))
+        tinsert(wanted.empty, "")
+    end
+    local got
+    for _, text in ipairs(lines) do
+        if text == env.CollectingText() then
+            return "stuck"
+        end
+        if text:find("^|T13681[45]:0|t") then
+            local sets = text:match("^.*|t(.*)$"):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+            local answer = sets
+            for _, kind in ipairs({"empty", "description", "name", "id"}) do -- "empty" first: an empty description is both
+                if sets == table.concat(wanted[kind], ", ") then
+                    answer = kind
+                    break
+                end
+            end
+            if not got then
+                tinsert(observations, ("%s first slot line lists %s"):format(scenario.Name, sets))
+            end
+            if got and got ~= answer then
+                return answer
+            end
+            got = answer
+        end
+    end
+    return got or "no slot line"
+end
+
+local function Inspect(env, scenario, observations)
     local lines = env.Lines()
+    if scenario.Kind == "set-text" then
+        return InspectSetText(env, scenario, lines, observations)
+    end
     if scenario.Kind == "most-progress" then
         for _, text in ipairs(lines) do
             if text == env.MostProgressText() then
@@ -158,7 +209,7 @@ local function RunScenario(env, scenario, observations)
             end
             local shown, why = env.Show(scenario)
             if shown then
-                got = Inspect(env, scenario)
+                got = Inspect(env, scenario, observations)
             else
                 reason = why or "cannot show the tooltip"
             end
@@ -254,15 +305,21 @@ function gameEnv.MostProgressText()
     return addon.L["Most progress"]
 end
 
--- The item ids of the achievement's usable transmog sets; nil and a reason when the scenario cannot run here
-local function GetSetItems(achievementId)
-    local achievement = addon.Data.Achievements[achievementId]
-    if not achievement or not achievement.TransmogSetIds then
-        return nil, "achievement " .. achievementId .. " has no transmog set data"
+-- The scenario's own sets, or the registered sets of its achievement; nil without either
+function gameEnv.SetIds(scenario)
+    local achievement = addon.Data.Achievements[scenario.Id]
+    return scenario.SetIds or achievement and achievement.TransmogSetIds
+end
+
+-- The item ids of the scenario's usable transmog sets; nil and a reason when the scenario cannot run here
+local function GetSetItems(scenario)
+    local allSetIds = gameEnv.SetIds(scenario)
+    if not addon.Data.Achievements[scenario.Id] or not allSetIds then
+        return nil, "achievement " .. scenario.Id .. " has no transmog set data"
     end
-    local setIds = addon.GetUsableSets(achievement.TransmogSetIds)
+    local setIds = addon.GetUsableSets(allSetIds)
     if #setIds == 0 then
-        return nil, "this character's class has no usable set for achievement " .. achievementId
+        return nil, "this character's class has no usable set for " .. scenario.Name
     end
     local items = {}
     for _, setId in ipairs(setIds) do
@@ -287,7 +344,8 @@ addon.Tests.Ready.tooltip = function()
         return false, "the achievement data is not loaded yet"
     end
     for _, scenario in ipairs(tooltip.Scenarios) do
-        local items = not scenario.Kind and GetSetItems(scenario.Id) -- only the transmog set progress reads the set items
+        local readsItems = not scenario.Kind or scenario.Kind == "set-text" -- only the transmog slot lines read the set items
+        local items = readsItems and GetSetItems(scenario)
         for _, itemId in ipairs(items or {}) do
             if not select(9, C_Item.GetItemInfo(itemId)) then
                 C_Item.RequestLoadItemDataByID(itemId)
@@ -430,11 +488,14 @@ function gameEnv.Setup(scenario, observations)
         PlaceAnchor()
         return true
     end
-    local items, reason = GetSetItems(scenario.Id)
+    local items, reason = GetSetItems(scenario)
     if not items then
         return false, reason
     end
     PlaceAnchor()
+    if scenario.Kind == "set-text" then -- the global GetItemInfo is the progress scenario's business
+        return true
+    end
     -- Last, so nothing that can error runs between clearing the global and RunScenario's pcall around Show and Teardown.
     -- Only a client that still has the global gets a write (12.1.0 with loadDeprecationFallbacks on); 12.1.5 gets none.
     savedGetItemInfo = _G["GetItemInfo"] -- by string: the removed-api lint rule bans reading the name, which is the point
@@ -452,6 +513,8 @@ function gameEnv.Show(scenario)
         -- Seen as neither completed nor account-wide, whatever this character has done, so only a transmog check could
         -- hide the section; fields and methods fall through to the real achievement
         achievement = setmetatable({IsCompleted = false, IsAccountWide = false}, {__index = achievement})
+    elseif scenario.Kind == "set-text" then -- the slot lines show whatever this character has done
+        achievement = setmetatable({IsCompleted = false, TransmogSetIds = gameEnv.SetIds(scenario)}, {__index = achievement})
     end
     anchor.Achievement = achievement -- the section checks the tooltip owner's achievement before it writes
     addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)

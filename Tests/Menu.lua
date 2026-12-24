@@ -48,6 +48,9 @@ local menu = addon.Tests.Menu
 --   and record what the click did: "link" when it printed the set's transmogset link, "journal" when it asked Blizzard's
 --   journal for the set, "betterwardrobe" when it asked BetterWardrobe's window, followed by " blizzard-frame-written"
 --   when something assigned a field of WardrobeCollectionFrame; "nothing" when it did none of these
+-- SetText: build the Transmog Sets submenu of a stand-in achievement with these sets, or with the registered sets of the
+--   achievement Id, and record what the entries of the usable ones show: "name", "name and description",
+--   "name and empty brackets" or the text itself; "error" when building raises
 -- Recorded / Target: "error" when building raises; otherwise an entry's "enabled" or "disabled", followed by
 --   " placeholder" when the game does not know the id and the text starts with the placeholder name
 --   addon.GetAchievementInfo gives it, and " missing" when the text ends with "(Missing)"; a menu's title "untitled",
@@ -99,6 +102,15 @@ menu.Scenarios = {
         Recorded = "journal", Target = "journal"},
     {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
         Recorded = "betterwardrobe", Target = "betterwardrobe"},
+    -- The texts of the Transmog Sets entries (docs/work/2026-12-25-transmog-set-no-description). The game gives the four
+    -- sets of Never Bothered, Anyway (18557) no description
+    {Name = "transmog-set-description", Id = 40469, SetText = true, -- I'm Bringing Nerub-ack
+        Recorded = "name and description", Target = "name and description"},
+    {Name = "transmog-set-no-description", SetText = {3055, 3056, 3057, 3058},
+        Recorded = "error", Target = "name"},
+    -- Ids no client has, which the headless model gives an empty description: a SKIP in game
+    {Name = "transmog-set-empty-description", SetText = {1000001, 1000002},
+        Recorded = "name and empty brackets", Target = "name"},
     -- Report Obtainability (docs/work/2026-12-12-obtainability-report): the report of an achievement with sample answers,
     -- a non-ASCII one among them, through the feature's own functions (Features/ObtainabilityReport/Report.lua), as the
     -- window builds it; see ReportCheck
@@ -262,9 +274,47 @@ local function ReportCheck(id)
     return github .. "; " .. curseForge
 end
 
+-- What one Transmog Sets entry shows of its set
+local function DescribeSetText(text, setInfo)
+    if text == setInfo.name then
+        return "name"
+    end
+    if setInfo.description and setInfo.description ~= "" and text == setInfo.name .. " (" .. setInfo.description .. ")" then
+        return "name and description"
+    end
+    return text == setInfo.name .. " ()" and "name and empty brackets" or text
+end
+
+-- The entries of a SetText scenario, all of them: what they show, the different answers joined when they disagree
+local function DescribeSetTexts(env, scenario, observations)
+    local setIds, reason = env.SetIds(scenario)
+    if not setIds then
+        return nil, reason
+    end
+    local usable = addon.GetUsableSets(setIds)
+    if #usable == 0 then
+        return nil, "this character can use none of the sets"
+    end
+    local texts = env.SetTexts(setIds)
+    if #texts ~= #usable then
+        return ("%d entries for %d usable sets"):format(#texts, #usable)
+    end
+    local seen, answers = {}, {}
+    for i, setId in ipairs(usable) do
+        local answer = DescribeSetText(texts[i], C_TransmogSets.GetSetInfo(setId))
+        if not seen[answer] then
+            seen[answer] = true
+            tinsert(answers, answer)
+        end
+        tinsert(observations, ("%s set %d reads %s"):format(scenario.Name, setId, texts[i]))
+    end
+    return table.concat(answers, "; ")
+end
+
 -- env: Find(kind) -> id, note[, cleanup] or nil, reason; Build(id) -> root; BuildMenu(id) -> root;
 -- Open(id) -> "menu" or "no menu"; ReadEntry(root) -> enabled, text or nil, reason; ReadTitle(root) -> text;
--- HasPicture(file) -> loaded, note; Click(kind) -> got, note or nil, reason
+-- HasPicture(file) -> loaded, note; Click(kind) -> got, note or nil, reason;
+-- SetIds(scenario) -> set ids or nil, reason; SetTexts(setIds) -> the texts of the Transmog Sets entries
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
 local function RunScenario(env, scenario, observations)
     local recorded, target = scenario.Recorded, scenario.Target
@@ -282,7 +332,15 @@ local function RunScenario(env, scenario, observations)
         end
     end
     local got
-    if id then
+    if scenario.SetText then
+        local ok, result, why = pcall(DescribeSetTexts, env, scenario, observations)
+        if ok then
+            got, reason = result, why
+        else
+            got = "error"
+            tinsert(observations, scenario.Name .. " " .. DescribeError(result))
+        end
+    elseif id then
         local built, root = pcall(scenario.Report and ReportCheck or scenario.Wowhead and WowheadPath or scenario.Open and env.Open or scenario.Menu and env.BuildMenu or env.Build, id)
         if cleanup then -- before anything else can raise, so a stand-in never stays registered
             cleanup()
@@ -537,6 +595,32 @@ function recordingBuilder:CreateButtonAndAdd(submenu, text, func)
 end
 function recordingBuilder:AddChildMenu(root, submenu)
     root.Submenu = submenu
+end
+
+-- The sets of a SetText scenario: its own list, or the registered sets of its achievement
+function gameEnv.SetIds(scenario)
+    if not addon.Util.IsMainline then
+        return nil, "only Retail has transmog set data"
+    end
+    if type(scenario.SetText) == "table" then
+        return scenario.SetText
+    end
+    local achievement = addon.Data.Achievements[scenario.Id]
+    if not achievement or not achievement.TransmogSetIds then
+        return nil, "achievement " .. scenario.Id .. " has no transmog set data"
+    end
+    return achievement.TransmogSetIds
+end
+
+-- The Transmog Sets submenu of a stand-in achievement with these sets, built by the section and never shown
+function gameEnv.SetTexts(setIds)
+    local root = {}
+    addon.Gui.RightClickMenu.TransmogSets:Add(root, {TransmogSetIds = setIds}, recordingBuilder)
+    local texts = {}
+    for _, entry in ipairs(root.Submenu.Entries) do
+        tinsert(texts, entry.Text)
+    end
+    return texts
 end
 
 local openJournalKey = "rightClickMenu.transmogSets.openJournal"
