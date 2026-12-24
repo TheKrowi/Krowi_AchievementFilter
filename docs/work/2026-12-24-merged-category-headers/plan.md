@@ -7,7 +7,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.xml`, `AchievementsFrameHeaderMixin.lua` (new): the header's template and mixin.
 - `Plugins/ElvUI.lua`, `Plugins/GW2_UI/GW2_UI.lua`, `Plugins/EllesmereUI.lua`, `Plugins/ZygorGuidesViewer.lua`: each reads the list's rows; a header (`IsHeader`) is skinned plainly or skipped.
 - `Tests/Merged.lua` (new), `Tests/Files.xml`, `Tests/README.md`, `.claude/tools/headless/run-tests.lua`, `.claude/tools/Get-AffectedSuites.reach`, `.claude/release-gate.ps1`: the `merged` suite. `suites.plugins` in the runner gets a header among its rows.
-- `_Packaging/Changelog.md`, `Options/Window/Changelog.lua`, `docs/rebuild-suggestions.md`.
+- `_Packaging/Changelog.md`, `docs/rebuild-suggestions.md`. (`Options/Window/Changelog.lua` is generated at release time.)
 
 ## Order of work
 1. The `merged` suite, recorded on the old code (headless).
@@ -25,6 +25,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - `run-tests.lua "$PWD" merged` and `plugins`: every scenario PASS and met, Retail and Mists (points 1 to 6, Zygor's half of 8).
 - `Check-Repo.ps1 -ChangedOnly`: clean.
 - In game, not run yet: `/kaftest merged` (7) and the skins (8).
+- Suites (`Get-AffectedSuites.ps1`, 2026-12-24): Retail `merged, earned, progress, special, plugins, features, filters, help, options, popups, timeline`; Mists the same without `plugins`; no matrix. decided: none beside these, because `merged`'s window steps run the list's own functions in game and each skin is looked at with its addon on (point 8).
 
 ## Follow-ups
 None.
