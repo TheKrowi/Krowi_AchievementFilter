@@ -2,6 +2,10 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the 108.1 release runs (2026-12-24)
+
+- **With GW2_UI on, new event reminder pop-ups still appear while the event timeline is open.** The timeline-hold step of the `popups` suite fails with GW2_UI enabled on Retail, with and without [PR 542](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/542), so it is older than that change. With GW2_UI off the step passes.
+
 ## From the obtainability report (2026-12-12, docs/work/2026-12-12-obtainability-report)
 
 - **Which other achievements get `:Unconfirmed()`** (D4 B of the brief, "we analyze B later", Krowi): the wider list the 2026-12-11 audit could not confirm, beyond the seven marked now; the 34 promotions not yet looked at get a record or the marker in their own data work.
