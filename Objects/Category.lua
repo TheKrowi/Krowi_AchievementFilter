@@ -191,6 +191,9 @@ function category:GetAchievementNumbers()
 						for _, achievement in next, self.Achievements do
 							self.Parent:MergeAchievement(achievement)
 						end
+						for _, achievement in next, self.MergedAchievements or {} do -- what smaller categories merged into this one
+							self.Parent:MergeAchievement(achievement)
+						end
 						self.Merged = true
 					end
 					numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = 0, 0, 0, 0

@@ -31,10 +31,10 @@ merged.Scenarios = {
     {Name = "unmerged", Recorded = "a b", Target = "a b"},
     {Name = "merge-off", Recorded = "a b", Target = "a b"},
     -- a merged category that took in one of its own: parent a, Middle b, Inner c, Last d
-    {Name = "nested-merge", Recorded = "a b d", Target = "a [Middle] b [Inner] c [Last] d"},
-    {Name = "nested-counts", Recorded = "parent 3, merged 0/0/0", Target = "parent 4, merged 0/0/0"},
+    {Name = "nested-merge", Recorded = "a b c d", Target = "a [Middle] b [Inner] c [Last] d"},
+    {Name = "nested-counts", Recorded = "parent 4, merged 0/0/0", Target = "parent 4, merged 0/0/0"},
     -- where "go to" looks for Inner's achievement
-    {Name = "nested-go-to", Recorded = "Middle", Target = "Parent"},
+    {Name = "nested-go-to", Recorded = "Parent", Target = "Parent"},
     -- the real categories: each list holds what the merge handed it, a header only above rows
     {Name = "real-tree", Recorded = "same achievements yes, headers no", Target = "same achievements yes, headers yes"},
     -- the real window on a real category with merged ones
