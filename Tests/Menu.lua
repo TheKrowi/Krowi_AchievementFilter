@@ -103,14 +103,15 @@ menu.Scenarios = {
     {Name = "transmog-set-click-betterwardrobe", Click = "betterwardrobe",
         Recorded = "betterwardrobe", Target = "betterwardrobe"},
     -- The texts of the Transmog Sets entries (docs/work/2026-12-25-transmog-set-no-description). The game gives the four
-    -- sets of Never Bothered, Anyway (18557) no description
+    -- sets of Never Bothered, Anyway (18557) no description: before the fix the menu raised "attempt to concatenate field
+    -- 'description'" ("error", verified in game on Retail 12.1.7 on 2026-12-25), and an empty one gave empty brackets
     {Name = "transmog-set-description", Id = 40469, SetText = true, -- I'm Bringing Nerub-ack
         Recorded = "name and description", Target = "name and description"},
     {Name = "transmog-set-no-description", SetText = {3055, 3056, 3057, 3058},
-        Recorded = "error", Target = "name"},
+        Recorded = "name", Target = "name"},
     -- Ids no client has, which the headless model gives an empty description: a SKIP in game
     {Name = "transmog-set-empty-description", SetText = {1000001, 1000002},
-        Recorded = "name and empty brackets", Target = "name"},
+        Recorded = "name", Target = "name"},
     -- Report Obtainability (docs/work/2026-12-12-obtainability-report): the report of an achievement with sample answers,
     -- a non-ASCII one among them, through the feature's own functions (Features/ObtainabilityReport/Report.lua), as the
     -- window builds it; see ReportCheck

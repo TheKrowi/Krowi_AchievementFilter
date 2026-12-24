@@ -63,14 +63,15 @@ tooltip.Scenarios = {
     {Name = "most-progress-transmog-set", Kind = "most-progress", Id = 40469,
         Recorded = "hidden", Target = "hidden"},
     -- What a slot line calls its sets (docs/work/2026-12-25-transmog-set-no-description). The game gives the four sets of
-    -- Never Bothered, Anyway (18557) no description
+    -- Never Bothered, Anyway (18557) no description: before the fix each line showed the set's id ("id", verified in game on
+    -- Retail 12.1.7 on 2026-12-25), and an empty one showed nothing
     {Name = "transmog-set-description", Kind = "set-text", Id = 40469,
         Recorded = "description", Target = "description"},
     {Name = "transmog-set-no-description", Kind = "set-text", Id = 18557, SetIds = {3055, 3056, 3057, 3058},
-        Recorded = "id", Target = "name"},
+        Recorded = "name", Target = "name"},
     -- Ids no client has, which the headless model gives an empty description: a SKIP in game
     {Name = "transmog-set-empty-description", Kind = "set-text", Id = 18557, SetIds = {1000001, 1000002},
-        Recorded = "empty", Target = "name"},
+        Recorded = "name", Target = "name"},
     {Name = "blizzard-category-tooltip", Kind = "category",
         Recorded = "progress bar", Target = "progress bar"},
     {Name = "blizzard-category-tooltip-leave", Kind = "category-leave",

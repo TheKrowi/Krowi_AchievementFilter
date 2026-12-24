@@ -41,6 +41,18 @@ function section:CheckAdd(achievement)
 	return true
 end
 
+-- What a slot line calls a set: its description ("Mythic"), or its name when the game gives it none; the id for a set the
+-- game does not know
+local function GetSetText(setInfo, transmogSetId)
+    if not setInfo then
+        return tostring(transmogSetId)
+    end
+    if setInfo.description and setInfo.description ~= "" then
+        return setInfo.description
+    end
+    return setInfo.name
+end
+
 local function AnalyzeTransmogSets()
     local invTypes = {}
     local numCollectedPerSet = {}
@@ -67,7 +79,7 @@ local function AnalyzeTransmogSets()
                         Items = {}
                     }
                     invTypes[equipLoc].Items[i] = {
-                        Description = setInfo and setInfo.description or tostring(transmogSetId),
+                        Description = GetSetText(setInfo, transmogSetId),
                         Collected = primaryAppearance.collected
                     }
                     if primaryAppearance.collected then
