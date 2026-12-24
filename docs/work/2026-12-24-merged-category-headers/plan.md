@@ -34,3 +34,10 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| A list that starts with a header could set the mouse wheel's step to 24 instead of a row's height, for the rest of the session: Blizzard keeps the first element's height | `AchievementsFrameMixin.lua`, `SetPanExtent`; `window-wheel` | none: one view with rows of two heights, the reason stands at the call |
+| `real-tree` compared the list with the merge's own tables, under the player's filters, and did not check the headers' names | `Tests/Merged.lua`: against the tree, every filter letting through, names and groups | none: this suite's own check |
+| No scenario for a second count or the category's filter exceptions | `recount`, `ignore-filters` | none: added |
+| The in-game run left the player on the Expansions tab | `Tests/Merged.lua`, as `Tests/Earned.lua` does it | none: the pattern was there |
+| ElvUI, GW2_UI and EllesmereUI's header handling has no headless proof | the game turn, point 8 | none: those skins have no headless model |
+| Taint: nothing found | - | none |
+| Older than this change: `ScrollToNearest` looks an achievement up among frames and never scrolls | not fixed here; `docs/backlog.md` | none: a line of its own |

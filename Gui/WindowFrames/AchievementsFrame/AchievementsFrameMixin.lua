@@ -34,6 +34,9 @@ local function CreateScrollView(self)
 		end
 		return base
 	end)
+	-- One wheel step is one row. Unset, Blizzard takes the first element's height of the first list that scrolls and keeps
+	-- it (GetPanExtent), and that element can be a header
+	self.ScrollView:SetPanExtent(self.DummyFrame.CollapsedHeight)
     self.ScrollView:SetPadding(0, 0, 5, 5, 0)
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, self.ScrollView)
 	ScrollUtil.AddResizableChildrenBehavior(self.ScrollBox)

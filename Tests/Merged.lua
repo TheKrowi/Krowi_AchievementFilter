@@ -28,6 +28,10 @@ merged.Scenarios = {
     -- First's achievements are filtered out
     {Name = "empty-group", Recorded = "a b [Second] e", Target = "a b [Second] e"},
     {Name = "all-empty", Recorded = "none, text shown", Target = "none, text shown"},
+    -- the filters hide a, c and d, and the category has an exception that shows them
+    {Name = "ignore-filters", Recorded = "a b [First] c d [Second] e", Target = "a b [First] c d [Second] e"},
+    -- counted twice, as every filter change does
+    {Name = "recount", Recorded = "a b [First] c d [Second] e, 8", Target = "a b [First] c d [Second] e, 8"},
     {Name = "unmerged", Recorded = "a b", Target = "a b"},
     {Name = "merge-off", Recorded = "a b", Target = "a b"},
     -- a merged category that took in one of its own: parent a, Middle b, Inner c, Last d
@@ -39,6 +43,7 @@ merged.Scenarios = {
     {Name = "real-tree", Recorded = "same achievements yes, headers yes", Target = "same achievements yes, headers yes"},
     -- the real window on a real category with merged ones
     {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
+    {Name = "window-wheel", GameOnly = true, Recorded = "one row a step", Target = "one row a step"},
     {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},
     {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"}
 }
@@ -102,8 +107,9 @@ local function WithFakes(options, call)
     local filterSettings = {MergeSmallCategories = not options.MergeOff}
     return WithValues({
         {Object = filters, Field = "GetFilters", Value = function() return current end},
-        {Object = filters, Field = "Validate", Value = function(_, achievement)
-            return (options.Hidden or ""):find(achievement.Letter, 1, true) and -1 or 1, false
+        {Object = filters, Field = "Validate", Value = function(_, achievement, ignoreFilters)
+            local hidden = (options.Hidden or ""):find(achievement.Letter, 1, true) and not (ignoreFilters and ignoreFilters.FactionFilter)
+            return hidden and -1 or 1, false
         end},
         {Object = settings, Field = "Get", Value = function(key, ...)
             if key == "categories.mergeSmallThreshold" then
@@ -185,6 +191,23 @@ steps["empty-group"] = TreeStep("ab", {Hidden = "cd"})
 steps["all-empty"] = TreeStep("ab", {Hidden = "abcdefgh"})
 steps["merge-off"] = TreeStep("ab", {MergeOff = true})
 
+-- The parent's exceptions hold for what merged into it: First's own ones, without them, hide c and d
+steps["ignore-filters"] = function()
+    return WithFakes({Hidden = "acd"}, function()
+        local parent = Tree("ab")
+        parent.IgnoreFilters = {FactionFilter = true}
+        return RowsLabel(parent)
+    end)
+end
+
+steps["recount"] = function()
+    return WithFakes(nil, function()
+        local parent = Tree("ab")
+        parent:GetAchievementNumbers()
+        return ("%s, %d"):format(RowsLabel(parent), parent.NumOfAch)
+    end)
+end
+
 steps["unmerged"] = function()
     return WithFakes(nil, function()
         local parent = Category("Parent", "ab")
@@ -245,45 +268,61 @@ local function MergedInto(tabName)
     return list
 end
 
--- Whether the elements hold exactly the category's own and merged achievements the filters show, each as often
-local function SameAchievements(category, elements, filters)
-    local left, wrong = {}, 0
-    for _, key in next, {"Achievements", "MergedAchievements"} do
-        for _, achievement in next, category[key] or {} do
-            if addon.Filters.Validate(filters, achievement, category.IgnoreFilters) > 0 then
-                left[achievement] = (left[achievement] or 0) + 1
+-- What the list of the category should hold, read from the tree and not from what the merge kept: its own achievements,
+-- then each child that merged, followed by the children that merged into that one
+local function ExpectedGroups(category)
+    local groups = {{Achievements = category.Achievements or {}}}
+    local function Add(parent)
+        for _, child in next, parent.Children or {} do
+            if child.Merged then
+                tinsert(groups, {Name = child.Name, Achievements = child.Achievements})
+                Add(child)
             end
         end
     end
-    for _, element in ipairs(elements) do
-        if not element.HeaderText then
-            left[element] = (left[element] or 0) - 1
-        end
-    end
-    for _, count in next, left do
-        if count ~= 0 then
-            wrong = wrong + 1
-        end
-    end
-    return wrong == 0
+    Add(category)
+    return groups
 end
 
--- Whether every header names a category under this one and has a row right after it, and there is at least one when a
--- merged achievement shows
-local function HeadersFit(category, elements)
-    local rows, headers = 0, 0
-    for index, element in ipairs(elements) do
-        if element.HeaderText then
-            headers = headers + 1
-            local following = elements[index + 1]
-            if not following or following.HeaderText then
-                return false
-            end
-        else
-            rows = rows + 1
+-- Whether both hold the same achievements, each as often
+local function SameAchievements(left, right)
+    local counts = {}
+    for _, achievement in next, left do
+        counts[achievement] = (counts[achievement] or 0) + 1
+    end
+    for _, achievement in next, right do
+        counts[achievement] = (counts[achievement] or 0) - 1
+    end
+    for _, count in next, counts do
+        if count ~= 0 then
+            return false
         end
     end
-    return headers > 0 or rows <= #(category.Achievements or {})
+    return true
+end
+
+-- Whether the elements hold every group's achievements and no other, and whether they stand under their own header
+local function CompareGroups(groups, elements)
+    local all, rows, shown = {}, {}, {{Achievements = {}}}
+    for _, element in ipairs(elements) do
+        if element.HeaderText then
+            tinsert(shown, {Name = element.HeaderText, Achievements = {}})
+        else
+            tinsert(rows, element)
+            tinsert(shown[#shown].Achievements, element)
+        end
+    end
+    local fit, at = true, 0
+    for _, group in ipairs(groups) do
+        for _, achievement in next, group.Achievements do
+            tinsert(all, achievement)
+        end
+        if not group.Name or #group.Achievements > 0 then -- a merged category with nothing to show has no header
+            at = at + 1
+            fit = fit and shown[at] ~= nil and shown[at].Name == group.Name and SameAchievements(shown[at].Achievements, group.Achievements)
+        end
+    end
+    return SameAchievements(all, rows), fit and at == #shown
 end
 
 steps["real-tree"] = function(env, observations)
@@ -292,7 +331,10 @@ steps["real-tree"] = function(env, observations)
     local mergeBefore = filterSettings.MergeSmallCategories
     local tab = {Filters = filters}
     filterSettings.MergeSmallCategories = true
-    local ok, result = pcall(WithValues, {{Object = addon.Gui, Field = "SelectedTab", Value = tab}}, function()
+    local ok, result = pcall(WithValues, {
+        {Object = addon.Gui, Field = "SelectedTab", Value = tab},
+        {Object = addon.Filters, Field = "Validate", Value = function() return 1, false end} -- every filter lets through
+    }, function()
         for _, category in next, addon.Tabs.Expansions.Categories do
             if not category.HasFlexibleData then
                 tab.SelectedCategory = category
@@ -307,8 +349,9 @@ steps["real-tree"] = function(env, observations)
             lists = lists + 1
             tab.SelectedCategory = category
             local elements = ListElements(category, tab).Elements
-            same = same and SameAchievements(category, elements, filters)
-            fit = fit and HeadersFit(category, elements)
+            local sameHere, fitHere = CompareGroups(ExpectedGroups(category), elements)
+            same = same and sameHere
+            fit = fit and fitHere
             for _, element in ipairs(elements) do
                 headers = headers + (element.HeaderText and 1 or 0)
             end
@@ -471,6 +514,16 @@ windowSteps["window-headers"] = {
     end
 }
 
+-- What Blizzard's scroll code moves for one step of the wheel, on the list the step before drew
+windowSteps["window-wheel"] = {
+    Act = function() end,
+    Check = function(observations)
+        local step, row = List().ScrollView:GetPanExtent(), List().DummyFrame.CollapsedHeight
+        tinsert(observations, ("window-wheel: a step of %.0f, a row of %.0f"):format(step, row))
+        return step == row and "one row a step" or "another step"
+    end
+}
+
 local function SelectedLabel()
     local selected = List().SelectionBehavior:GetSelectedElementData()
     local frame = List().ScrollBox:FindFrame(live.Achievement)
@@ -563,6 +616,8 @@ local function RestoreWindow()
     button.SelectedAchievement = live.SelectedAchievement
     if not live.WasShown then
         AchievementFrame:Hide()
+    elseif live.Tab then
+        KrowiAF_ToggleAchievementFrame(live.Tab[1], live.Tab[2], nil, true)
     end
 end
 
@@ -577,7 +632,17 @@ local function SetupWindow()
         return "the Expansions tab is hidden (Options > Layout > Tabs)"
     end
     local filterSettings = addon.Settings.GetObject("filters")
+    local tab
+    local selectedButton = _G["AchievementFrameTab" .. tostring(PanelTemplates_GetSelectedTab(AchievementFrame))]
+    for owner, ownerTabs in next, addon.Gui.Tabs do
+        for tabName, tabButton in next, ownerTabs do
+            if tabButton == selectedButton then
+                tab = {owner, tabName}
+            end
+        end
+    end
     live = {
+        Tab = tab,
         Button = button,
         Merge = filterSettings.MergeSmallCategories,
         SelectedCategory = button.SelectedCategory,
