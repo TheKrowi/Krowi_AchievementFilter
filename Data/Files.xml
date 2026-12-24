@@ -3,6 +3,7 @@
     <Script file="TaskRunner.lua" />
     <Script file="Data.lua" />
     <Script file="LoadDiagnostics.lua" />
+    <Script file="DataLoader.lua" />
     <Script file="AchievementCache.lua" />
     <Script file="TemporaryObtainable.lua" />
     <Script file="EventData.lua" />

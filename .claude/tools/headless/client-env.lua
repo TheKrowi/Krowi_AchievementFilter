@@ -269,7 +269,7 @@ function M.New(root, client)
     for _, rel in ipairs(files) do
         -- Slots.lua and each feature's Api.lua (its public API and the data fields it takes) carry data, as Api/ does; the
         -- saved variables' owners (SavedVariables/) come first, as Api/'s tab registry names its owner while it loads
-        if rel:match("^SavedVariables/") or rel:match("^Api/") or rel:match("^Objects/") or rel == "Data/Data.lua" or rel == "Data/LoadDiagnostics.lua" or rel == "Data/LoadState.lua" or rel:match("^DataAddons/")
+        if rel:match("^SavedVariables/") or rel:match("^Api/") or rel:match("^Objects/") or rel == "Data/Data.lua" or rel == "Data/LoadDiagnostics.lua" or rel == "Data/DataLoader.lua" or rel == "Data/LoadState.lua" or rel:match("^DataAddons/")
             or rel == "Slots.lua" or rel:match("^Features/[^/]+/Api%.lua$") then
             selected[#selected + 1] = rel
         end
@@ -346,10 +346,7 @@ function Context:RunPipeline(hooks)
 
     runStep("LoadTabs", "Api/TabDataApi.lua", KrowiAF.LoadTabs)
     runStep("CreateBuildVersions", "Api/BuildVersionDataApi.lua", KrowiAF.CreateBuildVersions)
-    for _, fn in ipairs({ "RegisterAchievementDataTasks", "RegisterCustomCriteriaDataTasks", "RegisterCategoryDataTasks", "RegisterEventDataTasks",
-        "RegisterTooltipDataTasks", "RegisterPetBattleLinkDataTasks", "RegisterTransmogSetDataTasks", "RegisterGuideDataTasks", "RegisterZoneDataTasks" }) do
-        if type(data[fn]) == "function" then runStep(fn, "Data/Data.lua", data[fn], data) end
-    end
+    runStep("QueueTasks", "Data/DataLoader.lua", self.addon.DataLoader.QueueTasks, "Login")
 
     local groups = data.TasksGroups or {}
     while #groups > 0 do

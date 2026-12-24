@@ -441,10 +441,7 @@ local function New(root, client, opts)
     -- drives Data.lua:LoadOnPlayerLogin, and the world map button the GUI load makes (a stub here)
     local data = addon.Data
     Step("CreateBuildVersions", function() KrowiAF.CreateBuildVersions() end)
-    for _, fn in ipairs({ "RegisterAchievementDataTasks", "RegisterCustomCriteriaDataTasks", "RegisterCategoryDataTasks", "RegisterEventDataTasks",
-        "RegisterTooltipDataTasks", "RegisterPetBattleLinkDataTasks", "RegisterTransmogSetDataTasks", "RegisterGuideDataTasks", "RegisterZoneDataTasks" }) do
-        if type(data[fn]) == "function" then Step(fn, function() data[fn](data) end) end
-    end
+    Step("DataLoader.QueueTasks", function() addon.DataLoader.QueueTasks("Login") end)
     local groups = data.TasksGroups or {}
     while #groups > 0 do
         local tasks = table.remove(groups)

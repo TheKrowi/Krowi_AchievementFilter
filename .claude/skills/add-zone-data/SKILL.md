@@ -24,7 +24,7 @@ zoneData:Zone(map, id)                                -- a single map or id need
 zoneData:Zone({147, 148, 149, 150, 151, 152}, { general }, { 10-player }, { 25-player })   -- WotLK raids (Ulduar); the general list may be nil
 ```
 
-- Each `Zone()` call is stored as a task. `data:RegisterZoneDataTasks` in `Data/Data.lua` queues every group at `PLAYER_LOGIN`, after the achievement data, so the ids resolve to achievement objects. There is no zone loader in `DataAddons/Loaders/`.
+- Each `Zone()` call is stored as a task. The data loader (`Data/DataLoader.lua`) queues every group at `PLAYER_LOGIN`, after the achievement data, so the ids resolve to achievement objects.
 - Repeated map ids merge into the same lists.
 - An id that no data file registers is dropped and reported to `addon.Data.LoadDiagnostics` (kind `UnregisteredAchievement`). The headless pipeline fails on it unless the other client registers it (a Retail-only id in a Shared file is by design).
 - The 10- and 25-player lists show only inside an instance at the matching difficulty (10 or 25 player, normal or heroic), or outside an instance when the caller asks for everything (`getAll` in `addon.GetAchievementsInZone`, which the World Map button passes). Otherwise only the general list shows.

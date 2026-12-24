@@ -361,6 +361,8 @@ tinsert(KrowiAF.AchievementData[k1][k2], 1, KrowiAF.AddAchievementData);
 
 …prepends the processor function at index 1 of each data chunk. Later, `Data.lua` calls `data:RegisterAchievementDataTasks()` which inserts the entire `v` (the chunk, now with its processor prepended) into `TasksGroups`. The `BuildCacheAsync` coroutine then iterates tasks, calling each sub-table as if it were a function table where `v[1]` is the function.
 
+**Rechecked 2026-12-24:** resolved in docs/work/2026-12-24-one-data-loader: `Data/DataLoader.lua` describes every kind of data once and replaces the loader files and the `Register*DataTasks` functions; `docs/architecture.md` (Data chunk execution) explains it.
+
 **No file documents this contract.** A new contributor reading any data file sees bare tables of IDs with no indication how they become function calls. The `ApiDocumentation.lua` shows the data format but says nothing about the loader mechanism. The `CONTRIBUTING.md` or a `docs/how-to/` file should explain the chunk execution model.
 
 ### 3. `Globals.lua` is a 800+ Line Grab-Bag ✅ FIXED (2026-09-19, see row 14)
