@@ -25,7 +25,7 @@ local function IsLoaded()
 
     local i = 1
     while i <= #versionComponents and i <= #referenceComponents do
-        local versionComponent = tonumber(versionComponents[i])
+        local versionComponent = tonumber(versionComponents[i]:match("^%d+")) or 0 -- a development build ends in "-<commit>"
         local referenceComponent = tonumber(referenceComponents[i])
 
         if versionComponent > referenceComponent then
@@ -36,6 +36,7 @@ local function IsLoaded()
 
         i = i + 1
     end
+    return true -- the stated minimum itself
 end
 
 local doSkin
