@@ -4,7 +4,7 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Files that change
 - `Tests/Menu.lua`, `Tests/Tooltip.lua`, `.claude/tools/headless/run-tests.lua`: the scenarios and their models.
 - `Features/RightClickMenu/TransmogSets.lua`, `Gui/AchievementTooltip/TransmogObjectives.lua`: the two texts.
-- `DataAddons/Retail/10_Dragonflight/TransmogSetData.lua`: the sets of 18557; the category snapshot with it.
+- `DataAddons/Retail/10_Dragonflight/TransmogSetData.lua`: the sets of 18557; the data snapshot with it.
 - `_Packaging/Changelog.md`: the line for players, under 108.2.
 
 ## Order of work
@@ -28,3 +28,5 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| `/code-review`: the `menu` suite would never get ready on Mists, as Ready waits for every scenario's `Id` and 40469 is a Retail achievement | `Tests/Menu.lua`: the scenario names its achievement in `SetText`, not `Id` | `Tests/Menu.lua`: the reason stands at `gameEnv.SetIds`; the in-game run on Mists, which `Get-AffectedSuites.ps1` asks for, catches a repeat |
+| Data check: the plan named the category snapshot, the data snapshot changed | this file | none: a slip of the pen |

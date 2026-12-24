@@ -48,8 +48,8 @@ local menu = addon.Tests.Menu
 --   and record what the click did: "link" when it printed the set's transmogset link, "journal" when it asked Blizzard's
 --   journal for the set, "betterwardrobe" when it asked BetterWardrobe's window, followed by " blizzard-frame-written"
 --   when something assigned a field of WardrobeCollectionFrame; "nothing" when it did none of these
--- SetText: build the Transmog Sets submenu of a stand-in achievement with these sets, or with the registered sets of the
---   achievement Id, and record what the entries of the usable ones show: "name", "name and description",
+-- SetText: build the Transmog Sets submenu of a stand-in achievement with these sets, or, given
+--   an achievement id, with its registered sets, and record what the entries of the usable ones show: "name", "name and description",
 --   "name and empty brackets" or the text itself; "error" when building raises
 -- Recorded / Target: "error" when building raises; otherwise an entry's "enabled" or "disabled", followed by
 --   " placeholder" when the game does not know the id and the text starts with the placeholder name
@@ -105,7 +105,7 @@ menu.Scenarios = {
     -- The texts of the Transmog Sets entries (docs/work/2026-12-25-transmog-set-no-description). The game gives the four
     -- sets of Never Bothered, Anyway (18557) no description: before the fix the menu raised "attempt to concatenate field
     -- 'description'" ("error", verified in game on Retail 12.1.7 on 2026-12-25), and an empty one gave empty brackets
-    {Name = "transmog-set-description", Id = 40469, SetText = true, -- I'm Bringing Nerub-ack
+    {Name = "transmog-set-description", SetText = 40469, -- I'm Bringing Nerub-ack
         Recorded = "name and description", Target = "name and description"},
     {Name = "transmog-set-no-description", SetText = {3055, 3056, 3057, 3058},
         Recorded = "name", Target = "name"},
@@ -598,7 +598,8 @@ function recordingBuilder:AddChildMenu(root, submenu)
     root.Submenu = submenu
 end
 
--- The sets of a SetText scenario: its own list, or the registered sets of its achievement
+-- The sets of a SetText scenario: its own list, or the registered sets of the achievement it names; that is
+-- no Id of the scenario, since Ready waits for every Id and Mists never registers a Retail achievement
 function gameEnv.SetIds(scenario)
     if not addon.Util.IsMainline then
         return nil, "only Retail has transmog set data"
@@ -606,9 +607,9 @@ function gameEnv.SetIds(scenario)
     if type(scenario.SetText) == "table" then
         return scenario.SetText
     end
-    local achievement = addon.Data.Achievements[scenario.Id]
+    local achievement = addon.Data.Achievements[scenario.SetText]
     if not achievement or not achievement.TransmogSetIds then
-        return nil, "achievement " .. scenario.Id .. " has no transmog set data"
+        return nil, "achievement " .. scenario.SetText .. " has no transmog set data"
     end
     return achievement.TransmogSetIds
 end
