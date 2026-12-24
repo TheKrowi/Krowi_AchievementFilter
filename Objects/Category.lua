@@ -65,8 +65,19 @@ function category:MergeAchievement(achievement)
     return achievement
 end
 
+-- Takes in the achievements of a small category below this one. MergedAchievements holds them in one list (the counts,
+-- "go to"), MergedCategories the categories they came from, in category order (the achievement list's headers)
+function category:MergeCategory(cat)
+    self.MergedCategories = self.MergedCategories or {}
+    tinsert(self.MergedCategories, cat)
+    for _, achievement in next, cat.Achievements do
+        self:MergeAchievement(achievement)
+    end
+end
+
 function category:UnMergeAchievements()
     self.MergedAchievements = nil
+    self.MergedCategories = nil
 end
 
 function category:AddAchievement(achievement)
@@ -188,11 +199,9 @@ function category:GetAchievementNumbers()
 			if self.Achievements then
 				if numOfAch < mergeSmallCategoriesThreshold then
 					if not self.Merged then
-						for _, achievement in next, self.Achievements do
-							self.Parent:MergeAchievement(achievement)
-						end
-						for _, achievement in next, self.MergedAchievements or {} do -- what smaller categories merged into this one
-							self.Parent:MergeAchievement(achievement)
+						self.Parent:MergeCategory(self)
+						for _, merged in next, self.MergedCategories or {} do -- the smaller ones merged into this one go along
+							self.Parent:MergeCategory(merged)
 						end
 						self.Merged = true
 					end

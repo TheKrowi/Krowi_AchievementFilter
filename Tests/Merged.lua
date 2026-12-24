@@ -19,24 +19,24 @@ local threshold = 3 -- a category with fewer shown achievements than this is mer
 
 merged.Scenarios = {
     -- the parent's own first, then each merged category in category order; the third child is too big to be merged
-    {Name = "groups", Recorded = "a b c d e", Target = "a b [First] c d [Second] e"},
-    {Name = "no-own", Recorded = "c d e", Target = "[First] c d [Second] e"},
+    {Name = "groups", Recorded = "a b [First] c d [Second] e", Target = "a b [First] c d [Second] e"},
+    {Name = "no-own", Recorded = "[First] c d [Second] e", Target = "[First] c d [Second] e"},
     -- by name: a = Delta, b = Alpha, c = Charlie, d = Bravo, e = Echo
-    {Name = "sorted", Recorded = "b d c a e", Target = "b a [First] d c [Second] e"},
-    {Name = "sorted-reverse", Recorded = "e a c d b", Target = "a b [First] c d [Second] e"},
-    {Name = "default-reverse", Recorded = "e d c b a", Target = "b a [First] d c [Second] e"},
+    {Name = "sorted", Recorded = "b a [First] d c [Second] e", Target = "b a [First] d c [Second] e"},
+    {Name = "sorted-reverse", Recorded = "a b [First] c d [Second] e", Target = "a b [First] c d [Second] e"},
+    {Name = "default-reverse", Recorded = "b a [First] d c [Second] e", Target = "b a [First] d c [Second] e"},
     -- First's achievements are filtered out
-    {Name = "empty-group", Recorded = "a b e", Target = "a b [Second] e"},
+    {Name = "empty-group", Recorded = "a b [Second] e", Target = "a b [Second] e"},
     {Name = "all-empty", Recorded = "none, text shown", Target = "none, text shown"},
     {Name = "unmerged", Recorded = "a b", Target = "a b"},
     {Name = "merge-off", Recorded = "a b", Target = "a b"},
     -- a merged category that took in one of its own: parent a, Middle b, Inner c, Last d
-    {Name = "nested-merge", Recorded = "a b c d", Target = "a [Middle] b [Inner] c [Last] d"},
+    {Name = "nested-merge", Recorded = "a [Middle] b [Inner] c [Last] d", Target = "a [Middle] b [Inner] c [Last] d"},
     {Name = "nested-counts", Recorded = "parent 4, merged 0/0/0", Target = "parent 4, merged 0/0/0"},
     -- where "go to" looks for Inner's achievement
     {Name = "nested-go-to", Recorded = "Parent", Target = "Parent"},
     -- the real categories: each list holds what the merge handed it, a header only above rows
-    {Name = "real-tree", Recorded = "same achievements yes, headers no", Target = "same achievements yes, headers yes"},
+    {Name = "real-tree", Recorded = "same achievements yes, headers yes", Target = "same achievements yes, headers yes"},
     -- the real window on a real category with merged ones
     {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
     {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},

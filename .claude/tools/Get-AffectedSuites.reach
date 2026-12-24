@@ -28,5 +28,7 @@ timeline Features/EventReminders/Menu/**              # a side button's menu ope
 timeline Features/EventReminders/SideButton/**        # the side button the menu step clicks
 timeline Features/EventReminders/SideButtonSystem.lua # the side buttons beside the window
 
+merged Gui/WindowFrames/AchievementsFrame/**          # window-headers, window-select, window-refresh on the real list
+
 memory -                                              # its game-only part is observations (bytes, the idle minute)
 events -                                              # its game-only part is live observations (the surge, the soup)

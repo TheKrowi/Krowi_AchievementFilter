@@ -63,6 +63,9 @@
 --         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
 --         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
 --         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state),
+--         merged (Objects/Category.lua's merge and the achievement list's rows,
+--         Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua, on a whole-addon load,
+--         docs/work/2026-12-24-merged-category-headers: the header above each merged category, sorting, filters, nesting),
 --         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
 --         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
 --         event scheduler, each on a client of its own)
@@ -2749,14 +2752,19 @@ suites.plugins = function(c)
             row.shown = true
             rows[n] = row
         end
+        rows[7] = env.CreateFrame("Frame", nil, list) -- a merged category's header: no achievement, Header or Shield
+        rows[7].IsHeader = true
+        rows[7].shown = true
         env.KrowiAF_SpecialFrame:RunScript("OnEvent", "ADDON_LOADED", "Blizzard_AchievementUI")
     end
     local function DrawList(picked)
         list:Show()
         for n, row in ipairs(rows) do
-            local id = n == 3 and picked.Id or 100 + n
-            row.Achievement = { Id = id }
-            row.Header:SetText("Achievement " .. id)
+            if not row.IsHeader then
+                local id = n == 3 and picked.Id or 100 + n
+                row.Achievement = { Id = id }
+                row.Header:SetText("Achievement " .. id)
+            end
         end
         list.ScrollBox:Update() -- the new data provider
         list.ScrollBox:Update() -- the scroll to the selected achievement

@@ -6,11 +6,27 @@ local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"
     self.DummyFrame = CreateFrame("Button", nil, self, template)
 
-	self.ScrollView = CreateScrollBoxListLinearView()
-	self.ScrollView:SetElementInitializer(template, function(button, achievement)
+	-- An element is an achievement, or the header of a merged category: a table with its HeaderText (GetListElements)
+	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
+	local function UpdateButton(button, achievement)
 		button:Update(achievement)
+	end
+	local function UpdateHeader(header, element)
+		header:Update(element.HeaderText)
+	end
+	self.ScrollView = CreateScrollBoxListLinearView()
+	self.ScrollView:SetElementFactory(function(factory, element)
+		if element.HeaderText then
+			factory(headerTemplate, UpdateHeader)
+		else
+			factory(template, UpdateButton)
+		end
 	end)
+	local headerHeight = self.ScrollView:GetTemplateExtent(headerTemplate)
 	self.ScrollView:SetElementExtentCalculator(function(_, achievement) -- This fires before setting the elements
+		if achievement.HeaderText then
+			return headerHeight
+		end
 		local selectedTab = addon.Gui.SelectedTab
 		local base = self.DummyFrame.CollapsedHeight
 		if selectedTab and SelectionBehaviorMixin.IsElementDataIntrusiveSelected(achievement) then
@@ -99,7 +115,7 @@ function KrowiAF_AchievementsFrameMixin:OnEvent(event)
 	end
 end
 
-local cachedCategory, cachedAchievements -- Caching this speeds up the scrolling of achievements when the selected category isn't changed
+local cachedCategory, cachedElements -- Caching this speeds up the scrolling of achievements when the selected category isn't changed
 
 -- A tab with no category selected: its categories not loaded yet, failed to load (Data/LoadState.lua, docs/work/337-
 -- handynotes-categories), or none selected. From OnShow and Update, so a tab switch while the window is open shows it
@@ -112,7 +128,7 @@ local function ShowNoCategoryText(self, selectedTab)
 	else
 		text = addon.L["No category selected"]
 	end
-	cachedCategory, cachedAchievements = nil, nil
+	cachedCategory, cachedElements = nil, nil
 	self.ScrollBox:SetDataProvider(CreateDataProvider())
 	self.Text:SetText(text)
 	self.Text:Show()
@@ -162,12 +178,11 @@ local function Validate(achievements, displayAchievements, defaultOrder, ignoreF
 	end
 end
 
-local function GetFilteredAchievements(category)
+local function GetFilteredAchievements(achievements, ignoreFilters)
 	local displayAchievements = {}
 	local defaultOrder = {}
 
-	Validate(category.Achievements, displayAchievements, defaultOrder, category.IgnoreFilters)
-	Validate(category.MergedAchievements, displayAchievements, defaultOrder, category.IgnoreFilters)
+	Validate(achievements, displayAchievements, defaultOrder, ignoreFilters)
 
 	if #displayAchievements == 0 then
 		return displayAchievements
@@ -176,10 +191,26 @@ local function GetFilteredAchievements(category)
 	return addon.Filters:Sort(displayAchievements, defaultOrder)
 end
 
-local function UpdateDataProvider(self, achievements, retainScrollPosition)
+-- The category's own achievements, then each category merged into it under a header with its name, all sorted within
+-- their group. The merged ones meet the filters as the category's own do, as its counts take them (Objects/Category.lua)
+local function GetListElements(category)
+	local elements = GetFilteredAchievements(category.Achievements, category.IgnoreFilters)
+	for _, merged in next, category.MergedCategories or {} do
+		local achievements = GetFilteredAchievements(merged.Achievements, category.IgnoreFilters)
+		if #achievements > 0 then
+			tinsert(elements, {HeaderText = merged.Name})
+			for _, achievement in ipairs(achievements) do
+				tinsert(elements, achievement)
+			end
+		end
+	end
+	return elements
+end
+
+local function UpdateDataProvider(self, elements, retainScrollPosition)
 	local newDataProvider = CreateDataProvider()
-	for _, achievement in next, achievements do
-		newDataProvider:Insert(achievement)
+	for _, element in ipairs(elements) do
+		newDataProvider:Insert(element)
 	end
 	self.ScrollBox:SetDataProvider(newDataProvider, retainScrollPosition)
 end
@@ -200,12 +231,12 @@ function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 	local updateAchievements = cachedCategory ~= selectedCategory or selectedCategory.HasFlexibleData
 	cachedCategory = selectedCategory
 	if updateAchievements then
-		cachedAchievements = GetFilteredAchievements(cachedCategory)
+		cachedElements = GetListElements(cachedCategory)
 	end
-	UpdateDataProvider(self, cachedAchievements, retainScrollPosition)
+	UpdateDataProvider(self, cachedElements, retainScrollPosition)
 
 	self.Text:Hide()
-	if cachedAchievements and #cachedAchievements == 0 then
+	if cachedElements and #cachedElements == 0 then
 		self.Text:SetText(addon.L["This category has no achievements"])
 		self.Text:Show()
 		return
@@ -252,7 +283,7 @@ end
 function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 	-- Clear the cache
 	cachedCategory = nil
-	cachedAchievements = nil
+	cachedElements = nil
 
 	-- Clear all selected achievements if they can not be shown anymore
 	local tabButton
