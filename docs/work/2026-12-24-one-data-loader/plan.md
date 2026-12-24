@@ -33,3 +33,47 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| `EventData` was described as Event Reminders' own, but the core's obtainable state reads the events; a later step that skips a feature's data would have broken tooltips | `Data/DataLoader.lua`, brief (*Owner*) | none: `kinds-described` cannot see who reads the data, the comment at the field names the reader |
+| Guides, comments and the zone snapshots' header still named `Data.lua` or a removed file | the files named; the two zone snapshots differ in that header line only | none |
+| The dump script was not in this plan | below | none |
+| Older than this change: `load-data.lua` alone reports no problem when nothing loads | not fixed: the snapshot checks and the `loader` and `options` suites fail on it | none |
+| Taint: nothing found, no frame, hook, event or Blizzard call is touched | - | none |
+
+## The dump of points 2 and 3
+Run with the kit's Lua as `dump.lua <checkout> <Retail|Classic> <plain|trace>` on each checkout; the outputs are compared with `cmp`.
+
+```lua
+local root, client, trace = ...
+local ce = assert(loadfile(root.."/.claude/tools/headless/client-env.lua"))()
+local ctx = ce.New(root, client)
+local out = {}
+local function p(...) out[#out+1] = table.concat({...}, " ") end
+ctx:LoadFiles{ParseError=function(r,e) p("PARSE",r,e) end, RuntimeError=function(r,e) p("RUNTIME",r,tostring(e.msg)) end}
+local K = ctx:KrowiAF()
+local fn = {}
+for k,v in pairs(K) do if type(v)=="function" then fn[v]="KrowiAF."..k end end
+for _,n in ipairs{"SetSource"} do fn[ctx.addon.Data.LoadDiagnostics[n]]=n end
+fn[ctx.addon.LoadState.TriggerOnCategoriesLoaded]="Trigger"
+local function ser(v, d)
+  local t=type(v)
+  if t=="function" then return fn[v] or "fn?" end
+  if t~="table" then return t..":"..tostring(v) end
+  if d>9 then return "deep" end
+  local s = {}
+  local ks = {}
+  for k in next, v do ks[#ks+1]=k end
+  table.sort(ks,function(a,b) return type(a)..tostring(a)<type(b)..tostring(b) end)
+  for _,k in ipairs(ks) do s[#s+1]=tostring(k).."="..ser(v[k],d+1) end
+  return "{"..table.concat(s,",").."}#"..#v
+end
+for _,r in ipairs{"AchievementData","CustomCriteriaData","EventData","TooltipData","PetBattleLinkData","TransmogSetData","GuideData","ZoneData"} do
+  for k,g in next,K[r] do p("PRE",r,tostring(k),ser(g,0)) end
+end
+if trace == "trace" then ctx.addon.Diagnostics.TraceEnabled=function() return true end ctx.addon.Diagnostics.Trace=function(m) p("TRACE",m) end end
+local n=0
+ctx:RunPipeline{StepError=function(l,_,e) p("STEPERR",l,tostring(e)) end,
+ BeforeGroup=function(t) n=n+1 p("GROUP",n,ser(t,0)) end, TaskError=function(_,e) p("TASKERR",tostring(e)) end}
+for _,e in ipairs(ctx.addon.Data.LoadDiagnostics.Entries) do p("DIAG",ser(e,0)) end
+p("TASKS",ctx.TasksRun)
+io.write(table.concat(out,"\n"))
+```

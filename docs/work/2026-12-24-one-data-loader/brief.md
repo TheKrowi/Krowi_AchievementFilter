@@ -22,7 +22,7 @@ None for Krowi. Decided by the session:
 - **References:** events refer to categories; categories and every other kind refer to achievements, whose objects their functions look up. Achievements refer to none.
 - **A wrong description** is a mistake in the addon's own list: it raises at login, before anything is queued. The `loader` suite, which the lint runs, catches it before that.
 - **When needed** is `Login` for all nine: today's moment. The loader takes the moment as its argument, so a later step can add one.
-- **Owner** is `Core`, or the name of the feature that alone reads the data: only the events, read by Event Reminders. It is a note for the later step and switches nothing: the events load with that feature off, as today. Transmog sets and guides are read by the core too, so they are `Core` until they become features.
+- **Owner** is `Core`, or the name of the feature that alone reads the data. It is a note for a later step and switches nothing. Today all nine are `Core`: the obtainable state and the tooltip read the events also with Event Reminders off, and the core reads transmog sets and guides until they become features.
 - **Achievements and categories keep their own way of making groups** (sorted by patch with the patch set first; one task per tab), as a function in their description.
 - **The public functions and tables stay** (`KrowiAF.AddEventData`, `KrowiAF.EventData` and the like): plugins use them. The removed functions are on the private `addon.Data`, which no other addon reaches.
 - **Tab data** is not part of the login load and has no loader today (its loader file is commented out): that file goes, nothing else about tabs changes.

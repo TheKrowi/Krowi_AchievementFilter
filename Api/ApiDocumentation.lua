@@ -94,7 +94,7 @@ keyedInjection:Register()
 
 -- V2 Achievement Data (current standard)
 -- Use KrowiAF.AchievementData with the Ach() fluent builder.
--- The table key starts with the patch as EE_PP_SS (here 3.0.2). Data/Data.lua derives the patch record that shows
+-- The table key starts with the patch as EE_PP_SS (here 3.0.2). Data/DataLoader.lua derives the patch record that shows
 -- the "Added in patch" info from the key, so the table never contains one.
 local Ach = KrowiAF.Ach
 KrowiAF.AchievementData["03_00_02_Example1"] = { -- Patch key [Required]

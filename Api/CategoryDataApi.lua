@@ -200,7 +200,7 @@ local function ParseOnce(categoryData)
     ParseCategory(categoryData)
 end
 
--- The category build runs in steps, each tab's tree a task of its own in the login load (Data/Data.lua), so a tree that
+-- The category build runs in steps, each tab's tree a task of its own in the login load (Data/DataLoader.lua), so a tree that
 -- fails costs only its own tab (docs/work/337-handynotes-categories). The trees keep their order, so the ids drawn for
 -- categories without one stay the same.
 KrowiAF.CategoryTreeOrder = { "Achievements", "Expansions", "Events", "PvP", "Specials" }

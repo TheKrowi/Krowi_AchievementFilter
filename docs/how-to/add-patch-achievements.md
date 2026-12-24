@@ -39,7 +39,7 @@ local faction = KrowiAF.Enum.Faction -- only needed if AutoFactionSplit or Facti
 
 ### Adding a new patch table
 
-Add a new table keyed by `"<major>_<minor>_<patch>"` (zero-padded two digits; a Shared file adds `_S`). `Data/Data.lua` derives the patch from the key, so the table holds only the entries:
+Add a new table keyed by `"<major>_<minor>_<patch>"` (zero-padded two digits; a Shared file adds `_S`). `Data/DataLoader.lua` derives the patch from the key, so the table holds only the entries:
 
 ```lua
 KrowiAF.AchievementData["11_01_00"] = {

@@ -6,7 +6,8 @@ local dataLoader = addon.DataLoader
 -- KrowiAF[Name], a table of groups by key; each group becomes a task group of the load (Data/TaskRunner.lua).
 -- - Name: the table's name on KrowiAF, and the source the load diagnostics give (Data/LoadDiagnostics.lua)
 -- - Title: the name in the debug trace
--- - Owner: "Core", or the one feature that reads the data; a note, nothing is left out while that feature is off
+-- - Owner: "Core", or the feature that alone reads the data; a note, nothing is left out while that feature is off. All are the
+--   core's so far: the obtainable state reads the events too (Data/TemporaryObtainable.lua)
 -- - RefersTo: the kinds whose objects this one looks up, which load first
 -- - Needed: the moment the data is needed. Login is the only one so far
 -- - AddEntry: the KrowiAF function that takes an entry its data file wrote as a bare table (PrepareEntries); a kind
@@ -50,7 +51,7 @@ dataLoader.Kinds = {
     {Name = "AchievementData", Title = "Achievement Data", Owner = "Core", RefersTo = {}, Needed = "Login", GetGroups = GetPatchGroups},
     {Name = "CustomCriteriaData", Title = "Custom Criteria Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddCustomCriteriaData"},
     {Name = "CategoryData", Title = "Category Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", GetGroups = GetCategoryGroups},
-    {Name = "EventData", Title = "Event Data", Owner = "EventReminders", RefersTo = {"CategoryData"}, Needed = "Login", AddEntry = "AddEventData"},
+    {Name = "EventData", Title = "Event Data", Owner = "Core", RefersTo = {"CategoryData"}, Needed = "Login", AddEntry = "AddEventData"},
     {Name = "TooltipData", Title = "Additional Tooltip Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTooltipData"},
     {Name = "PetBattleLinkData", Title = "Pet Battle Link Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddPetBattleLinkData"},
     {Name = "TransmogSetData", Title = "Transmog Set Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTransmogSetData"},

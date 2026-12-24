@@ -107,7 +107,7 @@ Nothing in `DataAddons/` is edited in this phase.
 
 ### 1.1 Snapshot generator
 
-Add `.claude/tools/headless/snapshot-categories.lua`, reusing the environment from `load-data.lua`. The headless runner already builds the category tree — it drives `RegisterCategoryDataTasks` and runs the task groups — so no new machinery is needed.
+Add `.claude/tools/headless/snapshot-categories.lua`, reusing the environment from `load-data.lua`. The headless runner already builds the category tree — it drives the data loader (`Data/DataLoader.lua`) and runs the task groups — so no new machinery is needed.
 
 The name stubs are deterministic and encode the id, which is exactly what a snapshot wants:
 

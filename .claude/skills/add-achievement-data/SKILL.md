@@ -263,7 +263,7 @@ C) Specify custom patch version (e.g., 11.3.0)
 
 ### Step 4: Output the Patch Table
 - If appending to an existing patch: just append the entries.
-- If creating a new patch: insert a new patch table. `Data/Data.lua` derives the patch record from the key, so the table holds only the entries; never write a `{KrowiAF.SetAchievementPatch, ...}` line. A Shared file adds the `_S` suffix to the key (`"11_02_05_S"`).
+- If creating a new patch: insert a new patch table. `Data/DataLoader.lua` derives the patch record from the key, so the table holds only the entries; never write a `{KrowiAF.SetAchievementPatch, ...}` line. A Shared file adds the `_S` suffix to the key (`"11_02_05_S"`).
   ```lua
   KrowiAF.AchievementData["11_02_05"] = {
   	-- new achievement entries...

@@ -2,7 +2,7 @@
 -- Shared headless client environment.
 --
 -- Builds one sandboxed Lua 5.1 global environment per client family with the WoW globals the addon
--- touches at load time stubbed, loads every Api/, Objects/, Data/LoadState.lua, Data/Data.lua and DataAddons/ file, Slots.lua and each
+-- touches at load time stubbed, loads every Api/, Objects/, Data/LoadState.lua, Data/Data.lua, Data/DataLoader.lua and DataAddons/ file, Slots.lua and each
 -- feature's Features/<Name>/Api.lua (with a stand-in registry that counts every feature as started) in
 -- the order the .toc and the nested Files.xml manifests give, and drives the real task groups the
 -- way Data.lua:LoadOnPlayerLogin does.

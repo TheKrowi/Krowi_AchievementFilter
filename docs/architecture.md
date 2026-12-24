@@ -97,8 +97,9 @@ Runtime data management.
 | File or folder | Role |
 |---|---|
 | `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner |
-| `Data.lua` | the central registry; registers the data chunks as task groups |
+| `Data.lua` | the central registry; runs the login load |
 | `LoadDiagnostics.lua` | `addon.Data.LoadDiagnostics`, the collector every drop site in the data API reports to; each task group starts with a `SetSource` task so a report names its data file, and the summary prints in debug mode after login |
+| `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |
 | `AchievementCache.lua` | `addon.BuildCacheAsync`, the coroutine that walks every achievement id after the data load, plus `ResetCache` and `OnAchievementEarned` |
 | `TemporaryObtainable.lua` | resolves an achievement's temporary-obtainable records to Past/Current/Future |
 | `EventData.lua` | the calendar cache, each event's next occurrence and the realm's UTC offset, which the achievement tooltip and Event reminders read |

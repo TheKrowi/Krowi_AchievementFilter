@@ -19,7 +19,7 @@ Data work runs under the data skills (`add-achievement-data`, `add-category-data
 
 ## Formats
 - All first-party data, achievement and category data alike, is V2: the fluent `Ach()` builder (`Api/AchievementDataBuilder.lua`) on every expansion and both clients, including new patches added to old expansion files, and the category builder (`Api/CategoryDataBuilder.lua`). The V1 positional parser in `Api/CategoryDataApi.lua` remains only for plugins and must not be removed, because it is the documented plugin entry point (`Api/ApiDocumentation.lua`).
-- An achievement patch table is keyed `EE_PP_SS` (expansion, major, minor; Shared files add the suffix `_S`). The patch record is derived from the key by `Data/Data.lua`; do not write it. A data file adds `local _, addon = ...` only if it uses `addon`.
+- An achievement patch table is keyed `EE_PP_SS` (expansion, major, minor; Shared files add the suffix `_S`). The patch record is derived from the key by `Data/DataLoader.lua`; do not write it. A data file adds `local _, addon = ...` only if it uses `addon`.
 - Categories: `:Merge()` is always written out; the only implicit merges are the zone sub-containers and the 13 profession helpers, and `:Named` never merges. `:WithId(n)` ids are the plugin contract (`KrowiAF.NewInjection(971)`) and never change; without one a category draws an auto-allocated id, a parse position that must not be relied on or persisted. `:Key("Name")` gives a category a stable string handle for `KrowiAF.NewInjection`, preferred for anything new that another file must attach to.
 
 ## After a data change
