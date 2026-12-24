@@ -1,0 +1,668 @@
+local addonName, addon = ...
+addon.Tests.Merged = {}
+local merged = addon.Tests.Merged
+
+-- What the achievement list shows of a category that small categories were merged into
+-- (docs/work/2026-12-24-merged-category-headers): Objects/Category.lua's GetAchievementNumbers merges them, and
+-- Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua puts each under a header with its name.
+-- Fake categories and achievements, counted by the real GetAchievementNumbers and listed by the real
+-- KrowiAF_AchievementsFrameMixin.Update on a stand-in for the frame that keeps the data provider it is given. The
+-- addon's own lookups (filters, settings, the game's achievement info) are swapped for a step and put back.
+-- Labels: the rows in order, a fake by its letter and a header as [its name]; "none" for an empty list. The counts
+-- scenario gives the parent's, then the merged categories' own.
+-- The same scenarios run in game (/kaftest merged) and headlessly (.claude/tools/headless/run-tests.lua) on the
+-- whole-addon load of options-env.lua. The window-* steps are game only: the real window on a real merged category.
+-- Before the headers (headless on both clients, 2026-12-24) every list was flat: groups gave "a b c d e".
+
+local fakeBaseId = 999999400
+local threshold = 3 -- a category with fewer shown achievements than this is merged
+
+merged.Scenarios = {
+    -- the parent's own first, then each merged category in category order; the third child is too big to be merged
+    {Name = "groups", Recorded = "a b c d e", Target = "a b [First] c d [Second] e"},
+    {Name = "no-own", Recorded = "c d e", Target = "[First] c d [Second] e"},
+    -- by name: a = Delta, b = Alpha, c = Charlie, d = Bravo, e = Echo
+    {Name = "sorted", Recorded = "b d c a e", Target = "b a [First] d c [Second] e"},
+    {Name = "sorted-reverse", Recorded = "e a c d b", Target = "a b [First] c d [Second] e"},
+    {Name = "default-reverse", Recorded = "e d c b a", Target = "b a [First] d c [Second] e"},
+    -- First's achievements are filtered out
+    {Name = "empty-group", Recorded = "a b e", Target = "a b [Second] e"},
+    {Name = "all-empty", Recorded = "none, text shown", Target = "none, text shown"},
+    {Name = "unmerged", Recorded = "a b", Target = "a b"},
+    {Name = "merge-off", Recorded = "a b", Target = "a b"},
+    -- a merged category that took in one of its own: parent a, Middle b, Inner c, Last d
+    {Name = "nested-merge", Recorded = "a b d", Target = "a [Middle] b [Inner] c [Last] d"},
+    {Name = "nested-counts", Recorded = "parent 3, merged 0/0/0", Target = "parent 4, merged 0/0/0"},
+    -- where "go to" looks for Inner's achievement
+    {Name = "nested-go-to", Recorded = "Middle", Target = "Parent"},
+    -- the real categories: each list holds what the merge handed it, a header only above rows
+    {Name = "real-tree", Recorded = "same achievements yes, headers no", Target = "same achievements yes, headers yes"},
+    -- the real window on a real category with merged ones
+    {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
+    {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},
+    {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"}
+}
+
+local steps = {}
+
+-- [[ Fakes ]] --
+
+local names = {a = "Delta", b = "Alpha", c = "Charlie", d = "Bravo", e = "Echo", f = "Foxtrot", g = "Golf", h = "Hotel"}
+local fakes -- by letter, made anew for each step
+local fakeOfId
+
+local function Fakes(letters)
+    local list = {}
+    for letter in letters:gmatch("%a") do
+        local fake = addon.Objects.Achievement:New(fakeBaseId + letter:byte())
+        fake.Letter = letter
+        fakes[letter] = fake
+        fakeOfId[fake.Id] = fake
+        tinsert(list, fake)
+    end
+    return list
+end
+
+-- A category named name with the fakes of letters ("" for none), under parent when given
+local function Category(name, letters, parent, canMerge)
+    local category = addon.Objects.Category:New(nil, name, canMerge)
+    if parent then
+        parent:AddCategory(category)
+    end
+    for _, fake in next, Fakes(letters) do
+        category:AddAchievement(fake)
+    end
+    return category
+end
+
+-- Runs call() with each field of the swaps ({Object, Field, Value}) set, and puts them back, also when it raises
+local function WithValues(swaps, call)
+    local before = {}
+    for index, swap in ipairs(swaps) do
+        before[index] = rawget(swap.Object, swap.Field)
+        swap.Object[swap.Field] = swap.Value
+    end
+    local ok, result = pcall(call)
+    for index = #swaps, 1, -1 do
+        swaps[index].Object[swaps[index].Field] = before[index]
+    end
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
+-- Runs call() on fakes: hidden are the letters the filters reject; options: Criteria, Reverse, MergeOff
+local function WithFakes(options, call)
+    options = options or {}
+    fakes, fakeOfId = {}, {}
+    local filters, settings = addon.Filters, addon.Settings
+    local getInfo, getName, get, getObject = addon.GetAchievementInfo, addon.GetAchievmentName, settings.Get, settings.GetObject
+    local current = {SortBy = {Criteria = options.Criteria or "Default", ReverseSort = options.Reverse or false}}
+    local filterSettings = {MergeSmallCategories = not options.MergeOff}
+    return WithValues({
+        {Object = filters, Field = "GetFilters", Value = function() return current end},
+        {Object = filters, Field = "Validate", Value = function(_, achievement)
+            return (options.Hidden or ""):find(achievement.Letter, 1, true) and -1 or 1, false
+        end},
+        {Object = settings, Field = "Get", Value = function(key, ...)
+            if key == "categories.mergeSmallThreshold" then
+                return threshold
+            end
+            return get(key, ...)
+        end},
+        {Object = settings, Field = "GetObject", Value = function(key, ...)
+            return key == "filters" and filterSettings or getObject(key, ...)
+        end},
+        {Object = addon, Field = "GetAchievementInfo", Value = function(id, ...)
+            if fakeOfId[id] then
+                return id, names[fakeOfId[id].Letter], 10, false, nil, nil, nil, "", 0, 134400, "", false, false, "", false, true
+            end
+            return getInfo(id, ...)
+        end},
+        {Object = addon, Field = "GetAchievmentName", Value = function(id, ...)
+            return fakeOfId[id] and names[fakeOfId[id].Letter] or getName(id, ...)
+        end}
+    }, call)
+end
+
+-- [[ The list ]] --
+
+-- The elements the real list gets for the category, and the text it shows instead of rows. selectedTab: the tab the
+-- list takes the category from, by default a bare one
+local function ListElements(category, selectedTab)
+    local elements, shownText = {}, nil
+    local text
+    local frame = {
+        ScrollBox = {SetDataProvider = function(_, dataProvider)
+            dataProvider:ForEach(function(element) tinsert(elements, element) end)
+        end},
+        Text = {
+            Hide = function() shownText = nil end,
+            Show = function() shownText = text end,
+            SetText = function(_, value) text = value end
+        }
+    }
+    return WithValues({{Object = addon.Gui, Field = "SelectedTab", Value = selectedTab or {SelectedCategory = category}}}, function()
+        KrowiAF_AchievementsFrameMixin.Update(frame)
+        return {Elements = elements, Text = shownText}
+    end)
+end
+
+local function RowsLabel(category)
+    local list = ListElements(category)
+    local labels = {}
+    for _, element in ipairs(list.Elements) do
+        tinsert(labels, element.HeaderText and "[" .. element.HeaderText .. "]" or element.Letter)
+    end
+    return (#labels > 0 and table.concat(labels, " ") or "none") .. (list.Text and ", text shown" or "")
+end
+
+-- Parent with own (letters), then First with c and d, Big with f, g and h, which is not merged, and Second with e
+local function Tree(own)
+    local parent = Category("Parent", own)
+    Category("First", "cd", parent, true)
+    Category("Big", "fgh", parent, true)
+    Category("Second", "e", parent, true)
+    parent:GetAchievementNumbers()
+    return parent
+end
+
+local function TreeStep(own, options)
+    return function()
+        return WithFakes(options, function()
+            return RowsLabel(Tree(own))
+        end)
+    end
+end
+
+steps["groups"] = TreeStep("ab")
+steps["no-own"] = TreeStep("")
+steps["sorted"] = TreeStep("ab", {Criteria = "Name"})
+steps["sorted-reverse"] = TreeStep("ab", {Criteria = "Name", Reverse = true})
+steps["default-reverse"] = TreeStep("ab", {Reverse = true})
+steps["empty-group"] = TreeStep("ab", {Hidden = "cd"})
+steps["all-empty"] = TreeStep("ab", {Hidden = "abcdefgh"})
+steps["merge-off"] = TreeStep("ab", {MergeOff = true})
+
+steps["unmerged"] = function()
+    return WithFakes(nil, function()
+        local parent = Category("Parent", "ab")
+        Category("First", "cd", parent)
+        parent:GetAchievementNumbers()
+        return RowsLabel(parent)
+    end)
+end
+
+-- Inner merges into Middle, which is still small and merges into Parent
+local function NestedTree()
+    local parent = Category("Parent", "a")
+    local middle = Category("Middle", "b", parent, true)
+    local inner = Category("Inner", "c", middle, true)
+    local last = Category("Last", "d", parent, true)
+    parent:GetAchievementNumbers()
+    return parent, middle, inner, last
+end
+
+steps["nested-merge"] = function()
+    return WithFakes(nil, function()
+        return RowsLabel((NestedTree()))
+    end)
+end
+
+steps["nested-counts"] = function()
+    return WithFakes(nil, function()
+        local parent, middle, inner, last = NestedTree()
+        return ("parent %d, merged %d/%d/%d"):format(parent.NumOfAch, middle.NumOfAch, inner.NumOfAch, last.NumOfAch)
+    end)
+end
+
+steps["nested-go-to"] = function()
+    return WithFakes(nil, function()
+        NestedTree()
+        return fakes.c:GetMergedCategory().Name
+    end)
+end
+
+-- [[ Real categories ]] --
+
+local realLists = 40 -- as many merged categories as real-tree lists, so no script in game runs too long
+
+-- Each category of the tab that others were merged into, in tree order
+local function MergedInto(tabName)
+    local list = {}
+    local function Walk(category)
+        if category.MergedAchievements and not category.Merged then
+            tinsert(list, category)
+        end
+        for _, child in next, category.Children or {} do
+            Walk(child)
+        end
+    end
+    for _, category in next, addon.Tabs[tabName].Categories do
+        Walk(category)
+    end
+    return list
+end
+
+-- Whether the elements hold exactly the category's own and merged achievements the filters show, each as often
+local function SameAchievements(category, elements, filters)
+    local left, wrong = {}, 0
+    for _, key in next, {"Achievements", "MergedAchievements"} do
+        for _, achievement in next, category[key] or {} do
+            if addon.Filters.Validate(filters, achievement, category.IgnoreFilters) > 0 then
+                left[achievement] = (left[achievement] or 0) + 1
+            end
+        end
+    end
+    for _, element in ipairs(elements) do
+        if not element.HeaderText then
+            left[element] = (left[element] or 0) - 1
+        end
+    end
+    for _, count in next, left do
+        if count ~= 0 then
+            wrong = wrong + 1
+        end
+    end
+    return wrong == 0
+end
+
+-- Whether every header names a category under this one and has a row right after it, and there is at least one when a
+-- merged achievement shows
+local function HeadersFit(category, elements)
+    local rows, headers = 0, 0
+    for index, element in ipairs(elements) do
+        if element.HeaderText then
+            headers = headers + 1
+            local following = elements[index + 1]
+            if not following or following.HeaderText then
+                return false
+            end
+        else
+            rows = rows + 1
+        end
+    end
+    return headers > 0 or rows <= #(category.Achievements or {})
+end
+
+steps["real-tree"] = function(env, observations)
+    local filters = addon.Tabs.Expansions.Filters
+    local filterSettings = addon.Settings.GetObject("filters")
+    local mergeBefore = filterSettings.MergeSmallCategories
+    local tab = {Filters = filters}
+    filterSettings.MergeSmallCategories = true
+    local ok, result = pcall(WithValues, {{Object = addon.Gui, Field = "SelectedTab", Value = tab}}, function()
+        for _, category in next, addon.Tabs.Expansions.Categories do
+            if not category.HasFlexibleData then
+                tab.SelectedCategory = category
+                category:GetAchievementNumbers()
+            end
+        end
+        local same, fit, lists, headers = true, true, 0, 0
+        for _, category in ipairs(MergedInto("Expansions")) do
+            if lists == realLists then
+                break
+            end
+            lists = lists + 1
+            tab.SelectedCategory = category
+            local elements = ListElements(category, tab).Elements
+            same = same and SameAchievements(category, elements, filters)
+            fit = fit and HeadersFit(category, elements)
+            for _, element in ipairs(elements) do
+                headers = headers + (element.HeaderText and 1 or 0)
+            end
+        end
+        tinsert(observations, ("real-tree: %d lists with merged categories, %d headers"):format(lists, headers))
+        if lists == 0 then
+            return {nil, "no category of the Expansions tab has merged ones"}
+        end
+        return {("same achievements %s, headers %s"):format(same and "yes" or "no", fit and "yes" or "no")}
+    end)
+    filterSettings.MergeSmallCategories = mergeBefore
+    for _, category in next, addon.Tabs.Expansions.Categories do
+        category.CountsDirty = true -- recounted with the player's own setting at the next draw
+    end
+    if not ok then
+        error(result, 0)
+    end
+    return result[1], result[2]
+end
+
+-- [[ Run ]] --
+
+-- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line, GameOnly
+local function MakeResult(scenario, ok, got, skipped)
+    if not ok then
+        got = "error " .. tostring(got)
+    end
+    local status, targetMet, tail
+    if got == nil then
+        status, tail = "SKIP", skipped
+    else
+        status = got == scenario.Recorded and "PASS" or "FAIL"
+        targetMet = got == scenario.Target
+        tail = ("got=[%s] target=[%s] %s"):format(got, scenario.Target, targetMet and "met" or "open")
+    end
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
+        Got = got,
+        Line = ("merged/%s: %s recorded=[%s] %s"):format(scenario.Name, status, scenario.Recorded, tostring(tail))
+    }
+end
+
+-- The scenarios that need no window, in one go
+function merged.Run(env, observations)
+    local results = {}
+    for _, scenario in ipairs(merged.Scenarios) do
+        if not scenario.GameOnly then
+            tinsert(results, MakeResult(scenario, pcall(steps[scenario.Name], env, observations)))
+        end
+    end
+    return results
+end
+
+
+-- [[ In-game environment: the real window ]] --
+
+local settle = 0.5 -- a draw -> its check; the list queues a full update for the next frame when a row changes size
+local live -- the window run: Category (the real one it uses), Achievement (one below a header), and what to put back
+local banner
+
+local function List()
+    return KrowiAF_AchievementsFrame
+end
+
+-- The list's rows and headers, in order
+local function Shown()
+    local elements = {}
+    List().ScrollBox:GetDataProvider():ForEach(function(element) tinsert(elements, element) end)
+    return elements
+end
+
+local function CountHeaders(elements)
+    local headers = 0
+    for _, element in ipairs(elements) do
+        headers = headers + (element.HeaderText and 1 or 0)
+    end
+    return headers
+end
+
+-- The frames in view from top to bottom, each with the element it shows
+local function FramesInView()
+    local frames = {}
+    for _, frame in ipairs(List().ScrollView:GetFrames()) do
+        if frame:IsVisible() then
+            tinsert(frames, frame)
+        end
+    end
+    sort(frames, function(a, b) return a:GetTop() > b:GetTop() end)
+    return frames
+end
+
+-- The first Expansions category with own achievements, at least two headers and an achievement the filters show below
+-- the second; falls back to one without own achievements
+local function PickCategory()
+    local filters = addon.Tabs.Expansions.Filters
+    local fallback
+    for _, category in ipairs(MergedInto("Expansions")) do
+        local elements = ListElements(category, {SelectedCategory = category, Filters = filters}).Elements
+        if CountHeaders(elements) >= 2 then
+            local headers, achievement = 0, nil
+            for _, element in ipairs(elements) do
+                if element.HeaderText then
+                    headers = headers + 1
+                elseif headers >= 2 and not achievement and element.Category and element.Category:GetMergedCategory() == category
+                    and addon.Filters.GetHighestAchievementWhenCollapseSeries(filters, element) == element then
+                    achievement = element
+                end
+            end
+            if achievement and not elements[1].HeaderText then
+                return category, achievement
+            elseif achievement and not fallback then
+                fallback = {category, achievement}
+            end
+        end
+    end
+    if fallback then
+        return unpack(fallback)
+    end
+end
+
+local windowSteps = {}
+
+windowSteps["window-headers"] = {
+    Act = function()
+        KrowiAF_SelectCategory(live.Category)
+        List():ClearFullSelection()
+        List():ForceUpdate()
+        List().ScrollBox:ScrollToBegin(ScrollBoxConstants.NoScrollInterpolation)
+        -- the first header in view, whatever the parent's own achievements take
+        for _, element in ipairs(Shown()) do
+            if element.HeaderText then
+                List().ScrollBox:ScrollToElementData(element, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+                break
+            end
+        end
+    end,
+    Check = function(observations)
+        local headers, noMouse, noOverlap = 0, true, true
+        local above
+        for _, frame in ipairs(FramesInView()) do
+            local element = frame:GetElementData()
+            if element.HeaderText then
+                if frame.Text:GetText() == element.HeaderText and frame.Text:IsVisible() then
+                    headers = headers + 1
+                end
+                noMouse = noMouse and not frame:IsMouseEnabled()
+            end
+            if above and above:GetBottom() < frame:GetTop() - 1 then
+                noOverlap = false
+            end
+            above = frame
+        end
+        tinsert(observations, ("window-headers: %s, %d headers in view of %d, %s rows"):format(live.Category:GetPath(), headers,
+            CountHeaders(Shown()), addon.Settings.Get("achievements.compact") and "compact" or "normal"))
+        return ("%s, %s, %s"):format(headers > 0 and "headers shown" or "no header shown", noMouse and "no mouse" or "mouse",
+            noOverlap and "no overlap" or "overlap")
+    end
+}
+
+local function SelectedLabel()
+    local selected = List().SelectionBehavior:GetSelectedElementData()
+    local frame = List().ScrollBox:FindFrame(live.Achievement)
+    return #selected == 1 and selected[1] == live.Achievement and addon.Gui.SelectedTab.SelectedAchievement == live.Achievement,
+        frame ~= nil and frame:IsVisible() and frame.Achievement == live.Achievement
+end
+
+windowSteps["window-select"] = {
+    Act = function()
+        KrowiAF_SelectAchievementFromID(live.Achievement.Id) -- "go to", as the search and the menus do
+    end,
+    Check = function(observations)
+        local selected, inView = SelectedLabel()
+        local headerSelected = false
+        for _, element in ipairs(Shown()) do
+            headerSelected = headerSelected or (element.HeaderText ~= nil and element.selected ~= nil and element.selected ~= false)
+        end
+        tinsert(observations, ("window-select: achievement %d below a header of %s"):format(live.Achievement.Id, live.Category.Name))
+        return ("%s, %s, %s"):format(selected and "achievement selected" or "achievement not selected", inView and "in view" or "not in view",
+            headerSelected and "header selected" or "no header selected")
+    end
+}
+
+windowSteps["window-refresh"] = {
+    Act = function()
+        live.Before = Shown()
+        List():ForceUpdate()
+    end,
+    Check = function()
+        local selected, inView = SelectedLabel()
+        local after = Shown()
+        local same = #after == #live.Before
+        for index, element in ipairs(after) do
+            local before = live.Before[index]
+            same = same and before ~= nil and (element == before or (element.HeaderText ~= nil and element.HeaderText == before.HeaderText))
+        end
+        return ("%s, %s, %s"):format(selected and "still selected" or "not selected", inView and "in view" or "not in view",
+            same and "same rows" or "other rows")
+    end
+}
+
+local function SetBanner(text)
+    if not banner then
+        banner = CreateFrame("Frame", nil, UIParent)
+        banner:SetFrameStrata("DIALOG")
+        banner:SetSize(620, 26)
+        banner:SetPoint("TOP", 0, -40)
+        local background = banner:CreateTexture(nil, "BACKGROUND")
+        background:SetAllPoints()
+        background:SetColorTexture(0, 0, 0, 0.85)
+        banner.Text = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        banner.Text:SetPoint("CENTER")
+    end
+    banner.Text:SetText(text)
+    banner:Show()
+end
+
+-- This addon's Lua errors in this session, also from before the run, as BugGrabber caught them
+local function CheckErrors(observations, results)
+    local function Add(status, text)
+        tinsert(results, {Name = "lua-errors", Status = status, GameOnly = true, Line = "merged/lua-errors: " .. status .. " " .. text})
+    end
+    if not (BugGrabber and type(BugGrabber.GetDB) == "function" and type(BugGrabber.GetSessionId) == "function") then
+        tinsert(observations, "no BugGrabber, so Lua errors are not checked")
+        return
+    end
+    local session = BugGrabber:GetSessionId()
+    local found = 0
+    for _, err in ipairs(BugGrabber:GetDB()) do
+        if err.session == session and ((type(err.message) == "string" and err.message:find(addonName, 1, true))
+            or (type(err.stack) == "string" and err.stack:find(addonName, 1, true))) then
+            found = found + 1
+            Add("FAIL", ("Lua error x%d: %s"):format(err.counter or 1, tostring(err.message):sub(1, 300)))
+        end
+    end
+    if found == 0 then
+        Add("PASS", "no Lua error from this addon this session (BugGrabber)")
+    end
+end
+
+-- The merge setting, the tab's selection and the window as they were, and every top-level category recounted
+local function RestoreWindow()
+    addon.Settings.GetObject("filters").MergeSmallCategories = live.Merge
+    local button = live.Button
+    KrowiAF_CategoriesFrame:Update(true)
+    if live.SelectedCategory then
+        KrowiAF_SelectCategory(live.SelectedCategory)
+    end
+    List():ClearFullSelection()
+    button.SelectedAchievement = live.SelectedAchievement
+    if not live.WasShown then
+        AchievementFrame:Hide()
+    end
+end
+
+-- Sets the window up on a real category; nil, or why it could not
+local function SetupWindow()
+    if not KrowiAF_AchievementsFrame then
+        AchievementFrame_LoadUI()
+    end
+    local tabs = addon.Gui.Tabs[addonName]
+    local button = tabs and tabs.Expansions
+    if not (KrowiAF_AchievementsFrame and button and button:IsShown()) then
+        return "the Expansions tab is hidden (Options > Layout > Tabs)"
+    end
+    local filterSettings = addon.Settings.GetObject("filters")
+    live = {
+        Button = button,
+        Merge = filterSettings.MergeSmallCategories,
+        SelectedCategory = button.SelectedCategory,
+        SelectedAchievement = button.SelectedAchievement,
+        WasShown = AchievementFrame:IsShown()
+    }
+    filterSettings.MergeSmallCategories = true
+    KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true)
+    KrowiAF_CategoriesFrame:Update(true)
+    live.Category, live.Achievement = PickCategory()
+    if not live.Category then
+        return "no category of the Expansions tab shows two headers with the filters in use"
+    end
+end
+
+-- The window steps one after the other: act, wait, check, a screenshot with the step named in a banner
+local function RunWindow(results, observations, done)
+    local ok, problem = pcall(SetupWindow)
+    local reason = not ok and "error " .. tostring(problem) or problem
+    local index = 0
+    local Next
+    local function Finish()
+        if banner then
+            banner:Hide()
+        end
+        if live then
+            local restored, err = pcall(RestoreWindow)
+            if not restored then
+                tinsert(results, {Name = "restore", Status = "FAIL", GameOnly = true, Line = "merged/restore: FAIL " .. tostring(err)})
+            end
+            live = nil
+        end
+        CheckErrors(observations, results)
+        done(results, observations)
+    end
+    Next = function()
+        index = index + 1
+        local scenario = merged.Scenarios[index]
+        if not scenario then
+            Finish()
+            return
+        end
+        local step = windowSteps[scenario.Name]
+        if not step then
+            Next()
+            return
+        end
+        if reason then
+            tinsert(results, MakeResult(scenario, ok, ok and nil or problem, reason))
+            Next()
+            return
+        end
+        SetBanner("merged/" .. scenario.Name)
+        local acted, err = pcall(step.Act)
+        C_Timer.After(settle, function()
+            local result
+            if acted then
+                result = MakeResult(scenario, pcall(step.Check, observations))
+            else
+                result = MakeResult(scenario, false, err)
+            end
+            tinsert(results, result)
+            result.Screenshot = {Time = date("%Y-%m-%d %H:%M:%S")}
+            Screenshot()
+            C_Timer.After(1, Next)
+        end)
+    end
+    Next()
+end
+
+addon.Tests.Ready.merged = function()
+    if not addon.LoadState.IsCacheBuilt() then
+        return false, "the data load has not finished"
+    end
+    return true
+end
+
+addon.Tests.Async.merged = true
+addon.Tests.Suites.merged = function(done)
+    local observations = {}
+    if not KrowiAF_AchievementsFrame then
+        AchievementFrame_LoadUI()
+    end
+    local results = merged.Run({InGame = true}, observations)
+    C_Timer.After(0, function()
+        RunWindow(results, observations, done)
+    end)
+end

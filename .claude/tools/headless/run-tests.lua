@@ -2274,6 +2274,42 @@ suites.filters = function(c)
     return results, "Tests/Filters.lua", {}
 end
 
+-- The headers over merged small categories in the achievement list (docs/work/2026-12-24-merged-category-headers): a
+-- whole-addon load of its own (options-env.lua New) with the real Objects/Category.lua and AchievementsFrameMixin.lua;
+-- the data provider is modelled and every real id is an achievement nobody earned. A load error is a FAIL line of its own.
+suites.merged = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local ctx = optionsEnv.New(root, c.client)
+    local env, addon = ctx.env, ctx.addon
+    local results = {}
+    for _, err in ipairs(ctx.Errors) do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "merged/load: FAIL " .. err }
+    end
+    env.GetAchievementInfo = function(id)
+        if addon.Data.Achievements[id] then
+            return id, "Achievement " .. id, 10, false, nil, nil, nil, "", 0, 134400, "", false, false, "", false
+        end
+    end
+    env.GetPreviousAchievement = function() return nil end
+    env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end
+    -- no seasons or calendar in the model: real-tree's lists do not depend on what can be earned now
+    addon.Data.TemporaryObtainable.GetObtainableState = function() return nil end
+    env.CreateDataProvider = function()
+        local provider = { elements = {} }
+        function provider:Insert(element) table.insert(self.elements, element) end
+        function provider:ForEach(func) for _, element in ipairs(self.elements) do func(element) end end
+        return provider
+    end
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Merged.lua"), "@Tests/Merged.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local observations = {}
+    for _, result in ipairs(addon.Tests.Merged.Run({}, observations)) do results[#results + 1] = result end
+    return results, "Tests/Merged.lua", observations
+end
+
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
 -- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
 -- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load
