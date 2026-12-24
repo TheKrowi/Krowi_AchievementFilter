@@ -85,6 +85,15 @@ KrowiAF.TransmogSetData.Dragonflight = {
             2915, 2916, 2935, 2936, 2917, 2918, -- Obsidian Gladiator's Silk Armor (Gladiator, Elite)
         }
     },
+    { -- Never Bothered, Anyway
+        18557,
+        {
+            3058, -- Icebane Plate
+            3057, -- Icy Scale Mail
+            3056, -- Polar Leather
+            3055, -- Glacial Cloth
+        }
+    },
     { -- Verdant Vogue
         19276,
         {

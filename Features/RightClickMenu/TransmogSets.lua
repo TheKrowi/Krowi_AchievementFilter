@@ -41,7 +41,10 @@ function section:Add(menu, achievement, menuBuilder)
 	local transmogSetIds = addon.GetUsableSets(achievement.TransmogSetIds)
 	for _, transmogSetId in next, transmogSetIds do
 		local setInfo = C_TransmogSets.GetSetInfo(transmogSetId)
-		local text = setInfo.name .. " (" .. setInfo.description .. ")"
+		local text = setInfo.name
+		if setInfo.description and setInfo.description ~= "" then -- not every set has one
+			text = text .. " (" .. setInfo.description .. ")"
+		end
 		menuBuilder:CreateButtonAndAdd(
 			transmogSets,
 			text,
