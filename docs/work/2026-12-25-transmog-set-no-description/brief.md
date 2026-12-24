@@ -1,6 +1,6 @@
 # Brief: Transmog sets without a description in the menu and the tooltip
 Asked by Krowi. Source: the transmog data work of 2026-12-24 ([#548](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/548)), which left Never Bothered, Anyway (18557) out because of this.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 Never Bothered, Anyway asks for one of the four sets made from Sapphiron's old frost resistance gear. The game gives those sets a name and no description. The achievement should show its sets like every other transmog achievement does: an entry per usable set in the right-click menu's Transmog Sets, and the collected pieces in the tooltip.
