@@ -10919,6 +10919,9 @@ ACH Specials > Player Title 334 > Raids # 17765
 ACH Specials > Player Title 334 > Raids # 19442
 ACH Specials > Player Title 334 > Raids # 40469
 ACH Specials > Player Title 334 > Raids # 41525
+ACH Specials > Player Title 334 > Raids # 42316
+ACH Specials > Player Title 334 > Raids # 61843
+ACH Specials > Player Title 334 > Raids # 63472
 CAT Specials > Player Title 334 > Player vs. Player
 ACH Specials > Player Title 334 > Player vs. Player # 11706
 ACH Specials > Player Title 334 > Player vs. Player # 11707
@@ -12421,6 +12424,7 @@ PLACED 42171 x2
 PLACED 42172 x2
 PLACED 42173 x3
 PLACED 42174 x2
+PLACED 42316 x2
 PLACED 42325 x4
 PLACED 42802 x2
 PLACED 42803 x2
@@ -12459,6 +12463,7 @@ PLACED 61269 x3
 PLACED 61270 x3
 PLACED 61271 x3
 PLACED 61272 x3
+PLACED 61843 x2
 PLACED 61874 x2
 PLACED 61875 x2
 PLACED 61876 x2
@@ -12499,6 +12504,7 @@ PLACED 62448 x2
 PLACED 62449 x2
 PLACED 63097 x2
 PLACED 63104 x2
+PLACED 63472 x2
 PLACED 63690 x2
 
 == Summary ==
@@ -12509,5 +12515,5 @@ roots             5
 achievements      8789
   in a category   8700
   orphaned        89
-placement lines   9980
-  multi-placed    864
+placement lines   9983
+  multi-placed    867
