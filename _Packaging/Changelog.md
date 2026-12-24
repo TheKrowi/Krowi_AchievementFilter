@@ -1,10 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 108.1
+## 108.1 - 2026-12-24
 ### Changed
 - The GW2_UI skin now needs GW2_UI 12.0.0 or later
 - With GW2_UI 13.1.0 or later, event reminder pop-ups show GW2_UI's flare behind their icon
+- Krowi_Menu library updated to 2.3
 
 ### Fixed
 - Pressing the up or down arrow key in the search box before searching no longer gives an error
