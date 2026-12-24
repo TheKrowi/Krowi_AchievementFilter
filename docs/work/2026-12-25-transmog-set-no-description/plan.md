@@ -34,5 +34,5 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
-| `/code-review` and the taint review: the `menu` suite would never get ready on Mists, as Ready waits for every scenario's `Id` and 40469 is a Retail achievement | `Tests/Menu.lua`: the scenario names its achievement in `SetText`, not `Id` | `Tests/Menu.lua`: the reason stands at `gameEnv.SetIds`; the in-game run on Mists, which `Get-AffectedSuites.ps1` asks for, catches a repeat |
+| `/code-review` and the taint review: the `menu` suite would never get ready on Mists, as Ready waits for every scenario's `Id` and 40469 is a Retail achievement | `Tests/Menu.lua`: the scenario names its achievement in `SetText`, not `Id` | Tests/Menu.lua |
 | Data check: the plan named the category snapshot, the data snapshot changed | this file | none: a slip of the pen |
