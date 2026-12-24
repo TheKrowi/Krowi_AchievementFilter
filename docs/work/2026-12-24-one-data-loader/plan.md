@@ -20,7 +20,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - **Another session's transmog data and category changes:** no data file is touched, so both merge in either order.
 
 ## Proof
-- Points 2 and 3, 2026-12-24: the dump on `main` (154c6ce9) and on this branch, byte for byte the same on Retail and Classic, with and without tracing. It ran `client-env.lua`'s `LoadFiles` and `RunPipeline` of each checkout; per client it held each registry's tables before login, each group with its tasks, the task count, the trace lines and the diagnostics.
+- Points 2 and 3, 2026-12-24: the dump on `main` (e606062e, with the Midnight transmog sets) and on this branch, byte for byte the same on Retail and Classic, with and without tracing. It ran `client-env.lua`'s `LoadFiles` and `RunPipeline` of each checkout; per client it held each registry's tables before login, each group with its tasks, the task count, the trace lines and the diagnostics.
 - Points 1 and 5: `run-tests.lua "$PWD" loader`.
 - Point 4: `Check-Repo.ps1` (the `data-snapshot` and `category-snapshot` rules).
 - Point 6, not run yet: in game on Retail and Mists. `Get-AffectedSuites.ps1` selects none and leaves the shared load to the session. decided: special, options, features, tooltip, events, worldmap, because each reads another kind of data the loader built (categories, event toggles, a feature's data, tooltip data, events, zones); no matrix.
