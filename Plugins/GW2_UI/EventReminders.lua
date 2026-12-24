@@ -47,7 +47,7 @@ local function SkinAlertFrameTemplate(frame, addFlare)
     end
 
     -- Flare
-    if addFlare then
+    if addFlare and GW2_ADDON.AddFlareAnimationToObject then
         GW2_ADDON.AddFlareAnimationToObject(frame, frame.Icon.Texture.b)
     end
 end
@@ -106,7 +106,7 @@ KrowiAF.PluginsApi.Plugins.GW2_UI.AddPart({
         local doSkin = context.DoSkin
         if doSkin.AlertFrames then
             hooksecurefunc(addon.Gui.EventReminderAlertSystem, "SetUpAlert", function(frame)
-                SkinAlertFrameTemplate(frame)
+                SkinAlertFrameTemplate(frame, true)
             end)
         end
         hooksecurefunc(addon.Gui.EventReminderSideButtonSystem, "Refresh", function()
