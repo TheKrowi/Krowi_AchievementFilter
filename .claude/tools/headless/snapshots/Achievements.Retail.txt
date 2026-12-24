@@ -14130,6 +14130,10 @@ TRANSMOG 18249 # 2935
 TRANSMOG 18249 # 2936
 TRANSMOG 18249 # 2917
 TRANSMOG 18249 # 2918
+TRANSMOG 18557 # 3058
+TRANSMOG 18557 # 3057
+TRANSMOG 18557 # 3056
+TRANSMOG 18557 # 3055
 TRANSMOG 19276 # 3292
 TRANSMOG 19276 # 3291
 TRANSMOG 19276 # 3290
@@ -15955,6 +15959,6 @@ achievements           8789
   with custom criteria 19
   in an event          991
 tooltip entries        3515   (220 achievements)
-transmog sets          2306   (76 achievements)
+transmog sets          2310   (77 achievements)
 pet battle links       110   (1166 criteria)
 guides                 12   (39 steps)
