@@ -87,9 +87,13 @@ function Format-Set([int]$id) {
 
 # --- The data files ---------------------------------------------------------------------------------------------------
 $inFiles = @{}
+$problems = 0
 foreach ($file in Get-ChildItem $dataAddons -Recurse -Filter "TransmogSetData.lua" | Where-Object { $_.Directory.Name -match '^\d\d_' }) {
+    $filesXml = [IO.File]::ReadAllText((Join-Path $file.Directory.FullName 'Files.xml')) -replace '(?s)<!--.*?-->', ''
+    if ($filesXml -notmatch '"TransmogSetData\.lua"') { Write-Host "!! $($file.Directory.Name)\TransmogSetData.lua is not in its Files.xml, so the game never loads it"; $problems++; continue }
     $text = [IO.File]::ReadAllText($file.FullName) -replace '--[^\r\n]*', ''
     foreach ($match in [regex]::Matches($text, '\{\s*(\d+)\s*,\s*\{([\d,\s]*)\}\s*,?\s*\}')) {
+        if ($inFiles[[int]$match.Groups[1].Value]) { Write-Host "!! $($match.Groups[1].Value) has more than one entry, again in $($file.Directory.Name)"; $problems++ }
         $inFiles[[int]$match.Groups[1].Value] = @{
             File = $file.Directory.Name
             Sets = @([regex]::Matches($match.Groups[2].Value, '\d+') | ForEach-Object { [int]$_.Value })
@@ -127,4 +131,4 @@ foreach ($id in $wanted) {
     foreach ($set in $extra) { Write-Host "  extra   $(Format-Set $set)" }
     if ($repeated.Count -gt 0) { Write-Host "  listed twice: $($repeated -join ', ')" }
 }
-Write-Host "Build ${build}: $($achievements.Count) achievements with a set group; $equal equal, $different different, $absent in no file"
+Write-Host "Build ${build}: $($achievements.Count) achievements with a set group; $equal equal, $different different, $absent in no file, $problems file problem(s)"
