@@ -26,4 +26,5 @@
     <Script file="DataManager.lua" />
     <Script file="Filters.lua" />
     <Script file="Timeline.lua" />
+    <Script file="Merged.lua" />
 </Ui>

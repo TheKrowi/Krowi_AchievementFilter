@@ -1,6 +1,50 @@
 <Ui>
     <Script file="AchievementsFrame.lua"/>
     <Script file="AchievementsFrameMixin.lua"/>
+    <Script file="AchievementsFrameHeaderMixin.lua"/>
+
+    <!-- A merged category's name above its achievements, drawn as the headers of Blizzard's Statistics tab
+        (AchievementStatTemplate, on Classic StatTemplate) but with no mouse: it is not clicked, selected or hovered -->
+    <Frame name="KrowiAF_AchievementsFrameHeader_Template" mixin="KrowiAF_AchievementsFrameHeaderMixin" virtual="true">
+        <Size x="434" y="24"/>
+        <KeyValues>
+            <KeyValue key="IsHeader" value="true" type="boolean"/>
+        </KeyValues>
+        <Layers>
+            <Layer level="BACKGROUND">
+                <Texture parentKey="Left" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                    <Size x="23" y="23"/>
+                    <Anchors>
+                        <Anchor point="LEFT"/>
+                    </Anchors>
+                    <TexCoords left="0" right="0.08984375" top="0" bottom="0.1796875"/>
+                </Texture>
+                <Texture parentKey="Right" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                    <Size x="23" y="23"/>
+                    <Anchors>
+                        <Anchor point="RIGHT"/>
+                    </Anchors>
+                    <TexCoords left="0.91015625" right="1" top="0" bottom="0.1796875"/>
+                </Texture>
+                <Texture parentKey="Middle" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                    <Size x="0" y="23"/>
+                    <Anchors>
+                        <Anchor point="LEFT" relativeKey="$parent.Left" relativePoint="RIGHT"/>
+                        <Anchor point="RIGHT" relativeKey="$parent.Right" relativePoint="LEFT"/>
+                    </Anchors>
+                    <TexCoords left="0.08984375" right="0.91015625" top="0" bottom="0.1796875"/>
+                </Texture>
+            </Layer>
+            <Layer level="ARTWORK">
+                <FontString parentKey="Text" inherits="GameFontNormalLarge" justifyH="CENTER" wordwrap="false">
+                    <Anchors>
+                        <Anchor point="LEFT" x="12" y="0"/>
+                        <Anchor point="RIGHT" x="-12" y="0"/>
+                    </Anchors>
+                </FontString>
+            </Layer>
+        </Layers>
+    </Frame>
 
 	<Frame name="KrowiAF_AchievementsFrame_Template" mixin="KrowiAF_AchievementsFrameMixin" virtual="true" hidden="true">
 		<Frames>

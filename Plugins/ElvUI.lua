@@ -172,8 +172,23 @@ local function SkinAchievementButton(button)
     end
 end
 
+-- The header of a merged category in the achievement list
+local function SkinAchievementsFrameHeader(header)
+    header:StripTextures()
+    header:CreateBackdrop("Transparent")
+    header.backdrop:Point('TOPLEFT', 1, -1)
+    header.backdrop:Point('BOTTOMRIGHT', 0, 2)
+end
+
 local function UpdateAchievementButton(button)
     if button then
+        if button.IsHeader then
+            if not button.IsSkinned then
+                SkinAchievementsFrameHeader(button)
+                button.IsSkinned = true
+            end
+            return
+        end
         if button:IsShown() then
             SetAchievementButtonColor(button)
         end

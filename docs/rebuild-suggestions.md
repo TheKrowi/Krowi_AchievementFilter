@@ -774,6 +774,16 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 - **Impact on existing saved data:** none.
 - **Risk:** a second language loading was proven in an earlier spike (German Retail), not in this work's own in-game run, whose clients were English.
 
+## Achievement list
+
+### S-071 Merged small categories listed under their own headers
+- **Sources:** work item, not an inventory candidate: docs/work/2026-12-24-merged-category-headers.
+- **Behaviour before:** with Merge Small Categories on, the achievements of the merged categories stood in one flat list with the parent's own, all sorted together.
+- **Now in the legacy addon:** the parent's own achievements come first, then each merged category under a header with its name; the sort and the filters work inside each group, and a group with nothing shown has no header.
+- **Why more intuitive for the player:** the list shows which achievements belong together.
+- **Impact on existing saved data:** none.
+- **Risk:** other addons' code that takes every row of the list for an achievement; the skins and Zygor's icons in Plugins/ skip or skin a header.
+
 ## Dropped candidates
 
 None. All 78 candidates describe something the player sees, sets or loses, so none is code style or internal only. Three are kept as borderline, and their "Why" says so: ER-C03 (S-024), TEST-C02 (S-064) and TEST-C03 (S-065). ER-C03 (S-024) is now done in the legacy addon, and is kept as the record of the rule.

@@ -346,8 +346,23 @@ local function GetButtonBorderCover(button)
     return cover
 end
 
+-- The header of a merged category in the achievement list: its name on the bare list
+local function SkinAchievementsFrameHeader(header)
+    if not (skin and header) then
+        return
+    end
+    FadeTexture(header.Left)
+    FadeTexture(header.Right)
+    FadeTexture(header.Middle)
+    skin.Font(header.Text)
+end
+
 local function SkinAchievementButton(button)
     if not (skin and button) then
+        return
+    end
+    if button.IsHeader then
+        SkinAchievementsFrameHeader(button)
         return
     end
 
@@ -853,6 +868,7 @@ local function InstallHooks()
     -- The ScrollBox recycles pooled achievement buttons: a reused button is Shown again with
     -- new data, which is exactly when Blizzard's backdrop template creeps back in.
     hooksecurefunc(KrowiAF_AchievementButtonMixin, "OnShow", SkinAchievementButton)
+    hooksecurefunc(KrowiAF_AchievementsFrameHeaderMixin, "Update", SkinAchievementsFrameHeader)
     hooksecurefunc(KrowiAF_CategoryButtonMixin, "SetCategory", SkinCategoryButton)
     -- Before the DisplayCriteria hook: these set the font Krowi measures with.
     InstallObjectivesFontHooks()

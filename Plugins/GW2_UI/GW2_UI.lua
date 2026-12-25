@@ -443,6 +443,10 @@ local function OnAchievementsFrameViewAcquiredFrame(self, frame, elementData, ne
     if not new then
         return
     end
+    if frame.IsHeader then -- a merged category's name, on the list's own dark background
+        frame:GwStripTextures()
+        return
+    end
     SkinAchievementButton(frame)
 end
 
@@ -502,6 +506,9 @@ local function SetAchievement(self, achievement, refresh)
 end
 
 local function OnAchievementsFrameViewInitializedFrame(self, frame, elementData)
+    if frame.IsHeader then
+        return
+    end
     SetAchievement(frame, elementData)
 end
 
@@ -588,6 +595,7 @@ local function SkinAchievementsFrame()
 
     -- Buttons
     SkinAchievementButton(KrowiAF_AchievementsFrame.DummyFrame)
+    KrowiAF_AchievementsFrame.ScrollView:SetPanExtent(KrowiAF_AchievementsFrame.DummyFrame.CollapsedHeight) -- the skin's rows are higher
     KrowiAF_AchievementsFrame.ScrollView:RegisterCallback(ScrollBoxListViewMixin.Event.OnAcquiredFrame, OnAchievementsFrameViewAcquiredFrame, KrowiAF_AchievementsFrame)
     KrowiAF_AchievementsFrame.ScrollView:RegisterCallback(ScrollBoxListViewMixin.Event.OnInitializedFrame, OnAchievementsFrameViewInitializedFrame, KrowiAF_AchievementsFrame)
 

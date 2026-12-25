@@ -42,7 +42,9 @@ local function UpdateIcons()
 	ZGV.SearchIconPool:ReleaseAll()
 
     for _, button in ipairs(KrowiAF_AchievementsFrame.ScrollView.frames) do
-		UpdateIcon(button)
+		if not button.IsHeader then -- a merged category's header has no achievement
+			UpdateIcon(button)
+		end
 	end
 end
 

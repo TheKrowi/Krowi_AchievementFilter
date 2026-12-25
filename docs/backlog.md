@@ -295,3 +295,7 @@ Older than the move, which changed no behaviour; found by its taint review and c
 Code review findings, deferred because Krowi found the cards right in game (2026-11-03) and no hitch showed.
 - **Card thumbnails:** Overview loads the 15 sections' full help pictures (11.5 MB of TGA) for crops 200 x 86, and Reward preview's `CardPart` (Y = 0.74, `Options/Window/Map.lua`) fits only today's `RewardPreview.tga`: a remade picture can put the zoom buttons or the title on the card, and no check notices. Small copies made for the cards by `Make-HelpPictures.ps1` fix both, and the `CardPart` with them.
 - **The card's sizes stand twice** (the Krowi_Options library, `RowFrames.lua` and `RowMixins.lua`, in `Krowi_Libraries`): the picture area's 86, the line's offset and the NEW label's offsets in the builder, `pictureHeight`, `lineGap`, `cardTextInset` and `nameTop` in the mixin. A change to one side stretches the pictures or moves NEW off the name line. The fix: `CardMixin:Init` sets those sizes and anchors from the mixin's values.
+
+## From the merged category headers (2026-12-25, docs/work/2026-12-24-merged-category-headers)
+
+- **A row expanded at the edge of the list is not scrolled into view.** `KrowiAF_AchievementsFrameMixin:ScrollToNearest` passes an achievement to `FindFrameElementDataIndex`, which compares frames (`ScrollBoxListView.lua`), so it always gets nil and returns early. `FindElementDataIndex` looks like the intended call. Fixing it changes what a click and the expand options do, so it needs a look in game.

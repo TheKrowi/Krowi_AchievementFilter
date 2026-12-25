@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
 - Heroic warfront sets for Tall, Dark, and Sinister, Trading Post sets for Can I Get A Helya, Timewalking sets for More Like Win-dictive and the Timerunning set for Sha of Fabulous
 - Fractals? For Spring? Groundbreaking., Quel'Dressed and Fang Fatale in the Raids list of Player the Fabulous
 
+### Changed
+- With Merge Small Categories on, each merged category's achievements are now listed under a header with its name
+
 ## 108.1 - 2026-12-24
 ### Changed
 - The GW2_UI skin now needs GW2_UI 12.0.0 or later
