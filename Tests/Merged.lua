@@ -45,7 +45,9 @@ merged.Scenarios = {
     {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
     {Name = "window-wheel", GameOnly = true, Recorded = "one row a step", Target = "one row a step"},
     {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},
-    {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"}
+    {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"},
+    -- the longest list with headers: one step of the wheel, then its end
+    {Name = "window-scroll", GameOnly = true, Recorded = "one step, end reached, no overlap", Target = "one step, end reached, no overlap"}
 }
 
 local steps = {}
@@ -475,6 +477,19 @@ local function PickCategory()
     end
 end
 
+-- The Expansions category with at least two headers whose list is the longest
+local function PickLongest()
+    local filters = addon.Tabs.Expansions.Filters
+    local longest, length = nil, 0
+    for _, category in ipairs(MergedInto("Expansions")) do
+        local elements = ListElements(category, {SelectedCategory = category, Filters = filters}).Elements
+        if #elements > length and CountHeaders(elements) >= 2 then
+            longest, length = category, #elements
+        end
+    end
+    return longest
+end
+
 local windowSteps = {}
 
 windowSteps["window-headers"] = {
@@ -562,6 +577,38 @@ windowSteps["window-refresh"] = {
         end
         return ("%s, %s, %s"):format(selected and "still selected" or "not selected", inView and "in view" or "not in view",
             same and "same rows" or "other rows")
+    end
+}
+
+windowSteps["window-scroll"] = {
+    Act = function()
+        local scrollBox = List().ScrollBox
+        KrowiAF_SelectCategory(PickLongest())
+        List():ClearFullSelection()
+        List():ForceUpdate()
+        scrollBox:ScrollToBegin(ScrollBoxConstants.NoScrollInterpolation)
+        scrollBox:OnMouseWheel(-1)
+    end,
+    Check = function(observations)
+        local scrollBox = List().ScrollBox
+        local range = scrollBox:GetDerivedScrollRange()
+        local step = List().DummyFrame.CollapsedHeight * scrollBox.wheelPanScalar
+        local moved = scrollBox:GetDerivedScrollOffset()
+        scrollBox:ScrollToEnd(ScrollBoxConstants.NoScrollInterpolation)
+        local elements, frames = Shown(), FramesInView()
+        local noOverlap = true
+        for index = 2, #frames do
+            noOverlap = noOverlap and frames[index - 1]:GetBottom() >= frames[index]:GetTop() - 1
+        end
+        local last = frames[#frames]
+        tinsert(observations, ("window-scroll: %s, %d rows and headers, moved %.0f of %.0f for a step of %.0f"):format(
+            addon.Gui.SelectedTab.SelectedCategory:GetPath(), #elements, moved, range, step))
+        if range < step then
+            return "the list is too short to scroll a step"
+        end
+        return ("%s, %s, %s"):format(math.abs(moved - step) <= 1 and "one step" or "another step",
+            last and last:GetElementData() == elements[#elements] and "end reached" or "end not reached",
+            noOverlap and "no overlap" or "overlap")
     end
 }
 

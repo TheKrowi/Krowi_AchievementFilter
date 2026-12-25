@@ -1,5 +1,5 @@
 # Plan: Merged small categories under their own headers
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Objects/Category.lua`: `category:MergeCategory(cat)` keeps the merged categories in order (`MergedCategories`) beside the flat `MergedAchievements`; `GetAchievementNumbers` hands the parent the category and then the ones merged into it; `UnMergeAchievements` clears both.
@@ -24,7 +24,12 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Proof
 - `run-tests.lua "$PWD" merged` and `plugins`: every scenario PASS and met, Retail and Mists (points 1 to 6, Zygor's half of 8).
 - `Check-Repo.ps1 -ChangedOnly`: clean.
-- In game, not run yet: `/kaftest merged` (7) and the skins (8).
+- Before the headers, in game (the commit that adds the suite, Retail 12.1.7 and Mists 5.5.4, 2026-12-25): `merged` 14 passed, 3 failed on both, the failures the window steps that look for headers; `earned`, `special`, `progress`, `filters` 0 failed.
+- With the headers, in game (Retail 12.1.7, 2026-12-25): `merged` 21 passed in compact and in normal rows; `earned`, `progress`, `special`, `features`, `filters`, `help`, `options`, `popups`, `timeline` 0 failed; `plugins` skips without Zygor and passes 3 with it.
+- With the headers, in game (Mists 5.5.4, compact rows, 2026-12-25): `merged` 21 passed, the same other suites 0 failed.
+- Skins, Retail, one at a time: `merged` 21 passed in compact rows with ElvUI, GW2_UI, EllesmereUI and Zygor, and before `window-scroll` was added 20 passed in normal rows with the first three. Headers looked at in each.
+- `window-scroll` on the longest list (Midnight > Professions, 60 rows and headers; Mists 25): one real wheel step moved it 96 compact, 168 normal and 178 with GW2_UI, which is the wheel speed setting (2) times the row; Mists 48, setting 1.
+- BugGrabber: no error from the addon's own code; the one entry that names it is a test command typed by hand that passed no category.
 - Suites (`Get-AffectedSuites.ps1`, 2026-12-24): Retail `merged, earned, progress, special, plugins, features, filters, help, options, popups, timeline`; Mists the same without `plugins`; no matrix. decided: none beside these, because `merged`'s window steps run the list's own functions in game and each skin is looked at with its addon on (point 8).
 
 ## Follow-ups
@@ -39,5 +44,6 @@ Brief: [brief.md](brief.md). Status: accepted
 | No scenario for a second count or the category's filter exceptions | `recount`, `ignore-filters` | none: added |
 | The in-game run left the player on the Expansions tab | `Tests/Merged.lua`, as `Tests/Earned.lua` does it | none: the pattern was there |
 | ElvUI, GW2_UI and EllesmereUI's header handling has no headless proof | the game turn, point 8 | none: those skins have no headless model |
-| Taint: nothing found | - | none |
+| In the game turn: the category the window steps pick fits on the screen, so nothing had scrolled a list with headers | `Tests/Merged.lua`, `window-scroll` | none: added |
+| Taint: nothing found | - | none: no finding |
 | Older than this change: `ScrollToNearest` looks an achievement up among frames and never scrolls | not fixed here; `docs/backlog.md` | none: a line of its own |

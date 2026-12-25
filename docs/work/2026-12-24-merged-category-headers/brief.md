@@ -1,6 +1,6 @@
 # Brief: Merged small categories under their own headers
 Asked by Krowi. Source: Krowi's go on 2026-12-24.
-Status: signed (agent, 2026-12-24)
+Status: done, signed (agent, 2026-12-24)
 
 ## What you want and why
 With Merge Small Categories on, a small category is folded into its parent, and the parent's list shows all of it as one flat list. The player can't see which achievements belong together. Each merged category gets a small header row with its name above its achievements, like the headers in Blizzard's Statistics tab.
