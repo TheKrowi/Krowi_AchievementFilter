@@ -44,7 +44,7 @@ local guide = addon.Tests.Guide
 --   addon.Gui.Guide.GetTalentState(info, isOwnClass, isCriterionCompleted) -> "researched", "researching", "locked",
 --     "cost" or "not-yet"; nil for another class, which sees the talent's name only
 --   addon.Gui.Waypoint.GetActions(waypoint, provider, available) -> list of {Kind = "MapPin"|"Poi"|"TomTom", Text,
---     Enabled, Func}, where provider is Achievements.Guide.WaypointProvider and available is {MapPin, Poi, TomTom, Combat}:
+--     Enabled, Func}, where provider is guides.waypointProvider and available is {MapPin, Poi, TomTom, Combat}:
 --     MapPin is whether the map allows one, Combat whether the player is in combat
 --   addon.Gui.Waypoint.GetAvailability(waypoint) -> that available table, read from the game
 --   addon.Gui.Guide.MenuEntry, the right-click menu entry (CheckAdd, Add)
@@ -143,7 +143,7 @@ guide.Scenarios = {
         Recorded = "TomTom:on", Target = "TomTom:on"},
 
     -- The side panel the row icon opens, and the block under an expanded row: with the map pin provider, 60962 has one
-    -- waypoint action, for Zubashi, shown as an icon or a text link (Achievements.Guide.ActionStyle). Its number of lines
+    -- waypoint action, for Zubashi, shown as an icon or a text link (guides.actionStyle). Its number of lines
     -- depends on the character (the tiers still to research), so it is not counted
     {Name = "panel-60962", Kind = "Panel", Id = 60962, Options = {WaypointProvider = provider.MapPin, ActionStyle = actionStyle.Icons},
         Recorded = "icons:1 links:0", Target = "icons:1 links:0"},

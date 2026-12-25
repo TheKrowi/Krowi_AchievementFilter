@@ -3927,7 +3927,8 @@ suites.features = function(c)
             HasFeatureFiles = HasFeatureFiles,
             -- a feature without a switch is on in both boots: checked once, in the boot with the switches on
             State = function(feature)
-                if boot.Without then return sharesMenu[feature.Name] and (IsOn(feature) and "on" or "off") or nil end
+                -- the reward preview's icon and side panel stand beside the guides'
+                if boot.Without then return (sharesMenu[feature.Name] or boot.Without == "AchievementGuides" and feature.Name == "RewardPreview") and (IsOn(feature) and "on" or "off") or nil end
                 return (feature.Switch or state == "on") and state or nil
             end
         }
@@ -3943,7 +3944,7 @@ suites.features = function(c)
 end
 
 -- The event timeline (Tests/Timeline.lua, docs/work/2026-12-05-event-timeline): the whole addon booted the way the game
--- loads it (options-env.lua's New), once with Event reminders on and once off, on the real data load and settings
+-- loads it (options-env.lua's New), with Event reminders on, off, and on with Achievement guides off, on the real data load and settings
 -- store. The window (Features/EventReminders/Timeline/Timeline.lua and Button.lua) is made on frames that keep what it
 -- sets (text, size, points, shown, scripts, the window's place against a 1600 by 1200 screen); a method the model lacks
 -- raises. Models in place of the game: the tooltip, the pixel scale, the weekly reset, the tracked achievements (none),
