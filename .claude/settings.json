@@ -16,7 +16,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "pwsh -NoProfile -NonInteractive -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/Check-RepoOnStop.ps1\"",
+                        "command": "h=.claude/hooks/Check-RepoOnStop.ps1; [ -f \"$CLAUDE_PROJECT_DIR/$h\" ] || h=\"Krowi_AchievementFilter/$h\"; pwsh -NoProfile -NonInteractive -File \"$CLAUDE_PROJECT_DIR/$h\"",
                         "timeout": 180
                     }
                 ]
