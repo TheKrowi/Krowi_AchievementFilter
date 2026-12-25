@@ -8,7 +8,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Pet Battle Links"] = "宠物对战链接"
 L["Card Pet Battle Links"] = "成就的宠物对战指南链接。"
-L["Help Pet Battle Links Intro"] = "宠物对战成就的右键菜单提供 wow-petguide.com 上相关指南的链接。"
+L["Help Pet Battle Links Intro"] = "有些宠物对战成就在 wow-petguide.com 上有指南。这些成就的右键菜单提供指南的链接。"
 L["Help Pet Battle Links Menu"] = "显示可复制的链接。其下的各项链接到成就每个部分的指南。"
 L["Card Transmog Sets"] = "成就要求的套装外观。"
 L["Help Transmog Sets Intro"] = "有些成就要求收集套装外观。这些成就的提示信息和右键菜单会显示你的角色可以使用的套装。"

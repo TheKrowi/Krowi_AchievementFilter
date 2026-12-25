@@ -8,7 +8,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Pet Battle Links"] = true
 L["Card Pet Battle Links"] = "Links to the pet battle guides for an achievement."
-L["Help Pet Battle Links Intro"] = "The right-click menu of a pet battle achievement links to its guides on wow-petguide.com."
+L["Help Pet Battle Links Intro"] = "Some pet battle achievements have guides on wow-petguide.com. Their right-click menu links to them."
 L["Help Pet Battle Links Menu"] = "Shows the link to copy. The entries under it link to the guide for each part of the achievement."
 L["Card Transmog Sets"] = "The transmog sets an achievement asks for."
 L["Help Transmog Sets Intro"] = "Some achievements ask for a transmog set. Their tooltip and right-click menu show the sets your character can use."

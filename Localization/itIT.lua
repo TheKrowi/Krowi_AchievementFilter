@@ -8,7 +8,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Pet Battle Links"] = "Link degli scontri tra mascotte"
 L["Card Pet Battle Links"] = "Link alle guide degli scontri tra mascotte per un'impresa."
-L["Help Pet Battle Links Intro"] = "Il menu del clic destro di un'impresa degli scontri tra mascotte contiene i link alle sue guide su wow-petguide.com."
+L["Help Pet Battle Links Intro"] = "Alcune imprese degli scontri tra mascotte hanno guide su wow-petguide.com. Il loro menu del clic destro contiene i link a queste guide."
 L["Help Pet Battle Links Menu"] = "Mostra il link da copiare. Le voci sottostanti portano alla guida per ogni parte dell'impresa."
 L["Card Transmog Sets"] = "I set di trasmogrificazione richiesti da un'impresa."
 L["Help Transmog Sets Intro"] = "Alcune imprese richiedono un set di trasmogrificazione. Il loro tooltip e il loro menu del clic destro mostrano i set che il tuo personaggio può usare."

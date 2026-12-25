@@ -256,6 +256,35 @@ local function ClickedLink(line)
     return link
 end
 
+-- Whether a line and the ones under it differ from the links they were made of: the page each opens, a text on each, and
+-- a part that is an achievement of its own with that one's parts
+local function DiffersFrom(line, links, allLinks)
+    if links.Link and ClickedLink(line) ~= links.Link or #line.Lines ~= #links.Criteria then
+        return true
+    end
+    for i, part in ipairs(links.Criteria) do
+        local partLine, children = line.Lines[i], part.Children or {}
+        if not partLine.Text or partLine.Text == "" then
+            return true
+        end
+        if type(part.Link) == "number" then
+            if DiffersFrom(partLine, allLinks[part.Link], allLinks) then
+                return true
+            end
+        elseif ClickedLink(partLine) ~= part.Link or #partLine.Lines ~= #children then
+            return true
+        else
+            for j, child in ipairs(children) do
+                if partLine.Lines[j].Text ~= child.Text or ClickedLink(partLine.Lines[j]) ~= child.Link then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- An achievement whose entry raises counts as wrong, so the run names it instead of skipping the check
 function observe.menulinks(feature)
     local entry
     for _, candidate in ipairs(addon.Slots.AchievementMenu.Entries) do
@@ -268,12 +297,14 @@ function observe.menulinks(feature)
         local achievement = type(id) == "number" and addon.Data.Achievements[id]
         if achievement then
             seen = seen + 1
-            local root = {Lines = {}}
-            if entry and entry:CheckAdd(achievement) then
-                entry:Add(root, achievement, linesBuilder)
-            end
-            local line = root.Lines[1]
-            if #root.Lines ~= 1 or #line.Lines ~= #links.Criteria or ClickedLink(line) ~= links.Link then
+            local ok, right = pcall(function()
+                local root = {Lines = {}}
+                if entry and entry:CheckAdd(achievement) then
+                    entry:Add(root, achievement, linesBuilder)
+                end
+                return #root.Lines == 1 and not DiffersFrom(root.Lines[1], links, feature.MenuLinks())
+            end)
+            if not ok or not right then
                 tinsert(wrong, id)
             end
         end

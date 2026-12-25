@@ -8,7 +8,7 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Pet Battle Links"] = "Haustierkampf-Links"
 L["Card Pet Battle Links"] = "Links zu den Haustierkampf-Guides für einen Erfolg."
-L["Help Pet Battle Links Intro"] = "Das Rechtsklick-Menü eines Haustierkampf-Erfolgs verlinkt seine Guides auf wow-petguide.com."
+L["Help Pet Battle Links Intro"] = "Zu manchen Haustierkampf-Erfolgen gibt es Guides auf wow-petguide.com. Ihr Rechtsklick-Menü verlinkt sie."
 L["Help Pet Battle Links Menu"] = "Zeigt den Link zum Kopieren. Die Einträge darunter führen zum Guide für jeden Teil des Erfolgs."
 L["Card Transmog Sets"] = "Die Transmog-Sets, die ein Erfolg verlangt."
 L["Help Transmog Sets Intro"] = "Manche Erfolge verlangen ein Transmog-Set. Ihr Tooltip und ihr Rechtsklick-Menü zeigen die Sets, die dein Charakter nutzen kann."
