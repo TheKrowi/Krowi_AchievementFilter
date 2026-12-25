@@ -38,3 +38,4 @@ This table is of the first version, whose fallback path is gone again (brief, De
 |---|---|---|
 | Second pass: a shell inside one of the repo's `Libs/` submodules counted as outside the repo, so nothing was linted | the hook climbs to the checkout that embeds the submodule; now also for sessions started in the repo | none: one place |
 | A session started in the folder above whose shell had left the repo was sent back over the main checkout's changes, which are not its own | `Check-RepoOnStop.ps1` skips it | none: only this hook has a fallback checkout |
+| The later command was silent for a session started inside a `Libs/` submodule | it climbs to the checkout that embeds the submodule | none: one command |
