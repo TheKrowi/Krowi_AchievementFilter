@@ -21,6 +21,8 @@ Brief: [brief.md](brief.md). Status: done
 ## Proof
 - Headless, Retail and Classic: `features`, `isolation`, `options`, `help`, `settings`, `navigation`, `loader` pass; the whole-tree lint has only `main`'s own error (the unused text Report Achievement).
 - In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4), one run for the world map button, the achievement calendar and the browsing history together: the affected suites in all 13 matrix steps (every feature on, off, and each alone), Retail 3,648 passed, Mists 3,399 passed, 0 failed, no error of the addon. Seen on both: the keys do nothing before the window's first load and with the switch off, stop at the start of the history and go forward again with one press; the arrows leave at once when the switch goes off (Retail).
+- By hand on both clients, since no suite presses it: Show me of all three help pages; on Retail also the world map button off after a reload.
+- Suites, decided: every suite of the tool's list in every matrix step, plus `pictures` `calendar` and `reminders` on Retail, because the moved files load with every suite; the skins' functions run in no suite in the game and are held by the headless `header-row-<skin>`.
 
 ## Follow-ups
 None.
