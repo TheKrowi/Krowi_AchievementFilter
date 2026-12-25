@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "합친 카테고리 제목 정렬"
+L["Merged Category Header Alignment Desc"] = "업적 목록에서 합친 카테고리의 제목에 이름이 놓이는 위치를 정합니다."
+L["Left"] = "왼쪽"
+L["Center"] = "가운데"
+L["Right"] = "오른쪽"
 L["Card Transmog Sets"] = "업적에 필요한 형상변환 세트입니다."
 L["Help Transmog Sets Intro"] = "일부 업적은 형상변환 세트를 요구합니다. 해당 업적의 툴팁과 오른쪽 클릭 메뉴에 내 캐릭터가 사용할 수 있는 세트가 표시됩니다."
 L["Help Transmog Sets Retail Only"] = "이 업적은 리테일에만 있습니다."

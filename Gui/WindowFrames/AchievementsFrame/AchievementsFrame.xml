@@ -3,8 +3,9 @@
     <Script file="AchievementsFrameMixin.lua"/>
     <Script file="AchievementsFrameHeaderMixin.lua"/>
 
-    <!-- A merged category's name above its achievements, drawn as the headers of Blizzard's Statistics tab
-        (AchievementStatTemplate, on Classic StatTemplate) but with no mouse: it is not clicked, selected or hovered -->
+    <!-- A merged category's name above its achievements. Its art is that of the Statistics tab's headers
+        (AchievementStatTemplate, on Classic StatTemplate) and of the category buttons, its layout the mixin's; it has no
+        mouse: it is not clicked, selected or hovered -->
     <Frame name="KrowiAF_AchievementsFrameHeader_Template" mixin="KrowiAF_AchievementsFrameHeaderMixin" virtual="true">
         <Size x="434" y="24"/>
         <KeyValues>
@@ -12,38 +13,75 @@
         </KeyValues>
         <Layers>
             <Layer level="BACKGROUND">
-                <Texture parentKey="Left" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                <Texture parentKey="Left" parentArray="StatisticsArt" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons" hidden="true">
                     <Size x="23" y="23"/>
                     <Anchors>
-                        <Anchor point="LEFT"/>
+                        <Anchor point="BOTTOMLEFT" x="0" y="-1"/>
                     </Anchors>
                     <TexCoords left="0" right="0.08984375" top="0" bottom="0.1796875"/>
                 </Texture>
-                <Texture parentKey="Right" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                <Texture parentKey="Right" parentArray="StatisticsArt" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons" hidden="true">
                     <Size x="23" y="23"/>
                     <Anchors>
-                        <Anchor point="RIGHT"/>
+                        <Anchor point="BOTTOMRIGHT" x="0" y="-1"/>
                     </Anchors>
                     <TexCoords left="0.91015625" right="1" top="0" bottom="0.1796875"/>
                 </Texture>
-                <Texture parentKey="Middle" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons">
+                <Texture parentKey="Middle" parentArray="StatisticsArt" file="Interface\AchievementFrame\UI-Achievement-Stat-Buttons" hidden="true">
                     <Size x="0" y="23"/>
                     <Anchors>
-                        <Anchor point="LEFT" relativeKey="$parent.Left" relativePoint="RIGHT"/>
-                        <Anchor point="RIGHT" relativeKey="$parent.Right" relativePoint="LEFT"/>
+                        <Anchor point="TOPLEFT" relativeKey="$parent.Left" relativePoint="TOPRIGHT"/>
+                        <Anchor point="TOPRIGHT" relativeKey="$parent.Right" relativePoint="TOPLEFT"/>
                     </Anchors>
                     <TexCoords left="0.08984375" right="0.91015625" top="0" bottom="0.1796875"/>
                 </Texture>
+                <Texture parentKey="BarLeft" parentArray="BarArt" file="Interface\AchievementFrame\UI-Achievement-Category-Background" hidden="true">
+                    <Size x="16" y="26"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" x="0" y="-3"/>
+                    </Anchors>
+                    <TexCoords left="0" right="0.078125" top="0" bottom="1"/>
+                </Texture>
+                <Texture parentKey="BarRight" parentArray="BarArt" file="Interface\AchievementFrame\UI-Achievement-Category-Background" hidden="true">
+                    <Size x="27" y="26"/>
+                    <Anchors>
+                        <Anchor point="TOPRIGHT" x="0" y="-3"/>
+                    </Anchors>
+                    <TexCoords left="0.53125" right="0.6640625" top="0" bottom="1"/>
+                </Texture>
+                <Texture parentKey="BarMiddle" parentArray="BarArt" file="Interface\AchievementFrame\UI-Achievement-Category-Background" hidden="true">
+                    <Size x="0" y="26"/>
+                    <Anchors>
+                        <Anchor point="TOPLEFT" relativeKey="$parent.BarLeft" relativePoint="TOPRIGHT"/>
+                        <Anchor point="TOPRIGHT" relativeKey="$parent.BarRight" relativePoint="TOPLEFT"/>
+                    </Anchors>
+                    <TexCoords left="0.078125" right="0.53125" top="0" bottom="1"/>
+                </Texture>
             </Layer>
             <Layer level="ARTWORK">
-                <FontString parentKey="Text" inherits="GameFontNormalLarge" justifyH="CENTER" wordwrap="false">
+                <FontString parentKey="Text" inherits="GameFontNormalSmall" wordwrap="false"/>
+                <Texture parentKey="LineLeft" hidden="true">
+                    <Size x="0" y="1"/>
                     <Anchors>
-                        <Anchor point="LEFT" x="12" y="0"/>
-                        <Anchor point="RIGHT" x="-12" y="0"/>
+                        <Anchor point="LEFT" x="4" y="0"/>
+                        <Anchor point="RIGHT" relativeKey="$parent.Text" relativePoint="LEFT" x="-8" y="0"/>
                     </Anchors>
-                </FontString>
+                    <Color r="1" g="1" b="1"/>
+                </Texture>
+                <Texture parentKey="LineRight" hidden="true">
+                    <Size x="0" y="1"/>
+                    <Anchors>
+                        <Anchor point="LEFT" relativeKey="$parent.Text" relativePoint="RIGHT" x="8" y="0"/>
+                        <Anchor point="RIGHT" x="-4" y="0"/>
+                    </Anchors>
+                    <Color r="1" g="1" b="1"/>
+                </Texture>
             </Layer>
         </Layers>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+            <OnSizeChanged method="Layout"/>
+        </Scripts>
     </Frame>
 
 	<Frame name="KrowiAF_AchievementsFrame_Template" mixin="KrowiAF_AchievementsFrameMixin" virtual="true" hidden="true">

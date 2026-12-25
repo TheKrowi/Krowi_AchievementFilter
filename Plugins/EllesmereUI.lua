@@ -351,9 +351,7 @@ local function SkinAchievementsFrameHeader(header)
     if not (skin and header) then
         return
     end
-    FadeTexture(header.Left)
-    FadeTexture(header.Right)
-    FadeTexture(header.Middle)
+    header:HideArt()
     skin.Font(header.Text)
 end
 

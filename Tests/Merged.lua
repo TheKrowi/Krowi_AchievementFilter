@@ -43,6 +43,8 @@ merged.Scenarios = {
     {Name = "real-tree", Recorded = "same achievements yes, headers yes", Target = "same achievements yes, headers yes"},
     -- the real window on a real category with merged ones
     {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
+    -- Every look of a header with the name left, centered and right: inside its row, on the side asked for, lines beside it
+    {Name = "window-looks", GameOnly = true, Recorded = "7 looks as asked", Target = "7 looks as asked"},
     {Name = "window-wheel", GameOnly = true, Recorded = "one row a step", Target = "one row a step"},
     {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},
     {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"},
@@ -526,6 +528,58 @@ windowSteps["window-headers"] = {
             CountHeaders(Shown()), addon.Settings.Get("achievements.compact") and "compact" or "normal"))
         return ("%s, %s, %s"):format(headers > 0 and "headers shown" or "no header shown", noMouse and "no mouse" or "mouse",
             noOverlap and "no overlap" or "overlap")
+    end
+}
+
+local function FirstHeaderInView()
+    for _, frame in ipairs(FramesInView()) do
+        if frame.IsHeader then
+            return frame
+        end
+    end
+end
+
+-- nil, or what is wrong with the header drawn in this look
+local function CheckLook(frame, style, side)
+    local text, middle = frame.Text, (frame:GetLeft() + frame:GetRight()) / 2
+    if text:GetLeft() < frame:GetLeft() or text:GetRight() > frame:GetRight() or text:GetTop() > frame:GetTop() or text:GetBottom() < frame:GetBottom() then
+        return "name outside its row"
+    end
+    local place = (text:GetLeft() + text:GetRight()) / 2 - middle
+    if side == "Center" and math.abs(place) > 1 or side == "Left" and place > -1 or side == "Right" and place < 1 then
+        return "name not " .. side
+    end
+    local lines = style == "Lines"
+    if frame.LineLeft:IsShown() ~= (lines and side ~= "Left") or frame.LineRight:IsShown() ~= (lines and side ~= "Right") then
+        return "other lines"
+    end
+end
+
+windowSteps["window-looks"] = {
+    Act = function() end,
+    Check = function(observations)
+        local header, key = addon.Gui.AchievementsFrameHeader, "categories.mergedHeaderAlignment"
+        local style, alignment, good = header.Style, addon.Settings.Get(key), 0
+        local ok, err = pcall(function()
+            for _, look in ipairs{"Statistics Center", "Lines Left", "Lines Center", "Lines Right", "Bar Left", "Bar Center", "Bar Right"} do
+                local lookStyle, side = strsplit(" ", look)
+                header.Style = header.Styles[lookStyle]
+                addon.Settings.Set(key, addon.Enum.CategoryHeaderAlignment[side])
+                local frame = FirstHeaderInView()
+                frame:Layout()
+                local wrong = CheckLook(frame, lookStyle, side)
+                good = good + (wrong and 0 or 1)
+                if wrong then
+                    tinsert(observations, ("window-looks: %s: %s"):format(look, wrong))
+                end
+            end
+        end)
+        header.Style = style
+        addon.Settings.Set(key, alignment)
+        if not ok then
+            error(err)
+        end
+        return good .. " looks as asked"
     end
 }
 

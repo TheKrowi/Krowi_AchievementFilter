@@ -316,6 +316,12 @@ local guideWaypointProviders = {
     [enum.GuideWaypointProvider.TomTom] = "TomTom"
 }
 
+local categoryHeaderAlignments = {
+    [enum.CategoryHeaderAlignment.Left] = addon.L["Left"],
+    [enum.CategoryHeaderAlignment.Center] = addon.L["Center"],
+    [enum.CategoryHeaderAlignment.Right] = addon.L["Right"]
+}
+
 local guideActionStyles = {
     [enum.GuideActionStyle.Icons] = addon.L["Icons"],
     [enum.GuideActionStyle.Links] = addon.L["Text links"]
@@ -470,7 +476,8 @@ end
 
 OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
-    "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor")
+    "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor",
+    "categories.mergedHeaderAlignment")
 
 -- A guide option that changes what is drawn: an open guide panel and the achievement list (the row icon and the block
 -- under the selected achievement)
@@ -881,6 +888,13 @@ local categoriesOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Merge small categories threshold"],
                     desc = addon.L["Merge small categories threshold Desc"]:KAF_AddDefaultValueText("categories.mergeSmallThreshold"),
+                }),
+                MergedHeaderAlignment = addon.Settings.Row("categories.mergedHeaderAlignment", {
+                    order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
+                    name = addon.L["Merged Category Header Alignment"],
+                    desc = addon.L["Merged Category Header Alignment Desc"]:KAF_AddDefaultValueText("categories.mergedHeaderAlignment", categoryHeaderAlignments),
+                    values = categoryHeaderAlignments,
+                    disabled = function() return not addon.Gui.AchievementsFrameHeader.CanAlign() end
                 })
             }
         }

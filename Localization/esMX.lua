@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "Alineación de categorías fusionadas"
+L["Merged Category Header Alignment Desc"] = "Define dónde se muestra el nombre en el encabezado de una categoría fusionada en la lista de logros."
+L["Left"] = "Izquierda"
+L["Center"] = "Centro"
+L["Right"] = "Derecha"
 L["Card Transmog Sets"] = "Los conjuntos de transfiguración que pide un logro."
 L["Help Transmog Sets Intro"] = "Algunos logros piden un conjunto de transfiguración. Su descripción emergente y su menú de clic derecho muestran los conjuntos que puede usar tu personaje."
 L["Help Transmog Sets Retail Only"] = "Solo Retail tiene estos logros."

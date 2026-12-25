@@ -409,10 +409,10 @@ options.Scenarios = {
         -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install).
         -- Transmog Sets' switch, and Open Collections Journal moved under it (410 / 0e38d22b and 312 / 4e6020ca before;
         -- docs/work/2026-12-25-transmog-feature)
-        Recorded = "options=411 hash=9fdca2b2",
-        Target = "options=411 hash=9fdca2b2",
-        RecordedClassic = "options=313 hash=2c423d31",
-        TargetClassic = "options=313 hash=2c423d31"},
+        Recorded = "options=412 hash=4abea9db",
+        Target = "options=412 hash=4abea9db",
+        RecordedClassic = "options=314 hash=75618cfa",
+        TargetClassic = "options=314 hash=75618cfa"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

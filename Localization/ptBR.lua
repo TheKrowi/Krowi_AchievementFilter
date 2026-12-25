@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "Alinhamento das Categorias Mescladas"
+L["Merged Category Header Alignment Desc"] = "Define onde o nome fica no cabeçalho de uma categoria mesclada na lista de conquistas."
+L["Left"] = "Esquerda"
+L["Center"] = "Centro"
+L["Right"] = "Direita"
 L["Card Transmog Sets"] = "Os conjuntos de transmogrificação que uma conquista pede."
 L["Help Transmog Sets Intro"] = "Algumas conquistas pedem um conjunto de transmogrificação. A dica e o menu do clique direito delas mostram os conjuntos que seu personagem pode usar."
 L["Help Transmog Sets Retail Only"] = "Só o Retail tem essas conquistas."

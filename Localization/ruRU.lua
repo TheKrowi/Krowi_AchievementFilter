@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "Выравнивание объединенных категорий"
+L["Merged Category Header Alignment Desc"] = "Задает положение названия в заголовке объединенной категории в списке достижений."
+L["Left"] = "Слева"
+L["Center"] = "По центру"
+L["Right"] = "Справа"
 L["Card Transmog Sets"] = "Наборы трансмога, которые требует достижение."
 L["Help Transmog Sets Intro"] = "Некоторые достижения требуют набор трансмога. Их подсказка и меню по правому щелчку показывают наборы, которые может использовать ваш персонаж."
 L["Help Transmog Sets Retail Only"] = "Такие достижения есть только в Retail."

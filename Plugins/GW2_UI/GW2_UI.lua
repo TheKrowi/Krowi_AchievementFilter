@@ -444,7 +444,7 @@ local function OnAchievementsFrameViewAcquiredFrame(self, frame, elementData, ne
         return
     end
     if frame.IsHeader then -- a merged category's name, on the list's own dark background
-        frame:GwStripTextures()
+        frame:HideArt()
         return
     end
     SkinAchievementButton(frame)

@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "合并类别标题对齐"
+L["Merged Category Header Alignment Desc"] = "设置成就列表中合并类别的标题里名称的位置。"
+L["Left"] = "左"
+L["Center"] = "居中"
+L["Right"] = "右"
 L["Card Transmog Sets"] = "成就要求的套装外观。"
 L["Help Transmog Sets Intro"] = "有些成就要求收集套装外观。这些成就的提示信息和右键菜单会显示你的角色可以使用的套装。"
 L["Help Transmog Sets Retail Only"] = "只有正式服有这些成就。"

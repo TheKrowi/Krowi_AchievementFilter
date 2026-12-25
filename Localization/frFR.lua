@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "Alignement des catégories fusionnées"
+L["Merged Category Header Alignment Desc"] = "Définit la position du nom dans l'en-tête d'une catégorie fusionnée dans la liste des hauts faits."
+L["Left"] = "Gauche"
+L["Center"] = "Centre"
+L["Right"] = "Droite"
 L["Card Transmog Sets"] = "Les ensembles de transmogrification qu'un haut fait demande."
 L["Help Transmog Sets Intro"] = "Certains hauts faits demandent un ensemble de transmogrification. Leur infobulle et leur menu clic droit montrent les ensembles que votre personnage peut utiliser."
 L["Help Transmog Sets Retail Only"] = "Seul Retail a ces hauts faits."

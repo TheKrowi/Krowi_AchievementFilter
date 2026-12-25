@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Alignment"] = "Allineamento delle categorie unite"
+L["Merged Category Header Alignment Desc"] = "Imposta la posizione del nome nell'intestazione di una categoria unita nell'elenco delle imprese."
+L["Left"] = "Sinistra"
+L["Center"] = "Centro"
+L["Right"] = "Destra"
 L["Card Transmog Sets"] = "I set di trasmogrificazione richiesti da un'impresa."
 L["Help Transmog Sets Intro"] = "Alcune imprese richiedono un set di trasmogrificazione. Il loro tooltip e il loro menu del clic destro mostrano i set che il tuo personaggio può usare."
 L["Help Transmog Sets Retail Only"] = "Solo Retail ha queste imprese."
