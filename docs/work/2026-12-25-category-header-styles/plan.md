@@ -37,4 +37,6 @@ None yet.
 | An interrupted run (a reload in the middle) leaves the test's style in the player's settings | not fixed: the suite's merge setting has the same limit, and a run is not interrupted by itself | none |
 | In game: On the achievement, compact rows, titles on the left: the name lay over the tracking check, which stands at the end of the title's box beside the date | the check is one of the parts a name ends at, and tracking lays the name out again; `look-on-achievement` draws the check itself | A part only some rows show is drawn by the test, not left to what the player tracks |
 | In game: On the achievement: the dim name was hard to read on the blue and tan of a title line | a lighter color on the row | none |
+| In game, EllesmereUI: Large bar showed its name small, since the size the skin set for the look before it stays | the skin asks the header for the look's size; `look-*` check the size | SetFont outlives a later SetFontObject |
+| In game, ElvUI: the dark name was weak on the darker left edge of its light page | nearly black | Look at each alignment, a page's edges are darker than its middle |
 | On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | Look at both row sizes: every earlier picture was in compact rows |

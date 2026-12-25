@@ -682,6 +682,11 @@ local function CheckHeader(frame, style, side)
     if side == "Center" and math.abs(place) > 1 or side == "Left" and place > -1 or side == "Right" and place < 1 then
         return "name not " .. side
     end
+    local _, size = text:GetFont()
+    local _, small = GameFontNormalSmall:GetFont()
+    if (size > small + 1) ~= (style == styles.LargeBar) then
+        return "name of another size"
+    end
     local lines = style == styles.ThinLines
     if frame.LineLeft:IsShown() ~= (lines and side ~= "Left") or frame.LineRight:IsShown() ~= (lines and side ~= "Right") then
         return "other lines"

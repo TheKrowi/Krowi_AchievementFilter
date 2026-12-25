@@ -352,7 +352,7 @@ local function SkinAchievementsFrameHeader(header)
         return
     end
     header:HideArt()
-    skin.Font(header.Text)
+    skin.Font(header.Text, nil, nil, nil, header:GetFontSize())
     header:Layout() -- the name's width in the new font
 end
 

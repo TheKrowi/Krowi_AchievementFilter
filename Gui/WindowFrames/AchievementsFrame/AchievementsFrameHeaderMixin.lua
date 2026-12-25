@@ -4,7 +4,7 @@ local achievementsFrameHeader = addon.Gui.AchievementsFrameHeader
 
 local styles, alignments = addon.Enum.CategoryHeaderStyle, addon.Enum.CategoryHeaderAlignment
 local gold, white = {NORMAL_FONT_COLOR:GetRGB()}, {HIGHLIGHT_FONT_COLOR:GetRGB()}
-local quiet, onLight = {0.56, 0.5, 0.42}, {0.22, 0.13, 0.05}
+local quiet, onLight = {0.56, 0.5, 0.42}, {0.08, 0.04, 0}
 local onRow = {0.87, 0.82, 0.7} -- on the blue, grey and tan of a row's title line, where quiet is lost
 -- Height: the header's row in the list, none when the look has no header. Y: the name against the row's middle
 local looks = {
@@ -164,6 +164,13 @@ function KrowiAF_AchievementsFrameHeaderMixin:ShowArt()
     for _, texture in next, self.BarArt do
         texture:SetShown(style == styles.SlimBar and not self.ArtHidden)
     end
+end
+
+-- For a skin that sets its own font on the name: SetFont keeps its size when the look changes the font object after it
+function KrowiAF_AchievementsFrameHeaderMixin:GetFontSize()
+    local look = GetLook()
+    local _, size = _G[look.Font or "GameFontNormalSmall"]:GetFont()
+    return size
 end
 
 -- A line on each side the name leaves free, from the name to the row's edge
