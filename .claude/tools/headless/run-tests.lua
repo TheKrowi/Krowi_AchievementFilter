@@ -3470,6 +3470,11 @@ local isolationScenarios = {
     {Name = "history-before-window", Recorded = "selected= at=0/0", Target = "selected= at=0/0"},
     {Name = "history-switched-off", Recorded = "selected= at=3/3 hidden", Target = "selected= at=3/3 hidden"},
     -- a watcher that raises leaves the next one its turn
+    -- the switch back on in the session: the arrows show and the next selection is recorded, the one meanwhile is not
+    {Name = "history-switched-on-again", Recorded = "selected=1 at=1/2 shown", Target = "selected=1 at=1/2 shown"},
+    -- turned off between the login and the window's load
+    {Name = "history-off-before-window", Recorded = "selected= at=0/0 hidden", Target = "selected= at=0/0 hidden"},
+    {Name = "history-show-me", Recorded = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing", Target = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing"},
     {Name = "watcher-error", Recorded = "told=tab handler=1", Target = "told=tab handler=1"},
     -- the features' frames on the window's own tabs: one that raises costs only itself
     {Name = "tab-frame-error", Recorded = "made=b handler=1", Target = "made=b handler=1"},
@@ -3911,7 +3916,8 @@ suites.isolation = function(c)
             row.SetPlace(function(button, previous) button:SetPoint("RIGHT", previous or frames.search, "LEFT", -4, 0) end)
         end)
     end
-    -- The browsing history's records and arrows over the real slots; act(history, press, pick, set) drives them
+    -- The browsing history's records and arrows over the real slots, fed by the achievement list's own selection handler;
+    -- act(history, pick, set, client) drives them
     local function History(act)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
@@ -3933,7 +3939,23 @@ suites.isolation = function(c)
         local history, slots = addon.BrowsingHistory, addon.Slots
         history.FollowSwitch()
         slots.SelectionWatchers.Add({ OnSelected = history.OnSelected })
-        local function Pick(id) slots.SelectionWatchers.Selected({ SelectedCategory = addon.Data.Categories[5], SelectedAchievement = addon.Data.Achievements[id] }) end
+        -- the real list, for the handler it gives its selection behavior
+        local function Stub() return setmetatable({ CollapsedHeight = 1 }, { __index = function() return function() return 1 end end }) end
+        local select
+        env.CreateScrollBoxListLinearView, env.CreateAnchor, env.hooksecurefunc, env.SetFocusedAchievement = Stub, Stub, Stub, Stub
+        env.SelectionBehaviorFlags, env.SelectionBehaviorMixin = {}, { Event = {} }
+        env.ScrollUtil = setmetatable({ AddSelectionBehavior = function()
+            return { RegisterCallback = function(_, _, handler, list) select = function(achievement) handler(list, achievement, true) end end }
+        end }, { __index = function() return Stub end })
+        env.CreateFrame = Stub
+        client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
+        env.KrowiAF_AchievementsFrameMixin.OnLoad({ ScrollBox = { FindFrame = Stub }, ScrollBar = {} })
+        addon.Gui = { SelectedTab = { SelectedCategory = addon.Data.Categories[5] } }
+        local function Pick(id)
+            local achievement = addon.Data.Achievements[id]
+            achievement.selected = true
+            select(achievement)
+        end
         env.KrowiAF_SelectAchievementWithCategory = function(achievement) -- selects it in the window, which tells the watchers
             selected[#selected + 1] = achievement.Id
             Pick(achievement.Id)
@@ -3949,7 +3971,7 @@ suites.isolation = function(c)
             function button:IsEnabled() return self.enabled end
             return button
         end
-        act(history, Pick, function(value) on = value listener() end)
+        act(history, Pick, function(value) on = value listener() end, client)
         return ("selected=%s at=%d/%d"):format(table.concat(selected, ","), history:GetCurrentIndex(), history:GetMaxIndex()), history
     end
     reads["history-walk"] = function()
@@ -3973,6 +3995,53 @@ suites.isolation = function(c)
             h.PressPrev()
         end)
         return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-switched-on-again"] = function()
+        local got, history = History(function(h, pick, set)
+            h.LoadButtons()
+            pick(1)
+            set(false)
+            pick(2)
+            set(true)
+            pick(3)
+            h.PressPrev()
+        end)
+        return got .. ((history.PrevButton.shown and history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-off-before-window"] = function()
+        local got, history = History(function(h, _, set)
+            set(false)
+            h.LoadButtons()
+        end)
+        return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    -- What the help page's Show me does: the scene over a kit that records it, the arrows made at the window's load or not
+    reads["history-show-me"] = function()
+        local function Show(on, made)
+            local did = {}
+            History(function(h, _, set, client)
+                local addon = client.addon
+                local function Did(what) did[#did + 1] = what end
+                local scene
+                addon.L = setmetatable({}, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
+                addon.Features = { AddHelp = function(_, help) scene = help.Scene end }
+                addon.Options = { Window = { HelpBlocks = { Blocks = Stub, Text = Stub, Term = Stub }, ShowMeKit = {
+                    LoadAchievementUI = function()
+                        Did("load")
+                        if made then h.LoadButtons() h.PrevButton.OnEnter = function() Did("tooltip") end end
+                    end,
+                    PickAchievement = function() return 1 end,
+                    ShowAchievement = function(_, fn) Did("select") fn() end,
+                    Ready = function(ready, shown) Did(shown.Button == h.PrevButton and "ready" or "ready without the arrow") end,
+                } } }
+                client.env.C_Timer = { After = function(_, fn) fn() end }
+                client.loadAddonFile("Features/BrowsingHistory/Help.lua")
+                set(on)
+                if scene() == false then Did("nothing") end
+            end)
+            return table.concat(did, ",")
+        end
+        return ("on: %s / off: %s / no arrows: %s"):format(Show(true, true), Show(false, true), Show(true, false))
     end
     local function SlotClient()
         local client = BuildClient(c.client)
@@ -4074,7 +4143,7 @@ local function SkinRows(optionsEnv, client)
         local arrows = {}
         local function Arrow(button)
             local name = button == nil and "none" or names[button]
-            if name and not arrows[name] then -- EllesmereUI's skin applies twice here
+            if name and not arrows[name] then -- EllesmereUI's skin applies at its registration and at the window's load
                 arrows[name] = true
                 arrows[#arrows + 1] = name
             end
@@ -5616,8 +5685,9 @@ suites.settings = function(c)
         movedOptions["Layout.args.Achievements.args.Style.args.Style.args.Guide" .. name] =
             "Features.args.AchievementGuides.args." .. (name == "WaypointProvider" and "" or "Settings.args.") .. "Guide" .. name
     end
-    -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
+    -- the browsing history's (docs/work/2026-12-25-browsing-history-feature)
     movedOptions["Layout.args.Header.args.BrowserHistory.args.Track"] = "Features.args.BrowsingHistory.args.Enabled"
+    -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
     movedOptions["General.args.Icon.args.WorldMap.args.ShowWorldMapIcon"] = "Features.args.WorldMapButton.args.Enabled"
     -- the achievement calendar's (docs/work/2026-12-25-calendar-feature)
     for old, new in next, {

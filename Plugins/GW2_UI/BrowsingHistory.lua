@@ -11,6 +11,9 @@ KrowiAF.PluginsApi.Plugins.GW2_UI.AddPart({
         end
         hooksecurefunc(addon.Gui, "LoadWithBlizzard_AchievementUI", function()
             local prevButton, nextButton = KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
+            if not (prevButton and nextButton) then -- making them raised
+                return
+            end
             GW2_ADDON.HandleNextPrevButton(prevButton)
             GW2_ADDON.HandleNextPrevButton(nextButton)
             prevButton:ClearPoint("RIGHT")

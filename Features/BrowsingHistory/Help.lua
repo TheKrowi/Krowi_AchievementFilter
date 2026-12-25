@@ -13,6 +13,10 @@ local function Scene(ready)
     if not addon.Settings.Get("window.trackBrowsingHistory") then -- switched off since the login, the arrows are hidden
         return false
     end
+    kit.LoadAchievementUI() -- makes the arrows
+    if not feature.PrevButton then -- making them raised (Slots.lua, TabFrames)
+        return false
+    end
     return kit.ShowAchievement(kit.PickAchievement(kit.EarnedByMe) or kit.PickAchievement(kit.NotEarned), function()
         C_Timer.After(feature.RecordDelay * 2, function() -- once the selection is in the history
             feature.PrevButton:OnEnter()
@@ -27,7 +31,7 @@ addon.Features.AddHelp("BrowsingHistory", {
     Blocks = blocks.Blocks(
         blocks.Text(L["Help Browsing History Intro"]),
         blocks.Term(L["Help Shared Hover"], L["Help Browsing History Hover"]),
-        blocks.Text(L["Help Browsing History Keys"])
+        blocks.Text(L["Help Browsing History Keys"]:KAF_InjectAddonName())
     ),
     Scene = Scene
 })

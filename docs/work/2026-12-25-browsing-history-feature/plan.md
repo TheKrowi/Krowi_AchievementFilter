@@ -29,3 +29,9 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Code review: the help text sent players to AddOns in the game's key bindings; the keys stand under the addon's own name | the text, in every language | none beyond this item |
+| Both reviews: with arrows that could not be made, Show me and the ElvUI and GW2_UI skins raised a second error | each leaves without them; `isolation` `history-show-me` | none beyond this item |
+| Code review: no test failed when a selected achievement no longer reached the history | the `isolation` history scenarios go through the list's own selection handler | none beyond this item |
+| Code review: nor when recording did not resume, when the arrows showed although switched off before the window's load, or when Show me ignored the switch | `isolation` `history-switched-on-again`, `history-off-before-window`, `history-show-me` | none beyond this item |
+| Code review: the German name read as progress of earned achievements; the card had the event timeline's icon; stale `OPTIONS.md` and comments | all of them; the Korean name stays, the word the arrows always used | none beyond this item |
+| Taint review | no taint finding | none beyond this item |

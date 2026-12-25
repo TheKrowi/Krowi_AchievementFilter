@@ -12,6 +12,9 @@ KrowiAF.PluginsApi.Plugins.ElvUI.AddPart({
         local skins = context.Skins
         hooksecurefunc(addon.Gui, "LoadWithBlizzard_AchievementUI", function()
             local prevButton, nextButton = KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
+            if not (prevButton and nextButton) then -- making them raised
+                return
+            end
             skins:HandleNextPrevButton(prevButton)
             skins:HandleNextPrevButton(nextButton)
             prevButton:ClearPoint("RIGHT")

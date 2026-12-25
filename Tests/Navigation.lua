@@ -459,7 +459,7 @@ function gameEnv.Setup()
         return false, "Browsing History is off"
     end
     if not addon.InjectOptions:GetTable(optionPath) then
-        return false, "layout option " .. optionPath .. " is not injected"
+        return false, "the feature's switch " .. optionPath .. " is not injected"
     end
     snapshot = {Shown = AchievementFrame:IsShown()}
     local selectedButton = _G["AchievementFrameTab" .. tostring(PanelTemplates_GetSelectedTab(AchievementFrame))]

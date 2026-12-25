@@ -7,7 +7,7 @@ local L = addon.L
 
 addon.Features.AddOptions("BrowsingHistory", {
     -- Between Calendar and the Data Manager in the Achievement window group (Options/Window/Map.lua)
-    Section = {Id = "browsinghistory", Name = L["Browsing History"], Card = L["Card Browsing History"], CardIcon = "Interface\\Icons\\INV_Misc_PocketWatch_01", NavGroup = "window", Order = 125}
+    Section = {Id = "browsinghistory", Name = L["Browsing History"], Card = L["Card Browsing History"], CardIcon = "Interface\\Icons\\INV_Scroll_03", NavGroup = "window", Order = 125}
 })
 
 addon.Features.AddBinding("BrowsingHistory", {
