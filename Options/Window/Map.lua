@@ -57,6 +57,7 @@ addon.Options.Window.Map = {
             { Header = L["Category list"], Entries = {
                 { Path = "Layout.args.Categories.args.Indentation.args.Indentation" },
                 { Path = "Layout.args.Categories.args.Merge.args.MergeSmallCategoriesThreshold" },
+                { Path = "Layout.args.Categories.args.Merge.args.MergedHeaderStyle" },
                 { Path = "Layout.args.Categories.args.Merge.args.MergedHeaderAlignment" },
                 { Path = "Layout.args.Categories.args.MouseWheelPanScalar.args.MouseWheelPanScalar" },
                 { Path = "Layout.args.Categories.args.Tooltip.args.ShowNotObtainable" },

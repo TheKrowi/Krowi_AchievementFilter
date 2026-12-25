@@ -41,10 +41,31 @@ merged.Scenarios = {
     {Name = "nested-go-to", Recorded = "Parent", Target = "Parent"},
     -- the real categories: each list holds what the merge handed it, a header only above rows
     {Name = "real-tree", Recorded = "same achievements yes, headers yes", Target = "same achievements yes, headers yes"},
+    -- what the header styles make of the list: a space needs something above it, and two styles have no header
+    {Name = "style-space", Recorded = "a b [First] c d [Second] e / c d [Second] e", Target = "a b [First] c d [Second] e / c d [Second] e"},
+    {Name = "style-no-header", Recorded = "a b c d e / a b c d e", Target = "a b c d e / a b c d e"},
+    -- the name in the tooltip of a row of the list, in the three styles that do not show it above the group; never in the
+    -- tooltip of the same achievement elsewhere
+    {Name = "style-tooltip", Recorded = "none none none none First First First, own none, elsewhere none",
+        Target = "none none none none First First First, own none, elsewhere none"},
     -- the real window on a real category with merged ones
     {Name = "window-headers", GameOnly = true, Recorded = "headers shown, no mouse, no overlap", Target = "headers shown, no mouse, no overlap"},
-    -- Every look of a header with the name left, centered and right: inside its row, on the side asked for, lines beside it
-    {Name = "window-looks", GameOnly = true, Recorded = "7 looks as asked", Target = "7 looks as asked"},
+    -- each header style, set as its option sets it, with the window open (docs/work/2026-12-25-category-header-styles)
+    {Name = "look-large-bar", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-thin-lines-left", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-thin-lines-center", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-thin-lines-right", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-slim-bar-left", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-slim-bar-center", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-slim-bar-right", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-small-text-left", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-small-text-center", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-small-text-right", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-space-only", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-on-achievement", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    {Name = "look-tooltip-only", GameOnly = true, Recorded = "as asked", Target = "as asked"},
+    -- On the achievement, in every category with merged ones: no name lies over another part of its row
+    {Name = "look-row-names", GameOnly = true, Recorded = "no name touches another part", Target = "no name touches another part"},
     {Name = "window-wheel", GameOnly = true, Recorded = "one row a step", Target = "one row a step"},
     {Name = "window-select", GameOnly = true, Recorded = "achievement selected, in view, no header selected", Target = "achievement selected, in view, no header selected"},
     {Name = "window-refresh", GameOnly = true, Recorded = "still selected, in view, same rows", Target = "still selected, in view, same rows"},
@@ -139,8 +160,11 @@ end
 -- [[ The list ]] --
 
 -- The elements the real list gets for the category, and the text it shows instead of rows. selectedTab: the tab the
--- list takes the category from, by default a bare one
-local function ListElements(category, selectedTab)
+-- list takes the category from, by default a bare one. style: the header style, by default one with headers, whatever
+-- the player chose
+local function ListElements(category, selectedTab, style)
+    style = style or addon.Enum.CategoryHeaderStyle.SmallText
+    local settings, get = addon.Settings, addon.Settings.Get
     local elements, shownText = {}, nil
     local text
     local frame = {
@@ -153,14 +177,22 @@ local function ListElements(category, selectedTab)
             SetText = function(_, value) text = value end
         }
     }
-    return WithValues({{Object = addon.Gui, Field = "SelectedTab", Value = selectedTab or {SelectedCategory = category}}}, function()
+    return WithValues({
+        {Object = addon.Gui, Field = "SelectedTab", Value = selectedTab or {SelectedCategory = category}},
+        {Object = settings, Field = "Get", Value = function(key, ...)
+            if key == "categories.mergedHeaderStyle" then
+                return style
+            end
+            return get(key, ...)
+        end}
+    }, function()
         KrowiAF_AchievementsFrameMixin.Update(frame)
         return {Elements = elements, Text = shownText}
     end)
 end
 
-local function RowsLabel(category)
-    local list = ListElements(category)
+local function RowsLabel(category, style)
+    local list = ListElements(category, nil, style)
     local labels = {}
     for _, element in ipairs(list.Elements) do
         tinsert(labels, element.HeaderText and "[" .. element.HeaderText .. "]" or element.Letter)
@@ -201,6 +233,45 @@ steps["ignore-filters"] = function()
         local parent = Tree("ab")
         parent.IgnoreFilters = {FactionFilter = true}
         return RowsLabel(parent)
+    end)
+end
+
+steps["style-space"] = function()
+    return WithFakes(nil, function()
+        local style = addon.Enum.CategoryHeaderStyle.SpaceOnly
+        return RowsLabel(Tree("ab"), style) .. " / " .. RowsLabel(Tree(""), style)
+    end)
+end
+
+steps["style-no-header"] = function()
+    return WithFakes(nil, function()
+        local styles = addon.Enum.CategoryHeaderStyle
+        return RowsLabel(Tree("ab"), styles.OnAchievement) .. " / " .. RowsLabel(Tree("ab"), styles.TooltipOnly)
+    end)
+end
+
+steps["style-tooltip"] = function()
+    return WithFakes(nil, function()
+        local header, settings, get = addon.Gui.AchievementsFrameHeader, addon.Settings, addon.Settings.Get
+        local parent, style = Tree("ab"), nil
+        ListElements(parent)
+        local merged, own, elsewhere = {}, {}, {}
+        header.SetRowName(merged, fakes.c)
+        header.SetRowName(own, fakes.a)
+        return WithValues({{Object = settings, Field = "Get", Value = function(key, ...)
+            if key == "categories.mergedHeaderStyle" then
+                return style
+            end
+            return get(key, ...)
+        end}}, function()
+            local names = {}
+            for number = 1, 7 do
+                style = number
+                tinsert(names, header.GetTooltipName(merged) or "none")
+            end
+            return ("%s, own %s, elsewhere %s"):format(table.concat(names, " "), header.GetTooltipName(own) or "none",
+                header.GetTooltipName(elsewhere) or "none")
+        end)
     end)
 end
 
@@ -531,58 +602,194 @@ windowSteps["window-headers"] = {
     end
 }
 
-local function FirstHeaderInView()
-    for _, frame in ipairs(FramesInView()) do
-        if frame.IsHeader then
-            return frame
-        end
+-- [[ The header styles ]] --
+
+local styleKey, alignmentKey = "categories.mergedHeaderStyle", "categories.mergedHeaderAlignment"
+
+-- What a text covers: its own width in the box it is set in
+local function TextRect(text)
+    local left, right, width = text:GetLeft(), text:GetRight(), min(text:GetStringWidth(), text:GetWidth())
+    local justify = text:GetJustifyH()
+    if justify == "LEFT" then
+        right = left + width
+    elseif justify == "RIGHT" then
+        left = right - width
+    else
+        left, right = (left + right - width) / 2, (left + right + width) / 2
     end
+    local middle, half = (text:GetTop() + text:GetBottom()) / 2, min(text:GetStringHeight(), text:GetHeight()) / 2
+    return left, right, middle + half, middle - half
 end
 
--- nil, or what is wrong with the header drawn in this look
-local function CheckLook(frame, style, side)
-    local text, middle = frame.Text, (frame:GetLeft() + frame:GetRight()) / 2
-    if text:GetLeft() < frame:GetLeft() or text:GetRight() > frame:GetRight() or text:GetTop() > frame:GetTop() or text:GetBottom() < frame:GetBottom() then
-        return "name outside its row"
+local function Touches(label, part)
+    local left, right, top, bottom
+    if part.GetStringWidth then
+        left, right, top, bottom = TextRect(part)
+    else
+        left, right, top, bottom = part:GetLeft(), part:GetRight(), part:GetTop(), part:GetBottom()
     end
-    local place = (text:GetLeft() + text:GetRight()) / 2 - middle
+    local l, r, t, b = TextRect(label)
+    return l < right and r > left and b < top and t > bottom
+end
+
+-- The parts of the row the name on it lies over, by name
+local function TouchedParts(row)
+    local touched = {}
+    local parts = {Header = row.Header, Description = row.Description, Reward = row.Reward, Date = row.DateCompleted, Icon = row.Icon,
+        Plus = row.PlusMinus, Shield = row.Shield, Faction = row.FactionIcon, Check = row.Check, Menu = row.RightClickMenuButton}
+    for i, icon in ipairs(row.ExtraIcons or {}) do
+        parts["Extra" .. i] = icon
+    end
+    for name, part in next, parts do
+        if part:IsShown() and Touches(row.MergedCategoryName, part) then
+            tinsert(touched, name)
+        end
+    end
+    return touched
+end
+
+-- nil, or what is wrong with a header in view. side: "Left", "Center" or "Right"
+local function CheckHeader(frame, style, side)
+    local text, styles = frame.Text, addon.Enum.CategoryHeaderStyle
+    if text:IsShown() == (style == styles.SpaceOnly) then
+        return "text shown or hidden wrongly"
+    end
+    if style == styles.SpaceOnly then
+        return frame:GetHeight() > 13 and "not a small space" or nil
+    end
+    if text:GetLeft() < frame:GetLeft() or text:GetRight() > frame:GetRight() or text:GetTop() > frame:GetTop() or text:GetBottom() < frame:GetBottom() then
+        return "name outside its header"
+    end
+    local place = (text:GetLeft() + text:GetRight()) / 2 - (frame:GetLeft() + frame:GetRight()) / 2
     if side == "Center" and math.abs(place) > 1 or side == "Left" and place > -1 or side == "Right" and place < 1 then
         return "name not " .. side
     end
-    local lines = style == "Lines"
+    local lines = style == styles.ThinLines
     if frame.LineLeft:IsShown() ~= (lines and side ~= "Left") or frame.LineRight:IsShown() ~= (lines and side ~= "Right") then
         return "other lines"
     end
+    if not frame.ArtHidden and (frame.Left:IsShown() ~= (style == styles.LargeBar) or frame.BarLeft:IsShown() ~= (style == styles.SlimBar)) then
+        return "other bar"
+    end
 end
 
-windowSteps["window-looks"] = {
-    Act = function() end,
-    Check = function(observations)
-        local header, key = addon.Gui.AchievementsFrameHeader, "categories.mergedHeaderAlignment"
-        local style, alignment, good = header.Style, addon.Settings.Get(key), 0
-        local ok, err = pcall(function()
-            for _, look in ipairs{"Statistics Center", "Lines Left", "Lines Center", "Lines Right", "Bar Left", "Bar Center", "Bar Right"} do
-                local lookStyle, side = strsplit(" ", look)
-                header.Style = header.Styles[lookStyle]
-                addon.Settings.Set(key, addon.Enum.CategoryHeaderAlignment[side])
-                local frame = FirstHeaderInView()
-                frame:Layout()
-                local wrong = CheckLook(frame, lookStyle, side)
-                good = good + (wrong and 0 or 1)
-                if wrong then
-                    tinsert(observations, ("window-looks: %s: %s"):format(look, wrong))
+-- Whether the row's tooltip names the category
+local function TooltipNames(row, name)
+    row:ShowTooltip()
+    local found = false
+    for line = 2, Krowi_Tooltip:NumLines() do
+        local text, above = _G["Krowi_TooltipTextLeft" .. line], _G["Krowi_TooltipTextLeft" .. line - 1]
+        found = found or text:GetText() == name and above:GetText() == CATEGORY
+    end
+    Krowi_Tooltip:Hide()
+    return found
+end
+
+-- nil, or what is wrong with the row of an achievement that came from a merged category
+local function CheckRow(row, style, name)
+    local styles, label = addon.Enum.CategoryHeaderStyle, row.MergedCategoryName
+    local isOnRow = style == styles.OnAchievement
+    if (label ~= nil and label:IsShown()) ~= isOnRow then
+        return "name on the row shown or hidden wrongly"
+    end
+    if isOnRow then
+        local touched = TouchedParts(row)
+        if label:GetText() ~= name then
+            return "other name on the row"
+        elseif #touched > 0 then
+            return "name over " .. table.concat(touched, ", ")
+        elseif math.abs((label:GetTop() + label:GetBottom() - row.Header:GetTop() - row.Header:GetBottom()) / 2) > 6 then
+            return "name not beside the title"
+        end
+    end
+    if TooltipNames(row, name) ~= (style >= styles.SpaceOnly) then
+        return "name in the tooltip wrongly shown or missing"
+    end
+end
+
+local function ScrollToMerged()
+    List().ScrollBox:ScrollToElementData(live.Achievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+end
+
+-- Only the settings change, as the options change them: the open window has to follow by itself
+local function LookStep(style, side)
+    local number = addon.Enum.CategoryHeaderStyle[style]
+    return {
+        Act = function()
+            addon.Settings.Set(alignmentKey, addon.Enum.CategoryHeaderAlignment[side or "Left"])
+            addon.Settings.Set(styleKey, number)
+            ScrollToMerged()
+        end,
+        Check = function()
+            local headers, wrong = 0, nil
+            for _, frame in ipairs(FramesInView()) do
+                if frame.IsHeader then
+                    headers = headers + 1
+                    wrong = wrong or CheckHeader(frame, number, side or "Center")
                 end
             end
-        end)
-        header.Style = style
-        addon.Settings.Set(key, alignment)
-        if not ok then
-            error(err)
+            if (headers > 0) ~= (number <= addon.Enum.CategoryHeaderStyle.SpaceOnly) then
+                return headers .. " headers"
+            end
+            local row = List().ScrollBox:FindFrame(live.Achievement)
+            return wrong or not row and "no row" or CheckRow(row, number, live.Achievement.Category.Name) or "as asked"
         end
-        return good .. " looks as asked"
+    }
+end
+
+windowSteps["look-large-bar"] = LookStep("LargeBar")
+windowSteps["look-space-only"] = LookStep("SpaceOnly")
+windowSteps["look-on-achievement"] = LookStep("OnAchievement")
+windowSteps["look-tooltip-only"] = LookStep("TooltipOnly")
+for name, style in next, {["thin-lines"] = "ThinLines", ["slim-bar"] = "SlimBar", ["small-text"] = "SmallText"} do
+    for _, side in ipairs{"Left", "Center", "Right"} do
+        windowSteps["look-" .. name .. "-" .. side:lower()] = LookStep(style, side)
+    end
+end
+
+local function SelectCategory(category)
+    KrowiAF_SelectCategory(category)
+    List():ClearFullSelection()
+    List():ForceUpdate()
+end
+
+windowSteps["look-row-names"] = {
+    Act = function()
+        addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.OnAchievement)
+    end,
+    Check = function(observations)
+        local names, cut, hidden, touching, categories = 0, 0, 0, 0, MergedInto("Expansions")
+        for _, category in ipairs(categories) do
+            SelectCategory(category)
+            for _, row in ipairs(List().ScrollView:GetFrames()) do
+                local label = row.MergedCategoryName
+                if label and label:IsShown() then
+                    names = names + 1
+                    if label:GetAlpha() == 0 then
+                        hidden = hidden + 1
+                    else
+                        cut = cut + (label:IsTruncated() and 1 or 0)
+                        local touched = TouchedParts(row)
+                        if #touched > 0 then
+                            touching = touching + 1
+                            if touching <= 5 then
+                                tinsert(observations, ("look-row-names: %d lies over %s"):format(row.Achievement.Id, table.concat(touched, ", ")))
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        tinsert(observations, ("look-row-names: %d categories, %d names, %d cut off, %d left out for want of room, titles %s"):format(
+            #categories, names, cut, hidden, addon.Settings.Get("achievements.centerHeader") and "centered" or "left"))
+        addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.SmallText) -- the steps after this one count on headers
+        SelectCategory(live.Category)
+        if names == 0 then
+            return "no names"
+        end
+        return touching == 0 and "no name touches another part" or touching .. " names touch another part"
     end
 }
-
 -- What Blizzard's scroll code moves for one step of the wheel, on the list the step before drew
 windowSteps["window-wheel"] = {
     Act = function() end,
@@ -708,6 +915,8 @@ end
 -- The merge setting, the tab's selection and the window as they were, and every top-level category recounted
 local function RestoreWindow()
     addon.Settings.GetObject("filters").MergeSmallCategories = live.Merge
+    addon.Settings.Set(styleKey, live.Style)
+    addon.Settings.Set(alignmentKey, live.Alignment)
     local button = live.Button
     KrowiAF_CategoriesFrame:Update(true)
     if live.SelectedCategory then
@@ -746,11 +955,14 @@ local function SetupWindow()
         Tab = tab,
         Button = button,
         Merge = filterSettings.MergeSmallCategories,
+        Style = addon.Settings.Get(styleKey),
+        Alignment = addon.Settings.Get(alignmentKey),
         SelectedCategory = button.SelectedCategory,
         SelectedAchievement = button.SelectedAchievement,
         WasShown = AchievementFrame:IsShown()
     }
     filterSettings.MergeSmallCategories = true
+    addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.SmallText)
     KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true)
     KrowiAF_CategoriesFrame:Update(true)
     live.Category, live.Achievement = PickCategory()

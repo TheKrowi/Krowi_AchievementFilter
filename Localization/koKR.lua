@@ -6,8 +6,25 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "합친 카테고리 제목 모양"
+L["Merged Category Header Style Desc"] = [=[업적 목록에서 합친 카테고리의 이름을 표시하는 방식을 정합니다.
+
+|T:1:8|t- {largeBar}: 통계 탭의 제목과 같은 모양입니다.
+|T:1:8|t- {thinLines}: 작은 이름 양쪽에 선이 있습니다.
+|T:1:8|t- {slimBar}: 카테고리 목록과 같은 막대 위에 작은 이름이 있습니다.
+|T:1:8|t- {smallText}: 작은 이름만 표시합니다.
+|T:1:8|t- {spaceOnly}: 업적 위에 간격을 둡니다. 이름은 업적의 툴팁에 있습니다.
+|T:1:8|t- {onAchievement}: 각 업적과 그 툴팁에 이름을 작게 표시합니다.
+|T:1:8|t- {tooltipOnly}: 이름을 업적의 툴팁에만 표시합니다.]=]
+L["Large bar"] = "큰 막대"
+L["Thin lines"] = "가는 선"
+L["Slim bar"] = "얇은 막대"
+L["Small text"] = "작은 글자"
+L["Space only"] = "간격만"
+L["On the achievement"] = "업적 위에"
+L["Tooltip only"] = "툴팁에만"
 L["Merged Category Header Alignment"] = "합친 카테고리 제목 정렬"
-L["Merged Category Header Alignment Desc"] = "업적 목록에서 합친 카테고리의 제목에 이름이 놓이는 위치를 정합니다."
+L["Merged Category Header Alignment Desc"] = "업적 목록에서 합친 카테고리의 제목에 이름이 놓이는 위치를 정합니다. {thinLines}, {slimBar}, {smallText}에서만 작동합니다."
 L["Left"] = "왼쪽"
 L["Center"] = "가운데"
 L["Right"] = "오른쪽"

@@ -9,8 +9,9 @@ local function CreateScrollView(self)
 	-- An element is an achievement, or the header of a merged category: a table with its HeaderText (GetListElements)
 	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
 	local function UpdateButton(button, achievement)
+		addon.Gui.AchievementsFrameHeader.SetRowName(button, achievement)
 		button:Update(achievement)
-		addon.Gui.AchievementsFrameHeader.UpdateRow(button, achievement)
+		addon.Gui.AchievementsFrameHeader.UpdateRow(button)
 	end
 	local function UpdateHeader(header, element)
 		header:Update(element.HeaderText)

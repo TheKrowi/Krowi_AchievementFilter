@@ -6,8 +6,25 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "合併類別標題樣式"
+L["Merged Category Header Style Desc"] = [=[設定成就清單如何顯示合併類別的名稱。
+
+|T:1:8|t- {largeBar}: 與統計標籤頁的標題相同。
+|T:1:8|t- {thinLines}: 小型名稱，兩側各有一條細線。
+|T:1:8|t- {slimBar}: 小型名稱，下面是與類別清單相同的橫條。
+|T:1:8|t- {smallText}: 只有小型名稱。
+|T:1:8|t- {spaceOnly}: 在成就上方留出間距。名稱在成就的滑鼠提示中。
+|T:1:8|t- {onAchievement}: 在每個成就上及其滑鼠提示中以小字顯示名稱。
+|T:1:8|t- {tooltipOnly}: 名稱只在成就的滑鼠提示中顯示。]=]
+L["Large bar"] = "大橫條"
+L["Thin lines"] = "細線"
+L["Slim bar"] = "窄橫條"
+L["Small text"] = "小字"
+L["Space only"] = "僅間距"
+L["On the achievement"] = "在成就上"
+L["Tooltip only"] = "僅滑鼠提示"
 L["Merged Category Header Alignment"] = "合併類別標題對齊"
-L["Merged Category Header Alignment Desc"] = "設定成就清單中合併類別的標題裡名稱的位置。"
+L["Merged Category Header Alignment Desc"] = "設定成就清單中合併類別的標題裡名稱的位置。僅適用於{thinLines}、{slimBar}和{smallText}。"
 L["Left"] = "左"
 L["Center"] = "置中"
 L["Right"] = "右"

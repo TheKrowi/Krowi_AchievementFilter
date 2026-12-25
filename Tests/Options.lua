@@ -457,11 +457,12 @@ options.Scenarios = {
         -- docs/work/2026-12-25-world-map-button-feature). The achievement calendar's switch, its rows moved under it from
         -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature). Track
         -- achievement browsing history became the browsing history's switch (414 / 18c2ac6d and 316 / 97696795 before;
-        -- docs/work/2026-12-25-browsing-history-feature)
-        Recorded = "options=415 hash=bc8584c0",
-        Target = "options=415 hash=bc8584c0",
-        RecordedClassic = "options=317 hash=8408d708",
-        TargetClassic = "options=317 hash=8408d708"},
+        -- docs/work/2026-12-25-browsing-history-feature). The merged categories' header style and its alignment (414 / 49268640
+        -- and 316 / 6991dba8 before; docs/work/2026-12-25-category-header-styles)
+        Recorded = "options=416 hash=6e2acb54",
+        Target = "options=416 hash=6e2acb54",
+        RecordedClassic = "options=318 hash=53e094fc",
+        TargetClassic = "options=318 hash=53e094fc"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()

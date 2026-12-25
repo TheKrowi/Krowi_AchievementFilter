@@ -6,8 +6,25 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Style des catégories fusionnées"
+L["Merged Category Header Style Desc"] = [=[Définit comment la liste des hauts faits affiche le nom d'une catégorie fusionnée.
+
+|T:1:8|t- {largeBar}: Comme les en-têtes de l'onglet Statistiques.
+|T:1:8|t- {thinLines}: Un petit nom avec une ligne de chaque côté.
+|T:1:8|t- {slimBar}: Un petit nom sur une barre comme celles de la liste des catégories.
+|T:1:8|t- {smallText}: Seulement un petit nom.
+|T:1:8|t- {spaceOnly}: Un espace au-dessus des hauts faits. Le nom est dans leur infobulle.
+|T:1:8|t- {onAchievement}: Le nom est affiché en petit sur chaque haut fait et dans son infobulle.
+|T:1:8|t- {tooltipOnly}: Le nom est seulement dans l'infobulle des hauts faits.]=]
+L["Large bar"] = "Grande barre"
+L["Thin lines"] = "Lignes fines"
+L["Slim bar"] = "Barre fine"
+L["Small text"] = "Petit texte"
+L["Space only"] = "Espace seul"
+L["On the achievement"] = "Sur le haut fait"
+L["Tooltip only"] = "Infobulle seulement"
 L["Merged Category Header Alignment"] = "Alignement des catégories fusionnées"
-L["Merged Category Header Alignment Desc"] = "Définit la position du nom dans l'en-tête d'une catégorie fusionnée dans la liste des hauts faits."
+L["Merged Category Header Alignment Desc"] = "Définit la position du nom dans l'en-tête d'une catégorie fusionnée dans la liste des hauts faits. Fonctionne avec {thinLines}, {slimBar} et {smallText}."
 L["Left"] = "Gauche"
 L["Center"] = "Centre"
 L["Right"] = "Droite"

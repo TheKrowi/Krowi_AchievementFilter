@@ -129,9 +129,9 @@ function tooltip:ShowTooltip(anchor, achievement)
 	Krowi_Tooltip:SetOwner(anchor, "ANCHOR_BOTTOMRIGHT", 0, anchor:GetHeight())
 
 	for _, sect in next, self.Sections do
-		if sect:CheckAdd(achievement) then
+		if sect:CheckAdd(achievement, anchor) then
 			BeginSection()
-			sect:Add(achievement)
+			sect:Add(achievement, anchor)
 		end
 	end
 	addon.Slots.TooltipSections.AddLines(achievement, BeginSection)

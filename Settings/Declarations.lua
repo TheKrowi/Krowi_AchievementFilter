@@ -33,6 +33,7 @@ Declare("categories.excluded.showSubCategories", { Type = "boolean", Default = f
 Declare("categories.indentation", { Type = "number", Default = 10, Min = 1, Max = 50, Step = 1 })
 Declare("categories.mergeSmallThreshold", { Type = "number", Default = 10, Min = 1, Max = 50, Step = 1 })
 Declare("categories.mergedHeaderAlignment", { Type = "number", Default = enum.CategoryHeaderAlignment.Center })
+Declare("categories.mergedHeaderStyle", { Type = "number", Default = enum.CategoryHeaderStyle.SmallText })
 Declare("categories.mouseWheelPanScalar", { Type = "number", Default = 1, Min = 1, Max = 50, Step = 1 })
 Declare("categories.tooltip.showNotObtainable", { Type = "boolean", Default = true })
 Declare("categories.trackingAchievements.doLoad", { Type = "boolean", Default = false })

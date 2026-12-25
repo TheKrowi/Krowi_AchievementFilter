@@ -6,8 +6,25 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Stil zusammengeführter Kategorien"
+L["Merged Category Header Style Desc"] = [=[Legt fest, wie die Erfolgsliste den Namen einer zusammengeführten Kategorie zeigt.
+
+|T:1:8|t- {largeBar}: Wie die Überschriften im Statistik-Tab.
+|T:1:8|t- {thinLines}: Ein kleiner Name mit einer Linie auf jeder Seite.
+|T:1:8|t- {slimBar}: Ein kleiner Name auf einem Balken wie in der Kategorienliste.
+|T:1:8|t- {smallText}: Nur ein kleiner Name.
+|T:1:8|t- {spaceOnly}: Ein Abstand über den Erfolgen. Der Name steht in ihrem Tooltip.
+|T:1:8|t- {onAchievement}: Der Name steht klein auf jedem Erfolg und in dessen Tooltip.
+|T:1:8|t- {tooltipOnly}: Der Name steht nur im Tooltip der Erfolge.]=]
+L["Large bar"] = "Großer Balken"
+L["Thin lines"] = "Dünne Linien"
+L["Slim bar"] = "Schmaler Balken"
+L["Small text"] = "Kleiner Text"
+L["Space only"] = "Nur Abstand"
+L["On the achievement"] = "Auf dem Erfolg"
+L["Tooltip only"] = "Nur im Tooltip"
 L["Merged Category Header Alignment"] = "Ausrichtung zusammengeführter Kategorien"
-L["Merged Category Header Alignment Desc"] = "Legt fest, wo der Name in der Überschrift einer zusammengeführten Kategorie in der Erfolgsliste steht."
+L["Merged Category Header Alignment Desc"] = "Legt fest, wo der Name in der Überschrift einer zusammengeführten Kategorie in der Erfolgsliste steht. Wirkt bei {thinLines}, {slimBar} und {smallText}."
 L["Left"] = "Links"
 L["Center"] = "Mitte"
 L["Right"] = "Rechts"

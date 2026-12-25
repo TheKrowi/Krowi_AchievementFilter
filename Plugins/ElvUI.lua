@@ -187,8 +187,7 @@ local function UpdateAchievementButton(button)
                 SkinAchievementsFrameHeader(button)
                 button.IsSkinned = true
             end
-            local header = addon.Gui.AchievementsFrameHeader
-            button.backdrop:SetShown(header.Style ~= header.Styles.Lines)
+            button.backdrop:SetShown(addon.Gui.AchievementsFrameHeader.HasBar())
             return
         end
         if button:IsShown() then
@@ -252,6 +251,7 @@ local function SkinAchievementsFrame()
     -- Frame
     if not doSkin.NoParchment then
         KrowiAF_AchievementsFrame.Artwork:Hide()
+        addon.Gui.AchievementsFrameHeader.SetOnLight()
         return
     end
 

@@ -6,8 +6,25 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Estilo das Categorias Mescladas"
+L["Merged Category Header Style Desc"] = [=[Define como a lista de conquistas mostra o nome de uma categoria mesclada.
+
+|T:1:8|t- {largeBar}: Como os cabeçalhos da aba Estatísticas.
+|T:1:8|t- {thinLines}: Um nome pequeno com uma linha de cada lado.
+|T:1:8|t- {slimBar}: Um nome pequeno sobre uma barra como as da lista de categorias.
+|T:1:8|t- {smallText}: Só um nome pequeno.
+|T:1:8|t- {spaceOnly}: Um espaço acima das conquistas. O nome fica na dica delas.
+|T:1:8|t- {onAchievement}: O nome aparece pequeno em cada conquista e na dica dela.
+|T:1:8|t- {tooltipOnly}: O nome fica só na dica das conquistas.]=]
+L["Large bar"] = "Barra grande"
+L["Thin lines"] = "Linhas finas"
+L["Slim bar"] = "Barra estreita"
+L["Small text"] = "Texto pequeno"
+L["Space only"] = "Só espaço"
+L["On the achievement"] = "Na conquista"
+L["Tooltip only"] = "Só na dica"
 L["Merged Category Header Alignment"] = "Alinhamento das Categorias Mescladas"
-L["Merged Category Header Alignment Desc"] = "Define onde o nome fica no cabeçalho de uma categoria mesclada na lista de conquistas."
+L["Merged Category Header Alignment Desc"] = "Define onde o nome fica no cabeçalho de uma categoria mesclada na lista de conquistas. Funciona com {thinLines}, {slimBar} e {smallText}."
 L["Left"] = "Esquerda"
 L["Center"] = "Centro"
 L["Right"] = "Direita"

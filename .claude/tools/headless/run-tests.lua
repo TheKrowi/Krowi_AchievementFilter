@@ -5507,20 +5507,22 @@ local settingsScenarios = {
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
-    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same"},
+    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links),
+    -- and the merged categories' header style and alignment (docs/work/2026-12-25-category-header-styles)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
     -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
-    -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "rows-round-trip", Recorded = "options=358 back=358 differ=0", Target = "options=358 back=358 differ=0",
-        RecordedClassic = "options=260 back=260 differ=0", TargetClassic = "options=260 back=260 differ=0"},
+    -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links), two for the merged categories' headers
+    -- (docs/work/2026-12-25-category-header-styles)
+    {Name = "rows-round-trip", Recorded = "options=359 back=359 differ=0", Target = "options=359 back=359 differ=0",
+        RecordedClassic = "options=261 back=261 differ=0", TargetClassic = "options=261 back=261 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
