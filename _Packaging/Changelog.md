@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file.
 - With Merge Small Categories on, each merged category's achievements are now listed under a header with its name
 - Open Collections Journal is now in the options' Transmog Sets section and keeps your choice
 
+### Fixed
+- The transmog sets in an achievement's tooltip now stay in their place and no longer push out the tooltip's last line when the game loads the items late
+- The tooltip of a small achievement button inside another achievement no longer keeps saying "Collecting data" for transmog sets
+
 ## 108.1 - 2026-12-24
 ### Changed
 - The GW2_UI skin now needs GW2_UI 12.0.0 or later

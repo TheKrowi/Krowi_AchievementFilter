@@ -728,7 +728,7 @@ end
 -- Krowi_Tooltip as the tooltip sections and the browsing-history arrows use it: lines, owner, and the
 -- Krowi_TooltipTextLeft/Right<n> font strings a section may copy. Returns the tooltip and a function giving its left texts.
 local function ModelKrowiTooltip(env)
-    local lines, owner = {}, nil
+    local lines, owner, shown = {}, nil, false
     local function FontString(text, r, g, b)
         return { GetText = function() return text end, GetTextColor = function() return r or 1, g or 1, b or 1 end }
     end
@@ -744,8 +744,9 @@ local function ModelKrowiTooltip(env)
     function krowiTooltip:AddLine(text, r, g, b) AddRow(text, nil, r, g, b) end
     function krowiTooltip:AddDoubleLine(left, right, lr, lg, lb, rr, rg, rb) AddRow(left, right, lr, lg, lb, rr, rg, rb) end
     function krowiTooltip:NumLines() return #lines end
-    function krowiTooltip:Show() end
-    function krowiTooltip:Hide() end
+    function krowiTooltip:Show() shown = true end
+    function krowiTooltip:Hide() shown = false end
+    function krowiTooltip:IsShown() return shown end
     rawset(env, "Krowi_Tooltip", krowiTooltip)
     return krowiTooltip, function() return lines end
 end
@@ -3413,6 +3414,20 @@ local isolationScenarios = {
     -- the transmog lines when none of the achievement's sets suits the character: the two red lines, no lookup
     {Name = "transmog-no-usable-set", Recorded = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements.",
         Target = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements."},
+    -- the transmog lines while the client still loads the sets' items (docs/work/2026-12-25-transmog-tooltip-place): the
+    -- tooltip at first and after the items came, with a later section under the lines. On an achievement's row, on a
+    -- button that carries only the achievement's id (the small buttons of a meta achievement), and with two items that
+    -- come one by one
+    {Name = "transmog-late-items", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no"},
+    {Name = "transmog-late-items-id-button", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no"},
+    {Name = "transmog-late-items-in-turn", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Collecting data,Later registered=yes > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Collecting data,Later registered=yes > Objectives progress,Head,Chest,Later registered=no"},
+    -- the items come when the tooltip has moved on: hidden, another frame's, the same row with an achievement without sets
+    -- or with other text. It stays as it is and the lookup stops
+    {Name = "transmog-late-items-moved-on", Recorded = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other registered=no / same row: Later registered=no / other text: Other registered=no",
+        Target = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other registered=no / same row: Later registered=no / other text: Other registered=no"},
     -- an entry that raises when asked leaves the criteria, one that raises while adding leaves the header; both reported
     {Name = "objectives-slot-error", Recorded = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1",
         Target = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1"},
@@ -3545,6 +3560,68 @@ suites.isolation = function(c)
         return ("handler=%d registered=%s next=%s"):format(r.handled, registered and "yes" or "no", resumed)
     end
 
+    -- The achievement tooltip over the real transmog lines, a set of a head and a chest the client does not have yet, and
+    -- one later section. known: the items the client learns per item event; idOnly: the tooltip's owner carries the
+    -- achievement's id and not the achievement; moveOn(tooltip, owner, show): what happens before the items come
+    local function LateTransmog(known, idOnly, moveOn)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local events, onEvent = {}, nil
+        env.CreateFrame = function()
+            return {
+                RegisterEvent = function(_, event) events[event] = true end,
+                UnregisterEvent = function(_, event) events[event] = nil end,
+                SetScript = function(_, _, fn) onEvent = fn end,
+            }
+        end
+        local slots, items = { "INVTYPE_HEAD", "INVTYPE_CHEST" }, {}
+        env.INVTYPE_HEAD, env.INVTYPE_CHEST = "Head", "Chest"
+        env.C_TransmogSets = {
+            GetSetInfo = function() return { description = "Normal" } end,
+            GetSetPrimaryAppearances = function() return { { appearanceID = 1 }, { appearanceID = 2 } } end,
+        }
+        env.C_TransmogCollection = { GetSourceInfo = function(id) return { itemID = id, invType = id } end }
+        env.C_Item = { GetItemInfo = function(id)
+            if items[id] then return "Item", nil, 4, 600, 80, "Armor", "Cloth", 1, slots[id] end
+        end }
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Util.Colors = setmetatable({}, { __index = function() return "%s" end })
+        addon.Gui = { AchievementTooltip = { Sections = {} } }
+        addon.GetAchievementNumCriteria = function() return 0 end
+        StartTransmogSets(client)
+        client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
+        table.insert(addon.Gui.AchievementTooltip.Sections, {
+            CheckAdd = function() return true end,
+            Add = function() env.Krowi_Tooltip:AddLine("Later") end,
+        })
+        local krowiTooltip, getLines = ModelKrowiTooltip(env)
+        ModelShowTooltip(addon, krowiTooltip)
+        local function Lines()
+            local texts = {}
+            for i, text in ipairs(getLines()) do texts[i] = text:match("^|T13681[45]:0|t|T:1:8|t(%a+):") or text end
+            return table.concat(texts, ",")
+        end
+        local owner = { GetHeight = function() return 0 end }
+        local function Show(achievement)
+            achievement.GetObtainableState = function() return "Current" end
+            owner.Id = achievement.Id
+            if not idOnly then owner.Achievement = achievement end
+            addon.Gui.AchievementTooltip:ShowTooltip(owner, achievement)
+        end
+        Show({ Id = 1, TransmogSetIds = { 100 } })
+        local answers = { Lines() }
+        if moveOn then
+            moveOn(krowiTooltip, owner, Show)
+            answers = {}
+        end
+        for _, id in ipairs(known) do
+            for item = 1, id do items[item] = true end
+            if events.GET_ITEM_INFO_RECEIVED then onEvent(nil, "GET_ITEM_INFO_RECEIVED") end
+            answers[#answers + 1] = ("%s registered=%s"):format(Lines(), events.GET_ITEM_INFO_RECEIVED and "yes" or "no")
+        end
+        return table.concat(answers, " > ")
+    end
+
     -- The tooltip's Objectives section (Gui/AchievementTooltip/Objectives.lua) over the real slot with the entry given, for
     -- an achievement of three criteria: the header, the entry's own lines or the criteria, and the errors reported
     local function Objectives(entry, achievement, settings)
@@ -3642,6 +3719,19 @@ suites.isolation = function(c)
         ["objectives-slot-error"] = function()
             local function Raise() error("forced failure in an objectives entry") end
             return ("asked: %s / lines: %s"):format(Objectives({ Handles = Raise }, {}), Objectives({ Handles = function() return true end, AddLines = Raise }, {}))
+        end,
+        ["transmog-late-items"] = function() return LateTransmog({ 2 }) end,
+        ["transmog-late-items-id-button"] = function() return LateTransmog({ 2 }, true) end,
+        ["transmog-late-items-in-turn"] = function() return LateTransmog({ 1, 2 }) end,
+        ["transmog-late-items-moved-on"] = function()
+            return ("hidden: %s / other frame: %s / same row: %s / other text: %s"):format(
+                LateTransmog({ 2 }, false, function(tooltip) tooltip:Hide() end),
+                LateTransmog({ 2 }, false, function(tooltip)
+                    tooltip:SetOwner({ GetHeight = function() return 0 end })
+                    tooltip:AddLine("Other")
+                end),
+                LateTransmog({ 2 }, false, function(_, _, show) show({ Id = 2 }) end),
+                LateTransmog({ 2 }, false, function(tooltip) tooltip:SetText("Other") end))
         end,
         ["transmog-unknown-set"] = function() return Transmog() end,
         ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
