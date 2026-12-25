@@ -336,6 +336,9 @@ local function RunStep(env, scenario)
     local kind, place = scenario.Name:match("^(.*)%-(%a+)$")
     local change = changes[kind]
     local profileBefore = addon.Settings.CurrentProfile("filters")
+    -- off for the scenario: the switches would set the faction filters of the player's own profile again
+    local resetFactions = addon.Settings.Get("filtering.resetFactionFilters")
+    addon.Settings.Set("filtering.resetFactionFilters", false)
     local changed
     local ok, got, skipped = pcall(WithoutDelays, function()
         SetProfile(testProfile)
@@ -357,6 +360,7 @@ local function RunStep(env, scenario)
     for _, name in ipairs({testProfile, secondProfile}) do -- also after a scenario that stopped before its change
         addon.Settings.DeleteProfile("filters", name, true)
     end
+    addon.Settings.Set("filtering.resetFactionFilters", resetFactions)
     if not ok or not undone then
         error(ok and problem or got, 0)
     end

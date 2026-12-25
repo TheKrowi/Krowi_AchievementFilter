@@ -35,6 +35,8 @@ Decided by the session:
 - **A selected category the new filters hide** goes as it does after a filter click: the first one shown is selected.
 - **The hidden Collections window** only follows the renamed functions.
 
+- **A profile switch, copy or reset sets the faction filters** to the character's own faction while Reset Faction Filters is on (its default), as the window's load always did: a new profile holds the defaults, which show neither faction. With it off the profile's own choice stays. Added at the review.
+
 Brief check: 2026-12-26, Sonnet, 67 cases, 4 conflicts, 9 gaps: answered in Done when 5 and 6 and in the five decisions before the Collections one; the earn already marked Current Zone and Search Results before.
 
 Differences a player could notice:

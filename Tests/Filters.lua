@@ -576,6 +576,7 @@ local function OwnFactionAfterSwitch(reset)
             end
             return "own faction shown"
         end)
+        addon.Settings.Set("filtering.resetFactionFilters", false) -- the switch back leaves the player's own filters alone
         addon.Settings.SetProfile("filters", before)
         addon.Settings.DeleteProfile("filters", testProfile, true)
         if not ok then
