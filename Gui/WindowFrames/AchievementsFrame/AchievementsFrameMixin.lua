@@ -6,7 +6,8 @@ local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"
     self.DummyFrame = CreateFrame("Button", nil, self, template)
 
-	-- An element is an achievement, or the header of a merged category: a table with its HeaderText (GetListElements)
+	-- An element is an achievement, or the header of a merged category: a table with its HeaderText and its Height
+	-- (GetListElements), which a hidden list keeps after the style changed
 	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
 	local function UpdateButton(button, achievement)
 		addon.Gui.AchievementsFrameHeader.SetRowName(button, achievement)
@@ -14,7 +15,7 @@ local function CreateScrollView(self)
 		addon.Gui.AchievementsFrameHeader.UpdateRow(button)
 	end
 	local function UpdateHeader(header, element)
-		header:Update(element.HeaderText)
+		header:Update(element)
 	end
 	self.ScrollView = CreateScrollBoxListLinearView()
 	self.ScrollView:SetElementFactory(function(factory, element)
@@ -26,7 +27,7 @@ local function CreateScrollView(self)
 	end)
 	self.ScrollView:SetElementExtentCalculator(function(_, achievement) -- This fires before setting the elements
 		if achievement.HeaderText then
-			return addon.Gui.AchievementsFrameHeader.GetHeight()
+			return achievement.Height
 		end
 		local selectedTab = addon.Gui.SelectedTab
 		local base = self.DummyFrame.CollapsedHeight
@@ -200,7 +201,7 @@ local function GetListElements(category)
 		local achievements = GetFilteredAchievements(merged.Achievements, category.IgnoreFilters)
 		if #achievements > 0 then
 			if header.IsShownAfter(#elements) then
-				tinsert(elements, {HeaderText = merged.Name})
+				tinsert(elements, {HeaderText = merged.Name, Height = header.GetHeight()})
 			end
 			for _, achievement in ipairs(achievements) do
 				tinsert(elements, achievement)

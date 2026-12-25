@@ -44,6 +44,8 @@ merged.Scenarios = {
     -- what the header styles make of the list: a space needs something above it, and two styles have no header
     {Name = "style-space", Recorded = "a b [First] c d [Second] e / c d [Second] e", Target = "a b [First] c d [Second] e / c d [Second] e"},
     {Name = "style-no-header", Recorded = "a b c d e / a b c d e", Target = "a b c d e / a b c d e"},
+    -- a header keeps the height it was listed with: a hidden list still holds it after the style changed to one without headers
+    {Name = "style-height", Recorded = "24 24 / 12 12", Target = "24 24 / 12 12"},
     -- the name in the tooltip of a row of the list, in the three styles that do not show it above the group; never in the
     -- tooltip of the same achievement elsewhere
     {Name = "style-tooltip", Recorded = "none none none none First First First, own none, elsewhere none",
@@ -247,6 +249,22 @@ steps["style-no-header"] = function()
     return WithFakes(nil, function()
         local styles = addon.Enum.CategoryHeaderStyle
         return RowsLabel(Tree("ab"), styles.OnAchievement) .. " / " .. RowsLabel(Tree("ab"), styles.TooltipOnly)
+    end)
+end
+
+steps["style-height"] = function()
+    return WithFakes(nil, function()
+        local styles, labels = addon.Enum.CategoryHeaderStyle, {}
+        for _, style in ipairs{styles.SmallText, styles.SpaceOnly} do
+            local heights = {}
+            for _, element in ipairs(ListElements(Tree("ab"), nil, style).Elements) do
+                if element.HeaderText then
+                    tinsert(heights, tostring(element.Height))
+                end
+            end
+            tinsert(labels, table.concat(heights, " "))
+        end
+        return table.concat(labels, " / ")
     end)
 end
 
@@ -696,6 +714,8 @@ local function CheckRow(row, style, name)
         local touched = TouchedParts(row)
         if label:GetText() ~= name then
             return "other name on the row"
+        elseif label:GetAlpha() == 0 then
+            return "name left out"
         elseif #touched > 0 then
             return "name over " .. table.concat(touched, ", ")
         elseif math.abs((label:GetTop() + label:GetBottom() - row.Header:GetTop() - row.Header:GetBottom()) / 2) > 6 then
@@ -784,7 +804,9 @@ windowSteps["look-row-names"] = {
             #categories, names, cut, hidden, addon.Settings.Get("achievements.centerHeader") and "centered" or "left"))
         addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.SmallText) -- the steps after this one count on headers
         SelectCategory(live.Category)
-        if names == 0 then
+        if hidden > names / 2 then
+            return "most names left out"
+        elseif names == 0 then
             return "no names"
         end
         return touching == 0 and "no name touches another part" or touching .. " names touch another part"

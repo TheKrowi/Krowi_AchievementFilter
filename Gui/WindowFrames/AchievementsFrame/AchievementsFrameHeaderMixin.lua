@@ -203,8 +203,8 @@ function KrowiAF_AchievementsFrameHeaderMixin:Layout()
     end
 end
 
-function KrowiAF_AchievementsFrameHeaderMixin:Update(name)
-    self.Text:SetText(name)
-    self:SetHeight(achievementsFrameHeader.GetHeight())
+function KrowiAF_AchievementsFrameHeaderMixin:Update(element)
+    self.Text:SetText(element.HeaderText)
+    self:SetHeight(element.Height)
     self:Layout()
 end

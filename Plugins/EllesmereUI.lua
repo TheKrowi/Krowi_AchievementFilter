@@ -353,6 +353,7 @@ local function SkinAchievementsFrameHeader(header)
     end
     header:HideArt()
     skin.Font(header.Text)
+    header:Layout() -- the name's width in the new font
 end
 
 local function SkinAchievementButton(button)

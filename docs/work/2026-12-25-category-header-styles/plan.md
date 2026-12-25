@@ -31,4 +31,8 @@ None yet.
 | On the achievement: with GW2_UI the name lay over the title and the shield block | `LayoutRowName` reads the title's place | A skin overrules an option that rows apply when made: read the frame, not the setting |
 | On the achievement: with GW2_UI and titles on the left, no name at all | the line's end is the first part on the title's line | the same |
 | On the achievement: after Center Header is changed and before the reload, the name lay over titles | the same | the same |
+| The list asked the style for a header's height; a hidden list still holds headers after a change to a style without them, and Blizzard's list code then stops on an error until a reload | the height is kept with the header in the list, `style-height` | What a list holds must not depend on a setting read later |
+| EllesmereUI: the name was measured before the skin changed its font | the skin lays the header out again | A width set by hand belongs after the last font change |
+| `look-*` passed with every name on the rows left out | both steps look at the name's alpha | IsShown is true for a text with alpha 0 |
+| An interrupted run (a reload in the middle) leaves the test's style in the player's settings | not fixed: the suite's merge setting has the same limit, and a run is not interrupted by itself | none |
 | On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | Look at both row sizes: every earlier picture was in compact rows |
