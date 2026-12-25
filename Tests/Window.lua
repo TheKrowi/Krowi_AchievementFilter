@@ -63,8 +63,8 @@ windowSuite.Scenarios = {
     {Name = "loaded-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
-    {Name = "profile-shown", Recorded = "old, categories kept, list kept", Target = "right, categories redrawn, list redrawn"},
-    {Name = "profile-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "profile-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "profile-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "profile-other", Recorded = "right"},
     {Name = "profile-summary", Recorded = "right"}
 }

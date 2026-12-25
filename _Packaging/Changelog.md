@@ -1,6 +1,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 108.3
+### Fixed
+- The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
+- The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
+
 ## 108.2
 ### Added
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu

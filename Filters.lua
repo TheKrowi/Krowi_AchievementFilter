@@ -118,6 +118,7 @@ function filters:RefreshFilters()
         addon.Tabs[t].Filters = profile.Tabs[t]
     end
     addon.Counts.AllChanged()
+    addon.Gui:RefreshFilterProfile()
     addon.SearchOptions.Changed = true
 end
 
