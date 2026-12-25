@@ -30,7 +30,7 @@ Game-version-conditional loading uses `[AllowLoadGameType mainline]` and `[Allow
 |------|---------|
 | `Krowi_AchievementFilter.toc` | Metadata and load manifest (Interface versions, SavedVariables, OptionalDeps) |
 | `Krowi_AchievementFilter.lua` | Entry point: event handling (`ADDON_LOADED`, `PLAYER_LOGIN`), load orchestration |
-| `Globals.lua` | Shared utilities: achievement chain helpers, `addon.GetAchievementInfo`/`GetAchievementInfoTable`, custom-criteria wrappers, zone lookup, filter counting, modifier keys, month and weekday names |
+| `Globals.lua` | Shared utilities: achievement chain helpers, `addon.GetAchievementInfo`/`GetAchievementInfoTable`, custom-criteria wrappers, zone lookup, modifier keys, month and weekday names |
 | `Bindings.xml` | Key bindings for tab toggles and browsing history |
 | `Filters.lua`, `SearchOptions.lua` | Filter definitions (completion, faction, reward type, sort, build version); which fields a search covers (IDs, names, descriptions, ...) |
 | `Diagnostics.lua`, `TaintDiagnostics.lua` | Debug/trace logging controlled by options; taint probing helpers |
@@ -107,6 +107,7 @@ Runtime data management.
 | `LoadDiagnostics.lua` | `addon.Data.LoadDiagnostics`, the collector every drop site in the data API reports to; each task group starts with a `SetSource` task so a report names its data file, and the summary prints in debug mode after login |
 | `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |
 | `AchievementCache.lua` | `addon.BuildCacheAsync`, the coroutine that walks every achievement id after the data load, plus `ResetCache` and `OnAchievementEarned` |
+| `Counts.lua` | `addon.Counts`, the one place that counts the categories: a count is kept per top-level category until something it depends on changed. Whoever changes something calls `AllChanged`, `FiltersChanged(filterTable)` or `category:MarkCountsDirty()`; whoever draws calls `Refresh(category)` |
 | `TemporaryObtainable.lua` | resolves an achievement's temporary-obtainable records to Past/Current/Future |
 | `EventData.lua` | the calendar cache, each event's next occurrence and the realm's UTC offset, which the achievement tooltip and Event reminders read |
 | `TooltipData.lua` | tooltip data |
