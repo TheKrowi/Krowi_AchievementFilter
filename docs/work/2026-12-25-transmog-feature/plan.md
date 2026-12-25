@@ -1,5 +1,5 @@
 # Plan: Transmog sets as a feature that switches off
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/TransmogSets/` (new): `TransmogSets.lua` (registration, `Start`, the usable-set check from `Globals.lua`), `Api.lua` (the data kind and `KrowiAF.AddTransmogSetData`), `Tooltip.lua` (was `Gui/AchievementTooltip/TransmogObjectives.lua`), `MenuEntry.lua` (was `Features/RightClickMenu/TransmogSets.lua`), `Options.lua`, `Help.lua`, `Files.xml`.
@@ -25,19 +25,20 @@ Brief: [brief.md](brief.md). Status: accepted
 - Headless, both clients: every suite passes in the lint (`Check-Repo.ps1`, whole tree), and the data snapshots are unchanged. Its one error, the unused text "Report Achievement" (`Localization/enUS.lua`), is `main`'s own.
 - New scenarios: `features` `TransmogSets-*` with every switch off, every switch on, and with only the right-click menu or only Transmog Sets off; `loader` `kind-of-a-feature`; `isolation` `objectives-slot`, `objectives-slot-gates`, `objectives-slot-error`, `transmog-no-usable-set`.
 - `Check-TransmogSets.ps1` against build 12.1.7.71586: 77 achievements with a set group, 77 equal, the same answer as on `main`.
-- decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more, because what it leaves to the session is the load order and the shared load, which every one of those suites runs through, the help page's Show me, which Krowi's look covers, and the wait for item data (`Features/TransmogSets/Tooltip.lua`, `Create`), which the `isolation` scenarios `transmog-*` fire.
+- decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more, because what it leaves to the session is the load order and the shared load, which every one of those suites runs through, the help page's Show me, which the look covers, and the wait for item data (`Features/TransmogSets/Tooltip.lua`, `Create`), which the `isolation` scenarios `transmog-*` fire.
 
-### In game: owed, waits for Krowi's go
-Not run: no build deployed, no client started. One client at a time, the look first. Times are estimates from earlier runs (a plain run of 5 suites took 6 minutes, 11 suites 11 minutes; six matrix steps were planned at 60 minutes a client).
-1. Before-run, Retail, about 10 minutes: `main`'s build deployed, then `menu`, `tooltip`, `options`, `help`, `features`, to compare with.
-2. Krowi's look, Retail, about 10 minutes, with this branch's build deployed: the Transmog Sets section, its card on Overview and its help page with Show me; a transmog tooltip and the right-click menu, also with Transmog Sets off and with only the right-click menu off. A change after the look comes before the rest.
-3. Retail matrix, about 80 minutes: `Run-GameTests.ps1 -Matrix -Steps all-on, all-off, EventReminders-alone, ObtainabilityReport-alone, PopOut-alone, RewardPreview-alone, RightClickMenu-alone, TransmogSets-alone -Suites earned, events, features, filters, help, menu, merged, obtainable, options, popups, progress, schedules, special, timeline, tooltip`.
-4. Mists matrix, about 80 minutes: the same steps with `-Suites features, filters, help, menu, merged, options, popups, special, timeline, tooltip -Client Classic`.
-5. The memory after login, which the `features` suite records in those steps, compared with the feature off and on.
-
-The matrix turns the feature switches of the current profile off and on and puts them back at its end. After the runs both clients hold this branch's build; the merge makes that `main`.
+### In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4)
+Run on Krowi's go, who was away: the agent did the look from screenshots.
+1. Before-run, Retail, on `main`'s build: `menu` 15, `tooltip` 6, `options` 44, `help` 5, `features` 34 passed, none failed.
+2. This branch's build, the same suites: the same counts, `features` 41 with the new scenarios. None failed.
+3. The look, Retail: the section, its card on Overview, the help page and Show me; a transmog tooltip and the menu with its sets. With Transmog Sets off and a reload: no transmog lines, no entry, no set data on the achievement, the rest of the menu there. With only the right-click menu off: the transmog lines stay, no menu opens.
+4. Retail matrix, eight steps and fifteen suites, in two halves because the chat box refuses the whole line (`docs/backlog.md`): 1749 passed, 0 failed.
+5. Mists matrix, eight steps and ten suites: 1309 passed, 0 failed.
+6. Memory after a full collect on Retail, every feature on: 69202 KB on `main`'s build, 69241 KB on this one.
+7. BugGrabber: no error from this build on either client.
+8. The feature switches and options of both clients, and the addon lists, are the same as in a copy made before the runs.
 ## Follow-ups
-- The transmog lines on the small achievement buttons: `docs/backlog.md`.
+- The transmog lines on the small achievement buttons, the lines that land below the later sections on a first hover, and the matrix line that is too long for the chat box: `docs/backlog.md`.
 
 ## Review findings
 

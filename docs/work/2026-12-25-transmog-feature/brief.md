@@ -1,6 +1,6 @@
 # Brief: Transmog sets as a feature that switches off
 Asked by Krowi. Source: Krowi's answer on 2026-12-24 to "Make transmog sets their own feature that players can turn off?".
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 Some achievements ask for a transmog set. For those the addon shows, on Retail, which pieces of each set the character has collected in the achievement's tooltip, and lists the sets under Transmog Sets in its right-click menu. Today the tooltip part is the core's, the menu entry is the right-click menu's, and nothing turns them off. Wanted, in Krowi's words: "Yes, their own feature. One switch, on by default, controls the transmog lines in the tooltip and the Transmog Sets entry in the right-click menu".
