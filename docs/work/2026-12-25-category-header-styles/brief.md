@@ -1,42 +1,50 @@
-# Brief: Quieter headers for merged categories
+# Brief: Header styles for merged categories
 Asked by Krowi. Source: Krowi, 2026-12-25.
 Status: draft
 
 ## What you want and why
-The headers that Merge Small Categories puts in the achievement list (docs/work/2026-12-24-merged-category-headers) look out of place: too wide, heavy and large. Krowi compares three looks in the game and picks one. In the two new ones the player chooses where the name stands.
+The headers that Merge Small Categories puts in the achievement list (docs/work/2026-12-24-merged-category-headers) looked out of place: too wide, heavy and large. Krowi compared seven looks in the game and chose: "Keep all of them, including the original ones. That makes 7 options and 3 alignments. Use d center by default."
 
 ## Done when
-1. Three looks can be compared in the game: **Statistics** (Blizzard's own header, name centered), **Lines** (a small gold name with a thin line that fades towards the edge) and **Bar** (a small light name on a slim bar in the art of the category buttons). Evidence: pictures of each, `merged` `window-looks`.
-2. An option in Categories, under the merge threshold, puts the name left, center or right in Lines and Bar, center by default, at once and without a reload. It is greyed out in Statistics. Evidence: `window-looks`, a picture of the option.
-3. Grouping, sorting, the mouse wheel and that a header can't be clicked stay as they are. Evidence: the `merged` suite's unchanged scenarios.
-4. With ElvUI, GW2_UI and EllesmereUI the headers give no error and can be read. Evidence: a picture of each look with each skin.
+1. Options, Categories has **Merged Category Header Style** with seven choices, Small text by default. Evidence: `merged` `look-*`, a picture of the options.
 
-## Second round
-Krowi picked none of the three (2026-12-25): "i feel like there is a lot of visual stimulation still here, i don;t know how i feel about any of them. keep the work. explore more options". The three stay on the branch, and four calmer looks join them, switched with the same test command:
-- **Quiet**: only the name, small and dim, with more space above it than below, left or center.
-- **Gap**: only a space above each group; the name is in the achievement's tooltip.
-- **Row**: no header and no space; the name stands small and dim on the achievement's own row.
-- **Tooltip**: no header and no space; the name is in the tooltip only.
+| Letter in the comparison | Choice | What the list shows |
+|---|---|---|
+| A | Large bar | the header of Blizzard's Statistics tab |
+| B | Thin lines | a small gold name with a fading line on each free side |
+| C | Slim bar | a small light name on a bar of the category list's art |
+| D | Small text | only the name, small and dim |
+| E | Space only | a space above the group; the name is in the achievement's tooltip |
+| F | On the achievement | no header; the name stands small on the row, and in the tooltip |
+| G | Tooltip only | nothing in the list; the name is in the tooltip |
+
+2. **Merged Category Header Alignment** puts the name left, center or right, center by default. It works for Thin lines, Slim bar and Small text, is greyed out for the others, and its description names the three. Evidence: `look-*-left`, `-center`, `-right`, a picture of the greyed option.
+3. Changing either updates the open window at once. Evidence: the `look-*` steps change only the setting.
+4. Every style can be read on the normal look, ElvUI, GW2_UI and EllesmereUI, in compact and normal rows. Evidence: a picture of each, looked at.
+5. Grouping, sorting, the mouse wheel and that a header can't be clicked stay as they are. Evidence: the `merged` suite's other scenarios.
 
 ## Decisions
-- **For Krowi: which look ships, and whether players may choose it.** Until then the look is switched with `/kafheaders`, a test command that needs debug mode, and lasts until a reload.
-- Decided by the session: the row stays 24 high in every look, as Blizzard's; the look's own height leaves the space around it.
+- **All seven stay, as an option; Small text in the center is the default** (Krowi, 2026-12-25).
+- Large bar stays centered: in the first round Krowi asked for the statistics look "with a center text".
+- Decided by the session: a header's row stays 24 high, as Blizzard's; Space only is 12.
+- Decided by the session: the name is in the tooltip of the list's own rows only, so the same achievement in the summary, a search or a pop-out has no line that depends on what the list shows.
+- Decided by the session: on ElvUI's light page Thin lines and Small text are written dark.
 
 ## Rollout
-A pull request, merged only after Krowi's pick; the looks not picked and the test command go out first. Ships with a release on Krowi's go.
+A pull request with a merge commit. Ships with a release on Krowi's go.
 
 ## Undo
-Revert the merge commit. The option's saved value is then ignored.
+Revert the merge commit. The two saved values are then ignored.
 
 ## Areas of concern
 - Data leaving the machine, money, live devices, anything irreversible: none.
-- Taint and secret values: the change stays in the addon's own list; no hook on a Blizzard frame or function.
-- Retail and Mists: the art of the category buttons and the gradient call exist on both.
-- Saved variables: one new setting, no migration.
-- Every locale: the option's name, description and three choices in all 11 languages.
+- Taint and secret values: the change stays in the addon's own list, rows and tooltip; no hook on a Blizzard frame or function.
+- Retail and Mists: the art and the gradient call exist on both.
+- Saved variables: two new settings, no migration.
+- Every locale: both options and their choices in all 11 languages.
 
 ## Needs you
-The pick of a look, and whether players may choose it.
+Nothing: the choice is made.
 
 ## Out of scope
 Headers in other lists, headers that fold.

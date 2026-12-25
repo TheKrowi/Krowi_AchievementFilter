@@ -73,34 +73,43 @@ function achievementsFrameHeader.SetRowName(row, achievement)
     row.MergedCategory = namesByAchievement[achievement]
 end
 
--- The name on the band of the title, on the plus sign's line: between the plus sign and a centred title, or, as a title
--- on the left starts at the plus sign, before the date (in normal rows the date stands lower, under the shield)
+-- Where the title's line ends for a name on it: at the first of the row's parts on that line, or at the row's edge
+local function GetLineEnd(row)
+    local title, lineEnd = row.Header, row:GetRight()
+    for _, part in next, {row.DateCompleted, row.Shield, row.FactionIcon} do
+        local left = part:IsShown() and part:GetLeft()
+        if left and left > title:GetLeft() and left < lineEnd and part:GetTop() > title:GetBottom() and part:GetBottom() < title:GetTop() then
+            lineEnd = left
+        end
+    end
+    return lineEnd
+end
+
+-- The name on the title's line: between the plus sign and a centred title, or after a title that starts on the left. Read
+-- from the title and not from the option, which rows follow after a reload only and a skin can overrule (GW2_UI)
 local rowGap, shortestName = 10, 24
 local function LayoutRowName(row)
-    local label = row.MergedCategoryName
-    if not (label and label:IsShown()) then
+    local label, title = row.MergedCategoryName, row.Header
+    if not (label and label:IsShown() and title:GetLeft() and row.PlusMinus:GetRight()) then
         return
     end
-    local header, left, right = row.Header, row.PlusMinus:GetRight(), row.DateCompleted:GetLeft()
-    if not (left and right and header:GetLeft()) then
-        return
-    end
-    local titleWidth = min(header:GetStringWidth(), header:GetWidth())
+    local titleWidth, titleLeft = min(title:GetStringWidth(), title:GetWidth()), title:GetLeft()
     label:ClearAllPoints()
     local space
-    if addon.Settings.Get("achievements.centerHeader") then
-        space = (header:GetLeft() + header:GetRight() - titleWidth) / 2 - left - 2 * rowGap
-        label:SetPoint("LEFT", row.PlusMinus, "RIGHT", rowGap, 0)
-        label:SetJustifyH("LEFT")
-    else
-        space = right - header:GetLeft() - titleWidth - 2 * rowGap - 20 -- the tracking check beside the title
-        label:SetPoint("RIGHT", row.PlusMinus, "LEFT", right - rowGap - row.PlusMinus:GetLeft(), 0)
+    if title:GetJustifyH() == "LEFT" then
+        local lineEnd = GetLineEnd(row) - rowGap
+        space = lineEnd - titleLeft - titleWidth - rowGap - 20 -- the tracking check beside the title
+        label:SetPoint("RIGHT", title, "LEFT", lineEnd - titleLeft, 0)
         label:SetJustifyH("RIGHT")
+    else
+        local start = row.PlusMinus:GetRight() + rowGap
+        space = (titleLeft + title:GetRight() - titleWidth) / 2 - start - rowGap
+        label:SetPoint("LEFT", title, "LEFT", start - titleLeft, 0)
+        label:SetJustifyH("LEFT")
     end
     label:SetWidth(max(1, min(ceil(label:GetUnboundedStringWidth()) + 1, space)))
     label:SetAlpha(space < shortestName and 0 or 1)
 end
-
 function achievementsFrameHeader.UpdateRow(row)
     local name = GetLook().OnRow and row.MergedCategory or nil
     local label = row.MergedCategoryName

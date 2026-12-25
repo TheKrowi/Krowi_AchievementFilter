@@ -1,38 +1,25 @@
-# Plan: Quieter headers for merged categories
-Brief: [brief.md](brief.md). Status: draft
+# Plan: Header styles for merged categories
+Brief: [brief.md](brief.md). Status: accepted
 
 ## Files that change
-- `Gui/WindowFrames/AchievementsFrame/AchievementsFrame.xml`, `AchievementsFrameHeaderMixin.lua`: the looks and their layout.
-- `Settings/Enum.lua`, `Settings/Declarations.lua`, `Options/Layout.lua`, `Options/Window/Map.lua`, `Localization/`: the option.
+- `Gui/WindowFrames/AchievementsFrame/AchievementsFrameHeaderMixin.lua`: one table with everything a look sets, since the list reuses its header frames; the header's height, whether there is one, and the names for the row and the tooltip. `AchievementsFrame.xml`: the art. `AchievementsFrameMixin.lua`: asks the height per row of the list.
+- `Gui/AchievementTooltip/MergedCategory.lua` (new): the name in the tooltip, under the game's own word for category.
+- `Settings/Enum.lua`, `Settings/Declarations.lua`, `Options/Layout.lua`, `Options/Window/Map.lua`, `Localization/`: the two options.
 - `Plugins/ElvUI.lua`, `Plugins/GW2_UI/GW2_UI.lua`, `Plugins/EllesmereUI.lua`: hide the art through the header itself, so the lines stay.
-- `Tests/CategoryHeaders.lua` (new): `/kafheaders`. `Tests/Merged.lua`: `window-looks`. The option counts in `Tests/Options.lua` and the runner.
+- `Tests/Merged.lua`: `style-*` (headless), `look-*` (in game). The option counts in `Tests/Options.lua` and the runner.
 
 ## Order of work
-1. The looks, the option, the test command; headless tests and lint.
-2. Pictures in the game, flaws fixed, then Krowi's pick.
-3. The looks not picked go, reviews, the affected suites, the merge.
-
-## Second round
-- `AchievementsFrameHeaderMixin.lua`: one table with everything a look sets, since the list reuses its header frames; the header's height, whether there is a header, and the names for the row and the tooltip.
-- `AchievementsFrameMixin.lua`: asks the header's height per row of the list. `Gui/AchievementTooltip/MergedCategory.lua` (new): the name in the tooltip, without a text of its own to translate.
-- `Tests/CategoryHeaders.lua`: `many`, `tip` and `check`.
-- In every look the achievements stay sorted within their group, also where nothing separates the groups.
+1. Two rounds of looks behind a test command, pictures in the game, Krowi's choice (done; the test command is gone).
+2. Up to `main`, the options, the tests, reviews.
+3. In game: Retail in compact and normal rows, with titles centered and on the left, the three skins, Mists. The merge.
 
 ## Risks
-- **The list gives a row its width after the row is filled:** the header lays itself out again when its size changes.
-- **A skin that strips every texture** would take the lines too, so the skins hide the art through the header.
+- **The list gives a row its width after the row is filled:** the header and the name on a row lay themselves out again when the size changes.
+- **A skin moves the row's parts** (GW2_UI: title on the left, date below, shield on the left): the name on a row is placed from where the title and the other parts are, never from the option.
+- **The skin addons change the game's own settings** (`damageMeterEnabled`, `nameplateShowSelf`, nameplate names and distance): the settings folder is copied before a skin run and put back after it, with the client closed.
 
 ## Proof
-- In game (2026-12-25, Retail 12.1.7): `merged` 22 passed, 0 failed, `window-looks` with all seven looks among them; no error of the addon.
-- Every look seen in Stormwind City in compact rows, Lines and Bar in normal rows too, and all three with ElvUI, GW2_UI and EllesmereUI. Statistics has the art, height and font of Blizzard's own tab. The bar's art hung 2 below the name's middle: fixed (y -1).
-- Second round (2026-12-25, Retail 12.1.7): the four looks seen in Stormwind City and Eastern Plaguelands in compact rows, no error of the addon. Row's name (`/kafheaders check`): 973 names in the 162 categories of the Expansions tab with merged ones, in English and with centered titles: none touches another part of its row, is cut off or hidden. Row in normal rows, with titles on the left and in longer languages is not measured.
-- Mists and the affected suites follow the pick.
-
-## Open until the pick
-- `main` has moved on (#556): the branch conflicts in the locale files, `Options/Layout.lua`, `Tests/Options.lua`, `run-tests.lua` and the changelog. It is brought up to `main` after the pick, when the other looks and their texts are out.
-- Lines with ElvUI: the gold name is hard to read on the light page ElvUI leaves there. If Lines is picked, `Plugins/ElvUI.lua` has to give it contrast.
-- The branch conflicts with `main` since the pet battle links went in (changelog, option counts): resolved with the trim.
-- The skin addons change the game's own settings (`damageMeterEnabled`, `nameplateShowSelf`, nameplate names and distance). Switch one on for a test only with a way to keep those, such as putting them back in the game before it closes.
+Follows with the game run.
 
 ## Follow-ups
 None yet.
@@ -41,3 +28,7 @@ None yet.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| On the achievement: with GW2_UI the name lay over the title and the shield block | `LayoutRowName` reads the title's place | A skin overrules an option that rows apply when made: read the frame, not the setting |
+| On the achievement: with GW2_UI and titles on the left, no name at all | the line's end is the first part on the title's line | the same |
+| On the achievement: after Center Header is changed and before the reload, the name lay over titles | the same | the same |
+| On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | Look at both row sizes: every earlier picture was in compact rows |
