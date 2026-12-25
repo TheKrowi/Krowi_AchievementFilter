@@ -1,5 +1,5 @@
 # Plan: Facts, progress and results kept apart, and one change signal
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: accepted
 
 Read from the code of `main` at 24e8310a (2026-12-25). Line numbers are of that commit.
 
@@ -64,10 +64,14 @@ Which filters a count uses comes from `Filters:GetFilters(category)`, which answ
 | `highlightedButton`, the Summary's `categories`, `statusBars`, `lastShown`, `buildAtLeastOnce` | file locals | the same file |
 
 ## Order of work
-Each step is one pull request. "Runs" are the suites on top of what `Get-AffectedSuites.ps1` picks, headless and in game on Retail and Mists.
+Each step is one pull request. The step's suites are named as "Runs", the suites on top of what `Get-AffectedSuites.ps1` picks, headless and in game on Retail and Mists.
 
 **Step 0. A safety net.** No addon code.
-- A results fixture: on the real data of both clients with a fixed model of what is earned, write the counts and merges of every category per tab, the list order of a set of categories, and the hits of a few searches, each counted with its own tab selected, with another tab selected and with none, for five filter sets (default, only not completed, Character Only, one faction, merging off). Made as a mode of `bench-playtime.lua`, which already writes a comparable file and timings but selects no tab today; without a selected tab a count already uses the category's own tab, so step 1 would look proved without being so. The file is written fresh from the old and the new build and compared; it is not kept in the repo, since a data patch would change it.
+- A results fixture, a script of its own next to `bench-playtime.lua` (which needs a player's saved file and is Retail only): the whole addon on the real data of both clients, with what is earned, the season and the date fixed by rule. The same script runs against the old and the new checkout and drives only names that stay (`GetAchievementNumbers`, the frames' `Update`, `addon.Gui.SelectedTab`). Every tab, and Current Zone, Selected Zone, Tracking and the Watch List, gets **filters of its own that differ from the others**; with the same filters everywhere a count under the wrong tab would look right. It has two parts:
+  - *drawn*: each tab selected and drawn as the window does, the category list, its four numbers, the merges, the list of a set of categories, a few searches, and sequences (change something under one tab, then draw another). This part stays equal through steps 1 to 5.
+  - *raw*: the counts of a tab with another one selected and with none. This part changes at step 1 on purpose; the expected change is written down first.
+  - The file is written fresh each time and not kept in the repo, since a data patch would change it.
+- The numbers that are missing: Mists, opening the window cold and warm, exclude, folding a category open, a filter click.
 - Scenarios with two readers, written as open against their target where today fails.
 - `Tests/Earned.lua`, `Tests/Filters.lua` and `run-tests.lua` read the marks by name in some places. They change to outcomes (which categories were recounted, how many rows) while the marks still exist, so the later steps do not edit their own proof.
 - *Gain:* every later step can be proved. *Risk:* none for players. *Proof:* two runs of the same build are byte-equal; a planted wrong count is caught.
