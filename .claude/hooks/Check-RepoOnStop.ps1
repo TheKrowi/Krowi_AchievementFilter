@@ -50,8 +50,8 @@ try {
     if ($payload -and $payload.stop_hook_active) { exit 0 }
 
     $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # .claude\hooks -> repo root
-    # A session that entered a worktree runs this from the checkout it started in, or from the main checkout when it
-    # started in the folder above (the command in settings.json); lint the one it works in
+    # A session that entered a worktree runs this from the checkout it started in, or, when it started outside
+    # this repo, from the main checkout through the kit's hooks\Moved-Session.ps1; lint the one it works in
     $found = $false
     if ($payload -and $payload.cwd) {
         $top = git -C $payload.cwd rev-parse --show-toplevel 2>$null

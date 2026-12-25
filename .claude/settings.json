@@ -16,7 +16,7 @@
                 "hooks": [
                     {
                         "type": "command",
-                        "command": "h=.claude/hooks/Check-RepoOnStop.ps1; [ -f \"$CLAUDE_PROJECT_DIR/$h\" ] || h=\"Krowi_AchievementFilter/$h\"; pwsh -NoProfile -NonInteractive -File \"$CLAUDE_PROJECT_DIR/$h\"",
+                        "command": "r=$(git -C \"$CLAUDE_PROJECT_DIR\" rev-parse --show-toplevel 2>/dev/null); h=\"$r/.claude/hooks/Check-RepoOnStop.ps1\"; [ -n \"$r\" ] && [ -f \"$h\" ] || exit 0; pwsh -NoProfile -NonInteractive -File \"$h\"",
                         "timeout": 180
                     }
                 ]
