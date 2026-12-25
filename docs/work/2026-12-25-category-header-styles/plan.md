@@ -17,7 +17,14 @@ Brief: [brief.md](brief.md). Status: draft
 - **A skin that strips every texture** would take the lines too, so the skins hide the art through the header.
 
 ## Proof
-Pending the pick.
+- In game (2026-12-25, Retail 12.1.7): `merged` 22 passed, 0 failed, `window-looks` with all seven looks among them; no error of the addon.
+- Every look seen in Stormwind City in compact rows, Lines and Bar in normal rows too, and all three with ElvUI, GW2_UI and EllesmereUI. Statistics has the art, height and font of Blizzard's own tab. The bar's art hung 2 below the name's middle: fixed (y -1).
+- Mists and the affected suites follow the pick.
+
+## Open until the pick
+- Lines with ElvUI: the gold name is hard to read on the light page ElvUI leaves there. If Lines is picked, `Plugins/ElvUI.lua` has to give it contrast.
+- The branch conflicts with `main` since the pet battle links went in (changelog, option counts): resolved with the trim.
+- The skin addons change the game's own settings (`damageMeterEnabled`, `nameplateShowSelf`, nameplate names and distance). Switch one on for a test only with a way to keep those, such as putting them back in the game before it closes.
 
 ## Follow-ups
 None yet.
