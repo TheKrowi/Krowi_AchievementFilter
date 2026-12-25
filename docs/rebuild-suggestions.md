@@ -45,7 +45,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 | Tooltips | [S-029](#s-029-exclude-from-points-tooltip-always-honoured) | "Exclude from points tooltip" always honoured | Open |  |
 |  | [S-030](#s-030-the-other-faction-line-has-its-own-icon-option) | The "Other faction" line has its own icon option | Open |  |
 |  | [S-031](#s-031-most-progress-labels-the-faction-as-earned-by-does) | "Most progress" labels the faction as "Earned by" does | Open |  |
-|  | [S-032](#s-032-transmog-objective-lines-filled-in-place) | Transmog objective lines filled in place | Open |  |
+|  | [S-032](#s-032-transmog-objective-lines-filled-in-place) | Transmog objective lines filled in place | Done | [work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-25-transmog-tooltip-place) |
 |  | [S-033](#s-033-added-in-version-for-achievements-not-in-the-data) | "Added in version" for achievements not in the data | Open |  |
 |  | [S-034](#s-034-not-earned-by-shows-the-names-on-english-clients-too) | "Not earned by" shows the names on English clients too | Done | [#527](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/527) ([work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-09-locale-one-file)) |
 |  | [S-035](#s-035-options-that-change-nothing-unit-item-and-spell-tooltip-criteria-and-the-collections-setting) | Options that change nothing: unit, item and spell tooltip criteria, and the Collections setting | Open |  |
@@ -387,6 +387,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 - **Sources:** GUI-C05
 - **Current behaviour:** when item data loads late, the transmog slot lines end up at the bottom of the tooltip, after "Most progress" and the guide (GUI-030). "Collecting data" stays, the tooltip's last line is dropped, and every copied line becomes a two-column line.
 - **Proposed behaviour:** fill the transmog lines in place under "Objectives progress", and remove only the "Collecting data" line.
+- **Now in the legacy addon:** done. Once the items are there the whole tooltip is built again, so the lines stand under "Objectives progress" and every other section stays (`Features/TransmogSets/Tooltip.lua`, `OnItemData`), also on the small achievement buttons. docs/work/2026-12-25-transmog-tooltip-place.
 - **Why more intuitive for the player:** the sections keep a fixed order, and no line goes missing.
 - **Impact on existing saved data:** none.
 - **Risk:** none.
