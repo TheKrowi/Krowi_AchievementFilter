@@ -5009,6 +5009,10 @@ local settingsScenarios = {
     -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
     -- (calendar-loads)
     {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
+    -- Open Collections Journal saved as off before it moved to the Transmog Sets section
+    -- (docs/work/2026-12-25-transmog-feature), with that feature on and off: started/the value, and what its row reads
+    {Name = "moved-choice-kept", Recorded = "on=true/false rows=false off=false/false rows=false",
+        Target = "on=true/false rows=false off=false/false rows=false"},
     -- KrowiAF_SavedData's owner (docs/work/2026-12-07-saveddata-owner). A file shaped like the census of 2026-12-07 (every
     -- key today's code writes, a key nobody ever reads, one migration 1 deletes and one no version knows) on a current
     -- store, booted and logout-saved: the table the logout leaves, recorded on the code before the owner, so the owner
@@ -5344,6 +5348,19 @@ suites.settings = function(c)
         return rig
     end
     local reads = {
+        ["moved-choice-kept"] = function()
+            local key = "rightClickMenu.transmogSets.openJournal"
+            local function Read(changes)
+                changes[key] = false
+                local ctx, model = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(changes) } })
+                local rows = {}
+                for _, item in ipairs(model.Options()) do
+                    if tostring(item.Option.Id):find("OpenJournal", 1, true) then rows[#rows + 1] = tostring(item.Option:Get()) end
+                end
+                return ("%s/%s rows=%s"):format(tostring(ctx.addon.Features.IsStarted("TransmogSets")), tostring(ctx.addon.Settings.Get(key)), table.concat(rows, ","))
+            end
+            return ("on=%s off=%s"):format(Read({}), Read({ ["transmogSets.enabled"] = false }))
+        end,
         ["saveddata-boot-same"] = function()
             local ctx = Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(), KrowiAF_SavedData = CensusSavedData() } })
             ctx.Logout()

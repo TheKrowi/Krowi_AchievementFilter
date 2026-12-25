@@ -10,9 +10,9 @@ Some achievements ask for a transmog set. For those the addon shows, on Retail, 
 ## Done when
 1. The options window has a section Transmog Sets with a switch, on by default for new and existing players. A change takes effect after a reload, as every feature's switch. Evidence: `features` scenarios `default`, `started`; the `options` suite.
 2. Switch off: no transmog lines, no Transmog Sets entry, and the login load does not process the transmog set data: no achievement gets its sets, also not from another addon that calls `KrowiAF.AddTransmogSetData`. Evidence: `features` scenarios for the tooltip slot, the menu entry and the data; `loader` scenario `kind-of-a-feature`.
-3. Switch on: the tooltip and the menu read as before this change, line for line and in the same place. Evidence: the existing `tooltip`, `menu` and `isolation` scenarios with unchanged `Recorded` values.
+3. Switch on: the tooltip and the menu read as before this change, line for line and in the same place. Evidence: the existing `tooltip`, `menu` and `isolation` scenarios with unchanged `Recorded` values; for the place, `features` `TransmogSets-ownmenuentry`; for the red lines and the checks before them, `isolation` `transmog-no-usable-set` and `objectives-slot-gates`.
 4. The two features do not depend on each other: with the right-click menu off the transmog lines stay; with Transmog Sets off the rest of the menu stays. Evidence: `features` scenario with one of the two off; in game the matrix step TransmogSets-alone.
-5. Open Collections Journal moves to the new section and keeps the value a player saved. Evidence: its key is unchanged; the `settings` suite.
+5. Open Collections Journal moves to the new section and keeps the value a player saved. Evidence: its key is unchanged; the `settings` scenario `moved-choice-kept`.
 6. No other code calls the feature or reads anything its files define; the name of the data table and texts about transmog sets are not that. Evidence: the `feature-boundary` rule.
 7. Every text the feature shows is in all 11 languages. Evidence: the `feature-texts` rule.
 8. The transmog data files and both snapshots are unchanged, and `Check-TransmogSets.ps1` answers as it does on `main`. Evidence: `git diff`, the snapshot rules, the script's output.
