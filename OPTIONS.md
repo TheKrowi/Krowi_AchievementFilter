@@ -74,13 +74,14 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Temporarily Obtainable Header Colors | Change header color for temporarily obtainable achievements. | N/A | Default | N/A | Achievements > Style |
 | Show Warband Icon | Show warband icon. | N/A | Off | N/A | Achievements > Style |
 | Warband Header Color | Change header color for warband achievements. | N/A | Default | N/A | Achievements > Style |
-| Guide: Show in Tooltip | Show an achievement's guide in its tooltip. | N/A | On | N/A | Achievements > Style > Guide |
-| Guide: Show in Right Click Menu | Add a Guide submenu with Open guide and a waypoint for every place the guide names. | N/A | On | N/A | Achievements > Style > Guide |
-| Guide: Show Icon | Show a map pin icon on achievements with a guide; clicking it opens the guide in a panel next to the achievement. | N/A | On | N/A | Achievements > Style > Guide |
-| Guide: Show on Mouseover | Show the guide panel while the mouse is over the icon; a click pins it. | N/A | On | N/A | Achievements > Style > Guide |
-| Guide: Show in Selected Achievement | Show the guide under the objectives of the selected achievement (makes it taller). | N/A | Off | N/A | Achievements > Style > Guide |
-| Guide: Waypoint Buttons | How the guide panel and the selected achievement show a step's waypoints: small icons at the right of the step, or text links under it. | N/A | Icons | N/A | Achievements > Style > Guide |
-| Guide: Waypoint | Which waypoint a guide offers: Map pin and TomTom (every one that can place the point), Map pin, or TomTom. | N/A | Map pin and TomTom | N/A | Achievements > Style > Guide |
+| Achievement Guides | Turn the guides on or off (reload); off also skips their data. | N/A | On | N/A | Achievement Guides |
+| Guide: Show in Tooltip | Show an achievement's guide in its tooltip. | N/A | On | N/A | Achievement Guides |
+| Guide: Show in Right Click Menu | Add a Guide submenu with Open guide and a waypoint for every place the guide names. | N/A | On | N/A | Achievement Guides |
+| Guide: Show Icon | Show a map pin icon on achievements with a guide; clicking it opens the guide in a panel next to the achievement. | N/A | On | N/A | Achievement Guides |
+| Guide: Show on Mouseover | Show the guide panel while the mouse is over the icon; a click pins it. | N/A | On | N/A | Achievement Guides |
+| Guide: Show in Selected Achievement | Show the guide under the objectives of the selected achievement (makes it taller). | N/A | Off | N/A | Achievement Guides |
+| Guide: Waypoint Buttons | How the guide panel and the selected achievement show a step's waypoints: small icons at the right of the step, or text links under it. | N/A | Icons | N/A | Achievement Guides |
+| Guide: Waypoint | Which waypoint a guide or the event timeline offers: Map pin and TomTom (every one that can place the point), Map pin, or TomTom. | N/A | Map pin and TomTom | N/A | Achievement Guides |
 | Mouse Wheel Scroll Speed (Achievements) | Adjust scroll speed in achievements. | 1 | 10 | 50 | Achievements > Mouse Wheel Scroll Speed |
 
 ---

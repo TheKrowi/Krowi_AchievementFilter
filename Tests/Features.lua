@@ -292,8 +292,29 @@ function observe.rowicon(feature)
     return complete and not without and not off and place or "icon drawn wrong"
 end
 
+-- How much a selected row grows by a slot answering 40: the row's own code on a row and objectives that only hold sizes
+local function GrowthOfSelectedRow()
+    local rowBlocks, nothing = addon.Slots.RowBlocks, function() end
+    local objectives = {GetWidth = function() return 300 end, GetHeight = function() return 1 end}
+    for _, name in ipairs{"SetParent", "SetPoint", "SetHeight", "ResetAll", "DisplayCriteria", "Show"} do
+        objectives[name] = nothing
+    end
+    local row = {Achievement = {Id = -1}, Objectives = objectives, MinExpandedHeight = 48, CollapsedHeight = 48, numLines = 1, MaxDescriptionLinesCollapsed = 1}
+    local display = rowBlocks.Display
+    rowBlocks.Display = function(frame, achievement)
+        return frame == objectives and achievement == row.Achievement and 40 or 0
+    end
+    local ok, height = pcall(KrowiAF_AchievementButtonMixin.DisplayObjectives, row, true)
+    rowBlocks.Display = display
+    return ok and height - 48 or height
+end
+
 function observe.rowblock(feature)
-    return Owns(addon.Slots.RowBlocks.Entries, feature) and "block" or "no block"
+    if not Owns(addon.Slots.RowBlocks.Entries, feature) then
+        return "no block"
+    end
+    local growth = GrowthOfSelectedRow()
+    return growth == 40 and "block" or "row grows by " .. tostring(growth)
 end
 
 function observe.tooltip(feature)
