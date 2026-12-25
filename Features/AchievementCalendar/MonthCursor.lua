@@ -1,7 +1,6 @@
 local _, addon = ...
-addon.Gui.Calendar = addon.Gui.Calendar or {}
-addon.Gui.Calendar.MonthCursor = {}
-local monthCursor = addon.Gui.Calendar.MonthCursor
+addon.AchievementCalendar.MonthCursor = {}
+local monthCursor = addon.AchievementCalendar.MonthCursor
 
 -- The month the Achievement Calendar frame currently shows, kept apart from the month
 -- C_Calendar itself has selected so the addon never changes the state of Blizzard's calendar.

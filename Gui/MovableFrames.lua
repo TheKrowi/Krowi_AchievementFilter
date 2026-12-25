@@ -21,7 +21,9 @@ function addon.MakeWindowStatic()
     end
     MakeStatic(AchievementFrame, "AchievementWindow")
     MakeStatic(AchievementFrame.Header, "AchievementWindow", AchievementFrame)
-    MakeStatic(KrowiAF_AchievementCalendarFrame, "Calendar")
+    for _, entry in ipairs(addon.Slots.MovableFrames.Entries) do
+        MakeStatic(entry.GetFrame(), entry.Position)
+    end
 end
 
 function addon.MakeMovable(frame, rememberLastPositionOption, target, point)
@@ -63,5 +65,7 @@ function addon.MakeWindowMovable()
     end
     addon.MakeMovable(AchievementFrame, "AchievementWindow")
     addon.MakeMovable(AchievementFrame.Header, "AchievementWindow", AchievementFrame)
-    addon.MakeMovable(KrowiAF_AchievementCalendarFrame, "Calendar")
+    for _, entry in ipairs(addon.Slots.MovableFrames.Entries) do
+        addon.MakeMovable(entry.GetFrame(), entry.Position)
+    end
 end

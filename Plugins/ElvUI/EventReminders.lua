@@ -78,8 +78,8 @@ local function SkinSideButtons()
     end
 end
 
--- The event timeline's button (Timeline/Button.lua): ElvUI moves the calendar button beside the search box and makes it
--- a 22-pixel button, so this one goes to its left, as small and with ElvUI's border
+-- The event timeline's button (Timeline/Button.lua), 22 pixels with ElvUI's border; the skin places it with the header's
+-- other buttons (Plugins/ElvUI.lua, PlaceHeaderButton)
 local function SkinTimelineButton(skins)
     local button = addon.EventReminders.Timeline.Button
     if not button or button.HasElvUiSkin then
@@ -90,8 +90,6 @@ local function SkinTimelineButton(skins)
     button.Icon:RemoveMaskTexture(button.IconMask)
     button.Icon:SetTexCoord(unpack(engine.TexCoords))
     button.Icon:SetInside()
-    button:ClearAllPoints()
-    button:Point("RIGHT", KrowiAF_AchievementFrameCalendarButton, "LEFT", -4, 0)
     button:Size(22, 22)
     button.HasElvUiSkin = true
 end

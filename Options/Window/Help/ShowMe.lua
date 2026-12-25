@@ -239,12 +239,6 @@ function scenes.tooltips(ready, id)
     end)
 end
 
-function scenes.calendar(ready)
-    LoadAchievementUI()
-    KrowiAF_AchievementCalendarFrame:Show()
-    Ready(ready, {Calendar = KrowiAF_AchievementCalendarFrame})
-end
-
 for id, scene in next, scenes do
     if help[id] then
         help[id].CanShowMe = CanShow

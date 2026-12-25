@@ -212,18 +212,6 @@ help.tooltips = {
     )
 }
 
-help.calendar = {
-    Title = L["Achievement Calendar"],
-    Blocks = Blocks(
-        Picture("CalendarDays"),
-        Text(L["Help Calendar Intro"]),
-        Term(L["Help Calendar Hover Term"], L["Help Calendar Hover"]),
-        Term(L["Help Calendar Click Term"], L["Help Calendar Click"]),
-        Term(L["Help Calendar Arrow Term"], L["Help Calendar Arrow"]),
-        Term(L["Help Calendar Wheel Term"], L["Help Calendar Wheel"])
-    )
-}
-
 help.criteria = {
     Title = L["Criteria"],
     Blocks = Blocks(

@@ -12,26 +12,7 @@ function layout.RegisterOptionsTable()
     options.Registry.Register(addon.Metadata.Prefix .. "_Layout", options.OptionsTable.args.Layout)
 end
 
--- The profile's first weekday, when it holds none (the declared -1), set to the game's. Blizzard_Calendar's localization
--- sets the game's (CALENDAR_FIRST_WEEKDAY per language); mayLoad: load it for that when it is not loaded, which only the
--- login does. A settings-profile action never loads it (the taint review of docs/work/2026-12-05-profile-switch: loading
--- it from addon code mid-session takes the load from Blizzard's own path) and leaves -1 for the next login instead.
-local function FixFirstWeekDay(mayLoad)
-    if addon.Settings.Get("calendar.firstWeekDay") >= 1 and addon.Settings.Get("calendar.firstWeekDay") <= 7 then
-        return
-    end
-    if not C_AddOns.IsAddOnLoaded("Blizzard_Calendar") then -- This is to make sure we get the 1st day of the week correct
-        if not mayLoad then
-            return
-        end
-        C_AddOns.LoadAddOn("Blizzard_Calendar") -- breaks Blizzard_Calendar
-    end
-    addon.Settings.Set("calendar.firstWeekDay", CALENDAR_FIRST_WEEKDAY)
-end
-
 function layout.PostLoad()
-    FixFirstWeekDay(true)
-
     options.SetMaxNumberOfSearchPreviews()
 end
 
@@ -333,26 +314,18 @@ end, "window.movable")
 -- window where it is. Turning it off resets the place, which is kept account-wide (RememberLastPosition in KrowiAF_SavedData,
 -- Gui/Gui.lua SetFrameToLastPosition), so a switch would move it for every character and profile, and the reset loads
 -- Blizzard's window when it is not loaded yet. Only the player's own click on the row does that.
-local function RememberPositionSet(key, value)
-    if addon.Settings.Get(key) == value then return false end
-    addon.Settings.Set(key, value)
-    if value then return false end
+local function AchievementWindowRememberPositionSet(_, value)
+    if addon.Settings.Get("window.rememberPosition.achievementWindow") == value then
+        return
+    end
+    addon.Settings.Set("window.rememberPosition.achievementWindow", value)
+    if value then
+        return
+    end
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
-    return true
-end
-
-local function AchievementWindowRememberPositionSet(_, value)
-    if RememberPositionSet("window.rememberPosition.achievementWindow", value) then
-        AchievementFrame:ResetPosition()
-    end
-end
-
-local function CalendarRememberPositionSet(_, value)
-    if RememberPositionSet("window.rememberPosition.calendar", value) then
-        KrowiAF_AchievementCalendarFrame:ResetPosition()
-    end
+    AchievementFrame:ResetPosition()
 end
 
 OnChange(function()
@@ -404,13 +377,6 @@ OnChange(function()
     end
 end, "window.trackBrowsingHistory")
 
-OnChange(function()
-    if not KrowiAF_AchievementFrameCalendarButton then
-        return
-    end
-    KrowiAF_AchievementFrameCalendarButton:SetPoint("LEFT", AchievementFrame.Header.PointBorder, "RIGHT", addon.Settings.Get("window.calendarButton.offsetX"), addon.Settings.Get("window.calendarButton.offsetY"))
-end, "window.calendarButton.offsetX", "window.calendarButton.offsetY")
-
 -- A scroll speed onto its list's scroll box and bar; frameOf() gives the list, or nil while it does not exist
 local function OnWheelChange(key, frameOf)
     OnChange(function()
@@ -432,9 +398,6 @@ OnWheelChange("searchBox.mouseWheelPanScalar", function() return KrowiAF_SearchB
 OnWheelChange("summary.mouseWheelPanScalar", function() return KrowiAF_SummaryFrame and KrowiAF_SummaryFrame.AchievementsFrame end)
 OnWheelChange("categories.mouseWheelPanScalar", function() return KrowiAF_CategoriesFrame end)
 OnWheelChange("achievements.mouseWheelPanScalar", function() return KrowiAF_AchievementsFrame end)
-OnWheelChange("calendar.mouseWheelPanScalar", function()
-    return KrowiAF_AchievementCalendarFrame and KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame
-end)
 
 OnChange(function()
     if KrowiAF_CategoriesFrame and KrowiAF_CategoriesFrame.ScrollView then
@@ -497,15 +460,6 @@ OnChange(function()
     end
 end, "summary.numAchievements")
 
--- The calendar's first weekday. A profile that never had one holds the declared -1, which a login replaces with the
--- game's (layout.PostLoad) and a settings-profile switch, copy or reset too while Blizzard_Calendar is loaded
--- (RefreshOptions), both through FixFirstWeekDay, whose write comes back here
-OnChange(function()
-    if KrowiAF_AchievementCalendarFrame then
-        KrowiAF_AchievementCalendarFrame:Update()
-    end
-end, "calendar.firstWeekDay")
-
 local windowOptions = {
     order = OrderPP(), type = "group",
     name = addon.L["Window"],
@@ -535,23 +489,6 @@ local windowOptions = {
                             C_AddOns.LoadAddOn("Blizzard_AchievementUI")
                         end
                         AchievementFrame:ResetPosition()
-                    end
-                },
-                CalendarRememberLastPosition = addon.Settings.Row("window.rememberPosition.calendar", {
-                    order = OrderPP(), type = "toggle", width = AdjustedWidth(2),
-                    name = addon.L["Remember frame position"]:K_ReplaceVars(addon.L["Achievement Calendar"]),
-                    desc = addon.L["Remember frame position Desc"]:K_ReplaceVars(addon.L["Achievement Calendar"]):KAF_AddDefaultValueText("window.rememberPosition.calendar"),
-                    set = CalendarRememberPositionSet
-                }),
-                CalendarResetPosition = {
-                    order = OrderPP(), type = "execute", width = AdjustedWidth(),
-                    name = addon.L["Reset position"],
-                    desc = addon.L["Reset position Desc"]:K_ReplaceVars(addon.L["Achievement Calendar"]),
-                    func = function()
-                        if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-                            C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-                        end
-                        KrowiAF_AchievementCalendarFrame:ResetPosition()
                     end
                 }
             }
@@ -662,22 +599,6 @@ local headerOptions = {
                     order = OrderPP(), type = "toggle", width = AdjustedWidth(1.45),
                     name = addon.L["Track achievement browsing history"],
                     desc = addon.L["Track achievement browsing history Desc"]:KAF_AddDefaultValueText("window.trackBrowsingHistory"),
-                })
-            }
-        },
-        CalendarButton = {
-            order = OrderPP(), type = "group", inline = true,
-            name = addon.L["Calendar button"],
-            args = {
-                OffsetX = addon.Settings.Row("window.calendarButton.offsetX", {
-                    order = OrderPP(), type = "range", width = AdjustedWidth(1.45),
-                    name = addon.L["Horizontal position"],
-                    desc = addon.L["Calendar button horizontal position Desc"]:K_ReplaceVars(addon.L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetX"),
-                }),
-                OffsetY = addon.Settings.Row("window.calendarButton.offsetY", {
-                    order = OrderPP(), type = "range", width = AdjustedWidth(1.45),
-                    name = addon.L["Vertical position"],
-                    desc = addon.L["Calendar button vertical position Desc"]:K_ReplaceVars(addon.L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetY"),
                 })
             }
         },
@@ -1248,54 +1169,6 @@ local achievementsOptions = {
     }
 }
 
-local calendarOptions = {
-    order = OrderPP(), type = "group",
-    name = addon.L["Calendar"],
-    args = {
-        General = {
-            order = OrderPP(), type = "group", inline = true,
-            name = addon.Util.L["General"],
-            args = {
-                LockAchievementMonth = addon.Settings.Row("calendar.lockAchievementMonth", {
-                    order = OrderPP(), type = "toggle", width = AdjustedWidth(1.5),
-                    name = addon.L["Lock month when closed by achievement"],
-                    desc = addon.L["Lock month when closed by achievement Desc"]:KAF_AddDefaultValueText("calendar.lockAchievementMonth"),
-                }),
-                Blank1 = {order = OrderPP(), type = "description", width = AdjustedWidth(1.5), name = ""},
-                LockMonth = addon.Settings.Row("calendar.lockMonth", {
-                    order = OrderPP(), type = "toggle", width = AdjustedWidth(1.5),
-                    name = addon.L["Lock month"],
-                    desc = addon.L["Lock month Desc"]:KAF_AddDefaultValueText("calendar.lockMonth"),
-                })
-            }
-        },
-        Weekdays = {
-            order = OrderPP(), type = "group",
-            name = addon.L["Weekdays"],
-            inline = true,
-            args = {
-                FirstDayOfTheWeek = addon.Settings.Row("calendar.firstWeekDay", {
-                    order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
-                    name = addon.L["First day of the week"],
-                    desc = addon.L["First day of the week Desc"],
-                    values = CALENDAR_WEEKDAY_NAMES
-                })
-            }
-        },
-        SideFrameMouseWheelPanScalar = {
-            order = OrderPP(), type = "group", inline = true,
-            name = addon.L["Side Window"] .. " " .. addon.L["Mouse Wheel Scroll Speed"],
-            args = {
-                MouseWheelPanScalar = addon.Settings.Row("calendar.mouseWheelPanScalar", {
-                    order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
-                    name = addon.L["Mouse Wheel Scroll Speed"],
-                    desc = addon.L["Mouse Wheel Scroll Speed Desc"]:K_ReplaceVars(addon.L["Achievements"]):KAF_AddDefaultValueText("calendar.mouseWheelPanScalar"),
-                })
-            }
-        }
-    }
-}
-
 local criteriaOptions = {
     order = OrderPP(), type = "group",
     name = addon.L["Criteria"],
@@ -1350,7 +1223,6 @@ options.OptionsTable.args["Layout"] = {
         Categories = categoriesOptions,
         AdjustableCategories = adjustableCategoriesOptions,
         Achievements = achievementsOptions,
-        Calendar = calendarOptions,
         Criteria = criteriaOptions
     }
 }
@@ -1359,8 +1231,6 @@ options.OptionsTable.args["Layout"] = {
 -- (size, Movable, the scroll speeds, the icons, ...) have already followed through the store's change events, only
 -- where the new profile differs (docs/work/2026-12-05-profile-switch).
 function RefreshOptions()
-    -- A new or reset profile has no first weekday yet: the game's, as a login gives it, when Blizzard_Calendar is loaded
-    FixFirstWeekDay(false)
     -- Before Blizzard_AchievementUI loads, the window's frames do not exist yet (switching profiles from the options
     -- window right after a /reload); each one reads the profile when it is built, so only the options table follows now
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then

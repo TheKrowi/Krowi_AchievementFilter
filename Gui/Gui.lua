@@ -103,7 +103,7 @@ function gui:LoadWithBlizzard_AchievementUI()
     self.FilterButton:Load()
 
     self.Search:Load()
-    self.Calendar:Load()
+    self.HeaderButtons.Load()
     self.BrowsingHistory:Load()
 
     AchievementFrame.ResetPosition = ResetAchievementWindowPosition
