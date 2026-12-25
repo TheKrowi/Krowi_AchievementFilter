@@ -1,5 +1,5 @@
 # Plan: Achievement guides as a feature that switches off
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/AchievementGuides/` (new): `AchievementGuides.lua` (registration, `Start`, the NPC names after the data load), `Api.lua` (the data kind and `KrowiAF.AddGuideData`), `Steps.lua`, `Content.lua`, `Panel.lua`, `MenuEntry.lua` (were `Gui/Guide/`, the first `Guide.lua`), `Tooltip.lua` (was `Gui/AchievementTooltip/Guide.lua`), `RowIcon.lua` (from `AchievementButtonExtraIconFactory.lua`), `Options.lua`, `Help.lua`, `Files.xml`.
@@ -23,6 +23,8 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Proof
 - Headless, both clients: every suite passes in the lint (`Check-Repo.ps1`, whole tree), and the snapshots are unchanged. Its one error, the unused text "Report Achievement" (`Localization/enUS.lua`), is `main`'s own.
 - decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more: what it leaves to the session is the load order and the shared load, which those suites run through, and the icon's hover and click, the panel and the help page's Show me, which the look covers.
+- In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4): the affected suites pass, and the matrix in five parts of two steps each: Retail 2,998 passed, Mists 2,492 passed, 0 failed, no error of the addon.
+- Looked at on Retail: the icon, the panel beside the reward preview, the block under the selected achievement, the tooltip, the submenu, Show me, the greyed rows with the guides off and with the right-click menu off; with the guides off none of it is there and the reward preview still is. On Mists the options section and its help page. The guides' data is about 4 KB of the addon's 49 MB, so the switch does not save memory a player would notice.
 
 ## Follow-ups
 None.

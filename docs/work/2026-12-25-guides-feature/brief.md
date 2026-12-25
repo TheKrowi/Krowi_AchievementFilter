@@ -1,6 +1,6 @@
 # Brief: Achievement guides as a feature that switches off
 Asked by Krowi. Source: the feature split, after docs/work/2026-12-25-transmog-feature and docs/work/2026-12-25-pet-battle-links.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 An achievement guide shows as an icon on its row, a panel beside the row, a block under the objectives of the selected achievement, lines in the tooltip and a Guide submenu in the right-click menu. Each has a setting, but nothing turns guides off as a whole, and their data loads for every player. Wanted: achievement guides as their own feature with one switch, on by default, built the same way as Transmog Sets and Pet Battle Links. Off means none of these show and the guide data is not processed. Saved settings keep their values and the data files keep their content.
