@@ -1,5 +1,5 @@
 local _, addon = ...
-local monthCursor = addon.Gui.Calendar.MonthCursor
+local monthCursor = addon.AchievementCalendar.MonthCursor
 
 -- Data taken from Blizzard_Calendar.lua and changed the names, line 160
 local darkFlagPrevMonth = 0x0001
@@ -272,11 +272,7 @@ function KrowiAF_AchievementCalendarFrameMixin:OnMouseWheel(value)
 end
 
 function KrowiAF_AchievementCalendarFrameMixin:ResetPosition()
-    addon.SavedVariables.SavedData.SetPosition("Calendar", {
-        X = 150,
-        Y = -80
-    })
-	addon.Gui:SetFrameToLastPosition(self, "Calendar")
+    addon.AchievementCalendar.ResetPosition()
 end
 
 local function GetMonthInfo(offset)

@@ -36,6 +36,8 @@ local features = addon.Tests.Features
 -- calls at once, without a reload, and that method's code (the headless frames have no mixin); none while it was never made
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
+-- HeaderButton: it puts a button on the achievement window's header (Slots.lua, HeaderButtons), at this Order; Movable: it
+-- has a window that moves with Make windows movable (Slots.lua, MovableFrames)
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
         Data = function() return addon.Data.RewardPreviewData end},
@@ -45,7 +47,7 @@ features.Known = {
     -- docs/work/2026-11-12-event-reminders: its switch is the setting reminders always had; the pop-ups' container and the
     -- feature's listener frame are its frames
     {Name = "EventReminders", Switch = "eventReminders.enabled", Help = {"events", "eventlist"}, AfterAchievementUI = true,
-        DataManagerTab = true, Made = function()
+        DataManagerTab = true, HeaderButton = 20, Made = function()
             local alerts, own = addon.Gui.EventReminderAlertSystem, addon.EventReminders
             return (alerts and alerts.Holder) ~= nil or (own and own.Listener) ~= nil
         end,
@@ -100,7 +102,10 @@ features.Known = {
     -- shows a made button at once
     {Name = "WorldMapButton", Switch = "worldMap.showIcon", Help = "maps", NoSlots = true,
         Made = function() return addon.WorldMapButton.Button ~= nil end,
-        Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end}
+        Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end},
+    -- docs/work/2026-12-25-calendar-feature: a switch new in 108.2, with no old path; its frames exist once the achievement
+    -- window has loaded (the escape suite opens them)
+    {Name = "AchievementCalendar", Switch = "calendar.enabled", Help = "calendar", HeaderButton = 10, Movable = true}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
@@ -141,6 +146,9 @@ features.Scenarios = {
     {Check = "made", When = "Made", Recorded = {off = "none", on = "made"}, Target = {off = "none", on = "made"}},
     {Check = "afterui", When = "AfterAchievementUI", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     {Check = "tab", When = "DataManagerTab", Recorded = {off = "no tab", on = "tab"}, Target = {off = "no tab", on = "tab"}},
+    -- its button in the achievement window's header row and its window among the movable ones, only while started
+    {Check = "headerbutton", When = "HeaderButton", Recorded = {off = "no button", on = "button in place"}, Target = {off = "no button", on = "button in place"}},
+    {Check = "movable", When = "Movable", Recorded = {off = "no window", on = "window"}, Target = {off = "no window", on = "window"}},
     -- its key binding: named whether on or off, since Bindings.xml lists it either way; a press runs it only while started
     {Check = "binding", When = "Binding", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
     {Check = "load", Recorded = {off = "nothing made", on = "nothing made"}, Target = {off = "nothing made", on = "nothing made"}}
@@ -495,6 +503,19 @@ function observe.afterui(feature)
         return nil, "the achievement window has not loaded"
     end
     return registry.RanAfterAchievementUI(feature.Name) and "ran" or "not run"
+end
+
+function observe.headerbutton(feature)
+    for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
+        if entry.Owner == feature.Name then
+            return entry.Order == feature.HeaderButton and "button in place" or "button at " .. tostring(entry.Order)
+        end
+    end
+    return "no button"
+end
+
+function observe.movable(feature)
+    return Owns(addon.Slots.MovableFrames.Entries, feature) and "window" or "no window"
 end
 
 function observe.tab(feature)

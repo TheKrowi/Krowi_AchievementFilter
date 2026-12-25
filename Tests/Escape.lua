@@ -334,6 +334,9 @@ local function ClickDayWithAchievements()
 end
 
 function gameEnv.Show(key)
+    if (key == "Calendar" or key == "CalendarSide") and not addon.Features.IsStarted("AchievementCalendar") then
+        return false, "the achievement calendar is off" -- its frames are not made; the features suite checks the off state
+    end
     shownByScenario[key] = true
     if key == "Achievements" then
         if not AchievementFrame then

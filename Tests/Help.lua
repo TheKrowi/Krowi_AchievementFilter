@@ -154,8 +154,8 @@ help.Scenarios = {
             end
             return Join(ids)
         end,
-        Recorded = "achievements,calendar,categories,filters,search,summary,tabs,tooltips,window",
-        Target = "achievements,calendar,categories,filters,search,summary,tabs,tooltips,window"},
+        Recorded = "achievements,categories,filters,search,summary,tabs,tooltips,window",
+        Target = "achievements,categories,filters,search,summary,tabs,tooltips,window"},
     {Name = "map-agrees",
         Observe = function()
             -- Track A's map: Map.Sections, each {Id, Name, ...}; Overview is the window's own page and has no entry there

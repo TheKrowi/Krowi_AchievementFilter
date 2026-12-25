@@ -35,7 +35,7 @@ Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetItem  # clients before 1
 Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetSpell  # the same
 Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetUnit  # the same
 Data/TooltipData.lua hookscript ItemRefTooltip:OnTooltipSetItem  # the same
-Gui/AchievementCalendar/Calendar.lua hookscript AchievementFrame:OnShow  # sets the calendar button's day when the window opens
+Features/AchievementCalendar/Button.lua hookscript AchievementFrame:OnShow  # sets the calendar button's day when the window opens
 Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnHide  # Classic: moves the header's dropdown inset with Blizzard's filter dropdown
 Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnShow  # the same
 Gui/Gui.lua hookscript AchievementFrameComparison:OnHide  # restores the window's width after the comparison view

@@ -6,12 +6,14 @@ All notable changes to this project will be documented in this file.
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu
 - Pet Battle Links switch in the options, on by default, to turn off Xu-Fu's Pet Guides in the right-click menu
 - Achievement guides switch in the options, on by default, to turn off the guide icon, the panel, the guide under the selected achievement and the ones in the tooltip and the right-click menu
+- Achievement Calendar switch in the options, on by default, to turn off the calendar and its button on the achievement window
 - Transmog sets for Quel'Dressed, Fang Fatale, Galactic Gala, Venomous Vestments and Storming the Runway, in the achievement tooltip and the right-click menu's Transmog Sets
 - Transmog sets for Never Bothered, Anyway
 - Heroic warfront sets for Tall, Dark, and Sinister, Trading Post sets for Can I Get A Helya, Timewalking sets for More Like Win-dictive and the Timerunning set for Sha of Fabulous
 - Fractals? For Spring? Groundbreaking., Quel'Dressed and Fang Fatale in the Raids list of Player the Fabulous
 
 ### Changed
+- The calendar's button and position settings are now in the options' Calendar section
 - With Merge Small Categories on, each merged category's achievements are now listed under a header with its name
 - Open Collections Journal is now in the options' Transmog Sets section and keeps your choice
 - Settings that only work through the right-click menu are greyed out while that menu is off

@@ -68,7 +68,7 @@
 --         docs/work/2026-12-24-merged-category-headers: the header above each merged category, sorting, filters, nesting),
 --         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
 --         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
---         event scheduler, each on a client of its own)
+--         event scheduler, each on a client of its own, and the places in the achievement window's row of header buttons)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -921,9 +921,11 @@ suites.navigation = function(c)
         table.insert(gui.SubFrames, frame)
         return frame
     end
-    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem", "Calendar" }) do
+    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem" }) do
         gui[key] = { Load = noop }
     end
+    local rowLoads = 0
+    gui.HeaderButtons = { Load = function() rowLoads = rowLoads + 1 end }
     gui.CategoriesFrame = { Load = function() -- CategoriesFrame.lua's anchors and CategoriesFrameMixin:SetRightPoint
         local frame = FakeSubFrame("KrowiAF_CategoriesFrame")
         frame:SetPoint("TOPLEFT", blizzardCategories, "TOPLEFT", 0, 0)
@@ -937,6 +939,7 @@ suites.navigation = function(c)
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
     addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
     gui:LoadWithBlizzard_AchievementUI()
+    assert(rowLoads == 1, "the achievement window did not make its row of header buttons once: " .. rowLoads)
     -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
     -- hooks the model has no function for are only recorded (env.hooksecurefunc); the filter dropdown they hook is
     -- Gui.lua's alias of the client's own
@@ -3454,9 +3457,59 @@ local isolationScenarios = {
     -- a read of Blizzard's event scheduler whose call raises: what the read returns, the debug lines
     -- (Features/EventReminders/Data/EventScheduler.lua CallScheduler)
     {Name = "scheduler-call-error", Recorded = "read=false debug=1", Target = "read=false debug=1"},
+    -- the achievement window's row of header buttons (docs/work/2026-12-25-calendar-feature), on Retail's interface | on
+    -- Classic's, where the second goes right of the search box: both, by Order and not by who came first; the first one's
+    -- feature off; the first moved by its settings; a skin's own places; the first one's Make raises
+    {Name = "header-row", Recorded = "a LEFT>points RIGHT 3,-4 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 3,-4 / b LEFT>search RIGHT 2,0 handler=0",
+        Target = "a LEFT>points RIGHT 3,-4 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 3,-4 / b LEFT>search RIGHT 2,0 handler=0"},
+    {Name = "header-row-one-off", Recorded = "b LEFT>points RIGHT 0,0 handler=0 | b LEFT>points RIGHT 0,0 handler=0",
+        Target = "b LEFT>points RIGHT 0,0 handler=0 | b LEFT>points RIGHT 0,0 handler=0"},
+    {Name = "header-row-moved", Recorded = "a LEFT>points RIGHT 7,8 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 7,8 / b LEFT>search RIGHT 2,0 handler=0",
+        Target = "a LEFT>points RIGHT 7,8 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 7,8 / b LEFT>search RIGHT 2,0 handler=0"},
+    {Name = "header-row-skin", Recorded = "a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0 | a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0",
+        Target = "a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0 | a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0"},
+    {Name = "header-row-error", Recorded = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1",
+        Target = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1"},
 }
 
 suites.isolation = function(c)
+    -- The achievement window's header row (Gui/HeaderButtons.lua) over the real slot, on an interface like Retail's
+    -- (modern) or Classic's: entries by name, Order, offsets or an error; act(row, buttons, frames) runs once it is made.
+    -- Each button's place as "name point>the frame it hangs on point x,y", and the errors reported
+    local function HeaderRow(modern, entries, act)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local handled, buttons, made = 0, {}, {}
+        env.CallErrorHandler = function(err) handled = handled + 1 return err end
+        local frames = { points = { Name = "points" }, search = { Name = "search" } }
+        env.AchievementFrame = { Header = { PointBorder = frames.points } }
+        env.KrowiAF_SearchBoxFrame = frames.search
+        addon.Util.IsModern = modern
+        addon.Gui = {}
+        client.loadAddonFile("Slots.lua")
+        client.loadAddonFile("Gui/HeaderButtons.lua")
+        for _, given in ipairs(entries) do
+            addon.Slots.HeaderButtons.Add({ Order = given.Order, Make = function(header)
+                assert(header == env.AchievementFrame.Header, "not the window's header")
+                if given.Raises then error("forced failure making " .. given.Name) end
+                local button = { Name = given.Name, OffsetX = given.X, OffsetY = given.Y }
+                function button:ClearAllPoints() self.Point = nil end
+                function button:SetPoint(point, relativeTo, relativePoint, x, y)
+                    assert(not self.Point, "a second point on " .. self.Name)
+                    self.Point = ("%s %s>%s %s %d,%d"):format(self.Name, point, relativeTo.Name, relativePoint, x, y)
+                end
+                buttons[given.Name] = button
+                made[#made + 1] = button
+                return button
+            end })
+        end
+        addon.Gui.HeaderButtons.Load()
+        if act then act(addon.Gui.HeaderButtons, buttons, frames) end
+        local places = {}
+        for i, button in ipairs(made) do places[i] = button.Point or button.Name .. " nowhere" end
+        return ("%s handler=%d"):format(table.concat(places, " / "), handled)
+    end
+
     local function Cache(failAt)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
@@ -3840,6 +3893,22 @@ suites.isolation = function(c)
             return ("read=%s debug=%d"):format(tostring(read), debug)
         end,
     }
+    local first, second = { Name = "a", Order = 10, X = 3, Y = -4 }, { Name = "b", Order = 20 }
+    local function BothInterfaces(...) return HeaderRow(true, ...) .. " | " .. HeaderRow(false, ...) end
+    reads["header-row"] = function() return BothInterfaces({ second, first }) end
+    reads["header-row-one-off"] = function() return BothInterfaces({ second }) end
+    reads["header-row-moved"] = function()
+        return BothInterfaces({ first, second }, function(row, buttons)
+            buttons.a.OffsetX, buttons.a.OffsetY = 7, 8
+            row.Layout()
+        end)
+    end
+    reads["header-row-skin"] = function()
+        return BothInterfaces({ first, second }, function(row, _, frames)
+            row.SetPlace(function(button, previous) button:SetPoint("RIGHT", previous or frames.search, "LEFT", -4, 0) end)
+        end)
+    end
+    reads["header-row-error"] = function() return BothInterfaces({ { Name = "a", Order = 10, Raises = true }, second }) end
     local results = {}
     for _, scenario in ipairs(isolationScenarios) do
         local ok, got = pcall(reads[scenario.Name])
@@ -3850,6 +3919,124 @@ suites.isolation = function(c)
             Line = ("isolation/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
     end
     return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- The three skins on the achievement window's header row (docs/work/2026-12-25-calendar-feature), Retail only as GW2_UI's
+-- and EllesmereUI's skins are: a whole-addon boot with a stand-in of the skin addon that answers everything, the plugin
+-- loaded over it and the window's load run, with the calendar on and off. Got: where the row's buttons hang, whether the
+-- calendar's two place options are greyed with the skin's note, whether the calendar's button was dressed, and an error
+local skinRowScenarios = {
+    { Skin = "ElvUI", On = "calendar TOPRIGHT>search TOPLEFT -6,-3 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed", Off = "timeline TOPRIGHT>search TOPLEFT -6,-3 usable plain untouched" },
+    { Skin = "GW2_UI", On = "calendar RIGHT>close LEFT -5,0 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed", Off = "timeline RIGHT>close LEFT -5,0 usable plain untouched" },
+    { Skin = "EllesmereUI", On = "calendar LEFT>points RIGHT 0,0 / timeline LEFT>calendar RIGHT 0,0 greyed noted dressed", Off = "timeline LEFT>points RIGHT 0,0 usable plain untouched" },
+}
+
+local function SkinRows(optionsEnv, client)
+    local function Row(skinName, on)
+        local ctx = optionsEnv.New(root, client, { BeforeLoad = function(_, bootAddon)
+            local load = bootAddon.Settings.Load
+            bootAddon.Settings.Load = function(...)
+                load(...)
+                bootAddon.Settings.Set("calendar.enabled", on)
+            end
+        end })
+        assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
+        local env, addon = ctx.env, ctx.addon
+        local names = {} -- [frame] = its name in the line
+        local function Named(global, name)
+            rawset(env, global, env["SkinStandIn" .. name]) -- an unknown global answers with a stub
+            names[env[global]] = name
+        end
+        -- the addon's own frames answer everything too; the calendar's are there only while it is on
+        local meta = getmetatable(env)
+        local index = meta.__index
+        meta.__index = function(t, k)
+            local value = index(t, k)
+            -- not a saved variable's; a name built from a stand-in's own starts with "<stub"
+            if value == nil and type(k) == "string" and (k:find("^KrowiAF_%a+Frame") or k == "KrowiAF_AchievementsObjectives" or k:find("^<stub")) and (on or not k:find("Calendar")) then
+                value = t["SkinStandIn" .. k]
+                rawset(t, k, value)
+            end
+            return value
+        end
+        Named("AchievementFrame", "window")
+        Named("KrowiAF_SearchBoxFrame", "search")
+        Named("AchievementFrameCloseButton", "close")
+        names[env.AchievementFrame.Header.PointBorder] = "points"
+        rawset(env, "hooksecurefunc", function(target, method, hook)
+            if type(target) ~= "table" then return end
+            local original = target[method]
+            rawset(target, method, function(...)
+                original(...)
+                hook(...)
+            end)
+        end)
+        -- the skin addon
+        rawset(env.C_AddOns, "IsAddOnLoaded", function(name) return name == skinName end)
+        rawset(env.C_AddOns, "GetAddOnMetadata", function() return "@project-version@" end)
+        local dressed = false
+        local function Button(_, button) dressed = dressed or names[button] == "calendar" end
+        local engine = env.SkinStandInEngine
+        if skinName == "ElvUI" then
+            rawset(engine, "GetModule", function(_, name)
+                local module = env["SkinStandIn" .. name]
+                rawset(module, "HandleButton", Button)
+                return module
+            end)
+            rawset(env, "ElvUI", { engine })
+        elseif skinName == "GW2_UI" then
+            rawset(env, "GW2_ADDON", engine)
+        else
+            rawset(engine, "Button", function(button) Button(nil, button) end)
+            rawset(engine, "GetAccentColor", function() return 1, 1, 1 end)
+            rawset(env, "EllesmereUI", { RegisterSkin = function(_, apply) apply(engine) end, GetBlizzWindowStyle = function() return "flat" end })
+        end
+        -- the row's buttons, made by two entries in place of the features' own
+        local buttons = {}
+        for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
+            local name = entry.Order == 10 and "calendar" or "timeline"
+            entry.Make = function()
+                local button = env["SkinStandIn" .. name .. "Button"]
+                names[button] = name
+                local function SetPoint(self, point, relativeTo, relativePoint, x, y)
+                    self.Place = ("%s %s>%s %s %d,%d"):format(name, point, names[relativeTo] or "?", relativePoint, x, y)
+                end
+                rawset(button, "OffsetX", 0)
+                rawset(button, "OffsetY", 0)
+                rawset(button, "SetPoint", SetPoint)
+                rawset(button, "Point", SetPoint)
+                rawset(button, "GwStripTextures", function(self) Button(nil, self) end)
+                buttons[#buttons + 1] = button
+                if name == "calendar" then
+                    rawset(env, "KrowiAF_AchievementFrameCalendarButton", button)
+                else
+                    addon.EventReminders.Timeline.Button = button
+                end
+                return button
+            end
+        end
+        rawset(addon.Gui, "LoadWithBlizzard_AchievementUI", function() addon.Gui.HeaderButtons.Load() end)
+        env.KrowiAF.PluginsApi.Plugins[skinName]:Load()
+        addon.Gui:LoadWithBlizzard_AchievementUI()
+        local places = {}
+        for i, button in ipairs(buttons) do places[i] = rawget(button, "Place") or "nowhere" end
+        local options = env.KrowiAF_GetOptions.GetTable(addon.Metadata.Prefix .. "_Features", "args.AchievementCalendar.args.Settings.args.Button.args")
+        local note = options[skinName .. "Comment"]
+        local greyed = options.OffsetX.disabled == true and options.OffsetY.disabled == true
+        return ("%s %s %s %s"):format(table.concat(places, " / "), greyed and "greyed" or "usable", note and "noted" or "plain", dressed and "dressed" or "untouched")
+    end
+    local results = {}
+    for _, scenario in ipairs(skinRowScenarios) do
+        for _, on in ipairs({ true, false }) do
+            local target = on and scenario.On or scenario.Off
+            local ok, got = pcall(Row, scenario.Skin, on)
+            if not ok then got = "error: " .. tostring(got) end
+            local name = ("header-row-%s-%s"):format(scenario.Skin, on and "on" or "off")
+            results[#results + 1] = { Name = name, Status = got == target and "PASS" or "FAIL", TargetMet = got == target,
+                Line = ("features/%s: %s got=[%s] target=[%s]"):format(name, got == target and "PASS" or "FAIL", got, target) }
+        end
+    end
+    return results
 end
 
 -- The features that switch off (Tests/Features.lua, docs/work/2026-11-08-feature-split-poc): per state a whole-addon boot
@@ -3939,6 +4126,9 @@ suites.features = function(c)
             results[#results + 1] = r
         end
     end
+    if c.isRetail then
+        for _, r in ipairs(SkinRows(optionsEnv, c.client)) do results[#results + 1] = r end
+    end
     return results, "Tests/Features.lua", observations
 end
 
@@ -3947,7 +4137,7 @@ end
 -- store. The window (Features/EventReminders/Timeline/Timeline.lua and Button.lua) is made on frames that keep what it
 -- sets (text, size, points, shown, scripts, the window's place against a 1600 by 1200 screen); a method the model lacks
 -- raises. Models in place of the game: the tooltip, the pixel scale, the weekly reset, the tracked achievements (none),
--- the achievement window's header with KAF's calendar button, and the core's calendar cache, which answers only for the
+-- the achievement window's header, and the core's calendar cache, which answers only for the
 -- holiday a scenario puts on (SetHoliday). The side buttons' refresh and the pop-ups' hold are left out (the popups suite
 -- covers the hold). The achievements of Siege on Dragonbane Keep's categories read as earned, so a lane is complete.
 -- The scheduler's names come from the suite's model (options-env.lua stubs them out for the options), so its file runs
@@ -4102,8 +4292,7 @@ suites.timeline = function(c)
         env.C_ContentTracking = { GetTrackedIDs = function() return {} end }
         rawset(env.Enum, "ContentTrackingType", { Achievement = 2 })
         rawset(env, "GetTrackedAchievements", c.isRetail and false or function() end)
-        local calendarButton = New("Button", "KrowiAF_AchievementFrameCalendarButton")
-        rawset(env, "KrowiAF_AchievementFrameCalendarButton", calendarButton)
+
         local achievementFrame = New("Frame", "AchievementFrame")
         achievementFrame.Header = New("Frame", nil, achievementFrame)
         rawset(env, "AchievementFrame", achievementFrame)
@@ -4133,7 +4322,7 @@ suites.timeline = function(c)
         if siege and siege.Category then Earn(siege.Category) end
         env.GetAchievementInfo = function(id) return id, "Achievement " .. tostring(id), 10, earned[id] == true end
         if state == "on" and addon.Features.IsStarted("EventReminders") then
-            addon.EventReminders.Timeline.LoadButton() -- the feature's AfterAchievementUI, which ran before the header existed
+            addon.EventReminders.Timeline.LoadButton(achievementFrame.Header) -- the window's header row makes it (Gui/HeaderButtons.lua)
         end
         addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
         for _, rel in ipairs({ "Tests/Events.lua", "Tests/Timeline.lua" }) do
@@ -5106,10 +5295,10 @@ local settingsScenarios = {
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
     -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=12 (calendar.enabled, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=12 (calendar.enabled, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=12 (calendar.enabled, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=12 (calendar.enabled, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
@@ -5117,8 +5306,8 @@ local settingsScenarios = {
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
     -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
     -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "rows-round-trip", Recorded = "options=356 back=356 differ=0", Target = "options=356 back=356 differ=0",
-        RecordedClassic = "options=258 back=258 differ=0", TargetClassic = "options=258 back=258 differ=0"},
+    {Name = "rows-round-trip", Recorded = "options=357 back=357 differ=0", Target = "options=357 back=357 differ=0",
+        RecordedClassic = "options=259 back=259 differ=0", TargetClassic = "options=259 back=259 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
@@ -5201,6 +5390,9 @@ local settingsScenarios = {
     -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
     -- (calendar-loads)
     {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
+    -- the first weekday a login leaves in a profile without one, the achievement calendar on and off
+    -- (docs/work/2026-12-25-calendar-feature)
+    {Name = "calendar-login-weekday", Recorded = "on=1 off=-1", Target = "on=1 off=-1"},
     -- Open Collections Journal saved as off before it moved to the Transmog Sets section
     -- (docs/work/2026-12-25-transmog-feature), with that feature on and off: started/the value, and what its row reads
     {Name = "moved-choice-kept", Recorded = "on=true/false rows=false off=false/false rows=false",
@@ -5320,6 +5512,17 @@ suites.settings = function(c)
     end
     -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
     movedOptions["General.args.Icon.args.WorldMap.args.ShowWorldMapIcon"] = "Features.args.WorldMapButton.args.Enabled"
+    -- the achievement calendar's (docs/work/2026-12-25-calendar-feature)
+    for old, new in next, {
+        ["Layout.args.Calendar.args.General.args.LockAchievementMonth"] = "LockAchievementMonth",
+        ["Layout.args.Calendar.args.General.args.LockMonth"] = "LockMonth",
+        ["Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"] = "FirstDayOfTheWeek",
+        ["Layout.args.Calendar.args.SideFrameMouseWheelPanScalar.args.MouseWheelPanScalar"] = "MouseWheelPanScalar",
+        ["Layout.args.Header.args.CalendarButton.args.OffsetX"] = "Button.args.OffsetX",
+        ["Layout.args.Header.args.CalendarButton.args.OffsetY"] = "Button.args.OffsetY",
+        ["Layout.args.Window.args.Movable.args.CalendarRememberLastPosition"] = "RememberLastPosition",
+        ["Layout.args.Window.args.Movable.args.CalendarResetPosition"] = "ResetPosition",
+    } do movedOptions[old] = "Features.args.AchievementCalendar.args.Settings.args." .. new end
     movedOptions["General.args.Icon.args.WorldMap.args.AddAddonNameToWorldMapIcon"] = "Features.args.WorldMapButton.args.Settings.args.AddAddonNameToWorldMapIcon"
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
@@ -5485,10 +5688,10 @@ suites.settings = function(c)
         function rig.Load()
             loaded = true
             rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
-            rawset(env, "KrowiAF_AchievementCalendarFrame", { ResetPosition = Counter("reset-calendar"),
+            rawset(env, "KrowiAF_AchievementCalendarFrame", {
                 Update = function() rig.Drawn = s.Get("calendar.firstWeekDay"); Count("weekday") end,
                 SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
-            rawset(env, "KrowiAF_AchievementFrameCalendarButton", { SetPoint = Counter("calendar-button") })
+            rawset(env, "KrowiAF_AchievementFrameCalendarButton", {}) -- the header row places it
             rawset(env, "KrowiAF_SearchBoxFrame", { ResultsFrame = Scroll("wheel-search") })
             rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop,
                 UpdateAchievementsOnNextShow = Counter("summary-next") })
@@ -5528,6 +5731,19 @@ suites.settings = function(c)
         gui.SetAchievementFrameHeight = Counter("height")
         gui.ShowHideTabs = Noop
         gui.AchievementFrameHeader = { AnchorHeader = Noop }
+        gui.HeaderButtons.Layout = function() -- counts once the button holds the offsets of the settings
+            local button = rawget(env, "KrowiAF_AchievementFrameCalendarButton")
+            if button and button.OffsetX == s.Get("window.calendarButton.offsetX")
+                and button.OffsetY == s.Get("window.calendarButton.offsetY") then
+                Count("calendar-button")
+            end
+        end
+        local savedData = addon.SavedVariables.SavedData
+        local setPosition = savedData.SetPosition
+        savedData.SetPosition = function(name, ...) -- every way to reset the calendar's place writes it here
+            if name == "Calendar" then Count("reset-calendar") end
+            return setPosition(name, ...)
+        end
         addon.WorldMapButton.Button = { Refresh = Counter("worldmap") }
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
@@ -6151,6 +6367,12 @@ suites.settings = function(c)
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
         end,
+        ["calendar-login-weekday"] = function()
+            local function WeekDay(changes)
+                return Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(changes) } }).addon.Settings.Get("calendar.firstWeekDay")
+            end
+            return ("on=%s off=%s"):format(WeekDay({}), WeekDay({ ["calendar.enabled"] = false }))
+        end,
         ["profile-switch-window"] = function()
             local ctx = Boot()
             local s = ctx.addon.Settings
@@ -6266,7 +6488,7 @@ suites.settings = function(c)
                 end
                 s.SetProfile("options", "Default")
             end
-            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad): with
+            -- a new profile's first weekday, which a login sets from the game's (Features/AchievementCalendar/Button.lua FixFirstWeekDay): with
             -- Blizzard_Calendar not loaded, then loaded; a profile action never loads it
             rig.Unload()
             rig.CalendarLoaded = false

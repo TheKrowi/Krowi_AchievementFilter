@@ -5,12 +5,12 @@
     <Script file="Waypoint.lua"/>
     <Script file="BlizzardOverrides.lua"/>
     <Script file="MovableFrames.lua"/>
+    <Script file="HeaderButtons.lua"/>
     <Include file="Gui.xml"/>
     <Include file="FloatingAchievementTooltip\FloatingAchievementTooltip.xml"/>
     <Include file="AchievementTooltip\Files.xml"/>
     <Include file="WindowFrames\FilesModern.xml"/>
     <!-- <Include file="Collections\Files.xml"/> -->
-    <Include file="AchievementCalendar\Files.xml"/>
     <Include file="TextFrame\Files.xml"/>
     <Include file="MapVerifier\MapVerifier.xml"/>
     <Include file="BrowsingHistory\BrowsingHistory.xml"/>

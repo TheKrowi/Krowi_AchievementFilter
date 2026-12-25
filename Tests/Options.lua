@@ -454,11 +454,12 @@ options.Scenarios = {
         -- docs/work/2026-12-25-pet-battle-links). Achievement guides' switch, its seven rows moved under it from
         -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature). Show world map icon
         -- became the world map button's switch, and its second row moved with it (413 / 0a7d7e39 and 315 / 3d4b0121 before;
-        -- docs/work/2026-12-25-world-map-button-feature)
-        Recorded = "options=413 hash=e14a2dbe",
-        Target = "options=413 hash=e14a2dbe",
-        RecordedClassic = "options=315 hash=d00de798",
-        TargetClassic = "options=315 hash=d00de798"},
+        -- docs/work/2026-12-25-world-map-button-feature). The achievement calendar's switch, its rows moved under it from
+        -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature)
+        Recorded = "options=414 hash=18c2ac6d",
+        Target = "options=414 hash=18c2ac6d",
+        RecordedClassic = "options=316 hash=97696795",
+        TargetClassic = "options=316 hash=97696795"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -639,10 +640,9 @@ options.Scenarios = {
         -- then each button named as its row had been ("[Reset window position]")
         -- then (Krowi, the same day) one "Reset position" for all three: the check box's name says which window; the Data
         -- Manager's pair went with its window (docs/work/2026-12-05-data-manager)
-        Recorded = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]",
-        Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"},
+        -- the calendar's pair is in its feature's section since docs/work/2026-12-25-calendar-feature
+        Recorded = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]",
+        Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"},
     -- Krowi (2026-11-02): the threshold's slider after the Force two columns check box, as the game's Mouse Sensitivity
     {Name = "objectives-rows",
         Observe = function() return RowsUnder("achievements", addon.L["Objectives"]) end,
@@ -671,8 +671,8 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=9 switch-first=9 greyed-when-off=7",
-        Target = "sections=9 switch-first=9 greyed-when-off=7"},
+        Recorded = "sections=10 switch-first=10 greyed-when-off=8",
+        Target = "sections=10 switch-first=10 greyed-when-off=8"},
     {Name = "follows-the-menu",
         Observe = FollowsTheMenuLine,
         Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",

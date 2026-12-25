@@ -18,8 +18,8 @@ addon.Options.Window.Map = {
     -- A feature's section joins its group (Key) at its Order when the feature registers (Features.lua); Orders gives the
     -- core's sections theirs, so a feature never names the section it follows
     Groups = {
-        { Key = "window", Name = L["Achievement window"], Sections = { "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips", "calendar" },
-            Orders = { tabs = 10, window = 20, categories = 30, summary = 40, achievements = 50, filters = 60, search = 70, tooltips = 80, calendar = 120 } },
+        { Key = "window", Name = L["Achievement window"], Sections = { "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips" },
+            Orders = { tabs = 10, window = 20, categories = 30, summary = 40, achievements = 50, filters = 60, search = 70, tooltips = 80 } },
         { Key = "world", Name = L["Around the game"], Sections = { "maps", "criteria" },
             Orders = { maps = 10, criteria = 20 } },
         { Key = "addon", Name = L["This addon"], Sections = { "keys", "plugins", "profiles", "advanced", "about" },
@@ -39,7 +39,6 @@ addon.Options.Window.Map = {
             { Header = L["Position"], Entries = {
                 { Path = "Layout.args.Window.args.Movable.args.SwitchMovable" },
                 { Path = "Layout.args.Window.args.Movable.args.AchievementWindowRememberLastPosition", With = "Layout.args.Window.args.Movable.args.AchievementWindowResetPosition" },
-                { Path = "Layout.args.Window.args.Movable.args.CalendarRememberLastPosition", With = "Layout.args.Window.args.Movable.args.CalendarResetPosition" },
             } },
             { Header = L["Opening the window"], Entries = {
                 { Path = "General.args.KeyBinding.args.General.args.ResetView.args.ResetViewOnOpen" },
@@ -53,8 +52,6 @@ addon.Options.Window.Map = {
                 { Path = "Layout.args.Header.args.General.args.CenterHeader" },
                 { Path = "Layout.args.Header.args.General.args.AchievementPointsFormat" },
                 { Path = "Layout.args.Header.args.BrowserHistory.args.Track" },
-                { Path = "Layout.args.Header.args.CalendarButton.args.OffsetX", Label = L["Calendar button: horizontal position"] },
-                { Path = "Layout.args.Header.args.CalendarButton.args.OffsetY", Label = L["Calendar button: vertical position"] },
             } },
         } },
         { Id = "categories", Name = L["Categories"], Card = L["Card Categories"], Groups = {
@@ -148,13 +145,6 @@ addon.Options.Window.Map = {
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Reverse4", Label = L["Reverse Sort"], Indent = 1 },
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Priority5", Label = L["Sort priority"] .. " 5" },
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Reverse5", Label = L["Reverse Sort"], Indent = 1 },
-            } },
-        } },
-        { Id = "calendar", Name = L["Calendar"], Card = L["Card Calendar"], Groups = {
-            { Header = L["Calendar"], Entries = {
-                { Group = "Layout.args.Calendar.args.General" },
-                { Group = "Layout.args.Calendar.args.Weekdays" },
-                { Group = "Layout.args.Calendar.args.SideFrameMouseWheelPanScalar" },
             } },
         } },
         { Id = "maps", Name = L["World map and minimap"], Card = L["Card Maps"], Groups = {

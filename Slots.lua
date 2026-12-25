@@ -188,6 +188,27 @@ function slots.IconClicks.Find()
     end
 end
 
+-- The row of buttons on the achievement window's header (Gui/HeaderButtons.lua; docs/work/2026-12-25-calendar-feature),
+-- each entry by Order: Make(header) makes the feature's button when the window loads and returns it. The row places it;
+-- a button's OffsetX and OffsetY move it from its place
+slots.HeaderButtons = {Entries = {}}
+
+function slots.HeaderButtons.Add(entry)
+    return Add(slots.HeaderButtons.Entries, entry)
+end
+
+function slots.HeaderButtons.Make(entry, header)
+    return ProtectedCall(entry.Make, header)
+end
+
+-- The windows that move with Make windows movable besides the achievement window (Gui/MovableFrames.lua), each entry by
+-- Order: GetFrame() returns the frame, nil while it is not made; Position is its key among the remembered positions
+slots.MovableFrames = {Entries = {}}
+
+function slots.MovableFrames.Add(entry)
+    return Add(slots.MovableFrames.Entries, entry)
+end
+
 -- The achievement tooltip's objectives (Gui/AchievementTooltip/Objectives.lua; docs/work/2026-12-25-transmog-feature), each
 -- entry by Order: Handles(achievement) says whether the entry has lines of its own for the achievement, AddLines(achievement)
 -- adds them to Krowi_Tooltip under the core's Objectives progress header, in place of the criteria. The first entry that

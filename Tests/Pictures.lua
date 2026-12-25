@@ -17,8 +17,8 @@ local pictureExpansion = addon.L["Mists of Pandaria"] -- the category list's: th
 local pollEvery = 0.25
 local keepRuns = 5
 
--- taken at load, as Gui/AchievementCalendar/Frame/FrameMixin.lua does: calendar:Load() clears addon.Gui.Calendar
-local monthCursor = addon.Gui.Calendar.MonthCursor
+-- the month the calendar shows, kept before the run and put back after it
+local monthCursor = addon.AchievementCalendar.MonthCursor
 
 local live -- the run in progress
 local runToken = 0 -- bumped by every stop, so a stopped run's timers do nothing
@@ -714,7 +714,7 @@ steps = {
     end, function()
         return KrowiAF_GuidePanel ~= nil and KrowiAF_GuidePanel:IsShown(), "the guide panel is not shown"
     end, {Left = 30})) or nil,
-    {
+    SwitchedStep("AchievementCalendar", "the achievement calendar is off", {
         Name = "calendar",
         Picture = "CalendarDays",
         Text = "the achievement calendar",
@@ -737,7 +737,7 @@ steps = {
         Check = function()
             return KrowiAF_AchievementCalendarFrame:IsShown(), "the calendar is not shown"
         end
-    },
+    }),
     {
         Name = "reminders",
         Picture = "Reminders",
@@ -746,7 +746,9 @@ steps = {
             if not addon.Features.IsStarted("EventReminders") then -- switched off (Features.lua)
                 return "Event reminders is off"
             end
-            KrowiAF_AchievementCalendarFrame:Hide()
+            if KrowiAF_AchievementCalendarFrame then -- none while the calendar is switched off
+                KrowiAF_AchievementCalendarFrame:Hide()
+            end
             AchievementFrame:Hide()
             Scenes().events(function(opened)
                 live.Scene = opened
@@ -914,7 +916,7 @@ local function Restore()
     if KrowiAF_AchievementCalendarFrame then
         KrowiAF_AchievementCalendarFrame:Hide()
         -- the month before the run turned it back: with Lock month on, the calendar's next open keeps the month it had
-        -- (Gui/AchievementCalendar/Frame/FrameMixin.lua OnShow)
+        -- (Features/AchievementCalendar/Frame/FrameMixin.lua OnShow)
         if live.CalendarMonth then
             monthCursor.SetAbsMonth(unpack(live.CalendarMonth))
             KrowiAF_AchievementCalendarFrame:Update()

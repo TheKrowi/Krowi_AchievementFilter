@@ -65,6 +65,7 @@ local function Start()
     -- the event timeline (Timeline/; docs/work/2026-12-05-event-timeline): its slash command and the minimap icon's
     -- Shift click; the window itself is made at its first open
     eventReminders.Timeline.Load()
+    addon.Slots.HeaderButtons.Add({Order = 20, Make = function(header) return eventReminders.Timeline.LoadButton(header) end})
     addon.Slots.IconClicks.Add({Modifier = "Shift", Label = addon.L["Icon Shift Left click"], Run = eventReminders.Timeline.Open})
     local listener = CreateFrame("Frame")
     eventReminders.Listener = listener
@@ -77,14 +78,12 @@ local function Start()
     end
 end
 
--- The side buttons on the achievement window, once it exists; Load left them unloaded when it was their anchor. The
--- event timeline's button beside the calendar button.
+-- The side buttons on the achievement window, once it exists; Load left them unloaded when it was their anchor
 local function AfterAchievementUI()
     local sideButtons = addon.Gui.EventReminderSideButtonSystem
     if not sideButtons.Loaded then
         sideButtons:Load()
     end
-    eventReminders.Timeline.LoadButton()
 end
 
 addon.Features.Register({
