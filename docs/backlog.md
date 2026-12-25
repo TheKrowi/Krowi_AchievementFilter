@@ -2,6 +2,13 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the skin check after the feature splits (2026-12-25, Retail with ElvUI, GW2_UI 13.1.1 and EllesmereUI)
+
+The calendar, browsing history and event timeline buttons were looked at and clicked with each skin on, with everything on, the calendar off and the history off. The splits broke nothing; these flaws were there before.
+
+- **With GW2_UI on, the back and forward arrows are off the screen.** `Plugins/GW2_UI/BrowsingHistory.lua` anchors them to `AchievementFrame.Header.breadCrumb`, which is nil: GW2_UI 13.1.1 makes a header frame of its own, the global `AchievementFrameHeader`, and puts `breadCrumb` there. With no frame to anchor to, the arrows land right of the screen's edge, without an error. The line was the same before the split (`Plugins/GW2_UI/GW2_UI.lua:877` at `93713046`). Likely fix: anchor to `AchievementFrameHeader.breadCrumb`, and to the achievement window's own header when that is missing; check with a look in the game.
+- **The guide panel and the calendar's day window are not fully dressed by the skins.** The guide panel keeps the addon's own look with all three skins; with EllesmereUI the day window beside the calendar keeps its metal border. Both work and read well.
+
 ## From the 108.1 release runs (2026-12-24)
 
 - **With GW2_UI on, new event reminder pop-ups still appear while the event timeline is open.** The timeline-hold step of the `popups` suite fails with GW2_UI enabled on Retail, with and without [PR 542](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/542), so it is older than that change. With GW2_UI off the step passes.
