@@ -24,14 +24,16 @@ local features = addon.Features
 --   table (Path(name) .. ".args.Settings"). Beside() returns rows put next to the switch, outside that group, which
 --   never grey: the way to the switch stays open. Section (Id, Name, Card, NavGroup, Order, the card fields of
 --   Options/Window/Map.lua, Header and Pairs, the section group's pairs) is one section of the options window drawing
---   the switch and the group; Sections() instead returns the window's sections as Options/Window/Map.lua writes them
+--   the switch and the group; Section = {Joins = id, Header, Pairs} puts them on top of the core's section id instead,
+--   which keeps its own rows below (docs/work/2026-12-25-world-map-button-feature); Sections() instead returns the window's sections as Options/Window/Map.lua writes them
 --   (Groups with Path, Group, Families, Grid and the rest, full paths built on Path(name)), each with NavGroup and Order,
 --   and the switch goes on top of the first one's first group. Into() returns { {Path, Key, Order, Row, FollowsSwitch,
 --   With} }: rows the feature puts into a group of the core (Path, the group's path in the options table) at Key and
 --   Order (after the group's rows when left out); with FollowsSwitch the row greys out while the switch is off;
 --   With = {Key, Row}, a button drawn after the row, which does not follow the switch (docs/work/2026-11-09-pop-out).
--- - AddHelp(name, {Id, Title, Blocks, Scene}): a help page, whether it is on or off, one call per page; Scene is its
---   Show me, wired only while it is started. A feature that is off gets a line on top of each page saying so, and no
+-- - AddHelp(name, {Id, Title, Blocks, Scene, Attach}): a help page, whether it is on or off, one call per page; Scene is
+--   its Show me, wired only while it is started; Attach(page) instead puts a Show me of its own kind on the page
+--   (ShowMeSecure, ShowMeNote; Options/Window/Help/Help.lua), called once and only while it is started. A feature that is off gets a line on top of each page saying so, and no
 --   Show me.
 -- - AddDataFields(name, {field = handler}): the achievement data fields it takes (Slots.lua, AchievementData), added
 --   when it starts.
@@ -250,9 +252,17 @@ local function BuildFeatureOptions(record)
     if record.Switch then
         tinsert(entries, 1, {Path = path .. ".args.Enabled"})
     end
-    section.Groups = {
-        {Header = section.Header or record.Title, Entries = entries}
-    }
+    local group = {Header = section.Header or record.Title, Entries = entries}
+    if section.Joins then
+        for _, joined in ipairs(addon.Options.Window.Map.Sections) do
+            if joined.Id == section.Joins then
+                tinsert(joined.Groups, 1, group)
+                return
+            end
+        end
+        error("feature " .. name .. " joins section " .. tostring(section.Joins) .. ", which does not exist")
+    end
+    section.Groups = {group}
     section.Header, section.Pairs = nil, nil
     AddSection(section)
 end
@@ -329,6 +339,9 @@ local function WireHelp(record)
                     end
                     return def.Scene()
                 end
+            end
+            if def.Attach then
+                def.Attach(help)
             end
         else
             -- The first page is the section with the switch on top; a later one points at that section by its name

@@ -32,6 +32,8 @@ local features = addon.Tests.Features
 -- RowIcon: it draws an icon on the achievement rows (Slots.lua, RowIcons), at this Order; RowBlock: it shows a block under
 -- the selected row's objectives (Slots.lua, RowBlocks); TooltipSection: it adds a section to the achievement tooltip
 -- (Slots.lua, TooltipSections), at this Order; Classic: {[check] = {on = value}}, what a check gives on Classic instead
+-- NoSlots: it adds no entry to a core slot; Follows: a frame it made, the frame's method that every change of its switch
+-- calls at once, without a reload, and that method's code (the headless frames have no mixin); none while it was never made
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
@@ -93,18 +95,25 @@ features.Known = {
                 processed = processed + (achievement.Guide and 1 or 0)
             end
             return entries, processed
-        end}
+        end},
+    -- docs/work/2026-12-25-world-map-button-feature: its switch is the setting the button always had, which also hides and
+    -- shows a made button at once
+    {Name = "WorldMapButton", Switch = "worldMap.showIcon", Help = "maps", NoSlots = true,
+        Made = function() return addon.WorldMapButton.Button ~= nil end,
+        Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
--- which makes no line for a feature without it (Switch: the checks of a switch, its default, its slot entries and its
+-- which makes no line for a feature without it, and Unless the one that makes none for a feature with it (Switch: the checks of a switch, its default, its slot entries and its
 -- help's off line, none for a feature that is always on); ReadsData: not for a feature with DataRetailOnly on Classic
 features.Scenarios = {
     {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
     {Check = "frame", When = "Frame", Recorded = {off = "none", on = "frame"}, Target = {off = "none", on = "frame"}},
     {Check = "data", When = "Data", Recorded = {off = "none", on = "data"}, Target = {off = "none", on = "data"}},
-    {Check = "slots", When = "Switch", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
+    {Check = "slots", When = "Switch", Unless = "NoSlots", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
+    -- its switch turned over and back in the session (Known, Follows)
+    {Check = "followswitch", When = "Follows", Recorded = {off = "nothing made", on = "hidden, shown"}, Target = {off = "nothing made", on = "hidden, shown"}},
     -- its help page in the options window: Show me while started; while off no Show me and the off line on top
     {Check = "help", When = "Switch", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
     -- the core opens the achievement menu through the slot only while its host is started
@@ -496,6 +505,41 @@ function observe.tab(feature)
     return Owns(slot.Entries, feature) and "tab" or "no tab"
 end
 
+function observe.followswitch(feature)
+    local frame, method, run = feature.Follows()
+    local shown, original = {}, nil
+    if frame then
+        original = frame[method]
+        -- the method itself, with what it does to the frame noted on the way (the headless frames keep no shown state);
+        -- without a map open it stops once it has shown the button
+        frame[method] = function(self)
+            local ownShow, ownHide = rawget(self, "Show"), rawget(self, "Hide")
+            local show, hide, did = self.Show, self.Hide, "neither"
+            self.Show = function(...) did = "shown" return show(...) end
+            self.Hide = function(...) did = "hidden" return hide(...) end
+            pcall(run, self)
+            self.Show, self.Hide = ownShow, ownHide
+            shown[#shown + 1] = did
+        end
+    end
+    local was = addon.Features.GetSwitch(feature.Name)
+    local ok, problem = pcall(function()
+        addon.Features.SetSwitch(feature.Name, not was)
+        addon.Features.SetSwitch(feature.Name, was)
+    end)
+    if frame then
+        frame[method] = original
+    end
+    if not ok then
+        addon.Features.SetSwitch(feature.Name, was)
+        error(problem, 0)
+    end
+    if not feature.Follows() then
+        return "nothing made"
+    end
+    return table.concat(shown, ", ")
+end
+
 function observe.slots(feature)
     local slots = addon.Slots
     if type(slots) ~= "table" or type(slots.Owned) ~= "function" then
@@ -525,7 +569,7 @@ function observe.help(feature)
         else
             local first = page.Blocks and page.Blocks[1]
             local hasOffLine = offLine ~= nil and first ~= nil and first.Text == offLine
-            local hasShowMe = type(page.ShowMe) == "function"
+            local hasShowMe = type(page.ShowMe) == "function" or type(page.ShowMeSecure) == "function"
             if hasShowMe and not hasOffLine then
                 got = "show me"
             elseif hasOffLine and not hasShowMe then
@@ -599,7 +643,7 @@ function features.Run(env, observations)
         if state then
             tinsert(observations, ("%s is %s"):format(feature.Name, state))
             for _, scenario in ipairs(features.Scenarios) do
-                if (not scenario.When or feature[scenario.When]) and (not scenario.ReadsData or not feature.DataRetailOnly or addon.Util.IsMainline) then
+                if (not scenario.When or feature[scenario.When]) and not (scenario.Unless and feature[scenario.Unless]) and (not scenario.ReadsData or not feature.DataRetailOnly or addon.Util.IsMainline) then
                     tinsert(results, RunCheck(env, feature, scenario, state))
                 end
             end

@@ -1,6 +1,6 @@
 <Ui>
-    <Script file="WorldMapButton.lua"/>
-    <Script file="WorldMapButtonMixin.lua"/>
+    <Script file="Button.lua"/>
+    <Script file="ButtonMixin.lua"/>
 
 	<Button name="KrowiAF_WorldMapButton_Template" frameStrata="HIGH" mixin="KrowiAF_WorldMapButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
 		<Size x="32" y="32"/>

@@ -2,6 +2,7 @@
     <Script file="BetterWardrobe.lua" />
     <Script file="ElvUI.lua" />
     <Script file="ElvUI/EventReminders.lua" />
+    <Script file="ElvUI/WorldMapButton.lua" />
     <Script file="GW2_UI/GW2_UI.lua" />
     <Script file="GW2_UI/EventReminders.lua" />
     <Script file="InstanceAchievementTracker.lua" />

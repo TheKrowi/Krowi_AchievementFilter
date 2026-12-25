@@ -158,9 +158,6 @@ addon.Options.Window.Map = {
             } },
         } },
         { Id = "maps", Name = L["World map and minimap"], Card = L["Card Maps"], Groups = {
-            { Header = L["World map"], Entries = {
-                { Group = "General.args.Icon.args.WorldMap" },
-            } },
             { Header = L["Minimap"], Entries = {
                 { Group = "General.args.Icon.args.Minimap" },
             } },

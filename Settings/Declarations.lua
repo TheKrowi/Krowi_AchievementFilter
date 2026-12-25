@@ -105,8 +105,6 @@ Declare("window.tabPriority.enabled", { Type = "boolean", Default = false })
 Declare("window.tabPriority.tab", { Type = "number", Default = 5 })
 Declare("window.toggleWindow", { Type = "boolean", Default = true })
 Declare("window.trackBrowsingHistory", { Type = "boolean", Default = true })
-Declare("worldMap.addAddonName", { Type = "boolean", Default = false })
-Declare("worldMap.showIcon", { Type = "boolean", Default = true })
 
 -- Maps: no default of their own; each entry's default is registered by what adds the entry, keyed as the old file keys it
 Declare("tabs.show", { Kind = "map", Depth = 2 }) -- [addon][tab]: Api/TabDataApi.lua

@@ -6,7 +6,6 @@
     <Script file="BlizzardOverrides.lua"/>
     <Script file="MovableFrames.lua"/>
     <Include file="Gui.xml"/>
-    <Include file="WorldMapButton\WorldMapButton.xml"/>
     <Include file="FloatingAchievementTooltip\FloatingAchievementTooltip.xml"/>
     <Include file="AchievementTooltip\Files.xml"/>
     <Include file="WindowFrames\FilesModern.xml"/>

@@ -132,7 +132,10 @@ end
 -- Per feature section (one whose first entry is a feature's switch, Features.lua): whether the first option drawn is the
 -- switch, and whether with the switch off every other option is disabled and the switch is not. A row in staysUsable is
 -- the other way round: never greyed, since the core acts on its setting too
-local staysUsable = {GuideWaypointProvider = true} -- the event timeline places its waypoints by it (docs/work/2026-12-25-guides-feature)
+local staysUsable = {
+    GuideWaypointProvider = true, -- the event timeline places its waypoints by it (docs/work/2026-12-25-guides-feature)
+    ShowMinimapIcon = true -- the core's, in the section the world map button joins (docs/work/2026-12-25-world-map-button-feature)
+}
 local function FeatureSectionsLine()
     local window, features = addon.Options.Window, addon.Features
     local source = window.Source
@@ -449,11 +452,13 @@ options.Scenarios = {
         -- Transmog Sets' switch, and Open Collections Journal moved under it (410 / 0e38d22b and 312 / 4e6020ca before;
         -- docs/work/2026-12-25-transmog-feature). Pet Battle Links' switch (411 / 9fdca2b2 and 313 / 2c423d31 before;
         -- docs/work/2026-12-25-pet-battle-links). Achievement guides' switch, its seven rows moved under it from
-        -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature)
-        Recorded = "options=413 hash=0a7d7e39",
-        Target = "options=413 hash=0a7d7e39",
-        RecordedClassic = "options=315 hash=3d4b0121",
-        TargetClassic = "options=315 hash=3d4b0121"},
+        -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature). Show world map icon
+        -- became the world map button's switch, and its second row moved with it (413 / 0a7d7e39 and 315 / 3d4b0121 before;
+        -- docs/work/2026-12-25-world-map-button-feature)
+        Recorded = "options=413 hash=e14a2dbe",
+        Target = "options=413 hash=e14a2dbe",
+        RecordedClassic = "options=315 hash=d00de798",
+        TargetClassic = "options=315 hash=d00de798"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -666,8 +671,8 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=8 switch-first=8 greyed-when-off=6",
-        Target = "sections=8 switch-first=8 greyed-when-off=6"},
+        Recorded = "sections=9 switch-first=9 greyed-when-off=7",
+        Target = "sections=9 switch-first=9 greyed-when-off=7"},
     {Name = "follows-the-menu",
         Observe = FollowsTheMenuLine,
         Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",
@@ -935,7 +940,7 @@ end
 -- onto the page's title first when it rests on an option row (a hover asked of the marker). A step whose state the step
 -- before should have left is not there SKIPs and says why. A click that did not land can leave a Blizzard window open:
 -- the run says so and leaves it to the player. Whether the button is laid is read through the map route's test seam,
--- help.maps.SecureLaid() (Options/Window/Help/ShowMe.lua); "unknown" while it has none.
+-- help.maps.SecureLaid() (Features/WorldMapButton/ShowMe.lua); "unknown" while it has none.
 
 -- What the mouse is on, by the frame's debug name
 local function MouseFocusName()
@@ -949,10 +954,11 @@ local function MouseFocusName()
 end
 
 -- The map route's see-through button through its seam: "laid", "not laid", or "unknown (why)"
+local noSeam = "unknown (no help.maps.SecureLaid seam)" -- as with the world map button off
 local function SecureLaid()
     local maps = addon.Options.Window.Help and addon.Options.Window.Help.maps
     if not (maps and type(maps.SecureLaid) == "function") then
-        return "unknown (no help.maps.SecureLaid seam)"
+        return noSeam
     end
     local ok, laid = pcall(maps.SecureLaid)
     if not ok then
@@ -1179,7 +1185,9 @@ local function SettingsSteps(tab)
                 local laid = SecureLaid()
                 -- The route's own answer (the seam ships with the fix): "not laid" exactly, an unknown is no pass. Show me also
                 -- hides when the minimap's map button is hidden, so settings-showme-back proves the same route lays it again.
-                Add(section == "maps" and not shown and note and laid == "not laid" and "PASS" or "FAIL",
+                -- With the world map button off the page has neither Show me nor its note
+                local isOn = addon.Features.IsStarted("WorldMapButton")
+                Add(section == "maps" and not shown and note == isOn and laid == (isOn and "not laid" or noSeam) and "PASS" or "FAIL",
                     ("on %s over Blizzard's Settings window: %s"):format(tostring(section), Line(shown, note)))
             end
         },
@@ -1283,7 +1291,8 @@ local function SettingsSteps(tab)
                     return
                 end
                 local laid = SecureLaid()
-                Add(section == "maps" and shown and laid == "laid" and "PASS" or "FAIL", ("on %s with Settings and the game menu closed%s: %s"):format(
+                local isOn = addon.Features.IsStarted("WorldMapButton")
+                Add(section == "maps" and shown == isOn and laid == (isOn and "laid" or noSeam) and "PASS" or "FAIL", ("on %s with Settings and the game menu closed%s: %s"):format(
                     tostring(section), live.Reopened and " (opened again by the test)" or "", Line(shown, note)))
             end
         },

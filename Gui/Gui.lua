@@ -7,7 +7,6 @@ local gui = addon.Gui
 local savedData = addon.SavedVariables.SavedData
 
 function gui:LoadWithAddon()
-    self.WorldMapButton:Load()
     self.FloatingAchievementTooltip:Load()
 end
 
