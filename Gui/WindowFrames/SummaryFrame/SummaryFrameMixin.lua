@@ -357,7 +357,7 @@ function KrowiAF_SummaryFrameMixin:Update(event)
     UpdateCategories(self, event)
     local emptyAchievementsSpace = UpdateAchievements(self, event)
 
-    if addon.Settings.Get("summary.autoNumAchievements") then
+    if lastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
         AlignCategoriesHeader(self, lastShown, emptyAchievementsSpace)
     end
 end

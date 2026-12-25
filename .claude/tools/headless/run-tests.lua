@@ -1027,7 +1027,7 @@ suites.navigation = function(c)
             c.loadAddonFile("Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua")
             local titanFactory = gui.AchievementFrameTabButtonFactory
             gui.AchievementFrameTabButtonFactory = factory
-            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} }, {})
+            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} })
             if not rawget(tab, "Text") then rawset(tab, "Text", NewBlizzardFrame(nil, tab)) end -- the label the factory offsets
             titanFactory:AchievementFrame_UpdateTabs(tab:GetID())
             local selected = gui.SelectedTab

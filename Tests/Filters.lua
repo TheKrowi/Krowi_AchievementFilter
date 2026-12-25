@@ -50,8 +50,13 @@ filtersSuite.Scenarios = {
     {Name = "earned-by-recounts", Recorded = "tabs to recount all, redraw yes", Target = "tabs to recount all, redraw yes"},
     -- D2: Sort By Completion on the same three fakes, default order: by another character, by nobody, by this one
     {Name = "sort-completion-earned-by", Recorded = "account 1 3 2, character only 3 1 2", Target = "account 1 3 2, character only 3 1 2"},
-    -- row 50: every tab waiting for a recount, then a Sort By pick on the all-tabs filters
-    {Name = "sort-pick-keeps-recount", Recorded = "tabs to recount all", Target = "tabs to recount all"},
+    -- a Sort By pick on the all-tabs filters changes no count: every tab counted, then the pick
+    {Name = "sort-pick-recounts-nothing", Recorded = "tabs to recount none", Target = "tabs to recount none"},
+    -- a new filter profile holds the defaults, which show neither faction: the character's own is on at once with Reset
+    -- Faction Filters on, and stays as the profile has it with it off (docs/work/2026-12-26-one-place-that-counts)
+    {Name = "profile-new-faction", Recorded = "reset on: own faction shown, reset off: as saved", Target = "reset on: own faction shown, reset off: as saved"},
+    -- the later step of a chain, marked always visible while a link to it is followed: a count made then is the usual one
+    {Name = "counts-always-visible", Recorded = "plain 2/0, marked 2/0", Target = "plain 2/0, marked 2/0"},
     -- row 50: a category that ignores the faction filter: Collapse Chain on a chain's second step whose first is not
     -- earned, before and after the category's counts ran with that table
     {Name = "ignore-filters-kept", Recorded = "before -11, after -11", Target = "before -11, after -11"},
@@ -138,7 +143,7 @@ local function CountEveryTab()
     end
 end
 
-local function WaitsForRecount(tab)
+local function NeedsCount(tab)
     return not addon.Counts.IsCurrent(probes[tab.Name])
 end
 
@@ -508,7 +513,7 @@ steps["earned-by-recounts"] = function()
     return WithValues({{Object = profile, Field = "EarnedBy", Value = profile.EarnedBy}}, function()
         CountEveryTab()
         local ok, err = pcall(button.OnRadioSelect, button, profile, {"EarnedBy"}, value) -- as Earned By's radios call it
-        local count, total = CountTabs(WaitsForRecount)
+        local count, total = CountTabs(NeedsCount)
         addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
             error(err, 0)
@@ -530,7 +535,7 @@ steps["sort-completion-earned-by"] = function()
     end)
 end
 
-steps["sort-pick-keeps-recount"] = function()
+steps["sort-pick-recounts-nothing"] = function()
     local profile = addon.Settings.GetObject("filters")
     local button = FilterButton()
     -- the pick writes its value into every tab; each tab's own sort is put back after
@@ -540,15 +545,64 @@ steps["sort-pick-keeps-recount"] = function()
     end
     return WithValues(values, function()
         CountEveryTab()
-        addon.Counts.AllChanged()
         -- as Sort By's radios call it, on the value the all-tabs filters already hold
         local ok, err = pcall(button.OnRadioSelect, button, profile, {"SortBy", "Criteria"}, profile.SortBy.Criteria, true)
-        local count, total = CountTabs(WaitsForRecount)
+        local count, total = CountTabs(NeedsCount)
         addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
             error(err, 0)
         end
         return "tabs to recount " .. TabsLabel(count, total)
+    end)
+end
+
+local testProfile = "KAF filters test"
+
+-- Whether a switch to a new filter profile leaves every filter table showing what the character's own faction does
+local function OwnFactionAfterSwitch(reset)
+    return WithValues({{Key = "filtering.resetFactionFilters", Value = reset}}, function()
+        local before = addon.Settings.CurrentProfile("filters")
+        local ok, result = pcall(function()
+            addon.Settings.SetProfile("filters", testProfile)
+            local profile = addon.Settings.GetObject("filters")
+            local tables = {profile, profile.CurrentZone, profile.SelectedZone, profile.TrackingAchievements}
+            for _, tab in next, addon.Tabs do
+                tinsert(tables, tab.Filters)
+            end
+            for _, filterTable in ipairs(tables) do
+                if filterTable.Faction.Alliance ~= addon.Faction.IsAlliance or filterTable.Faction.Horde ~= addon.Faction.IsHorde then
+                    return "as saved"
+                end
+            end
+            return "own faction shown"
+        end)
+        addon.Settings.SetProfile("filters", before)
+        addon.Settings.DeleteProfile("filters", testProfile, true)
+        if not ok then
+            error(result, 0)
+        end
+        return result
+    end)
+end
+
+steps["profile-new-faction"] = function()
+    if addon.Settings.CurrentProfile("filters") == testProfile then
+        return nil, "the filter profile in use is the test's own"
+    end
+    if not (addon.Faction.IsAlliance or addon.Faction.IsHorde) then
+        return nil, "the character has no faction yet"
+    end
+    return ("reset on: %s, reset off: %s"):format(OwnFactionAfterSwitch(true), OwnFactionAfterSwitch(false))
+end
+
+steps["counts-always-visible"] = function()
+    local first, second = Chain(65)
+    return WithFakes(function()
+        local f = OpenFilters()
+        f.CollapseSeries = true
+        local plain = CountLabel(f, {first, second})
+        second.AlwaysVisible = true
+        return ("plain %s, marked %s"):format(plain, CountLabel(f, {first, second}))
     end)
 end
 

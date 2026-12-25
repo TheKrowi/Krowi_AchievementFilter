@@ -414,9 +414,7 @@ OnChange(function()
     if KrowiAF_CategoriesFrame then
         KrowiAF_CategoriesFrame:Update()
     end
-end, "categories.mergeSmallThreshold")
-
-OnChange(function() addon.Counts.AllChanged() end, "advanced.placeholdersFilter")
+end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
 
 -- What an achievement row draws: the list again, and the summary's rows the next time it shows
 local function RedrawAchievements()

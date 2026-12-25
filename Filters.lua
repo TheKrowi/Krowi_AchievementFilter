@@ -111,8 +111,10 @@ function filters:ResetFilters()
 end
 
 -- Every tab's filters on the current filter profile's, everything counted again at its next draw; the search toggles follow
--- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8)
+-- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8). The faction
+-- filters are reset as at the window's load: a new or reset profile holds the defaults, which show neither faction
 function filters:RefreshFilters()
+    self:ResetFilters()
     local profile = addon.Settings.GetObject("filters")
     for t, _ in next, addon.Tabs do
         addon.Tabs[t].Filters = profile.Tabs[t]
@@ -270,19 +272,20 @@ local validations = {
 
 -- The verdict: negative = rejected by rule -n, 1 = shown, 2 = always visible, 3 = the filters are ignored, 4 = Always Show
 -- Completed. Second, once it read the game: whether the achievement counts as earned under Earned By, so a count asks
--- the game once per achievement (addon.GetAchievementNumbers)
-function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSeries)
+-- the game once per achievement (addon.GetAchievementNumbers). isCount: a count takes every step of a chain, and not the
+-- mark a followed link puts on an achievement the filters hide (Api/API.lua)
+function filters.Validate(_filters, achievement, ignoreFilters, isCount)
     if _filters.Ignore then
         return 3
     end
-    if achievement.AlwaysVisible then
+    if achievement.AlwaysVisible and not isCount then
         return 2
     end
     local _, _, points, completed, _, _, _, _, _, _, rewardText, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
     isCompleted, hasReward, infoPoints = filters.IsEarned(completed, wasEarnedByMe), rewardText ~= "", points
     ignoreFilters = ignoreFilters or noIgnoreFilters
     -- for this call only: the caller's table (a category's IgnoreFilters) is never written
-    ignoreChain = ignoreFilters.CollapsedChainFilter == true or ignoreCollapseSeries == true
+    ignoreChain = ignoreFilters.CollapsedChainFilter == true or isCount == true
     if _filters.Completion.AlwaysShowCompleted and isCompleted then
         return 4, isCompleted -- Special filter that overwrites the rest
     end

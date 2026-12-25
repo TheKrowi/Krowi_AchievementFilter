@@ -56,11 +56,8 @@ end
 -- The four numbers with one achievement added. numOfNotObtAch counts the achievements gone for good (Past),
 -- numOfFutureAch those that come back or arrive later (Future)
 function addon.GetAchievementNumbers(filterTable, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters)
-    if achievement.AlwaysVisible then
-        return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
-    end
     local filters = addon.Filters
-    local verdict, earned = filters.Validate(filterTable, achievement, ignoreFilters, true) -- If set to false we lag the game
+    local verdict, earned = filters.Validate(filterTable, achievement, ignoreFilters, true)
     if verdict > 0 then
         numOfAch = numOfAch + 1
         if earned == nil then -- Validate returned before it read the game: the Watch List ignoring its filters

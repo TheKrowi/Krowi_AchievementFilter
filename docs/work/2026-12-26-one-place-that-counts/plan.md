@@ -31,12 +31,26 @@ Written before the first run of the new build.
 - **A test that counts nothing passes as "not higher".** The suites swap `addon.GetAchievementNumbers` and `category.GetAchievementNumbers`; the count calls both by those names. The numbers must stay of the old size.
 
 ## Proof
-To be filled in.
+**Outside the game (2026-12-26).** Results file, `b3d2d8e2` against this branch: 226 sections, 190 equal, 36 differ, only of the kinds *Expected differences* names; every *stale* section is `none`, and in each of the ten *raw* pairs the tree is the same whatever tab is selected, each line of it a line of the *drawn* section (`raw default another selected` was right before). The profile switch also shows the character's own faction now (review finding 1).
+- Reads, Retail / Mists: a filter click on the open tab 9796 / 2770 (was 9834 / 2807), on another tab 0 (was 9799 / 2807), on Current Zone 35 / 34 (was 9799 / 2807), a profile switch 8634 / 2582 (was 0, and wrong until a reload), the rest the same, but for one row in two of the Mists earn sequences (the marked achievement is counted too, finding 3).
+- `AllChanged()` made to do nothing in a copy: 12 sections differ and `stale` names the old numbers, so the comparison sees a lost report.
+
+decided: `worldmap`, because it is the one suite near the map button, whose `ButtonMixin.lua` no suite runs. None for the shared load, which every suite runs; the paths rule 6 lists (`API.lua` SelectCategory, the right-click menu's categories, the Search preview, the threshold option) are held by `earned`, the results file and `select-unmerged`.
+
+**In the game.** To be filled in.
 
 ## Follow-ups
-None yet.
+- Krowi_Util's `DelayFunction` clears its entry before it calls, so an error does not block the next refresh (finding 7): `docs/backlog.md`.
+- Include All before the window was ever opened leaves `IsExcluded` on the achievements until a reload (older than this change): `docs/backlog.md`.
 
 ## Review findings
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| 1. A new or reset filter profile holds the defaults, which show neither faction; followed at once, the open window hid the achievements of both until a reload | `Filters.lua` RefreshFilters resets the faction filters as the window's load does; `filters` `profile-new-faction` | none: a comparison with a full recount under the same filters cannot see wrong filters; the scenario now checks the filters themselves |
+| 2. A link to an achievement read the merge before the recount that undid it and opened a category that does not list it | `Api/API.lua` counts first; `earned` `select-unmerged` | none: held by the scenario |
+| 3. A count made while a link is followed left out the achievement it marks, and now stayed | `Filters.Validate` and `Data/Counts.lua`: a count does not see the mark; `filters` `counts-always-visible` | none: held by the scenario |
+| 4. `sort-pick-keeps-recount` could not fail any more | `Tests/Filters.lua` `sort-pick-recounts-nothing` | none: a test whose mechanism goes is broken once on purpose again, as the playbook has it |
+| 5. The summary raised an error on a filter change in the first seconds after login with Auto number of achievements on | `SummaryFrameMixin.lua` | none: an old gap, one guard |
+| 6. The placeholders option changed the counts without a redraw (taint review; no taint found) | `Options/Layout.lua` redraws the list | none: one case |
+| 7. A redraw that stops on an error in combat would block later filter clicks until a reload, as a filter click's does today (taint review) | not here: Krowi_Util's `DelayFunction` clears its entry only after the call; a follow-up | none: noted under Follow-ups |
