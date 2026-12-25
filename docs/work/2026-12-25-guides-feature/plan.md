@@ -36,7 +36,7 @@ None.
 | Taint review: no findings | - | none: nothing to learn from |
 | Code review: no bug in the shipped code | - | none: nothing to learn from |
 | Code review: nothing tests that the selected row calls the block slot (`AchievementButtonMixin.lua`) | `-rowblock` runs the row's own `DisplayObjectives` | `Tests/README.md` |
-| Code review: the reward preview was not checked with only guides off | the `without-AchievementGuides` boot | `run-tests.lua` |
+| Code review: the reward preview was not checked with only guides off | the `without-AchievementGuides` boot | `.claude/tools/headless/run-tests.lua` |
 | Code review: the pictures run fails on the guide step with guides off | `SwitchedStep` | `Tests/Pictures.lua` |
 | Code review: stale names in three comments; the changelog left out the selected achievement and the greyed settings | the comments, the changelog | none: wording |
 | Code review: `OPTIONS.md` names the old place of the guide rows | the rows, and the switch | none: one page |
