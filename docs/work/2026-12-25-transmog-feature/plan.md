@@ -34,7 +34,7 @@ Run on Krowi's go, who was away: the agent did the look from screenshots.
 3. The look, Retail: the section, its card on Overview, the help page and Show me; a transmog tooltip and the menu with its sets. With Transmog Sets off and a reload: no transmog lines, no entry, no set data on the achievement, the rest of the menu there. With only the right-click menu off: the transmog lines stay, no menu opens.
 4. Retail matrix, eight steps and fifteen suites, in two halves because the chat box refuses the whole line (`docs/backlog.md`): 1749 passed, 0 failed.
 5. Mists matrix, eight steps and ten suites: 1309 passed, 0 failed.
-6. Memory after a full collect on Retail, every feature on: 69202 KB on `main`'s build, 69241 KB on this one.
+6. Memory after a full collect on Retail, every feature on: 69202 KB on `main`'s build, 69241 KB on this one. With Transmog Sets off and one other feature on (four matrix steps): 67928 to 68256 KB; the features that were off with it count in that difference too.
 7. BugGrabber: no error from this build on either client.
 8. The feature switches and options of both clients, and the addon lists, are the same as in a copy made before the runs.
 ## Follow-ups
