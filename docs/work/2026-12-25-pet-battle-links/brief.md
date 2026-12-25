@@ -1,6 +1,6 @@
 # Brief: Pet battle links as a feature that switches off
 Asked by Krowi. Source: the feature split, after docs/work/2026-12-25-transmog-feature.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The right-click menu of a pet battle achievement has an entry Xu-Fu's Pet Guides, with links to guides on wow-petguide.com. Its data loads and its entry shows for every player, and nothing turns it off. Wanted: pet battle links as their own feature with one switch, on by default, built the same way as Transmog Sets. Off means it does not show and its data is not processed. Saved settings keep their values and the data files keep their content.
