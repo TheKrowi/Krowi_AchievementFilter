@@ -1,6 +1,6 @@
 # Brief: Transmog lines in their place when the items come late
 Asked by Krowi. Source: found in the game test of docs/work/2026-12-25-transmog-feature; proposal S-032 in docs/rebuild-suggestions.md.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The tooltip of an achievement that asks for a transmog set lists the sets' pieces under Objectives progress. The first time in a session the game still has to load the items. The tooltip then says "Collecting data", and once the items are there it keeps that line, drops its own last line and adds the pieces at the very bottom, in a long tooltip off the screen. Only a second hover is right. Wanted: the pieces in the place of "Collecting data", every other line as it is.

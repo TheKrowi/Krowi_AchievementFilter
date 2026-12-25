@@ -1,5 +1,5 @@
 # Plan: Transmog lines in their place when the items come late
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/TransmogSets/Tooltip.lua`: the lookup and what happens when the items come.
@@ -17,6 +17,11 @@ Brief: [brief.md](brief.md). Status: accepted
 
 ## Proof
 - On the unfixed code: `transmog-late-items` got "Objectives progress,Collecting data,Head,Chest" with the later section gone, `transmog-late-items-id-button` kept "Collecting data", and `transmog-late-items-moved-on` got the lines in a hidden tooltip and in one with other text. After the fix all four meet their target, on both clients' models.
+- decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more, because what it leaves to the session is the shared load, which those suites run through, and the wait for item data, which the `isolation` scenarios `transmog-*` fire and the first hovers below show.
+
+### In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4, together with the pet battle links branch)
+- Retail, first hovers after a client start: the small button of 16502 inside 16492 went from "Collecting data" on line 10 to its nine pieces from line 10, and the rows of 63608, 61843, 41595 and 18557 likewise, each with its later sections kept.
+- `tooltip` and `features` with the switches all on, all off and one off at a time (`TransmogSets-alone` among them): 0 failed on both clients. No error of the addon.
 
 ## Follow-ups
 None.
