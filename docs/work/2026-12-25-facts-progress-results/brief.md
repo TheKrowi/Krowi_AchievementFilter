@@ -43,9 +43,12 @@ Decided by the session, as the proposal:
 - **Timing stays as it is.** An earn waits one second and a filter click 0.05 seconds, so a burst gives one redraw. The other kinds redraw at once, because code that selects an achievement reads the counts right after it. A window opened, or an achievement selected, within that second shows the new counts straight away. Before the login load is done everything stays as it is now, and *loaded* redraws it.
 - **Progress keeps its fields** (`IsWatched`, `IsExcluded`). They already have one writing function each; moving them into new tables would touch every reader and give nothing. A lint rule guards the writer instead. The three fields a drawn row leaves behind on the achievement (`IsTracked`, `IsCompleted`, `IsAccountWide`) do go: they say what the last drawn row showed, not what is true.
 - **An earn has a revision of its own** besides those of the categories, so the Summary's recent achievements follow an earned achievement that is in no category.
-- **Facts do not change after the load,** as today: a plugin adds its data at login. The signal has no kind for it.
+- **Facts do not change after the load,** as far as the code in the repo goes: data is registered before or during the login load. Step 0 checks the plugin data API for a later way in. The signal has no kind for it.
 - **The settings' own change event stays** (`addon.Settings.OnChange`). The signal is for what is not a setting; an option that changes a list or a row fires the signal from its listener.
 - **Eight steps and one that waits.** Steps 0 to 7 are worth it for easier maintenance. Step 8, the highlighted row, only makes sense together with a second window.
+
+- **Steps 0 to 6 do not wait for the rebuild.** The [rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P) reshapes how the window opens, its tabs and how something gets selected. Steps 0 to 6 are about data and refreshing and stay useful whatever window comes out of it. Step 7 is on the same ground, so it is built together with that part of the rebuild, or on its own only if a second window is wanted before.
+- **A count no longer depends on the selected tab.** Today a category of another tab is counted with the selected tab's filters, and counted again when its tab is drawn. No case was found where the player sees the first number; step 0 tests that. If one turns up, it is added below as a difference.
 
 Differences a player could notice, each its own commit with a scenario first:
 
@@ -54,7 +57,7 @@ Differences a player could notice, each its own commit with a scenario first:
 3. Excluding or watching an achievement recounts only the top-level categories it is in and the special lists (Watch List, Excluded and the like), not every tab. Merged small categories fall inside their top-level category. The numbers are the same. Step 4.
 4. The tooltip's earned and account-wide lines no longer depend on whether the row was drawn before. Step 6.
 
-Brief check: 2026-12-25, Sonnet, 49 cases, 3 conflicts, 24 gaps: all settled in the text above. The largest were a window opened within the second after an earn, a listener that raises, which marks stay, and what each kind of change covers.
+Brief check: 2026-12-25, Sonnet, 49 cases, 3 conflicts, 24 gaps: all settled in the text above. The largest were a window opened within the second after an earn, a listener that raises, which marks stay, and what each kind of change covers. *Done when* changed after it, so it is checked again before signing.
 
 ## Rollout
 1. The choice of steps (Needs you).
@@ -72,7 +75,7 @@ Revert the merge commit of a step. No step changes a saved variable, so nothing 
 - Retail and Classic: the same code on both; both are run.
 - Saved variables and migrations: none change.
 - Every locale and player-facing text: no new text; a changelog line for difference 1.
-- Plugins and skins: they read frame names and `addon.Gui.SelectedTab` (GW2_UI); both stay readable, and `SelectedTab` always means the main window. The three fields that go and the counting functions are internal; no skin in the repo and no function for plugins hands them out.
+- Plugins and skins: they read frame names and `addon.Gui.SelectedTab` (GW2_UI); both stay readable, and `SelectedTab` always means the main window. Nothing in the repo outside the window uses the three fields that go or calls the counting function. Outside addons were not checked, and they can reach the objects through the global `KrowiAF_Categories`: so `GetAchievementNumbers` stays as a name that passes on, and steps 1 and 6 look at the known outside plugin first.
 - Background jobs that allocate: one new entry, the signal, with its `memory` scenario.
 
 ### Rules nothing enforces
@@ -81,7 +84,8 @@ Revert the merge commit of a step. No step changes a saved variable, so nothing 
 ## Needs you
 Which steps to build. Nothing looks different in the game for any of them, apart from the four small differences above.
 - **Recommended: steps 0 to 5 now.** They give the one signal and the single place that counts, which is most of the gain for building and maintaining.
-- **Steps 6 and 7 after that,** when there is time. Step 7 is the real preparation for a second window.
+- **Step 6 after that,** when there is time.
+- **Step 7 with the window part of the rebuild,** or sooner if a second window is wanted first. It is the real preparation for one.
 - **Step 8 only when a second window is decided.**
 
 ## Out of scope

@@ -67,12 +67,12 @@ Which filters a count uses comes from `Filters:GetFilters(category)`, which answ
 Each step is one pull request. "Runs" are the suites on top of what `Get-AffectedSuites.ps1` picks, headless and in game on Retail and Mists.
 
 **Step 0. A safety net.** No addon code.
-- A results fixture: on the real data of both clients with a fixed model of what is earned, write the counts and merges of every category per tab, the list order of a set of categories, and the hits of a few searches, for five filter sets (default, only not completed, Character Only, one faction, merging off). Made as a mode of `bench-playtime.lua`, which already writes a comparable file and timings. The file is written fresh from the old and the new build and compared; it is not kept in the repo, since a data patch would change it.
+- A results fixture: on the real data of both clients with a fixed model of what is earned, write the counts and merges of every category per tab, the list order of a set of categories, and the hits of a few searches, each counted with its own tab selected, with another tab selected and with none, for five filter sets (default, only not completed, Character Only, one faction, merging off). Made as a mode of `bench-playtime.lua`, which already writes a comparable file and timings but selects no tab today; without a selected tab a count already uses the category's own tab, so step 1 would look proved without being so. The file is written fresh from the old and the new build and compared; it is not kept in the repo, since a data patch would change it.
 - Scenarios with two readers, written as open against their target where today fails.
 - `Tests/Earned.lua`, `Tests/Filters.lua` and `run-tests.lua` read the marks by name in some places. They change to outcomes (which categories were recounted, how many rows) while the marks still exist, so the later steps do not edit their own proof.
 - *Gain:* every later step can be proved. *Risk:* none for players. *Proof:* two runs of the same build are byte-equal; a planted wrong count is caught.
 
-**Step 1. One place that counts.** `CountsDirty` and the recount per tab become revisions, in one new file that also holds the counting now in `Objects/Category.lua` and `Globals.lua`. The caller passes the tab's filters; without them the tab the category belongs to decides, not the selected one.
+**Step 1. One place that counts.** `CountsDirty` and the recount per tab become revisions, in one new file that also holds the counting now in `Objects/Category.lua` and `Globals.lua`. The filters come from the category, not from the selected tab: the ones of the tab it belongs to, or its own for Current Zone, Selected Zone, Tracking and Watch List. The revision is kept per filter table, so a change of the Current Zone filters recounts only that list.
 - *Gain:* one rule for "is this count still right", and a count no longer depends on which tab is open. *Risk:* a missed change leaves an old number. The two-reader scenarios and `earned` cover each source in the table above. *Proof:* results fixture equal, the same recounted categories per scenario, rows validated not higher. *Runs:* earned, merged, filters, special, progress.
 
 **Step 2. The signal, with the earn first.** `addon.Changes` with one kind. The three frames drop their own event and the two earn flags; the wait of one second is in one place.
@@ -90,7 +90,7 @@ Each step is one pull request. "Runs" are the suites on top of what `Get-Affecte
 **Step 6. Progress has one writer.** The row draw stops writing on the achievement; `ToggleTracking` and the tooltips ask the game. The unused `GetPartOfAChainIDs` goes. A lint rule names the one writer of `IsWatched` and `IsExcluded`.
 - *Gain:* a tooltip no longer depends on what was drawn before. *Risk:* `IsCompleted` follows Earned By, not the game's plain answer, so the tooltips need the same rule. *Proof:* tooltip lines per Earned By choice, for a drawn and an undrawn achievement; tracking on and off. *Runs:* tooltip, tracking.
 
-**Step 7. State belongs to its window.** First the file locals move onto their frame. Then selected tab, category and achievement, scroll place and what is folded open move into one table per window; `addon.Gui.SelectedTab` stays as the main window's answer for the skins.
+**Step 7. State belongs to its window.** With the window part of the rebuild (brief, *Decisions*). First the file locals move onto their frame. Then selected tab, category and achievement, scroll place and what is folded open move into one table per window; `addon.Gui.SelectedTab` stays as the main window's answer for the skins.
 - *Gain:* the real preparation for a second window, and folding code that no longer writes on the data. *Risk:* selecting from a toast, the menu, the history and the world map all pass here; the GW2_UI skin reads the folded state. *Proof:* `earned` `expand-path-state`, `navigation`, `merged` in game with its screenshots, two model windows headless; time of folding a category open, before and after. *Runs:* earned, navigation, merged, plugins, features.
 
 **Step 8. The highlighted row per window.** Only with a second window. Blizzard's intrusive selection writes `selected` on the achievement, so two windows would share the highlight.
@@ -106,7 +106,7 @@ Each step is one pull request. "Runs" are the suites on top of what `Get-Affecte
 | 4 lists | much | yes | do |
 | 5 looks | some, and locks it in | yes | do |
 | 6 progress | some | no | later |
-| 7 window state | some | yes | later, before the window |
+| 7 window state | some | yes | with the window part of the rebuild |
 | 8 highlighted row | no | yes | only with the window |
 
 Left out, with the reason:
