@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Pet Battle Links"] = "寵物對戰連結"
+L["Card Pet Battle Links"] = "成就的寵物對戰指南連結。"
+L["Help Pet Battle Links Intro"] = "寵物對戰成就的右鍵選單提供 wow-petguide.com 上相關指南的連結。"
+L["Help Pet Battle Links Menu"] = "顯示可複製的連結。其下的各項連結到成就每個部分的指南。"
 L["Card Transmog Sets"] = "成就要求的套裝塑形。"
 L["Help Transmog Sets Intro"] = "有些成就要求收集套裝塑形。這些成就的滑鼠提示和右鍵選單會顯示你的角色可以使用的套裝。"
 L["Help Transmog Sets Retail Only"] = "只有正式服有這些成就。"

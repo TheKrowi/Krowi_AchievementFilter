@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Pet Battle Links"] = "Liens de combats de mascottes"
+L["Card Pet Battle Links"] = "Des liens vers les guides de combats de mascottes d'un haut fait."
+L["Help Pet Battle Links Intro"] = "Le menu clic droit d'un haut fait de combats de mascottes contient des liens vers ses guides sur wow-petguide.com."
+L["Help Pet Battle Links Menu"] = "Affiche le lien à copier. Les entrées en dessous mènent au guide de chaque partie du haut fait."
 L["Card Transmog Sets"] = "Les ensembles de transmogrification qu'un haut fait demande."
 L["Help Transmog Sets Intro"] = "Certains hauts faits demandent un ensemble de transmogrification. Leur infobulle et leur menu clic droit montrent les ensembles que votre personnage peut utiliser."
 L["Help Transmog Sets Retail Only"] = "Seul Retail a ces hauts faits."

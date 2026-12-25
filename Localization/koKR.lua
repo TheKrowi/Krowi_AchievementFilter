@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Pet Battle Links"] = "애완동물 대전 링크"
+L["Card Pet Battle Links"] = "업적에 도움이 되는 애완동물 대전 공략 링크입니다."
+L["Help Pet Battle Links Intro"] = "애완동물 대전 업적의 오른쪽 클릭 메뉴에 wow-petguide.com의 공략 링크가 표시됩니다."
+L["Help Pet Battle Links Menu"] = "복사할 링크를 보여 줍니다. 그 아래 항목은 업적의 각 부분에 대한 공략으로 연결됩니다."
 L["Card Transmog Sets"] = "업적에 필요한 형상변환 세트입니다."
 L["Help Transmog Sets Intro"] = "일부 업적은 형상변환 세트를 요구합니다. 해당 업적의 툴팁과 오른쪽 클릭 메뉴에 내 캐릭터가 사용할 수 있는 세트가 표시됩니다."
 L["Help Transmog Sets Retail Only"] = "이 업적은 리테일에만 있습니다."

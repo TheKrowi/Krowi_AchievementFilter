@@ -408,11 +408,12 @@ options.Scenarios = {
         -- are a place in the saved tab list count as "tab list", since their number follows each file's list (62fa43dd and
         -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install).
         -- Transmog Sets' switch, and Open Collections Journal moved under it (410 / 0e38d22b and 312 / 4e6020ca before;
-        -- docs/work/2026-12-25-transmog-feature)
-        Recorded = "options=411 hash=9fdca2b2",
-        Target = "options=411 hash=9fdca2b2",
-        RecordedClassic = "options=313 hash=2c423d31",
-        TargetClassic = "options=313 hash=2c423d31"},
+        -- docs/work/2026-12-25-transmog-feature). Pet Battle Links' switch (411 / 9fdca2b2 and 313 / 2c423d31 before;
+        -- docs/work/2026-12-25-pet-battle-links)
+        Recorded = "options=412 hash=514c219a",
+        Target = "options=412 hash=514c219a",
+        RecordedClassic = "options=314 hash=ee209b79",
+        TargetClassic = "options=314 hash=ee209b79"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -614,10 +615,10 @@ options.Scenarios = {
     {Name = "overview-cards",
         Observe = OverviewLine,
         -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
-        Recorded = "links=0 cards=25 rows=10 pictures=15 icons=10 lines=25", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=25 rows=10 pictures=14 icons=11 lines=25",
-        Target = "links=0 cards=25 rows=10 pictures=15 icons=10 lines=25",
-        TargetClassic = "links=0 cards=25 rows=10 pictures=14 icons=11 lines=25"},
+        Recorded = "links=0 cards=26 rows=10 pictures=15 icons=11 lines=26", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=26 rows=10 pictures=14 icons=12 lines=26",
+        Target = "links=0 cards=26 rows=10 pictures=15 icons=11 lines=26",
+        TargetClassic = "links=0 cards=26 rows=10 pictures=14 icons=12 lines=26"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back
@@ -625,8 +626,8 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=6 switch-first=6 greyed-when-off=5",
-        Target = "sections=6 switch-first=6 greyed-when-off=5"},
+        Recorded = "sections=7 switch-first=7 greyed-when-off=5",
+        Target = "sections=7 switch-first=7 greyed-when-off=5"},
     -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
     -- (docs/work/2026-12-05-ask-before-wiping). "clear-all=none/none include-all=none asking=delete,delete" before: only
     -- the two Delete a Profile rows asked, which are the library's since
