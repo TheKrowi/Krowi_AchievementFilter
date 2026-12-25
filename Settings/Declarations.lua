@@ -44,12 +44,6 @@ Declare("categories.watchList.characterSpecific", { Type = "boolean", Default = 
 Declare("categories.watchList.ignoreFilters", { Type = "boolean", Default = true })
 Declare("categories.watchList.showSubCategories", { Type = "boolean", Default = false })
 Declare("filtering.resetFactionFilters", { Type = "boolean", Default = true })
-Declare("guides.actionStyle", { Type = "number", Default = enum.GuideActionStyle.Icons })
-Declare("guides.expandedRow", { Type = "boolean", Default = false }) -- off: it makes the selected row taller
-Declare("guides.icon", { Type = "boolean", Default = true }) -- the row icon and the side panel it opens
-Declare("guides.mouseoverShow", { Type = "boolean", Default = true }) -- hovering the row icon shows the panel; a click pins it
-Declare("guides.rightClickMenu", { Type = "boolean", Default = true })
-Declare("guides.tooltip", { Type = "boolean", Default = true })
 Declare("guides.waypointProvider", { Type = "number", Default = enum.GuideWaypointProvider.Both })
 Declare("keys.modifiers.pasteToChat", { Type = "number", Default = enum.Modifier.Shift })
 Declare("keys.modifiers.toggleExcluded", { Type = "number", Default = enum.Modifier.None })

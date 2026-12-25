@@ -354,6 +354,18 @@ local function SceneStep(name, picture, scene, text, cut, check, more)
     }
 end
 
+-- The step of a feature that switches off (Features.lua): skipped with the reason while it is not started
+local function SwitchedStep(feature, reason, step)
+    local run = step.Run
+    step.Run = function()
+        if not addon.Features.IsStarted(feature) then
+            return reason
+        end
+        return run()
+    end
+    return step
+end
+
 -- A setting changed for the pictures, back to the player's own value at the end of the run (RestoreOptions). The
 -- player's values wait in the saved variables by key, so a /reload mid-run still puts them back at login, with the
 -- profile they belong to.
@@ -696,12 +708,12 @@ steps = {
             return KrowiAF_RewardPreview:IsShown(), "the reward preview is not shown"
         end
     },
-    addon.Util.IsMainline and SceneStep("guide", "GuidePanel", "guides", "the guide of Legendary Research of the Ebon Blade", function()
+    addon.Util.IsMainline and SwitchedStep("AchievementGuides", "achievement guides are off", SceneStep("guide", "GuidePanel", "guides", "the guide of Legendary Research of the Ebon Blade", function()
         FadeSideButtons() -- they show through the panel
         return {KrowiAF_GuidePanel}
     end, function()
         return KrowiAF_GuidePanel ~= nil and KrowiAF_GuidePanel:IsShown(), "the guide panel is not shown"
-    end, {Left = 30}) or nil,
+    end, {Left = 30})) or nil,
     {
         Name = "calendar",
         Picture = "CalendarDays",

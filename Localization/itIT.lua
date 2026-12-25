@@ -558,7 +558,7 @@ L["Guide TomTom"] = "TomTom: {target}"
 L["Guide TomTom Not Loaded"] = "{action} (TomTom non è caricato)"
 L["Guide Travel"] = "Viaggia con {spell}"
 L["Guide Waypoint"] = "Punto di riferimento"
-L["Guide Waypoint Desc"] = "Quale punto di riferimento offre il sottomenu Guida. Un segnalino mappa usa la navigazione del gioco; TomTom richiede l'addon TomTom. Segnalino mappa e TomTom offre tutti quelli che possono posizionare il punto."
+L["Guide Waypoint Desc"] = "Quale punto di riferimento offre il sottomenu Guida e posiziona un Maiusc-clic nella cronologia degli eventi. Un segnalino mappa usa la navigazione del gioco; TomTom richiede l'addon TomTom. Segnalino mappa e TomTom usa tutti quelli che possono posizionare il punto."
 L["GW2_UI"] = "GW 2 UI"
 L["GW2_UI Modules Desc"] = [=[Per cambiarle, vai in Menu di gioco -> GW 2 UI -> General -> Modules e spunta le opzioni desiderate. Vedi ogni opzione qui sotto per sapere cosa spuntare.
 ]=]

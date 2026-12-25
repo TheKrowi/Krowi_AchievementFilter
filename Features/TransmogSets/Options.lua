@@ -14,7 +14,8 @@ local function Rows()
         OpenJournal = addon.Settings.Row("rightClickMenu.transmogSets.openJournal", {
             order = 1, type = "toggle", width = AdjustedWidth(1.5),
             name = L["Open Collections Journal"],
-            desc = L["Open Collections Journal Desc"]:KAF_AddDefaultValueText("rightClickMenu.transmogSets.openJournal"),
+            desc = (L["Open Collections Journal Desc"] .. "\n\n" .. L["Feature Controls Desc"]:K_ReplaceVars({feature = L["Right-click menu"]})):KAF_AddDefaultValueText("rightClickMenu.transmogSets.openJournal"),
+            disabled = function() return not addon.Features.IsHostOn("AchievementMenu") end
         })
     }
 end

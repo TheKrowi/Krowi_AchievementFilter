@@ -1,0 +1,13 @@
+<Ui>
+    <!-- The registration first: the other files add their parts to it (Features.lua) -->
+    <Script file="AchievementGuides.lua" />
+    <Script file="Api.lua" />
+    <Script file="Steps.lua" />
+    <Script file="Content.lua" />
+    <Script file="Panel.lua" />
+    <Script file="RowIcon.lua" />
+    <Script file="Tooltip.lua" />
+    <Script file="MenuEntry.lua" />
+    <Script file="Options.lua" />
+    <Script file="Help.lua" />
+</Ui>

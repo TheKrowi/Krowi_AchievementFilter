@@ -574,7 +574,7 @@ L["Guide TomTom"] = "TomTom: {target}"
 L["Guide TomTom Not Loaded"] = "{action} (TomTom이 불러와지지 않음)"
 L["Guide Travel"] = "{spell}(으)로 이동"
 L["Guide Waypoint"] = "경유지"
-L["Guide Waypoint Desc"] = "가이드 하위 메뉴가 제공하는 경유지입니다. 지도 핀은 게임 자체 내비게이션을 사용하고, TomTom은 TomTom 애드온이 필요합니다. 지도 핀 및 TomTom은 위치를 지정할 수 있는 모든 방법을 제공합니다."
+L["Guide Waypoint Desc"] = "가이드 하위 메뉴가 제공하고 이벤트 타임라인에서 Shift-클릭으로 지정하는 경유지입니다. 지도 핀은 게임 자체 내비게이션을 사용하고, TomTom은 TomTom 애드온이 필요합니다. 지도 핀 및 TomTom은 위치를 지정할 수 있는 모든 방법을 사용합니다."
 L["GW2_UI"] = "GW 2 UI"
 L["GW2_UI Modules Desc"] = [=[이 옵션을 바꾸려면 게임 메뉴 -> GW 2 UI -> General -> Modules로 가서 원하는 옵션을 체크하세요. 무엇을 체크해야 하는지는 아래 각 옵션을 참고하세요.
 ]=]

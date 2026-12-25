@@ -1,6 +1,8 @@
 local _, addon = ...
-local section = {}
-tinsert(addon.Gui.AchievementTooltip.Sections, section)
+
+-- The guide in the achievement's tooltip, an entry of the core's slot (Slots.lua, TooltipSections)
+local section = {Order = 10}
+addon.Gui.Guide.TooltipSection = section
 
 function section:CheckAdd(achievement)
     return achievement.Guide ~= nil and addon.Settings.Get("guides.tooltip")

@@ -711,8 +711,8 @@ end
 
 -- [[ Map pins (docs/work/2026-12-06-timeline-map-pins): Shift + Left click on a bar pins its event's place, on a lane's
 -- name the place of the lane's event going on, else of its next to start, of those that have one, tracked or shown,
--- as the row's second line names it; through the guides' waypoint
--- actions (Gui/Guide/Waypoint.lua), so their option picks the map pin, TomTom or both, and a map pin is never placed in
+-- as the row's second line names it; through the core's waypoint
+-- actions (Gui/Waypoint.lua), so the Waypoint setting picks the map pin, TomTom or both, and a map pin is never placed in
 -- combat. Only an event going on gets its area POI, which the game then navigates to by its own marker, as Blizzard's
 -- event list does; one still to come has no marker yet, so it gets a map pin at its place ]] --
 
@@ -750,7 +750,7 @@ local function Pin(lane, id, bar)
     if not point then
         return
     end
-    for _, action in ipairs(addon.Gui.Guide.Waypoint.GetCurrentActions(point)) do
+    for _, action in ipairs(addon.Gui.Waypoint.GetCurrentActions(point)) do
         if action.Enabled then
             action.Func()
         end
@@ -763,7 +763,7 @@ local function AddPinHints(lane, id, bar)
     if not point then
         return
     end
-    for _, action in ipairs(addon.Gui.Guide.Waypoint.GetCurrentActions(point)) do
+    for _, action in ipairs(addon.Gui.Waypoint.GetCurrentActions(point)) do
         local text = L["Timeline Shift Click Pin"]:K_ReplaceVars({action = action.Text})
         if action.Enabled then
             GameTooltip:AddLine(text, 0.1, 1, 0.1)

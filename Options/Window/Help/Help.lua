@@ -212,16 +212,6 @@ help.tooltips = {
     )
 }
 
-help.guides = {
-    Title = L["Guides"],
-    Blocks = Blocks(
-        isMainline and Picture("GuidePanel") or nil, -- not RetailOnly(Picture(...)), which would list it as missing on Classic
-        Text(L["Help Guides Intro"]),
-        Term(L["Help Guides Icon Term"], L["Help Guides Icon"]),
-        Term(L["Help Guides Waypoints Term"], L["Help Guides Waypoints"])
-    )
-}
-
 help.calendar = {
     Title = L["Achievement Calendar"],
     Blocks = Blocks(

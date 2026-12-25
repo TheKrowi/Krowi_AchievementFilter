@@ -598,7 +598,7 @@ L["Guide TomTom"] = "TomTom: {target}"
 L["Guide TomTom Not Loaded"] = "{action} (TomTom is not loaded)"
 L["Guide Travel"] = "Travel with {spell}"
 L["Guide Waypoint"] = "Waypoint"
-L["Guide Waypoint Desc"] = "Which waypoint the Guide submenu offers. A map pin uses the game's own navigation; TomTom needs the TomTom addon. Map pin and TomTom offers every one that can place the point."
+L["Guide Waypoint Desc"] = "Which waypoint the Guide submenu offers and a Shift-click in the event timeline places. A map pin uses the game's own navigation; TomTom needs the TomTom addon. Map pin and TomTom uses every one that can place the point."
 L["GW2_UI"] = "GW 2 UI"
 L["GW2_UI Modules Desc"] = [=[To change these, go to Game Menu -> GW 2 UI -> General -> Modules and check the desired options. See each option below for what to check.
 ]=]

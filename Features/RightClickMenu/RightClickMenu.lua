@@ -27,5 +27,6 @@ addon.Features.Register({
     Name = "RightClickMenu",
     Title = addon.L["Right-click menu"],
     Switch = "rightClickMenu.enabled",
+    Hosts = "AchievementMenu",
     Start = Start
 })

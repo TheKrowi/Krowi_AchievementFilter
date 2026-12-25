@@ -120,7 +120,6 @@ Two weaknesses of the Data Manager's character import, older than this work (its
 
 - **The chat-link tooltip reads `tooltipData.id` without a secret-value probe** (`Gui/FloatingAchievementTooltip/FloatingAchievementTooltipMixin.lua:40-47`, the taint review of that work item). The generated API docs flag no secret return for the hyperlink tooltip today; probe it only if chat-link tooltips are reported failing under a communication lockdown.
 - **The matrix command can be too long for the chat box** (2026-12-25, the game test of docs/work/2026-12-25-transmog-feature). With eight steps and fifteen suites `Get-AffectedSuites.ps1` prints a `Run-GameTests.ps1 -Matrix` call whose `/kaftest matrix` line has 291 characters; the game takes 255, so the run stops before its first step. Until `Run-GameTests.ps1` splits the steps itself, run them in two halves.
-- **Settings that act only through the menu stay editable while it is off** (the code review of that work item): Achievement guides' "Show Guide in Right Click Menu" (`Achievements.Guide.RightClickMenu`) and the Instance Achievement Tracker plugin's "Add To Right Click Menu", and since docs/work/2026-12-25-transmog-feature Transmog Sets' "Open Collections Journal", do nothing while the menu is off, yet they are not greyed. Greying them needs the registry to grey a row by another feature's switch; take it up with the Achievement guides split.
 
 ## From moving the library's tests out of KAF (2026-11-06, docs/work/2026-11-06-options-tests-move)
 

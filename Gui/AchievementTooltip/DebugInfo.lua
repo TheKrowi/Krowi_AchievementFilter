@@ -1,6 +1,6 @@
 local _, addon = ...
-local section = {}
-tinsert(addon.Gui.AchievementTooltip.Sections, section)
+local section = {Order = 1000}
+addon.Slots.TooltipSections.Add(section) -- in the slot, so it comes after the features' sections
 
 function section:CheckAdd()
     return addon.Diagnostics.DebugEnabled()

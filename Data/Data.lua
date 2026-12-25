@@ -70,11 +70,6 @@ local function BuildCache(start)
     end)
 end
 
--- The client caches the guide NPCs' names before a guide shows them. Last, so nothing in it can stop the load
-local function RequestGuideNpcNames()
-    addon.Gui.Guide.RequestNpcNames(data.Achievements)
-end
-
 function data:RegisterEndOfLoadTasks(start)
     local v = {
         {self.LoadDiagnostics.SetSource, "EndOfLoad"},
@@ -84,7 +79,6 @@ function data:RegisterEndOfLoadTasks(start)
         LoadSpecialCategories,
         addon.LoadState.TriggerOnSpecialCategoriesLoaded,
         {BuildCache, start},
-        RequestGuideNpcNames,
     }
     self.InjectLoadingDebug(v, "End of load")
     tinsert(self.TasksGroups, 1, v)

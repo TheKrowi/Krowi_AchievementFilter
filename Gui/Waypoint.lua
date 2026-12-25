@@ -1,8 +1,9 @@
 local _, addon = ...
-addon.Gui.Guide.Waypoint = {}
-local waypoint = addon.Gui.Guide.Waypoint
+addon.Gui.Waypoint = {}
+local waypoint = addon.Gui.Waypoint
 
--- Places a guide step's waypoint with the provider the player chose (Achievements.Guide.WaypointProvider). The game's
+-- Places a waypoint, a guide step's or an event's on the timeline, with the provider the player chose
+-- (guides.waypointProvider). It is the core's, since more than one feature uses it. The game's
 -- own navigation is a map pin, or for a portal step the super-tracked area POI, which works where the map refuses a map
 -- pin (Dalaran and most class halls). Coordinates are percent (0-100), as the data and /way use them. Every call that
 -- places a waypoint runs from the player's click.

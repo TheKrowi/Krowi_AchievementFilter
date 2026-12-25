@@ -18,8 +18,8 @@ addon.Options.Window.Map = {
     -- A feature's section joins its group (Key) at its Order when the feature registers (Features.lua); Orders gives the
     -- core's sections theirs, so a feature never names the section it follows
     Groups = {
-        { Key = "window", Name = L["Achievement window"], Sections = { "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips", "guides", "calendar" },
-            Orders = { tabs = 10, window = 20, categories = 30, summary = 40, achievements = 50, filters = 60, search = 70, tooltips = 80, guides = 110, calendar = 120 } },
+        { Key = "window", Name = L["Achievement window"], Sections = { "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips", "calendar" },
+            Orders = { tabs = 10, window = 20, categories = 30, summary = 40, achievements = 50, filters = 60, search = 70, tooltips = 80, calendar = 120 } },
         { Key = "world", Name = L["Around the game"], Sections = { "maps", "criteria" },
             Orders = { maps = 10, criteria = 20 } },
         { Key = "addon", Name = L["This addon"], Sections = { "keys", "plugins", "profiles", "advanced", "about" },
@@ -148,11 +148,6 @@ addon.Options.Window.Map = {
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Reverse4", Label = L["Reverse Sort"], Indent = 1 },
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Priority5", Label = L["Sort priority"] .. " 5" },
                 { Path = "Layout.args.Header.args.Tooltip.args.SortPriority.args.Reverse5", Label = L["Reverse Sort"], Indent = 1 },
-            } },
-        } },
-        { Id = "guides", Name = L["Achievement guides"], Card = L["Card Guides"], CardIcon = "Interface\\Icons\\INV_Misc_Map_01", ChangedIn = "104.0", Groups = {
-            { Header = L["Where guides show"], Entries = {
-                { Group = "Layout.args.Achievements.args.Style.args.Style", Header = "Guide" },
             } },
         } },
         { Id = "calendar", Name = L["Calendar"], Card = L["Card Calendar"], Groups = {

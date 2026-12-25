@@ -292,7 +292,7 @@ function guide.GetNpcNames(achievement)
 end
 
 -- Asks the client once for the name of every NPC the achievements' guides send the player to, so the name is in its
--- creature cache before a guide shows (Data/Data.lua, at login). Returns the NPC ids, sorted.
+-- creature cache before a guide shows (AchievementGuides.lua, after the login data load). Returns the NPC ids, sorted.
 function guide.RequestNpcNames(achievements)
     local ids, asked = {}, {}
     for _, achievement in next, achievements do
