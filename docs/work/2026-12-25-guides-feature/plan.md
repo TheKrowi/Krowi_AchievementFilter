@@ -40,3 +40,5 @@ None.
 | Code review: the pictures run fails on the guide step with guides off | `SwitchedStep` | `Tests/Pictures.lua` |
 | Code review: stale names in three comments; the changelog left out the selected achievement and the greyed settings | the comments, the changelog | none: wording |
 | Code review: `OPTIONS.md` names the old place of the guide rows | the rows, and the switch | none: one page |
+| Code review: `map-pins` with guides off runs on a stand-in for the waypoint code | in game on Retail with guides off, the timeline's tooltip offers the map pin and TomTom for the Curse Surge through the real code; the Shift click itself was not made, the input tool has none | none: seen in the game |
+| Code review: the `memory` suite has two open targets on Retail | - (the same two on `main`) | none: not this change's |
