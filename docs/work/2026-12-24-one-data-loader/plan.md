@@ -1,5 +1,5 @@
 # Plan: One loader for every kind of data
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Data/DataLoader.lua` (new, in `Data/Files.xml` after `LoadDiagnostics.lua`): the nine descriptions (`Kinds`), `GetOrder`, `PrepareEntries`, `QueueTasks`.
@@ -23,7 +23,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - Points 2 and 3, 2026-12-24: the dump on `main` (e606062e, with the Midnight transmog sets) and on this branch, byte for byte the same on Retail and Classic, with and without tracing. It ran `client-env.lua`'s `LoadFiles` and `RunPipeline` of each checkout; per client it held each registry's tables before login, each group with its tasks, the task count, the trace lines and the diagnostics.
 - Points 1 and 5: `run-tests.lua "$PWD" loader`.
 - Point 4: `Check-Repo.ps1` (the `data-snapshot` and `category-snapshot` rules).
-- Point 6, not run yet: in game on Retail and Mists. `Get-AffectedSuites.ps1` selects none and leaves the shared load to the session. decided: special, options, features, tooltip, events, worldmap, because each reads another kind of data the loader built (categories, event toggles, a feature's data, tooltip data, events, zones); no matrix.
+- Point 6, 2026-12-25, in game on `main` with the merged category headers (82d87de5) plus this branch: Retail 12.1.7 `special` 27, `options` 44, `features` 34, `tooltip` 6, `events` 29, `worldmap` 1, `menu` 15, `merged` 21 passed; Mists 5.5.4 `special` 27, `options` 44, `features` 34, `tooltip` 2, `events` 12, `worldmap` 5, `menu` 11, `merged` 21 passed; 0 failed. No error from the addon's own code in BugGrabber. `Get-AffectedSuites.ps1` selects none and leaves the shared load to the session. decided: special, options, features, tooltip, events, worldmap, because each reads another kind of data the loader built (categories, event toggles, a feature's data, tooltip data, events, zones); no matrix.
 - No changelog line: a player notices nothing.
 
 ## Follow-ups
@@ -34,10 +34,10 @@ None.
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | `EventData` was described as Event Reminders' own, but the core's obtainable state reads the events; a later step that skips a feature's data would have broken tooltips | `Data/DataLoader.lua`, brief (*Owner*) | none: `kinds-described` cannot see who reads the data, the comment at the field names the reader |
-| Guides, comments and the zone snapshots' header still named `Data.lua` or a removed file | the files named; the two zone snapshots differ in that header line only | none |
-| The dump script was not in this plan | below | none |
-| Older than this change: `load-data.lua` alone reports no problem when nothing loads | not fixed: the snapshot checks and the `loader` and `options` suites fail on it | none |
-| Taint: nothing found, no frame, hook, event or Blizzard call is touched | - | none |
+| Guides, comments and the zone snapshots' header still named `Data.lua` or a removed file | the files named; the two zone snapshots differ in that header line only | none: a one-time move |
+| The dump script was not in this plan | below | none: added |
+| Older than this change: `load-data.lua` alone reports no problem when nothing loads | not fixed: the snapshot checks and the `loader` and `options` suites fail on it | none: other checks catch it |
+| Taint: nothing found, no frame, hook, event or Blizzard call is touched | - | none: no finding |
 
 ## The dump of points 2 and 3
 Run with the kit's Lua as `dump.lua <checkout> <Retail|Classic> <plain|trace>` on each checkout; the outputs are compared with `cmp`.

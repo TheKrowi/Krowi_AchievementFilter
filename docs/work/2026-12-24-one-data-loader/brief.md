@@ -1,6 +1,6 @@
 # Brief: One loader for every kind of data
 Asked by Krowi. Source: Krowi's go on 2026-12-24.
-Status: signed (agent, 2026-12-24)
+Status: done, signed (agent, 2026-12-24)
 
 ## What you want and why
 The addon's data comes in nine kinds (achievements, categories, zones, events and so on). Each has its own nearly identical function in `Data/Data.lua`, and five also have a small file in `DataAddons/Loaders/`. A change to how data loads has to be made up to fourteen times. Wanted: each kind described once, and one loader that reads the descriptions. Players notice nothing; this is the first step towards loading data only when it is needed.
