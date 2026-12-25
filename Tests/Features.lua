@@ -26,7 +26,7 @@ local features = addon.Tests.Features
 -- with Open recorded instead of opening a window
 -- Made: whether any of its unnamed frames exists; AfterAchievementUI: it runs once Blizzard's achievement window has
 -- loaded (Features.lua, AfterAchievementUI); DataManagerTab: it adds a tab to the Data Manager (Slots.lua, DataManagerTabs)
--- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own; Objectives: a stand-in achievement
+-- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, at that place (its Order); Objectives: a stand-in achievement
 -- it adds its own objectives lines for (Slots.lua, TooltipObjectives); Processed: how many entries its data files hold and
 -- how many achievements the login load gave them to (Features.lua, AddDataKind)
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
@@ -83,7 +83,7 @@ features.Scenarios = {
     -- its entry in the achievement menu, its modifier click on a row and its step after the data load, only while started
     -- the entry's button and the modifier click are pressed, Open recorded (WithOpenRecorded)
     {Check = "menuentry", When = "MenuEntry", Recorded = {off = "no entry", on = "entry opens"}, Target = {off = "no entry", on = "entry opens"}},
-    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry"}, Target = {off = "no entry", on = "entry"}},
+    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry at 60"}, Target = {off = "no entry", on = "entry at 60"}},
     -- its own lines in the achievement tooltip, and its data given to the achievements by the login load, only while started
     {Check = "objectives", When = "Objectives", Recorded = {off = "criteria", on = "own lines"}, Target = {off = "criteria", on = "own lines"}},
     {Check = "processed", When = "Processed", RetailOnly = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
@@ -207,7 +207,12 @@ function observe.menuentry(feature)
 end
 
 function observe.ownmenuentry(feature)
-    return Owns(addon.Slots.AchievementMenu.Entries, feature) and "entry" or "no entry"
+    for _, entry in ipairs(addon.Slots.AchievementMenu.Entries) do
+        if entry.Owner == feature.Name then
+            return "entry at " .. entry.Order
+        end
+    end
+    return "no entry"
 end
 
 function observe.objectives(feature)

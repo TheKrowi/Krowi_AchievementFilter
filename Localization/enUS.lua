@@ -7,9 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Card Transmog Sets"] = "The transmog sets an achievement asks for."
-L["Help Transmog Sets Intro"] = "Some achievements ask for a transmog set. Their tooltip and right-click menu show the sets your character can use. Only Retail has these achievements."
+L["Help Transmog Sets Intro"] = "Some achievements ask for a transmog set. Their tooltip and right-click menu show the sets your character can use."
+L["Help Transmog Sets Retail Only"] = "Only Retail has these achievements."
 L["Help Transmog Sets Tooltip"] = "Lists each item slot and its sets. Green is collected, grey is not."
-L["Help Transmog Sets Menu"] = "Lists the sets. Click one to open it in the Collections window."
+L["Help Transmog Sets Menu"] = "Lists the sets. A setting in this section decides what a click on one does."
 L["Obtainability Report"] = true
 L["Report Obtainability"] = true
 L["Card Obtainability Report"] = "Tell us whether an achievement can still be earned."

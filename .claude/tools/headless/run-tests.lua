@@ -3406,6 +3406,13 @@ local isolationScenarios = {
     -- lines for the achievement it handles, the criteria for another one and without an entry
     {Name = "objectives-slot", Recorded = "own: Objectives progress,own lines handler=0 / other: Objectives progress,criteria handler=0 / no entry: Objectives progress,criteria handler=0",
         Target = "own: Objectives progress,own lines handler=0 / other: Objectives progress,criteria handler=0 / no entry: Objectives progress,criteria handler=0"},
+    -- the section's own checks come before the slot: no lines on an achievement that can no longer be earned, with
+    -- Objectives progress off, or on a completed one unless its setting is on
+    {Name = "objectives-slot-gates", Recorded = "past:  handler=0 / off:  handler=0 / completed:  handler=0 / completed shown: Objectives progress,own lines handler=0",
+        Target = "past:  handler=0 / off:  handler=0 / completed:  handler=0 / completed shown: Objectives progress,own lines handler=0"},
+    -- the transmog lines when none of the achievement's sets suits the character: the two red lines, no lookup
+    {Name = "transmog-no-usable-set", Recorded = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements.",
+        Target = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements."},
     -- an entry that raises when asked leaves the criteria, one that raises while adding leaves the header; both reported
     {Name = "objectives-slot-error", Recorded = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1",
         Target = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1"},
@@ -3487,7 +3494,7 @@ suites.isolation = function(c)
         return r
     end
 
-    local function Transmog(getPrimary)
+    local function Transmog(getPrimary, usable)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
         local r = { handled = 0 }
@@ -3507,17 +3514,23 @@ suites.isolation = function(c)
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         local owner = { Achievement = { Id = 1 }, GetHeight = function() return 0 end }
         local function NoOp() end
-        env.Krowi_Tooltip = { AddLine = NoOp, AddDoubleLine = NoOp, GetOwner = function() return owner end, SetOwner = NoOp,
+        r.lines = {}
+        env.Krowi_Tooltip = { AddLine = function(_, text) r.lines[#r.lines + 1] = text end, AddDoubleLine = NoOp, GetOwner = function() return owner end, SetOwner = NoOp,
             NumLines = function() return 0 end, Show = NoOp }
         env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = getPrimary or function() return nil end }
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Gui = { AchievementTooltip = { Sections = {} } }
         StartTransmogSets(client)
+        if usable then
+            addon.TransmogSets.GetUsableSets = function() return usable end
+            addon.Util.Colors = { Red = "%s" }
+        end
         client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
         local section = addon.Gui.AchievementTooltip.Sections[1]
         local achievement = { TransmogSetIds = { 100 }, GetObtainableState = function() return "Current" end }
         section:CheckAdd(achievement)
         section:Add(achievement)
+        if usable then return table.concat(r.lines, " / ") end
         local registered = helper:IsEventRegistered("GET_ITEM_INFO_RECEIVED")
         -- what the next item event resumes: the section's handler resumes its coroutine without looking at the answer
         local resumed = "none"
@@ -3534,7 +3547,7 @@ suites.isolation = function(c)
 
     -- The tooltip's Objectives section (Gui/AchievementTooltip/Objectives.lua) over the real slot with the entry given, for
     -- an achievement of three criteria: the header, the entry's own lines or the criteria, and the errors reported
-    local function Objectives(entry, achievement)
+    local function Objectives(entry, achievement, settings)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
         local handled, lines = 0, {}
@@ -3552,7 +3565,14 @@ suites.isolation = function(c)
             end })
         end
         client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
-        achievement.GetObtainableState = function() return "Current" end
+        achievement.GetObtainableState = achievement.GetObtainableState or function() return "Current" end
+        if settings then
+            local get = addon.Settings.Get
+            addon.Settings.Get = function(key)
+                if settings[key] ~= nil then return settings[key] end
+                return get(key)
+            end
+        end
         local section = addon.Gui.AchievementTooltip.Sections[1]
         if section:CheckAdd(achievement) then section:Add(achievement) end
         return ("%s handler=%d"):format(table.concat(lines, ","), handled)
@@ -3610,6 +3630,15 @@ suites.isolation = function(c)
             local own = { Order = 1, Handles = function(achievement) return achievement.Own end, AddLines = function() end }
             return ("own: %s / other: %s / no entry: %s"):format(Objectives(own, { Own = true }), Objectives(own, {}), Objectives(nil, { Own = true }))
         end,
+        ["objectives-slot-gates"] = function()
+            local own = { Handles = function() return true end, AddLines = function() end }
+            local show, completed = "tooltips.objectivesProgress.show", "tooltips.objectivesProgress.showWhenAchievementCompleted"
+            return ("past: %s / off: %s / completed: %s / completed shown: %s"):format(
+                Objectives(own, { GetObtainableState = function() return "Past" end }, { [show] = true }), Objectives(own, {}, { [show] = false }),
+                Objectives(own, { IsCompleted = true }, { [show] = true, [completed] = false }),
+                Objectives(own, { IsCompleted = true }, { [show] = true, [completed] = true }))
+        end,
+        ["transmog-no-usable-set"] = function() return Transmog(nil, {}) end,
         ["objectives-slot-error"] = function()
             local function Raise() error("forced failure in an objectives entry") end
             return ("asked: %s / lines: %s"):format(Objectives({ Handles = Raise }, {}), Objectives({ Handles = function() return true end, AddLines = Raise }, {}))

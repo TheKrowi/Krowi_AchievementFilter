@@ -438,7 +438,7 @@ function gameEnv.CategoryTooltipGlobal()
     return state == "Blizzard's" and "not replaced" or state
 end
 
--- How many achievements carry transmog set data (Api/TransmogSetDataApi.lua)
+-- How many achievements carry transmog set data (Features/TransmogSets/Api.lua)
 function gameEnv.TransmogSetCount()
     local count = 0
     for _, achievement in next, addon.Data.Achievements do

@@ -25,5 +25,5 @@ addon.Features.AddOptions("TransmogSets", {
     },
     Rows = Rows,
     -- Between Right-click menu and Obtainability Report in the Achievement window group (Options/Window/Map.lua)
-    Section = {Id = "transmogsets", Name = L["Transmog Sets"], Card = L["Card Transmog Sets"], NavGroup = "window", Order = 92}
+    Section = {Id = "transmogsets", Name = L["Transmog Sets"], Card = L["Card Transmog Sets"], CardIcon = "Interface\\Icons\\INV_Chest_Cloth_17", NavGroup = "window", Order = 92}
 })

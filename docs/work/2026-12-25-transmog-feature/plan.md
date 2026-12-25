@@ -5,7 +5,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - `Features/TransmogSets/` (new): `TransmogSets.lua` (registration, `Start`, the usable-set check from `Globals.lua`), `Api.lua` (the data kind and `KrowiAF.AddTransmogSetData`), `Tooltip.lua` (was `Gui/AchievementTooltip/TransmogObjectives.lua`), `MenuEntry.lua` (was `Features/RightClickMenu/TransmogSets.lua`), `Options.lua`, `Help.lua`, `Files.xml`.
 - `Features.lua`: `AddDataKind`. `Data/DataLoader.lua`: the features' kinds after the core's, left out while their feature is not started. `Slots.lua`: `TooltipObjectives`. `Gui/AchievementTooltip/Objectives.lua`: asks the slot.
 - `Features/RightClickMenu/Options.lua`: Open Collections Journal and its header go.
-- Four new texts in all 11 languages; the changelog.
+- Five new texts in all 11 languages; the changelog.
 - The suites `features`, `help`, `menu`, `options`, `tooltip` and their headless models, `isolation`, `loader`, `settings`; `client-env.lua`'s stand-in registry.
 - `Check-Repo.ignore` and `Check-Repo.jobs`: the paths of the moved files, no wider exception.
 - `docs/architecture.md`, `docs/backlog.md` (the entry this resolves goes), `docs/rebuild-suggestions.md`, `Tests/README.md`, `.claude/rules/features.md`.
@@ -23,7 +23,7 @@ Brief: [brief.md](brief.md). Status: accepted
 
 ## Proof
 - Headless, both clients: every suite passes in the lint (`Check-Repo.ps1`, whole tree), and the data snapshots are unchanged. Its one error, the unused text "Report Achievement" (`Localization/enUS.lua`), is `main`'s own.
-- New scenarios: `features` `TransmogSets-*` with every switch off, every switch on, and with only the right-click menu or only Transmog Sets off; `loader` `kind-of-a-feature`; `isolation` `objectives-slot`, `objectives-slot-error`.
+- New scenarios: `features` `TransmogSets-*` with every switch off, every switch on, and with only the right-click menu or only Transmog Sets off; `loader` `kind-of-a-feature`; `isolation` `objectives-slot`, `objectives-slot-gates`, `objectives-slot-error`, `transmog-no-usable-set`.
 - `Check-TransmogSets.ps1` against build 12.1.7.71586: 77 achievements with a set group, 77 equal, the same answer as on `main`.
 - decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more, because what it leaves to the session is the load order and the shared load, which every one of those suites runs through, and the help page's Show me, which Krowi's look covers.
 
@@ -42,3 +42,14 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Taint review: no findings in this change | - | none: nothing to learn from |
+| Taint review: the transmog lines may stay on "Collecting data" on the small achievement buttons (on `main` too, not seen in game) | not here | `docs/backlog.md` |
+| Code review: no test holds the section's own checks (Past, Objectives progress off, completed) before the slot | `objectives-slot-gates` | `.claude/tools/headless/run-tests.lua` |
+| Code review: no test holds the menu entry's place | `features` `TransmogSets-ownmenuentry` | `Tests/Features.lua` |
+| Code review: the two red lines are untested | `transmog-no-usable-set` | `.claude/tools/headless/run-tests.lua` |
+| Code review: the Overview card has no icon of its own | `Features/TransmogSets/Options.lua` | none: Krowi's look covers it |
+| Code review: the help tells Retail players that only Retail has these achievements | a text of its own, shown on Mists only | none: one text |
+| Code review: the help on the click is true only at the setting's default | `Help Transmog Sets Menu` names the setting's role | none: one text |
+| Code review: Show me could open a tooltip without the lines | `Features/TransmogSets/Help.lua` | none: one page's own condition |
+| Code review: stale comments and a backlog entry; the setting's move hidden under Added | those files, `_Packaging/Changelog.md` | none: corrected in place |
+| Code review: "набор" beside "комплект" (ruRU), "Rechtsklick" beside "Rechts-Klick" (deDE) | not changed | none: older texts, and the new ones follow the feature's name |

@@ -7,9 +7,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Card Transmog Sets"] = "Os conjuntos de transmogrificação que uma conquista pede."
-L["Help Transmog Sets Intro"] = "Algumas conquistas pedem um conjunto de transmogrificação. A dica e o menu do clique direito delas mostram os conjuntos que seu personagem pode usar. Só o Retail tem essas conquistas."
+L["Help Transmog Sets Intro"] = "Algumas conquistas pedem um conjunto de transmogrificação. A dica e o menu do clique direito delas mostram os conjuntos que seu personagem pode usar."
+L["Help Transmog Sets Retail Only"] = "Só o Retail tem essas conquistas."
 L["Help Transmog Sets Tooltip"] = "Lista cada espaço de equipamento e seus conjuntos. Verde é coletado, cinza não."
-L["Help Transmog Sets Menu"] = "Lista os conjuntos. Clique em um para abri-lo na janela de Coleções."
+L["Help Transmog Sets Menu"] = "Lista os conjuntos. Uma configuração desta seção decide o que um clique em um deles faz."
 L["Obtainability Report"] = "Relatório de obtenção"
 L["Report Obtainability"] = "Relatar obtenção"
 L["Card Obtainability Report"] = "Diga-nos se uma conquista ainda pode ser obtida."
