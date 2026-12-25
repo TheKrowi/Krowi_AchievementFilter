@@ -204,6 +204,23 @@ local function FollowsTheMenuLine()
     return ok and table.concat(parts, " ") or error(problem, 0)
 end
 
+-- The alignment of a merged category's header, per header style: greyed where it does nothing
+-- (docs/work/2026-12-25-category-header-styles)
+local function AlignmentPerStyleLine()
+    local settings, key, row = addon.Settings, "categories.mergedHeaderStyle", nil
+    for _, item in ipairs(Model().Options()) do
+        if tostring(item.Option.Id):find("%.MergedHeaderAlignment$") then row = item.Option end
+    end
+    if not row then return "no row" end
+    local was, parts = settings.Get(key), {}
+    for style = 1, 7 do
+        settings.Set(key, style)
+        parts[style] = row:IsDisabled() and "greyed" or "usable"
+    end
+    settings.Set(key, was)
+    return table.concat(parts, " ")
+end
+
 -- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
 -- cards take, and what fills each card's picture area and line. The rows are counted three to a row, as the game's page
 -- draws them (lib.Internal.CardColumns), whatever width the window has now: since Krowi_Options 2.2 the wide view, the
@@ -457,11 +474,12 @@ options.Scenarios = {
         -- docs/work/2026-12-25-world-map-button-feature). The achievement calendar's switch, its rows moved under it from
         -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature). Track
         -- achievement browsing history became the browsing history's switch (414 / 18c2ac6d and 316 / 97696795 before;
-        -- docs/work/2026-12-25-browsing-history-feature)
-        Recorded = "options=414 hash=49268640",
-        Target = "options=414 hash=49268640",
-        RecordedClassic = "options=316 hash=6991dba8",
-        TargetClassic = "options=316 hash=6991dba8"},
+        -- docs/work/2026-12-25-browsing-history-feature). The merged categories' header style and its alignment (414 / 49268640
+        -- and 316 / 6991dba8 before; docs/work/2026-12-25-category-header-styles)
+        Recorded = "options=416 hash=6e2acb54",
+        Target = "options=416 hash=6e2acb54",
+        RecordedClassic = "options=318 hash=53e094fc",
+        TargetClassic = "options=318 hash=53e094fc"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -679,6 +697,10 @@ options.Scenarios = {
         Observe = FollowsTheMenuLine,
         Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",
         Target = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said"},
+    {Name = "header-alignment",
+        Observe = AlignmentPerStyleLine,
+        Recorded = "greyed usable usable usable greyed greyed greyed",
+        Target = "greyed usable usable usable greyed greyed greyed"},
     -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
     -- (docs/work/2026-12-05-ask-before-wiping). "clear-all=none/none include-all=none asking=delete,delete" before: only
     -- the two Delete a Profile rows asked, which are the library's since

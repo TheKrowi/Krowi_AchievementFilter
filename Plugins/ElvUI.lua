@@ -174,9 +174,9 @@ end
 
 -- The header of a merged category in the achievement list
 local function SkinAchievementsFrameHeader(header)
-    header:StripTextures()
+    header:HideArt()
     header:CreateBackdrop("Transparent")
-    header.backdrop:Point('TOPLEFT', 1, -1)
+    header.backdrop:Point('TOPLEFT', 1, -2)
     header.backdrop:Point('BOTTOMRIGHT', 0, 2)
 end
 
@@ -187,6 +187,7 @@ local function UpdateAchievementButton(button)
                 SkinAchievementsFrameHeader(button)
                 button.IsSkinned = true
             end
+            button.backdrop:SetShown(addon.Gui.AchievementsFrameHeader.HasBar())
             return
         end
         if button:IsShown() then
@@ -250,6 +251,7 @@ local function SkinAchievementsFrame()
     -- Frame
     if not doSkin.NoParchment then
         KrowiAF_AchievementsFrame.Artwork:Hide()
+        addon.Gui.AchievementsFrameHeader.SetOnLight()
         return
     end
 

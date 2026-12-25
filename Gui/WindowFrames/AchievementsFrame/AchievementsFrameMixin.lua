@@ -6,13 +6,16 @@ local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"
     self.DummyFrame = CreateFrame("Button", nil, self, template)
 
-	-- An element is an achievement, or the header of a merged category: a table with its HeaderText (GetListElements)
+	-- An element is an achievement, or the header of a merged category: a table with its HeaderText and its Height
+	-- (GetListElements), which a hidden list keeps after the style changed
 	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
 	local function UpdateButton(button, achievement)
+		addon.Gui.AchievementsFrameHeader.SetRowName(button, achievement)
 		button:Update(achievement)
+		addon.Gui.AchievementsFrameHeader.UpdateRow(button)
 	end
 	local function UpdateHeader(header, element)
-		header:Update(element.HeaderText)
+		header:Update(element)
 	end
 	self.ScrollView = CreateScrollBoxListLinearView()
 	self.ScrollView:SetElementFactory(function(factory, element)
@@ -22,10 +25,9 @@ local function CreateScrollView(self)
 			factory(template, UpdateButton)
 		end
 	end)
-	local headerHeight = self.ScrollView:GetTemplateExtent(headerTemplate)
 	self.ScrollView:SetElementExtentCalculator(function(_, achievement) -- This fires before setting the elements
 		if achievement.HeaderText then
-			return headerHeight
+			return achievement.Height
 		end
 		local selectedTab = addon.Gui.SelectedTab
 		local base = self.DummyFrame.CollapsedHeight
@@ -192,13 +194,18 @@ end
 -- The category's own achievements, then each category merged into it under a header with its name, all sorted within
 -- their group. The merged ones meet the filters as the category's own do, as its counts take them (Objects/Category.lua)
 local function GetListElements(category)
+	local header = addon.Gui.AchievementsFrameHeader
+	header.ClearNames()
 	local elements = GetFilteredAchievements(category.Achievements, category.IgnoreFilters)
 	for _, merged in next, category.MergedCategories or {} do
 		local achievements = GetFilteredAchievements(merged.Achievements, category.IgnoreFilters)
 		if #achievements > 0 then
-			tinsert(elements, {HeaderText = merged.Name})
+			if header.IsShownAfter(#elements) then
+				tinsert(elements, {HeaderText = merged.Name, Height = header.GetHeight()})
+			end
 			for _, achievement in ipairs(achievements) do
 				tinsert(elements, achievement)
+				header.SetName(achievement, merged.Name)
 			end
 		end
 	end

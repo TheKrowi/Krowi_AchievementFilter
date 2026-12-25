@@ -6,6 +6,28 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = true
+L["Merged Category Header Style Desc"] = [=[Sets how the achievement list shows the name of a merged category.
+
+|T:1:8|t- {largeBar}: As the headers of the Statistics tab.
+|T:1:8|t- {thinLines}: A small name with a line on each side.
+|T:1:8|t- {slimBar}: A small name on a bar as those of the category list.
+|T:1:8|t- {smallText}: Only a small name.
+|T:1:8|t- {spaceOnly}: A space above the achievements. The name is in their tooltip.
+|T:1:8|t- {onAchievement}: The name stands small on each achievement, and in its tooltip.
+|T:1:8|t- {tooltipOnly}: The name is only in the tooltip of the achievements.]=]
+L["Large bar"] = true
+L["Thin lines"] = true
+L["Slim bar"] = true
+L["Small text"] = true
+L["Space only"] = true
+L["On the achievement"] = true
+L["Tooltip only"] = true
+L["Merged Category Header Alignment"] = true
+L["Merged Category Header Alignment Desc"] = "Sets where the name stands in the header of a merged category in the achievement list. Works with {thinLines}, {slimBar} and {smallText}."
+L["Left"] = true
+L["Center"] = true
+L["Right"] = true
 L["Pet Battle Links"] = true
 L["Card Pet Battle Links"] = "Links to the pet battle guides for an achievement."
 L["Help Pet Battle Links Intro"] = "Some pet battle achievements have guides on wow-petguide.com. Their right-click menu links to them."

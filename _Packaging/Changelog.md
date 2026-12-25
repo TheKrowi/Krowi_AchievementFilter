@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 ## 108.2
 ### Added
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu
+- Merged Category Header Style in the options, with seven styles for the name of a merged category in the achievement list, a small text by default
+- Merged Category Header Alignment in the options, to put that name on the left, in the center or on the right
 - Pet Battle Links switch in the options, on by default, to turn off Xu-Fu's Pet Guides in the right-click menu
 - Achievement guides switch in the options, on by default, to turn off the guide icon, the panel, the guide under the selected achievement and the ones in the tooltip and the right-click menu
 - Achievement Calendar switch in the options, on by default, to turn off the calendar and its button on the achievement window

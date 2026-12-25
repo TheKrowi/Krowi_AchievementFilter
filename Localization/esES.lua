@@ -6,6 +6,28 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Estilo de categorías fusionadas"
+L["Merged Category Header Style Desc"] = [=[Define cómo muestra la lista de logros el nombre de una categoría fusionada.
+
+|T:1:8|t- {largeBar}: Como los encabezados de la pestaña Estadísticas.
+|T:1:8|t- {thinLines}: Un nombre pequeño con una línea a cada lado.
+|T:1:8|t- {slimBar}: Un nombre pequeño sobre una barra como las de la lista de categorías.
+|T:1:8|t- {smallText}: Solo un nombre pequeño.
+|T:1:8|t- {spaceOnly}: Un espacio encima de los logros. El nombre está en su descripción emergente.
+|T:1:8|t- {onAchievement}: El nombre aparece en pequeño en cada logro y en su descripción emergente.
+|T:1:8|t- {tooltipOnly}: El nombre está solo en la descripción emergente de los logros.]=]
+L["Large bar"] = "Barra grande"
+L["Thin lines"] = "Líneas finas"
+L["Slim bar"] = "Barra estrecha"
+L["Small text"] = "Texto pequeño"
+L["Space only"] = "Solo espacio"
+L["On the achievement"] = "En el logro"
+L["Tooltip only"] = "Solo en la descripción emergente"
+L["Merged Category Header Alignment"] = "Alineación de categorías fusionadas"
+L["Merged Category Header Alignment Desc"] = "Define dónde se muestra el nombre en el encabezado de una categoría fusionada en la lista de logros. Funciona con {thinLines}, {slimBar} y {smallText}."
+L["Left"] = "Izquierda"
+L["Center"] = "Centro"
+L["Right"] = "Derecha"
 L["Pet Battle Links"] = "Enlaces de duelos de mascotas"
 L["Card Pet Battle Links"] = "Enlaces a las guías de duelos de mascotas de un logro."
 L["Help Pet Battle Links Intro"] = "Algunos logros de duelos de mascotas tienen guías en wow-petguide.com. Su menú de clic derecho enlaza a ellas."

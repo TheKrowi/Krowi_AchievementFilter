@@ -6,6 +6,28 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "合并类别标题样式"
+L["Merged Category Header Style Desc"] = [=[设置成就列表如何显示合并类别的名称。
+
+|T:1:8|t- {largeBar}: 与统计标签页的标题相同。
+|T:1:8|t- {thinLines}: 小号名称，两侧各有一条细线。
+|T:1:8|t- {slimBar}: 小号名称，下面是与类别列表相同的横条。
+|T:1:8|t- {smallText}: 只有小号名称。
+|T:1:8|t- {spaceOnly}: 在成就上方留出间距。名称在成就的提示信息中。
+|T:1:8|t- {onAchievement}: 在每个成就上及其提示信息中以小字显示名称。
+|T:1:8|t- {tooltipOnly}: 名称只在成就的提示信息中显示。]=]
+L["Large bar"] = "大横条"
+L["Thin lines"] = "细线"
+L["Slim bar"] = "窄横条"
+L["Small text"] = "小字"
+L["Space only"] = "仅间距"
+L["On the achievement"] = "在成就上"
+L["Tooltip only"] = "仅提示信息"
+L["Merged Category Header Alignment"] = "合并类别标题对齐"
+L["Merged Category Header Alignment Desc"] = "设置成就列表中合并类别的标题里名称的位置。仅适用于{thinLines}、{slimBar}和{smallText}。"
+L["Left"] = "左"
+L["Center"] = "居中"
+L["Right"] = "右"
 L["Pet Battle Links"] = "宠物对战链接"
 L["Card Pet Battle Links"] = "成就的宠物对战指南链接。"
 L["Help Pet Battle Links Intro"] = "有些宠物对战成就在 wow-petguide.com 上有指南。这些成就的右键菜单提供指南的链接。"

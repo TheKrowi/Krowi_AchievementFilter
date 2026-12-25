@@ -4,6 +4,7 @@
 
     <Script file="NotObtainable.lua" />
     <Script file="BlizzardDefault.lua" />
+    <Script file="MergedCategory.lua" />
     <Script file="AddedInVersion.lua" />
     <Script file="Rewards.lua" />
     <Script file="PartOfAChain.lua" />

@@ -291,6 +291,22 @@ local criteriaBehaviour = {
     [enum.CriteriaBehaviour.Flexible] = addon.L["Flexible"]
 }
 
+local categoryHeaderStyles = {
+    [enum.CategoryHeaderStyle.LargeBar] = addon.L["Large bar"],
+    [enum.CategoryHeaderStyle.ThinLines] = addon.L["Thin lines"],
+    [enum.CategoryHeaderStyle.SlimBar] = addon.L["Slim bar"],
+    [enum.CategoryHeaderStyle.SmallText] = addon.L["Small text"],
+    [enum.CategoryHeaderStyle.SpaceOnly] = addon.L["Space only"],
+    [enum.CategoryHeaderStyle.OnAchievement] = addon.L["On the achievement"],
+    [enum.CategoryHeaderStyle.TooltipOnly] = addon.L["Tooltip only"]
+}
+
+local categoryHeaderAlignments = {
+    [enum.CategoryHeaderAlignment.Left] = addon.L["Left"],
+    [enum.CategoryHeaderAlignment.Center] = addon.L["Center"],
+    [enum.CategoryHeaderAlignment.Right] = addon.L["Right"]
+}
+
 -- [[ The window follows its settings ]]
 -- The frame work of a window setting runs on the store's change event, whoever changed the value: its row, which only
 -- writes it, or a settings-profile switch, copy or reset, which fires the event of every value that differs
@@ -409,7 +425,8 @@ end
 
 OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
-    "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor")
+    "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor",
+    "categories.mergedHeaderAlignment", "categories.mergedHeaderStyle")
 
 local startTimeAndEndTimeDateTimeFormats, startTimeAndEndTimeDateTimeValues = {}, {}
 
@@ -757,6 +774,31 @@ local categoriesOptions = {
                     order = OrderPP(), type = "range", width = AdjustedWidth(1.5),
                     name = addon.L["Merge small categories threshold"],
                     desc = addon.L["Merge small categories threshold Desc"]:KAF_AddDefaultValueText("categories.mergeSmallThreshold"),
+                }),
+                MergedHeaderStyle = addon.Settings.Row("categories.mergedHeaderStyle", {
+                    order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
+                    name = addon.L["Merged Category Header Style"],
+                    desc = addon.L["Merged Category Header Style Desc"]:K_ReplaceVars{
+                        largeBar = addon.L["Large bar"],
+                        thinLines = addon.L["Thin lines"],
+                        slimBar = addon.L["Slim bar"],
+                        smallText = addon.L["Small text"],
+                        spaceOnly = addon.L["Space only"],
+                        onAchievement = addon.L["On the achievement"],
+                        tooltipOnly = addon.L["Tooltip only"]
+                    }:KAF_AddDefaultValueText("categories.mergedHeaderStyle", categoryHeaderStyles),
+                    values = categoryHeaderStyles
+                }),
+                MergedHeaderAlignment = addon.Settings.Row("categories.mergedHeaderAlignment", {
+                    order = OrderPP(), type = "select", width = AdjustedWidth(1.5),
+                    name = addon.L["Merged Category Header Alignment"],
+                    desc = addon.L["Merged Category Header Alignment Desc"]:K_ReplaceVars{
+                        thinLines = addon.L["Thin lines"],
+                        slimBar = addon.L["Slim bar"],
+                        smallText = addon.L["Small text"]
+                    }:KAF_AddDefaultValueText("categories.mergedHeaderAlignment", categoryHeaderAlignments),
+                    values = categoryHeaderAlignments,
+                    disabled = function() return not addon.Gui.AchievementsFrameHeader.CanAlign() end
                 })
             }
         }

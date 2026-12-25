@@ -198,6 +198,7 @@ local function SetAsTracked(self, isTracked)
 	self.Tracked:SetChecked(isTracked)
 	-- This +4 here is to fudge around any string width issues that arize from resizing a string set to its string width. See bug 144418 for an example.
 	self.Header:SetWidth(isTracked and self.Header:GetStringWidth() + 4 or ACHIEVEMENTBUTTON_LABELWIDTH)
+	addon.Gui.AchievementsFrameHeader.LayoutRowName(self)
 end
 
 -- The achievement a tracking event is about, or nil when it is about something else. Retail tracks through

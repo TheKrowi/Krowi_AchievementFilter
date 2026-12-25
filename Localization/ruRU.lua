@@ -6,6 +6,28 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Стиль объединенных категорий"
+L["Merged Category Header Style Desc"] = [=[Задает, как список достижений показывает название объединенной категории.
+
+|T:1:8|t- {largeBar}: Как заголовки на вкладке статистики.
+|T:1:8|t- {thinLines}: Мелкое название с линией с каждой стороны.
+|T:1:8|t- {slimBar}: Мелкое название на полосе, как в списке категорий.
+|T:1:8|t- {smallText}: Только мелкое название.
+|T:1:8|t- {spaceOnly}: Отступ над достижениями. Название есть в их подсказке.
+|T:1:8|t- {onAchievement}: Название показано мелко на каждом достижении и в его подсказке.
+|T:1:8|t- {tooltipOnly}: Название есть только в подсказке достижений.]=]
+L["Large bar"] = "Большая полоса"
+L["Thin lines"] = "Тонкие линии"
+L["Slim bar"] = "Узкая полоса"
+L["Small text"] = "Мелкий текст"
+L["Space only"] = "Только отступ"
+L["On the achievement"] = "На достижении"
+L["Tooltip only"] = "Только в подсказке"
+L["Merged Category Header Alignment"] = "Выравнивание объединенных категорий"
+L["Merged Category Header Alignment Desc"] = "Задает положение названия в заголовке объединенной категории в списке достижений. Работает в стилях: {thinLines}, {slimBar}, {smallText}."
+L["Left"] = "Слева"
+L["Center"] = "По центру"
+L["Right"] = "Справа"
 L["Pet Battle Links"] = "Ссылки для битв питомцев"
 L["Card Pet Battle Links"] = "Ссылки на гайды по битвам питомцев для достижения."
 L["Help Pet Battle Links Intro"] = "Для некоторых достижений за битвы питомцев есть гайды на wow-petguide.com. Их меню по правому щелчку содержит ссылки на эти гайды."

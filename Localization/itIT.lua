@@ -6,6 +6,28 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Merged Category Header Style"] = "Stile delle categorie unite"
+L["Merged Category Header Style Desc"] = [=[Imposta come l'elenco delle imprese mostra il nome di una categoria unita.
+
+|T:1:8|t- {largeBar}: Come le intestazioni della scheda Statistiche.
+|T:1:8|t- {thinLines}: Un nome piccolo con una linea su ogni lato.
+|T:1:8|t- {slimBar}: Un nome piccolo su una barra come quelle dell'elenco delle categorie.
+|T:1:8|t- {smallText}: Solo un nome piccolo.
+|T:1:8|t- {spaceOnly}: Uno spazio sopra le imprese. Il nome è nel loro tooltip.
+|T:1:8|t- {onAchievement}: Il nome è scritto in piccolo su ogni impresa e nel suo tooltip.
+|T:1:8|t- {tooltipOnly}: Il nome è solo nel tooltip delle imprese.]=]
+L["Large bar"] = "Barra grande"
+L["Thin lines"] = "Linee sottili"
+L["Slim bar"] = "Barra sottile"
+L["Small text"] = "Testo piccolo"
+L["Space only"] = "Solo spazio"
+L["On the achievement"] = "Sull'impresa"
+L["Tooltip only"] = "Solo nel tooltip"
+L["Merged Category Header Alignment"] = "Allineamento delle categorie unite"
+L["Merged Category Header Alignment Desc"] = "Imposta la posizione del nome nell'intestazione di una categoria unita nell'elenco delle imprese. Funziona con {thinLines}, {slimBar} e {smallText}."
+L["Left"] = "Sinistra"
+L["Center"] = "Centro"
+L["Right"] = "Destra"
 L["Pet Battle Links"] = "Link degli scontri tra mascotte"
 L["Card Pet Battle Links"] = "Link alle guide degli scontri tra mascotte per un'impresa."
 L["Help Pet Battle Links Intro"] = "Alcune imprese degli scontri tra mascotte hanno guide su wow-petguide.com. Il loro menu del clic destro contiene i link a queste guide."

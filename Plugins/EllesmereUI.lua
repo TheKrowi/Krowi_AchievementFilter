@@ -351,10 +351,9 @@ local function SkinAchievementsFrameHeader(header)
     if not (skin and header) then
         return
     end
-    FadeTexture(header.Left)
-    FadeTexture(header.Right)
-    FadeTexture(header.Middle)
-    skin.Font(header.Text)
+    header:HideArt()
+    skin.Font(header.Text, nil, nil, nil, header:GetFontSize())
+    header:Layout() -- the name's width in the new font
 end
 
 local function SkinAchievementButton(button)
