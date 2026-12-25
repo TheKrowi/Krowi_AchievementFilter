@@ -455,11 +455,13 @@ options.Scenarios = {
         -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature). Show world map icon
         -- became the world map button's switch, and its second row moved with it (413 / 0a7d7e39 and 315 / 3d4b0121 before;
         -- docs/work/2026-12-25-world-map-button-feature). The achievement calendar's switch, its rows moved under it from
-        -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature)
-        Recorded = "options=414 hash=18c2ac6d",
-        Target = "options=414 hash=18c2ac6d",
-        RecordedClassic = "options=316 hash=97696795",
-        TargetClassic = "options=316 hash=97696795"},
+        -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature). Track
+        -- achievement browsing history became the browsing history's switch (414 / 18c2ac6d and 316 / 97696795 before;
+        -- docs/work/2026-12-25-browsing-history-feature)
+        Recorded = "options=414 hash=49268640",
+        Target = "options=414 hash=49268640",
+        RecordedClassic = "options=316 hash=6991dba8",
+        TargetClassic = "options=316 hash=6991dba8"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -660,10 +662,10 @@ options.Scenarios = {
     {Name = "overview-cards",
         Observe = OverviewLine,
         -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
-        Recorded = "links=0 cards=26 rows=10 pictures=15 icons=11 lines=26", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=26 rows=10 pictures=14 icons=12 lines=26",
-        Target = "links=0 cards=26 rows=10 pictures=15 icons=11 lines=26",
-        TargetClassic = "links=0 cards=26 rows=10 pictures=14 icons=12 lines=26"},
+        Recorded = "links=0 cards=27 rows=10 pictures=15 icons=12 lines=27", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=27 rows=10 pictures=14 icons=13 lines=27",
+        Target = "links=0 cards=27 rows=10 pictures=15 icons=12 lines=27",
+        TargetClassic = "links=0 cards=27 rows=10 pictures=14 icons=13 lines=27"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back
@@ -671,8 +673,8 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=10 switch-first=10 greyed-when-off=8",
-        Target = "sections=10 switch-first=10 greyed-when-off=8"},
+        Recorded = "sections=11 switch-first=11 greyed-when-off=8",
+        Target = "sections=11 switch-first=11 greyed-when-off=8"},
     {Name = "follows-the-menu",
         Observe = FollowsTheMenuLine,
         Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",

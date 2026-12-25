@@ -2,8 +2,6 @@ local _, addon = ...
 
 -- [[ Binding names ]] --
 BINDING_HEADER_KrowiAF = addon.Metadata.Title
-BINDING_NAME_KrowiAF_BROWSER_HISTORY_PREV = addon.L["Go back one achievement"]
-BINDING_NAME_KrowiAF_BROWSER_HISTORY_NEXT = addon.L["Go forward one achievement"]
 
 -- [[ Faction data ]] --
 addon.Faction = {}
@@ -45,7 +43,6 @@ local function LoadKrowi_AchievementFilter()
     addon.Options.db = { profile = { Minimap = addon.Settings.GetObject("minimap.icon"), ShowMinimapIcon = addon.Settings.Get("minimap.showIcon") } }
     addon.Icon:Load()
     addon.Options.db = nil
-    addon.BrowsingHistory:Load()
 
     -- addon.TooltipData.Load(); -- Temporarily disabled (Issue #300 taint diagnostic build): the 99.4 securecall fix here was confirmed insufficient by a later user report; disabling entirely to confirm/deny this is the taint source before attempting another fix
 

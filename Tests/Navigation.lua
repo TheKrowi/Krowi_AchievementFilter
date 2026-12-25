@@ -4,9 +4,9 @@ local navigation = addon.Tests.Navigation
 
 -- Which navigation buttons the achievement window's header shows on each tab (issue #325). A scenario
 -- selects tabs in order, the way the addon's own key bindings do (KrowiAF_ToggleAchievementFrame with
--- forceOpen), optionally toggles Track Achievement Browser History off and on again, and records which
+-- forceOpen), optionally toggles the Browsing History switch off and on again, and records which
 -- navigation is visible: Back is Blizzard's HeaderDetails.Back (Retail 12.1 and later only), Arrows the
--- addon's browsing-history buttons (Gui/BrowsingHistory/BrowsingHistory.lua). Recorded is the behaviour of
+-- addon's browsing-history buttons (Features/BrowsingHistory/Buttons.lua). Recorded is the behaviour of
 -- the current code, verified in game; a scenario passes when the code still behaves that way. Target is
 -- the desired behaviour; scenarios whose Recorded differs from Target are open defects, counted separately.
 -- The same scenarios run in game (/kaftest navigation) against the real frames and headlessly
@@ -434,7 +434,7 @@ local gameEnv = {}
 navigation.GameEnv = gameEnv
 local observations = {}
 
-local optionPath = "Layout.args.Header.args.BrowserHistory.args.Track" -- Options/Layout.lua, BrowserHistoryTrackSet
+local optionPath = "Features.args.BrowsingHistory.args.Enabled" -- the feature's switch (Features.lua)
 
 local function Arrows()
     return KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
@@ -453,10 +453,10 @@ function gameEnv.Setup()
         AchievementFrame_LoadUI()
     end
     if not Arrows() then
-        return false, "the browsing history buttons do not exist (Track Achievement Browser History was off at login)"
+        return false, "the browsing history buttons do not exist (Browsing History was off at login)"
     end
     if not addon.Settings.Get("window.trackBrowsingHistory") then
-        return false, "Track Achievement Browser History is off"
+        return false, "Browsing History is off"
     end
     if not addon.InjectOptions:GetTable(optionPath) then
         return false, "layout option " .. optionPath .. " is not injected"
@@ -542,7 +542,7 @@ end
 -- The first id from 1 up that neither the game nor the addon knows, in a record on the category of achievement 6, which
 -- every client registers (any category would do, but not every one has a name on every client); the record and the
 -- history's index are put back and the tooltip hidden before returning. The history lives for the session only
--- (BrowsingHistory.lua), so nothing is saved.
+-- (Features/BrowsingHistory/Records.lua), so nothing is saved.
 function gameEnv.HistoryTooltipLine()
     local id
     for candidate = 1, 100000 do

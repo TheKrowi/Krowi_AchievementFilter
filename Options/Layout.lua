@@ -364,19 +364,6 @@ local function CenterHeaderSet(_, value)
     addon.Gui.AchievementFrameHeader:AnchorHeader()
 end
 
-OnChange(function()
-    local prevButton, nextButton = KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
-    if not prevButton or not nextButton then
-        return
-    end
-    prevButton:Hide()
-    nextButton:Hide()
-    if addon.Settings.Get("window.trackBrowsingHistory") then
-        prevButton:Show()
-        nextButton:Show()
-    end
-end, "window.trackBrowsingHistory")
-
 -- A scroll speed onto its list's scroll box and bar; frameOf() gives the list, or nil while it does not exist
 local function OnWheelChange(key, frameOf)
     OnChange(function()
@@ -588,17 +575,6 @@ local headerOptions = {
                     desc = (""):KAF_AddDefaultValueText("window.pointsFormat", achievementPointsDisplays),
                     values = achievementPointsDisplays,
                     set = function (_, value) addon.Settings.Set("window.pointsFormat", value); end
-                })
-            }
-        },
-        BrowserHistory = {
-            order = OrderPP(), type = "group", inline = true,
-            name = addon.L["Achievement browsing history"],
-            args = {
-                Track = addon.Settings.Row("window.trackBrowsingHistory", {
-                    order = OrderPP(), type = "toggle", width = AdjustedWidth(1.45),
-                    name = addon.L["Track achievement browsing history"],
-                    desc = addon.L["Track achievement browsing history Desc"]:KAF_AddDefaultValueText("window.trackBrowsingHistory"),
                 })
             }
         },

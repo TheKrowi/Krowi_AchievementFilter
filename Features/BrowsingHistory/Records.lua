@@ -1,14 +1,10 @@
 local _, addon = ...
-addon.BrowsingHistory = {}
 local browsingHistory = addon.BrowsingHistory
 
 -- The history lives for one session only: category ids are generated at load time and shift between
 -- releases, so a record from an earlier session would resolve to the wrong category
 local records = {}
-
-function browsingHistory:Load()
-    self.Index = #records
-end
+browsingHistory.Index = 0
 
 local lastAddedRecord, lock
 function browsingHistory:Add(category, achievement)

@@ -12,5 +12,4 @@
     <Include file="WindowFrames\FilesClassic.xml"/>
     <Include file="TextFrame\Files.xml"/>
     <Include file="MapVerifier\MapVerifier.xml"/>
-    <Include file="BrowsingHistory\BrowsingHistory.xml"/>
 </Ui>

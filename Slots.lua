@@ -201,6 +201,34 @@ function slots.HeaderButtons.Make(entry, header)
     return ProtectedCall(entry.Make, header)
 end
 
+-- What a feature makes on the achievement window outside the row (docs/work/2026-12-25-browsing-history-feature), each
+-- entry by Order: Make() makes it when the window loads, after the row of header buttons, and may return a frame, hidden,
+-- that the window shows on the addon's own tabs and hides on Blizzard's (Gui/Gui.lua)
+slots.TabFrames = {Entries = {}}
+
+function slots.TabFrames.Add(entry)
+    return Add(slots.TabFrames.Entries, entry)
+end
+
+function slots.TabFrames.Make(entry)
+    return ProtectedCall(entry.Make)
+end
+
+-- An achievement selected or let go in the list of one of the addon's tabs
+-- (Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua), each entry by Order: OnSelected(tab), whose
+-- SelectedCategory and SelectedAchievement are set by then, the achievement nil when none is selected
+slots.SelectionWatchers = {Entries = {}}
+
+function slots.SelectionWatchers.Add(entry)
+    return Add(slots.SelectionWatchers.Entries, entry)
+end
+
+function slots.SelectionWatchers.Selected(tab)
+    for _, entry in ipairs(slots.SelectionWatchers.Entries) do
+        ProtectedCall(entry.OnSelected, tab)
+    end
+end
+
 -- The windows that move with Make windows movable besides the achievement window (Gui/MovableFrames.lua), each entry by
 -- Order: GetFrame() returns the frame, nil while it is not made; Position is its key among the remembered positions
 slots.MovableFrames = {Entries = {}}

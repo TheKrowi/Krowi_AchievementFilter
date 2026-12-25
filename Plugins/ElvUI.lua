@@ -440,13 +440,6 @@ local function SkinHeader()
 
     KrowiAF_AchievementFrameHeaderButton:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder)
     KrowiAF_AchievementFrameHeaderButton:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder)
-
-    skins:HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton)
-    skins:HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton)
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:SetPoint("LEFT", KrowiAF_AchievementFrameFilterButton, "RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:SetPoint("LEFT", KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "RIGHT")
 end
 
 -- [[ Some Default Blizzard Stuff ]]

@@ -658,18 +658,7 @@ local function SkinSearchResultsFrame()
     end
 end
 
--- [[ Header ]]
--- EllesmereUI's own window pack skins AchievementFrame.Header: art, fonts and plate.
-local function SkinHeader()
-    if not skin then
-        return
-    end
-
-    skin.PageButton(KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "<")
-    skin.PageButton(KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton, ">")
-end
-
--- [[ Some Blizzard-owned layout fixes (EllesmereUI already skins AchievementFrame itself) ]]
+-- [[ Some Blizzard-owned layout fixes (EllesmereUI already skins AchievementFrame itself, its header included) ]]
 local function ReskinBlizzard()
     if not AchievementFrameCategories then
         return
@@ -748,7 +737,6 @@ local function ApplyVisuals()
         SkinSearchPreviewFrame()
         SkinSearchResultsFrame()
     end
-    SkinHeader()
     ReskinBlizzard()
     SkinFloatingAchievementTooltip()
     for _, part in ipairs(parts) do
