@@ -6,9 +6,9 @@ Status: signed (agent, 2026-12-25)
 The repo lint runs when Claude ends a turn. In a session that started in the folder above this repo and then moved into one of its worktrees, it never ran: every turn gave an error that does not stop the turn, so findings went unseen.
 
 ## Done when
-1. The command in `.claude/settings.json`, with `$CLAUDE_PROJECT_DIR` on the folder above the repo (cloned as `Krowi_AchievementFilter`) and the session in a worktree, runs the hook, lints that worktree and hands its errors back. A session that is in no checkout of this repo at that moment is left alone: the main checkout's state is not its own. Evidence: the exact command run in Git Bash on a scratch copy of the layout, before and after.
+1. The kit's Stop hook, with `$CLAUDE_PROJECT_DIR` on the folder above the repo (cloned as `Krowi_AchievementFilter`) and the session in a worktree, runs the hook, lints that worktree and hands its errors back. A session that is in no checkout of this repo at that moment is left alone: the main checkout's state is not its own. Evidence: a real session that moved, and the kit's `tests\Test-MovedSession.ps1`.
 2. Sessions that start in the main checkout or in a worktree lint the checkout they work in, as before. Evidence: the same run.
-3. From any other start folder the hook still fails with a visible error and lets the turn end, as before. Evidence: the same run.
+3. From a start folder outside this repo its own command does nothing; from a folder inside it, it lints. Evidence: the same run.
 4. After the merge: a turn in such a session, started after it and in a worktree that has `main`, ends without the "is not recognized" error. Evidence: that session's log.
 
 ## Root cause
@@ -16,7 +16,7 @@ The repo lint runs when Claude ends a turn. In a session that started in the fol
 
 ## Decisions
 None for Krowi. Decided by the session:
-- **The command looks in the start folder first, then in `Krowi_AchievementFilter/` below it.** No absolute path, so it works wherever the repo is cloned under its own name.
+- **The kit runs the hook for a session that started outside this repo; the command here runs only in a session that started in this repo** (changed later on 2026-12-25). At first the command also looked in `Krowi_AchievementFilter/` below the start folder, but Claude Code takes a repo's hooks into such a session only once it is picked up again, so right after a move nothing ran. With both, the lint would run twice. Without the kit such a session has no end-of-turn check.
 - **In the folder-above case the hook from the main checkout runs,** and lints the checkout in the hook's `cwd`; the script already did that.
 
 Brief check: 2026-12-25, Sonnet, 26 cases, 3 conflicts, 4 gaps: settled in Done when 1 and 4 and the second decision (reference/brief-tester.md)
