@@ -12,6 +12,12 @@ Brief: [brief.md](brief.md). Status: draft
 2. Pictures in the game, flaws fixed, then Krowi's pick.
 3. The looks not picked go, reviews, the affected suites, the merge.
 
+## Second round
+- `AchievementsFrameHeaderMixin.lua`: one table with everything a look sets, since the list reuses its header frames; the header's height, whether there is a header, and the names for the row and the tooltip.
+- `AchievementsFrameMixin.lua`: asks the header's height per row of the list. `Gui/AchievementTooltip/MergedCategory.lua` (new): the name in the tooltip, without a text of its own to translate.
+- `Tests/CategoryHeaders.lua`: `many`, `tip` and `check`.
+- In every look the achievements stay sorted within their group, also where nothing separates the groups.
+
 ## Risks
 - **The list gives a row its width after the row is filled:** the header lays itself out again when its size changes.
 - **A skin that strips every texture** would take the lines too, so the skins hide the art through the header.

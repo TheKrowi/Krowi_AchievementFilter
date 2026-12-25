@@ -10,6 +10,7 @@ local function CreateScrollView(self)
 	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
 	local function UpdateButton(button, achievement)
 		button:Update(achievement)
+		addon.Gui.AchievementsFrameHeader.UpdateRow(button, achievement)
 	end
 	local function UpdateHeader(header, element)
 		header:Update(element.HeaderText)
@@ -22,10 +23,9 @@ local function CreateScrollView(self)
 			factory(template, UpdateButton)
 		end
 	end)
-	local headerHeight = self.ScrollView:GetTemplateExtent(headerTemplate)
 	self.ScrollView:SetElementExtentCalculator(function(_, achievement) -- This fires before setting the elements
 		if achievement.HeaderText then
-			return headerHeight
+			return addon.Gui.AchievementsFrameHeader.GetHeight()
 		end
 		local selectedTab = addon.Gui.SelectedTab
 		local base = self.DummyFrame.CollapsedHeight
@@ -197,13 +197,18 @@ end
 -- The category's own achievements, then each category merged into it under a header with its name, all sorted within
 -- their group. The merged ones meet the filters as the category's own do, as its counts take them (Objects/Category.lua)
 local function GetListElements(category)
+	local header = addon.Gui.AchievementsFrameHeader
+	header.ClearNames()
 	local elements = GetFilteredAchievements(category.Achievements, category.IgnoreFilters)
 	for _, merged in next, category.MergedCategories or {} do
 		local achievements = GetFilteredAchievements(merged.Achievements, category.IgnoreFilters)
 		if #achievements > 0 then
-			tinsert(elements, {HeaderText = merged.Name})
+			if header.IsShownAfter(#elements) then
+				tinsert(elements, {HeaderText = merged.Name})
+			end
 			for _, achievement in ipairs(achievements) do
 				tinsert(elements, achievement)
+				header.SetName(achievement, merged.Name)
 			end
 		end
 	end

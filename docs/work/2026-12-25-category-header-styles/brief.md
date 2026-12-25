@@ -11,6 +11,13 @@ The headers that Merge Small Categories puts in the achievement list (docs/work/
 3. Grouping, sorting, the mouse wheel and that a header can't be clicked stay as they are. Evidence: the `merged` suite's unchanged scenarios.
 4. With ElvUI, GW2_UI and EllesmereUI the headers give no error and can be read. Evidence: a picture of each look with each skin.
 
+## Second round
+Krowi picked none of the three (2026-12-25): "i feel like there is a lot of visual stimulation still here, i don;t know how i feel about any of them. keep the work. explore more options". The three stay on the branch, and four calmer looks join them, switched with the same test command:
+- **Quiet**: only the name, small and dim, with more space above it than below, left or center.
+- **Gap**: only a space above each group; the name is in the achievement's tooltip.
+- **Row**: no header and no space; the name stands small and dim on the achievement's own row.
+- **Tooltip**: no header and no space; the name is in the tooltip only.
+
 ## Decisions
 - **For Krowi: which look ships, and whether players may choose it.** Until then the look is switched with `/kafheaders`, a test command that needs debug mode, and lasts until a reload.
 - Decided by the session: the row stays 24 high in every look, as Blizzard's; the look's own height leaves the space around it.
