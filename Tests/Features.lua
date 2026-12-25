@@ -26,9 +26,10 @@ local features = addon.Tests.Features
 -- with Open recorded instead of opening a window
 -- Made: whether any of its unnamed frames exists; AfterAchievementUI: it runs once Blizzard's achievement window has
 -- loaded (Features.lua, AfterAchievementUI); DataManagerTab: it adds a tab to the Data Manager (Slots.lua, DataManagerTabs)
--- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, at that place (its Order); Objectives: a stand-in achievement
+-- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, and its place there (Order); Objectives: a stand-in achievement
 -- it adds its own objectives lines for (Slots.lua, TooltipObjectives); Processed: how many entries its data files hold and
--- how many achievements the login load gave them to (Features.lua, AddDataKind)
+-- how many achievements the login load gave them to (Features.lua, AddDataKind); DataRetailOnly: only Retail has data files
+-- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
@@ -52,7 +53,7 @@ features.Known = {
     {Name = "ObtainabilityReport", Switch = "obtainabilityReport.enabled", Help = "obtainability", MenuEntry = true,
         Opens = function() return addon.Gui.ObtainabilityReport end},
     -- docs/work/2026-12-25-transmog-feature: a switch new in 108.2, with no old path; the menu suite presses its entry
-    {Name = "TransmogSets", Switch = "transmogSets.enabled", Help = "transmogsets", OwnMenuEntry = true, Objectives = {TransmogSetIds = {}},
+    {Name = "TransmogSets", Switch = "transmogSets.enabled", Help = "transmogsets", OwnMenuEntry = 60, Objectives = {TransmogSetIds = {}}, DataRetailOnly = true,
         Processed = function()
             local entries, processed = 0, 0
             for _, group in next, KrowiAF.TransmogSetData do
@@ -62,12 +63,25 @@ features.Known = {
                 processed = processed + (achievement.TransmogSetIds and 1 or 0)
             end
             return entries, processed
+        end},
+    -- docs/work/2026-12-25-pet-battle-links: a switch new in 108.2, with no old path
+    {Name = "PetBattleLinks", Switch = "petBattleLinks.enabled", Help = "petbattlelinks", OwnMenuEntry = 70,
+        MenuLinks = function() return addon.Data.PetBattleLinkData end,
+        Processed = function()
+            local entries, processed = 0, 0
+            for _, group in next, KrowiAF.PetBattleLinkData do
+                entries = entries + #group
+            end
+            for id in next, addon.Data.PetBattleLinkData do
+                processed = processed + (type(id) == "number" and 1 or 0) -- the data files' shared addresses have a name
+            end
+            return entries, processed
         end}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
 -- which makes no line for a feature without it (Switch: the checks of a switch, its default, its slot entries and its
--- help's off line, none for a feature that is always on); RetailOnly: only Retail has the data it reads
+-- help's off line, none for a feature that is always on); ReadsData: not for a feature with DataRetailOnly on Classic
 features.Scenarios = {
     {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
@@ -83,10 +97,12 @@ features.Scenarios = {
     -- its entry in the achievement menu, its modifier click on a row and its step after the data load, only while started
     -- the entry's button and the modifier click are pressed, Open recorded (WithOpenRecorded)
     {Check = "menuentry", When = "MenuEntry", Recorded = {off = "no entry", on = "entry opens"}, Target = {off = "no entry", on = "entry opens"}},
-    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry at 60"}, Target = {off = "no entry", on = "entry at 60"}},
+    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry in place"}, Target = {off = "no entry", on = "entry in place"}},
+    -- the menu entry of every achievement with links: the site's page on the entry, one line under it per part
+    {Check = "menulinks", When = "MenuLinks", Recorded = {off = "no links", on = "every link"}, Target = {off = "no links", on = "every link"}},
     -- its own lines in the achievement tooltip, and its data given to the achievements by the login load, only while started
     {Check = "objectives", When = "Objectives", Recorded = {off = "criteria", on = "own lines"}, Target = {off = "criteria", on = "own lines"}},
-    {Check = "processed", When = "Processed", RetailOnly = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
+    {Check = "processed", When = "Processed", ReadsData = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
     {Check = "modifier", When = "Modifier", Recorded = {off = "no modifier", on = "modifier opens"}, Target = {off = "no modifier", on = "modifier opens"}},
     {Check = "afterload", When = "AfterDataLoad", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     -- its frames without a global name, its step once the achievement window loaded and its Data Manager tab, only while
@@ -209,10 +225,95 @@ end
 function observe.ownmenuentry(feature)
     for _, entry in ipairs(addon.Slots.AchievementMenu.Entries) do
         if entry.Owner == feature.Name then
-            return "entry at " .. entry.Order
+            return entry.Order == feature.OwnMenuEntry and "entry in place" or "entry at " .. entry.Order
         end
     end
     return "no entry"
+end
+
+-- A builder that keeps the lines instead of making menus, so the entry's own code runs and nothing shows
+local linesBuilder = {}
+function linesBuilder:CreateSubmenuButton(_, text, func)
+    return {Text = text, Func = func, Lines = {}}
+end
+function linesBuilder:CreateButtonAndAdd(menu, text, func)
+    tinsert(menu.Lines, {Text = text, Func = func})
+end
+function linesBuilder:AddChildMenu(menu, submenu)
+    tinsert(menu.Lines, submenu)
+end
+
+-- The page a line opens, with Krowi_PopupDialog_2's ShowExternalLink swapped for the click, so no popup shows
+local function ClickedLink(line)
+    local popup, link = LibStub("Krowi_PopupDialog_2"), nil
+    local show = popup.ShowExternalLink
+    popup.ShowExternalLink = function(url) link = url end
+    local ok, problem = pcall(line.Func)
+    popup.ShowExternalLink = show
+    if not ok then
+        error(problem, 0)
+    end
+    return link
+end
+
+-- Whether a line and the ones under it differ from the links they were made of: the page each opens, a text on each, and
+-- a part that is an achievement of its own with that one's parts
+local function DiffersFrom(line, links, allLinks)
+    if links.Link and ClickedLink(line) ~= links.Link or #line.Lines ~= #links.Criteria then
+        return true
+    end
+    for i, part in ipairs(links.Criteria) do
+        local partLine, children = line.Lines[i], part.Children or {}
+        if not partLine.Text or partLine.Text == "" then
+            return true
+        end
+        if type(part.Link) == "number" then
+            if DiffersFrom(partLine, allLinks[part.Link], allLinks) then
+                return true
+            end
+        elseif ClickedLink(partLine) ~= part.Link or #partLine.Lines ~= #children then
+            return true
+        else
+            for j, child in ipairs(children) do
+                if partLine.Lines[j].Text ~= child.Text or ClickedLink(partLine.Lines[j]) ~= child.Link then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- An achievement whose entry raises counts as wrong, so the run names it instead of skipping the check
+function observe.menulinks(feature)
+    local entry
+    for _, candidate in ipairs(addon.Slots.AchievementMenu.Entries) do
+        if candidate.Owner == feature.Name then
+            entry = candidate
+        end
+    end
+    local seen, wrong = 0, {}
+    for id, links in next, feature.MenuLinks() do
+        local achievement = type(id) == "number" and addon.Data.Achievements[id]
+        if achievement then
+            seen = seen + 1
+            local ok, right = pcall(function()
+                local root = {Lines = {}}
+                if entry and entry:CheckAdd(achievement) then
+                    entry:Add(root, achievement, linesBuilder)
+                end
+                return #root.Lines == 1 and not DiffersFrom(root.Lines[1], links, feature.MenuLinks())
+            end)
+            if not ok or not right then
+                tinsert(wrong, id)
+            end
+        end
+    end
+    if seen == 0 then
+        return "no links"
+    end
+    sort(wrong)
+    return #wrong == 0 and "every link" or "wrong on " .. table.concat(wrong, ",")
 end
 
 function observe.objectives(feature)
@@ -395,7 +496,7 @@ function features.Run(env, observations)
         if state then
             tinsert(observations, ("%s is %s"):format(feature.Name, state))
             for _, scenario in ipairs(features.Scenarios) do
-                if (not scenario.When or feature[scenario.When]) and (not scenario.RetailOnly or addon.Util.IsMainline) then
+                if (not scenario.When or feature[scenario.When]) and (not scenario.ReadsData or not feature.DataRetailOnly or addon.Util.IsMainline) then
                     tinsert(results, RunCheck(env, feature, scenario, state))
                 end
             end

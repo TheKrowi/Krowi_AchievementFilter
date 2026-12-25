@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Pet Battle Links"] = "Links de batalhas de mascotes"
+L["Card Pet Battle Links"] = "Links para os guias de batalhas de mascotes de uma conquista."
+L["Help Pet Battle Links Intro"] = "Algumas conquistas de batalhas de mascotes têm guias em wow-petguide.com. O menu do clique direito delas traz links para esses guias."
+L["Help Pet Battle Links Menu"] = "Mostra o link para copiar. Os itens abaixo dele levam ao guia de cada parte da conquista."
 L["Card Transmog Sets"] = "Os conjuntos de transmogrificação que uma conquista pede."
 L["Help Transmog Sets Intro"] = "Algumas conquistas pedem um conjunto de transmogrificação. A dica e o menu do clique direito delas mostram os conjuntos que seu personagem pode usar."
 L["Help Transmog Sets Retail Only"] = "Só o Retail tem essas conquistas."

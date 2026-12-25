@@ -1,15 +1,14 @@
 local _, addon = ...
 
 -- Xu-Fu's Pet Guides in the achievement's right-click menu, an entry of the core's menu slot (Slots.lua,
--- AchievementMenu), added when this file loads; it moves into Pet battle links' Start once that feature is split
--- (docs/work/2026-11-09-right-click-menu)
+-- AchievementMenu)
 local section = {Order = 70} -- after Transmog Sets, before More
-addon.Slots.AchievementMenu.Add(section)
+addon.PetBattleLinks.MenuEntry = section
 
 local popupDialog = LibStub("Krowi_PopupDialog_2")
 
 function section:CheckAdd(achievement)
-    return addon.Data.PetBattleLinkData and addon.Data.PetBattleLinkData[achievement.Id]
+    return addon.Data.PetBattleLinkData[achievement.Id]
 end
 
 local function GetCriteriumText(achievement, criterium)

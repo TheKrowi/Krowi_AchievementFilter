@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 ## 108.2
 ### Added
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu
+- Pet Battle Links switch in the options, on by default, to turn off Xu-Fu's Pet Guides in the right-click menu
 - Transmog sets for Quel'Dressed, Fang Fatale, Galactic Gala, Venomous Vestments and Storming the Runway, in the achievement tooltip and the right-click menu's Transmog Sets
 - Transmog sets for Never Bothered, Anyway
 - Heroic warfront sets for Tall, Dark, and Sinister, Trading Post sets for Can I Get A Helya, Timewalking sets for More Like Win-dictive and the Timerunning set for Sha of Fabulous

@@ -3823,10 +3823,11 @@ suites.features = function(c)
         if f then f:close() end
         return f ~= nil
     end
-    -- "off" and "on" set every switch alike; the last two turn off one feature of a pair that shares the achievement menu,
-    -- and check that pair only (docs/work/2026-12-25-transmog-feature)
-    local pair = { RightClickMenu = true, TransmogSets = true }
-    for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" } }) do
+    -- "off" and "on" set every switch alike; the others turn off one of the features that share the achievement menu, and
+    -- check those only (docs/work/2026-12-25-transmog-feature, docs/work/2026-12-25-pet-battle-links)
+    local sharesMenu = { RightClickMenu = true, TransmogSets = true, PetBattleLinks = true }
+    for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" },
+        { State = "on", Without = "PetBattleLinks" } }) do
         local state = boot.State
         local function IsOn(feature) return state == "on" and feature.Name ~= boot.Without end
         -- The known features come from the suite file itself, read once outside the boot for their switch paths
@@ -3883,7 +3884,7 @@ suites.features = function(c)
             HasFeatureFiles = HasFeatureFiles,
             -- a feature without a switch is on in both boots: checked once, in the boot with the switches on
             State = function(feature)
-                if boot.Without then return pair[feature.Name] and (IsOn(feature) and "on" or "off") or nil end
+                if boot.Without then return sharesMenu[feature.Name] and (IsOn(feature) and "on" or "off") or nil end
                 return (feature.Switch or state == "on") and state or nil
             end
         }
@@ -4422,12 +4423,15 @@ local loaderScenarios = {
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
-    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none",
-        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none"},
+    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,Guide,Zone,TransmogSet,PetBattleLink wrong=none",
+        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,Guide,Zone,TransmogSet,PetBattleLink wrong=none"},
     -- a feature's kind (docs/work/2026-12-25-transmog-feature, Features.AddDataKind) beside a core kind, the feature
     -- started or not: the groups queued, and the achievements of the real load with their transmog sets while it is off
     {Name = "kind-of-a-feature", Recorded = "started=Achievement,TransmogSet not started=Achievement with sets=0",
         Target = "started=Achievement,TransmogSet not started=Achievement with sets=0"},
+    -- another addon's calls of the pet battle links' three functions (docs/work/2026-12-25-pet-battle-links), the feature
+    -- started or not: the parts achievement 6 has a link for, and whether a call raised
+    {Name = "links-from-a-plugin", Recorded = "started=2 raised=no not started=none raised=no", Target = "started=2 raised=no not started=none raised=no"},
     -- c refers to a and b, b to a, described as c, d, b, a
     {Name = "kinds-order", Recorded = "a,b,c,d", Target = "a,b,c,d"},
     {Name = "kinds-bad-reference", Recorded = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice",
@@ -4690,6 +4694,20 @@ suites.loader = function(c)
             local on = Load(true)
             local off, withSets = Load(false)
             return ("started=%s not started=%s with sets=%d"):format(on, off, withSets)
+        end,
+        ["links-from-a-plugin"] = function()
+            local function Call(started)
+                local ctx = DataLoad(function(_, addon) addon.Features.IsStarted = function() return started end end)
+                local KrowiAF = ctx:KrowiAF()
+                local ok = pcall(function()
+                    KrowiAF.AddPetBattleLinkData(6, "a", { { 1, "b" } })
+                    KrowiAF.AddPetBattleLinkDatum(6, 2, "c")
+                    KrowiAF.AddCriteriumChildren(6, 1, { { "d", "Child" } })
+                end)
+                local links = ctx.addon.Data.PetBattleLinkData[6]
+                return ("%s raised=%s"):format(links and #links.Criteria or "none", ok and "no" or "yes")
+            end
+            return ("started=%s not started=%s"):format(Call(true), Call(false))
         end,
         ["kinds-order"] = function()
             local client = BuildClient(c.client)
@@ -5007,19 +5025,20 @@ local settingsScenarios = {
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
-    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
-    -- (docs/work/2026-12-06-transmog-sets-taint) and one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
-    {Name = "rows-round-trip", Recorded = "options=354 back=354 differ=0", Target = "options=354 back=354 differ=0",
-        RecordedClassic = "options=256 back=256 differ=0", TargetClassic = "options=256 back=256 differ=0"},
+    -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
+    -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
+    {Name = "rows-round-trip", Recorded = "options=355 back=355 differ=0", Target = "options=355 back=355 differ=0",
+        RecordedClassic = "options=257 back=257 differ=0", TargetClassic = "options=257 back=257 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go

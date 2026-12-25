@@ -54,7 +54,6 @@ dataLoader.Kinds = {
     {Name = "CategoryData", Title = "Category Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", GetGroups = GetCategoryGroups},
     {Name = "EventData", Title = "Event Data", Owner = "Core", RefersTo = {"CategoryData"}, Needed = "Login", AddEntry = "AddEventData"},
     {Name = "TooltipData", Title = "Additional Tooltip Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTooltipData"},
-    {Name = "PetBattleLinkData", Title = "Pet Battle Link Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddPetBattleLinkData"},
     {Name = "GuideData", Title = "Guide Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
     {Name = "ZoneData", Title = "Zone Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
 }

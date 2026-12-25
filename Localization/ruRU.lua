@@ -6,6 +6,10 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Pet Battle Links"] = "Ссылки для битв питомцев"
+L["Card Pet Battle Links"] = "Ссылки на гайды по битвам питомцев для достижения."
+L["Help Pet Battle Links Intro"] = "Для некоторых достижений за битвы питомцев есть гайды на wow-petguide.com. Их меню по правому щелчку содержит ссылки на эти гайды."
+L["Help Pet Battle Links Menu"] = "Показывает ссылку, которую можно скопировать. Пункты под ней ведут к гайду по каждой части достижения."
 L["Card Transmog Sets"] = "Наборы трансмога, которые требует достижение."
 L["Help Transmog Sets Intro"] = "Некоторые достижения требуют набор трансмога. Их подсказка и меню по правому щелчку показывают наборы, которые может использовать ваш персонаж."
 L["Help Transmog Sets Retail Only"] = "Такие достижения есть только в Retail."

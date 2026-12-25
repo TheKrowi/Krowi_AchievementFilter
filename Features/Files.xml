@@ -3,6 +3,7 @@
     <Include file="RewardPreview\Files.xml" />
     <Include file="RightClickMenu\Files.xml" />
     <Include file="TransmogSets\Files.xml" />
+    <Include file="PetBattleLinks\Files.xml" />
     <Include file="ObtainabilityReport\Files.xml" />
     <Include file="PopOut\Files.xml" />
     <Include file="EventReminders\Files.xml" />
