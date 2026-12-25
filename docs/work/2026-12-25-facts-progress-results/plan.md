@@ -145,7 +145,7 @@ Before and after each step, from the old and the new build:
 | open the window, everything to count | 10,402 rows, 103 ms Retail; 2,150 rows, 34 ms Mists |
 | open the window, nothing changed | 0 rows, 34 ms Retail; 0 rows, 19 ms Mists |
 | switch to another tab, nothing changed | 0 rows, 39 ms Retail; 0 rows, 21 ms Mists |
-| fold a category open | 0 rows, 2.7 ms Retail; FOLDMISTS |
+| fold a category open | 0 rows, 2.7 ms Retail; 0 rows, 1.4 ms Mists |
 | a filter click | 10,402 rows, 73 ms Retail; 2,150 rows, 24 ms Mists |
 | exclude or watch one achievement | 10,403 rows, 74 ms Retail; 2,150 rows, 20 ms Mists |
 | an earn with the window open, all refreshes together | 3,475 rows, 21 ms Retail; 210 rows, 7 ms Mists |
@@ -183,3 +183,4 @@ None. The steps are work items of their own.
 | Step 0: "fold a category open" timed closing it | step 0, measured again | A measure asserts its effect |
 | Step 0: `-only` skipped the change itself and reported nothing stale; `-compare` passed two builds with the same error | step 0 | A filter may choose what is written, never what runs |
 | Step 0: a run went on when combat started | step 0 | A suite over many frames checks combat in each |
+| Step 0: `earned` left an empty table of excluded achievements in the saved data (seen on Mists by comparing the files) | step 0, `Tests/Earned.lua` | Compare the saved files after an in-game run, not only the run's own check |

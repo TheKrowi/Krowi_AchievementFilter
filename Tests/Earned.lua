@@ -491,6 +491,7 @@ steps["exclude-during-data-load"] = function(_, notes)
     local said = ChoiceDuringDataLoad(notes, "exclude-during-data-load", "Excluded", addon.ExcludeAchievement, achievement)
     local saved = achievement.IsExcluded
     achievement:Include() -- the saved choice back as it was
+    addon.SavedVariables.SavedData.ClearExcluded(true) -- only the empty table, as addon.IncludeAchievement does
     if not said then
         return "error"
     end
