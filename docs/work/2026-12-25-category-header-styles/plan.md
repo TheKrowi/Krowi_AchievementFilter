@@ -29,6 +29,7 @@ Brief: [brief.md](brief.md). Status: draft
 - Mists and the affected suites follow the pick.
 
 ## Open until the pick
+- `main` has moved on (#556): the branch conflicts in the locale files, `Options/Layout.lua`, `Tests/Options.lua`, `run-tests.lua` and the changelog. It is brought up to `main` after the pick, when the other looks and their texts are out.
 - Lines with ElvUI: the gold name is hard to read on the light page ElvUI leaves there. If Lines is picked, `Plugins/ElvUI.lua` has to give it contrast.
 - The branch conflicts with `main` since the pet battle links went in (changelog, option counts): resolved with the trim.
 - The skin addons change the game's own settings (`damageMeterEnabled`, `nameplateShowSelf`, nameplate names and distance). Switch one on for a test only with a way to keep those, such as putting them back in the game before it closes.
