@@ -32,3 +32,9 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Code review: the check that a settings-profile switch leaves the calendar's place alone counted a call nothing makes any more | the settings suite counts the write of the place | none beyond this item |
+| Code review: no test failed when the button stopped following its position settings, when the window stopped making its row of buttons, or when a login filled the first day of the week with the calendar off | `settings` `profile-switch-window` and the new `calendar-login-weekday`, `navigation` | none beyond this item |
+| Code review: the button's two position rows were named unlike the same rows of Event reminders | they share its texts, the old ones are gone from every language | none beyond this item |
+| Code review: `OPTIONS.md`, two documents and a comment named the old places; the text Weekdays had no reader | all five | none beyond this item |
+| Review: an error while the button is made would give a second one in the ElvUI and GW2_UI skins | both skins leave without it | none beyond this item |
+| Taint review | no findings | none beyond this item |

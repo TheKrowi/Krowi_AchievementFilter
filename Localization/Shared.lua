@@ -151,7 +151,6 @@ L["September"] = MONTH_SEPTEMBER
 L["October"] = MONTH_OCTOBER
 L["November"] = MONTH_NOVEMBER
 L["December"] = MONTH_DECEMBER
-L["Weekdays"] = GUILD_AVAILABILITY_WEEKDAYS
 L["Class"] = CLASS
 L["Category"] = CATEGORY
 L["World Map"] = WORLDMAP_BUTTON
