@@ -5,6 +5,9 @@ local _, addon = ...
 -- feature started. The skin itself places the button (Plugins/GW2_UI/GW2_UI.lua, PlaceHeaderButton).
 
 local function SkinCalendarButton()
+    if not KrowiAF_AchievementFrameCalendarButton then -- making it raised
+        return
+    end
     KrowiAF_AchievementFrameCalendarButton:SetText("")
     KrowiAF_AchievementFrameCalendarButton:SetHitRectInsets(0, 0, 0, 0)
     KrowiAF_AchievementFrameCalendarButton:SetSize(32, 32)

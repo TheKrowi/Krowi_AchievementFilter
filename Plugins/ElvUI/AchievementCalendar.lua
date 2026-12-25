@@ -104,10 +104,10 @@ KrowiAF.PluginsApi.Plugins.ElvUI.AddPart({
         end
         doSkin, engine, skins, SkinAchievementsFrameLight = context.DoSkin, context.Engine, context.Skins, context.SkinAchievementsFrameLight
         hooksecurefunc(addon.Gui, "LoadWithBlizzard_AchievementUI", function()
-            if doSkin.Achievements then
+            if doSkin.Achievements and KrowiAF_AchievementFrameCalendarButton then -- nil when making it raised
                 SkinCalendarButton()
             end
-            if doSkin.Calendar then
+            if doSkin.Calendar and KrowiAF_AchievementCalendarFrame then
                 SkinCalendarFrame()
                 SkinCalendarSideFrame()
             end
