@@ -1,5 +1,5 @@
 # Plan: The world map button as a feature that switches off
-Brief: [brief.md](brief.md). Status: in progress
+Brief: [brief.md](brief.md). Status: draft
 
 ## Files that change
 - `Features/WorldMapButton/` (new): `WorldMapButton.lua` (registration, `Start`), `Button.lua`, `ButtonMixin.lua`, `Button.xml` (were `Gui/WorldMapButton/`), `Options.lua`, `Help.lua`, `ShowMe.lua` (the map route from `Options/Window/Help/ShowMe.lua`), `Files.xml`.
