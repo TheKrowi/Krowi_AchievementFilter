@@ -306,7 +306,7 @@ function M.New(ctx)
 
     -- --- the stores keyed by achievement id ---------------------------------------------------------
     -- TooltipData is keyed by object id; regrouped per achievement and sorted by criteria, because the
-    -- order across TooltipData keys is the pairs() order Data.lua schedules them in
+    -- order across TooltipData keys is the pairs() order DataLoader.lua schedules them in
     local tooltips = {}
     for objectId, entries in pairs(type(data.TooltipData) == "table" and data.TooltipData or {}) do
         if type(objectId) == "number" and type(entries) == "table" then

@@ -11,7 +11,7 @@ paths:
 Data work runs under the data skills (`add-achievement-data`, `add-category-data`, `add-zone-data`, `verify-achievement-data`, `migrate-to-shared`, `sync-mapverifier`); they hold the formats and the workflows. Step-by-step guides: `docs/how-to/` (`add-patch-achievements.md`, `add-expansion.md`, `add-event.md`, `update-localization.md`). Every `Obtainable()` form, its boundaries and how it resolves per client: `docs/obtainability.md`. The zone rules' reasons: `docs/zone-decisions.md` (D1 to D15); the per-achievement log: `raw/ZoneDataDecisions.md`.
 
 ## The pipeline
-- Data files declare bare tables and never call processing functions; the loaders (`DataAddons/Loaders/`) and `Data/Data.lua` turn each table into tasks at login (`docs/architecture.md`, Data chunk execution).
+- Data files declare bare tables and never call processing functions; `Data/DataLoader.lua`, which describes each kind of data once, turns each table into tasks at login (`docs/architecture.md`, Data chunk execution).
 - Registering the same id twice hits an `assert`, so each achievement lives in exactly one place: Shared (`DataAddons/Shared/EE_.../`, identical on both clients) or the Retail/Classic file (client-specific entries only). Classic-only patches are never migrated to Shared.
 - A `"Version"` anchor in an `Obtainable()` names the patch **as Retail shipped it**; Classic maps it to its own patch through `DataAddons/Classic/ContentTimeline.lua`, and every anchor must resolve on Retail. Never round an anchor to a nearby patch: register the patch the data refers to.
 - A drop is a data defect until proven intentional: every place in the data API that skips or drops an entry reports it to `addon.Data.LoadDiagnostics` (`Data/LoadDiagnostics.lua`) with one of its `Kind`s instead of returning silently, and the headless pipeline fails on an unreported one. Add the `Report` call with any new drop site.
@@ -19,7 +19,7 @@ Data work runs under the data skills (`add-achievement-data`, `add-category-data
 
 ## Formats
 - All first-party data, achievement and category data alike, is V2: the fluent `Ach()` builder (`Api/AchievementDataBuilder.lua`) on every expansion and both clients, including new patches added to old expansion files, and the category builder (`Api/CategoryDataBuilder.lua`). The V1 positional parser in `Api/CategoryDataApi.lua` remains only for plugins and must not be removed, because it is the documented plugin entry point (`Api/ApiDocumentation.lua`).
-- An achievement patch table is keyed `EE_PP_SS` (expansion, major, minor; Shared files add the suffix `_S`). The patch record is derived from the key by `Data/Data.lua`; do not write it. A data file adds `local _, addon = ...` only if it uses `addon`.
+- An achievement patch table is keyed `EE_PP_SS` (expansion, major, minor; Shared files add the suffix `_S`). The patch record is derived from the key by `Data/DataLoader.lua`; do not write it. A data file adds `local _, addon = ...` only if it uses `addon`.
 - Categories: `:Merge()` is always written out; the only implicit merges are the zone sub-containers and the 13 profession helpers, and `:Named` never merges. `:WithId(n)` ids are the plugin contract (`KrowiAF.NewInjection(971)`) and never change; without one a category draws an auto-allocated id, a parse position that must not be relied on or persisted. `:Key("Name")` gives a category a stable string handle for `KrowiAF.NewInjection`, preferred for anything new that another file must attach to.
 
 ## After a data change

@@ -1,0 +1,3 @@
+local _, addon = ...
+
+addon.DataLoader.PrepareEntries() -- every data file has loaded

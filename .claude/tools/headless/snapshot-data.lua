@@ -86,7 +86,7 @@ local function buildSnapshot(client)
     assert(type(data.Achievements) == "table" and type(data.Maps) == "table", "addon.Data did not initialise for " .. client)
 
     -- --- zone attribution -----------------------------------------------------------------------
-    -- Data.lua schedules the ZoneData groups in pairs() order over KrowiAF.ZoneData, so where two
+    -- DataLoader.lua schedules the ZoneData groups in pairs() order over KrowiAF.ZoneData, so where two
     -- ZoneData keys feed one map (a city in two expansions) the order between their runs is a hash
     -- order, not data. Each run of a list is attributed to the group that appended it, and runs from
     -- different keys are recorded sorted by key; within a key the stored order is kept exactly.
@@ -254,7 +254,7 @@ local function buildSnapshot(client)
     header("Zones", {
         "One line per placement, per uiMapId in stored order; (10) and (25) are the raid-size lists.",
         "Runs from different ZoneData keys on one map are sorted by key: the game's order between them",
-        "is the pairs() order Data.lua schedules the groups in, not data.",
+        "is the pairs() order DataLoader.lua schedules the groups in, not data.",
     })
     emit("== Zones ==")
     local mapIds = sortedKeys(data.Maps)

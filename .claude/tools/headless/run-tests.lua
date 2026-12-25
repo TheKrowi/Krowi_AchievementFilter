@@ -4228,6 +4228,15 @@ local loaderScenarios = {
     {Name = "task-error-first-slice", Recorded = "after=yes ran=a1,a3,b1,c1", Target = "after=yes ran=a1,a3,b1,c1"},
     -- three groups without an error: the order and one finish, unchanged by the fix
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
+    -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
+    -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
+    -- KrowiAF lacks, a registry of data files no kind describes
+    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,TransmogSet,Guide,Zone wrong=none",
+        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,TransmogSet,Guide,Zone wrong=none"},
+    -- c refers to a and b, b to a, described as c, d, b, a
+    {Name = "kinds-order", Recorded = "a,b,c,d", Target = "a,b,c,d"},
+    {Name = "kinds-bad-reference", Recorded = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice",
+        Target = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice"},
     -- the real data load with the PvP tree replaced by an injection whose target key does not exist: which tabs have
     -- categories
     {Name = "category-tree-error", Recorded = "Achievements=yes Expansions=yes Events=yes PvP=no Specials=yes",
@@ -4442,6 +4451,48 @@ suites.loader = function(c)
             local r = Runner(true)
             r.Load({ r.Group("C", r.Task("c1")), r.Group("B", r.Task("b1")), r.Group("A", r.Task("a1"), r.Task("a2")) })
             return ("ran=%s finish=%d escaped=%d handler=%d"):format(table.concat(r.ran, ","), r.finished, r.escaped, #r.handled)
+        end,
+        ["kinds-described"] = function()
+            local ctx = DataLoad(function() end)
+            local KrowiAF, dataLoader = ctx:KrowiAF(), ctx.addon.DataLoader
+            local names, wrong, described = {}, {}, { TabData = true, BuildVersionData = true, SeasonData = true } -- not of the login load's groups
+            for _, kind in ipairs(dataLoader.GetOrder(dataLoader.Kinds)) do
+                names[#names + 1] = kind.Name:gsub("Data$", "")
+                described[kind.Name] = true
+                local owned = kind.Owner == "Core" or io.open(root .. "/Features/" .. tostring(kind.Owner) .. "/Files.xml")
+                if type(owned) == "userdata" then owned:close() end
+                if not (owned and kind.Title and kind.Needed == "Login" and type(kind.RefersTo) == "table" and type(KrowiAF[kind.Name]) == "table"
+                    and (kind.AddEntry == nil or type(KrowiAF[kind.AddEntry]) == "function")) then
+                    wrong[#wrong + 1] = kind.Name
+                end
+            end
+            for name, value in pairs(KrowiAF) do
+                if type(value) == "table" and tostring(name):match("Data$") and not described[name] then wrong[#wrong + 1] = name end
+            end
+            table.sort(wrong)
+            return ("%s wrong=%s"):format(table.concat(names, ","), #wrong > 0 and table.concat(wrong, ",") or "none")
+        end,
+        ["kinds-order"] = function()
+            local client = BuildClient(c.client)
+            client.loadAddonFile("Data/DataLoader.lua")
+            local names = {}
+            for _, kind in ipairs(client.addon.DataLoader.GetOrder({ { Name = "c", RefersTo = { "a", "b" } }, { Name = "d", RefersTo = {} },
+                { Name = "b", RefersTo = { "a" } }, { Name = "a", RefersTo = {} } })) do
+                names[#names + 1] = kind.Name
+            end
+            return table.concat(names, ",")
+        end,
+        ["kinds-bad-reference"] = function()
+            local client = BuildClient(c.client)
+            client.loadAddonFile("Data/DataLoader.lua")
+            local problems = {}
+            for _, kinds in ipairs({ { { Name = "a", RefersTo = { "x" } } }, { { Name = "a", RefersTo = { "b" } }, { Name = "b", RefersTo = { "a" } } },
+                { { Name = "a", RefersTo = { "b" } }, { Name = "b", RefersTo = { "c" } }, { Name = "c", RefersTo = { "a" } } }, { { Name = "a", RefersTo = { "a" } } },
+                { { Name = "a", RefersTo = {} }, { Name = "a", RefersTo = {} } } }) do
+                local ok, err = pcall(client.addon.DataLoader.GetOrder, kinds)
+                problems[#problems + 1] = ok and "no error" or (tostring(err):gsub("^.-:%d+: ", ""))
+            end
+            return table.concat(problems, "; ")
         end,
         ["category-tree-error"] = function()
             local ctx = DataLoad(function(KrowiAF) KrowiAF.CategoryData.PvP = BadTree() end)

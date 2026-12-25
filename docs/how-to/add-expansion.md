@@ -132,7 +132,7 @@ Open `DataAddons/Retail/Files.xml` and add the new expansion's `Files.xml` at th
 
 For expansions, `KrowiAF.NewExpansion` in `CategoryData.lua` (step 5) appends the category to the Expansions tab; no additional wiring is needed.
 
-If this is an entirely new **tab** (not just a new expansion category under the Expansions tab), see `Api/TabDataApi.lua` and `DataAddons/Loaders/TabData.lua` for how tabs are registered.
+If this is an entirely new **tab** (not just a new expansion category under the Expansions tab), see `Api/TabDataApi.lua` for how tabs are registered.
 
 ---
 

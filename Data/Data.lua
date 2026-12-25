@@ -29,101 +29,6 @@ data.Events[KrowiAF.Enum.EventType.Calendar] = {}
 data.Events[KrowiAF.Enum.EventType.Widget] = {}
 data.Events[KrowiAF.Enum.EventType.World] = {}
 
-function data:RegisterAchievementDataTasks()
-    local name = "Achievement Data: "
-    local keys = {}
-    for k in next, KrowiAF.AchievementData do
-        tinsert(keys, k)
-    end
-    table.sort(keys)
-    for _, k in next, keys do
-        local v = KrowiAF.AchievementData[k]
-        local major = tonumber(k:sub(1, 2))
-        local minor = tonumber(k:sub(4, 5))
-        local patch = tonumber(k:sub(7, 8))
-        tinsert(v, 1, {KrowiAF.SetAchievementPatch, major, minor, patch})
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "AchievementData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterCustomCriteriaDataTasks()
-    local name = "Custom Criteria Data: "
-    for k, v in next, KrowiAF.CustomCriteriaData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "CustomCriteriaData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterCategoryDataTasks()
-    local name = "Category Data: "
-    local v = {{self.LoadDiagnostics.SetSource, "CategoryData"}, KrowiAF.StartCategories}
-    for _, treeName in next, KrowiAF.CategoryTreeOrder do -- a task per tab tree, so a failing tree costs only its tab
-        tinsert(v, {KrowiAF.CreateCategoryTree, treeName})
-    end
-    tinsert(v, KrowiAF.CreatePluginCategoryTrees)
-    tinsert(v, KrowiAF.FinishCategories)
-    tinsert(v, addon.LoadState.TriggerOnCategoriesLoaded) -- the build has run; a tab whose tree failed has no categories now
-    self.InjectLoadingDebug(v, name .. 1)
-    tinsert(self.TasksGroups, 1, v)
-end
-
-function data:RegisterEventDataTasks()
-    local name = "Event Data: "
-    for k, v in next, KrowiAF.EventData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "EventData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterPetBattleLinkDataTasks()
-    local name = "Pet Battle Link Data: "
-    for k, v in next, KrowiAF.PetBattleLinkData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "PetBattleLinkData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterTooltipDataTasks()
-    local name = "Additional Tooltip Data: "
-    for k, v in next, KrowiAF.TooltipData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "TooltipData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterTransmogSetDataTasks()
-    local name = "Transmog Set Data: "
-    for k, v in next, KrowiAF.TransmogSetData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "TransmogSetData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterGuideDataTasks()
-    local name = "Guide Data: "
-    for k, v in next, KrowiAF.GuideData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "GuideData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
-function data:RegisterZoneDataTasks()
-    local name = "Zone Data: "
-    for k, v in next, KrowiAF.ZoneData do
-        tinsert(v, 1, {self.LoadDiagnostics.SetSource, "ZoneData", k})
-        self.InjectLoadingDebug(v, name .. k)
-        tinsert(self.TasksGroups, 1, v)
-    end
-end
-
 -- A window opened while the load ran counted its categories before the load was done (the excluded achievements, the
 -- cache), and the categories frame keeps a count until its tab's filters ask for a recount; so every tab recounts at
 -- its next draw
@@ -191,16 +96,7 @@ function data:LoadOnPlayerLogin()
     self.TemporaryObtainable:Load()
     KrowiAF.CreateBuildVersions()
 
-    self:RegisterAchievementDataTasks()
-    self:RegisterCustomCriteriaDataTasks()
-    self:RegisterCategoryDataTasks()
-    self:RegisterEventDataTasks()
-
-    self:RegisterTooltipDataTasks()
-    self:RegisterPetBattleLinkDataTasks()
-    self:RegisterTransmogSetDataTasks()
-    self:RegisterGuideDataTasks()
-    self:RegisterZoneDataTasks()
+    addon.DataLoader.QueueTasks("Login")
 
     local overallStart = debugprofilestop()
     self:RegisterEndOfLoadTasks(overallStart)

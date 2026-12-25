@@ -39,7 +39,7 @@ loadDiagnostics.Entries = {}
 loadDiagnostics.Counts = {}
 
 local source
-function loadDiagnostics.SetSource(registry, key) -- the first task of every data group, see Data.lua
+function loadDiagnostics.SetSource(registry, key) -- the first task of every data group, see DataLoader.lua
     source = { Registry = registry, Key = key }
 end
 

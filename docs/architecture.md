@@ -19,7 +19,7 @@ The WoW client reads `Krowi_AchievementFilter.toc`, which defines the **exact lo
 11. `Gui/FilesModern.xml` (Retail) or `Gui/FilesClassic.xml` (Classic), then `Features/Files.xml` — one folder per switchable feature
 12. `Data/Files.xml`
 13. `DataAddons/Shared/Files.xml`, then `DataAddons/Retail/Files.xml` or `DataAddons/Classic/Files.xml`
-14. `DataAddons/Loaders/Files.xml` — post-processing loaders that wire the data tables to their processors
+14. `DataAddons/Loaders/Files.xml` — `PrepareEntries.lua`, which gives the bare data entries their processor function
 15. `Tests/Files.xml`
 
 Game-version-conditional loading uses `[AllowLoadGameType mainline]` and `[AllowLoadGameType wrath, cata, mists]` directives in the `.toc`.
@@ -97,8 +97,9 @@ Runtime data management.
 | File or folder | Role |
 |---|---|
 | `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner |
-| `Data.lua` | the central registry; registers the data chunks as task groups |
+| `Data.lua` | the central registry; runs the login load |
 | `LoadDiagnostics.lua` | `addon.Data.LoadDiagnostics`, the collector every drop site in the data API reports to; each task group starts with a `SetSource` task so a report names its data file, and the summary prints in debug mode after login |
+| `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |
 | `AchievementCache.lua` | `addon.BuildCacheAsync`, the coroutine that walks every achievement id after the data load, plus `ResetCache` and `OnAchievementEarned` |
 | `TemporaryObtainable.lua` | resolves an achievement's temporary-obtainable records to Past/Current/Future |
 | `EventData.lua` | the calendar cache, each event's next occurrence and the realm's UTC offset, which the achievement tooltip and Event reminders read |
@@ -138,12 +139,13 @@ KrowiAF.AchievementData["11_01_00"] = {   -- key = EE_PP_SS (expansion, major, m
 }
 ```
 
-- `DataAddons/Loaders/*.lua` (loaded last) prepend the processor function at index 1 of each chunk (e.g. `KrowiAF.AddEventData`).
-- `Data/Data.lua`'s `Register*DataTasks` push each chunk into `TasksGroups`; the runner (`addon.StartTasksGroups`, `Data/TaskRunner.lua`) calls `chunk[1](unpack(rest))`.
-- For achievements, `Data.lua` also inserts `{KrowiAF.SetAchievementPatch, major, minor, patch}` derived from the table key (first-party data files never write that line themselves), and `Ach()` entries resolve to `KrowiAF.AddAchievementData`, which constructs `addon.Objects.Achievement`.
+- `Data/DataLoader.lua` describes each kind of data once (`Kinds`: its name, its owner, the kinds it refers to, when it is needed, its processor function) and does the loading. A new kind of data is a new line there.
+- `DataAddons/Loaders/PrepareEntries.lua` (loaded last) has it prepend the processor function at index 1 of each bare entry (e.g. `KrowiAF.AddEventData`).
+- At login `QueueTasks` pushes each kind's groups into `TasksGroups`, a kind after the ones it refers to; the runner (`addon.StartTasksGroups`, `Data/TaskRunner.lua`) calls `entry[1](unpack(rest))`.
+- For achievements it also inserts `{KrowiAF.SetAchievementPatch, major, minor, patch}` derived from the table key (first-party data files never write that line themselves), and `Ach()` entries resolve to `KrowiAF.AddAchievementData`, which constructs `addon.Objects.Achievement`.
 - The task groups run at `PLAYER_LOGIN` (boot phase 3), yielding on a per-frame time budget.
 
-Shared and client files write into the same `KrowiAF.AchievementData` table, so the same key in both would make the later file overwrite the earlier one's entries; that is why a Shared file adds `_S` to its keys. The suffix has no meaning at runtime: `Data.lua` reads the patch from the first three parts of the key.
+Shared and client files write into the same `KrowiAF.AchievementData` table, so the same key in both would make the later file overwrite the earlier one's entries; that is why a Shared file adds `_S` to its keys. The suffix has no meaning at runtime: `DataLoader.lua` reads the patch from the first three parts of the key.
 
 ## Objects and obtainability
 

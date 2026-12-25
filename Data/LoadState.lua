@@ -5,7 +5,7 @@ local loadState = addon.LoadState
 -- How far the login data load is (docs/work/2026-12-04-early-login-reads), in the style of Blizzard's EventUtil
 -- (Blizzard_SharedXML/EventUtil.lua: IsLoggedIn with ContinueOnPlayerLogin, ContinueOnVariablesLoaded with
 -- TriggerOnVariablesLoaded). Three moments, each with a question, a ContinueOn and a Trigger:
--- - categories: the category build has run (Data/Data.lua, the category group's last task); a tab whose tree failed
+-- - categories: the category build has run (Data/DataLoader.lua, the category group's last task); a tab whose tree failed
 --   has none then, and stays so (docs/work/337-handynotes-categories);
 -- - special categories: Watch List, Excluded, Current Zone, Selected Zone, Search Results and the rest exist
 --   (SpecialCategories:Load) and the started features' after-load runs (Features.lua);
