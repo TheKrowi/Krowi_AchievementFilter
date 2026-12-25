@@ -921,9 +921,11 @@ suites.navigation = function(c)
         table.insert(gui.SubFrames, frame)
         return frame
     end
-    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem", "HeaderButtons" }) do
+    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem" }) do
         gui[key] = { Load = noop }
     end
+    local rowLoads = 0
+    gui.HeaderButtons = { Load = function() rowLoads = rowLoads + 1 end }
     gui.CategoriesFrame = { Load = function() -- CategoriesFrame.lua's anchors and CategoriesFrameMixin:SetRightPoint
         local frame = FakeSubFrame("KrowiAF_CategoriesFrame")
         frame:SetPoint("TOPLEFT", blizzardCategories, "TOPLEFT", 0, 0)
@@ -937,6 +939,7 @@ suites.navigation = function(c)
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
     addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
     gui:LoadWithBlizzard_AchievementUI()
+    assert(rowLoads == 1, "the achievement window did not make its row of header buttons once: " .. rowLoads)
     -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
     -- hooks the model has no function for are only recorded (env.hooksecurefunc); the filter dropdown they hook is
     -- Gui.lua's alias of the client's own
@@ -5387,6 +5390,9 @@ local settingsScenarios = {
     -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
     -- (calendar-loads)
     {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
+    -- the first weekday a login leaves in a profile without one, the achievement calendar on and off
+    -- (docs/work/2026-12-25-calendar-feature)
+    {Name = "calendar-login-weekday", Recorded = "on=1 off=-1", Target = "on=1 off=-1"},
     -- Open Collections Journal saved as off before it moved to the Transmog Sets section
     -- (docs/work/2026-12-25-transmog-feature), with that feature on and off: started/the value, and what its row reads
     {Name = "moved-choice-kept", Recorded = "on=true/false rows=false off=false/false rows=false",
@@ -5682,7 +5688,7 @@ suites.settings = function(c)
         function rig.Load()
             loaded = true
             rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
-            rawset(env, "KrowiAF_AchievementCalendarFrame", { ResetPosition = Counter("reset-calendar"),
+            rawset(env, "KrowiAF_AchievementCalendarFrame", {
                 Update = function() rig.Drawn = s.Get("calendar.firstWeekDay"); Count("weekday") end,
                 SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
             rawset(env, "KrowiAF_AchievementFrameCalendarButton", {}) -- the header row places it
@@ -5725,7 +5731,19 @@ suites.settings = function(c)
         gui.SetAchievementFrameHeight = Counter("height")
         gui.ShowHideTabs = Noop
         gui.AchievementFrameHeader = { AnchorHeader = Noop }
-        gui.HeaderButtons.Layout = Counter("calendar-button")
+        gui.HeaderButtons.Layout = function() -- counts once the button holds the offsets of the settings
+            local button = rawget(env, "KrowiAF_AchievementFrameCalendarButton")
+            if button and button.OffsetX == s.Get("window.calendarButton.offsetX")
+                and button.OffsetY == s.Get("window.calendarButton.offsetY") then
+                Count("calendar-button")
+            end
+        end
+        local savedData = addon.SavedVariables.SavedData
+        local setPosition = savedData.SetPosition
+        savedData.SetPosition = function(name, ...) -- every way to reset the calendar's place writes it here
+            if name == "Calendar" then Count("reset-calendar") end
+            return setPosition(name, ...)
+        end
         addon.WorldMapButton.Button = { Refresh = Counter("worldmap") }
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
@@ -6348,6 +6366,12 @@ suites.settings = function(c)
             local p = old.Settings.Options.Profiles
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
+        end,
+        ["calendar-login-weekday"] = function()
+            local function WeekDay(changes)
+                return Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(changes) } }).addon.Settings.Get("calendar.firstWeekDay")
+            end
+            return ("on=%s off=%s"):format(WeekDay({}), WeekDay({ ["calendar.enabled"] = false }))
         end,
         ["profile-switch-window"] = function()
             local ctx = Boot()

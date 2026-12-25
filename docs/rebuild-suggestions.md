@@ -153,7 +153,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 
 ### S-007 The Summary's latest-achievements list keeps its border
 - **Sources:** WIN-C06
-- **Current behaviour:** once the calendar's side list has asked to hide its border, the Summary's latest-achievements list does not get its border back after it was once empty (WIN-037; `Gui/AchievementCalendar/SideFrame/SideFrameMixin.lua:31`).
+- **Current behaviour:** once the calendar's side list has asked to hide its border, the Summary's latest-achievements list does not get its border back after it was once empty (WIN-037; `Features/AchievementCalendar/SideFrame/SideFrameMixin.lua:31`).
 - **Proposed behaviour:** each list keeps its own border choice.
 - **Why more intuitive for the player:** the Summary looks the same whether or not the calendar was opened.
 - **Impact on existing saved data:** none.
@@ -439,7 +439,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 
 ### S-037 No error when an achievement is earned while a calendar day is selected
 - **Sources:** GUI-C02
-- **Current behaviour:** with the calendar open and a day selected, earning an achievement raises a Lua error one second later, because `SetSelectedDay` is called but does not exist (GUI-011; `Gui/AchievementCalendar/Frame/FrameMixin.lua:239`).
+- **Current behaviour:** with the calendar open and a day selected, earning an achievement raises a Lua error one second later, because `SetSelectedDay` is called but does not exist (GUI-011; `Features/AchievementCalendar/Frame/FrameMixin.lua:239`).
 - **Proposed behaviour:** keep the selected day selected, and refresh its list without an error.
 - **Why more intuitive for the player:** no error pop-up, and the side list shows the new achievement.
 - **Impact on existing saved data:** none.
@@ -457,7 +457,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 - **Sources:** SET-C03
 - **Current behaviour:**
   - The stored -1 means "use the game's", filled in at load (M-019).
-  - The calendar section's Defaults puts -1 back. The dropdown is then empty, and the calendar computes with -1 until the next load (SET-070; `Options/Layout.lua:19-30`, `Gui/AchievementCalendar/Frame/FrameMixin.lua:311`).
+  - The calendar section's Defaults puts -1 back. The dropdown is then empty, and the calendar computes with -1 until the next load (SET-070; `Options/Layout.lua:19-30`, `Features/AchievementCalendar/Frame/FrameMixin.lua:311`).
   - The section also always counts the row as changed.
 - **Proposed behaviour:** an explicit "Game default" choice that follows the game's first weekday when read, without writing it into the profile.
 - **Why more intuitive for the player:** Defaults does what it says, and the row is not marked changed when the player never touched it.

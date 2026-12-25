@@ -64,12 +64,12 @@ local function Rows()
             args = {
                 OffsetX = addon.Settings.Row("window.calendarButton.offsetX", {
                     order = 1, type = "range", width = AdjustedWidth(1.45),
-                    name = L["Horizontal position"],
+                    name = L["Horizontal Position"],
                     desc = L["Calendar button horizontal position Desc"]:K_ReplaceVars(L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetX"),
                 }),
                 OffsetY = addon.Settings.Row("window.calendarButton.offsetY", {
                     order = 2, type = "range", width = AdjustedWidth(1.45),
-                    name = L["Vertical position"],
+                    name = L["Vertical Position"],
                     desc = L["Calendar button vertical position Desc"]:K_ReplaceVars(L["Calendar button"]):KAF_AddDefaultValueText("window.calendarButton.offsetY"),
                 })
             }

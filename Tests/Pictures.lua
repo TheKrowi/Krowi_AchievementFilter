@@ -17,7 +17,7 @@ local pictureExpansion = addon.L["Mists of Pandaria"] -- the category list's: th
 local pollEvery = 0.25
 local keepRuns = 5
 
--- taken at load, as Gui/AchievementCalendar/Frame/FrameMixin.lua does: calendar:Load() clears addon.Gui.Calendar
+-- the month the calendar shows, kept before the run and put back after it
 local monthCursor = addon.AchievementCalendar.MonthCursor
 
 local live -- the run in progress

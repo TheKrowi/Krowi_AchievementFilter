@@ -24,8 +24,6 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Make windows movable | Allows you to drag and reposition addon windows. | N/A | Off | N/A | Window > Movable |
 | Remember frame position (Achievement Window) | Saves the last position of the Achievement window. | N/A | On | N/A | Window > Movable |
 | Reset position (Achievement Window) | Resets the Achievement window to its default location. | N/A | N/A | N/A | Window > Movable |
-| Remember frame position (Achievement Calendar) | Saves the last position of the Calendar window. | N/A | On | N/A | Window > Movable |
-| Reset position (Achievement Calendar) | Resets the Calendar window to its default location. | N/A | N/A | N/A | Window > Movable |
 | Categories width offset | Adjusts the width of the categories frame. | -125 | 0 | 250 | Window > Offsets |
 | Achievements width offset | Adjusts the width of the achievements frame. | 0 | 0 | 500 | Window > Offsets |
 | Achievement window height offset | Adjusts the height of the achievement window. | -50 | 0 | 750 | Window > Offsets |
@@ -34,8 +32,6 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Center header | Centers the header text in the achievement frame. | N/A | Off | N/A | Header > General |
 | Achievement Points Format | How achievement points are displayed (Account wide, Character/Account wide, Character only). | N/A | Account wide | N/A | Header > General |
 | Track achievement browsing history | Enables navigation history for achievements. | N/A | Off | N/A | Header > Achievement browsing history |
-| Calendar button horizontal position | Adjusts the calendar button's horizontal position. | -50 | 0 | 50 | Header > Calendar button |
-| Calendar button vertical position | Adjusts the calendar button's vertical position. | -50 | 0 | 50 | Header > Calendar button |
 | Always show realm | Always show the character's realm in tooltips. | N/A | Off | N/A | Header > Tooltip |
 | Show faction icon | Show faction icon in tooltips. | N/A | Off | N/A | Header > Tooltip |
 | Maximum number of characters | Max number of characters shown in tooltips. | 0 | 10 | 100 | Header > Tooltip |
@@ -82,6 +78,11 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Guide: Show in Selected Achievement | Show the guide under the objectives of the selected achievement (makes it taller). | N/A | Off | N/A | Achievement Guides |
 | Guide: Waypoint Buttons | How the guide panel and the selected achievement show a step's waypoints: small icons at the right of the step, or text links under it. | N/A | Icons | N/A | Achievement Guides |
 | Guide: Waypoint | Which waypoint a guide or the event timeline offers: Map pin and TomTom (every one that can place the point), Map pin, or TomTom. | N/A | Map pin and TomTom | N/A | Achievement Guides |
+| Achievement Calendar | Turn the calendar and its button on the achievement window on or off (reload). | N/A | On | N/A | Calendar |
+| Remember frame position (Achievement Calendar) | Saves the last position of the Calendar window. | N/A | On | N/A | Calendar |
+| Reset position (Achievement Calendar) | Resets the Calendar window to its default location. | N/A | N/A | N/A | Calendar |
+| Calendar button: Horizontal Position | Adjusts the calendar button's horizontal position. | -50 | 0 | 50 | Calendar |
+| Calendar button: Vertical Position | Adjusts the calendar button's vertical position. | -50 | 0 | 50 | Calendar |
 | Mouse Wheel Scroll Speed (Achievements) | Adjust scroll speed in achievements. | 1 | 10 | 50 | Achievements > Mouse Wheel Scroll Speed |
 
 ---
@@ -90,7 +91,7 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 Control the behavior and appearance of the main addon windows.
 
 - **Make windows movable**: Toggle whether windows can be dragged.
-- **Remember frame position**: Save the last position of each window (Achievement, Calendar).
+- **Remember frame position**: Save the last position of the window.
 - **Reset position**: Reset the window to its default location.
 - **Offsets**: Adjust the width and height of categories and achievements frames.
 - **Merge small categories threshold**: Set the minimum number of achievements for categories to be merged.
@@ -108,7 +109,6 @@ Customize the header of the achievement frame.
 - **Center header**: Center the header text.
 - **Achievement Points Format**: Choose how achievement points are displayed (Account wide, Character/Account wide, Character only).
 - **Track achievement browsing history**: Enable/disable navigation history for achievements.
-- **Calendar button position**: Adjust the calendar button's horizontal and vertical position.
 - **Tooltip options**: Show realm, faction icon, set max number of characters, keep current character, sort priority (dynamically built).
 
 ## Search
