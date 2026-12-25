@@ -25,6 +25,7 @@ Brief: [brief.md](brief.md). Status: draft
 ## Proof
 - In game (2026-12-25, Retail 12.1.7): `merged` 22 passed, 0 failed, `window-looks` with all seven looks among them; no error of the addon.
 - Every look seen in Stormwind City in compact rows, Lines and Bar in normal rows too, and all three with ElvUI, GW2_UI and EllesmereUI. Statistics has the art, height and font of Blizzard's own tab. The bar's art hung 2 below the name's middle: fixed (y -1).
+- Second round (2026-12-25, Retail 12.1.7): the four looks seen in Stormwind City and Eastern Plaguelands in compact rows, no error of the addon. Row's name (`/kafheaders check`): 973 names in the 162 categories of the Expansions tab with merged ones, in English and with centered titles: none touches another part of its row, is cut off or hidden. Row in normal rows, with titles on the left and in longer languages is not measured.
 - Mists and the affected suites follow the pick.
 
 ## Open until the pick

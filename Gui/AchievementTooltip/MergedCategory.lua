@@ -8,6 +8,6 @@ function section:CheckAdd(achievement)
 end
 
 function section:Add(achievement)
-    local color = addon.Util.Colors.GreyRGB
-    Krowi_Tooltip:AddLine(addon.Gui.AchievementsFrameHeader.GetTooltipName(achievement), color.R, color.G, color.B)
+    Krowi_Tooltip:AddLine(CATEGORY) -- Header
+    Krowi_Tooltip:AddLine(addon.Gui.AchievementsFrameHeader.GetTooltipName(achievement), 1, 1, 1)
 end

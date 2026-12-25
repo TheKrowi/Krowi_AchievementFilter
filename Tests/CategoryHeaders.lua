@@ -80,7 +80,10 @@ end
 local function ShowTip(id)
     local row = RowOf(id)
     if row then
+        local debugEnabled = addon.Diagnostics.DebugEnabled -- the tooltip as a player sees it
+        addon.Diagnostics.DebugEnabled = function() end
         row:ShowTooltip()
+        addon.Diagnostics.DebugEnabled = debugEnabled
     end
 end
 
@@ -95,7 +98,7 @@ local function TextRect(text)
     else
         left, right = (left + right - width) / 2, (left + right + width) / 2
     end
-    local middle, half = (text:GetTop() + text:GetBottom()) / 2, text:GetStringHeight() / 2
+    local middle, half = (text:GetTop() + text:GetBottom()) / 2, min(text:GetStringHeight(), text:GetHeight()) / 2
     return left, right, middle + half, middle - half
 end
 
@@ -141,7 +144,7 @@ local function Check()
     local result = {Rows = 0, Hidden = 0, Cut = 0, Touch = {}}
     local categories = 0
     for _, category in next, addon.Data.Categories do
-        if category.MergedCategories and InExpansions(category) and categories < 150 then
+        if category.MergedCategories and InExpansions(category) then
             categories = categories + 1
             Select(category)
             for _, row in ipairs(KrowiAF_AchievementsFrame.ScrollView:GetFrames()) do
