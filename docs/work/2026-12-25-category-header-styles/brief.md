@@ -1,6 +1,6 @@
 # Brief: Header styles for merged categories
 Asked by Krowi. Source: Krowi, 2026-12-25.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The headers that Merge Small Categories puts in the achievement list (docs/work/2026-12-24-merged-category-headers) looked out of place: too wide, heavy and large. Krowi compared seven looks in the game and chose: "Keep all of them, including the original ones. That makes 7 options and 3 alignments. Use d center by default."

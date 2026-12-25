@@ -39,10 +39,10 @@ None yet.
 | On the achievement: after Center Header is changed and before the reload, the name lay over titles | as the first line | none: as the first line |
 | The list asked the style for a header's height; a hidden list still holds headers after a change to a style without them, and Blizzard's list code then stops on an error until a reload | the height is kept with the header in the list, `style-height` | none: `style-height` holds it |
 | EllesmereUI: the name was measured before the skin changed its font | the skin lays the header out again | none: the order stands in `Plugins/EllesmereUI.lua` |
-| `look-*` passed with every name on the rows left out | both steps look at the name's alpha | none: this suite's own check |
+| `look-*` passed with every name on the rows left out | both steps look at the name's alpha | .claude/rules/tests.md |
 | An interrupted run (a reload in the middle) leaves the test's style in the player's settings | not fixed: the suite's merge setting has the same limit, and a run is not interrupted by itself | none: a limit the suite already had |
 | In game: On the achievement, compact rows, titles on the left: the name lay over the tracking check, which stands at the end of the title's box beside the date | the check is one of the parts a name ends at, and tracking lays the name out again; `look-on-achievement` draws the check itself | none: `look-on-achievement` now draws it |
 | In game: On the achievement: the dim name was hard to read on the blue and tan of a title line | a lighter color on the row | none: only a picture shows it |
-| In game, EllesmereUI: Large bar showed its name small, since the size the skin set for the look before it stays | the skin asks the header for the look's size; `look-*` check the size | none: `look-*` check the size under each skin |
-| In game, ElvUI: the dark name was weak on the darker left edge of its light page | nearly black | none: only a picture shows it |
-| On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | none: the brief's point 4 asks for both row sizes |
+| In game, EllesmereUI: Large bar showed its name small, since the size the skin set for the look before it stays | the skin asks the header for the look's size; `look-*` check the size | .claude/rules/tests.md |
+| In game, ElvUI: the dark name was weak on the darker left edge of its light page | nearly black | .claude/rules/tests.md |
+| On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | .claude/rules/tests.md |
