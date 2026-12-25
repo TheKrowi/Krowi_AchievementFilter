@@ -13,5 +13,4 @@
     <!-- <Include file="Collections\Files.xml"/> -->
     <Include file="TextFrame\Files.xml"/>
     <Include file="MapVerifier\MapVerifier.xml"/>
-    <Include file="BrowsingHistory\BrowsingHistory.xml"/>
 </Ui>

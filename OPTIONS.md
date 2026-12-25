@@ -31,7 +31,6 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Tab spacing | Adjusts the space between tabs. | -50 | 0 | 50 | Tabs > General |
 | Center header | Centers the header text in the achievement frame. | N/A | Off | N/A | Header > General |
 | Achievement Points Format | How achievement points are displayed (Account wide, Character/Account wide, Character only). | N/A | Account wide | N/A | Header > General |
-| Track achievement browsing history | Enables navigation history for achievements. | N/A | Off | N/A | Header > Achievement browsing history |
 | Always show realm | Always show the character's realm in tooltips. | N/A | Off | N/A | Header > Tooltip |
 | Show faction icon | Show faction icon in tooltips. | N/A | Off | N/A | Header > Tooltip |
 | Maximum number of characters | Max number of characters shown in tooltips. | 0 | 10 | 100 | Header > Tooltip |
@@ -83,6 +82,7 @@ Below is a comprehensive table of all user-facing options. Each entry includes t
 | Reset position (Achievement Calendar) | Resets the Calendar window to its default location. | N/A | N/A | N/A | Calendar |
 | Calendar button: Horizontal Position | Adjusts the calendar button's horizontal position. | -50 | 0 | 50 | Calendar |
 | Calendar button: Vertical Position | Adjusts the calendar button's vertical position. | -50 | 0 | 50 | Calendar |
+| Browsing History | Turn the back and forward arrows and the history behind them on or off (reload). | N/A | On | N/A | Browsing History |
 | Mouse Wheel Scroll Speed (Achievements) | Adjust scroll speed in achievements. | 1 | 10 | 50 | Achievements > Mouse Wheel Scroll Speed |
 
 ---
@@ -108,7 +108,6 @@ Customize the header of the achievement frame.
 
 - **Center header**: Center the header text.
 - **Achievement Points Format**: Choose how achievement points are displayed (Account wide, Character/Account wide, Character only).
-- **Track achievement browsing history**: Enable/disable navigation history for achievements.
 - **Tooltip options**: Show realm, faction icon, set max number of characters, keep current character, sort priority (dynamically built).
 
 ## Search

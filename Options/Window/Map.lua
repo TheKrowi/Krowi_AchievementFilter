@@ -51,7 +51,6 @@ addon.Options.Window.Map = {
             { Header = L["Header"], Entries = {
                 { Path = "Layout.args.Header.args.General.args.CenterHeader" },
                 { Path = "Layout.args.Header.args.General.args.AchievementPointsFormat" },
-                { Path = "Layout.args.Header.args.BrowserHistory.args.Track" },
             } },
         } },
         { Id = "categories", Name = L["Categories"], Card = L["Card Categories"], Groups = {

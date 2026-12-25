@@ -13,7 +13,7 @@
 --         SavedVariables/Achievements.lua: Watch List, Excluded and Tracking membership and the rebuilds the
 --         layout options trigger; the option setters in Options/Layout.lua run in game, and headlessly only for the
 --         login load's moments, each on a whole-addon boot of its own),
---         navigation (Gui/Gui.lua's tab sub frames, the search box and Gui/BrowsingHistory/BrowsingHistory.lua: which
+--         navigation (Gui/Gui.lua's tab sub frames, the search box and Features/BrowsingHistory/Buttons.lua: which
 --         navigation buttons each tab of the achievement window shows, issue #325, and whether the back arrow's
 --         tooltip can list an achievement the game does not know; Gui/WindowFrames/AchievementFrameTabButtonFactory/:
 --         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Features/WorldMapButton/ with
@@ -882,6 +882,7 @@ suites.navigation = function(c)
     local profile = { TrackAchievementBrowserHistory = true, ResetViewOnOpen = false, ToggleWindow = true,
         Window = { AchievementFrameHeightOffset = 0, CategoriesFrameWidthOffset = 0, AchievementsFrameWidthOffset = 0 } }
     addon.Options = { db = { profile = profile } }
+    addon.BrowsingHistory = {} -- the feature's registration (BrowsingHistory.lua)
     -- The addon's five tabs, as the game has them: the tab factory's hook guard depended on how many it makes
     -- (docs/work/2026-11-13-tab-hooks-once)
     addon.Tabs, addon.TabsOrder = {}, { "Achievements", "Expansions", "Events", "PvP", "Specials" }
@@ -907,11 +908,11 @@ suites.navigation = function(c)
             rawset(t, k, v)
         end
     end
-    for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "BrowsingHistory.lua", "Gui/Gui.lua",
+    for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
-        "Gui/BrowsingHistory/BrowsingHistory.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
+        "Features/BrowsingHistory/Records.lua", "Features/BrowsingHistory/Buttons.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
         "Gui/BlizzardOverrides.lua" }) do
         c.loadAddonFile(rel)
     end
@@ -937,7 +938,8 @@ suites.navigation = function(c)
     gui.SummaryFrame = { Load = function() FakeSubFrame("KrowiAF_SummaryFrame") end }
     gui.FilterButton = { Load = function() FakeSubFrame("KrowiAF_AchievementFrameFilterButton") end }
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
-    addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
+    addon.Slots.TabFrames.Add({ Order = 10, Make = addon.BrowsingHistory.LoadButtons }) -- from the feature's Start
+    addon.BrowsingHistory.FollowSwitch()
     gui:LoadWithBlizzard_AchievementUI()
     assert(rowLoads == 1, "the achievement window did not make its row of header buttons once: " .. rowLoads)
     -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
@@ -961,17 +963,8 @@ suites.navigation = function(c)
         gui:ToggleAchievementFrame(addonName, tabName, nil, true)
         return true
     end
-    function headless.ToggleOption() -- what Options/Layout.lua's BrowserHistoryTrackSet does for off, then on
-        local prevButton, nextButton = env.KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, env.KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
-        for _, on in ipairs({ false, true }) do
-            addon.Settings.Set("window.trackBrowsingHistory", on)
-            prevButton:Hide()
-            nextButton:Hide()
-            if on then
-                prevButton:Show()
-                nextButton:Show()
-            end
-        end
+    function headless.ToggleOption() -- as the feature's switch in the options does
+        for _, on in ipairs({ false, true }) do addon.Settings.Set("window.trackBrowsingHistory", on) end
     end
     function headless.GetCategoriesWidthOffset() return addon.Settings.Get("window.categoriesFrameWidthOffset") end
     function headless.SetCategoriesWidthOffset(value) -- what Options/Layout.lua's listener on the setting does
@@ -3470,6 +3463,21 @@ local isolationScenarios = {
         Target = "a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0 | a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0"},
     {Name = "header-row-error", Recorded = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1",
         Target = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1"},
+    -- the browsing history (docs/work/2026-12-25-browsing-history-feature): achievements 1, 2 and 3 selected, then its key
+    -- bindings pressed, back four times and forward once: the achievements they select, and where the history stands;
+    -- pressed before the window's load; with the switch turned off, where a selection is not recorded either
+    {Name = "history-walk", Recorded = "selected=2,1,2 at=2/3 back=on forward=on", Target = "selected=2,1,2 at=2/3 back=on forward=on"},
+    {Name = "history-before-window", Recorded = "selected= at=0/0", Target = "selected= at=0/0"},
+    {Name = "history-switched-off", Recorded = "selected= at=3/3 hidden", Target = "selected= at=3/3 hidden"},
+    -- a watcher that raises leaves the next one its turn
+    -- the switch back on in the session: the arrows show and the next selection is recorded, the one meanwhile is not
+    {Name = "history-switched-on-again", Recorded = "selected=1 at=1/2 shown", Target = "selected=1 at=1/2 shown"},
+    -- turned off between the login and the window's load
+    {Name = "history-off-before-window", Recorded = "selected= at=0/0 hidden", Target = "selected= at=0/0 hidden"},
+    {Name = "history-show-me", Recorded = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing", Target = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing"},
+    {Name = "watcher-error", Recorded = "told=tab handler=1", Target = "told=tab handler=1"},
+    -- the features' frames on the window's own tabs: one that raises costs only itself
+    {Name = "tab-frame-error", Recorded = "made=b handler=1", Target = "made=b handler=1"},
 }
 
 suites.isolation = function(c)
@@ -3908,6 +3916,156 @@ suites.isolation = function(c)
             row.SetPlace(function(button, previous) button:SetPoint("RIGHT", previous or frames.search, "LEFT", -4, 0) end)
         end)
     end
+    -- The browsing history's records and arrows over the real slots, fed by the achievement list's own selection handler;
+    -- act(history, pick, set, client) drives them
+    local function History(act)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local on, listener, selected = true, nil, {}
+        env.CreateFromMixins = env.CreateFromMixins or function(mixin)
+            local copy = {}
+            for k, v in pairs(mixin) do copy[k] = v end
+            return copy
+        end
+        env.Krowi_Tooltip = { GetOwner = function() end }
+        addon.Settings = { Get = function() return on end, OnChange = function(_, fn) listener = fn end }
+        addon.Util.DelayFunction = function(_, _, fn) fn() end
+        addon.Data = { Categories = { [5] = { Id = 5 } }, Achievements = {} }
+        for id = 1, 3 do addon.Data.Achievements[id] = { Id = id } end
+        addon.BrowsingHistory = {}
+        client.loadAddonFile("Slots.lua")
+        client.loadAddonFile("Features/BrowsingHistory/Records.lua")
+        client.loadAddonFile("Features/BrowsingHistory/Buttons.lua")
+        local history, slots = addon.BrowsingHistory, addon.Slots
+        history.FollowSwitch()
+        slots.SelectionWatchers.Add({ OnSelected = history.OnSelected })
+        -- the real list, for the handler it gives its selection behavior
+        local function Stub() return setmetatable({ CollapsedHeight = 1 }, { __index = function() return function() return 1 end end }) end
+        local select
+        env.CreateScrollBoxListLinearView, env.CreateAnchor, env.hooksecurefunc, env.SetFocusedAchievement = Stub, Stub, Stub, Stub
+        env.SelectionBehaviorFlags, env.SelectionBehaviorMixin = {}, { Event = {} }
+        env.ScrollUtil = setmetatable({ AddSelectionBehavior = function()
+            return { RegisterCallback = function(_, _, handler, list) select = function(achievement) handler(list, achievement, true) end end }
+        end }, { __index = function() return Stub end })
+        env.CreateFrame = Stub
+        client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
+        env.KrowiAF_AchievementsFrameMixin.OnLoad({ ScrollBox = { FindFrame = Stub }, ScrollBar = {} })
+        addon.Gui = { SelectedTab = { SelectedCategory = addon.Data.Categories[5] } }
+        local function Pick(id)
+            local achievement = addon.Data.Achievements[id]
+            achievement.selected = true
+            select(achievement)
+        end
+        env.KrowiAF_SelectAchievementWithCategory = function(achievement) -- selects it in the window, which tells the watchers
+            selected[#selected + 1] = achievement.Id
+            Pick(achievement.Id)
+        end
+        env.AchievementFrame = { Header = { PointBorder = {} } }
+        env.CreateFrame = function(_, name)
+            local button = { shown = true, enabled = true }
+            for k, v in pairs(env[name .. "Mixin"]) do button[k] = v end
+            button.HistoryOffset = name:find("Prev") and -1 or 1 -- Buttons.xml's key value
+            function button:SetPoint() end
+            function button:SetShown(shown) self.shown = shown end
+            function button:SetEnabled(enabled) self.enabled = enabled end
+            function button:IsEnabled() return self.enabled end
+            return button
+        end
+        act(history, Pick, function(value) on = value listener() end, client)
+        return ("selected=%s at=%d/%d"):format(table.concat(selected, ","), history:GetCurrentIndex(), history:GetMaxIndex()), history
+    end
+    reads["history-walk"] = function()
+        local got, history = History(function(h, pick)
+            h.LoadButtons()
+            for id = 1, 3 do pick(id) end
+            for _ = 1, 4 do h.PressPrev() end
+            h.PressNext()
+        end)
+        return ("%s back=%s forward=%s"):format(got, history.PrevButton.enabled and "on" or "off", history.NextButton.enabled and "on" or "off")
+    end
+    reads["history-before-window"] = function()
+        return (History(function(h) h.PressPrev() h.PressNext() end))
+    end
+    reads["history-switched-off"] = function()
+        local got, history = History(function(h, pick, set)
+            h.LoadButtons()
+            for id = 1, 3 do pick(id) end
+            set(false)
+            pick(1)
+            h.PressPrev()
+        end)
+        return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-switched-on-again"] = function()
+        local got, history = History(function(h, pick, set)
+            h.LoadButtons()
+            pick(1)
+            set(false)
+            pick(2)
+            set(true)
+            pick(3)
+            h.PressPrev()
+        end)
+        return got .. ((history.PrevButton.shown and history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-off-before-window"] = function()
+        local got, history = History(function(h, _, set)
+            set(false)
+            h.LoadButtons()
+        end)
+        return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    -- What the help page's Show me does: the scene over a kit that records it, the arrows made at the window's load or not
+    reads["history-show-me"] = function()
+        local function Show(on, made)
+            local did = {}
+            History(function(h, _, set, client)
+                local addon = client.addon
+                local function Did(what) did[#did + 1] = what end
+                local scene
+                addon.L = setmetatable({}, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
+                addon.Features = { AddHelp = function(_, help) scene = help.Scene end }
+                addon.Options = { Window = { HelpBlocks = { Blocks = Stub, Text = Stub, Term = Stub }, ShowMeKit = {
+                    LoadAchievementUI = function()
+                        Did("load")
+                        if made then h.LoadButtons() h.PrevButton.OnEnter = function() Did("tooltip") end end
+                    end,
+                    PickAchievement = function() return 1 end,
+                    ShowAchievement = function(_, fn) Did("select") fn() end,
+                    Ready = function(ready, shown) Did(shown.Button == h.PrevButton and "ready" or "ready without the arrow") end,
+                } } }
+                client.env.C_Timer = { After = function(_, fn) fn() end }
+                client.loadAddonFile("Features/BrowsingHistory/Help.lua")
+                set(on)
+                if scene() == false then Did("nothing") end
+            end)
+            return table.concat(did, ",")
+        end
+        return ("on: %s / off: %s / no arrows: %s"):format(Show(true, true), Show(false, true), Show(true, false))
+    end
+    local function SlotClient()
+        local client = BuildClient(c.client)
+        local handled = { Count = 0 }
+        client.env.CallErrorHandler = function(err) handled.Count = handled.Count + 1 return err end
+        client.loadAddonFile("Slots.lua")
+        return client, handled
+    end
+    reads["watcher-error"] = function()
+        local client, handled = SlotClient()
+        local slot, told = client.addon.Slots.SelectionWatchers, "none"
+        slot.Add({ Order = 1, OnSelected = function() error("forced failure in a watcher") end })
+        slot.Add({ Order = 2, OnSelected = function(tab) told = tab end })
+        slot.Selected("tab")
+        return ("told=%s handler=%d"):format(told, handled.Count)
+    end
+    reads["tab-frame-error"] = function()
+        local client, handled = SlotClient()
+        local slot, made = client.addon.Slots.TabFrames, {}
+        slot.Add({ Order = 1, Make = function() error("forced failure making a frame") end })
+        slot.Add({ Order = 2, Make = function() return "b" end })
+        for _, entry in ipairs(slot.Entries) do made[#made + 1] = slot.Make(entry) end
+        return ("made=%s handler=%d"):format(table.concat(made, ","), handled.Count)
+    end
     reads["header-row-error"] = function() return BothInterfaces({ { Name = "a", Order = 10, Raises = true }, second }) end
     local results = {}
     for _, scenario in ipairs(isolationScenarios) do
@@ -3924,11 +4082,12 @@ end
 -- The three skins on the achievement window's header row (docs/work/2026-12-25-calendar-feature), Retail only as GW2_UI's
 -- and EllesmereUI's skins are: a whole-addon boot with a stand-in of the skin addon that answers everything, the plugin
 -- loaded over it and the window's load run, with the calendar on and off. Got: where the row's buttons hang, whether the
--- calendar's two place options are greyed with the skin's note, whether the calendar's button was dressed, and an error
+-- calendar's two place options are greyed with the skin's note, whether the calendar's button was dressed, and an error;
+-- and the browsing history's arrows it dressed, with that feature on and off as the calendar is
 local skinRowScenarios = {
-    { Skin = "ElvUI", On = "calendar TOPRIGHT>search TOPLEFT -6,-3 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed", Off = "timeline TOPRIGHT>search TOPLEFT -6,-3 usable plain untouched" },
-    { Skin = "GW2_UI", On = "calendar RIGHT>close LEFT -5,0 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed", Off = "timeline RIGHT>close LEFT -5,0 usable plain untouched" },
-    { Skin = "EllesmereUI", On = "calendar LEFT>points RIGHT 0,0 / timeline LEFT>calendar RIGHT 0,0 greyed noted dressed", Off = "timeline LEFT>points RIGHT 0,0 usable plain untouched" },
+    { Skin = "ElvUI", On = "calendar TOPRIGHT>search TOPLEFT -6,-3 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed arrows=back,forward", Off = "timeline TOPRIGHT>search TOPLEFT -6,-3 usable plain untouched arrows=" },
+    { Skin = "GW2_UI", On = "calendar RIGHT>close LEFT -5,0 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed arrows=back,forward", Off = "timeline RIGHT>close LEFT -5,0 usable plain untouched arrows=" },
+    { Skin = "EllesmereUI", On = "calendar LEFT>points RIGHT 0,0 / timeline LEFT>calendar RIGHT 0,0 greyed noted dressed arrows=back,forward", Off = "timeline LEFT>points RIGHT 0,0 usable plain untouched arrows=" },
 }
 
 local function SkinRows(optionsEnv, client)
@@ -3938,6 +4097,7 @@ local function SkinRows(optionsEnv, client)
             bootAddon.Settings.Load = function(...)
                 load(...)
                 bootAddon.Settings.Set("calendar.enabled", on)
+                bootAddon.Settings.Set("window.trackBrowsingHistory", on)
             end
         end })
         assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
@@ -3953,7 +4113,7 @@ local function SkinRows(optionsEnv, client)
         meta.__index = function(t, k)
             local value = index(t, k)
             -- not a saved variable's; a name built from a stand-in's own starts with "<stub"
-            if value == nil and type(k) == "string" and (k:find("^KrowiAF_%a+Frame") or k == "KrowiAF_AchievementsObjectives" or k:find("^<stub")) and (on or not k:find("Calendar")) then
+            if value == nil and type(k) == "string" and (k:find("^KrowiAF_%a+Frame") or k == "KrowiAF_AchievementsObjectives" or k:find("^<stub")) and (on or not (k:find("Calendar") or k:find("BrowsingHistory"))) then
                 value = t["SkinStandIn" .. k]
                 rawset(t, k, value)
             end
@@ -3962,6 +4122,10 @@ local function SkinRows(optionsEnv, client)
         Named("AchievementFrame", "window")
         Named("KrowiAF_SearchBoxFrame", "search")
         Named("AchievementFrameCloseButton", "close")
+        if on then
+            Named("KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "back")
+            Named("KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", "forward")
+        end
         names[env.AchievementFrame.Header.PointBorder] = "points"
         rawset(env, "hooksecurefunc", function(target, method, hook)
             if type(target) ~= "table" then return end
@@ -3976,18 +4140,29 @@ local function SkinRows(optionsEnv, client)
         rawset(env.C_AddOns, "GetAddOnMetadata", function() return "@project-version@" end)
         local dressed = false
         local function Button(_, button) dressed = dressed or names[button] == "calendar" end
+        local arrows = {}
+        local function Arrow(button)
+            local name = button == nil and "none" or names[button]
+            if name and not arrows[name] then -- EllesmereUI's skin applies at its registration and at the window's load
+                arrows[name] = true
+                arrows[#arrows + 1] = name
+            end
+        end
         local engine = env.SkinStandInEngine
         if skinName == "ElvUI" then
             rawset(engine, "GetModule", function(_, name)
                 local module = env["SkinStandIn" .. name]
                 rawset(module, "HandleButton", Button)
+                rawset(module, "HandleNextPrevButton", function(_, button) Arrow(button) end)
                 return module
             end)
             rawset(env, "ElvUI", { engine })
         elseif skinName == "GW2_UI" then
             rawset(env, "GW2_ADDON", engine)
+            rawset(engine, "HandleNextPrevButton", Arrow)
         else
             rawset(engine, "Button", function(button) Button(nil, button) end)
+            rawset(engine, "PageButton", Arrow)
             rawset(engine, "GetAccentColor", function() return 1, 1, 1 end)
             rawset(env, "EllesmereUI", { RegisterSkin = function(_, apply) apply(engine) end, GetBlizzWindowStyle = function() return "flat" end })
         end
@@ -4023,7 +4198,7 @@ local function SkinRows(optionsEnv, client)
         local options = env.KrowiAF_GetOptions.GetTable(addon.Metadata.Prefix .. "_Features", "args.AchievementCalendar.args.Settings.args.Button.args")
         local note = options[skinName .. "Comment"]
         local greyed = options.OffsetX.disabled == true and options.OffsetY.disabled == true
-        return ("%s %s %s %s"):format(table.concat(places, " / "), greyed and "greyed" or "usable", note and "noted" or "plain", dressed and "dressed" or "untouched")
+        return ("%s %s %s %s arrows=%s"):format(table.concat(places, " / "), greyed and "greyed" or "usable", note and "noted" or "plain", dressed and "dressed" or "untouched", table.concat(arrows, ","))
     end
     local results = {}
     for _, scenario in ipairs(skinRowScenarios) do
@@ -5510,6 +5685,8 @@ suites.settings = function(c)
         movedOptions["Layout.args.Achievements.args.Style.args.Style.args.Guide" .. name] =
             "Features.args.AchievementGuides.args." .. (name == "WaypointProvider" and "" or "Settings.args.") .. "Guide" .. name
     end
+    -- the browsing history's (docs/work/2026-12-25-browsing-history-feature)
+    movedOptions["Layout.args.Header.args.BrowserHistory.args.Track"] = "Features.args.BrowsingHistory.args.Enabled"
     -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
     movedOptions["General.args.Icon.args.WorldMap.args.ShowWorldMapIcon"] = "Features.args.WorldMapButton.args.Enabled"
     -- the achievement calendar's (docs/work/2026-12-25-calendar-feature)
@@ -5683,8 +5860,7 @@ suites.settings = function(c)
             return t
         end
         local frameNames = { "AchievementFrame", "KrowiAF_AchievementCalendarFrame", "KrowiAF_AchievementFrameCalendarButton",
-            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame",
-            "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton" }
+            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame" }
         function rig.Load()
             loaded = true
             rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
@@ -5698,13 +5874,13 @@ suites.settings = function(c)
             rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") },
                 Update = Counter("categories-update") }))
             rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements", { ForceUpdate = Counter("redraw") }))
-            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", { Show = Counter("history"), Hide = Counter("history") })
-            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", { Show = Noop, Hide = Noop })
+            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = { SetShown = Counter("history") }, { SetShown = Noop }
             addon.Gui.SelectedTab = { SelectedCategory = {} }
         end
         function rig.Unload()
             loaded = false
             for _, name in ipairs(frameNames) do rawset(env, name, false) end
+            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = nil, nil
             addon.Gui.SelectedTab = nil
         end
         -- Blizzard_Calendar, whose localization gives the game's first weekday: loaded or not as a scenario says

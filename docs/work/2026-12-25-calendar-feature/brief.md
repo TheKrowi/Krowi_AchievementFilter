@@ -1,6 +1,6 @@
 # Brief: The achievement calendar as a feature that switches off
 Asked by Krowi. Source: the feature split, after docs/work/2026-12-25-world-map-button-feature; the second of its last three pieces, before the browsing history.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The achievement calendar (the month view of earned achievements, opened by the calendar button on the achievement window's header) is made for every player when the window loads: a frame with 42 day buttons and a side window. Wanted: the calendar as its own feature with one switch, on by default, built the same way as the features before it. Off at login or reload means neither the button nor the frame is made that session. Settings keep their values. It is not a clean split: the event timeline's button (Event reminders) hangs on the calendar's button, so the window gets a row of header buttons that both fill.

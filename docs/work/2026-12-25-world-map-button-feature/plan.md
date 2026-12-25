@@ -1,5 +1,5 @@
 # Plan: The world map button as a feature that switches off
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/WorldMapButton/` (new): `WorldMapButton.lua` (registration, `Start`), `Button.lua`, `ButtonMixin.lua`, `Button.xml` (were `Gui/WorldMapButton/`), `Options.lua`, `Help.lua`, `ShowMe.lua` (the map route from `Options/Window/Help/ShowMe.lua`), `Files.xml`.
@@ -23,7 +23,7 @@ Brief: [brief.md](brief.md). Status: draft
 - Headless, Retail and Classic: `features`, `help`, `options`, `settings`, `worldmap`, `loader`, `popups`, `progress`, `isolation` pass; the whole-tree lint has only `main`'s own error (the unused text Report Achievement).
 - Taint review: nothing new. Code review: no bug a player would notice; its findings below.
 - Suites, decided: the ones `Get-AffectedSuites.ps1` prints, because the renamed files and the load order reach nothing else; the ElvUI part only by reading, because no Wrath client is installed.
-- In game: pending, with the two features that follow.
+- In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4), one run for the world map button, the achievement calendar and the browsing history together: the affected suites in all 13 matrix steps (every feature on, off, and each alone), Retail 3,648 passed, Mists 3,399 passed, 0 failed, no error of the addon.
 
 ## Follow-ups
 None.
@@ -32,6 +32,6 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
-| The switch's live scenario counted calls and never saw the button hide or show | `Tests/Features.lua`, `followswitch` | A scenario of a visible effect looks at the frame, not at the call that should cause it: `Tests/Features.lua` |
-| `docs/zone-decisions.md` and a header comment named the old files | both | Search the old file names in `docs/` too when files move: `docs/zone-decisions.md` |
-| The brief named a suite that does not exist | the brief | Take a suite's name from the runner: `.claude/tools/headless/run-tests.lua` |
+| The switch's live scenario counted calls and never saw the button hide or show | `Tests/Features.lua`, `followswitch` | `.claude/rules/tests.md` |
+| `docs/zone-decisions.md` and a header comment named the old files | both | none: fixed on the spot |
+| The brief named a suite that does not exist | the brief | none: fixed on the spot |

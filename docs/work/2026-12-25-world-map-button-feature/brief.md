@@ -1,6 +1,6 @@
 # Brief: The world map button as a feature that switches off
 Asked by Krowi. Source: the feature split, after docs/work/2026-12-25-guides-feature; the first of its last three pieces, before the achievement calendar and the browsing history.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The achievement button on the world map can be hidden with the setting Show world map icon, but it is made for every player, and it recounts its map only to find it is hidden. Wanted: the button as its own feature with one switch, on by default, built the same way as Achievement guides. Off at login or reload means the button is not made that session. Saved settings keep their values: a player who hid the button keeps it off.

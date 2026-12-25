@@ -35,9 +35,12 @@ local features = addon.Tests.Features
 -- NoSlots: it adds no entry to a core slot; Follows: a frame it made, the frame's method that every change of its switch
 -- calls at once, without a reload, and that method's code (the headless frames have no mixin); none while it was never made
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
--- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
+-- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls, or whose
+-- function of the name in Method; Binding2: a second one
 -- HeaderButton: it puts a button on the achievement window's header (Slots.lua, HeaderButtons), at this Order; Movable: it
--- has a window that moves with Make windows movable (Slots.lua, MovableFrames)
+-- has a window that moves with Make windows movable (Slots.lua, MovableFrames); TabFrame: it makes something on the
+-- achievement window outside the header row (Slots.lua, TabFrames); Watcher: it hears of a selected achievement (Slots.lua,
+-- SelectionWatchers)
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
         Data = function() return addon.Data.RewardPreviewData end},
@@ -105,7 +108,12 @@ features.Known = {
         Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end},
     -- docs/work/2026-12-25-calendar-feature: a switch new in 108.2, with no old path; its frames exist once the achievement
     -- window has loaded (the escape suite opens them)
-    {Name = "AchievementCalendar", Switch = "calendar.enabled", Help = "calendar", HeaderButton = 10, Movable = true}
+    {Name = "AchievementCalendar", Switch = "calendar.enabled", Help = "calendar", HeaderButton = 10, Movable = true},
+    -- docs/work/2026-12-25-browsing-history-feature: its switch is the setting that always showed the arrows; they exist once
+    -- the achievement window has loaded (the navigation suite selects tabs and presses them)
+    {Name = "BrowsingHistory", Switch = "window.trackBrowsingHistory", Help = "browsinghistory", TabFrame = true, Watcher = true,
+        Binding = {Command = "KrowiAF_BROWSER_HISTORY_PREV", Target = function() return addon.BrowsingHistory end, Method = "PressPrev"},
+        Binding2 = {Command = "KrowiAF_BROWSER_HISTORY_NEXT", Target = function() return addon.BrowsingHistory end, Method = "PressNext"}}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
@@ -149,8 +157,12 @@ features.Scenarios = {
     -- its button in the achievement window's header row and its window among the movable ones, only while started
     {Check = "headerbutton", When = "HeaderButton", Recorded = {off = "no button", on = "button in place"}, Target = {off = "no button", on = "button in place"}},
     {Check = "movable", When = "Movable", Recorded = {off = "no window", on = "window"}, Target = {off = "no window", on = "window"}},
+    -- what it makes on the window outside that row, and its ear for a selected achievement, only while started
+    {Check = "tabframe", When = "TabFrame", Recorded = {off = "none", on = "makes one"}, Target = {off = "none", on = "makes one"}},
+    {Check = "watcher", When = "Watcher", Recorded = {off = "not told", on = "told"}, Target = {off = "not told", on = "told"}},
     -- its key binding: named whether on or off, since Bindings.xml lists it either way; a press runs it only while started
     {Check = "binding", When = "Binding", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
+    {Check = "binding2", When = "Binding2", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
     {Check = "load", Recorded = {off = "nothing made", on = "nothing made"}, Target = {off = "nothing made", on = "nothing made"}}
 }
 
@@ -477,16 +489,23 @@ function observe.afterload(feature)
 end
 
 -- Its key binding (Features.lua, AddBinding): its name for Blizzard's Key Bindings window, and a press through
--- Bindings.xml's KrowiAF_RunBinding, with the target's Toggle recorded instead of opening a window
+-- Bindings.xml's KrowiAF_RunBinding, with the target's function recorded instead of run
+local function PressBinding(binding)
+    local named = _G["BINDING_NAME_" .. binding.Command] ~= nil
+    local target, method = binding.Target(), binding.Method or "Toggle"
+    local original, pressed = target[method], false
+    target[method] = function() pressed = true end
+    local ok = pcall(KrowiAF_RunBinding, binding.Command)
+    target[method] = original
+    return ("%s, %s"):format(named and "named" or "no name", not ok and "raises" or pressed and "runs" or "does nothing")
+end
+
 function observe.binding(feature)
-    local command = feature.Binding.Command
-    local named = _G["BINDING_NAME_" .. command] ~= nil
-    local target = feature.Binding.Target()
-    local toggle, pressed = target.Toggle, false
-    target.Toggle = function() pressed = true end
-    local ok = pcall(KrowiAF_RunBinding, command)
-    target.Toggle = toggle
-    return ("%s, %s"):format(named and "named" or "no name", ok and pressed and "runs" or "does nothing")
+    return PressBinding(feature.Binding)
+end
+
+function observe.binding2(feature)
+    return PressBinding(feature.Binding2)
 end
 
 function observe.made(feature)
@@ -516,6 +535,14 @@ end
 
 function observe.movable(feature)
     return Owns(addon.Slots.MovableFrames.Entries, feature) and "window" or "no window"
+end
+
+function observe.tabframe(feature)
+    return Owns(addon.Slots.TabFrames.Entries, feature) and "makes one" or "none"
+end
+
+function observe.watcher(feature)
+    return Owns(addon.Slots.SelectionWatchers.Entries, feature) and "told" or "not told"
 end
 
 function observe.tab(feature)

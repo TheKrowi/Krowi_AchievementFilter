@@ -11,3 +11,4 @@ paths:
 - When an in-game run differs from the headless model, update the model in `.claude/tools/headless/run-tests.lua` before releasing.
 - The headless data pipeline (`load-data.lua`) stubs the WoW globals: extend the stubs in `runClient` when a new WoW global is used at load time.
 - `scheduler` and `sources` are game-only probes and `pictures` makes the help pictures; the release gate leaves those three out.
+- **Code that moves takes its checks along.** A stand-in that counts the old call keeps passing once the code goes another way, and a scenario that calls a slot itself never sees the core stop calling it. After a move, count the effect (a frame's state, a saved value), run through the real caller, and break the code once to see the check fail (docs/work/2026-12-25-calendar-feature, docs/work/2026-12-25-browsing-history-feature).

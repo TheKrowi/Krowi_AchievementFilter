@@ -1,5 +1,5 @@
 <Ui>
-    <Script file="BrowsingHistory.lua" />
+    <Script file="Buttons.lua" />
 
     <Button name="KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton_Template" mixin="KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButtonMixin" motionScriptsWhileDisabled="true" virtual="true">
         <Size x="32" y="32"/>

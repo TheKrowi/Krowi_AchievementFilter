@@ -1,5 +1,5 @@
 # Plan: The achievement calendar as a feature that switches off
-Brief: [brief.md](brief.md). Status: draft
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Features/AchievementCalendar/` (was `Gui/AchievementCalendar/`): the registration, the button and frame, the settings, the help page.
@@ -23,7 +23,7 @@ Brief: [brief.md](brief.md). Status: draft
 - Headless, Retail and Classic: `features`, `isolation`, `options`, `help`, `settings`, `timeline`, `navigation`, `loader`, `escape`, `worldmap`, `popups` pass; the whole-tree lint has only `main`'s own error (the unused text Report Achievement).
 - Suites, decided: the ones `Get-AffectedSuites.ps1` prints, plus `pictures` `calendar` and `reminders` on Retail, which read the calendar's frames; nothing else reads them.
 - GW2_UI greyed the button's place options only while its notifications were on; it now does whenever it places the button.
-- In game: pending, with the features before and after this one.
+- In game (2026-12-25, Retail 12.1.7 and Mists 5.5.4), one run for the world map button, the achievement calendar and the browsing history together: the affected suites in all 13 matrix steps (every feature on, off, and each alone), Retail 3,648 passed, Mists 3,399 passed, 0 failed, no error of the addon. Seen on both: with the calendar off the event timeline's button stands in its place, and no calendar frame exists.
 
 ## Follow-ups
 None.
@@ -32,9 +32,9 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
-| Code review: the check that a settings-profile switch leaves the calendar's place alone counted a call nothing makes any more | the settings suite counts the write of the place | none beyond this item |
-| Code review: no test failed when the button stopped following its position settings, when the window stopped making its row of buttons, or when a login filled the first day of the week with the calendar off | `settings` `profile-switch-window` and the new `calendar-login-weekday`, `navigation` | none beyond this item |
-| Code review: the button's two position rows were named unlike the same rows of Event reminders | they share its texts, the old ones are gone from every language | none beyond this item |
-| Code review: `OPTIONS.md`, two documents and a comment named the old places; the text Weekdays had no reader | all five | none beyond this item |
-| Review: an error while the button is made would give a second one in the ElvUI and GW2_UI skins | both skins leave without it | none beyond this item |
-| Taint review | no findings | none beyond this item |
+| Code review: the check that a settings-profile switch leaves the calendar's place alone counted a call nothing makes any more | the settings suite counts the write of the place | `.claude/rules/tests.md` |
+| Code review: no test failed when the button stopped following its position settings, when the window stopped making its row of buttons, or when a login filled the first day of the week with the calendar off | `settings` `profile-switch-window` and the new `calendar-login-weekday`, `navigation` | `.claude/rules/tests.md` |
+| Code review: the button's two position rows were named unlike the same rows of Event reminders | they share its texts, the old ones are gone from every language | none: fixed on the spot |
+| Code review: `OPTIONS.md`, two documents and a comment named the old places; the text Weekdays had no reader | all five | none: fixed on the spot |
+| Review: an error while the button is made would give a second one in the ElvUI and GW2_UI skins | both skins leave without it | none: fixed on the spot |
+| Taint review | no findings | none: nothing to learn from |

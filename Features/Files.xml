@@ -11,4 +11,5 @@
     <Include file="DataManager\Files.xml" />
     <Include file="WorldMapButton\Files.xml" />
     <Include file="AchievementCalendar\Files.xml" />
+    <Include file="BrowsingHistory\Files.xml" />
 </Ui>

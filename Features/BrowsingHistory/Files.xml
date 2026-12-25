@@ -1,0 +1,9 @@
+<Ui>
+    <!-- The registration first: the other files add their parts to it (Features.lua) -->
+    <Script file="BrowsingHistory.lua" />
+    <Script file="Records.lua" />
+    <Include file="Buttons.xml" />
+
+    <Script file="Options.lua" />
+    <Script file="Help.lua" />
+</Ui>

@@ -24,9 +24,9 @@
         KrowiAF_RunBinding("KrowiAF_TOGGLE_EVENT_TIMELINE")
     </Binding>
     <Binding name="KrowiAF_BROWSER_HISTORY_PREV" category="BINDING_HEADER_KrowiAF">
-        KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:Click();
+        KrowiAF_RunBinding("KrowiAF_BROWSER_HISTORY_PREV")
     </Binding>
     <Binding name="KrowiAF_BROWSER_HISTORY_NEXT" category="BINDING_HEADER_KrowiAF">
-        KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:Click();
+        KrowiAF_RunBinding("KrowiAF_BROWSER_HISTORY_NEXT")
     </Binding>
 </Bindings>
