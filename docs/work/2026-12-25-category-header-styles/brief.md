@@ -1,6 +1,6 @@
 # Brief: Header styles for merged categories
 Asked by Krowi. Source: Krowi, 2026-12-25.
-Status: draft
+Status: signed (agent, 2026-12-25)
 
 ## What you want and why
 The headers that Merge Small Categories puts in the achievement list (docs/work/2026-12-24-merged-category-headers) looked out of place: too wide, heavy and large. Krowi compared seven looks in the game and chose: "Keep all of them, including the original ones. That makes 7 options and 3 alignments. Use d center by default."
@@ -28,7 +28,15 @@ The headers that Merge Small Categories puts in the achievement list (docs/work/
 - Large bar stays centered: in the first round Krowi asked for the statistics look "with a center text".
 - Decided by the session: a header's row stays 24 high, as Blizzard's; Space only is 12.
 - Decided by the session: the name is in the tooltip of the list's own rows only, so the same achievement in the summary, a search or a pop-out has no line that depends on what the list shows.
-- Decided by the session: on ElvUI's light page Thin lines and Small text are written dark.
+- Decided by the session: on ElvUI's light page Thin lines and Small text are written dark, instead of the colors in the table.
+- Decided by the session, On the achievement: every row of a merged group in the list carries the name, on the title's line, between the plus sign and a centered title or after a title on the left; a name without room is left out and stays in the tooltip. Rows elsewhere (summary, pop-out) never carry it.
+- Decided by the session: the tooltip names the category only in Space only, On the achievement and Tooltip only, in the tooltip a row already shows.
+- Decided by the session: both options stay enabled while Merge Small Categories is off, as its threshold does. A greyed alignment still shows the saved choice, and its description names the three styles it works for.
+- Decided by the session: the choices stand in the order of the table. On the left or right the name keeps a small distance from the edge.
+- Decided by the session: a change redraws the list as the other options for its look do, selection and scroll place included; a profile switch or reset counts as a change.
+- Decided by the session: the skins are looked at on Retail; Mists runs the same tests without a skin.
+
+Brief check: 2026-12-25, Sonnet, 47 cases, 2 conflicts, 13 gaps: all settled in the decisions above.
 
 ## Rollout
 A pull request with a merge commit. Ships with a release on Krowi's go.
