@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - With Merge Small Categories on, each merged category's achievements are now listed under a header with its name
 - Open Collections Journal is now in the options' Transmog Sets section and keeps your choice
 - Settings that only work through the right-click menu are greyed out while that menu is off
+- Show world map icon is now the World Map Button switch and keeps your choice; when off, the button is not made at all
 
 ### Fixed
 - The transmog sets in an achievement's tooltip now stay in their place and no longer push out the tooltip's last line when the game loads the items late

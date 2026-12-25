@@ -6,7 +6,7 @@ paths:
   - "Features/EventReminders/**"
   - "Gui/Waypoint.lua"
   - "Features/AchievementGuides/**"
-  - "Gui/WorldMapButton/**"
+  - "Features/WorldMapButton/**"
   - "Tests/Event*.lua"
   - "Tests/Schedul*.lua"
 ---

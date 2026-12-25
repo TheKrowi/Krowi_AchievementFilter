@@ -361,7 +361,7 @@ local function SwitchedStep(feature, reason, step)
         if not addon.Features.IsStarted(feature) then
             return reason
         end
-        return run()
+        return run and run()
     end
     return step
 end
@@ -770,7 +770,7 @@ steps = {
             return live.Scene ~= nil and live.Scene.Shown > 0, "no placeholder reminder was shown"
         end
     },
-    {
+    SwitchedStep("WorldMapButton", "the world map button is off", {
         Name = "map-button",
         Picture = "MapButton",
         Text = "last step: press M and hover the addon's achievement button on the map (30 s)",
@@ -779,17 +779,17 @@ steps = {
         Hover = function(kit)
             if not WorldMapFrame:IsShown() then
                 kit.PressKey("M")
-            elseif type(addon.Gui.WorldMapButton) == "table" then
-                kit.HoverAt(addon.Gui.WorldMapButton, 0, 0)
+            elseif type(addon.WorldMapButton.Button) == "table" then
+                kit.HoverAt(addon.WorldMapButton.Button, 0, 0)
             end
         end,
         Mouse = function()
-            local button = addon.Gui.WorldMapButton
+            local button = addon.WorldMapButton.Button
             return WorldMapFrame:IsShown() and type(button) == "table" and button:IsMouseOver()
                 and (Krowi_ProgressBarTooltip:IsShown() or Krowi_Tooltip:IsShown())
         end,
         Cut = function()
-            return {addon.Gui.WorldMapButton, Krowi_ProgressBarTooltip:IsShown() and Krowi_ProgressBarTooltip or Krowi_Tooltip}
+            return {addon.WorldMapButton.Button, Krowi_ProgressBarTooltip:IsShown() and Krowi_ProgressBarTooltip or Krowi_Tooltip}
         end,
         Floor = function() -- the map stays visible under its button; only what lies under the map goes black
             return {WorldMapFrame}
@@ -797,7 +797,7 @@ steps = {
         Check = function()
             return WorldMapFrame:IsShown(), "the map is not open"
         end
-    }
+    })
 }
 -- A client's missing step (the guide on Classic) leaves a nil in the list
 for i = #steps, 1, -1 do

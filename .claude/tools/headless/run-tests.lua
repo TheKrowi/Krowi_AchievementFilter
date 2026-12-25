@@ -16,7 +16,7 @@
 --         navigation (Gui/Gui.lua's tab sub frames, the search box and Gui/BrowsingHistory/BrowsingHistory.lua: which
 --         navigation buttons each tab of the achievement window shows, issue #325, and whether the back arrow's
 --         tooltip can list an achievement the game does not know; Gui/WindowFrames/AchievementFrameTabButtonFactory/:
---         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Gui/WorldMapButton/ with
+--         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Features/WorldMapButton/ with
 --         the Krowi_WorldMapButtons library: whether the button stays in front of the Classic map when it resizes; on
 --         Retail the strata game rule the map reads when it shows),
 --         obtainable (Objects/Achievement.lua's SetTemporaryObtainable and Data/TemporaryObtainable.lua: the record an
@@ -1070,7 +1070,7 @@ suites.navigation = function(c)
     return navigation.Run(headless), "Tests/Navigation.lua", observations
 end
 
--- The real Krowi_WorldMapButtons library, button mixin and Gui/WorldMapButton/WorldMapButton.lua against a model of the
+-- The real Krowi_WorldMapButtons library, button mixin and Features/WorldMapButton/Button.lua against a model of the
 -- Mists Classic world map (sources in Tests/WorldMap.lua); the suite's own environment then drives the model through
 -- the same globals it uses in game. Levels follow the in-game probe of 2026-10-02: map 1, ScrollContainer 2, canvas 3.
 suites.worldmap = function(c)
@@ -1175,12 +1175,11 @@ suites.worldmap = function(c)
         for k, v in pairs(env.KrowiAF_WorldMapButtonMixin) do rawset(frame, k, v) end
         frame:SetFrameStrata("HIGH")
     end
-    addon.Gui = {}
-    addon.Options = { db = { profile = { ShowWorldmapIcon = true } } }
+    addon.WorldMapButton = {} -- the feature's registration (WorldMapButton.lua)
     c.loadAddonFile("Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua")
-    c.loadAddonFile("Gui/WorldMapButton/WorldMapButtonMixin.lua")
-    c.loadAddonFile("Gui/WorldMapButton/WorldMapButton.lua")
-    addon.Gui.WorldMapButton:Load() -- Gui/Gui.lua's LoadWithAddon, phase 1
+    c.loadAddonFile("Features/WorldMapButton/ButtonMixin.lua")
+    c.loadAddonFile("Features/WorldMapButton/Button.lua")
+    addon.WorldMapButton.LoadButton() -- from the feature's Start
     return worldMap.Run(worldMap.GameEnv, observations), "Tests/WorldMap.lua", observations
 end
 
@@ -2377,7 +2376,7 @@ local function MapRouteFrame(name, parent, methods)
     return setmetatable(frame, { __index = function(_, k) return methods[k] or Frame[k] end })
 end
 
--- The Maps help's map route (Options/Window/Help/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
+-- The Maps help's map route (Features/WorldMapButton/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
 -- load of its own (options-env.lua's New), so the shared load stays as the other scenarios read it. Its models are
 -- installed before ShowMe.lua runs again on that load, so whatever the file hooks at load finds them:
 --   SettingsPanel and GameMenuFrame: Blizzard's Settings window and the game menu, shown and hidden only through
@@ -2443,9 +2442,10 @@ local function MapRouteModel(optionsEnv, client, isRetail)
         end
         return createFrame(kind, name, parent, template)
     end)
-    local chunk = assert(loadstring(readFile(root .. "/Options/Window/Help/ShowMe.lua"), "@Options/Window/Help/ShowMe.lua"))
+    local chunk = assert(loadstring(readFile(root .. "/Features/WorldMapButton/ShowMe.lua"), "@Features/WorldMapButton/ShowMe.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
+    addon.WorldMapButton.AttachShowMe(addon.Options.Window.Help.maps) -- as the registry does for the started feature
     local owner = MapRouteFrame(nil, nil, {
         GetLeft = function() return 100 end,
         GetBottom = function() return 50 end,
@@ -3279,7 +3279,6 @@ suites.popups = function(c)
     local model = InstallAlertModel(env, c.isRetail)
     rawset(env, "KrowiAF_SavedData", rawget(env, "KrowiAF_SavedData") or {})
     local gui = addon.Gui
-    gui.WorldMapButton = { Load = function() end, Refresh = function() end }
     gui.FloatingAchievementTooltip = { Load = function() end }
     addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
     local function RunFile(rel)
@@ -4927,7 +4926,7 @@ suites.loader = function(c)
             if addon.LoadState then addon.LoadState.StillLoading = function(text) line = text end end
             addon.L = setmetatable({}, { __index = function(_, k) return k end })
             addon.SpecialCategories = {}
-            client.loadAddonFile("Gui/WorldMapButton/WorldMapButtonMixin.lua")
+            client.loadAddonFile("Features/WorldMapButton/ButtonMixin.lua")
             local button = { Achievements = { {} }, Text = "Zone" }
             if not pcall(env.KrowiAF_WorldMapButtonMixin.OnClick, button) then
                 return "error"
@@ -5319,6 +5318,9 @@ suites.settings = function(c)
         movedOptions["Layout.args.Achievements.args.Style.args.Style.args.Guide" .. name] =
             "Features.args.AchievementGuides.args." .. (name == "WaypointProvider" and "" or "Settings.args.") .. "Guide" .. name
     end
+    -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
+    movedOptions["General.args.Icon.args.WorldMap.args.ShowWorldMapIcon"] = "Features.args.WorldMapButton.args.Enabled"
+    movedOptions["General.args.Icon.args.WorldMap.args.AddAddonNameToWorldMapIcon"] = "Features.args.WorldMapButton.args.Settings.args.AddAddonNameToWorldMapIcon"
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
     local firstWeekDayOption = "Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"
@@ -5526,10 +5528,7 @@ suites.settings = function(c)
         gui.SetAchievementFrameHeight = Counter("height")
         gui.ShowHideTabs = Noop
         gui.AchievementFrameHeader = { AnchorHeader = Noop }
-        gui.WorldMapButton = { Refresh = Counter("worldmap") }
-        -- the library's button list, which its first Add makes (the button's Load, not run here)
-        local worldMapButtons = env.LibStub("Krowi_WorldMapButtons-1.4")
-        worldMapButtons.Buttons = worldMapButtons.Buttons or {}
+        addon.WorldMapButton.Button = { Refresh = Counter("worldmap") }
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
         addon.ChangeAchievementMicroButtonOnClick = Noop

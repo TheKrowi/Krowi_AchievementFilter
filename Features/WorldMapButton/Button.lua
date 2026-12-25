@@ -1,8 +1,5 @@
 local _, addon = ...
-addon.Gui.WorldMapButton = {}
-local worldMapButton = addon.Gui.WorldMapButton
-
-addon.WorldMapButtons = LibStub("Krowi_WorldMapButtons-1.4") -- Global world map buttons object
+local feature = addon.WorldMapButton
 
 -- On Classic the library makes the button a child of WorldMapFrame, and the map sets its own strata on every resize
 -- (FULLSCREEN maximized, MEDIUM small); ElvUI, GW2_UI and Leatrix Maps set it too. The game moves the button along with
@@ -18,14 +15,24 @@ local function KeepAboveMap(button)
     end
 end
 
-function worldMapButton:Load()
+-- Once, from the feature's Start
+function feature.LoadButton()
     local button = LibStub("Krowi_WorldMapButtons-1.4"):Add("KrowiAF_WorldMapButton_Template", "BUTTON")
-    addon.Gui.WorldMapButton = button
+    feature.Button = button
     if addon.Util.IsModern or button:GetParent() ~= WorldMapFrame then
         return
     end
     KeepAboveMap(button)
     hooksecurefunc(WorldMapFrame, "SetFrameStrata", function()
         KeepAboveMap(button)
+    end)
+end
+
+-- The switch hides and shows a button that was made at once, whoever changed it: its row or a settings-profile switch,
+-- copy or reset. One that was never made comes with the next reload, as every feature.
+function feature.FollowSwitch()
+    addon.Settings.OnChange("worldMap.showIcon", function()
+        feature.Button:Refresh()
+        LibStub("Krowi_WorldMapButtons-1.4").SetPoints()
     end)
 end

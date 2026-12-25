@@ -19,8 +19,8 @@ Data/AchievementCache.lua OnUpdate -                                            
 Features/AchievementGuides/Panel.lua OnUpdate -                                                         # only while the guide panel is shown
 Features/AchievementGuides/Panel.lua RegisterEvent:PLAYER_REGEN_DISABLED -                              # entering combat, once the guide panel was used
 Features/AchievementGuides/Panel.lua RegisterEvent:PLAYER_REGEN_ENABLED -                               # leaving combat, once the guide panel was used
-Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_DISABLED -                   # only while the map's Show me button lies over the options window's help pane
-Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_ENABLED -                    # only after combat refused to hide the map's Show me button; unregistered on its first run
+Features/WorldMapButton/ShowMe.lua RegisterEvent:PLAYER_REGEN_DISABLED -                   # only while the map's Show me button lies over the options window's help pane
+Features/WorldMapButton/ShowMe.lua RegisterEvent:PLAYER_REGEN_ENABLED -                    # only after combat refused to hide the map's Show me button; unregistered on its first run
 Features/PopOut/SnapFrameMixin.lua OnUpdate -                                        # only while a popout is dragged
 Features/EventReminders/AlertFrame/AlertFrame.xml OnUpdate -                                 # only while an event pop-up or side button is shown
 Features/EventReminders/Timeline/Timeline.lua NewTicker -                                     # only while the event timeline window is shown; cancelled when it hides

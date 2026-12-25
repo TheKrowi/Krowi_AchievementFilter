@@ -171,10 +171,10 @@ end
 
 local snapshot
 function gameEnv.Setup(observations)
-    if not addon.Settings.Get("worldMap.showIcon") then
-        return false, "Show world map icon is off (Options > General)"
+    if not addon.WorldMapButton.Button then
+        return false, "the world map button is off"
     end
-    if addon.Gui.WorldMapButton:GetParent() ~= WorldMapFrame then
+    if addon.WorldMapButton.Button:GetParent() ~= WorldMapFrame then
         return false, "the button is a child of the canvas container, where the map's strata does not cover it (the library's choice on Wrath, or another addon set its HasNoOverlay first)"
     end
     for _, name in ipairs(mapAddons) do
@@ -194,7 +194,7 @@ function gameEnv.Reset()
     end
     HideUIPanel(WorldMapFrame)
     WorldMapFrame:SetFrameStrata("MEDIUM")
-    addon.Gui.WorldMapButton:SetFrameStrata("HIGH")
+    addon.WorldMapButton.Button:SetFrameStrata("HIGH")
 end
 
 local function Open(miniWorldMap)
@@ -234,7 +234,7 @@ function gameEnv.Step(step)
 end
 
 function gameEnv.ButtonStrata()
-    return addon.Gui.WorldMapButton:GetFrameStrata()
+    return addon.WorldMapButton.Button:GetFrameStrata()
 end
 
 function gameEnv.CanvasStrata()

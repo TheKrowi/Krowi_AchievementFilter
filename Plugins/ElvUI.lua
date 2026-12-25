@@ -691,12 +691,6 @@ function elv:Load()
         SkinAll()
     end)
 
-    if addon.Util.IsWrathClassic then
-        local worldMapModule = engine:GetModule("WorldMap")
-        hooksecurefunc(worldMapModule, "SetSmallWorldMap", function()
-            addon.Gui.WorldMapButton:SetFrameStrata("TOOLTIP")
-        end)
-    end
 
     -- The features' parts before anything else that can error, so a skin never depends on it
     local context = {DoSkin = doSkin, Engine = engine, Skins = skins}
