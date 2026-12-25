@@ -1,9 +1,14 @@
 local _, addon = ...
-local section = {}
-tinsert(addon.Gui.AchievementTooltip.Sections, section)
+local feature = addon.TransmogSets
+
+-- The tooltip's lines for an achievement that asks for sets: per item slot, which of the sets the character collected it
+-- of. An entry of the core's slot (Slots.lua, TooltipObjectives): the core decides whether the tooltip shows objectives
+-- and writes the header, these lines stand in place of the criteria.
+local tooltip = {}
+feature.Tooltip = tooltip
 
 local co
-local transmogCriteriaHelper = CreateFrame("Frame")
+local transmogCriteriaHelper -- made in Create, with the feature's Start
 
 -- coroutine.resume returns an error instead of raising it, so the section hands it to the game's error handler itself,
 -- with the coroutine's stack, and stops waiting for item data (docs/work/2026-12-06-error-isolation)
@@ -18,28 +23,20 @@ local function ResumeCriteria()
     CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(failed)))
 end
 
-function transmogCriteriaHelper:OnEvent(event)
-    if event == "GET_ITEM_INFO_RECEIVED" and co ~= nil then
-        ResumeCriteria()
-    end
+function tooltip.Create()
+    transmogCriteriaHelper = CreateFrame("Frame")
+    transmogCriteriaHelper:SetScript("OnEvent", function(_, event)
+        if event == "GET_ITEM_INFO_RECEIVED" and co ~= nil then
+            ResumeCriteria()
+        end
+    end)
 end
-transmogCriteriaHelper:SetScript("OnEvent", transmogCriteriaHelper.OnEvent)
+
+function tooltip.Handles(achievement)
+    return achievement.TransmogSetIds ~= nil
+end
 
 local transmogSetIds
-function section:CheckAdd(achievement)
-    if not achievement.TransmogSetIds then
-		return
-	end
-	local state = achievement:GetObtainableState()
-	if not addon.Settings.Get("tooltips.objectivesProgress.show") or state == "Past" then
-		return
-	end
-	if achievement.IsCompleted and not addon.Settings.Get("tooltips.objectivesProgress.showWhenAchievementCompleted") then
-		return
-	end
-    transmogSetIds = addon.GetUsableSets(achievement.TransmogSetIds)
-	return true
-end
 
 -- What a slot line calls a set: its description ("Mythic"), or its name when the game gives it none; the id for a set the
 -- game does not know
@@ -241,10 +238,10 @@ local function AddTransmogCriteriaAsync()
     ResumeCriteria()
 end
 
-function section:Add()
-	Krowi_Tooltip:AddLine(addon.L["Objectives progress"])
+function tooltip.AddLines(achievement)
+    transmogSetIds = feature.GetUsableSets(achievement.TransmogSetIds)
     if #transmogSetIds > 0 then
-	    AddTransmogCriteriaAsync()
+        AddTransmogCriteriaAsync()
         return
     end
     Krowi_Tooltip:AddLine(string.format(addon.Util.Colors.Red, addon.L["This achievement can't be earned by this character."]))

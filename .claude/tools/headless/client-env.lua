@@ -234,8 +234,13 @@ function M.New(root, client)
         IsStarted = function() return true end,
         AddDataFields = function(_, fields)
             for field, handler in pairs(fields) do addon.Slots.AchievementData.AddField(field, handler) end
-        end
+        end,
+        DataKinds = {}
     }
+    function addon.Features.AddDataKind(name, kind)
+        kind.Owner = name
+        table.insert(addon.Features.DataKinds, kind)
+    end
 
     -- --- file list in game load order, honouring [AllowLoadGameType] gates -------------------
     local files = {}

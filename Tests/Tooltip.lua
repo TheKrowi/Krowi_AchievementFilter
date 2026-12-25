@@ -138,7 +138,7 @@ end
 -- What the slot lines call the usable sets: a line is an icon, the slot and a colon, then one text per set
 local function InspectSetText(env, scenario, lines, observations)
     local wanted = {description = {}, name = {}, id = {}, empty = {}}
-    for _, setId in ipairs(addon.GetUsableSets(env.SetIds(scenario))) do
+    for _, setId in ipairs(addon.TransmogSets.GetUsableSets(env.SetIds(scenario))) do
         local setInfo = C_TransmogSets.GetSetInfo(setId)
         tinsert(wanted.description, setInfo.description or "")
         tinsert(wanted.name, setInfo.name)
@@ -314,11 +314,14 @@ end
 
 -- The item ids of the scenario's usable transmog sets; nil and a reason when the scenario cannot run here
 local function GetSetItems(scenario)
+    if not addon.Features.IsStarted("TransmogSets") then
+        return nil, "Transmog Sets is off"
+    end
     local allSetIds = gameEnv.SetIds(scenario)
     if not addon.Data.Achievements[scenario.Id] or not allSetIds then
         return nil, "achievement " .. scenario.Id .. " has no transmog set data"
     end
-    local setIds = addon.GetUsableSets(allSetIds)
+    local setIds = addon.TransmogSets.GetUsableSets(allSetIds)
     if #setIds == 0 then
         return nil, "this character's class has no usable set for " .. scenario.Name
     end

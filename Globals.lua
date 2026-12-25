@@ -259,35 +259,6 @@ function addon.GetNextAchievement(achievement)
     return nil, false
 end
 
-local function CheckDecFlags(flags, flag)
-    return (flags / flag) % 2 >= 1
-end
-
-local function ClassCanUseSet(setInfo, classId)
-    return CheckDecFlags(setInfo.classMask, math.pow(2, classId - 1))
-end
-
-local function FactionCanUseSet(setInfo, faction)
-    return setInfo and (setInfo.requiredFaction == nil or setInfo.requiredFaction == faction)
-end
-
-function addon.GetUsableSets(transmogSetIds)
-    local usableTransmogSetIds = {}
-    local _, _, classId = UnitClass("player")
-    local faction = UnitFactionGroup("player")
-    for _, transmogSetId in next, transmogSetIds do
-        local setInfo = C_TransmogSets.GetSetInfo(transmogSetId)
-        if setInfo then
-            if ClassCanUseSet(setInfo, classId) and FactionCanUseSet(setInfo, faction) then
-                tinsert(usableTransmogSetIds, transmogSetId)
-            end
-        else
-            addon.Diagnostics.Debug("No transmog info found for " .. transmogSetId)
-        end
-    end
-    return usableTransmogSetIds
-end
-
 function addon.ChangeAchievementMicroButtonOnClick()
     addon.Gui:TabsOrderGetActiveKeys() -- Cleanup unused tabs
     if addon.Settings.Get("window.microButtonTab") > #addon.SavedVariables.SavedData.Get("Tabs") then

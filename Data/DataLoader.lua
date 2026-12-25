@@ -6,8 +6,9 @@ local dataLoader = addon.DataLoader
 -- KrowiAF[Name], a table of groups by key; each group becomes a task group of the load (Data/TaskRunner.lua).
 -- - Name: the table's name on KrowiAF, and the source the load diagnostics give (Data/LoadDiagnostics.lua)
 -- - Title: the name in the debug trace
--- - Owner: "Core", or the feature that alone reads the data; a note, nothing is left out while that feature is off. All are the
---   core's so far: the obtainable state reads the events too (Data/TemporaryObtainable.lua)
+-- - Owner: "Core", or the feature that alone reads the data, whose kind is left out while that feature is not started. A
+--   feature describes its own (Features.lua, AddDataKind). The events are the core's: the obtainable state reads them too
+--   (Data/TemporaryObtainable.lua)
 -- - RefersTo: the kinds whose objects this one looks up, which load first
 -- - Needed: the moment the data is needed. Login is the only one so far
 -- - AddEntry: the KrowiAF function that takes an entry its data file wrote as a bare table (PrepareEntries); a kind
@@ -54,10 +55,12 @@ dataLoader.Kinds = {
     {Name = "EventData", Title = "Event Data", Owner = "Core", RefersTo = {"CategoryData"}, Needed = "Login", AddEntry = "AddEventData"},
     {Name = "TooltipData", Title = "Additional Tooltip Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTooltipData"},
     {Name = "PetBattleLinkData", Title = "Pet Battle Link Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddPetBattleLinkData"},
-    {Name = "TransmogSetData", Title = "Transmog Set Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTransmogSetData"},
     {Name = "GuideData", Title = "Guide Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
     {Name = "ZoneData", Title = "Zone Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
 }
+for _, kind in ipairs(addon.Features.DataKinds) do
+    tinsert(dataLoader.Kinds, kind)
+end
 
 -- The kinds in the order they are described, each after the ones it refers to
 function dataLoader.GetOrder(kinds)
@@ -113,10 +116,10 @@ local function QueueKind(kind)
     end
 end
 
--- Queues the task groups of every kind needed at the moment
+-- Queues the task groups of every kind needed at the moment, but not the kind of a feature that is off or failed to start
 function dataLoader.QueueTasks(moment)
     for _, kind in ipairs(dataLoader.GetOrder(dataLoader.Kinds)) do
-        if kind.Needed == moment then
+        if kind.Needed == moment and (kind.Owner == "Core" or addon.Features.IsStarted(kind.Owner)) then
             QueueKind(kind)
         end
     end

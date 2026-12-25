@@ -26,6 +26,9 @@ local features = addon.Tests.Features
 -- with Open recorded instead of opening a window
 -- Made: whether any of its unnamed frames exists; AfterAchievementUI: it runs once Blizzard's achievement window has
 -- loaded (Features.lua, AfterAchievementUI); DataManagerTab: it adds a tab to the Data Manager (Slots.lua, DataManagerTabs)
+-- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own; Objectives: a stand-in achievement
+-- it adds its own objectives lines for (Slots.lua, TooltipObjectives); Processed: how many entries its data files hold and
+-- how many achievements the login load gave them to (Features.lua, AddDataKind)
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
@@ -47,12 +50,24 @@ features.Known = {
     {Name = "DataManager", AfterAchievementUI = true},
     -- docs/work/2026-12-12-obtainability-report: its entry opens the report window; a switch new in 108, with no old path
     {Name = "ObtainabilityReport", Switch = "obtainabilityReport.enabled", Help = "obtainability", MenuEntry = true,
-        Opens = function() return addon.Gui.ObtainabilityReport end}
+        Opens = function() return addon.Gui.ObtainabilityReport end},
+    -- docs/work/2026-12-25-transmog-feature: a switch new in 108.2, with no old path; the menu suite presses its entry
+    {Name = "TransmogSets", Switch = "transmogSets.enabled", Help = "transmogsets", OwnMenuEntry = true, Objectives = {TransmogSetIds = {}},
+        Processed = function()
+            local entries, processed = 0, 0
+            for _, group in next, KrowiAF.TransmogSetData do
+                entries = entries + #group
+            end
+            for _, achievement in next, addon.Data.Achievements do
+                processed = processed + (achievement.TransmogSetIds and 1 or 0)
+            end
+            return entries, processed
+        end}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
 -- which makes no line for a feature without it (Switch: the checks of a switch, its default, its slot entries and its
--- help's off line, none for a feature that is always on)
+-- help's off line, none for a feature that is always on); RetailOnly: only Retail has the data it reads
 features.Scenarios = {
     {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
@@ -68,6 +83,10 @@ features.Scenarios = {
     -- its entry in the achievement menu, its modifier click on a row and its step after the data load, only while started
     -- the entry's button and the modifier click are pressed, Open recorded (WithOpenRecorded)
     {Check = "menuentry", When = "MenuEntry", Recorded = {off = "no entry", on = "entry opens"}, Target = {off = "no entry", on = "entry opens"}},
+    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry"}, Target = {off = "no entry", on = "entry"}},
+    -- its own lines in the achievement tooltip, and its data given to the achievements by the login load, only while started
+    {Check = "objectives", When = "Objectives", Recorded = {off = "criteria", on = "own lines"}, Target = {off = "criteria", on = "own lines"}},
+    {Check = "processed", When = "Processed", RetailOnly = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
     {Check = "modifier", When = "Modifier", Recorded = {off = "no modifier", on = "modifier opens"}, Target = {off = "no modifier", on = "modifier opens"}},
     {Check = "afterload", When = "AfterDataLoad", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     -- its frames without a global name, its step once the achievement window loaded and its Data Manager tab, only while
@@ -185,6 +204,27 @@ function observe.menuentry(feature)
         if button then button() end
     end)
     return ok and opened == achievement and "entry opens" or "entry does not open"
+end
+
+function observe.ownmenuentry(feature)
+    return Owns(addon.Slots.AchievementMenu.Entries, feature) and "entry" or "no entry"
+end
+
+function observe.objectives(feature)
+    local entry = addon.Slots.TooltipObjectives.Find(feature.Objectives)
+    if not entry then
+        return "criteria"
+    end
+    return entry.Owner == feature.Name and "own lines" or "lines of another owner"
+end
+
+-- An achievement can stand in more than one entry, so fewer achievements than entries is no fault
+function observe.processed(feature)
+    local entries, processed = feature.Processed()
+    if entries == 0 then
+        return "no data files"
+    end
+    return processed > 0 and "processed" or "none"
 end
 
 -- Its entry in the slot, and a modifier click on a row reaching the slot opens the row's achievement
@@ -350,7 +390,7 @@ function features.Run(env, observations)
         if state then
             tinsert(observations, ("%s is %s"):format(feature.Name, state))
             for _, scenario in ipairs(features.Scenarios) do
-                if not scenario.When or feature[scenario.When] then
+                if (not scenario.When or feature[scenario.When]) and (not scenario.RetailOnly or addon.Util.IsMainline) then
                     tinsert(results, RunCheck(env, feature, scenario, state))
                 end
             end

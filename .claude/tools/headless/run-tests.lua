@@ -23,7 +23,7 @@
 --         Obtainable() call stores and the state it gives, on the real data load of client-env.lua), progress
 --         (Globals.lua, Objects/Category.lua and Gui/Gui.lua: the green, orange and red parts of a progress bar, issue #438,
 --         on the real data load of client-env.lua), tooltip
---         (Gui/AchievementTooltip/TransmogObjectives.lua: whether the transmog set progress section of the achievement
+--         (Features/TransmogSets/Tooltip.lua: whether the transmog set progress section of the achievement
 --         tooltip finishes in a 12.1.5 environment without the global GetItemInfo; MostProgress.lua: whether the Most
 --         progress section shows on an achievement with transmog set data; Gui/BlizzardOverrides.lua: which tooltip a
 --         category button of Blizzard's Achievements and Guild tabs shows, issue #300; on Classic, on the real data load,
@@ -1204,7 +1204,22 @@ local function ModelSetDescription(setId, description)
     return setId >= 1000000 and "" or description
 end
 
--- The real Gui/AchievementTooltip/TransmogObjectives.lua behind a copy of AchievementTooltip:ShowTooltip, against a model of
+-- Starts the Transmog Sets feature (Features/TransmogSets/) on a client of the models: its real files that need no
+-- options window, registered with a stand-in registry, and its Start, which adds its entries to the real Slots.lua, loaded
+-- first; every set counts as usable
+local function StartTransmogSets(client)
+    local addon = client.addon
+    client.loadAddonFile("Slots.lua")
+    local definition
+    addon.Features = { Register = function(def) definition = def end }
+    for _, file in ipairs({ "TransmogSets", "Tooltip", "MenuEntry" }) do client.loadAddonFile("Features/TransmogSets/" .. file .. ".lua") end
+    addon.TransmogSets.GetUsableSets = function(setIds) return setIds end
+    addon.Features.Starting = definition.Name
+    definition.Start()
+    addon.Features.Starting = nil
+end
+
+-- The real Gui/AchievementTooltip/Objectives.lua with Features/TransmogSets/Tooltip.lua in its slot, behind a copy of AchievementTooltip:ShowTooltip, against a model of
 -- Krowi_Tooltip and the transmog and item APIs: one fake set of two items, both in the item cache, so the section runs
 -- without yielding. Like 12.1.5 the environment has no global GetItemInfo, only C_Item.GetItemInfo. And the real
 -- Gui/BlizzardOverrides.lua against a model of GameTooltip, the addon's progress-bar tooltip and Blizzard's category
@@ -1285,9 +1300,9 @@ suites.tooltip = function(c)
         ObjectivesProgress = { Show = true, ShowWhenAchievementCompleted = true },
         MostProgress = { Characters = 1, AlwaysShowRealm = false },
     } } } } }
-    addon.GetUsableSets = function(setIds) return setIds end
     addon.Util.Colors = setmetatable({}, { __index = function() return "%s" end })
-    c.loadAddonFile("Gui/AchievementTooltip/TransmogObjectives.lua") -- in the order of Gui/AchievementTooltip/Files.xml
+    StartTransmogSets(c)
+    c.loadAddonFile("Gui/AchievementTooltip/Objectives.lua") -- in the order of Gui/AchievementTooltip/Files.xml
     c.loadAddonFile("Gui/AchievementTooltip/MostProgress.lua")
     ModelShowTooltip(addon, krowiTooltip)
 
@@ -1678,8 +1693,8 @@ suites.menu = function(c)
         return loaded, loaded and "in the model's files" or "not in the model's files"
     end
 
-    -- The Transmog Sets entry (docs/work/2026-12-06-transmog-sets-taint): the real Features/RightClickMenu/TransmogSets.lua,
-    -- Options.lua (for the settings' defaults) and Plugins/BetterWardrobe.lua against a model of what a click reaches:
+    -- The Transmog Sets entry (docs/work/2026-12-06-transmog-sets-taint): the real Features/TransmogSets/TransmogSets.lua
+    -- (which sets the character can use), MenuEntry.lua, Options.lua (for the settings' defaults) and Plugins/BetterWardrobe.lua against a model of what a click reaches:
     -- Blizzard_Collections, which LoadAddOn loads and announces with ADDON_LOADED before it returns, as the game does;
     -- WardrobeCollectionFrame, whose fields record any write; BetterWardrobe's frame; the chat frame; Blizzard's
     -- LinkUtil.FormatLink (Blizzard_SharedXML/LinkUtil.lua:69, both trees); a store of the settings
@@ -1737,13 +1752,13 @@ suites.menu = function(c)
             end
         end
     }
-    -- The settings: the feature's defaults as Options.lua declares them (read with the Wowhead tab enum above), for the
+    -- The settings: the feature's defaults as Options.lua declares them, for the
     -- Transmog Sets keys only, with the scenario's value on top; every other key as the Wowhead model above gives it
     local defaults
     local features, injectOptions = addon.Features, addon.InjectOptions
-    addon.Features = { AddOptions = function(_, options) defaults = options.Defaults end }
+    addon.Features = { Register = function() end, AddOptions = function(_, options) defaults = options.Defaults end }
     addon.InjectOptions = { AdjustedWidth = function() end }
-    c.loadAddonFile("Features/RightClickMenu/Options.lua")
+    for _, file in ipairs({ "TransmogSets", "MenuEntry", "Options" }) do c.loadAddonFile("Features/TransmogSets/" .. file .. ".lua") end
     addon.Features, addon.InjectOptions = features, injectOptions
     local settingValues, wowheadModel = {}, addon.Settings
     local function IsTransmogKey(key) return key:match("^rightClickMenu%.transmogSets%.") ~= nil end
@@ -1759,9 +1774,7 @@ suites.menu = function(c)
     }, { __index = wowheadModel })
     function builder:CreateSubmenuButton(_, text) return { Text = text, Entries = {} } end
     function builder:AddChildMenu(menu, child) menu.Submenu = child end
-    local sections = achievementMenu.Sections
-    c.loadAddonFile("Features/RightClickMenu/TransmogSets.lua")
-    local transmogSection = sections[#sections]
+    local transmogSection = addon.TransmogSets.MenuEntry
     c.loadAddonFile("Plugins/BetterWardrobe.lua")
     local transmogAchievement = { Id = 999996, TransmogSetIds = { 2001 } }
     function headless.SetIds(scenario)
@@ -3359,7 +3372,7 @@ end
 
 -- What one error costs (docs/work/2026-12-06-error-isolation, rows 41-43 of docs/codebase-analysis.md): the login cache
 -- walk (Data/AchievementCache.lua), the start of the features (Features.lua) and the core's calls into their slot entries
--- (Slots.lua), and the transmog section of the achievement tooltip (Gui/AchievementTooltip/TransmogObjectives.lua).
+-- (Slots.lua), and the transmog lines of the achievement tooltip (Features/TransmogSets/Tooltip.lua).
 -- Headless only: none of these can be made to fail in game without changing code. Each scenario builds a client of its
 -- own. Recorded was the code at f35c4534 and is set to Target as each row is fixed; Target is the signed brief's option.
 local isolationScenarios = {
@@ -3389,6 +3402,13 @@ local isolationScenarios = {
     {Name = "transmog-unknown-set", Recorded = "handler=0 registered=no next=none", Target = "handler=0 registered=no next=none"},
     -- the same section when the set's lookup itself raises: the error reaches the handler and the event is released
     {Name = "transmog-error", Recorded = "handler=1 registered=no next=none", Target = "handler=1 registered=no next=none"},
+    -- the tooltip's Objectives section with an entry in its slot (docs/work/2026-12-25-transmog-feature): the entry's own
+    -- lines for the achievement it handles, the criteria for another one and without an entry
+    {Name = "objectives-slot", Recorded = "own: Objectives progress,own lines handler=0 / other: Objectives progress,criteria handler=0 / no entry: Objectives progress,criteria handler=0",
+        Target = "own: Objectives progress,own lines handler=0 / other: Objectives progress,criteria handler=0 / no entry: Objectives progress,criteria handler=0"},
+    -- an entry that raises when asked leaves the criteria, one that raises while adding leaves the header; both reported
+    {Name = "objectives-slot-error", Recorded = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1",
+        Target = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1"},
     -- a section's Defaults button over four rows: the first's reset raises, the second's check raises, the third's reload
     -- check raises, the fourth needs a reload: the rows reset, the reload answer (or whether an error left it), the
     -- handler's calls (Options/Window/Model.lua ResetSection)
@@ -3492,11 +3512,12 @@ suites.isolation = function(c)
         env.C_TransmogSets = { GetSetInfo = function() return { description = "Set" } end, GetSetPrimaryAppearances = getPrimary or function() return nil end }
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Gui = { AchievementTooltip = { Sections = {} } }
-        addon.GetUsableSets = function(ids) return ids end
-        client.loadAddonFile("Gui/AchievementTooltip/TransmogObjectives.lua")
+        StartTransmogSets(client)
+        client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
         local section = addon.Gui.AchievementTooltip.Sections[1]
-        section:CheckAdd({ TransmogSetIds = { 100 }, GetObtainableState = function() return "Current" end })
-        section:Add()
+        local achievement = { TransmogSetIds = { 100 }, GetObtainableState = function() return "Current" end }
+        section:CheckAdd(achievement)
+        section:Add(achievement)
         local registered = helper:IsEventRegistered("GET_ITEM_INFO_RECEIVED")
         -- what the next item event resumes: the section's handler resumes its coroutine without looking at the answer
         local resumed = "none"
@@ -3509,6 +3530,32 @@ suites.isolation = function(c)
         coroutine.resume = resume
         assert(ok, "the item event raised")
         return ("handler=%d registered=%s next=%s"):format(r.handled, registered and "yes" or "no", resumed)
+    end
+
+    -- The tooltip's Objectives section (Gui/AchievementTooltip/Objectives.lua) over the real slot with the entry given, for
+    -- an achievement of three criteria: the header, the entry's own lines or the criteria, and the errors reported
+    local function Objectives(entry, achievement)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local handled, lines = 0, {}
+        env.CallErrorHandler = function(err) handled = handled + 1 return err end
+        env.Krowi_Tooltip = { AddLine = function(_, text) lines[#lines + 1] = text end }
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Gui = { AchievementTooltip = { Sections = {}, AddCriteria = function() lines[#lines + 1] = "criteria" end } }
+        addon.GetAchievementNumCriteria = function() return 3 end
+        client.loadAddonFile("Slots.lua")
+        if entry then
+            local addLines = entry.AddLines
+            addon.Slots.TooltipObjectives.Add({ Order = 1, Handles = entry.Handles, AddLines = addLines and function(a)
+                addLines(a)
+                lines[#lines + 1] = "own lines"
+            end })
+        end
+        client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
+        achievement.GetObtainableState = function() return "Current" end
+        local section = addon.Gui.AchievementTooltip.Sections[1]
+        if section:CheckAdd(achievement) then section:Add(achievement) end
+        return ("%s handler=%d"):format(table.concat(lines, ","), handled)
     end
 
     local reads = {
@@ -3558,6 +3605,14 @@ suites.isolation = function(c)
             r.handled = 0
             local ok, took = pcall(slots.RowModifiers.Handle, {})
             return ("took=%s second=%s handler=%d"):format(ok and tostring(took) or "error", second and "yes" or "no", r.handled)
+        end,
+        ["objectives-slot"] = function()
+            local own = { Order = 1, Handles = function(achievement) return achievement.Own end, AddLines = function() end }
+            return ("own: %s / other: %s / no entry: %s"):format(Objectives(own, { Own = true }), Objectives(own, {}), Objectives(nil, { Own = true }))
+        end,
+        ["objectives-slot-error"] = function()
+            local function Raise() error("forced failure in an objectives entry") end
+            return ("asked: %s / lines: %s"):format(Objectives({ Handles = Raise }, {}), Objectives({ Handles = function() return true end, AddLines = Raise }, {}))
         end,
         ["transmog-unknown-set"] = function() return Transmog() end,
         ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
@@ -3646,7 +3701,12 @@ suites.features = function(c)
         if f then f:close() end
         return f ~= nil
     end
-    for _, state in ipairs({ "off", "on" }) do
+    -- "off" and "on" set every switch alike; the last two turn off one feature of a pair that shares the achievement menu,
+    -- and check that pair only (docs/work/2026-12-25-transmog-feature)
+    local pair = { RightClickMenu = true, TransmogSets = true }
+    for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" } }) do
+        local state = boot.State
+        local function IsOn(feature) return state == "on" and feature.Name ~= boot.Without end
         -- The known features come from the suite file itself, read once outside the boot for their switch paths
         local known = {}
         do
@@ -3664,7 +3724,7 @@ suites.features = function(c)
         local newSwitches = {} -- [key] = value: the switches newer than the settings store, which no old path names
         for _, feature in ipairs(known) do
             if feature.Switch and not oldPathOf[feature.Switch] then
-                newSwitches[feature.Switch] = state == "on"
+                newSwitches[feature.Switch] = IsOn(feature)
             elseif feature.Switch then -- a feature without one is always on
                 local segments = {}
                 for segment in oldPathOf[feature.Switch]:gmatch("[^%.]+") do segments[#segments + 1] = segment end
@@ -3673,7 +3733,7 @@ suites.features = function(c)
                     tbl[segments[depth]] = tbl[segments[depth]] or {}
                     tbl = tbl[segments[depth]]
                 end
-                tbl[segments[#segments]] = state == "on"
+                tbl[segments[#segments]] = IsOn(feature)
             end
         end
         local loadCalls = {}
@@ -3700,9 +3760,18 @@ suites.features = function(c)
             LoadCalls = loadCalls,
             HasFeatureFiles = HasFeatureFiles,
             -- a feature without a switch is on in both boots: checked once, in the boot with the switches on
-            State = function(feature) return (feature.Switch or state == "on") and state or nil end
+            State = function(feature)
+                if boot.Without then return pair[feature.Name] and (IsOn(feature) and "on" or "off") or nil end
+                return (feature.Switch or state == "on") and state or nil
+            end
         }
-        for _, r in ipairs(addon.Tests.Features.Run(runEnv, observations)) do results[#results + 1] = r end
+        for _, r in ipairs(addon.Tests.Features.Run(runEnv, observations)) do
+            if boot.Without then
+                r.Name = "without-" .. boot.Without .. "/" .. r.Name
+                r.Line = r.Line:gsub("^features/", "features/without-" .. boot.Without .. "/")
+            end
+            results[#results + 1] = r
+        end
     end
     return results, "Tests/Features.lua", observations
 end
@@ -4231,8 +4300,12 @@ local loaderScenarios = {
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
-    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,TransmogSet,Guide,Zone wrong=none",
-        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,TransmogSet,Guide,Zone wrong=none"},
+    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none",
+        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none"},
+    -- a feature's kind (docs/work/2026-12-25-transmog-feature, Features.AddDataKind) beside a core kind, the feature
+    -- started or not: the groups queued, and the achievements of the real load with their transmog sets while it is off
+    {Name = "kind-of-a-feature", Recorded = "started=Achievement,TransmogSet not started=Achievement with sets=0",
+        Target = "started=Achievement,TransmogSet not started=Achievement with sets=0"},
     -- c refers to a and b, b to a, described as c, d, b, a
     {Name = "kinds-order", Recorded = "a,b,c,d", Target = "a,b,c,d"},
     {Name = "kinds-bad-reference", Recorded = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice",
@@ -4316,7 +4389,7 @@ suites.loader = function(c)
         return r
     end
 
-    local function DataLoad(prepare)
+    local function DataLoad(prepare, hooks)
         local clientEnv = assert(loadfile(headlessDir .. "/client-env.lua"))()
         local ctx = clientEnv.New(root, c.client)
         local loadErrors = {}
@@ -4324,8 +4397,8 @@ suites.loader = function(c)
         ctx:LoadFiles{ ParseError = fail("parse"), RuntimeError = fail("load") }
         assert(#loadErrors == 0, "data files failed to load (run load-data.lua): " .. tostring(loadErrors[1]))
         ctx.env.CallErrorHandler = function(err) return err end
-        prepare(ctx:KrowiAF())
-        ctx:RunPipeline{}
+        prepare(ctx:KrowiAF(), ctx.addon)
+        ctx:RunPipeline(hooks or {})
         return ctx
     end
     local function TabsWithCategories(ctx)
@@ -4472,8 +4545,33 @@ suites.loader = function(c)
             table.sort(wrong)
             return ("%s wrong=%s"):format(table.concat(names, ","), #wrong > 0 and table.concat(wrong, ",") or "none")
         end,
+        ["kind-of-a-feature"] = function()
+            local function Load(started)
+                local seen, names, setSource = {}, {}, nil
+                local ctx = DataLoad(function(KrowiAF, addon)
+                    addon.Features.IsStarted = function() return started end
+                    setSource = addon.Data.LoadDiagnostics.SetSource
+                    KrowiAF.TransmogSetData.LoaderTest = { { KrowiAF.AddTransmogSetData, 6, { 1 } } } -- Classic has no sets of its own
+                end, { BeforeGroup = function(tasks)
+                    for _, task in ipairs(tasks) do
+                        if type(task) == "table" and task[1] == setSource then seen[task[2]] = true end
+                    end
+                end })
+                for _, name in ipairs({ "AchievementData", "TransmogSetData" }) do
+                    if seen[name] then names[#names + 1] = (name:gsub("Data$", "")) end
+                end
+                if not started then ctx:KrowiAF().AddTransmogSetData(6, { 1 }) end -- a plugin's own call
+                local withSets = 0
+                for _, achievement in pairs(ctx.addon.Data.Achievements) do if achievement.TransmogSetIds then withSets = withSets + 1 end end
+                return table.concat(names, ","), withSets
+            end
+            local on = Load(true)
+            local off, withSets = Load(false)
+            return ("started=%s not started=%s with sets=%d"):format(on, off, withSets)
+        end,
         ["kinds-order"] = function()
             local client = BuildClient(c.client)
+            client.addon.Features = { DataKinds = {} }
             client.loadAddonFile("Data/DataLoader.lua")
             local names = {}
             for _, kind in ipairs(client.addon.DataLoader.GetOrder({ { Name = "c", RefersTo = { "a", "b" } }, { Name = "d", RefersTo = {} },
@@ -4484,6 +4582,7 @@ suites.loader = function(c)
         end,
         ["kinds-bad-reference"] = function()
             local client = BuildClient(c.client)
+            client.addon.Features = { DataKinds = {} }
             client.loadAddonFile("Data/DataLoader.lua")
             local problems = {}
             for _, kinds in ipairs({ { { Name = "a", RefersTo = { "x" } } }, { { Name = "a", RefersTo = { "b" } }, { Name = "b", RefersTo = { "a" } } },
@@ -4785,19 +4884,20 @@ local settingsScenarios = {
     -- default undeclared and no declared value without an old default; the two of the Data Manager's old window are retired
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
-    -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=8 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
+    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=9 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
-    -- (docs/work/2026-12-06-transmog-sets-taint)
-    {Name = "rows-round-trip", Recorded = "options=353 back=353 differ=0", Target = "options=353 back=353 differ=0",
-        RecordedClassic = "options=255 back=255 differ=0", TargetClassic = "options=255 back=255 differ=0"},
+    -- (docs/work/2026-12-06-transmog-sets-taint) and one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
+    {Name = "rows-round-trip", Recorded = "options=354 back=354 differ=0", Target = "options=354 back=354 differ=0",
+        RecordedClassic = "options=256 back=256 differ=0", TargetClassic = "options=256 back=256 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go

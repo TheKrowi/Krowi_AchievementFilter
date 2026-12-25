@@ -170,6 +170,28 @@ function slots.IconClicks.Find()
     end
 end
 
+-- The achievement tooltip's objectives (Gui/AchievementTooltip/Objectives.lua; docs/work/2026-12-25-transmog-feature), each
+-- entry by Order: Handles(achievement) says whether the entry has lines of its own for the achievement, AddLines(achievement)
+-- adds them to Krowi_Tooltip under the core's Objectives progress header, in place of the criteria. The first entry that
+-- handles the achievement is the only one; the core asks only when the tooltip shows objectives at all
+slots.TooltipObjectives = {Entries = {}}
+
+function slots.TooltipObjectives.Add(entry)
+    return Add(slots.TooltipObjectives.Entries, entry)
+end
+
+function slots.TooltipObjectives.Find(achievement)
+    for _, entry in ipairs(slots.TooltipObjectives.Entries) do
+        if ProtectedCall(entry.Handles, achievement) then
+            return entry
+        end
+    end
+end
+
+function slots.TooltipObjectives.AddLines(entry, achievement)
+    ProtectedCall(entry.AddLines, achievement)
+end
+
 -- The achievement's right-click menu. Its host, the feature that draws it, sets the opener from its Start and merges
 -- Entries by Order with its own sections when it opens; an entry is a section, CheckAdd(achievement) and
 -- Add(menu, achievement, menuBuilder, caller), and closes the menu through menuBuilder:Close(). The core opens the menu

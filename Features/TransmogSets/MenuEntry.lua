@@ -1,7 +1,10 @@
 local _, addon = ...
-local section = {Order = 60} -- its place among the menu's entries (Slots.lua, AchievementMenu)
-tinsert(addon.Gui.RightClickMenu.AchievementMenu.Sections, section)
-addon.Gui.RightClickMenu.TransmogSets = section -- the menu suite swaps OpenJournal and Print for a click (Tests/Menu.lua)
+local feature = addon.TransmogSets
+
+-- Transmog Sets in the right-click menu of an achievement that asks for sets, an entry of the core's menu slot
+-- (Slots.lua, AchievementMenu), added in the feature's Start (TransmogSets.lua)
+local section = {Order = 60}
+feature.MenuEntry = section -- the menu suite swaps OpenJournal and Print for a click (Tests/Menu.lua)
 
 -- A click on a set opens it in a window from addon code while the player keeps "Open Collections Journal" on, its
 -- default; off, it prints the set's link in chat, and the player's own click on that link opens the journal through
@@ -38,7 +41,7 @@ end
 function section:Add(menu, achievement, menuBuilder)
 	local transmogSets = menuBuilder:CreateSubmenuButton(menu, addon.L["Transmog Sets"])
 
-	local transmogSetIds = addon.GetUsableSets(achievement.TransmogSetIds)
+	local transmogSetIds = feature.GetUsableSets(achievement.TransmogSetIds)
 	for _, transmogSetId in next, transmogSetIds do
 		local setInfo = C_TransmogSets.GetSetInfo(transmogSetId)
 		local text = setInfo.name
