@@ -66,6 +66,9 @@
 --         merged (Objects/Category.lua's merge and the achievement list's rows,
 --         Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua, on a whole-addon load,
 --         docs/work/2026-12-24-merged-category-headers: the header above each merged category, sorting, filters, nesting),
+--         window (what the achievement window shows after a change, on a whole-addon load with window-model.lua,
+--         docs/work/2026-12-25-facts-progress-results: an earn, the filters, the lists, a look, a profile switch, with the
+--         window open, closed, on another tab or on the Summary),
 --         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
 --         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
 --         event scheduler, each on a client of its own, and the places in the achievement window's row of header buttons)
@@ -2330,6 +2333,41 @@ suites.merged = function(c)
     return results, "Tests/Merged.lua", observations
 end
 
+-- What the achievement window shows after a change, with the window open, closed or on another tab
+-- (docs/work/2026-12-25-facts-progress-results): the whole addon with the window modelled by window-model.lua, which
+-- results-file.lua shares; an earn really completes the achievement here.
+suites.window = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local model = assert(loadfile(scriptDir .. "/window-model.lua"))()
+    local results = {}
+    local world = model.Boot(root, c.client, { Problem = function(text)
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "window/load: FAIL " .. text }
+    end })
+    local env, addon = world.env, world.addon
+    local window = model.OpenWindow(world)
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Window.lua"), "@Tests/Window.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local headless = {}
+    function headless.Setup() return true end
+    headless.Close = window.Close
+    function headless.EarnUnseen(achievement) world.Earned[achievement.Id] = true end
+    function headless.Earn(achievement)
+        world.Earned[achievement.Id] = true
+        addon.OnAchievementEarned(achievement.Id) -- Krowi_AchievementFilter.lua, on the game's event
+        window.Event("ACHIEVEMENT_EARNED", achievement.Id)
+    end
+    function headless.UndoEarn(achievement) world.Earned[achievement.Id] = nil end
+    function headless.Teardown() end
+    local errorAt = #world.Ctx.Errors
+    for _, result in ipairs(addon.Tests.Window.Run(headless)) do results[#results + 1] = result end
+    for i = errorAt + 1, #world.Ctx.Errors do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = "window/errorhandler: FAIL " .. world.Ctx.Errors[i] }
+    end
+    return results, "Tests/Window.lua", {}
+end
+
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
 -- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
 -- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load
@@ -2550,13 +2588,13 @@ suites.earned = function(c)
     function util.ConcatTables(t1, t2) if t2 then for _, e in next, t2 do table.insert(t1, e) end end return t1 end
     function util.DelayFunction(_, _, func, ...) func(...) end -- the earn refresh runs at once instead of a second later
     addon.Data.TemporaryObtainable = { GetObtainableState = function() return nil end }
-    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude and Include,
+    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude, Include and ClearExcluded,
     -- which change only the saved table (not modelled)
     addon.SavedVariables = {
         Achievements = { SetWatched = function(achievement, isWatched)
             achievement.IsWatched = (isWatched or isWatched == nil) or nil
         end },
-        SavedData = { Exclude = function() end, Include = function() end },
+        SavedData = { Exclude = function() end, Include = function() end, ClearExcluded = function() end },
     }
     addon.Options = { db = { profile = { -- Options/Defaults.lua, the keys these files read
         Achievements = { EnableTabPriority = false },
