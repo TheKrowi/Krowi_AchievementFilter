@@ -16,6 +16,8 @@ The everyday commands and the rules these tools enforce are in `CLAUDE.md` (Buil
 | `LocaleMissing.ps1`, `Test-LocaleMissing.ps1` | the `locale-missing` rule, which `Check-Repo.ps1` dot-sources, and its test (`fixtures/locale-missing/pass` gives no finding, `fail` exactly the three the test lists) |
 | `headless/load-data.lua` | the data load for both clients, headless |
 | `headless/run-tests.lua` | the scenario suites in `Tests/`, headless |
+| `headless/results-file.lua` | the counts, lists, Summary and search hits of the achievement window in a file, to compare an old and a new build (*Comparing two builds*) |
+| `headless/window-model.lua` | the achievement window on a whole-addon load, for `results-file.lua` and the `window` suite |
 | `headless/snapshot-categories.lua` | the category tree baselines in `headless/snapshots/` |
 | `headless/snapshot-data.lua` | the achievement, zone and registry baselines in `headless/snapshots/` |
 | `headless/data-format.lua` | the per-achievement lines of the data snapshot (ACH, TIP, TRANSMOG, PETBATTLE, GUIDE, EVENT), shared by `snapshot-data.lua` and `show-achievement.lua` |
@@ -174,6 +176,18 @@ The clock reads a date as a UTC day and does not snap a season or `Reset` anchor
 & ".claude\tools\Show-Achievement.ps1" 40661 -AsOf 2024-12-01               # the state on another day
 & ".claude\tools\Show-Achievement.ps1" 5313,8246 -Db -History               # plus the game database and the git history
 ```
+
+## Comparing two builds (`headless/results-file.lua`)
+
+For a change that should leave every number and list as it was: write a file per checkout with the same copy of the script, then compare them (`$lua`: the kit's `tools\lua51\lua.exe`). Half a minute per file for both clients; the header explains the model and the sections. `-numbers` also prints how often each change read an achievement from the game, which is exact.
+
+```powershell
+& $lua ".claude\tools\headless\results-file.lua" <old checkout> -out <old file> -numbers
+& $lua ".claude\tools\headless\results-file.lua" "$PWD" -out <new file> -numbers
+& $lua ".claude\tools\headless\results-file.lua" -compare <old file> <new file>
+```
+
+`drawn` sections are what a player sees; `stale` names what kept an old count after a change; `raw` is a count made with another tab selected. The files are not kept: a data patch changes them.
 
 ## Headless test suites (`headless/run-tests.lua`)
 

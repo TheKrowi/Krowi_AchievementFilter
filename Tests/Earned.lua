@@ -9,8 +9,8 @@ local earned = addon.Tests.Earned
 -- (Data/AchievementCache.lua), and the categories frame's next OnShow recounted every top-level category of the tab it
 -- showed: the 7149 rows of the Retail Expansions tab in one script, which the game stopped in combat with "script ran
 -- too long". The categories frame recounts per top-level category (GetDisplayCategories in CategoriesFrameMixin.lua),
--- so a scenario records which top-level categories GetAchievementNumbers ran on. It simulates an earn through
--- addon.MarkEarnedInWindow, which saves nothing.
+-- so a scenario records which top-level categories GetAchievementNumbers ran on. It simulates an earn (Earn below)
+-- and saves nothing.
 -- Recount labels: "whole tab" when every top-level category of the tab that the earn cannot change was recounted,
 -- "earned only" when none of those was and the earned achievement's own one was, "none" when neither, and "partly n/m"
 -- otherwise. The earn can change the top-level categories above every place the achievement is listed, and the flexible
@@ -79,6 +79,28 @@ earned.Scenarios = {
     {Name = "watch-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
     {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"}
 }
+
+-- [[ How the window hears of an earn ]] --
+-- The only places of this suite that name it; the scenarios call these and look at what was recounted and shown
+
+-- What the game's event tells the window, without saving an earn that did not happen
+local function Earn(achievementId)
+    addon.MarkEarnedInWindow(achievementId)
+end
+
+-- The open window's refresh, a second after the earn
+local function RefreshAfterEarn()
+    KrowiAF_CategoriesFrame:OnAchievementEarned()
+end
+
+-- What frames still have to redraw for an earn, to put back with SetPending; SetPending() clears it
+local function GetPending()
+    return {addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow}
+end
+
+local function SetPending(pending)
+    addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = unpack(pending or {}, 1, 2)
+end
 
 -- "raised at <file> line <n>: <message>": an observation in the "<file>:<n>: " form would read as a failing scenario to
 -- the unit-tests lint rule, which parses run-tests.lua -check output
@@ -227,7 +249,7 @@ local steps = {}
 -- The window closed on the tab as Fresh left it, the achievement earned, then selected as its toast does
 local function SelectAfterEarn(env, notes, name, achievement)
     env.CloseWindow()
-    addon.MarkEarnedInWindow(achievement.Id)
+    Earn(achievement.Id)
     local started = env.Clock and env.Clock()
     Count(env.Select, achievement.Id)
     tinsert(notes, ("%s: the select validated %d achievement rows"):format(name, rows))
@@ -252,8 +274,8 @@ end
 
 steps["earn-window-open"] = function()
     local achievement = Fresh(earned.Achievement)
-    addon.MarkEarnedInWindow(achievement.Id)
-    Count(KrowiAF_CategoriesFrame.OnAchievementEarned, KrowiAF_CategoriesFrame)
+    Earn(achievement.Id)
+    Count(RefreshAfterEarn)
     return RecountLabel("Expansions", EarnSet(achievement), TopLevel(achievement.Category))
 end
 
@@ -261,7 +283,7 @@ steps["earn-other-tab"] = function(env)
     local achievement = Fresh(earned.EventsAchievement)
     Fresh(earned.Achievement)
     env.CloseWindow()
-    addon.MarkEarnedInWindow(achievement.Id)
+    Earn(achievement.Id)
     OpenTab("Expansions")
     Count(OpenTab, "Events")
     return recounted[TopLevel(achievement.Category)] and "recounted" or "not recounted"
@@ -315,7 +337,7 @@ steps["earn-select-open-hidden"] = function(env)
     end
     local achievement = Fresh(earned.Achievement)
     return AllFilteredOut(function()
-        addon.MarkEarnedInWindow(achievement.Id)
+        Earn(achievement.Id)
         env.Select(achievement.Id)
         return Selected(achievement) and "selected" or "not selected"
     end)
@@ -333,7 +355,7 @@ steps["earn-counts-match"] = function(env, notes)
     if env.SetCompleted then
         env.SetCompleted(achievement.Id, true)
     end
-    addon.MarkEarnedInWindow(achievement.Id)
+    Earn(achievement.Id)
     env.Select(achievement.Id)
     local counts = {}
     for _, category in next, addon.Tabs.Expansions.Categories do
@@ -484,7 +506,7 @@ local function RunScenario(env, observations, scenario, isRetail, ready, reason)
         status, tail = "SKIP", reason or "setup failed"
     else
         -- no earn left over from the scenario before, nor a forced show from a select that raised
-        addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = nil, nil
+        SetPending()
         for _, id in next, {earned.Achievement, earned.EventsAchievement} do
             addon.Data.Achievements[id].AlwaysVisible = nil
         end
@@ -563,7 +585,7 @@ function gameEnv.Setup()
     end
     snapshot = {
         Shown = AchievementFrame:IsShown(),
-        Flags = {addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow},
+        Pending = GetPending(),
         Tracked = {},
         Selected = {}
     }
@@ -608,7 +630,7 @@ function gameEnv.Teardown()
         end
         KrowiAF_CategoriesFrame:Update(true)
     end
-    addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = unpack(snapshot.Flags, 1, 2)
+    SetPending(snapshot.Pending)
     for id, tracked in next, snapshot.Tracked do
         addon.Data.Achievements[id].IsTracked = tracked
     end

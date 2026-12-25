@@ -1,0 +1,619 @@
+local addonName, addon = ...
+addon.Tests.Window = {}
+local windowSuite = addon.Tests.Window
+
+-- What the achievement window shows after something changed, with the window open on it, closed, or on another tab
+-- (docs/work/2026-12-25-facts-progress-results, step 0). Each scenario makes one kind of change the way the player or the
+-- game makes it, then compares what the window shows with what it shows after a full recount and a new list. It names no
+-- "refresh later" mark and no frame's own event, so it stays as it is while those go.
+-- Each runs on a filter profile of its own with the default filters, made and deleted within the scenario, so the lines do
+-- not depend on the player's filters; the category it opens is the first of the Expansions tab with enough achievements
+-- that one more or less does not merge it away (Pick below).
+-- <kind>-<where>, the change made with the window on that category:
+--   shown    the window is open: do the category list and the achievement list show the change, and were they drawn again?
+--   closed   the window is closed, then opened again: the same, and was anything counted while it was closed?
+--   other    the window is open, then switched to the Events tab: does that tab's category list show the change?
+--   summary  the window is open, then the Summary is selected: do its total bar and its latest achievements
+--            show the change?
+-- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
+-- scenarios say with "redrawn" whether the rows were drawn again. In game an earn completes nothing, so there its
+-- scenarios only say that the counts stay and the window is drawn again; the headless run completes the achievement.
+-- The same scenarios run in game (/kaftest window) on the real window and headlessly (.claude/tools/headless/run-tests.lua)
+-- on the real data load with a model of the window (.claude/tools/headless/window-model.lua). In game the suite also
+-- measures what the player waits for (Measure below); the times are observations.
+
+local home, other = "Expansions", "Events"
+
+-- Each: Recorded, and Target where it is not what the code does today. HeadlessOnly: the game cannot earn an achievement for
+-- a test, so what the end of the load missed exists only in the headless run. NeedsDifference: skipped where the change
+-- leaves the Events tab as it was, since whether that tab shows Current Zone, and with what, depends on the options and
+-- on where the character stands
+windowSuite.Scenarios = {
+    -- first: an earn put back stays among the session's latest, and a list of another length is always made again
+    {Name = "earn-summary", Recorded = "right"},
+    {Name = "earn-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "earn-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "earn-other", Recorded = "right"},
+    {Name = "filter-tab-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "filter-tab-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-tab-other", Recorded = "right"},
+    {Name = "filter-tab-summary", Recorded = "right"},
+    {Name = "filter-merge-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "filter-merge-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-merge-other", Recorded = "old", Target = "right"},
+    {Name = "filter-merge-summary", Recorded = "right"},
+    {Name = "filter-zone-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "filter-zone-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-zone-other", Recorded = "old", Target = "right", NeedsDifference = true},
+    {Name = "filter-zone-summary", Recorded = "right"},
+    {Name = "filter-earned-by-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "filter-earned-by-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-earned-by-other", Recorded = "right"},
+    {Name = "filter-earned-by-summary", Recorded = "right"},
+    {Name = "exclude-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "exclude-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "exclude-other", Recorded = "right"},
+    {Name = "exclude-summary", Recorded = "right"},
+    {Name = "watch-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "watch-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-other", Recorded = "right"},
+    {Name = "watch-summary", Recorded = "right"},
+    {Name = "look-shown", Recorded = "right, categories kept, list redrawn"},
+    {Name = "look-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "loaded-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
+    {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
+    {Name = "profile-shown", Recorded = "old, categories kept, list kept", Target = "right, categories redrawn, list redrawn"},
+    {Name = "profile-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "profile-other", Recorded = "old", Target = "right"},
+    {Name = "profile-summary", Recorded = "old", Target = "right"}
+}
+
+-- [[ What the window shows ]] --
+
+local function Elements(frame)
+    local provider = frame.ScrollBox:GetDataProvider()
+    local elements = {}
+    if provider then
+        provider:ForEach(function(element) tinsert(elements, element) end)
+    end
+    return elements, provider
+end
+
+local function CategoryTexts()
+    local texts = {}
+    for _, category in ipairs((Elements(KrowiAF_CategoriesFrame))) do
+        local row = KrowiAF_CategoriesFrame.ScrollBox:FindFrame(category) or category -- the drawn row keeps the counts it was drawn with; one out of view has none
+        tinsert(texts, table.concat({tostring(category.Name), tostring(row.NumOfAch), tostring(row.NumOfCompAch),
+            tostring(row.NumOfNotObtAch), tostring(row.NumOfFutureAch), tostring(category.ShowCollapseIcon)}, "/")) -- the arrow is on the category only
+    end
+    return table.concat(texts, "\n")
+end
+
+local function Shown()
+    local texts = {CategoryTexts()}
+    if KrowiAF_AchievementsFrame:IsShown() then
+        for _, element in ipairs((Elements(KrowiAF_AchievementsFrame))) do
+            tinsert(texts, tostring(element.HeaderText or element.Id))
+        end
+    end
+    if KrowiAF_SummaryFrame:IsShown() then
+        local total = KrowiAF_SummaryFrame.TotalStatusBar
+        tinsert(texts, table.concat({"total", tostring(total.NumOfAch), tostring(total.NumOfCompAch), tostring(total.NumOfFutureAch),
+            tostring(total.NumOfNotObtAch)}, "/"))
+        for _, achievement in ipairs((Elements(KrowiAF_SummaryFrame.AchievementsFrame))) do
+            tinsert(texts, "latest " .. tostring(achievement.Id))
+        end
+    end
+    return table.concat(texts, "\n")
+end
+
+local function FullRecount()
+    KrowiAF_CategoriesFrame:Update(true)
+    KrowiAF_AchievementsFrame:ForceUpdate()
+    if KrowiAF_SummaryFrame:IsShown() then
+        addon.SavedVariables.Achievements.RefreshLastCompleted(UnitGUID("player"))
+        KrowiAF_SummaryFrame:Update()
+    end
+end
+
+-- A tab's button keeps the filters of the profile it was made with: given the ones in use
+local function FollowProfile()
+    for _, tab in next, addon.Tabs do
+        tab.Button.Filters = tab.Filters
+    end
+end
+
+local function RightOrOld()
+    local shown = Shown()
+    FollowProfile()
+    FullRecount()
+    return shown == Shown() and "right" or "old"
+end
+
+local function OpenTab(tabName)
+    KrowiAF_ToggleAchievementFrame(addonName, tabName, nil, true)
+end
+
+-- The category and the achievement the scenarios work on: one nobody has earned yet, where there is one. Picked again for
+-- each run (Setup): the player can watch or exclude it in between, and undoing a scenario would take that away
+local minimum = 15
+local picked
+local function Pick()
+    if picked then
+        return picked
+    end
+    local function Walk(categories)
+        for _, category in ipairs(categories or {}) do
+            if not category.HasFlexibleData and not category.IsSummary then
+                if not category.Children and not category.Merged and #(category.Achievements or {}) >= minimum and (category.NumOfAch or 0) >= minimum then
+                    return category
+                end
+                local found = Walk(category.Children)
+                if found then
+                    return found
+                end
+            end
+        end
+    end
+    local category = assert(Walk(addon.Tabs[home].Categories), "no category of the " .. home .. " tab has " .. minimum .. " achievements")
+    local filters = addon.Tabs[home].Filters
+    local fallback
+    for _, achievement in ipairs(category.Achievements) do
+        if achievement.Category == category and not achievement.IsExcluded and not achievement.IsWatched
+            and addon.Filters.Validate(filters, achievement) == 1 then
+            local _, _, _, completed = addon.GetAchievementInfo(achievement.Id)
+            if not completed then
+                picked = {Category = category, Achievement = achievement}
+                return picked
+            end
+            fallback = fallback or achievement
+        end
+    end
+    picked = {Category = category, Achievement = assert(fallback, "every achievement of " .. category:GetPath() .. " is excluded or watched")}
+    return picked
+end
+
+-- The window open on the picked category, everything on that tab and on the other one counted
+local function Fresh()
+    OpenTab(other)
+    FullRecount()
+    OpenTab(home)
+    FullRecount()
+    KrowiAF_SelectCategory(Pick().Category)
+    FullRecount()
+end
+
+local function Summary()
+    for _, category in next, addon.Tabs[home].Categories do
+        if category.IsSummary and category.AlwaysVisible then
+            return category
+        end
+    end
+end
+
+-- Runs call(...) and returns how many times an achievement was counted during it
+local function CountRows(call, ...)
+    local rows, getRow = 0, addon.GetAchievementNumbers
+    addon.GetAchievementNumbers = function(...)
+        rows = rows + 1
+        return getRow(...)
+    end
+    local ok, problem = pcall(call, ...)
+    addon.GetAchievementNumbers = getRow
+    if not ok then
+        error(problem, 0)
+    end
+    return rows
+end
+
+-- [[ The changes ]] --
+
+-- The filter button's own code, without its menu
+local function FilterButton()
+    return setmetatable({menuBuilder = {KeyIsTrue = function(_, filters, keys) return addon.Util.ReadNestedKeys(filters, keys) end}},
+        {__index = KrowiAF_AchievementFrameFilterButtonMixin})
+end
+
+local function Toggle(getFilters, keys, checkTabs)
+    local function Click()
+        FilterButton():OnCheckboxSelect(getFilters(), keys, checkTabs)
+    end
+    return {Do = Click, Undo = Click}
+end
+
+local function Profile()
+    return addon.Settings.GetObject("filters")
+end
+
+local testProfile, secondProfile = "KAF window test", "KAF window test 2"
+
+local function SetProfile(name)
+    addon.Settings.SetProfile("filters", name)
+end
+
+local function ToggleLook()
+    addon.Settings.Set("achievements.showWarbandIcon", not addon.Settings.Get("achievements.showWarbandIcon"))
+end
+
+-- Do(env) makes the change as the player or the game does, Undo(env) puts it back; Prepare() runs before the window is drawn
+local changes = {
+    earn = {
+        Do = function(env) env.Earn(Pick().Achievement) end,
+        Undo = function(env) env.UndoEarn(Pick().Achievement) end
+    },
+    ["filter-tab"] = Toggle(function() return addon.Tabs[home].Filters end, {"HasReward", "Yes"}, true),
+    ["filter-merge"] = Toggle(Profile, {"MergeSmallCategories"}),
+    ["filter-earned-by"] = {
+        Do = function() FilterButton():OnRadioSelect(Profile(), {"EarnedBy"}, "CharacterOnly") end,
+        Undo = function() FilterButton():OnRadioSelect(Profile(), {"EarnedBy"}, "Account") end
+    },
+    ["filter-zone"] = Toggle(function() return Profile().CurrentZone end, {"HasReward", "No"}, true),
+    profile = {
+        Prepare = function()
+            SetProfile(secondProfile)
+            for _, tabName in ipairs({home, other}) do
+                Profile().Tabs[tabName].HasReward.Yes = false
+            end
+            SetProfile(testProfile)
+        end,
+        Do = function() SetProfile(secondProfile) end,
+        Undo = function() SetProfile(testProfile) end
+    },
+    exclude = {
+        Do = function() addon.ExcludeAchievement(Pick().Achievement) end,
+        Undo = function() addon.IncludeAchievement(Pick().Achievement) end
+    },
+    watch = {
+        Do = function() addon.WatchAchievement(Pick().Achievement) end,
+        Undo = function() addon.ClearWatchAchievement(Pick().Achievement) end
+    },
+    look = {Do = ToggleLook, Undo = ToggleLook},
+    -- the end of the login load: something was earned that no event told the window of
+    loaded = {
+        Do = function(env)
+            env.EarnUnseen(Pick().Achievement)
+            addon.Data.RecountAfterLoad()
+        end,
+        Undo = function(env) env.UndoEarn(Pick().Achievement) end
+    }
+}
+
+-- [[ Where the window is ]] --
+
+local function Redrawn(before, after)
+    return before ~= after and "redrawn" or "kept"
+end
+
+-- Each: runs change() and returns the line's result, or nil and why it could not run
+local places = {
+    shown = function(_, change)
+        local _, categories = Elements(KrowiAF_CategoriesFrame)
+        local _, list = Elements(KrowiAF_AchievementsFrame)
+        change()
+        local _, categoriesAfter = Elements(KrowiAF_CategoriesFrame)
+        local _, listAfter = Elements(KrowiAF_AchievementsFrame)
+        return ("%s, categories %s, list %s"):format(RightOrOld(), Redrawn(categories, categoriesAfter), Redrawn(list, listAfter))
+    end,
+    closed = function(env, change)
+        env.Close()
+        local _, list = Elements(KrowiAF_AchievementsFrame)
+        local rows = CountRows(change)
+        OpenTab(home)
+        local _, listAfter = Elements(KrowiAF_AchievementsFrame)
+        return ("%s, list %s, %s while closed"):format(RightOrOld(), Redrawn(list, listAfter), rows == 0 and "nothing counted" or "counted")
+    end,
+    other = function(_, change, scenario)
+        OpenTab(other)
+        local before = Shown()
+        OpenTab(home)
+        change()
+        OpenTab(other)
+        local got = RightOrOld() -- leaves the tab fully recounted
+        if scenario.NeedsDifference and Shown() == before then
+            return nil, "the change leaves the " .. other .. " tab as it was here, so an old number cannot show"
+        end
+        return got
+    end,
+    summary = function(_, change)
+        local summary = Summary()
+        if not summary then
+            return nil, "the Expansions tab's Summary is off (Options > Layout > Summary)"
+        end
+        KrowiAF_SelectCategory(summary) -- drawn once before the change, so it has something old to keep
+        KrowiAF_SelectCategory(Pick().Category)
+        change()
+        KrowiAF_SelectCategory(summary)
+        return RightOrOld()
+    end
+}
+
+-- Runs call(...) with every delayed refresh at once, so the scenario reads the window after it
+local function WithoutDelays(call, ...)
+    local delay = addon.Util.DelayFunction
+    addon.Util.DelayFunction = function(_, _, func, ...) func(...) end
+    local results = {pcall(call, ...)}
+    addon.Util.DelayFunction = delay
+    if not results[1] then
+        error(results[2], 0)
+    end
+    return results[2], results[3]
+end
+
+local function RunStep(env, scenario)
+    local kind, place = scenario.Name:match("^(.*)%-(%a+)$")
+    local change = changes[kind]
+    local profileBefore = addon.Settings.CurrentProfile("filters")
+    local changed
+    local ok, got, skipped = pcall(WithoutDelays, function()
+        SetProfile(testProfile)
+        if change.Prepare then
+            change.Prepare()
+        end
+        FollowProfile()
+        Fresh()
+        return places[place](env, function()
+            changed = true
+            change.Do(env)
+        end, scenario)
+    end)
+    local undone, problem = pcall(WithoutDelays, function()
+        if changed then
+            change.Undo(env)
+        end
+    end)
+    SetProfile(profileBefore)
+    for _, name in ipairs({testProfile, secondProfile}) do -- also after a scenario that stopped before its change
+        addon.Settings.DeleteProfile("filters", name, true)
+    end
+    FollowProfile()
+    if not ok or not undone then
+        error(ok and problem or got, 0)
+    end
+    return got, skipped
+end
+
+-- [[ Run ]] --
+
+-- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
+local function RunScenario(env, scenario, ready, reason)
+    local recorded, target = scenario.Recorded, scenario.Target or scenario.Recorded
+    local status, targetMet, tail
+    if not ready then
+        status, tail = "SKIP", reason or "setup failed"
+    else
+        local ok, got, skipped = pcall(RunStep, env, scenario)
+        if not ok then
+            got = "error " .. tostring(got)
+        end
+        if got == nil then
+            status, tail = "SKIP", skipped
+        else
+            status = got == recorded and "PASS" or "FAIL"
+            targetMet = got == target
+            tail = ("got=[%s] target=[%s] %s"):format(got, target, targetMet and "met" or "open")
+        end
+    end
+    return {
+        Name = scenario.Name,
+        Status = status,
+        TargetMet = targetMet,
+        Line = ("window/%s: %s recorded=[%s] %s"):format(scenario.Name, status, tostring(recorded), tail)
+    }
+end
+
+-- env: Setup() -> ok[, reason], Close(), Earn(achievement) with the game's event, EarnUnseen(achievement) without it,
+-- UndoEarn(achievement), Teardown()
+function windowSuite.Run(env)
+    local results = {}
+    local ready, reason = env.Setup()
+    for _, scenario in ipairs(windowSuite.Scenarios) do
+        tinsert(results, RunScenario(env, scenario, ready, reason)) -- in game RunInFrames runs them, without the HeadlessOnly ones
+    end
+    if ready then
+        env.Teardown()
+    end
+    return results
+end
+
+-- [[ In-game environment: the real window ]] --
+
+local gameEnv = {}
+local observations = {}
+
+local snapshot
+function gameEnv.Setup()
+    if not addon.LoadState.IsCacheBuilt() then
+        return false, "the data load has not finished"
+    end
+    local current = addon.Settings.CurrentProfile("filters")
+    if current == testProfile or current == secondProfile then
+        return false, "the filter profile in use is the test's own, '" .. current .. "'"
+    end
+    if addon.Settings.Get("window.resetViewOnOpen") then
+        return false, "Reset View on Open is on, which leaves no category to open again"
+    end
+    if not KrowiAF_AchievementsFrame then
+        AchievementFrame_LoadUI()
+    end
+    local tabs = addon.Gui.Tabs[addonName]
+    for _, tabName in ipairs({home, other}) do
+        local button = tabs and tabs[tabName]
+        if not (button and button:IsShown()) then
+            return false, "the " .. tabName .. " tab is hidden (Options > Layout > Tabs)"
+        end
+    end
+    picked = nil
+    snapshot = {Shown = AchievementFrame:IsShown(), Selected = {}}
+    local selectedButton = _G["AchievementFrameTab" .. tostring(PanelTemplates_GetSelectedTab(AchievementFrame))]
+    for owner, ownerTabs in next, addon.Gui.Tabs do
+        for tabName, button in next, ownerTabs do
+            if button == selectedButton then
+                snapshot.Tab = {owner, tabName}
+            end
+        end
+    end
+    for _, tabName in ipairs({home, other}) do
+        snapshot.Selected[tabName] = tabs[tabName].SelectedCategory
+    end
+    return true
+end
+
+function gameEnv.Close()
+    if AchievementFrame:IsShown() then
+        AchievementFrame:Hide()
+    end
+end
+
+-- What the game's event does, without saving an earn that did not happen
+function gameEnv.Earn(achievement)
+    snapshot.Tracked = achievement.IsTracked
+    addon.MarkEarnedInWindow(achievement.Id)
+    for _, frame in ipairs({KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame}) do
+        if frame:IsEventRegistered("ACHIEVEMENT_EARNED") then
+            frame:OnEvent("ACHIEVEMENT_EARNED", achievement.Id)
+        end
+    end
+end
+
+function gameEnv.EarnUnseen(achievement)
+    snapshot.Tracked = achievement.IsTracked
+end
+
+function gameEnv.UndoEarn(achievement)
+    achievement.IsTracked = snapshot.Tracked
+end
+
+function gameEnv.Teardown()
+    for _, tabName in ipairs({other, home}) do
+        if snapshot.Selected[tabName] then
+            KrowiAF_SelectCategory(snapshot.Selected[tabName])
+        else
+            OpenTab(tabName)
+        end
+        FullRecount()
+    end
+    if snapshot.Tab then
+        KrowiAF_ToggleAchievementFrame(snapshot.Tab[1], snapshot.Tab[2], nil, true)
+    end
+    if not snapshot.Shown then
+        gameEnv.Close()
+    end
+    snapshot = nil
+end
+
+-- [[ What the player waits for ]] --
+
+local function EveryTabToCount()
+    gameEnv.Close()
+    addon.Data.RecountAfterLoad()
+end
+
+-- Each: Before() untimed, Act() timed; the changes' own Undo puts them back
+local measures = {
+    {Name = "open the window, everything to count", Before = EveryTabToCount, Act = function() OpenTab(home) end},
+    {Name = "open the window, nothing changed", Before = gameEnv.Close, Act = function() OpenTab(home) end},
+    {Name = "switch to another tab, nothing changed", Before = function() end, Act = function() OpenTab(other) end},
+    {Name = "fold a category open", Before = function()
+        KrowiAF_SelectCategory(Pick().Category:GetTopLevel()) -- opens it
+        KrowiAF_CategoriesFrame:SelectCategory(Pick().Category:GetTopLevel()) -- and closes it
+    end, Act = function() KrowiAF_CategoriesFrame:SelectCategory(Pick().Category:GetTopLevel()) end, Grows = true},
+    {Name = "a filter click", Before = function() end, Act = changes["filter-tab"].Do, After = changes["filter-tab"].Undo},
+    {Name = "exclude an achievement", Before = function() end, Act = changes.exclude.Do, After = changes.exclude.Undo},
+    {Name = "watch an achievement", Before = function() end, Act = changes.watch.Do, After = changes.watch.Undo},
+    {Name = "an earn, the window open", Before = function() end, Act = function() gameEnv.Earn(Pick().Achievement) end, After = function() gameEnv.UndoEarn(Pick().Achievement) end},
+    {Name = "what an earn tells the closed window", Before = gameEnv.Close, Act = function() gameEnv.Earn(Pick().Achievement) end, After = function() gameEnv.UndoEarn(Pick().Achievement) end}
+}
+
+local rounds = 5
+local function Measure(measure)
+    WithoutDelays(function()
+        local times, rows = {}, nil
+        for round = 0, rounds do -- the first round fills caches and gives the rows; the others are timed
+            Fresh()
+            measure.Before()
+            local listed = #(Elements(KrowiAF_CategoriesFrame))
+            local ok, problem = pcall(function()
+                if round == 0 then
+                    rows = CountRows(measure.Act)
+                else
+                    local started = debugprofilestop()
+                    measure.Act()
+                    times[round] = debugprofilestop() - started
+                end
+            end)
+            if measure.After then -- also after an error: it puts the player's filter or list back
+                measure.After()
+            end
+            if not ok then
+                error(problem, 0)
+            end
+            assert(not measure.Grows or #(Elements(KrowiAF_CategoriesFrame)) > listed, "it did not show more categories")
+        end
+        sort(times)
+        tinsert(observations, ("%s: %d achievements counted, %.1f ms (middle of %d, %.1f to %.1f)"):format(measure.Name, rows,
+            times[math.ceil(rounds / 2)], rounds, times[1], times[rounds]))
+    end)
+end
+
+-- One scenario or measure a frame, so no script holds them all: one the game cuts short ("script ran too long") would
+-- leave the player's setting changed. Combat, where that limit is much lower, skips what is left; the window goes back when
+-- it ends
+local function RunInFrames(done)
+    local results = {}
+    local ready, reason = gameEnv.Setup()
+    local index = 0
+    local scenarios = {}
+    for _, scenario in ipairs(windowSuite.Scenarios) do
+        if not scenario.HeadlessOnly then
+            tinsert(scenarios, scenario)
+        end
+    end
+    wipe(observations)
+    local fighting
+    local function Finish()
+        if ready and InCombatLockdown() then
+            C_Timer.After(1, Finish)
+            return
+        end
+        if ready then
+            gameEnv.Teardown()
+        end
+        done(results, observations)
+    end
+    local function Next()
+        index = index + 1
+        local scenario = scenarios[index]
+        local measure = ready and measures[index - #scenarios]
+        fighting = fighting or InCombatLockdown()
+        if fighting and scenario then
+            tinsert(results, RunScenario(gameEnv, scenario, false, "combat started"))
+        elseif fighting then
+            tinsert(observations, "stopped: combat started")
+            Finish()
+            return
+        elseif scenario then
+            tinsert(results, RunScenario(gameEnv, scenario, ready, reason))
+        elseif measure then
+            local ok, problem = pcall(Measure, measure)
+            if not ok then
+                tinsert(observations, measure.Name .. " raised " .. tostring(problem))
+            end
+        else
+            Finish()
+            return
+        end
+        C_Timer.After(0, Next)
+    end
+    C_Timer.After(0, Next)
+end
+
+addon.Tests.Ready.window = function()
+    if not addon.LoadState.IsCacheBuilt() then
+        return false, "the data load has not finished"
+    end
+    return true
+end
+
+addon.Tests.Async.window = true
+addon.Tests.Suites.window = RunInFrames

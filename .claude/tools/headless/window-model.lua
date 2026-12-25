@@ -1,0 +1,319 @@
+---@diagnostic disable: lowercase-global, undefined-global, need-check-nil
+-- The achievement window on a whole-addon load, for results-file.lua and the window suite of run-tests.lua
+-- (docs/work/2026-12-25-facts-progress-results): Boot loads the addon through options-env.lua, answers for the game and runs
+-- the end of the login load; OpenWindow puts the addon's own frames, tab buttons and Summary on stand-ins.
+--
+-- The model, all by rule, so two runs of one build are equal byte for byte:
+--   earned     every third id is completed, every sixth by this character; every fifth is account wide, every eleventh gives
+--              0 points, every fourth a reward, every 97th is unknown to the game
+--   chains     an id that divides by 7 follows the id before it, where the data has both
+--   extra ids  six ids after the data's last one: three tracking achievements, three in no category
+--   the date   options-env.lua's fixed one; the seasons are the newest the data knows, and the calendar is empty
+--   settings   every special category on every tab, tracking achievements loaded
+-- The window: a frame knows whether it is shown itself (IsShown) apart from whether the window is open, as in the game; OnShow
+-- and OnHide run when it becomes visible. What draws a row is left out. A timer runs when the caller says so (RunTimers).
+
+local model = {}
+-- [[ One boot ]] --
+
+local words = { "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India" }
+
+-- The end of the login load as Data/Data.lua registers it, the game's answers modelled, the special categories on every tab
+-- options: Filters(world) sets filters and settings before the special categories are filled; Problem(text) hears of an error
+function model.Boot(root, client, options)
+    local optionsEnv = assert(loadfile(root .. "/.claude/tools/headless/options-env.lua"))()
+    local Problem = options.Problem
+    local ctx = optionsEnv.New(root, client)
+    local env, addon = ctx.env, ctx.addon
+    -- the test write log a headless boot starts swaps the owners' writes for logging ones: stopped, as in play
+    if ctx.CheckWrites then ctx.CheckWrites() end
+    local world = { Client = client, Ctx = ctx, env = env, addon = addon, Reads = 0, Earned = {}, Timers = {} }
+
+    env.bit = { band = function(a, b)
+        local result, place = 0, 1
+        while a > 0 and b > 0 do
+            if a % 2 == 1 and b % 2 == 1 then result = result + place end
+            a, b, place = math.floor(a / 2), math.floor(b / 2), place * 2
+        end
+        return result
+    end }
+    local accountFlag, trackingFlag = 0x00020000, 0x00100000
+    rawset(env, "ACHIEVEMENT_FLAGS_ACCOUNT", accountFlag)
+    rawset(env, "UnitFullName", function() return "Player", "Realm" end)
+    rawset(env, "GetClassColor", function() return 1, 1, 1, "ffffffff" end)
+    rawset(env, "GetFrameRate", function() return 60 end)
+    rawset(env.C_CVar, "GetCVar", function() return nil end)
+    addon.Faction.IsAlliance, addon.Faction.IsHorde, addon.Faction.IsNeutral = true, false, false
+
+    -- the seasons, the reset and the calendar, as bench-playtime.lua sets them
+    local function Newest(kind)
+        local newest = 0
+        for number in next, (addon.Data.Seasons or {})[kind] or {} do
+            if type(number) == "number" and number > newest then newest = number end
+        end
+        return newest
+    end
+    local pve, pvp = Newest("PvE Season"), Newest("PvP Season")
+    rawset(env.C_MythicPlus, "GetCurrentSeason", function() return pve end)
+    rawset(env.C_DateAndTime, "GetSecondsUntilWeeklyReset", function() return 3 * 86400 end)
+    rawset(env.C_DateAndTime, "GetCurrentCalendarTime", function() return { year = 2026, month = 10, monthDay = 25, weekday = 1, hour = 12, minute = 0 } end)
+    rawset(env.C_Calendar, "GetNumDayEvents", function() return 0 end)
+    rawset(env, "GetCVar", function(name) if name == "newMythicPlusSeason" then return tostring(pve) end end)
+    rawset(env, "GetCurrentArenaSeason", function() return pvp end)
+    rawset(env, "GetPreviousArenaSeason", function() return pvp end)
+    rawset(env, "KrowiAF_GetUtcOffsetSeconds", function() return 0 end)
+
+    -- the achievements
+    local inData, lastId = {}, 0
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        inData[id] = true
+        if id > lastId then lastId = id end
+    end
+    local extra = {}
+    for i = 1, 6 do extra[lastId + i] = i <= 3 and "tracking" or "uncategorized" end
+    rawset(env, "GetAchievementInfo", function(id)
+        world.Reads = world.Reads + 1
+        if type(id) ~= "number" or not (inData[id] or extra[id]) or id % 97 == 0 and not extra[id] then return nil end
+        local mine = world.Earned[id] or id % 6 == 0
+        local completed = mine or id % 3 == 0
+        local flags = extra[id] == "tracking" and trackingFlag or id % 5 == 0 and accountFlag or 0
+        local month, day, year = id % 12 + 1, id % 28 + 1, 10 + id % 15
+        if world.Earned[id] then month, day, year = 10, 25, 26 end -- the model's today
+        return id, words[id % #words + 1] .. " " .. id, id % 11 == 0 and 0 or 5 * (id % 4 + 1), completed, completed and month or nil,
+            completed and day or nil, completed and year or nil, "Description " .. id, flags, 134400,
+            id % 4 == 0 and "Reward " .. id or "", false, mine, "", false
+    end)
+    rawset(env, "GetAchievementNumCriteria", function(id) return (inData[id] or extra[id]) and 1 or 0 end)
+    rawset(env, "GetAchievementCriteriaInfo", function(id, index)
+        local done = world.Earned[id] or id % 6 == 0
+        return "Criterion " .. id .. "/" .. index, 0, done, done and 1 or 0, 1, "", 0, 0, "", 0, true
+    end)
+    for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end -- they read quantities the model lacks
+    rawset(env, "GetPreviousAchievement", function(id) if id % 7 == 0 and inData[id] and inData[id - 1] then return id - 1 end end)
+    rawset(env, "AchievementButton_GetProgressivePoints", function(id) return 10 + id % 50 end)
+    -- the game's five latest, sorted as SavedVariables/Achievements.lua sorts its own records, so that both name the same five
+    rawset(env, "GetLatestCompletedAchievements", function()
+        local latest, records = {}, addon.SavedVariables.Achievements.GetEarnedByCharacter(env.UnitGUID("player"))
+        table.sort(records, function(a, b) return a.Date > b.Date end)
+        for i = 1, math.min(5, #records) do latest[i] = records[i].Id end
+        return unpack(latest)
+    end)
+    -- Blizzard's categories of the Achievements tab: eight, two of them below another
+    local blizzardCategories = { 101, 102, 103, 104, 105, 106, 107, 108 }
+    rawset(env, "GetCategoryList", function() return blizzardCategories end)
+    rawset(env, "GetCategoryInfo", function(id) return "Category " .. tostring(id), (id == 107 or id == 108) and id - 6 or -1, 0 end)
+    rawset(env, "GetAchievementCategory", function(id) return blizzardCategories[id % 9 + 1] end) -- one in nine has none
+    for id, category in next, addon.Data.Categories do -- named by the game at load time, which the load answers with a stub
+        if type(category.Name) ~= "string" then category.Name = "Category " .. tostring(id) end
+    end
+    rawset(env, "AchievementFrame", false) -- not loaded yet at the end of the login load
+    addon.Gui.SelectedTab = nil
+
+    -- the zones: two maps of the data with a good number of achievements, the lowest ids that have them
+    local maps = {}
+    for id, map in next, addon.Data.Maps do
+        if type(map.Achievements) == "table" and #map.Achievements >= 8 then maps[#maps + 1] = id end
+    end
+    table.sort(maps)
+    world.Map, world.Maps = maps[1], maps
+    rawset(env.C_Map, "GetBestMapForUnit", function() return world.Map end)
+    rawset(env, "GetInstanceInfo", function() return "", "none", 0, "" end)
+    rawset(env, "GetDifficultyInfo", function(id) return "Difficulty " .. id end)
+
+    -- timers run when the step says so
+    local function NewTimer(_, func)
+        local timer = { Func = func, Cancel = function(self) self.Func = nil end }
+        world.Timers[#world.Timers + 1] = timer
+        return timer
+    end
+    rawset(env.C_Timer, "NewTimer", NewTimer)
+    rawset(env.C_Timer, "After", NewTimer)
+    function world.RunTimers()
+        while #world.Timers > 0 do
+            local timer = table.remove(world.Timers, 1)
+            if timer.Func then timer.Func(timer) end
+        end
+    end
+
+    -- the settings, before the special categories are filled
+    for _, categoryType in ipairs({ "Summary", "WatchList", "CurrentZone", "SelectedZone", "SearchResults", "TrackingAchievements", "Excluded", "Uncategorized" }) do
+        for index in ipairs(addon.TabsOrder) do addon.Settings.SetEntry("categories.shownOnTab", categoryType, index, true) end
+    end
+    addon.Settings.Set("categories.trackingAchievements.doLoad", true)
+    addon.Settings.Set("searchBox.showAllResultsInCategory", true)
+    addon.Settings.Set("summary.numAchievements", 5) -- as many as the game's own five: a full list is what the Summary keeps until an earn
+    addon.Settings.Set("categories.excluded.show", true)
+    if options.Filters then options.Filters(world) end
+
+    local errors = #ctx.Errors
+    addon.Data.TemporaryObtainable:Load()
+    addon.Data:RegisterEndOfLoadTasks(0)
+    local groups = addon.Data.TasksGroups
+    while #groups > 0 do
+        for _, task in ipairs(table.remove(groups)) do
+            local ok, err = pcall(function()
+                if type(task) == "function" then task() else task[1](unpack(task, 2, #task)) end
+            end)
+            if not ok then Problem(client .. ": end-of-load task: " .. tostring(err)) end
+        end
+    end
+    for i = errors + 1, #ctx.Errors do Problem(client .. ": " .. ctx.Errors[i]) end
+    assert(addon.LoadState.AreSpecialCategoriesLoaded() and addon.LoadState.IsCacheBuilt(), "the end of the load did not finish")
+    world.Timers = {}
+    world.ErrorsBefore = #ctx.Errors
+    return world
+end
+
+-- [[ The window ]] --
+
+local function Nothing() end
+
+-- A stand-in that answers every field and call with itself, for what a bar or a text is told to look like
+local function Anything()
+    local mt, thing = {}, nil
+    thing = setmetatable({}, mt)
+    mt.__index = function() return thing end
+    mt.__call = function() return thing end
+    local zero = function() return 0 end
+    mt.__add, mt.__sub, mt.__mul, mt.__div, mt.__unm = zero, zero, zero, zero, zero
+    return thing
+end
+
+function model.OpenWindow(world)
+    local env, addon = world.env, world.addon
+    local window = { Shown = false }
+    local frames = {}
+
+    local function Visible(frame) return window.Shown and frame.shown end
+    local function NewFrame(name, mixin)
+        local frame = { shown = false, events = {} }
+        for key, value in next, mixin or {} do frame[key] = value end
+        function frame:IsShown() return self.shown end
+        function frame:SetShown(shown)
+            local before = Visible(self)
+            self.shown = shown and true or false
+            local after = Visible(self)
+            if after and not before and self.OnShow then self:OnShow() end
+            if before and not after and self.OnHide then self:OnHide() end
+        end
+        function frame:Show() self:SetShown(true) end
+        function frame:Hide() self:SetShown(false) end
+        function frame:RegisterEvent(event) self.events[event] = true end
+        function frame:UnregisterEvent(event) self.events[event] = nil end
+        frame.SetPoint, frame.SetRightPoint = Nothing, Nothing
+        frame.GetWidth, frame.GetBottom = function() return 0 end, function() return 0 end
+        rawset(env, name, frame)
+        frames[#frames + 1] = frame
+        return frame
+    end
+    local function NewScrollBox()
+        local box = { ScrollToElementData = Nothing, SetScrollPercentage = Nothing, RecalculateDerivedExtent = Nothing,
+            GetScrollPercentage = function() return 0 end, FindFrameElementDataIndex = Nothing, rows = {} }
+        -- a row keeps what it was drawn with (KrowiAF_CategoryButtonMixin:SetCategory), whatever its category counts later
+        function box:SetDataProvider(provider)
+            self.provider, self.rows = provider, {}
+            for _, element in ipairs(provider.elements) do
+                self.rows[element] = { NumOfAch = element.NumOfAch, NumOfCompAch = element.NumOfCompAch, NumOfNotObtAch = element.NumOfNotObtAch,
+                    NumOfFutureAch = element.NumOfFutureAch, ShowCollapseIcon = element.ShowCollapseIcon, Merged = element.Merged }
+            end
+        end
+        function box:FindFrame(element) return self.rows[element] end
+        function box:GetDataProvider() return self.provider end
+        return box
+    end
+    rawset(env, "CreateDataProvider", function()
+        local provider = { elements = {} }
+        function provider:Insert(element) self.elements[#self.elements + 1] = element end
+        function provider:ForEach(func) for _, element in ipairs(self.elements) do func(element) end end
+        function provider:FindIndex(element) for index, e in ipairs(self.elements) do if e == element then return index end end end
+        return provider
+    end)
+    local achievementFrame = Anything()
+    rawset(achievementFrame, "IsShown", function() return window.Shown end)
+    rawset(env, "AchievementFrame", achievementFrame)
+
+    local categoriesFrame = NewFrame("KrowiAF_CategoriesFrame", env.KrowiAF_CategoriesFrameMixin)
+    categoriesFrame.SetRightPoint = Nothing
+    categoriesFrame.ScrollBox = NewScrollBox()
+    local achievementsFrame = NewFrame("KrowiAF_AchievementsFrame", env.KrowiAF_AchievementsFrameMixin)
+    achievementsFrame.ScrollBox = NewScrollBox()
+    achievementsFrame.ScrollView = { GetFrames = function() return {} end }
+    achievementsFrame.Text = { shown = false, SetText = function(self, text) self.text = text end, Show = function(self) self.shown = true end,
+        Hide = function(self) self.shown = false end }
+    achievementsFrame.SelectionBehavior = {
+        SelectElementData = function(_, achievement) addon.Gui.SelectedTab.SelectedAchievement = achievement end,
+        ClearSelections = Nothing,
+    }
+    rawset(env, "KrowiAF_AchievementsObjectives", Anything())
+    local summaryFrame = NewFrame("KrowiAF_SummaryFrame", env.KrowiAF_SummaryFrameMixin)
+    summaryFrame.Categories = Anything()
+    summaryFrame.TotalStatusBar = Anything()
+    summaryFrame.bars = {}
+    function summaryFrame:GetAndAlignStatusBar(index)
+        local bar = Anything()
+        rawset(bar, "Button", {})
+        self.bars[index], self.numBars = bar, index
+        return bar
+    end
+    summaryFrame.AchievementsFrame = { ScrollBox = NewScrollBox(), Update = function(self, list)
+        local provider = env.CreateDataProvider()
+        summaryFrame.latest = {}
+        for i, id in ipairs(list or {}) do
+            summaryFrame.latest[i] = id
+            provider:Insert({ Id = id })
+        end
+        self.ScrollBox:SetDataProvider(provider)
+        return 0
+    end }
+    rawset(env, "AchievementFrame_ShowSubFrame", function(...)
+        for _, frame in ipairs(frames) do
+            local show = false
+            for i = 1, select("#", ...) do show = show or select(i, ...) == frame end
+            frame:SetShown(show)
+        end
+    end)
+
+    local buttons = {}
+    for _, name in ipairs(addon.TabsOrder) do
+        local tab = addon.Tabs[name]
+        local button = {}
+        for key, value in next, env.KrowiAF_AchievementFrameTabMixin do button[key] = value end
+        button.Index, button.Categories, button.Filters = name, tab.Categories, tab.Filters
+        button.FramesToShow = { categoriesFrame }
+        button.SelectedCategory = tab.Categories and tab.Categories[1]
+        buttons[name], tab.Button = button, button
+    end
+
+    function window.Open()
+        if window.Shown then return end
+        window.Shown = true
+        for _, frame in ipairs(frames) do if frame.shown and frame.OnShow then frame:OnShow() end end
+    end
+    function window.Close()
+        if not window.Shown then return end
+        window.Shown = false
+        for _, frame in ipairs(frames) do if frame.shown and frame.OnHide then frame:OnHide() end end
+    end
+    function window.Tab(name) -- AchievementFrameTabButtonFactory's Base_OnClick
+        window.Open()
+        local button = buttons[name]
+        local categories = button:GetCategories()
+        if categories and not button.SelectedCategory then button.SelectedCategory = categories[1] end
+        addon.Gui.SelectedTab = button
+        button:ShowSubFrames()
+    end
+    function window.Event(event, ...)
+        for _, frame in ipairs(frames) do if window.Shown and frame.events[event] then frame:OnEvent(event, ...) end end
+    end
+    function addon.Gui:ToggleAchievementFrame(_, tabName)
+        window.Open()
+        if self.SelectedTab ~= buttons[tabName] then window.Tab(tabName) end
+    end
+    window.Buttons, window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = buttons, categoriesFrame, achievementsFrame, summaryFrame
+    world.Window = window
+    return window
+end
+
+model.Nothing, model.Anything = Nothing, Anything
+
+return model

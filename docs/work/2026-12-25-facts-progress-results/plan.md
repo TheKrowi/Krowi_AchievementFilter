@@ -142,9 +142,33 @@ Before and after each step, from the old and the new build:
 | the same with the Summary open | 3,209 rows, 57.8 ms |
 | one achievement counted | 0.0064 ms, 102 bytes |
 | headless, show a just earned achievement | 274 rows Retail, 227 Classic |
-| exclude one achievement, fold a category open, a filter click | not measured yet; step 0 adds them |
+| open the window, everything to count | 10,402 rows, 103 ms Retail; 2,150 rows, 34 ms Mists |
+| open the window, nothing changed | 0 rows, 34 ms Retail; 0 rows, 19 ms Mists |
+| switch to another tab, nothing changed | 0 rows, 39 ms Retail; 0 rows, 21 ms Mists |
+| fold a category open | 0 rows, 2.7 ms Retail; FOLDMISTS |
+| a filter click | 10,402 rows, 73 ms Retail; 2,150 rows, 24 ms Mists |
+| exclude or watch one achievement | 10,403 rows, 74 ms Retail; 2,150 rows, 20 ms Mists |
+| an earn with the window open, all refreshes together | 3,475 rows, 21 ms Retail; 210 rows, 7 ms Mists |
+| what an earn tells the closed window (not the saved record) | 0 rows, 0.0 ms on both |
 
+The rows below the first four are the `window` suite's (`/kaftest window`, the middle of five). Headless reads per change: `results-file.lua -numbers`.
 5. `Read-GameErrors.ps1` without a new line.
+
+## Step 0, as built
+- `results-file.lua` with `window-model.lua` (`.claude/tools/headless/`): 226 sections on both clients, two runs byte-equal. Planted: an earn that forgets the second place an achievement is listed in; 24 sections differ.
+- The two readers are the category list and the achievement list or the Summary, each shown or hidden: the `window` suite, a scenario per kind of change and place of the window. Today's faults it records as open:
+  - a filter profile switch is not followed anywhere (known, step 3);
+  - Merge Small Categories recounts only the selected tab, so another tab that was counted before keeps its old numbers until something else recounts it (**new**, seen headless and in game on both clients; steps 1 and 3);
+  - a Current Zone filter does the same (**new**, seen headless only: in game the Events tab showed the same with the filter on and off, so the scenario skips there);
+  - the achievement list of a window drawn during the login load is not made again at its end (**new**, step 4);
+  - a change made with the window closed counts right away; only an earn waits for the window.
+- `updateOnNextShow` of the achievement list seems to change nothing today, which is a headless result only: without it every scenario stays equal, since a list that is hidden is made again by the tab's own draw.
+- `earn-summary` can fail only headless, where the latest list is as long as the option asks; steps 2 and 5 need an in-game check of the Summary of their own.
+- `Tests/Earned.lua` names the marks in its helpers only (`Earn`, `RefreshAfterEarn`, `GetPending`, `SetPending`), `Tests/Filters.lua` in three (`WaitsForRecount`, `MarkEveryTab`, `ClearEveryTab`). Still by name, each to change with the step that drops the mark: `Tests/Merged.lua` `CountsDirty` in a clean-up (step 1), `run-tests.lua` the unset earn flags of the `earned` and `isolation` environments (step 2) and a stand-in's `MarkCountsDirty` (step 1).
+decided: the two-reader scenarios are a suite of their own instead of lines in `earned`, because the headless model of `earned` has no achievement list or Summary.
+decided: the rewritten `earned` keeps one place that calls the earn's own function, since the game cannot earn an achievement for a test and the real event would save one.
+
+decided: earned and window, because `Tests/Files.xml` only gains the new suite's line and no addon code changed.
 
 ## Follow-ups
 None. The steps are work items of their own.
@@ -153,3 +177,9 @@ None. The steps are work items of their own.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Step 0: an error or a skip halfway left a test profile, a filter, a watch or an exclude on the player's own data | step 0, `Tests/Window.lua` | A test on real saved data undoes in code that also runs after an error, and deletes everything it can have made |
+| Step 0: the picked achievement was kept for the session, so a second run could undo the player's own watch or exclude | step 0 | What a test takes as untouched is checked again on every run |
+| Step 0: the Summary scenarios read the saved list instead of the drawn one, and the category rows the live counts | step 0, planted faults added | Read what the frame shows, not what it was made from |
+| Step 0: "fold a category open" timed closing it | step 0, measured again | A measure asserts its effect |
+| Step 0: `-only` skipped the change itself and reported nothing stale; `-compare` passed two builds with the same error | step 0 | A filter may choose what is written, never what runs |
+| Step 0: a run went on when combat started | step 0 | A suite over many frames checks combat in each |
