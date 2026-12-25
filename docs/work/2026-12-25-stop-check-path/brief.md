@@ -1,6 +1,6 @@
 # Brief: The end-of-turn check runs in sessions that start in the folder above the repo
 Asked by Krowi. Source: the session logs of 2026-12-25, where the check failed 47 times.
-Status: signed (agent, 2026-12-25)
+Status: done (signed by the agent, 2026-12-25)
 
 ## What you want and why
 The repo lint runs when Claude ends a turn. In a session that started in the folder above this repo and then moved into one of its worktrees, it never ran: every turn gave an error that does not stop the turn, so findings went unseen.
