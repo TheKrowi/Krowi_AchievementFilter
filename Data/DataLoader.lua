@@ -54,7 +54,6 @@ dataLoader.Kinds = {
     {Name = "CategoryData", Title = "Category Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", GetGroups = GetCategoryGroups},
     {Name = "EventData", Title = "Event Data", Owner = "Core", RefersTo = {"CategoryData"}, Needed = "Login", AddEntry = "AddEventData"},
     {Name = "TooltipData", Title = "Additional Tooltip Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login", AddEntry = "AddTooltipData"},
-    {Name = "GuideData", Title = "Guide Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
     {Name = "ZoneData", Title = "Zone Data", Owner = "Core", RefersTo = {"AchievementData"}, Needed = "Login"},
 }
 for _, kind in ipairs(addon.Features.DataKinds) do
@@ -89,24 +88,30 @@ function dataLoader.GetOrder(kinds)
     return order
 end
 
--- Puts each bare entry's function in front of it, once the data files have loaded (DataAddons/Loaders/PrepareEntries.lua):
--- the entries are read before login too (the event toggles, Features/EventReminders/EventOptions.lua)
-function dataLoader.PrepareEntries()
-    for _, kind in ipairs(dataLoader.Kinds) do
-        local addEntry = kind.AddEntry and KrowiAF[kind.AddEntry]
-        if addEntry then
-            for _, group in next, KrowiAF[kind.Name] do
-                for _, entry in next, group do
-                    if addon.Util.IsTable(entry) and not addon.Util.IsFunction(entry[1]) then
-                        tinsert(entry, 1, addEntry)
-                    end
-                end
+local function PrepareKind(kind)
+    local addEntry = kind.AddEntry and KrowiAF[kind.AddEntry]
+    if not addEntry then
+        return
+    end
+    for _, group in next, KrowiAF[kind.Name] do
+        for _, entry in next, group do
+            if addon.Util.IsTable(entry) and not addon.Util.IsFunction(entry[1]) then
+                tinsert(entry, 1, addEntry)
             end
         end
     end
 end
 
+-- Puts each bare entry's function in front of it, once the data files have loaded (DataAddons/Loaders/PrepareEntries.lua):
+-- the entries are read before login too (the event toggles, Features/EventReminders/EventOptions.lua)
+function dataLoader.PrepareEntries()
+    for _, kind in ipairs(dataLoader.Kinds) do
+        PrepareKind(kind)
+    end
+end
+
 local function QueueKind(kind)
+    PrepareKind(kind) -- an entry another addon put into the table after this addon loaded
     local data = addon.Data
     for _, group in ipairs((kind.GetGroups or GetEachGroup)(KrowiAF[kind.Name])) do
         tinsert(group.Tasks, 1, {data.LoadDiagnostics.SetSource, kind.Name, group.Key})

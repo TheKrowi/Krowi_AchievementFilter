@@ -13,6 +13,8 @@ local features = addon.Features
 --   (DataLoaded); AfterAchievementUI runs once Blizzard's achievement window has loaded, only for a started feature
 --   (AchievementUILoaded, docs/work/2026-11-12-event-reminders). A feature without Switch is always on: it always starts,
 --   has no switch row and nothing greys out, and the matrix leaves it alone (Data Manager, docs/work/2026-12-05-data-manager).
+--   Hosts names a slot whose entries the feature reads (Slots.lua, "AchievementMenu"): IsHostOn(slot) is its switch, so a
+--   row that works only through that slot greys out with it and never names the host (docs/work/2026-12-25-guides-feature).
 -- - AddOptions(name, {Rows, Defaults, Section, Sections, Beside, Into, Late}): its settings, whether it is on or off.
 --   AddOptions only records them; BuildOptions builds every feature's at ADDON_LOADED, after every file loaded (the data
 --   files included) and before the options load, in registration order: Defaults into the profile defaults, Rows() and
@@ -91,6 +93,16 @@ function features.Register(def)
         addon.Settings.Declare(record.Switch, {Type = "boolean", Default = true})
     end
     return record
+end
+
+-- Whether the switch of the feature that hosts a slot is on, as saved now: a row follows it as it follows its own feature's
+function features.IsHostOn(slot)
+    for _, record in ipairs(order) do
+        if record.Hosts == slot then
+            return IsOn(record)
+        end
+    end
+    return false
 end
 
 -- The options page every feature's settings hang under; the options window maps them by path (Options/Window/Map.lua)

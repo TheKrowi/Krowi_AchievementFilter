@@ -310,17 +310,6 @@ local criteriaBehaviour = {
     [enum.CriteriaBehaviour.Flexible] = addon.L["Flexible"]
 }
 
-local guideWaypointProviders = {
-    [enum.GuideWaypointProvider.Both] = addon.L["Map pin and TomTom"],
-    [enum.GuideWaypointProvider.MapPin] = addon.L["Map pin"],
-    [enum.GuideWaypointProvider.TomTom] = "TomTom"
-}
-
-local guideActionStyles = {
-    [enum.GuideActionStyle.Icons] = addon.L["Icons"],
-    [enum.GuideActionStyle.Links] = addon.L["Text links"]
-}
-
 -- [[ The window follows its settings ]]
 -- The frame work of a window setting runs on the store's change event, whoever changed the value: its row, which only
 -- writes it, or a settings-profile switch, copy or reset, which fires the event of every value that differs
@@ -471,16 +460,6 @@ end
 OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
     "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor")
-
--- A guide option that changes what is drawn: an open guide panel and the achievement list (the row icon and the block
--- under the selected achievement)
-OnChange(function()
-    local panel = addon.Gui.Guide and addon.Gui.Guide.Panel
-    if panel and panel.Frame and panel.Frame:IsShown() then
-        panel:Render()
-    end
-    RedrawAchievements()
-end, "guides.icon", "guides.expandedRow", "guides.actionStyle", "guides.waypointProvider")
 
 local startTimeAndEndTimeDateTimeFormats, startTimeAndEndTimeDateTimeValues = {}, {}
 
@@ -969,48 +948,6 @@ local achievementsOptions = {
                             order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
                             name = addon.L["Warband Header Color"]:K_ReplaceVars(addon.L["Warband"]),
                             desc = addon.L["Warband Header Color Desc"]:K_ReplaceVars(addon.L["Show Warband Icon"]:K_ReplaceVars(addon.L["Warband"])):KAF_AddDefaultValueText("achievements.warbandHeaderColor"),
-                        }),
-                        Guide = {
-                            order = OrderPP(), type = "header",
-                            name = addon.L["Guide"]
-                        },
-                        GuideTooltip = addon.Settings.Row("guides.tooltip", {
-                            order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
-                            name = addon.L["Show Guide in Tooltip"],
-                            desc = addon.L["Show Guide in Tooltip Desc"]:KAF_AddDefaultValueText("guides.tooltip"),
-                        }),
-                        GuideRightClickMenu = addon.Settings.Row("guides.rightClickMenu", {
-                            order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
-                            name = addon.L["Show Guide in Right Click Menu"],
-                            desc = addon.L["Show Guide in Right Click Menu Desc"]:KAF_AddDefaultValueText("guides.rightClickMenu"),
-                        }),
-                        GuideIcon = addon.Settings.Row("guides.icon", {
-                            order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
-                            name = addon.L["Show Guide Icon"],
-                            desc = addon.L["Show Guide Icon Desc"]:KAF_AddDefaultValueText("guides.icon"),
-                        }),
-                        GuideMouseoverShow = addon.Settings.Row("guides.mouseoverShow", {
-                            order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
-                            name = addon.L["Show Guide on Mouseover"],
-                            desc = addon.L["Show Guide on Mouseover Desc"]:KAF_AddDefaultValueText("guides.mouseoverShow"),
-                            disabled = function() return not addon.Settings.Get("guides.icon") end
-                        }),
-                        GuideExpandedRow = addon.Settings.Row("guides.expandedRow", {
-                            order = OrderPP(), type = "toggle", width = AdjustedWidth(1.35),
-                            name = addon.L["Show Guide in Expanded Achievement"],
-                            desc = addon.L["Show Guide in Expanded Achievement Desc"]:KAF_AddDefaultValueText("guides.expandedRow"),
-                        }),
-                        GuideActionStyle = addon.Settings.Row("guides.actionStyle", {
-                            order = OrderPP(), type = "select", width = AdjustedWidth(1.35),
-                            name = addon.L["Guide Action Style"],
-                            desc = addon.L["Guide Action Style Desc"]:KAF_AddDefaultValueText("guides.actionStyle", guideActionStyles),
-                            values = guideActionStyles,
-                        }),
-                        GuideWaypointProvider = addon.Settings.Row("guides.waypointProvider", {
-                            order = OrderPP(), type = "select", width = AdjustedWidth(1.35),
-                            name = addon.L["Guide Waypoint"],
-                            desc = addon.L["Guide Waypoint Desc"]:KAF_AddDefaultValueText("guides.waypointProvider", guideWaypointProviders),
-                            values = guideWaypointProviders,
                         }),
                         Objectives = {
                             order = OrderPP(), type = "header",

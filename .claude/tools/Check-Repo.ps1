@@ -1131,9 +1131,9 @@ Write-Timing 'settings-direct'
 # builds from a prefix below. A swapped key is not found here: the settings suite's renames-by-option and
 # rows-round-trip catch that. Always tree-wide.
 # Keys code builds from a prefix: the pop-ups' fields and triggers (Features/EventReminders/AlertSystem.lua), the Pop
-# Out's rows (Features/PopOut/Options.lua, Key), the remembered positions (Gui/MovableFrames.lua), the guide options'
-# setter (Options/Layout.lua) and the event toggles' maps (EventOptions.lua, EventsKey; Menu/StopTracking.lua)
-$settingsDynamic = @('eventReminders.popUps.', 'eventReminders.chatMessages.', 'popOut.', 'window.rememberPosition.', 'guides.',
+# Out's rows (Features/PopOut/Options.lua, Key), the remembered positions (Gui/MovableFrames.lua) and the
+# event toggles' maps (EventOptions.lua, EventsKey; Menu/StopTracking.lua)
+$settingsDynamic = @('eventReminders.popUps.', 'eventReminders.chatMessages.', 'popOut.', 'window.rememberPosition.',
     'eventReminders.calendarEvents', 'eventReminders.widgetEvents', 'eventReminders.worldEvents')
 $settingsDeclared = [hashtable]::new([StringComparer]::Ordinal)
 $settingsUsed = [hashtable]::new([StringComparer]::Ordinal)

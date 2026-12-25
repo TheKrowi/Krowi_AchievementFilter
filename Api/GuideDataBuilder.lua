@@ -1,12 +1,13 @@
--- An achievement guide is a short list of typed steps that Gui/Guide/ renders from ids, so the data holds only what the
+-- An achievement guide is a short list of typed steps that Features/AchievementGuides/ renders from ids, so the data holds only what the
 -- game does not know: where to go, whom to talk to and one tip. Coordinates are percent (0-100) on the uiMap, measured in
 -- game with /kafwhere or read from the area POI table, never copied from a website.
 --   Guide(60962):Travel(50977):Npc(97485, "Archivist Zubashi", 648, 47.7, 53.8):Criteria("Any")
+-- It builds a bare entry {id, steps}; the data loader puts the function that takes it in front (Data/DataLoader.lua).
 local GuideBuilder = {}
 GuideBuilder.__index = GuideBuilder
 
 local function AddStep(self, step)
-    tinsert(self[3], step)
+    tinsert(self[2], step)
     return self
 end
 
@@ -50,12 +51,12 @@ end
 
 -- Shows the step before it to one faction only, e.g. :Poi(5057, 627, 32.7, 69.8):Faction(faction.Alliance)
 function GuideBuilder:Faction(faction)
-    local step = self[3][#self[3]]
+    local step = self[2][#self[2]]
     assert(step, "Faction() must follow a step, e.g. :Poi(5057, 627, 32.7, 69.8):Faction(faction.Alliance)")
     step.Faction = faction
     return self
 end
 
 function KrowiAF.Guide(id)
-    return setmetatable({KrowiAF.AddGuideData, id, {}}, GuideBuilder)
+    return setmetatable({id, {}}, GuideBuilder)
 end

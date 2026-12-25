@@ -28,7 +28,7 @@
 --         progress section shows on an achievement with transmog set data; Gui/BlizzardOverrides.lua: which tooltip a
 --         category button of Blizzard's Achievements and Guild tabs shows, issue #300; on Classic, on the real data load,
 --         that no achievement has transmog set data and Blizzard's category tooltip function stays Blizzard's), guide
---         (Gui/Guide/, the guide's tooltip and
+--         (Features/AchievementGuides/ and Gui/Waypoint.lua, the guide's tooltip and
 --         right-click menu sections: achievement guides and their waypoints, once their files exist), menu
 --         (Features/RightClickMenu/AchievementMenu.lua: whether a "go to" entry for an achievement the addon
 --         does not register is greyed out, and whether entries and the title for an id the game does not know can be
@@ -1185,7 +1185,7 @@ suites.worldmap = function(c)
 end
 
 -- A copy of AchievementTooltip:ShowTooltip (Gui/AchievementTooltip/AchievementTooltip.lua): every registered section that
--- wants the achievement adds its lines
+-- wants the achievement adds its lines, then the features' (Slots.lua, TooltipSections)
 local function ModelShowTooltip(addon, krowiTooltip)
     function addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
         krowiTooltip:SetOwner(anchor, "ANCHOR_BOTTOMRIGHT", 0, anchor:GetHeight())
@@ -1194,6 +1194,7 @@ local function ModelShowTooltip(addon, krowiTooltip)
                 section:Add(achievement)
             end
         end
+        addon.Slots.TooltipSections.AddLines(achievement, function() end)
         krowiTooltip:Show()
     end
 end
@@ -1518,10 +1519,13 @@ suites.guide = function(c)
     addon.Options = { db = { profile = { Achievements = { Guide = { Tooltip = true, RightClickMenu = true, Icon = true, ExpandedRow = false,
         ActionStyle = 1, WaypointProvider = 1 } } } } } -- Options/Defaults.lua
     local loaded = {}
-    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read; Slots.lua before the menu entry, which adds
-    -- itself to the core's menu slot
-    for _, rel in ipairs({ "Gui/SidePanels.lua", "Slots.lua", "Gui/Guide/Guide.lua", "Gui/Guide/Waypoint.lua", "Gui/Guide/Content.lua", "Gui/Guide/Panel.lua",
-        "Gui/AchievementTooltip/Guide.lua", "Gui/Guide/MenuEntry.lua" }) do
+    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read. The feature's files that need no options
+    -- window, registered with a stand-in registry; its Start adds its entries to the real slots below
+    local definition
+    addon.Features = { Register = function(def) definition = def end }
+    local feature = "Features/AchievementGuides/"
+    for _, rel in ipairs({ "Gui/SidePanels.lua", "Gui/Waypoint.lua", "Slots.lua", feature .. "AchievementGuides.lua", feature .. "Steps.lua",
+        feature .. "Content.lua", feature .. "Panel.lua", feature .. "RowIcon.lua", feature .. "Tooltip.lua", feature .. "MenuEntry.lua" }) do
         local f = io.open(root .. "/" .. rel, "rb")
         if f then
             f:close()
@@ -1530,17 +1534,21 @@ suites.guide = function(c)
         end
     end
     if #loaded == 0 then table.insert(observations, "none of the guide files exists yet") end
+    addon.AchievementGuides.FollowSettings = function() end -- Options.lua, which the settings suite covers
+    addon.Features.Starting = definition.Name
+    definition.Start()
+    addon.Features.Starting = nil
     local krowiTooltip, getLines = ModelKrowiTooltip(env)
     ModelShowTooltip(addon, krowiTooltip)
 
     -- The guides as the data registers them, so the login warm-up reads the same NPCs here as in game. Each builder entry
-    -- is {KrowiAF.AddGuideData, id, steps}, which Data/Data.lua's load calls; the model takes the id and steps directly
+    -- is {id, steps}, which the data loader hands to KrowiAF.AddGuideData; the model takes the id and steps directly
     for _, rel in ipairs({ "Api/GuideDataApi.lua", "Api/GuideDataBuilder.lua", "DataAddons/Retail/07_Legion/GuideData.lua" }) do
         c.loadAddonFile(rel)
     end
     local achievements = { [11223] = { Id = 11223, IsCompleted = true } }
     for _, entry in ipairs(env.KrowiAF.GuideData.Legion) do
-        achievements[entry[2]] = { Id = entry[2], IsCompleted = false, Guide = entry[3] }
+        achievements[entry[1]] = { Id = entry[1], IsCompleted = false, Guide = entry[2] }
     end
     function headless.Achievement(id) return achievements[id] end
     function headless.Achievements() return achievements end
@@ -3395,6 +3403,12 @@ local isolationScenarios = {
     -- the same with two row icon providers when a row draws its icons (Slots.RowIcons.Set, the loop that was in the icon
     -- factory)
     {Name = "row-icon-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- the blocks under a selected row's objectives (docs/work/2026-12-25-guides-feature): one that raises between two of
+    -- 10 and 5 high, and the slot without an entry: the height the row grows by, and the handler's calls
+    {Name = "row-block-error", Recorded = "height=15 handler=1 / no entry: height=0", Target = "height=15 handler=1 / no entry: height=0"},
+    -- the tooltip's sections of the features: one whose check raises, one that raises while it adds, one without lines and
+    -- one with: the lines and the handler's calls
+    {Name = "tooltip-section-error", Recorded = "core,blank,blank,later handler=2", Target = "core,blank,blank,later handler=2"},
     -- two row modifiers, the first raises and the second takes the click: what the click's walk returns, whether the
     -- second ran, and the handler's calls
     {Name = "row-modifier-error", Recorded = "took=true second=yes handler=1", Target = "took=true second=yes handler=1"},
@@ -3477,7 +3491,7 @@ suites.isolation = function(c)
     local function Registry(b)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
-        local r = { env = env, addon = addon, handled = 0, ran = {} }
+        local r = { client = client, env = env, addon = addon, handled = 0, ran = {} }
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Settings = {
@@ -3693,6 +3707,34 @@ suites.isolation = function(c)
             local escaped = not pcall(slots.RowIcons.Set, {}, {}, function() end)
             return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
         end,
+        ["row-block-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local empty = slots.RowBlocks.Display({}, {}, false)
+            slots.RowBlocks.Add({ Order = 1, Display = function() return 10 end })
+            slots.RowBlocks.Add({ Order = 2, Display = function() error("forced failure in a row block") end })
+            slots.RowBlocks.Add({ Order = 3, Display = function() return 5 end })
+            r.handled = 0
+            return ("height=%d handler=%d / no entry: height=%d"):format(slots.RowBlocks.Display({}, {}, false), r.handled, empty)
+        end,
+        ["tooltip-section-error"] = function()
+            local r = Registry({})
+            local env, slots = r.client.env, r.addon.Slots
+            local lines = {}
+            env.Krowi_Tooltip = { NumLines = function() return #lines end, SetOwner = function() end, Show = function() end }
+            env.GameTooltip_AddBlankLineToTooltip = function() lines[#lines + 1] = "blank" end
+            local function Yes() return true end
+            r.addon.Gui = {}
+            r.client.loadAddonFile("Gui/AchievementTooltip/AchievementTooltip.lua")
+            table.insert(r.addon.Gui.AchievementTooltip.Sections, { CheckAdd = Yes, Add = function() lines[#lines + 1] = "core" end })
+            slots.TooltipSections.Add({ Order = 1, CheckAdd = function() error("forced failure in a section's check") end, Add = function() end })
+            slots.TooltipSections.Add({ Order = 2, CheckAdd = Yes, Add = function() error("forced failure in a section") end })
+            slots.TooltipSections.Add({ Order = 3, CheckAdd = function() return false end, Add = function() lines[#lines + 1] = "none" end })
+            slots.TooltipSections.Add({ Order = 4, CheckAdd = Yes, Add = function() lines[#lines + 1] = "later" end })
+            r.handled = 0
+            r.addon.Gui.AchievementTooltip:ShowTooltip({ GetHeight = function() return 0 end }, {})
+            return ("%s handler=%d"):format(table.concat(lines, ","), r.handled)
+        end,
         ["row-modifier-error"] = function()
             local r = Registry({})
             local slots = r.addon.Slots
@@ -3824,10 +3866,11 @@ suites.features = function(c)
         return f ~= nil
     end
     -- "off" and "on" set every switch alike; the others turn off one of the features that share the achievement menu, and
-    -- check those only (docs/work/2026-12-25-transmog-feature, docs/work/2026-12-25-pet-battle-links)
-    local sharesMenu = { RightClickMenu = true, TransmogSets = true, PetBattleLinks = true }
+    -- check those only (docs/work/2026-12-25-transmog-feature, docs/work/2026-12-25-pet-battle-links,
+    -- docs/work/2026-12-25-guides-feature)
+    local sharesMenu = { RightClickMenu = true, TransmogSets = true, PetBattleLinks = true, AchievementGuides = true }
     for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" },
-        { State = "on", Without = "PetBattleLinks" } }) do
+        { State = "on", Without = "PetBattleLinks" }, { State = "on", Without = "AchievementGuides" } }) do
         local state = boot.State
         local function IsOn(feature) return state == "on" and feature.Name ~= boot.Without end
         -- The known features come from the suite file itself, read once outside the boot for their switch paths
@@ -4019,7 +4062,10 @@ suites.timeline = function(c)
     local oldPathOf = {}
     for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
     local results, observations = {}, {}
-    for _, state in ipairs({ "on", "off" }) do
+    -- "on without guides": Event reminders on and Achievement guides off, whose waypoints the pins no longer need
+    -- (docs/work/2026-12-25-guides-feature); it keeps the pins' line only
+    for _, boot in ipairs({ { State = "on" }, { State = "off" }, { State = "on", WithoutGuides = true } }) do
+        local state, withoutGuides = boot.State, boot.WithoutGuides
         -- the switch at its old path in the boot's profile, which the migration moves to its key (as the features suite)
         local profile, tbl, segments = {}, nil, {}
         for segment in assert(oldPathOf["eventReminders.enabled"], "no old path for eventReminders.enabled"):gmatch("[^%.]+") do segments[#segments + 1] = segment end
@@ -4029,10 +4075,17 @@ suites.timeline = function(c)
             tbl = tbl[segments[depth]]
         end
         tbl[segments[#segments]] = state == "on"
-        local ctx = optionsEnv.New(root, c.client, { Profile = profile })
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile, BeforeLoad = withoutGuides and function(_, bootAddon)
+            local load = bootAddon.Settings.Load
+            bootAddon.Settings.Load = function(...)
+                load(...)
+                bootAddon.Settings.Set("guides.enabled", false)
+            end
+        end or nil })
         for _, err in ipairs(ctx.Errors) do
             results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/load-error: FAIL %s"):format(state, err) }
         end
+        assert(ctx.addon.Features.IsStarted("AchievementGuides") == not withoutGuides, "the guides' switch did not reach the boot")
         local env, addon = ctx.env, ctx.addon
         local scriptErrors = {}
         local New = TimelineFrameModel(env, c.isRetail, scriptErrors)
@@ -4100,7 +4153,15 @@ suites.timeline = function(c)
             results[#results + 1] = { Name = state .. "/run-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/run-error: FAIL %s"):format(state, tostring(got)) }
         else
             for _, r in ipairs(got) do
-                if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
+                if withoutGuides then
+                    if r.Name == "map-pins" then
+                        r.Name = "without-guides/" .. r.Name
+                        r.Line = r.Line:gsub("^timeline/", "timeline/without-guides/")
+                        results[#results + 1] = r
+                    end
+                elseif (r.Name == "entry-points-off") == (state == "off") then
+                    results[#results + 1] = r
+                end
             end
         end
         -- the game's live-lua-errors step, which BugGrabber feeds there: a FAIL line for the errors of the window's scripts
@@ -4423,8 +4484,8 @@ local loaderScenarios = {
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
-    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,Guide,Zone,TransmogSet,PetBattleLink wrong=none",
-        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,Guide,Zone,TransmogSet,PetBattleLink wrong=none"},
+    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,Zone,Guide,TransmogSet,PetBattleLink wrong=none",
+        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,Zone,Guide,TransmogSet,PetBattleLink wrong=none"},
     -- a feature's kind (docs/work/2026-12-25-transmog-feature, Features.AddDataKind) beside a core kind, the feature
     -- started or not: the groups queued, and the achievements of the real load with their transmog sets while it is off
     {Name = "kind-of-a-feature", Recorded = "started=Achievement,TransmogSet not started=Achievement with sets=0",
@@ -4432,6 +4493,10 @@ local loaderScenarios = {
     -- another addon's calls of the pet battle links' three functions (docs/work/2026-12-25-pet-battle-links), the feature
     -- started or not: the parts achievement 6 has a link for, and whether a call raised
     {Name = "links-from-a-plugin", Recorded = "started=2 raised=no not started=none raised=no", Target = "started=2 raised=no not started=none raised=no"},
+    -- another addon's calls of the guides' two functions (docs/work/2026-12-25-guides-feature), the feature started or not:
+    -- its own AddGuideData for achievement 6, an entry of the builder put into the table before the login load, for 7,
+    -- and whether the first raised
+    {Name = "guide-from-a-plugin", Recorded = "started=6,7 raised=no not started=none raised=no", Target = "started=6,7 raised=no not started=none raised=no"},
     -- c refers to a and b, b to a, described as c, d, b, a
     {Name = "kinds-order", Recorded = "a,b,c,d", Target = "a,b,c,d"},
     {Name = "kinds-bad-reference", Recorded = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice",
@@ -4706,6 +4771,21 @@ suites.loader = function(c)
                 end)
                 local links = ctx.addon.Data.PetBattleLinkData[6]
                 return ("%s raised=%s"):format(links and #links.Criteria or "none", ok and "no" or "yes")
+            end
+            return ("started=%s not started=%s"):format(Call(true), Call(false))
+        end,
+        ["guide-from-a-plugin"] = function()
+            local function Call(started)
+                local ctx = DataLoad(function(KrowiAF, addon)
+                    addon.Features.IsStarted = function() return started end
+                    KrowiAF.GuideData.LoaderTest = { KrowiAF.Guide(7):Travel(1, 2) }
+                end)
+                local ok = pcall(ctx:KrowiAF().AddGuideData, 6, { { Type = "Tip" } })
+                local with = {}
+                for _, id in ipairs({ 6, 7 }) do
+                    if ctx.addon.Data.Achievements[id].Guide then with[#with + 1] = id end
+                end
+                return ("%s raised=%s"):format(#with > 0 and table.concat(with, ",") or "none", ok and "no" or "yes")
             end
             return ("started=%s not started=%s"):format(Call(true), Call(false))
         end,
@@ -5026,10 +5106,10 @@ local settingsScenarios = {
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
     -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=11 (eventReminders.timeline.height, eventReminders.timeline.hideCompleted, eventReminders.timeline.offsetX) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
@@ -5037,8 +5117,8 @@ local settingsScenarios = {
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
     -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
     -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
-    {Name = "rows-round-trip", Recorded = "options=355 back=355 differ=0", Target = "options=355 back=355 differ=0",
-        RecordedClassic = "options=257 back=257 differ=0", TargetClassic = "options=257 back=257 differ=0"},
+    {Name = "rows-round-trip", Recorded = "options=356 back=356 differ=0", Target = "options=356 back=356 differ=0",
+        RecordedClassic = "options=258 back=258 differ=0", TargetClassic = "options=258 back=258 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
@@ -5231,6 +5311,13 @@ suites.settings = function(c)
         ["Layout.args.Window.args.Movable.args.DataManagerResetPosition"] = true,
         ["Layout.args.DataManager.args.MouseWheelPanScalar.args.MouseWheelPanScalar"] = true,
     }
+    -- Rows that moved under a feature since, by the Id the fixtures hold: Achievement guides'
+    -- (docs/work/2026-12-25-guides-feature)
+    local movedOptions = {}
+    for _, name in ipairs({ "Tooltip", "RightClickMenu", "Icon", "MouseoverShow", "ExpandedRow", "ActionStyle", "WaypointProvider" }) do
+        movedOptions["Layout.args.Achievements.args.Style.args.Style.args.Guide" .. name] =
+            "Features.args.AchievementGuides.args." .. (name == "WaypointProvider" and "" or "Settings.args.") .. "Guide" .. name
+    end
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
     local firstWeekDayOption = "Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"
@@ -5241,7 +5328,7 @@ suites.settings = function(c)
         local function Compare(expected)
             local wrong = 0
             for id, value in next, expected do
-                local option = byId[id]
+                local option = byId[movedOptions[id] or id]
                 if retiredOptions[id] then
                     -- retired
                 elseif not option then
@@ -5690,7 +5777,8 @@ suites.settings = function(c)
                 written[id] = list
             end
             local count, match, differ, none, missing, retired = 0, 0, 0, 0, 0, 0
-            for id, paths in next, frozen do
+            for oldId, paths in next, frozen do
+                local id = movedOptions[oldId] or oldId
                 count = count + 1
                 if retiredOptions[id] then
                     retired = retired + 1

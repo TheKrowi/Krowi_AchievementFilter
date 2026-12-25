@@ -555,7 +555,7 @@ L["Guide TomTom"] = "TomTom: {target}"
 L["Guide TomTom Not Loaded"] = "{action} (TomTom não está carregado)"
 L["Guide Travel"] = "Viaje com {spell}"
 L["Guide Waypoint"] = "Ponto de referência"
-L["Guide Waypoint Desc"] = "Qual ponto de referência o submenu Guia oferece. Um marcador no mapa usa a navegação do jogo; TomTom precisa do addon TomTom. Marcador no mapa e TomTom oferece todos os que podem marcar o ponto."
+L["Guide Waypoint Desc"] = "Qual ponto de referência o submenu Guia oferece e um Shift-clique na linha do tempo de eventos marca. Um marcador no mapa usa a navegação do jogo; TomTom precisa do addon TomTom. Marcador no mapa e TomTom usa todos os que podem marcar o ponto."
 L["GW2_UI"] = "GW 2 UI"
 L["GW2_UI Modules Desc"] = [=[Para alterá-las, vá em Menu do Jogo -> GW 2 UI -> General -> Modules e marque as opções desejadas. Veja em cada opção abaixo o que marcar.
 ]=]

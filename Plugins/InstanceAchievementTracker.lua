@@ -23,8 +23,8 @@ function iat:InjectOptions()
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "AddToRightClickMenu", addon.Settings.Row("plugins.instanceAchievementTracker.addToRightClickMenu", {
         order = KrowiAF.UtilApi.InjectOptions.AutoOrderPlusPlus(), type = "toggle", width = "full",
         name = addon.L["Add To Right Click Menu"],
-        desc = addon.L["Add To Right Click Menu Desc"]:K_ReplaceVars(addon.L["Instance Achievement Tracker"]):KAF_AddDefaultValueText("plugins.instanceAchievementTracker.addToRightClickMenu"),
-        disabled = function() return not IsLoaded(); end
+        desc = (addon.L["Add To Right Click Menu Desc"]:K_ReplaceVars(addon.L["Instance Achievement Tracker"]) .. "\n\n" .. addon.L["Feature Controls Desc"]:K_ReplaceVars({feature = addon.L["Right-click menu"]})):KAF_AddDefaultValueText("plugins.instanceAchievementTracker.addToRightClickMenu"),
+        disabled = function() return not IsLoaded() or not addon.Features.IsHostOn("AchievementMenu") end
     }))
 end
 

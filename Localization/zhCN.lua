@@ -598,7 +598,7 @@ L["Guide TomTom"] = "TomTom：{target}"
 L["Guide TomTom Not Loaded"] = "{action}（TomTom未加载）"
 L["Guide Travel"] = "使用{spell}前往"
 L["Guide Waypoint"] = "路径点"
-L["Guide Waypoint Desc"] = "指南子菜单提供哪种路径点。地图标记使用游戏自带的导航；TomTom需要TomTom插件。地图标记和TomTom会提供所有能放置该点的方式。"
+L["Guide Waypoint Desc"] = "指南子菜单提供哪种路径点，以及在事件时间轴中Shift-点击放置哪种路径点。地图标记使用游戏自带的导航；TomTom需要TomTom插件。地图标记和TomTom会使用所有能放置该点的方式。"
 L["GW2_UI"] = "GW 2 UI"
 L["GW2_UI Modules Desc"] = [=[在“主菜单 -> GW 2 UI -> 综合 -> 模块”中设置，查看下列选项了解更多。
 ]=]

@@ -117,6 +117,24 @@ function slots.RowParts.Load(row)
     end
 end
 
+-- Row blocks: what a feature shows under the objectives of the selected achievement's row, each by Order:
+-- Display(objectives, achievement, forced), from the row's DisplayObjectives
+-- (Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua), places it under the objectives frame, or hides it, and
+-- returns the height the row grows by. One feature has one so far; a second must place itself under the first
+slots.RowBlocks = {Entries = {}}
+
+function slots.RowBlocks.Add(entry)
+    return Add(slots.RowBlocks.Entries, entry)
+end
+
+function slots.RowBlocks.Display(objectives, achievement, forced)
+    local height = 0
+    for _, entry in ipairs(slots.RowBlocks.Entries) do
+        height = height + (ProtectedCall(entry.Display, objectives, achievement, forced) or 0) -- nil from one that raised
+    end
+    return height
+end
+
 -- Row modifiers: a modifier click on an achievement row of the list, after the core's own modifier actions
 -- (Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua, ProcessModifiers), each entry by Order:
 -- Handle(row), which returns true when it took the click; the first that does ends the walk
@@ -190,6 +208,24 @@ end
 
 function slots.TooltipObjectives.AddLines(entry, achievement)
     ProtectedCall(entry.AddLines, achievement)
+end
+
+-- The achievement tooltip's sections after the core's own (Gui/AchievementTooltip/AchievementTooltip.lua), each by Order,
+-- in the form of the core's: CheckAdd(self, achievement) says whether it has lines, Add(self, achievement) adds them to
+-- Krowi_Tooltip. begin() separates a section from the one before it
+slots.TooltipSections = {Entries = {}}
+
+function slots.TooltipSections.Add(entry)
+    return Add(slots.TooltipSections.Entries, entry)
+end
+
+function slots.TooltipSections.AddLines(achievement, begin)
+    for _, entry in ipairs(slots.TooltipSections.Entries) do
+        if ProtectedCall(entry.CheckAdd, entry, achievement) then
+            begin()
+            ProtectedCall(entry.Add, entry, achievement)
+        end
+    end
 end
 
 -- The achievement's right-click menu. Its host, the feature that draws it, sets the opener from its Start and merges

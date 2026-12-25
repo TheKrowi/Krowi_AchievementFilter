@@ -241,21 +241,6 @@ function scenes.tooltips(ready, id)
     end)
 end
 
-local ebonBladeResearch = 60962 -- Legendary Research of the Ebon Blade, the guide the mockup named
-function scenes.guides(ready)
-    local achievement = addon.Data.Achievements[ebonBladeResearch]
-    if not (achievement and achievement.Guide) then
-        return false
-    end
-    return ShowAchievement(achievement, function(row, selected)
-        local panel = addon.Gui.Guide.Panel
-        if not (panel.Frame and panel.Frame:IsShown() and panel.Frame.Pinned and panel.Frame.OwnerButton == row and panel.Frame.Achievement == selected) then
-            panel:TogglePin(row, selected)
-        end
-        Ready(ready, {Row = row, Achievement = selected, Panel = panel.Frame})
-    end)
-end
-
 function scenes.calendar(ready)
     LoadAchievementUI()
     KrowiAF_AchievementCalendarFrame:Show()
@@ -263,7 +248,7 @@ function scenes.calendar(ready)
 end
 
 for id, scene in next, scenes do
-    if help[id] and (id ~= "guides" or addon.Util.IsMainline) then
+    if help[id] then
         help[id].CanShowMe = CanShow
         help[id].ShowMe = function()
             if not CanShow() then

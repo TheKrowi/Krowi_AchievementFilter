@@ -119,17 +119,22 @@ function tooltip:AddCriteria(achievementId, achievementData, numCriteria)
 	end
 end
 
+local function BeginSection()
+	if Krowi_Tooltip:NumLines() > 0 then
+		GameTooltip_AddBlankLineToTooltip(Krowi_Tooltip)
+	end
+end
+
 function tooltip:ShowTooltip(anchor, achievement)
 	Krowi_Tooltip:SetOwner(anchor, "ANCHOR_BOTTOMRIGHT", 0, anchor:GetHeight())
 
 	for _, sect in next, self.Sections do
 		if sect:CheckAdd(achievement) then
-			if Krowi_Tooltip:NumLines() > 0 then
-				GameTooltip_AddBlankLineToTooltip(Krowi_Tooltip)
-			end
+			BeginSection()
 			sect:Add(achievement)
 		end
 	end
+	addon.Slots.TooltipSections.AddLines(achievement, BeginSection)
 
 	-- if addon.Diagnostics.DebugEnabled() then
 	-- 	GameTooltip_AddBlankLineToTooltip(GameTooltip);

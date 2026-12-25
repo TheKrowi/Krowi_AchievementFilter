@@ -130,7 +130,9 @@ local function RowsUnder(sectionId, header)
 end
 
 -- Per feature section (one whose first entry is a feature's switch, Features.lua): whether the first option drawn is the
--- switch, and whether with the switch off every other option is disabled and the switch is not
+-- switch, and whether with the switch off every other option is disabled and the switch is not. A row in staysUsable is
+-- the other way round: never greyed, since the core acts on its setting too
+local staysUsable = {GuideWaypointProvider = true} -- the event timeline places its waypoints by it (docs/work/2026-12-25-guides-feature)
 local function FeatureSectionsLine()
     local window, features = addon.Options.Window, addon.Features
     local source = window.Source
@@ -153,13 +155,50 @@ local function FeatureSectionsLine()
             features.SetSwitch(name, false)
             local greyed = switch ~= nil and not switch:IsDisabled() and #rows > 1
             for i = 2, #rows do
-                if not rows[i]:IsDisabled() then greyed = false end
+                if rows[i]:IsDisabled() == (staysUsable[rows[i].Info[#rows[i].Info]] or false) then greyed = false end
             end
             features.SetSwitch(name, was)
             if greyed then n.greyed = n.greyed + 1 end
         end
     end
     return ("sections=%d switch-first=%d greyed-when-off=%d"):format(n.sections, n.first, n.greyed)
+end
+
+-- The rows that act only through the right-click menu (docs/work/2026-12-25-guides-feature): greyed while its switch is
+-- off and usable while it is on, as set now, and whether the description names it. The Instance Achievement Tracker
+-- plugin's row is greyed without that addon too, so its state with the switch on is that addon's. Set in the profile
+-- directly, without the switch's setter, and put back
+local function FollowsTheMenuLine()
+    local features = addon.Features
+    local sentence = addon.L["Feature Controls Desc"]:K_ReplaceVars({feature = addon.L["Right-click menu"]})
+    local rows = {
+        {"guides", "^Features%.args%.AchievementGuides%..*%.GuideRightClickMenu$"},
+        {"transmog", "^Features%.args%.TransmogSets%..*%.OpenJournal$"},
+        {"iat", "%.InstanceAchievementTracker%..*%.AddToRightClickMenu$", true}
+    }
+    local was, parts = {}, {}
+    for _, name in ipairs({"RightClickMenu", "AchievementGuides", "TransmogSets"}) do
+        was[name] = features.GetSwitch(name)
+        features.SetSwitch(name, true)
+    end
+    local ok, problem = pcall(function() -- so the switches go back even when a row errors
+        for _, row in ipairs(rows) do
+            local got = "no row"
+            for _, item in ipairs(Model().Options()) do
+                local option = item.Option
+                if tostring(option.Id):find(row[2]) then
+                    features.SetSwitch("RightClickMenu", false)
+                    local off = option:IsDisabled() and "greyed" or "usable"
+                    features.SetSwitch("RightClickMenu", true)
+                    local on = row[3] and "any" or option:IsDisabled() and "greyed" or "usable"
+                    got = ("%s/%s %s"):format(off, on, tostring(option:GetDescription()):find(sentence, 1, true) and "said" or "not said")
+                end
+            end
+            tinsert(parts, row[1] .. "=" .. got)
+        end
+    end)
+    for name, value in next, was do features.SetSwitch(name, value) end
+    return ok and table.concat(parts, " ") or error(problem, 0)
 end
 
 -- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
@@ -409,11 +448,12 @@ options.Scenarios = {
         -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install).
         -- Transmog Sets' switch, and Open Collections Journal moved under it (410 / 0e38d22b and 312 / 4e6020ca before;
         -- docs/work/2026-12-25-transmog-feature). Pet Battle Links' switch (411 / 9fdca2b2 and 313 / 2c423d31 before;
-        -- docs/work/2026-12-25-pet-battle-links)
-        Recorded = "options=412 hash=514c219a",
-        Target = "options=412 hash=514c219a",
-        RecordedClassic = "options=314 hash=ee209b79",
-        TargetClassic = "options=314 hash=ee209b79"},
+        -- docs/work/2026-12-25-pet-battle-links). Achievement guides' switch, its seven rows moved under it from
+        -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature)
+        Recorded = "options=413 hash=0a7d7e39",
+        Target = "options=413 hash=0a7d7e39",
+        RecordedClassic = "options=315 hash=3d4b0121",
+        TargetClassic = "options=315 hash=3d4b0121"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -626,8 +666,12 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=7 switch-first=7 greyed-when-off=5",
-        Target = "sections=7 switch-first=7 greyed-when-off=5"},
+        Recorded = "sections=8 switch-first=8 greyed-when-off=6",
+        Target = "sections=8 switch-first=8 greyed-when-off=6"},
+    {Name = "follows-the-menu",
+        Observe = FollowsTheMenuLine,
+        Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",
+        Target = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said"},
     -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
     -- (docs/work/2026-12-05-ask-before-wiping). "clear-all=none/none include-all=none asking=delete,delete" before: only
     -- the two Delete a Profile rows asked, which are the library's since

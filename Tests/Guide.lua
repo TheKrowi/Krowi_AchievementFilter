@@ -43,10 +43,10 @@ local guide = addon.Tests.Guide
 --     faction is a KrowiAF.Enum.Faction value and a step without Faction shows to both
 --   addon.Gui.Guide.GetTalentState(info, isOwnClass, isCriterionCompleted) -> "researched", "researching", "locked",
 --     "cost" or "not-yet"; nil for another class, which sees the talent's name only
---   addon.Gui.Guide.Waypoint.GetActions(waypoint, provider, available) -> list of {Kind = "MapPin"|"Poi"|"TomTom", Text,
+--   addon.Gui.Waypoint.GetActions(waypoint, provider, available) -> list of {Kind = "MapPin"|"Poi"|"TomTom", Text,
 --     Enabled, Func}, where provider is Achievements.Guide.WaypointProvider and available is {MapPin, Poi, TomTom, Combat}:
 --     MapPin is whether the map allows one, Combat whether the player is in combat
---   addon.Gui.Guide.Waypoint.GetAvailability(waypoint) -> that available table, read from the game
+--   addon.Gui.Waypoint.GetAvailability(waypoint) -> that available table, read from the game
 --   addon.Gui.Guide.MenuEntry, the right-click menu entry (CheckAdd, Add)
 --   addon.Gui.Guide.Panel:TogglePin(row, achievement) and :Close(), with .Frame.Content holding NumGuideLines and
 --     NumGuideButtons
@@ -325,8 +325,7 @@ local function RunFaction(env, scenario)
 end
 
 local function RunWaypoint(_, scenario)
-    local module = GetModule()
-    local waypoint = module and module.Waypoint
+    local waypoint = addon.Gui.Waypoint
     if not waypoint or not waypoint.GetActions then
         return "none"
     end
@@ -338,8 +337,7 @@ local function RunWaypoint(_, scenario)
 end
 
 local function RunAvailability(_, scenario)
-    local module = GetModule()
-    local waypoint = module and module.Waypoint
+    local waypoint = addon.Gui.Waypoint
     if not waypoint or not waypoint.GetAvailability then
         return "none"
     end
@@ -351,7 +349,7 @@ local function RunAvailability(_, scenario)
     return table.concat(parts, ",")
 end
 
--- The waypoint controls a guide frame shows, by kind: Gui/Guide/Content.lua pools icons and text links separately
+-- The waypoint controls a guide frame shows, by kind: Features/AchievementGuides/Content.lua pools icons and text links separately
 local function CountControls(frame)
     local icons, links = frame.GuideIcons, frame.GuideLinks
     return ("icons:%d links:%d"):format(icons and icons.Used or 0, links and links.Used or 0)
@@ -708,7 +706,7 @@ function gameEnv.Achievements()
 end
 
 -- Whether the client hands addons the NPC's name as a secret value where the player is now. Every step is checked
--- before it is indexed or compared, as Gui/Guide/Guide.lua does; no data at all is not secret, just unknown
+-- before it is indexed or compared, as Features/AchievementGuides/Steps.lua does; no data at all is not secret, just unknown
 function gameEnv.NpcNameIsSecret(npcId)
     if not C_TooltipInfo or not C_TooltipInfo.GetHyperlink or not canaccessvalue then
         return false
@@ -810,6 +808,9 @@ function gameEnv.Teardown()
 end
 
 addon.Tests.Suites.guide = function()
+    if not addon.Features.IsStarted("AchievementGuides") then -- switched off (Features.lua): the features suite checks it is absent
+        return {{Name = "all", Status = "SKIP", Line = "guide/all: SKIP achievement guides are switched off"}}, {}
+    end
     local observations = {}
     return guide.Run(gameEnv, observations), observations
 end

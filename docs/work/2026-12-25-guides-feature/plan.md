@@ -1,0 +1,33 @@
+# Plan: Achievement guides as a feature that switches off
+Brief: [brief.md](brief.md). Status: accepted
+
+## Files that change
+- `Features/AchievementGuides/` (new): `AchievementGuides.lua` (registration, `Start`, the NPC names after the data load), `Api.lua` (the data kind and `KrowiAF.AddGuideData`), `Steps.lua`, `Content.lua`, `Panel.lua`, `MenuEntry.lua` (were `Gui/Guide/`, the first `Guide.lua`), `Tooltip.lua` (was `Gui/AchievementTooltip/Guide.lua`), `RowIcon.lua` (from `AchievementButtonExtraIconFactory.lua`), `Options.lua`, `Help.lua`, `Files.xml`.
+- `Gui/Waypoint.lua` (was `Gui/Guide/Waypoint.lua`): the core's, used by the feature and by the event timeline.
+- `Slots.lua`: `RowBlocks` and `TooltipSections`; `AchievementButtonMixin.lua`, `AchievementTooltip.lua` and `DebugInfo.lua` use them.
+- `Features.lua`: `Hosts` and `IsHostOn`; the three rows that act only through the right-click menu.
+- `Api/GuideDataBuilder.lua`: a bare entry, as every other kind; `Data/DataLoader.lua`: the kind leaves the core's list, and an entry another addon added late gets its function when its kind is queued.
+- `Guide Waypoint Desc` in all 11 languages; the changelog.
+- The suites `features`, `guide`, `help`, `options`, `settings`, `loader`, `isolation`, `timeline`; `docs/architecture.md`, `docs/backlog.md`, `Tests/README.md`, `.claude/rules/`.
+
+## Order of work
+1. The slots and the waypoint code in the core, then the feature, then the new checks and the deliberate count changes: one option, one section, one setting, the kinds' order.
+2. Documents, lint with the snapshots, the reviews, the pull request.
+3. The game test, then the merge.
+
+## Risks
+- **The event timeline loses its waypoints with guides off:** `timeline` `without-guides/map-pins`.
+- **A saved guide setting changes:** no key moves; the old file's values are compared by option (`old-file-same-values`, `renames-by-option`, which follow the rows to their new place).
+- **The tooltip's order changes:** the slot comes after the core's sections, the debug lines last in it (`features` `-tooltip`).
+
+## Proof
+- Headless, both clients: every suite passes in the lint (`Check-Repo.ps1`, whole tree), and the snapshots are unchanged. Its one error, the unused text "Report Achievement" (`Localization/enUS.lua`), is `main`'s own.
+- decided: the suites and matrix steps `Get-AffectedSuites.ps1` prints and no more: what it leaves to the session is the load order and the shared load, which those suites run through, and the icon's hover and click, the panel and the help page's Show me, which the look covers.
+
+## Follow-ups
+None.
+
+## Review findings
+
+| Finding | Fixed in | Lesson |
+|---|---|---|

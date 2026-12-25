@@ -29,6 +29,9 @@ local features = addon.Tests.Features
 -- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, and its place there (Order); Objectives: a stand-in achievement
 -- it adds its own objectives lines for (Slots.lua, TooltipObjectives); Processed: how many entries its data files hold and
 -- how many achievements the login load gave them to (Features.lua, AddDataKind); DataRetailOnly: only Retail has data files
+-- RowIcon: it draws an icon on the achievement rows (Slots.lua, RowIcons), at this Order; RowBlock: it shows a block under
+-- the selected row's objectives (Slots.lua, RowBlocks); TooltipSection: it adds a section to the achievement tooltip
+-- (Slots.lua, TooltipSections), at this Order; Classic: {[check] = {on = value}}, what a check gives on Classic instead
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
@@ -76,6 +79,20 @@ features.Known = {
                 processed = processed + (type(id) == "number" and 1 or 0) -- the data files' shared addresses have a name
             end
             return entries, processed
+        end},
+    -- docs/work/2026-12-25-guides-feature: a switch new in 108.2, with no old path; the guide suite checks what it shows.
+    -- Its help page has no Show me on Classic, where no guide exists
+    {Name = "AchievementGuides", Switch = "guides.enabled", Help = "guides", OwnMenuEntry = 30, RowIcon = 900, RowBlock = true, TooltipSection = 10,
+        AfterDataLoad = true, DataRetailOnly = true, Classic = {help = {on = "neither"}},
+        Processed = function()
+            local entries, processed = 0, 0
+            for _, group in next, KrowiAF.GuideData do
+                entries = entries + #group
+            end
+            for _, achievement in next, addon.Data.Achievements do
+                processed = processed + (achievement.Guide and 1 or 0)
+            end
+            return entries, processed
         end}
 }
 
@@ -97,6 +114,11 @@ features.Scenarios = {
     -- its entry in the achievement menu, its modifier click on a row and its step after the data load, only while started
     -- the entry's button and the modifier click are pressed, Open recorded (WithOpenRecorded)
     {Check = "menuentry", When = "MenuEntry", Recorded = {off = "no entry", on = "entry opens"}, Target = {off = "no entry", on = "entry opens"}},
+    -- its icon on a row that has something to show, before the reward preview's; its block under a selected row's
+    -- objectives; its section in the tooltip, before the debug lines
+    {Check = "rowicon", When = "RowIcon", Recorded = {off = "no icon", on = "icon in place"}, Target = {off = "no icon", on = "icon in place"}},
+    {Check = "rowblock", When = "RowBlock", Recorded = {off = "no block", on = "block"}, Target = {off = "no block", on = "block"}},
+    {Check = "tooltip", When = "TooltipSection", Recorded = {off = "no section", on = "section in place"}, Target = {off = "no section", on = "section in place"}},
     {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry in place"}, Target = {off = "no entry", on = "entry in place"}},
     -- the menu entry of every achievement with links: the site's page on the entry, one line under it per part
     {Check = "menulinks", When = "MenuLinks", Recorded = {off = "no links", on = "every link"}, Target = {off = "no links", on = "every link"}},
@@ -220,6 +242,62 @@ function observe.menuentry(feature)
         if button then button() end
     end)
     return ok and opened == achievement and "entry opens" or "entry does not open"
+end
+
+-- The feature's entry in a slot's list at the Order it says, and before the entries that must follow it
+local function InPlace(entries, feature, order, what)
+    for i, entry in ipairs(entries) do
+        if entry.Owner == feature.Name then
+            for j = 1, i - 1 do
+                if entries[j].Owner == "RewardPreview" or entries[j].Order == 1000 then
+                    return what .. " after another"
+                end
+            end
+            return entry.Order == order and what .. " in place" or what .. " at " .. entry.Order
+        end
+    end
+    return "no " .. what
+end
+
+-- Its place, and what it draws on a stand-in row: an icon with its three handlers for an achievement with a guide, none
+-- for one without, nor while its setting is off
+function observe.rowicon(feature)
+    local place = InPlace(addon.Slots.RowIcons.Entries, feature, feature.RowIcon, "icon")
+    if place ~= "icon in place" then
+        return place
+    end
+    local function Draw(achievement)
+        local icon
+        for _, entry in ipairs(addon.Slots.RowIcons.Entries) do
+            if entry.Owner == feature.Name then
+                entry.Set({}, achievement, function()
+                    icon = {Texture = {SetAtlas = function() end}}
+                    return icon
+                end)
+            end
+        end
+        return icon
+    end
+    local setting = addon.Settings.Get("guides.icon")
+    addon.Settings.Set("guides.icon", true)
+    local ok, with = pcall(Draw, {Id = -1, Guide = {}})
+    local okWithout, without = pcall(Draw, {Id = -1})
+    addon.Settings.Set("guides.icon", false)
+    local okOff, off = pcall(Draw, {Id = -1, Guide = {}})
+    addon.Settings.Set("guides.icon", setting)
+    if not (ok and okWithout and okOff) then
+        return "icon raises"
+    end
+    local complete = with and with.AchievementId == -1 and with.OnEnterCallback and with.OnLeaveCallback and with.OnClickCallback
+    return complete and not without and not off and place or "icon drawn wrong"
+end
+
+function observe.rowblock(feature)
+    return Owns(addon.Slots.RowBlocks.Entries, feature) and "block" or "no block"
+end
+
+function observe.tooltip(feature)
+    return InPlace(addon.Slots.TooltipSections.Entries, feature, feature.TooltipSection, "section")
 end
 
 function observe.ownmenuentry(feature)
@@ -465,6 +543,10 @@ end
 local function RunCheck(env, feature, scenario, state)
     local name = ("%s/%s-%s"):format(state, feature.Name, scenario.Check)
     local recorded, target = scenario.Recorded[state], scenario.Target[state]
+    local own = not addon.Util.IsMainline and feature.Classic and feature.Classic[scenario.Check]
+    if own and own[state] then
+        recorded, target = own[state], own[state]
+    end
     local ok, got, reason = pcall(observe[scenario.Check], feature, env)
     if not ok then
         got, reason = nil, "raised: " .. tostring(got)

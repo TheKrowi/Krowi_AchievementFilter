@@ -6,7 +6,7 @@ local guide = addon.Gui.Guide
 -- Lays a guide out in a frame as numbered steps: the number in a column of its own, so wrapped text lines up, a white
 -- headline, the details in smaller grey lines below it, and the step's waypoint actions. The side panel and the
 -- expanded row both use it. Font strings and controls are pooled on the frame and reused on every render.
--- The actions follow Achievements.Guide.ActionStyle: small icons at the right of the headline (the default), or gold text
+-- The actions follow guides.actionStyle: small icons at the right of the headline (the default), or gold text
 -- links on a line under the details. Krowi compared both in game on 2026-10-11 and kept both as an option.
 
 
@@ -165,7 +165,7 @@ function content.Render(frame, achievement, width)
         if index > 1 then
             y = y + stepGap
         end
-        local actions = line.Waypoint and guide.Waypoint.GetCurrentActions(line.Waypoint) or {}
+        local actions = line.Waypoint and addon.Gui.Waypoint.GetCurrentActions(line.Waypoint) or {}
         numControls = numControls + #actions
 
         local number = Acquire(frame, "GuideNumbers", NewNumber)
@@ -203,7 +203,8 @@ function content.Render(frame, achievement, width)
     return y
 end
 
--- The guide block under an expanded row's objectives (Achievements.Guide.ExpandedRow). It is a child of the objectives
+-- The guide block under an expanded row's objectives (guides.expandedRow), the feature's entry in the core's slot
+-- (Slots.lua, RowBlocks). It is a child of the objectives
 -- frame, so it follows the objectives when they move to another row or the popout and hides with them. Returns the
 -- height the row grows by. The selected row redisplays its objectives on every list update, so the block renders again
 -- only when what it shows can have changed: another achievement or width, a guide option, combat, TomTom, an NPC's name

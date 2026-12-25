@@ -11,6 +11,5 @@
     <Script file="OtherFaction.lua" />
     <Script file="Objectives.lua" />
     <Script file="MostProgress.lua" />
-    <Script file="Guide.lua" />
     <Script file="DebugInfo.lua" />
 </Ui>

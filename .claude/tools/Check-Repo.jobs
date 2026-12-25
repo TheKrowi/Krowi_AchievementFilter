@@ -16,9 +16,9 @@ Features/EventReminders/Data/EventObserver.lua NewTicker memory/observer-run    
 Features/EventReminders/Data/EventScheduler.lua RegisterEvent:PLAYER_REGEN_ENABLED -                           # only while a scheduler read waits for combat to end; unregistered on its first run
 Features/ObtainabilityReport/Window.lua RegisterEvent:PLAYER_REGEN_ENABLED -                         # only while the report window's first open, asked for in combat, waits for its end; unregistered on its first run
 Data/AchievementCache.lua OnUpdate -                                                   # the login data load; removed when it finishes
-Gui/Guide/Panel.lua OnUpdate -                                                         # only while the guide panel is shown
-Gui/Guide/Panel.lua RegisterEvent:PLAYER_REGEN_DISABLED -                              # entering combat, once the guide panel was used
-Gui/Guide/Panel.lua RegisterEvent:PLAYER_REGEN_ENABLED -                               # leaving combat, once the guide panel was used
+Features/AchievementGuides/Panel.lua OnUpdate -                                                         # only while the guide panel is shown
+Features/AchievementGuides/Panel.lua RegisterEvent:PLAYER_REGEN_DISABLED -                              # entering combat, once the guide panel was used
+Features/AchievementGuides/Panel.lua RegisterEvent:PLAYER_REGEN_ENABLED -                               # leaving combat, once the guide panel was used
 Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_DISABLED -                   # only while the map's Show me button lies over the options window's help pane
 Options/Window/Help/ShowMe.lua RegisterEvent:PLAYER_REGEN_ENABLED -                    # only after combat refused to hide the map's Show me button; unregistered on its first run
 Features/PopOut/SnapFrameMixin.lua OnUpdate -                                        # only while a popout is dragged
