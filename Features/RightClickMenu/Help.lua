@@ -3,7 +3,7 @@ local L = addon.L
 
 -- The right-click menu's help page in the options window, whether the feature is on or off, and its Show me scene, which
 -- the registry wires only while the feature is started (Features.lua AddHelp). The scene is shared with /kaftest pictures
--- through Options.Window.HelpScenes. The page names the entries other features add (Guide, Xu-Fu's Pet Guides) as a
+-- through Options.Window.HelpScenes. The page names the entries other features add (Transmog Sets and Xu-Fu's Pet Guides among them) as a
 -- player sees the menu with everything on.
 
 local window = addon.Options.Window

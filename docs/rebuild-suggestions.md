@@ -691,7 +691,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 
 ### S-061 The Transmog Sets entry only when a set is usable
 - **Sources:** FEAT-C07
-- **Current behaviour:** the Transmog Sets submenu shows when the achievement has set ids, even when none suits the character's class and faction. The submenu is then empty (FEAT-102; `Features/RightClickMenu/TransmogSets.lua:34-41`).
+- **Current behaviour:** the Transmog Sets submenu shows when the achievement has set ids, even when none suits the character's class and faction. The submenu is then empty (FEAT-102; `Features/TransmogSets/MenuEntry.lua`, `CheckAdd`).
 - **Proposed behaviour:** show the entry only when at least one set is usable.
 - **Why more intuitive for the player:** no empty submenu.
 - **Impact on existing saved data:** none.

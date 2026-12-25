@@ -33,6 +33,8 @@ local features = addon.Features
 --   Show me.
 -- - AddDataFields(name, {field = handler}): the achievement data fields it takes (Slots.lua, AchievementData), added
 --   when it starts.
+-- - AddDataKind(name, kind): a kind of data the login load reads for it alone (Data/DataLoader.lua, Kinds), left out
+--   while the feature is not started (docs/work/2026-12-25-transmog-feature). Called while its files load.
 -- - AddBinding(name, {Command, Name, Run}): a key binding of Bindings.xml, whose body calls KrowiAF_RunBinding with its
 --   Command; Name is set for Blizzard's Key Bindings window whether the feature is on or off, and a press runs Run only
 --   while the feature is started (docs/work/2026-12-06-timeline-keybinding).
@@ -287,6 +289,13 @@ end
 
 function features.AddDataFields(name, fields)
     Get(name).DataFields = fields
+end
+
+features.DataKinds = {} -- the features' kinds of data; the loader, whose file loads later, puts them after the core's
+
+function features.AddDataKind(name, kind)
+    kind.Owner = name
+    tinsert(features.DataKinds, kind)
 end
 
 -- Show me for a started feature, wired as Options/Window/Help/ShowMe.lua wires the core's; the off line for one that

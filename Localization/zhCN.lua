@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Card Transmog Sets"] = "成就要求的套装外观。"
+L["Help Transmog Sets Intro"] = "有些成就要求收集套装外观。这些成就的提示信息和右键菜单会显示你的角色可以使用的套装。"
+L["Help Transmog Sets Retail Only"] = "只有正式服有这些成就。"
+L["Help Transmog Sets Tooltip"] = "列出每个装备部位及其套装。绿色为已收集，灰色为未收集。"
+L["Help Transmog Sets Menu"] = "列出套装。点击套装时的操作由本部分的一项设置决定。"
 L["Obtainability Report"] = "可获得性报告"
 L["Report Obtainability"] = "报告可获得性"
 L["Card Obtainability Report"] = "告诉我们某个成就是否仍可获得。"

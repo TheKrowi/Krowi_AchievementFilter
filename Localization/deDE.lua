@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Card Transmog Sets"] = "Die Transmog-Sets, die ein Erfolg verlangt."
+L["Help Transmog Sets Intro"] = "Manche Erfolge verlangen ein Transmog-Set. Ihr Tooltip und ihr Rechtsklick-Menü zeigen die Sets, die dein Charakter nutzen kann."
+L["Help Transmog Sets Retail Only"] = "Nur Retail hat diese Erfolge."
+L["Help Transmog Sets Tooltip"] = "Listet jeden Ausrüstungsplatz mit seinen Sets auf. Grün ist gesammelt, grau nicht."
+L["Help Transmog Sets Menu"] = "Listet die Sets auf. Eine Einstellung in diesem Abschnitt legt fest, was ein Klick auf eines bewirkt."
 L["Obtainability Report"] = "Erhältlichkeitsbericht"
 L["Report Obtainability"] = "Erhältlichkeit melden"
 L["Card Obtainability Report"] = "Sag uns, ob ein Erfolg noch erhältlich ist."

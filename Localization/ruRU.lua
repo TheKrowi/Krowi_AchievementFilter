@@ -6,6 +6,11 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Card Transmog Sets"] = "Наборы трансмога, которые требует достижение."
+L["Help Transmog Sets Intro"] = "Некоторые достижения требуют набор трансмога. Их подсказка и меню по правому щелчку показывают наборы, которые может использовать ваш персонаж."
+L["Help Transmog Sets Retail Only"] = "Такие достижения есть только в Retail."
+L["Help Transmog Sets Tooltip"] = "Показывает каждую ячейку экипировки и её наборы. Зелёный — собрано, серый — нет."
+L["Help Transmog Sets Menu"] = "Показывает наборы. Что делает щелчок по набору, определяет настройка в этом разделе."
 L["Obtainability Report"] = "Отчёт о доступности"
 L["Report Obtainability"] = "Сообщить о доступности"
 L["Card Obtainability Report"] = "Сообщите нам, можно ли ещё получить достижение."

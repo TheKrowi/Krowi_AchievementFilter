@@ -292,7 +292,7 @@ local function DescribeSetTexts(env, scenario, observations)
     if not setIds then
         return nil, reason
     end
-    local usable = addon.GetUsableSets(setIds)
+    local usable = addon.TransmogSets.GetUsableSets(setIds)
     if #usable == 0 then
         return nil, "this character can use none of the sets"
     end
@@ -579,7 +579,7 @@ end
 local function FirstWithUsableSet()
     local lowest
     for id, achievement in next, addon.Data.Achievements do
-        if achievement.TransmogSetIds and (not lowest or id < lowest) and #addon.GetUsableSets(achievement.TransmogSetIds) > 0 then
+        if achievement.TransmogSetIds and (not lowest or id < lowest) and #addon.TransmogSets.GetUsableSets(achievement.TransmogSetIds) > 0 then
             lowest = id
         end
     end
@@ -604,6 +604,9 @@ function gameEnv.SetIds(scenario)
     if not addon.Util.IsMainline then
         return nil, "only Retail has transmog set data"
     end
+    if not addon.Features.IsStarted("TransmogSets") then
+        return nil, "Transmog Sets is off"
+    end
     if type(scenario.SetText) == "table" then
         return scenario.SetText
     end
@@ -617,7 +620,7 @@ end
 -- The Transmog Sets submenu of a stand-in achievement with these sets, built by the section and never shown
 function gameEnv.SetTexts(setIds)
     local root = {}
-    addon.Gui.RightClickMenu.TransmogSets:Add(root, {TransmogSetIds = setIds}, recordingBuilder)
+    addon.TransmogSets.MenuEntry:Add(root, {TransmogSetIds = setIds}, recordingBuilder)
     local texts = {}
     for _, entry in ipairs(root.Submenu.Entries) do
         tinsert(texts, entry.Text)
@@ -634,7 +637,10 @@ function gameEnv.Click(kind)
     if kind == "betterwardrobe" then
         return nil, "the click would open BetterWardrobe's window; the headless model checks it"
     end
-    local section = addon.Gui.RightClickMenu.TransmogSets
+    if not addon.Features.IsStarted("TransmogSets") then
+        return nil, "Transmog Sets is off"
+    end
+    local section = addon.TransmogSets.MenuEntry
     if not (section and section.OpenJournal and section.Print and addon.Settings.Declaration(openJournalKey)) then
         return nil, "the click would open Blizzard's journal from test code"
     end
