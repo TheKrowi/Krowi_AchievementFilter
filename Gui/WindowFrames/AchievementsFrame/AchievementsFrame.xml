@@ -38,14 +38,14 @@
                 <Texture parentKey="BarLeft" parentArray="BarArt" file="Interface\AchievementFrame\UI-Achievement-Category-Background" hidden="true">
                     <Size x="16" y="26"/>
                     <Anchors>
-                        <Anchor point="TOPLEFT" x="0" y="-3"/>
+                        <Anchor point="TOPLEFT" x="0" y="-1"/>
                     </Anchors>
                     <TexCoords left="0" right="0.078125" top="0" bottom="1"/>
                 </Texture>
                 <Texture parentKey="BarRight" parentArray="BarArt" file="Interface\AchievementFrame\UI-Achievement-Category-Background" hidden="true">
                     <Size x="27" y="26"/>
                     <Anchors>
-                        <Anchor point="TOPRIGHT" x="0" y="-3"/>
+                        <Anchor point="TOPRIGHT" x="0" y="-1"/>
                     </Anchors>
                     <TexCoords left="0.53125" right="0.6640625" top="0" bottom="1"/>
                 </Texture>
