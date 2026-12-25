@@ -35,12 +35,12 @@ Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetItem  # clients before 1
 Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetSpell  # the same
 Data/TooltipData.lua hookscript GameTooltip:OnTooltipSetUnit  # the same
 Data/TooltipData.lua hookscript ItemRefTooltip:OnTooltipSetItem  # the same
-Gui/AchievementCalendar/Calendar.lua hookscript AchievementFrame:OnShow  # sets the calendar button's day when the window opens
+Features/AchievementCalendar/Button.lua hookscript AchievementFrame:OnShow  # sets the calendar button's day when the window opens
 Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnHide  # Classic: moves the header's dropdown inset with Blizzard's filter dropdown
 Gui/BlizzardOverrides.lua hookscript AchievementFrameFilterDropdown:OnShow  # the same
 Gui/Gui.lua hookscript AchievementFrameComparison:OnHide  # restores the window's width after the comparison view
-Options/Window/Help/ShowMe.lua hookscript SettingsPanel:OnHide  # redraws Show me while Blizzard's Settings window opens or closes (#402)
-Options/Window/Help/ShowMe.lua hookscript SettingsPanel:OnShow  # the same
+Features/WorldMapButton/ShowMe.lua hookscript SettingsPanel:OnHide  # redraws Show me while Blizzard's Settings window opens or closes (#402)
+Features/WorldMapButton/ShowMe.lua hookscript SettingsPanel:OnShow  # the same
 Plugins/GW2_UI/GW2_UI.lua hookscript AchievementFrame:OnShow  # GW2_UI skin: shows or hides the addon's tabs
 
 # --- hooksecurefunc on Blizzard's frames and functions -----------------------------------------------------------------
@@ -62,7 +62,7 @@ Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFacto
 Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook AchievementFrameBaseTab_OnClick  # the same; the Statistics tab does not refresh the view
 Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua hook PanelTemplates_SetTab  # Wrath Classic's tabs (docs/work/2026-12-06-client-fixes)
 Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua hook AchievementFrame_ForceUpdate  # the addon's list refreshes with Blizzard's
-Gui/WorldMapButton/WorldMapButton.lua hook WorldMapFrame:SetFrameStrata  # Classic: keeps the map button above the map (docs/codebase-analysis.md row 28)
+Features/WorldMapButton/Button.lua hook WorldMapFrame:SetFrameStrata  # Classic: keeps the map button above the map (docs/codebase-analysis.md row 28)
 Krowi_AchievementFilter.lua hook WorldMapFrame:OnMapChanged  # prints the map's info, in debug mode or with advanced.printMapInfo only
 Options/General.lua hook WorldMapFrame:OnMapChanged  # the same, when the setting is turned on without a reload
 Plugins/ElvUI.lua hook AchievementFrame.Header.Points:SetText  # ElvUI skin: the points text's layout

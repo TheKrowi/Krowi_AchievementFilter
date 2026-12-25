@@ -656,18 +656,7 @@ local function SkinSearchResultsFrame()
     end
 end
 
--- [[ Header ]]
--- EllesmereUI's own window pack skins AchievementFrame.Header: art, fonts and plate.
-local function SkinHeader()
-    if not skin then
-        return
-    end
-
-    skin.PageButton(KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "<")
-    skin.PageButton(KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton, ">")
-end
-
--- [[ Some Blizzard-owned layout fixes (EllesmereUI already skins AchievementFrame itself) ]]
+-- [[ Some Blizzard-owned layout fixes (EllesmereUI already skins AchievementFrame itself, its header included) ]]
 local function ReskinBlizzard()
     if not AchievementFrameCategories then
         return
@@ -700,92 +689,6 @@ local function SkinTextFrame()
     skin.Button(frame.Button1)
 end
 
--- [[ Calendar ]]
-local function SkinCalendarButton()
-    if not (skin and KrowiAF_AchievementFrameCalendarButton) then
-        return
-    end
-    local button = KrowiAF_AchievementFrameCalendarButton
-    skin.Button(button)
-    skin.Font(button:GetFontString())
-    skin.White(button:GetFontString()) -- GameFontBlack
-    button:SetSize(22, 22) -- 40x40 art tile once flattened
-end
-
-local function SkinCalendarDayButton(button)
-    if not (skin and button) then
-        return
-    end
-    skin.Button(button)
-    if button.DarkFrame then
-        button.DarkFrame:SetAlpha(0.5)
-    end
-end
-
-local function SkinCalendarTodayFrame(todayFrame)
-    if not (skin and todayFrame) then
-        return
-    end
-
-    -- No primitive covers a custom "today" highlight; repurpose the existing Glow
-    -- art with the live accent color instead, per Guidelines for self-colored elements.
-    if todayFrame.Texture then
-        todayFrame.Texture:Hide()
-    end
-    if todayFrame.Glow then
-        local r, g, b = skin.GetAccentColor()
-        todayFrame.Glow:Show()
-        todayFrame.Glow:SetVertexColor(r, g, b)
-    end
-end
-
-local function SkinCalendarFrame()
-    if not (skin and KrowiAF_AchievementCalendarFrame) then
-        return
-    end
-
-    local frame = KrowiAF_AchievementCalendarFrame
-    skin.Shell(frame)
-    skin.CloseButton(frame.CloseButton)
-    frame.CloseButton:SetPoint("TOPRIGHT", -4, -4)
-
-    for i = 1, 7 do
-        FadeTexture(frame.WeekDayBackgrounds[i])
-    end
-    FadeTexture(frame.MonthBackground)
-    FadeTexture(frame.YearBackground)
-
-    skin.PageButton(frame.PrevMonthButton, "<")
-    skin.PageButton(frame.NextMonthButton, ">")
-
-    for i = 1, 42 do
-        SkinCalendarDayButton(frame.DayButtons[i])
-    end
-
-    if frame.WeekdaySelectedTexture then
-        frame.WeekdaySelectedTexture:SetDesaturated(true)
-        frame.WeekdaySelectedTexture:SetVertexColor(1, 1, 1, 0.6)
-    end
-
-    SkinCalendarTodayFrame(frame.TodayFrame)
-    frame.MonthAchievementsAndPoints:SetPoint("TOPRIGHT", -40, -13)
-end
-
-local function SkinCalendarSideFrame()
-    if not (skin and KrowiAF_AchievementCalendarFrame) then
-        return
-    end
-
-    local sideFrame = KrowiAF_AchievementCalendarFrame.SideFrame
-    skin.Panel(sideFrame)
-    sideFrame:ClearAllPoints()
-    sideFrame:SetPoint("TOPLEFT", sideFrame:GetParent(), "TOPRIGHT", 3, -24)
-    skin.FadeRegions(sideFrame.Header)
-    skin.CloseButton(sideFrame.CloseButton)
-
-    SkinAchievementsFrameLight(sideFrame.AchievementsFrame)
-end
-
 -- [[ The features' parts ]]
 -- A feature's skin is a part of its own (Plugins/EllesmereUI/<Feature>.lua, the feature's file for the feature-boundary
 -- lint rule): Install(GetSkin) runs with InstallHooks, Apply(GetSkin) with ApplyVisuals; GetSkin() is EllesmereUI's skin
@@ -800,8 +703,10 @@ function compatibility.AddPart(part)
     tinsert(parts, part)
 end
 
--- The one-pixel seam a skinned frame seats on, for the parts (Plugins/EllesmereUI/EventReminders.lua)
+-- For the parts: the one-pixel seam a skinned frame seats on, a texture faded out and a light achievement list
 compatibility.GetPixelSeam = GetPixelSeam
+compatibility.FadeTexture = FadeTexture
+compatibility.SkinAchievementsFrameLight = SkinAchievementsFrameLight
 
 -- [[ FloatingAchievementTooltip ]]
 local function SkinFloatingAchievementTooltip()
@@ -830,11 +735,7 @@ local function ApplyVisuals()
         SkinSearchPreviewFrame()
         SkinSearchResultsFrame()
     end
-    SkinHeader()
     ReskinBlizzard()
-    SkinCalendarButton()
-    SkinCalendarFrame()
-    SkinCalendarSideFrame()
     SkinFloatingAchievementTooltip()
     for _, part in ipairs(parts) do
         if part.Apply then part.Apply(GetSkin) end
@@ -924,13 +825,6 @@ end
 -- (Features/EventReminders/AlertSystem.lua)
 local function DisableOptions()
     local appName = addon.Metadata.Prefix .. "_Layout"
-    KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetX").disabled = true
-    KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetY").disabled = true
-    addon.InjectOptions:AddTable(KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args"), "EllesmereUIComment", {
-        order = KrowiAF.UtilApi.InjectOptions.AutoOrderPlusPlus(), type = "description", width = "full",
-        name = addon.L["Calendar Button Position Overwrite Desc"]:K_ReplaceVars(addon.L["EllesmereUI"])
-    })
-
     -- The tab row holds a one pixel seam throughout while the skin is on (see GetPixelSeam),
     -- so grey the slider out and give the reason above it. The note takes the order just below
     -- Spacing's own; AutoOrderPlusPlus is one counter shared by every options file and is long

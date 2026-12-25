@@ -26,10 +26,21 @@ local features = addon.Tests.Features
 -- with Open recorded instead of opening a window
 -- Made: whether any of its unnamed frames exists; AfterAchievementUI: it runs once Blizzard's achievement window has
 -- loaded (Features.lua, AfterAchievementUI); DataManagerTab: it adds a tab to the Data Manager (Slots.lua, DataManagerTabs)
--- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, at that place (its Order); Objectives: a stand-in achievement
+-- OwnMenuEntry: it adds an entry to the achievement menu that opens no window of its own, and its place there (Order); Objectives: a stand-in achievement
 -- it adds its own objectives lines for (Slots.lua, TooltipObjectives); Processed: how many entries its data files hold and
--- how many achievements the login load gave them to (Features.lua, AddDataKind)
--- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
+-- how many achievements the login load gave them to (Features.lua, AddDataKind); DataRetailOnly: only Retail has data files
+-- RowIcon: it draws an icon on the achievement rows (Slots.lua, RowIcons), at this Order; RowBlock: it shows a block under
+-- the selected row's objectives (Slots.lua, RowBlocks); TooltipSection: it adds a section to the achievement tooltip
+-- (Slots.lua, TooltipSections), at this Order; Classic: {[check] = {on = value}}, what a check gives on Classic instead
+-- NoSlots: it adds no entry to a core slot; Follows: a frame it made, the frame's method that every change of its switch
+-- calls at once, without a reload, and that method's code (the headless frames have no mixin); none while it was never made
+-- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
+-- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls, or whose
+-- function of the name in Method; Binding2: a second one
+-- HeaderButton: it puts a button on the achievement window's header (Slots.lua, HeaderButtons), at this Order; Movable: it
+-- has a window that moves with Make windows movable (Slots.lua, MovableFrames); TabFrame: it makes something on the
+-- achievement window outside the header row (Slots.lua, TabFrames); Watcher: it hears of a selected achievement (Slots.lua,
+-- SelectionWatchers)
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
         Data = function() return addon.Data.RewardPreviewData end},
@@ -39,7 +50,7 @@ features.Known = {
     -- docs/work/2026-11-12-event-reminders: its switch is the setting reminders always had; the pop-ups' container and the
     -- feature's listener frame are its frames
     {Name = "EventReminders", Switch = "eventReminders.enabled", Help = {"events", "eventlist"}, AfterAchievementUI = true,
-        DataManagerTab = true, Made = function()
+        DataManagerTab = true, HeaderButton = 20, Made = function()
             local alerts, own = addon.Gui.EventReminderAlertSystem, addon.EventReminders
             return (alerts and alerts.Holder) ~= nil or (own and own.Listener) ~= nil
         end,
@@ -52,7 +63,7 @@ features.Known = {
     {Name = "ObtainabilityReport", Switch = "obtainabilityReport.enabled", Help = "obtainability", MenuEntry = true,
         Opens = function() return addon.Gui.ObtainabilityReport end},
     -- docs/work/2026-12-25-transmog-feature: a switch new in 108.2, with no old path; the menu suite presses its entry
-    {Name = "TransmogSets", Switch = "transmogSets.enabled", Help = "transmogsets", OwnMenuEntry = true, Objectives = {TransmogSetIds = {}},
+    {Name = "TransmogSets", Switch = "transmogSets.enabled", Help = "transmogsets", OwnMenuEntry = 60, Objectives = {TransmogSetIds = {}}, DataRetailOnly = true,
         Processed = function()
             local entries, processed = 0, 0
             for _, group in next, KrowiAF.TransmogSetData do
@@ -62,18 +73,60 @@ features.Known = {
                 processed = processed + (achievement.TransmogSetIds and 1 or 0)
             end
             return entries, processed
-        end}
+        end},
+    -- docs/work/2026-12-25-pet-battle-links: a switch new in 108.2, with no old path
+    {Name = "PetBattleLinks", Switch = "petBattleLinks.enabled", Help = "petbattlelinks", OwnMenuEntry = 70,
+        MenuLinks = function() return addon.Data.PetBattleLinkData end,
+        Processed = function()
+            local entries, processed = 0, 0
+            for _, group in next, KrowiAF.PetBattleLinkData do
+                entries = entries + #group
+            end
+            for id in next, addon.Data.PetBattleLinkData do
+                processed = processed + (type(id) == "number" and 1 or 0) -- the data files' shared addresses have a name
+            end
+            return entries, processed
+        end},
+    -- docs/work/2026-12-25-guides-feature: a switch new in 108.2, with no old path; the guide suite checks what it shows.
+    -- Its help page has no Show me on Classic, where no guide exists
+    {Name = "AchievementGuides", Switch = "guides.enabled", Help = "guides", OwnMenuEntry = 30, RowIcon = 900, RowBlock = true, TooltipSection = 10,
+        AfterDataLoad = true, DataRetailOnly = true, Classic = {help = {on = "neither"}},
+        Processed = function()
+            local entries, processed = 0, 0
+            for _, group in next, KrowiAF.GuideData do
+                entries = entries + #group
+            end
+            for _, achievement in next, addon.Data.Achievements do
+                processed = processed + (achievement.Guide and 1 or 0)
+            end
+            return entries, processed
+        end},
+    -- docs/work/2026-12-25-world-map-button-feature: its switch is the setting the button always had, which also hides and
+    -- shows a made button at once
+    {Name = "WorldMapButton", Switch = "worldMap.showIcon", Help = "maps", NoSlots = true,
+        Made = function() return addon.WorldMapButton.Button ~= nil end,
+        Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end},
+    -- docs/work/2026-12-25-calendar-feature: a switch new in 108.2, with no old path; its frames exist once the achievement
+    -- window has loaded (the escape suite opens them)
+    {Name = "AchievementCalendar", Switch = "calendar.enabled", Help = "calendar", HeaderButton = 10, Movable = true},
+    -- docs/work/2026-12-25-browsing-history-feature: its switch is the setting that always showed the arrows; they exist once
+    -- the achievement window has loaded (the navigation suite selects tabs and presses them)
+    {Name = "BrowsingHistory", Switch = "window.trackBrowsingHistory", Help = "browsinghistory", TabFrame = true, Watcher = true,
+        Binding = {Command = "KrowiAF_BROWSER_HISTORY_PREV", Target = function() return addon.BrowsingHistory end, Method = "PressPrev"},
+        Binding2 = {Command = "KrowiAF_BROWSER_HISTORY_NEXT", Target = function() return addon.BrowsingHistory end, Method = "PressNext"}}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
--- which makes no line for a feature without it (Switch: the checks of a switch, its default, its slot entries and its
--- help's off line, none for a feature that is always on); RetailOnly: only Retail has the data it reads
+-- which makes no line for a feature without it, and Unless the one that makes none for a feature with it (Switch: the checks of a switch, its default, its slot entries and its
+-- help's off line, none for a feature that is always on); ReadsData: not for a feature with DataRetailOnly on Classic
 features.Scenarios = {
     {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
     {Check = "frame", When = "Frame", Recorded = {off = "none", on = "frame"}, Target = {off = "none", on = "frame"}},
     {Check = "data", When = "Data", Recorded = {off = "none", on = "data"}, Target = {off = "none", on = "data"}},
-    {Check = "slots", When = "Switch", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
+    {Check = "slots", When = "Switch", Unless = "NoSlots", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
+    -- its switch turned over and back in the session (Known, Follows)
+    {Check = "followswitch", When = "Follows", Recorded = {off = "nothing made", on = "hidden, shown"}, Target = {off = "nothing made", on = "hidden, shown"}},
     -- its help page in the options window: Show me while started; while off no Show me and the off line on top
     {Check = "help", When = "Switch", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
     -- the core opens the achievement menu through the slot only while its host is started
@@ -83,10 +136,17 @@ features.Scenarios = {
     -- its entry in the achievement menu, its modifier click on a row and its step after the data load, only while started
     -- the entry's button and the modifier click are pressed, Open recorded (WithOpenRecorded)
     {Check = "menuentry", When = "MenuEntry", Recorded = {off = "no entry", on = "entry opens"}, Target = {off = "no entry", on = "entry opens"}},
-    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry at 60"}, Target = {off = "no entry", on = "entry at 60"}},
+    -- its icon on a row that has something to show, before the reward preview's; its block under a selected row's
+    -- objectives; its section in the tooltip, before the debug lines
+    {Check = "rowicon", When = "RowIcon", Recorded = {off = "no icon", on = "icon in place"}, Target = {off = "no icon", on = "icon in place"}},
+    {Check = "rowblock", When = "RowBlock", Recorded = {off = "no block", on = "block"}, Target = {off = "no block", on = "block"}},
+    {Check = "tooltip", When = "TooltipSection", Recorded = {off = "no section", on = "section in place"}, Target = {off = "no section", on = "section in place"}},
+    {Check = "ownmenuentry", When = "OwnMenuEntry", Recorded = {off = "no entry", on = "entry in place"}, Target = {off = "no entry", on = "entry in place"}},
+    -- the menu entry of every achievement with links: the site's page on the entry, one line under it per part
+    {Check = "menulinks", When = "MenuLinks", Recorded = {off = "no links", on = "every link"}, Target = {off = "no links", on = "every link"}},
     -- its own lines in the achievement tooltip, and its data given to the achievements by the login load, only while started
     {Check = "objectives", When = "Objectives", Recorded = {off = "criteria", on = "own lines"}, Target = {off = "criteria", on = "own lines"}},
-    {Check = "processed", When = "Processed", RetailOnly = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
+    {Check = "processed", When = "Processed", ReadsData = true, Recorded = {off = "none", on = "processed"}, Target = {off = "none", on = "processed"}},
     {Check = "modifier", When = "Modifier", Recorded = {off = "no modifier", on = "modifier opens"}, Target = {off = "no modifier", on = "modifier opens"}},
     {Check = "afterload", When = "AfterDataLoad", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     -- its frames without a global name, its step once the achievement window loaded and its Data Manager tab, only while
@@ -94,8 +154,15 @@ features.Scenarios = {
     {Check = "made", When = "Made", Recorded = {off = "none", on = "made"}, Target = {off = "none", on = "made"}},
     {Check = "afterui", When = "AfterAchievementUI", Recorded = {off = "not run", on = "ran"}, Target = {off = "not run", on = "ran"}},
     {Check = "tab", When = "DataManagerTab", Recorded = {off = "no tab", on = "tab"}, Target = {off = "no tab", on = "tab"}},
+    -- its button in the achievement window's header row and its window among the movable ones, only while started
+    {Check = "headerbutton", When = "HeaderButton", Recorded = {off = "no button", on = "button in place"}, Target = {off = "no button", on = "button in place"}},
+    {Check = "movable", When = "Movable", Recorded = {off = "no window", on = "window"}, Target = {off = "no window", on = "window"}},
+    -- what it makes on the window outside that row, and its ear for a selected achievement, only while started
+    {Check = "tabframe", When = "TabFrame", Recorded = {off = "none", on = "makes one"}, Target = {off = "none", on = "makes one"}},
+    {Check = "watcher", When = "Watcher", Recorded = {off = "not told", on = "told"}, Target = {off = "not told", on = "told"}},
     -- its key binding: named whether on or off, since Bindings.xml lists it either way; a press runs it only while started
     {Check = "binding", When = "Binding", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
+    {Check = "binding2", When = "Binding2", Recorded = {off = "named, does nothing", on = "named, runs"}, Target = {off = "named, does nothing", on = "named, runs"}},
     {Check = "load", Recorded = {off = "nothing made", on = "nothing made"}, Target = {off = "nothing made", on = "nothing made"}}
 }
 
@@ -206,13 +273,175 @@ function observe.menuentry(feature)
     return ok and opened == achievement and "entry opens" or "entry does not open"
 end
 
+-- The feature's entry in a slot's list at the Order it says, and before the entries that must follow it
+local function InPlace(entries, feature, order, what)
+    for i, entry in ipairs(entries) do
+        if entry.Owner == feature.Name then
+            for j = 1, i - 1 do
+                if entries[j].Owner == "RewardPreview" or entries[j].Order == 1000 then
+                    return what .. " after another"
+                end
+            end
+            return entry.Order == order and what .. " in place" or what .. " at " .. entry.Order
+        end
+    end
+    return "no " .. what
+end
+
+-- Its place, and what it draws on a stand-in row: an icon with its three handlers for an achievement with a guide, none
+-- for one without, nor while its setting is off
+function observe.rowicon(feature)
+    local place = InPlace(addon.Slots.RowIcons.Entries, feature, feature.RowIcon, "icon")
+    if place ~= "icon in place" then
+        return place
+    end
+    local function Draw(achievement)
+        local icon
+        for _, entry in ipairs(addon.Slots.RowIcons.Entries) do
+            if entry.Owner == feature.Name then
+                entry.Set({}, achievement, function()
+                    icon = {Texture = {SetAtlas = function() end}}
+                    return icon
+                end)
+            end
+        end
+        return icon
+    end
+    local setting = addon.Settings.Get("guides.icon")
+    addon.Settings.Set("guides.icon", true)
+    local ok, with = pcall(Draw, {Id = -1, Guide = {}})
+    local okWithout, without = pcall(Draw, {Id = -1})
+    addon.Settings.Set("guides.icon", false)
+    local okOff, off = pcall(Draw, {Id = -1, Guide = {}})
+    addon.Settings.Set("guides.icon", setting)
+    if not (ok and okWithout and okOff) then
+        return "icon raises"
+    end
+    local complete = with and with.AchievementId == -1 and with.OnEnterCallback and with.OnLeaveCallback and with.OnClickCallback
+    return complete and not without and not off and place or "icon drawn wrong"
+end
+
+-- How much a selected row grows by a slot answering 40: the row's own code on a row and objectives that only hold sizes
+local function GrowthOfSelectedRow()
+    local rowBlocks, nothing = addon.Slots.RowBlocks, function() end
+    local objectives = {GetWidth = function() return 300 end, GetHeight = function() return 1 end}
+    for _, name in ipairs{"SetParent", "SetPoint", "SetHeight", "ResetAll", "DisplayCriteria", "Show"} do
+        objectives[name] = nothing
+    end
+    local row = {Achievement = {Id = -1}, Objectives = objectives, MinExpandedHeight = 48, CollapsedHeight = 48, numLines = 1, MaxDescriptionLinesCollapsed = 1}
+    local display = rowBlocks.Display
+    rowBlocks.Display = function(frame, achievement)
+        return frame == objectives and achievement == row.Achievement and 40 or 0
+    end
+    local ok, height = pcall(KrowiAF_AchievementButtonMixin.DisplayObjectives, row, true)
+    rowBlocks.Display = display
+    return ok and height - 48 or height
+end
+
+function observe.rowblock(feature)
+    if not Owns(addon.Slots.RowBlocks.Entries, feature) then
+        return "no block"
+    end
+    local growth = GrowthOfSelectedRow()
+    return growth == 40 and "block" or "row grows by " .. tostring(growth)
+end
+
+function observe.tooltip(feature)
+    return InPlace(addon.Slots.TooltipSections.Entries, feature, feature.TooltipSection, "section")
+end
+
 function observe.ownmenuentry(feature)
     for _, entry in ipairs(addon.Slots.AchievementMenu.Entries) do
         if entry.Owner == feature.Name then
-            return "entry at " .. entry.Order
+            return entry.Order == feature.OwnMenuEntry and "entry in place" or "entry at " .. entry.Order
         end
     end
     return "no entry"
+end
+
+-- A builder that keeps the lines instead of making menus, so the entry's own code runs and nothing shows
+local linesBuilder = {}
+function linesBuilder:CreateSubmenuButton(_, text, func)
+    return {Text = text, Func = func, Lines = {}}
+end
+function linesBuilder:CreateButtonAndAdd(menu, text, func)
+    tinsert(menu.Lines, {Text = text, Func = func})
+end
+function linesBuilder:AddChildMenu(menu, submenu)
+    tinsert(menu.Lines, submenu)
+end
+
+-- The page a line opens, with Krowi_PopupDialog_2's ShowExternalLink swapped for the click, so no popup shows
+local function ClickedLink(line)
+    local popup, link = LibStub("Krowi_PopupDialog_2"), nil
+    local show = popup.ShowExternalLink
+    popup.ShowExternalLink = function(url) link = url end
+    local ok, problem = pcall(line.Func)
+    popup.ShowExternalLink = show
+    if not ok then
+        error(problem, 0)
+    end
+    return link
+end
+
+-- Whether a line and the ones under it differ from the links they were made of: the page each opens, a text on each, and
+-- a part that is an achievement of its own with that one's parts
+local function DiffersFrom(line, links, allLinks)
+    if links.Link and ClickedLink(line) ~= links.Link or #line.Lines ~= #links.Criteria then
+        return true
+    end
+    for i, part in ipairs(links.Criteria) do
+        local partLine, children = line.Lines[i], part.Children or {}
+        if not partLine.Text or partLine.Text == "" then
+            return true
+        end
+        if type(part.Link) == "number" then
+            if DiffersFrom(partLine, allLinks[part.Link], allLinks) then
+                return true
+            end
+        elseif ClickedLink(partLine) ~= part.Link or #partLine.Lines ~= #children then
+            return true
+        else
+            for j, child in ipairs(children) do
+                if partLine.Lines[j].Text ~= child.Text or ClickedLink(partLine.Lines[j]) ~= child.Link then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- An achievement whose entry raises counts as wrong, so the run names it instead of skipping the check
+function observe.menulinks(feature)
+    local entry
+    for _, candidate in ipairs(addon.Slots.AchievementMenu.Entries) do
+        if candidate.Owner == feature.Name then
+            entry = candidate
+        end
+    end
+    local seen, wrong = 0, {}
+    for id, links in next, feature.MenuLinks() do
+        local achievement = type(id) == "number" and addon.Data.Achievements[id]
+        if achievement then
+            seen = seen + 1
+            local ok, right = pcall(function()
+                local root = {Lines = {}}
+                if entry and entry:CheckAdd(achievement) then
+                    entry:Add(root, achievement, linesBuilder)
+                end
+                return #root.Lines == 1 and not DiffersFrom(root.Lines[1], links, feature.MenuLinks())
+            end)
+            if not ok or not right then
+                tinsert(wrong, id)
+            end
+        end
+    end
+    if seen == 0 then
+        return "no links"
+    end
+    sort(wrong)
+    return #wrong == 0 and "every link" or "wrong on " .. table.concat(wrong, ",")
 end
 
 function observe.objectives(feature)
@@ -260,16 +489,23 @@ function observe.afterload(feature)
 end
 
 -- Its key binding (Features.lua, AddBinding): its name for Blizzard's Key Bindings window, and a press through
--- Bindings.xml's KrowiAF_RunBinding, with the target's Toggle recorded instead of opening a window
+-- Bindings.xml's KrowiAF_RunBinding, with the target's function recorded instead of run
+local function PressBinding(binding)
+    local named = _G["BINDING_NAME_" .. binding.Command] ~= nil
+    local target, method = binding.Target(), binding.Method or "Toggle"
+    local original, pressed = target[method], false
+    target[method] = function() pressed = true end
+    local ok = pcall(KrowiAF_RunBinding, binding.Command)
+    target[method] = original
+    return ("%s, %s"):format(named and "named" or "no name", not ok and "raises" or pressed and "runs" or "does nothing")
+end
+
 function observe.binding(feature)
-    local command = feature.Binding.Command
-    local named = _G["BINDING_NAME_" .. command] ~= nil
-    local target = feature.Binding.Target()
-    local toggle, pressed = target.Toggle, false
-    target.Toggle = function() pressed = true end
-    local ok = pcall(KrowiAF_RunBinding, command)
-    target.Toggle = toggle
-    return ("%s, %s"):format(named and "named" or "no name", ok and pressed and "runs" or "does nothing")
+    return PressBinding(feature.Binding)
+end
+
+function observe.binding2(feature)
+    return PressBinding(feature.Binding2)
 end
 
 function observe.made(feature)
@@ -288,12 +524,68 @@ function observe.afterui(feature)
     return registry.RanAfterAchievementUI(feature.Name) and "ran" or "not run"
 end
 
+function observe.headerbutton(feature)
+    for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
+        if entry.Owner == feature.Name then
+            return entry.Order == feature.HeaderButton and "button in place" or "button at " .. tostring(entry.Order)
+        end
+    end
+    return "no button"
+end
+
+function observe.movable(feature)
+    return Owns(addon.Slots.MovableFrames.Entries, feature) and "window" or "no window"
+end
+
+function observe.tabframe(feature)
+    return Owns(addon.Slots.TabFrames.Entries, feature) and "makes one" or "none"
+end
+
+function observe.watcher(feature)
+    return Owns(addon.Slots.SelectionWatchers.Entries, feature) and "told" or "not told"
+end
+
 function observe.tab(feature)
     local slot = addon.Slots.DataManagerTabs
     if not slot then
         return "no slot"
     end
     return Owns(slot.Entries, feature) and "tab" or "no tab"
+end
+
+function observe.followswitch(feature)
+    local frame, method, run = feature.Follows()
+    local shown, original = {}, nil
+    if frame then
+        original = frame[method]
+        -- the method itself, with what it does to the frame noted on the way (the headless frames keep no shown state);
+        -- without a map open it stops once it has shown the button
+        frame[method] = function(self)
+            local ownShow, ownHide = rawget(self, "Show"), rawget(self, "Hide")
+            local show, hide, did = self.Show, self.Hide, "neither"
+            self.Show = function(...) did = "shown" return show(...) end
+            self.Hide = function(...) did = "hidden" return hide(...) end
+            pcall(run, self)
+            self.Show, self.Hide = ownShow, ownHide
+            shown[#shown + 1] = did
+        end
+    end
+    local was = addon.Features.GetSwitch(feature.Name)
+    local ok, problem = pcall(function()
+        addon.Features.SetSwitch(feature.Name, not was)
+        addon.Features.SetSwitch(feature.Name, was)
+    end)
+    if frame then
+        frame[method] = original
+    end
+    if not ok then
+        addon.Features.SetSwitch(feature.Name, was)
+        error(problem, 0)
+    end
+    if not feature.Follows() then
+        return "nothing made"
+    end
+    return table.concat(shown, ", ")
 end
 
 function observe.slots(feature)
@@ -325,7 +617,7 @@ function observe.help(feature)
         else
             local first = page.Blocks and page.Blocks[1]
             local hasOffLine = offLine ~= nil and first ~= nil and first.Text == offLine
-            local hasShowMe = type(page.ShowMe) == "function"
+            local hasShowMe = type(page.ShowMe) == "function" or type(page.ShowMeSecure) == "function"
             if hasShowMe and not hasOffLine then
                 got = "show me"
             elseif hasOffLine and not hasShowMe then
@@ -364,6 +656,10 @@ end
 local function RunCheck(env, feature, scenario, state)
     local name = ("%s/%s-%s"):format(state, feature.Name, scenario.Check)
     local recorded, target = scenario.Recorded[state], scenario.Target[state]
+    local own = not addon.Util.IsMainline and feature.Classic and feature.Classic[scenario.Check]
+    if own and own[state] then
+        recorded, target = own[state], own[state]
+    end
     local ok, got, reason = pcall(observe[scenario.Check], feature, env)
     if not ok then
         got, reason = nil, "raised: " .. tostring(got)
@@ -395,7 +691,7 @@ function features.Run(env, observations)
         if state then
             tinsert(observations, ("%s is %s"):format(feature.Name, state))
             for _, scenario in ipairs(features.Scenarios) do
-                if (not scenario.When or feature[scenario.When]) and (not scenario.RetailOnly or addon.Util.IsMainline) then
+                if (not scenario.When or feature[scenario.When]) and not (scenario.Unless and feature[scenario.Unless]) and (not scenario.ReadsData or not feature.DataRetailOnly or addon.Util.IsMainline) then
                     tinsert(results, RunCheck(env, feature, scenario, state))
                 end
             end

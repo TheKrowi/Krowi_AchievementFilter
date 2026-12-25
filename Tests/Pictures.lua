@@ -17,8 +17,8 @@ local pictureExpansion = addon.L["Mists of Pandaria"] -- the category list's: th
 local pollEvery = 0.25
 local keepRuns = 5
 
--- taken at load, as Gui/AchievementCalendar/Frame/FrameMixin.lua does: calendar:Load() clears addon.Gui.Calendar
-local monthCursor = addon.Gui.Calendar.MonthCursor
+-- the month the calendar shows, kept before the run and put back after it
+local monthCursor = addon.AchievementCalendar.MonthCursor
 
 local live -- the run in progress
 local runToken = 0 -- bumped by every stop, so a stopped run's timers do nothing
@@ -352,6 +352,18 @@ local function SceneStep(name, picture, scene, text, cut, check, more)
         end,
         More = more
     }
+end
+
+-- The step of a feature that switches off (Features.lua): skipped with the reason while it is not started
+local function SwitchedStep(feature, reason, step)
+    local run = step.Run
+    step.Run = function()
+        if not addon.Features.IsStarted(feature) then
+            return reason
+        end
+        return run and run()
+    end
+    return step
 end
 
 -- A setting changed for the pictures, back to the player's own value at the end of the run (RestoreOptions). The
@@ -696,13 +708,13 @@ steps = {
             return KrowiAF_RewardPreview:IsShown(), "the reward preview is not shown"
         end
     },
-    addon.Util.IsMainline and SceneStep("guide", "GuidePanel", "guides", "the guide of Legendary Research of the Ebon Blade", function()
+    addon.Util.IsMainline and SwitchedStep("AchievementGuides", "achievement guides are off", SceneStep("guide", "GuidePanel", "guides", "the guide of Legendary Research of the Ebon Blade", function()
         FadeSideButtons() -- they show through the panel
         return {KrowiAF_GuidePanel}
     end, function()
         return KrowiAF_GuidePanel ~= nil and KrowiAF_GuidePanel:IsShown(), "the guide panel is not shown"
-    end, {Left = 30}) or nil,
-    {
+    end, {Left = 30})) or nil,
+    SwitchedStep("AchievementCalendar", "the achievement calendar is off", {
         Name = "calendar",
         Picture = "CalendarDays",
         Text = "the achievement calendar",
@@ -725,7 +737,7 @@ steps = {
         Check = function()
             return KrowiAF_AchievementCalendarFrame:IsShown(), "the calendar is not shown"
         end
-    },
+    }),
     {
         Name = "reminders",
         Picture = "Reminders",
@@ -734,7 +746,9 @@ steps = {
             if not addon.Features.IsStarted("EventReminders") then -- switched off (Features.lua)
                 return "Event reminders is off"
             end
-            KrowiAF_AchievementCalendarFrame:Hide()
+            if KrowiAF_AchievementCalendarFrame then -- none while the calendar is switched off
+                KrowiAF_AchievementCalendarFrame:Hide()
+            end
             AchievementFrame:Hide()
             Scenes().events(function(opened)
                 live.Scene = opened
@@ -758,7 +772,7 @@ steps = {
             return live.Scene ~= nil and live.Scene.Shown > 0, "no placeholder reminder was shown"
         end
     },
-    {
+    SwitchedStep("WorldMapButton", "the world map button is off", {
         Name = "map-button",
         Picture = "MapButton",
         Text = "last step: press M and hover the addon's achievement button on the map (30 s)",
@@ -767,17 +781,17 @@ steps = {
         Hover = function(kit)
             if not WorldMapFrame:IsShown() then
                 kit.PressKey("M")
-            elseif type(addon.Gui.WorldMapButton) == "table" then
-                kit.HoverAt(addon.Gui.WorldMapButton, 0, 0)
+            elseif type(addon.WorldMapButton.Button) == "table" then
+                kit.HoverAt(addon.WorldMapButton.Button, 0, 0)
             end
         end,
         Mouse = function()
-            local button = addon.Gui.WorldMapButton
+            local button = addon.WorldMapButton.Button
             return WorldMapFrame:IsShown() and type(button) == "table" and button:IsMouseOver()
                 and (Krowi_ProgressBarTooltip:IsShown() or Krowi_Tooltip:IsShown())
         end,
         Cut = function()
-            return {addon.Gui.WorldMapButton, Krowi_ProgressBarTooltip:IsShown() and Krowi_ProgressBarTooltip or Krowi_Tooltip}
+            return {addon.WorldMapButton.Button, Krowi_ProgressBarTooltip:IsShown() and Krowi_ProgressBarTooltip or Krowi_Tooltip}
         end,
         Floor = function() -- the map stays visible under its button; only what lies under the map goes black
             return {WorldMapFrame}
@@ -785,7 +799,7 @@ steps = {
         Check = function()
             return WorldMapFrame:IsShown(), "the map is not open"
         end
-    }
+    })
 }
 -- A client's missing step (the guide on Classic) leaves a nil in the list
 for i = #steps, 1, -1 do
@@ -902,7 +916,7 @@ local function Restore()
     if KrowiAF_AchievementCalendarFrame then
         KrowiAF_AchievementCalendarFrame:Hide()
         -- the month before the run turned it back: with Lock month on, the calendar's next open keeps the month it had
-        -- (Gui/AchievementCalendar/Frame/FrameMixin.lua OnShow)
+        -- (Features/AchievementCalendar/Frame/FrameMixin.lua OnShow)
         if live.CalendarMonth then
             monthCursor.SetAbsMonth(unpack(live.CalendarMonth))
             KrowiAF_AchievementCalendarFrame:Update()

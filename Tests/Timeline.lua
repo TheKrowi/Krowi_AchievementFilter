@@ -34,7 +34,7 @@ local timelineTests = addon.Tests.Timeline
 --     three buttons, /kaftimeline, the achievement window's button, the minimap icon's Shift + Left click and its
 --     tooltip line
 --   Pins: Shift + Left click on Curse Surge bars, the lane's name, a lane without places and in edit mode: the point
---     each would pin, through a stand-in for the guides' waypoint actions (docs/work/2026-12-06-timeline-map-pins)
+--     each would pin, through a stand-in for the core's waypoint actions (docs/work/2026-12-06-timeline-map-pins)
 --   EarlyEnd: a Curse Surge over before its scheduled end, seen on the island by its boss's vignette or by its rewards
 --     claimed, through models of the island, the vignette and the clock (docs/work/2026-12-06-curse-surge-early-end)
 --   EntryPointsOff: the same with the feature off (headless: a boot with Event reminders off; SKIP in game while on)
@@ -539,9 +539,9 @@ function describe.Edit(state, scenario)
     return table.concat(parts, "; ")
 end
 
--- Shift + Left click with the guides' waypoint actions replaced by one that records the point it gets
+-- Shift + Left click with the core's waypoint actions replaced by one that records the point it gets
 function describe.Pins(state)
-    local waypoint = addon.Gui.Guide.Waypoint
+    local waypoint = addon.Gui.Waypoint
     local getActions = waypoint.GetCurrentActions
     local points = {}
     waypoint.GetCurrentActions = function(point)
@@ -589,10 +589,10 @@ function describe.Pins(state)
 end
 
 -- The surge's state as the window shows it at each step: which surge the lane's line names, the bars of 8938 and where
--- the name's Shift click pins, through the stand-in for the guides' waypoint actions. Look draws first, as the
+-- the name's Shift click pins, through the stand-in for the core's waypoint actions. Look draws first, as the
 -- window's ticker does; with drawn it reads what the window shows already (after a vignette update, say)
 local function SurgeWatch()
-    local waypoint = addon.Gui.Guide.Waypoint
+    local waypoint = addon.Gui.Waypoint
     local getActions = waypoint.GetCurrentActions
     local pinned
     waypoint.GetCurrentActions = function(point)

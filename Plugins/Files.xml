@@ -2,12 +2,19 @@
     <Script file="BetterWardrobe.lua" />
     <Script file="ElvUI.lua" />
     <Script file="ElvUI/EventReminders.lua" />
+    <Script file="ElvUI/WorldMapButton.lua" />
+    <Script file="ElvUI/AchievementCalendar.lua" />
+    <Script file="ElvUI/BrowsingHistory.lua" />
     <Script file="GW2_UI/GW2_UI.lua" />
     <Script file="GW2_UI/EventReminders.lua" />
+    <Script file="GW2_UI/AchievementCalendar.lua" />
+    <Script file="GW2_UI/BrowsingHistory.lua" />
     <Script file="InstanceAchievementTracker.lua" />
     <Script file="ZygorGuidesViewer.lua" />
     <Script file="AchievementsTabFixes.lua" />
     <Script file="EllesmereUI.lua" />
     <Script file="EllesmereUI/PopOut.lua" />
     <Script file="EllesmereUI/EventReminders.lua" />
+    <Script file="EllesmereUI/AchievementCalendar.lua" />
+    <Script file="EllesmereUI/BrowsingHistory.lua" />
 </Ui>

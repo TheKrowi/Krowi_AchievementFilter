@@ -13,10 +13,10 @@
 --         SavedVariables/Achievements.lua: Watch List, Excluded and Tracking membership and the rebuilds the
 --         layout options trigger; the option setters in Options/Layout.lua run in game, and headlessly only for the
 --         login load's moments, each on a whole-addon boot of its own),
---         navigation (Gui/Gui.lua's tab sub frames, the search box and Gui/BrowsingHistory/BrowsingHistory.lua: which
+--         navigation (Gui/Gui.lua's tab sub frames, the search box and Features/BrowsingHistory/Buttons.lua: which
 --         navigation buttons each tab of the achievement window shows, issue #325, and whether the back arrow's
 --         tooltip can list an achievement the game does not know; Gui/WindowFrames/AchievementFrameTabButtonFactory/:
---         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Gui/WorldMapButton/ with
+--         how often one Blizzard tab click runs the tab factory's update hook), worldmap (Features/WorldMapButton/ with
 --         the Krowi_WorldMapButtons library: whether the button stays in front of the Classic map when it resizes; on
 --         Retail the strata game rule the map reads when it shows),
 --         obtainable (Objects/Achievement.lua's SetTemporaryObtainable and Data/TemporaryObtainable.lua: the record an
@@ -28,7 +28,7 @@
 --         progress section shows on an achievement with transmog set data; Gui/BlizzardOverrides.lua: which tooltip a
 --         category button of Blizzard's Achievements and Guild tabs shows, issue #300; on Classic, on the real data load,
 --         that no achievement has transmog set data and Blizzard's category tooltip function stays Blizzard's), guide
---         (Gui/Guide/, the guide's tooltip and
+--         (Features/AchievementGuides/ and Gui/Waypoint.lua, the guide's tooltip and
 --         right-click menu sections: achievement guides and their waypoints, once their files exist), menu
 --         (Features/RightClickMenu/AchievementMenu.lua: whether a "go to" entry for an achievement the addon
 --         does not register is greyed out, and whether entries and the title for an id the game does not know can be
@@ -41,7 +41,7 @@
 --         (Gui/WindowFrames/AchievementButton/TrackingSlots.lua: what the Track button does at the tracking cap), options
 --         (the options window's model over the real AceConfig tables, on the whole-addon load of options-env.lua), help
 --         (Options/Window/Help/: the explanations, pictures and Show me the window's help pane reads, on the same load;
---         and Options/Window/Help/ShowMe.lua's map route on a load of its own, against models of Blizzard's Settings
+--         and Features/WorldMapButton/ShowMe.lua, the maps page's route, on a load of its own, against models of Blizzard's Settings
 --         window, the game menu and the minimap's map button: whether it lays its see-through button while either window
 --         is open, docs/work/2026-11-07-settings-panel-taint),
 --         earned (Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua with Api/API.lua and
@@ -66,9 +66,12 @@
 --         merged (Objects/Category.lua's merge and the achievement list's rows,
 --         Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua, on a whole-addon load,
 --         docs/work/2026-12-24-merged-category-headers: the header above each merged category, sorting, filters, nesting),
+--         window (what the achievement window shows after a change, on a whole-addon load with window-model.lua,
+--         docs/work/2026-12-25-facts-progress-results: an earn, the filters, the lists, a look, a profile switch, with the
+--         window open, closed, on another tab or on the Summary),
 --         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
 --         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
---         event scheduler, each on a client of its own)
+--         event scheduler, each on a client of its own, and the places in the achievement window's row of header buttons)
 --
 -- Retail model is 12.1: the Blizzard_GameMenuEsc handler registry, the UI panel manager (its slots stay
 -- empty because the addon shows the achievement window with a plain Show), UISpecialFrames, static
@@ -728,7 +731,7 @@ end
 -- Krowi_Tooltip as the tooltip sections and the browsing-history arrows use it: lines, owner, and the
 -- Krowi_TooltipTextLeft/Right<n> font strings a section may copy. Returns the tooltip and a function giving its left texts.
 local function ModelKrowiTooltip(env)
-    local lines, owner = {}, nil
+    local lines, owner, shown = {}, nil, false
     local function FontString(text, r, g, b)
         return { GetText = function() return text end, GetTextColor = function() return r or 1, g or 1, b or 1 end }
     end
@@ -744,8 +747,9 @@ local function ModelKrowiTooltip(env)
     function krowiTooltip:AddLine(text, r, g, b) AddRow(text, nil, r, g, b) end
     function krowiTooltip:AddDoubleLine(left, right, lr, lg, lb, rr, rg, rb) AddRow(left, right, lr, lg, lb, rr, rg, rb) end
     function krowiTooltip:NumLines() return #lines end
-    function krowiTooltip:Show() end
-    function krowiTooltip:Hide() end
+    function krowiTooltip:Show() shown = true end
+    function krowiTooltip:Hide() shown = false end
+    function krowiTooltip:IsShown() return shown end
     rawset(env, "Krowi_Tooltip", krowiTooltip)
     return krowiTooltip, function() return lines end
 end
@@ -881,6 +885,7 @@ suites.navigation = function(c)
     local profile = { TrackAchievementBrowserHistory = true, ResetViewOnOpen = false, ToggleWindow = true,
         Window = { AchievementFrameHeightOffset = 0, CategoriesFrameWidthOffset = 0, AchievementsFrameWidthOffset = 0 } }
     addon.Options = { db = { profile = profile } }
+    addon.BrowsingHistory = {} -- the feature's registration (BrowsingHistory.lua)
     -- The addon's five tabs, as the game has them: the tab factory's hook guard depended on how many it makes
     -- (docs/work/2026-11-13-tab-hooks-once)
     addon.Tabs, addon.TabsOrder = {}, { "Achievements", "Expansions", "Events", "PvP", "Specials" }
@@ -906,11 +911,11 @@ suites.navigation = function(c)
             rawset(t, k, v)
         end
     end
-    for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "BrowsingHistory.lua", "Gui/Gui.lua",
+    for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
-        "Gui/BrowsingHistory/BrowsingHistory.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
+        "Features/BrowsingHistory/Records.lua", "Features/BrowsingHistory/Buttons.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
         "Gui/BlizzardOverrides.lua" }) do
         c.loadAddonFile(rel)
     end
@@ -920,9 +925,11 @@ suites.navigation = function(c)
         table.insert(gui.SubFrames, frame)
         return frame
     end
-    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem", "Calendar" }) do
+    for _, key in ipairs({ "AchievementFrameHeader", "EventReminderSideButtonSystem" }) do
         gui[key] = { Load = noop }
     end
+    local rowLoads = 0
+    gui.HeaderButtons = { Load = function() rowLoads = rowLoads + 1 end }
     gui.CategoriesFrame = { Load = function() -- CategoriesFrame.lua's anchors and CategoriesFrameMixin:SetRightPoint
         local frame = FakeSubFrame("KrowiAF_CategoriesFrame")
         frame:SetPoint("TOPLEFT", blizzardCategories, "TOPLEFT", 0, 0)
@@ -934,8 +941,10 @@ suites.navigation = function(c)
     gui.SummaryFrame = { Load = function() FakeSubFrame("KrowiAF_SummaryFrame") end }
     gui.FilterButton = { Load = function() FakeSubFrame("KrowiAF_AchievementFrameFilterButton") end }
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
-    addon.BrowsingHistory:Load() -- the bootstrap does this in phase 1
+    addon.Slots.TabFrames.Add({ Order = 10, Make = addon.BrowsingHistory.LoadButtons }) -- from the feature's Start
+    addon.BrowsingHistory.FollowSwitch()
     gui:LoadWithBlizzard_AchievementUI()
+    assert(rowLoads == 1, "the achievement window did not make its row of header buttons once: " .. rowLoads)
     -- Then, as Krowi_AchievementFilter.lua's LoadBlizzard_AchievementUI does, the replaced functions and the hooks; the
     -- hooks the model has no function for are only recorded (env.hooksecurefunc); the filter dropdown they hook is
     -- Gui.lua's alias of the client's own
@@ -957,17 +966,8 @@ suites.navigation = function(c)
         gui:ToggleAchievementFrame(addonName, tabName, nil, true)
         return true
     end
-    function headless.ToggleOption() -- what Options/Layout.lua's BrowserHistoryTrackSet does for off, then on
-        local prevButton, nextButton = env.KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, env.KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton
-        for _, on in ipairs({ false, true }) do
-            addon.Settings.Set("window.trackBrowsingHistory", on)
-            prevButton:Hide()
-            nextButton:Hide()
-            if on then
-                prevButton:Show()
-                nextButton:Show()
-            end
-        end
+    function headless.ToggleOption() -- as the feature's switch in the options does
+        for _, on in ipairs({ false, true }) do addon.Settings.Set("window.trackBrowsingHistory", on) end
     end
     function headless.GetCategoriesWidthOffset() return addon.Settings.Get("window.categoriesFrameWidthOffset") end
     function headless.SetCategoriesWidthOffset(value) -- what Options/Layout.lua's listener on the setting does
@@ -1069,7 +1069,7 @@ suites.navigation = function(c)
     return navigation.Run(headless), "Tests/Navigation.lua", observations
 end
 
--- The real Krowi_WorldMapButtons library, button mixin and Gui/WorldMapButton/WorldMapButton.lua against a model of the
+-- The real Krowi_WorldMapButtons library, button mixin and Features/WorldMapButton/Button.lua against a model of the
 -- Mists Classic world map (sources in Tests/WorldMap.lua); the suite's own environment then drives the model through
 -- the same globals it uses in game. Levels follow the in-game probe of 2026-10-02: map 1, ScrollContainer 2, canvas 3.
 suites.worldmap = function(c)
@@ -1174,17 +1174,16 @@ suites.worldmap = function(c)
         for k, v in pairs(env.KrowiAF_WorldMapButtonMixin) do rawset(frame, k, v) end
         frame:SetFrameStrata("HIGH")
     end
-    addon.Gui = {}
-    addon.Options = { db = { profile = { ShowWorldmapIcon = true } } }
+    addon.WorldMapButton = {} -- the feature's registration (WorldMapButton.lua)
     c.loadAddonFile("Libs/Krowi_WorldMapButtons/Krowi_WorldMapButtons.lua")
-    c.loadAddonFile("Gui/WorldMapButton/WorldMapButtonMixin.lua")
-    c.loadAddonFile("Gui/WorldMapButton/WorldMapButton.lua")
-    addon.Gui.WorldMapButton:Load() -- Gui/Gui.lua's LoadWithAddon, phase 1
+    c.loadAddonFile("Features/WorldMapButton/ButtonMixin.lua")
+    c.loadAddonFile("Features/WorldMapButton/Button.lua")
+    addon.WorldMapButton.LoadButton() -- from the feature's Start
     return worldMap.Run(worldMap.GameEnv, observations), "Tests/WorldMap.lua", observations
 end
 
 -- A copy of AchievementTooltip:ShowTooltip (Gui/AchievementTooltip/AchievementTooltip.lua): every registered section that
--- wants the achievement adds its lines
+-- wants the achievement adds its lines, then the features' (Slots.lua, TooltipSections)
 local function ModelShowTooltip(addon, krowiTooltip)
     function addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
         krowiTooltip:SetOwner(anchor, "ANCHOR_BOTTOMRIGHT", 0, anchor:GetHeight())
@@ -1193,6 +1192,7 @@ local function ModelShowTooltip(addon, krowiTooltip)
                 section:Add(achievement)
             end
         end
+        addon.Slots.TooltipSections.AddLines(achievement, function() end)
         krowiTooltip:Show()
     end
 end
@@ -1517,10 +1517,13 @@ suites.guide = function(c)
     addon.Options = { db = { profile = { Achievements = { Guide = { Tooltip = true, RightClickMenu = true, Icon = true, ExpandedRow = false,
         ActionStyle = 1, WaypointProvider = 1 } } } } } -- Options/Defaults.lua
     local loaded = {}
-    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read; Slots.lua before the menu entry, which adds
-    -- itself to the core's menu slot
-    for _, rel in ipairs({ "Gui/SidePanels.lua", "Slots.lua", "Gui/Guide/Guide.lua", "Gui/Guide/Waypoint.lua", "Gui/Guide/Content.lua", "Gui/Guide/Panel.lua",
-        "Gui/AchievementTooltip/Guide.lua", "Gui/Guide/MenuEntry.lua" }) do
+    -- Gui/SidePanels.lua first: the side panel chain the panel scenarios read. The feature's files that need no options
+    -- window, registered with a stand-in registry; its Start adds its entries to the real slots below
+    local definition
+    addon.Features = { Register = function(def) definition = def end }
+    local feature = "Features/AchievementGuides/"
+    for _, rel in ipairs({ "Gui/SidePanels.lua", "Gui/Waypoint.lua", "Slots.lua", feature .. "AchievementGuides.lua", feature .. "Steps.lua",
+        feature .. "Content.lua", feature .. "Panel.lua", feature .. "RowIcon.lua", feature .. "Tooltip.lua", feature .. "MenuEntry.lua" }) do
         local f = io.open(root .. "/" .. rel, "rb")
         if f then
             f:close()
@@ -1529,17 +1532,21 @@ suites.guide = function(c)
         end
     end
     if #loaded == 0 then table.insert(observations, "none of the guide files exists yet") end
+    addon.AchievementGuides.FollowSettings = function() end -- Options.lua, which the settings suite covers
+    addon.Features.Starting = definition.Name
+    definition.Start()
+    addon.Features.Starting = nil
     local krowiTooltip, getLines = ModelKrowiTooltip(env)
     ModelShowTooltip(addon, krowiTooltip)
 
     -- The guides as the data registers them, so the login warm-up reads the same NPCs here as in game. Each builder entry
-    -- is {KrowiAF.AddGuideData, id, steps}, which Data/Data.lua's load calls; the model takes the id and steps directly
+    -- is {id, steps}, which the data loader hands to KrowiAF.AddGuideData; the model takes the id and steps directly
     for _, rel in ipairs({ "Api/GuideDataApi.lua", "Api/GuideDataBuilder.lua", "DataAddons/Retail/07_Legion/GuideData.lua" }) do
         c.loadAddonFile(rel)
     end
     local achievements = { [11223] = { Id = 11223, IsCompleted = true } }
     for _, entry in ipairs(env.KrowiAF.GuideData.Legion) do
-        achievements[entry[2]] = { Id = entry[2], IsCompleted = false, Guide = entry[3] }
+        achievements[entry[1]] = { Id = entry[1], IsCompleted = false, Guide = entry[2] }
     end
     function headless.Achievement(id) return achievements[id] end
     function headless.Achievements() return achievements end
@@ -2326,6 +2333,41 @@ suites.merged = function(c)
     return results, "Tests/Merged.lua", observations
 end
 
+-- What the achievement window shows after a change, with the window open, closed or on another tab
+-- (docs/work/2026-12-25-facts-progress-results): the whole addon with the window modelled by window-model.lua, which
+-- results-file.lua shares; an earn really completes the achievement here.
+suites.window = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local model = assert(loadfile(scriptDir .. "/window-model.lua"))()
+    local results = {}
+    local world = model.Boot(root, c.client, { Problem = function(text)
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "window/load: FAIL " .. text }
+    end })
+    local env, addon = world.env, world.addon
+    local window = model.OpenWindow(world)
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Window.lua"), "@Tests/Window.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    local headless = {}
+    function headless.Setup() return true end
+    headless.Close = window.Close
+    function headless.EarnUnseen(achievement) world.Earned[achievement.Id] = true end
+    function headless.Earn(achievement)
+        world.Earned[achievement.Id] = true
+        addon.OnAchievementEarned(achievement.Id) -- Krowi_AchievementFilter.lua, on the game's event
+        window.Event("ACHIEVEMENT_EARNED", achievement.Id)
+    end
+    function headless.UndoEarn(achievement) world.Earned[achievement.Id] = nil end
+    function headless.Teardown() end
+    local errorAt = #world.Ctx.Errors
+    for _, result in ipairs(addon.Tests.Window.Run(headless)) do results[#results + 1] = result end
+    for i = errorAt + 1, #world.Ctx.Errors do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = "window/errorhandler: FAIL " .. world.Ctx.Errors[i] }
+    end
+    return results, "Tests/Window.lua", {}
+end
+
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
 -- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
 -- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load
@@ -2368,9 +2410,9 @@ local function MapRouteFrame(name, parent, methods)
     return setmetatable(frame, { __index = function(_, k) return methods[k] or Frame[k] end })
 end
 
--- The Maps help's map route (Options/Window/Help/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
+-- The Maps help's map route (Features/WorldMapButton/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
 -- load of its own (options-env.lua's New), so the shared load stays as the other scenarios read it. Its models are
--- installed before ShowMe.lua runs again on that load, so whatever the file hooks at load finds them:
+-- installed before ShowMe.lua runs again on that load and wires its page, so whatever it hooks finds them:
 --   SettingsPanel and GameMenuFrame: Blizzard's Settings window and the game menu, shown and hidden only through
 --     SetWindows, which runs their OnShow and OnHide scripts and hooks as the game does (Settings hides before the menu
 --     shows, as closing Settings goes back to the menu); nothing else of them is modelled
@@ -2434,9 +2476,10 @@ local function MapRouteModel(optionsEnv, client, isRetail)
         end
         return createFrame(kind, name, parent, template)
     end)
-    local chunk = assert(loadstring(readFile(root .. "/Options/Window/Help/ShowMe.lua"), "@Options/Window/Help/ShowMe.lua"))
+    local chunk = assert(loadstring(readFile(root .. "/Features/WorldMapButton/ShowMe.lua"), "@Features/WorldMapButton/ShowMe.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
+    addon.WorldMapButton.AttachShowMe(addon.Options.Window.Help.maps) -- as the registry does for the started feature
     local owner = MapRouteFrame(nil, nil, {
         GetLeft = function() return 100 end,
         GetBottom = function() return 50 end,
@@ -2545,13 +2588,13 @@ suites.earned = function(c)
     function util.ConcatTables(t1, t2) if t2 then for _, e in next, t2 do table.insert(t1, e) end end return t1 end
     function util.DelayFunction(_, _, func, ...) func(...) end -- the earn refresh runs at once instead of a second later
     addon.Data.TemporaryObtainable = { GetObtainableState = function() return nil end }
-    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude and Include,
+    -- SavedVariables/Achievements.lua's SetWatched, by its effect on the achievement, and SavedData's Exclude, Include and ClearExcluded,
     -- which change only the saved table (not modelled)
     addon.SavedVariables = {
         Achievements = { SetWatched = function(achievement, isWatched)
             achievement.IsWatched = (isWatched or isWatched == nil) or nil
         end },
-        SavedData = { Exclude = function() end, Include = function() end },
+        SavedData = { Exclude = function() end, Include = function() end, ClearExcluded = function() end },
     }
     addon.Options = { db = { profile = { -- Options/Defaults.lua, the keys these files read
         Achievements = { EnableTabPriority = false },
@@ -3270,7 +3313,6 @@ suites.popups = function(c)
     local model = InstallAlertModel(env, c.isRetail)
     rawset(env, "KrowiAF_SavedData", rawget(env, "KrowiAF_SavedData") or {})
     local gui = addon.Gui
-    gui.WorldMapButton = { Load = function() end, Refresh = function() end }
     gui.FloatingAchievementTooltip = { Load = function() end }
     addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
     local function RunFile(rel)
@@ -3394,6 +3436,12 @@ local isolationScenarios = {
     -- the same with two row icon providers when a row draws its icons (Slots.RowIcons.Set, the loop that was in the icon
     -- factory)
     {Name = "row-icon-error", Recorded = "second=yes escaped=no handler=1", Target = "second=yes escaped=no handler=1"},
+    -- the blocks under a selected row's objectives (docs/work/2026-12-25-guides-feature): one that raises between two of
+    -- 10 and 5 high, and the slot without an entry: the height the row grows by, and the handler's calls
+    {Name = "row-block-error", Recorded = "height=15 handler=1 / no entry: height=0", Target = "height=15 handler=1 / no entry: height=0"},
+    -- the tooltip's sections of the features: one whose check raises, one that raises while it adds, one without lines and
+    -- one with: the lines and the handler's calls
+    {Name = "tooltip-section-error", Recorded = "core,blank,blank,later handler=2", Target = "core,blank,blank,later handler=2"},
     -- two row modifiers, the first raises and the second takes the click: what the click's walk returns, whether the
     -- second ran, and the handler's calls
     {Name = "row-modifier-error", Recorded = "took=true second=yes handler=1", Target = "took=true second=yes handler=1"},
@@ -3413,6 +3461,20 @@ local isolationScenarios = {
     -- the transmog lines when none of the achievement's sets suits the character: the two red lines, no lookup
     {Name = "transmog-no-usable-set", Recorded = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements.",
         Target = "Objectives progress / This achievement can't be earned by this character. / This character's class has no transmog set that meet the requirements."},
+    -- the transmog lines while the client still loads the sets' items (docs/work/2026-12-25-transmog-tooltip-place): the
+    -- tooltip at first and after the items came, with a later section under the lines. On an achievement's row, on a
+    -- button that carries only the achievement's id (the small buttons of a meta achievement), and with two items that
+    -- come one by one
+    {Name = "transmog-late-items", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no"},
+    {Name = "transmog-late-items-id-button", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Head,Chest,Later registered=no"},
+    {Name = "transmog-late-items-in-turn", Recorded = "Objectives progress,Collecting data,Later > Objectives progress,Collecting data,Later registered=yes > Objectives progress,Head,Chest,Later registered=no",
+        Target = "Objectives progress,Collecting data,Later > Objectives progress,Collecting data,Later registered=yes > Objectives progress,Head,Chest,Later registered=no"},
+    -- the items come when the tooltip has moved on: hidden, another frame's, the same row with an achievement without sets
+    -- or with other text. It stays as it is and the lookup stops
+    {Name = "transmog-late-items-moved-on", Recorded = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other,Collecting data,Other registered=no / same row: Later registered=no / other text: Other,Other,Other registered=no",
+        Target = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other,Collecting data,Other registered=no / same row: Later registered=no / other text: Other,Other,Other registered=no"},
     -- an entry that raises when asked leaves the criteria, one that raises while adding leaves the header; both reported
     {Name = "objectives-slot-error", Recorded = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1",
         Target = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1"},
@@ -3426,9 +3488,74 @@ local isolationScenarios = {
     -- a read of Blizzard's event scheduler whose call raises: what the read returns, the debug lines
     -- (Features/EventReminders/Data/EventScheduler.lua CallScheduler)
     {Name = "scheduler-call-error", Recorded = "read=false debug=1", Target = "read=false debug=1"},
+    -- the achievement window's row of header buttons (docs/work/2026-12-25-calendar-feature), on Retail's interface | on
+    -- Classic's, where the second goes right of the search box: both, by Order and not by who came first; the first one's
+    -- feature off; the first moved by its settings; a skin's own places; the first one's Make raises
+    {Name = "header-row", Recorded = "a LEFT>points RIGHT 3,-4 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 3,-4 / b LEFT>search RIGHT 2,0 handler=0",
+        Target = "a LEFT>points RIGHT 3,-4 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 3,-4 / b LEFT>search RIGHT 2,0 handler=0"},
+    {Name = "header-row-one-off", Recorded = "b LEFT>points RIGHT 0,0 handler=0 | b LEFT>points RIGHT 0,0 handler=0",
+        Target = "b LEFT>points RIGHT 0,0 handler=0 | b LEFT>points RIGHT 0,0 handler=0"},
+    {Name = "header-row-moved", Recorded = "a LEFT>points RIGHT 7,8 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 7,8 / b LEFT>search RIGHT 2,0 handler=0",
+        Target = "a LEFT>points RIGHT 7,8 / b LEFT>a RIGHT 0,0 handler=0 | a LEFT>points RIGHT 7,8 / b LEFT>search RIGHT 2,0 handler=0"},
+    {Name = "header-row-skin", Recorded = "a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0 | a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0",
+        Target = "a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0 | a RIGHT>search LEFT -4,0 / b RIGHT>a LEFT -4,0 handler=0"},
+    {Name = "header-row-error", Recorded = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1",
+        Target = "b LEFT>points RIGHT 0,0 handler=1 | b LEFT>points RIGHT 0,0 handler=1"},
+    -- the browsing history (docs/work/2026-12-25-browsing-history-feature): achievements 1, 2 and 3 selected, then its key
+    -- bindings pressed, back four times and forward once: the achievements they select, and where the history stands;
+    -- pressed before the window's load; with the switch turned off, where a selection is not recorded either
+    {Name = "history-walk", Recorded = "selected=2,1,2 at=2/3 back=on forward=on", Target = "selected=2,1,2 at=2/3 back=on forward=on"},
+    {Name = "history-before-window", Recorded = "selected= at=0/0", Target = "selected= at=0/0"},
+    {Name = "history-switched-off", Recorded = "selected= at=3/3 hidden", Target = "selected= at=3/3 hidden"},
+    -- a watcher that raises leaves the next one its turn
+    -- the switch back on in the session: the arrows show and the next selection is recorded, the one meanwhile is not
+    {Name = "history-switched-on-again", Recorded = "selected=1 at=1/2 shown", Target = "selected=1 at=1/2 shown"},
+    -- turned off between the login and the window's load
+    {Name = "history-off-before-window", Recorded = "selected= at=0/0 hidden", Target = "selected= at=0/0 hidden"},
+    {Name = "history-show-me", Recorded = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing", Target = "on: load,select,tooltip,ready / off: nothing / no arrows: load,nothing"},
+    {Name = "watcher-error", Recorded = "told=tab handler=1", Target = "told=tab handler=1"},
+    -- the features' frames on the window's own tabs: one that raises costs only itself
+    {Name = "tab-frame-error", Recorded = "made=b handler=1", Target = "made=b handler=1"},
 }
 
 suites.isolation = function(c)
+    -- The achievement window's header row (Gui/HeaderButtons.lua) over the real slot, on an interface like Retail's
+    -- (modern) or Classic's: entries by name, Order, offsets or an error; act(row, buttons, frames) runs once it is made.
+    -- Each button's place as "name point>the frame it hangs on point x,y", and the errors reported
+    local function HeaderRow(modern, entries, act)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local handled, buttons, made = 0, {}, {}
+        env.CallErrorHandler = function(err) handled = handled + 1 return err end
+        local frames = { points = { Name = "points" }, search = { Name = "search" } }
+        env.AchievementFrame = { Header = { PointBorder = frames.points } }
+        env.KrowiAF_SearchBoxFrame = frames.search
+        addon.Util.IsModern = modern
+        addon.Gui = {}
+        client.loadAddonFile("Slots.lua")
+        client.loadAddonFile("Gui/HeaderButtons.lua")
+        for _, given in ipairs(entries) do
+            addon.Slots.HeaderButtons.Add({ Order = given.Order, Make = function(header)
+                assert(header == env.AchievementFrame.Header, "not the window's header")
+                if given.Raises then error("forced failure making " .. given.Name) end
+                local button = { Name = given.Name, OffsetX = given.X, OffsetY = given.Y }
+                function button:ClearAllPoints() self.Point = nil end
+                function button:SetPoint(point, relativeTo, relativePoint, x, y)
+                    assert(not self.Point, "a second point on " .. self.Name)
+                    self.Point = ("%s %s>%s %s %d,%d"):format(self.Name, point, relativeTo.Name, relativePoint, x, y)
+                end
+                buttons[given.Name] = button
+                made[#made + 1] = button
+                return button
+            end })
+        end
+        addon.Gui.HeaderButtons.Load()
+        if act then act(addon.Gui.HeaderButtons, buttons, frames) end
+        local places = {}
+        for i, button in ipairs(made) do places[i] = button.Point or button.Name .. " nowhere" end
+        return ("%s handler=%d"):format(table.concat(places, " / "), handled)
+    end
+
     local function Cache(failAt)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
@@ -3462,7 +3589,7 @@ suites.isolation = function(c)
     local function Registry(b)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
-        local r = { env = env, addon = addon, handled = 0, ran = {} }
+        local r = { client = client, env = env, addon = addon, handled = 0, ran = {} }
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
         addon.L = setmetatable({}, { __index = function(_, k) return k end })
         addon.Settings = {
@@ -3545,6 +3672,68 @@ suites.isolation = function(c)
         return ("handler=%d registered=%s next=%s"):format(r.handled, registered and "yes" or "no", resumed)
     end
 
+    -- The achievement tooltip over the real transmog lines, a set of a head and a chest the client does not have yet, and
+    -- one later section. known: the items the client learns per item event; idOnly: the tooltip's owner carries the
+    -- achievement's id and not the achievement; moveOn(tooltip, owner, show): what happens before the items come
+    local function LateTransmog(known, idOnly, moveOn)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local events, onEvent = {}, nil
+        env.CreateFrame = function()
+            return {
+                RegisterEvent = function(_, event) events[event] = true end,
+                UnregisterEvent = function(_, event) events[event] = nil end,
+                SetScript = function(_, _, fn) onEvent = fn end,
+            }
+        end
+        local slots, items = { "INVTYPE_HEAD", "INVTYPE_CHEST" }, {}
+        env.INVTYPE_HEAD, env.INVTYPE_CHEST = "Head", "Chest"
+        env.C_TransmogSets = {
+            GetSetInfo = function() return { description = "Normal" } end,
+            GetSetPrimaryAppearances = function() return { { appearanceID = 1 }, { appearanceID = 2 } } end,
+        }
+        env.C_TransmogCollection = { GetSourceInfo = function(id) return { itemID = id, invType = id } end }
+        env.C_Item = { GetItemInfo = function(id)
+            if items[id] then return "Item", nil, 4, 600, 80, "Armor", "Cloth", 1, slots[id] end
+        end }
+        addon.L = setmetatable({}, { __index = function(_, k) return k end })
+        addon.Util.Colors = setmetatable({}, { __index = function() return "%s" end })
+        addon.Gui = { AchievementTooltip = { Sections = {} } }
+        addon.GetAchievementNumCriteria = function() return 0 end
+        StartTransmogSets(client)
+        client.loadAddonFile("Gui/AchievementTooltip/Objectives.lua")
+        table.insert(addon.Gui.AchievementTooltip.Sections, {
+            CheckAdd = function() return true end,
+            Add = function() env.Krowi_Tooltip:AddLine("Later") end,
+        })
+        local krowiTooltip, getLines = ModelKrowiTooltip(env)
+        ModelShowTooltip(addon, krowiTooltip)
+        local function Lines()
+            local texts = {}
+            for i, text in ipairs(getLines()) do texts[i] = text:match("^|T13681[45]:0|t|T:1:8|t(%a+):") or text end
+            return table.concat(texts, ",")
+        end
+        local owner = { GetHeight = function() return 0 end }
+        local function Show(achievement)
+            achievement.GetObtainableState = function() return "Current" end
+            owner.Id = achievement.Id
+            if not idOnly then owner.Achievement = achievement end
+            addon.Gui.AchievementTooltip:ShowTooltip(owner, achievement)
+        end
+        Show({ Id = 1, TransmogSetIds = { 100 } })
+        local answers = { Lines() }
+        if moveOn then
+            moveOn(krowiTooltip, owner, Show)
+            answers = {}
+        end
+        for _, id in ipairs(known) do
+            for item = 1, id do items[item] = true end
+            if events.GET_ITEM_INFO_RECEIVED then onEvent(nil, "GET_ITEM_INFO_RECEIVED") end
+            answers[#answers + 1] = ("%s registered=%s"):format(Lines(), events.GET_ITEM_INFO_RECEIVED and "yes" or "no")
+        end
+        return table.concat(answers, " > ")
+    end
+
     -- The tooltip's Objectives section (Gui/AchievementTooltip/Objectives.lua) over the real slot with the entry given, for
     -- an achievement of three criteria: the header, the entry's own lines or the criteria, and the errors reported
     local function Objectives(entry, achievement, settings)
@@ -3616,6 +3805,34 @@ suites.isolation = function(c)
             local escaped = not pcall(slots.RowIcons.Set, {}, {}, function() end)
             return ("second=%s escaped=%s handler=%d"):format(second and "yes" or "no", escaped and "yes" or "no", r.handled)
         end,
+        ["row-block-error"] = function()
+            local r = Registry({})
+            local slots = r.addon.Slots
+            local empty = slots.RowBlocks.Display({}, {}, false)
+            slots.RowBlocks.Add({ Order = 1, Display = function() return 10 end })
+            slots.RowBlocks.Add({ Order = 2, Display = function() error("forced failure in a row block") end })
+            slots.RowBlocks.Add({ Order = 3, Display = function() return 5 end })
+            r.handled = 0
+            return ("height=%d handler=%d / no entry: height=%d"):format(slots.RowBlocks.Display({}, {}, false), r.handled, empty)
+        end,
+        ["tooltip-section-error"] = function()
+            local r = Registry({})
+            local env, slots = r.client.env, r.addon.Slots
+            local lines = {}
+            env.Krowi_Tooltip = { NumLines = function() return #lines end, SetOwner = function() end, Show = function() end }
+            env.GameTooltip_AddBlankLineToTooltip = function() lines[#lines + 1] = "blank" end
+            local function Yes() return true end
+            r.addon.Gui = {}
+            r.client.loadAddonFile("Gui/AchievementTooltip/AchievementTooltip.lua")
+            table.insert(r.addon.Gui.AchievementTooltip.Sections, { CheckAdd = Yes, Add = function() lines[#lines + 1] = "core" end })
+            slots.TooltipSections.Add({ Order = 1, CheckAdd = function() error("forced failure in a section's check") end, Add = function() end })
+            slots.TooltipSections.Add({ Order = 2, CheckAdd = Yes, Add = function() error("forced failure in a section") end })
+            slots.TooltipSections.Add({ Order = 3, CheckAdd = function() return false end, Add = function() lines[#lines + 1] = "none" end })
+            slots.TooltipSections.Add({ Order = 4, CheckAdd = Yes, Add = function() lines[#lines + 1] = "later" end })
+            r.handled = 0
+            r.addon.Gui.AchievementTooltip:ShowTooltip({ GetHeight = function() return 0 end }, {})
+            return ("%s handler=%d"):format(table.concat(lines, ","), r.handled)
+        end,
         ["row-modifier-error"] = function()
             local r = Registry({})
             local slots = r.addon.Slots
@@ -3642,6 +3859,22 @@ suites.isolation = function(c)
         ["objectives-slot-error"] = function()
             local function Raise() error("forced failure in an objectives entry") end
             return ("asked: %s / lines: %s"):format(Objectives({ Handles = Raise }, {}), Objectives({ Handles = function() return true end, AddLines = Raise }, {}))
+        end,
+        ["transmog-late-items"] = function() return LateTransmog({ 2 }) end,
+        ["transmog-late-items-id-button"] = function() return LateTransmog({ 2 }, true) end,
+        ["transmog-late-items-in-turn"] = function() return LateTransmog({ 1, 2 }) end,
+        ["transmog-late-items-moved-on"] = function()
+            return ("hidden: %s / other frame: %s / same row: %s / other text: %s"):format(
+                LateTransmog({ 2 }, false, function(tooltip) tooltip:Hide() end),
+                LateTransmog({ 2 }, false, function(tooltip)
+                    tooltip:SetOwner({ GetHeight = function() return 0 end })
+                    for _, text in ipairs({ "Other", "Collecting data", "Other" }) do tooltip:AddLine(text) end
+                end),
+                LateTransmog({ 2 }, false, function(_, _, show) show({ Id = 2 }) end),
+                LateTransmog({ 2 }, false, function(tooltip)
+                    tooltip:SetText("Other")
+                    for _ = 1, 2 do tooltip:AddLine("Other") end
+                end))
         end,
         ["transmog-unknown-set"] = function() return Transmog() end,
         ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
@@ -3706,6 +3939,172 @@ suites.isolation = function(c)
             return ("read=%s debug=%d"):format(tostring(read), debug)
         end,
     }
+    local first, second = { Name = "a", Order = 10, X = 3, Y = -4 }, { Name = "b", Order = 20 }
+    local function BothInterfaces(...) return HeaderRow(true, ...) .. " | " .. HeaderRow(false, ...) end
+    reads["header-row"] = function() return BothInterfaces({ second, first }) end
+    reads["header-row-one-off"] = function() return BothInterfaces({ second }) end
+    reads["header-row-moved"] = function()
+        return BothInterfaces({ first, second }, function(row, buttons)
+            buttons.a.OffsetX, buttons.a.OffsetY = 7, 8
+            row.Layout()
+        end)
+    end
+    reads["header-row-skin"] = function()
+        return BothInterfaces({ first, second }, function(row, _, frames)
+            row.SetPlace(function(button, previous) button:SetPoint("RIGHT", previous or frames.search, "LEFT", -4, 0) end)
+        end)
+    end
+    -- The browsing history's records and arrows over the real slots, fed by the achievement list's own selection handler;
+    -- act(history, pick, set, client) drives them
+    local function History(act)
+        local client = BuildClient(c.client)
+        local env, addon = client.env, client.addon
+        local on, listener, selected = true, nil, {}
+        env.CreateFromMixins = env.CreateFromMixins or function(mixin)
+            local copy = {}
+            for k, v in pairs(mixin) do copy[k] = v end
+            return copy
+        end
+        env.Krowi_Tooltip = { GetOwner = function() end }
+        addon.Settings = { Get = function() return on end, OnChange = function(_, fn) listener = fn end }
+        addon.Util.DelayFunction = function(_, _, fn) fn() end
+        addon.Data = { Categories = { [5] = { Id = 5 } }, Achievements = {} }
+        for id = 1, 3 do addon.Data.Achievements[id] = { Id = id } end
+        addon.BrowsingHistory = {}
+        client.loadAddonFile("Slots.lua")
+        client.loadAddonFile("Features/BrowsingHistory/Records.lua")
+        client.loadAddonFile("Features/BrowsingHistory/Buttons.lua")
+        local history, slots = addon.BrowsingHistory, addon.Slots
+        history.FollowSwitch()
+        slots.SelectionWatchers.Add({ OnSelected = history.OnSelected })
+        -- the real list, for the handler it gives its selection behavior
+        local function Stub() return setmetatable({ CollapsedHeight = 1 }, { __index = function() return function() return 1 end end }) end
+        local select
+        env.CreateScrollBoxListLinearView, env.CreateAnchor, env.hooksecurefunc, env.SetFocusedAchievement = Stub, Stub, Stub, Stub
+        env.SelectionBehaviorFlags, env.SelectionBehaviorMixin = {}, { Event = {} }
+        env.ScrollUtil = setmetatable({ AddSelectionBehavior = function()
+            return { RegisterCallback = function(_, _, handler, list) select = function(achievement) handler(list, achievement, true) end end }
+        end }, { __index = function() return Stub end })
+        env.CreateFrame = Stub
+        client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
+        env.KrowiAF_AchievementsFrameMixin.OnLoad({ ScrollBox = { FindFrame = Stub }, ScrollBar = {} })
+        addon.Gui = { SelectedTab = { SelectedCategory = addon.Data.Categories[5] } }
+        local function Pick(id)
+            local achievement = addon.Data.Achievements[id]
+            achievement.selected = true
+            select(achievement)
+        end
+        env.KrowiAF_SelectAchievementWithCategory = function(achievement) -- selects it in the window, which tells the watchers
+            selected[#selected + 1] = achievement.Id
+            Pick(achievement.Id)
+        end
+        env.AchievementFrame = { Header = { PointBorder = {} } }
+        env.CreateFrame = function(_, name)
+            local button = { shown = true, enabled = true }
+            for k, v in pairs(env[name .. "Mixin"]) do button[k] = v end
+            button.HistoryOffset = name:find("Prev") and -1 or 1 -- Buttons.xml's key value
+            function button:SetPoint() end
+            function button:SetShown(shown) self.shown = shown end
+            function button:SetEnabled(enabled) self.enabled = enabled end
+            function button:IsEnabled() return self.enabled end
+            return button
+        end
+        act(history, Pick, function(value) on = value listener() end, client)
+        return ("selected=%s at=%d/%d"):format(table.concat(selected, ","), history:GetCurrentIndex(), history:GetMaxIndex()), history
+    end
+    reads["history-walk"] = function()
+        local got, history = History(function(h, pick)
+            h.LoadButtons()
+            for id = 1, 3 do pick(id) end
+            for _ = 1, 4 do h.PressPrev() end
+            h.PressNext()
+        end)
+        return ("%s back=%s forward=%s"):format(got, history.PrevButton.enabled and "on" or "off", history.NextButton.enabled and "on" or "off")
+    end
+    reads["history-before-window"] = function()
+        return (History(function(h) h.PressPrev() h.PressNext() end))
+    end
+    reads["history-switched-off"] = function()
+        local got, history = History(function(h, pick, set)
+            h.LoadButtons()
+            for id = 1, 3 do pick(id) end
+            set(false)
+            pick(1)
+            h.PressPrev()
+        end)
+        return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-switched-on-again"] = function()
+        local got, history = History(function(h, pick, set)
+            h.LoadButtons()
+            pick(1)
+            set(false)
+            pick(2)
+            set(true)
+            pick(3)
+            h.PressPrev()
+        end)
+        return got .. ((history.PrevButton.shown and history.NextButton.shown) and " shown" or " hidden")
+    end
+    reads["history-off-before-window"] = function()
+        local got, history = History(function(h, _, set)
+            set(false)
+            h.LoadButtons()
+        end)
+        return got .. ((history.PrevButton.shown or history.NextButton.shown) and " shown" or " hidden")
+    end
+    -- What the help page's Show me does: the scene over a kit that records it, the arrows made at the window's load or not
+    reads["history-show-me"] = function()
+        local function Show(on, made)
+            local did = {}
+            History(function(h, _, set, client)
+                local addon = client.addon
+                local function Did(what) did[#did + 1] = what end
+                local scene
+                addon.L = setmetatable({}, { __index = function() return setmetatable({}, { __index = function() return function() end end }) end })
+                addon.Features = { AddHelp = function(_, help) scene = help.Scene end }
+                addon.Options = { Window = { HelpBlocks = { Blocks = Stub, Text = Stub, Term = Stub }, ShowMeKit = {
+                    LoadAchievementUI = function()
+                        Did("load")
+                        if made then h.LoadButtons() h.PrevButton.OnEnter = function() Did("tooltip") end end
+                    end,
+                    PickAchievement = function() return 1 end,
+                    ShowAchievement = function(_, fn) Did("select") fn() end,
+                    Ready = function(ready, shown) Did(shown.Button == h.PrevButton and "ready" or "ready without the arrow") end,
+                } } }
+                client.env.C_Timer = { After = function(_, fn) fn() end }
+                client.loadAddonFile("Features/BrowsingHistory/Help.lua")
+                set(on)
+                if scene() == false then Did("nothing") end
+            end)
+            return table.concat(did, ",")
+        end
+        return ("on: %s / off: %s / no arrows: %s"):format(Show(true, true), Show(false, true), Show(true, false))
+    end
+    local function SlotClient()
+        local client = BuildClient(c.client)
+        local handled = { Count = 0 }
+        client.env.CallErrorHandler = function(err) handled.Count = handled.Count + 1 return err end
+        client.loadAddonFile("Slots.lua")
+        return client, handled
+    end
+    reads["watcher-error"] = function()
+        local client, handled = SlotClient()
+        local slot, told = client.addon.Slots.SelectionWatchers, "none"
+        slot.Add({ Order = 1, OnSelected = function() error("forced failure in a watcher") end })
+        slot.Add({ Order = 2, OnSelected = function(tab) told = tab end })
+        slot.Selected("tab")
+        return ("told=%s handler=%d"):format(told, handled.Count)
+    end
+    reads["tab-frame-error"] = function()
+        local client, handled = SlotClient()
+        local slot, made = client.addon.Slots.TabFrames, {}
+        slot.Add({ Order = 1, Make = function() error("forced failure making a frame") end })
+        slot.Add({ Order = 2, Make = function() return "b" end })
+        for _, entry in ipairs(slot.Entries) do made[#made + 1] = slot.Make(entry) end
+        return ("made=%s handler=%d"):format(table.concat(made, ","), handled.Count)
+    end
+    reads["header-row-error"] = function() return BothInterfaces({ { Name = "a", Order = 10, Raises = true }, second }) end
     local results = {}
     for _, scenario in ipairs(isolationScenarios) do
         local ok, got = pcall(reads[scenario.Name])
@@ -3716,6 +4115,141 @@ suites.isolation = function(c)
             Line = ("isolation/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
     end
     return results, ".claude/tools/headless/run-tests.lua", {}
+end
+
+-- The three skins on the achievement window's header row (docs/work/2026-12-25-calendar-feature), Retail only as GW2_UI's
+-- and EllesmereUI's skins are: a whole-addon boot with a stand-in of the skin addon that answers everything, the plugin
+-- loaded over it and the window's load run, with the calendar on and off. Got: where the row's buttons hang, whether the
+-- calendar's two place options are greyed with the skin's note, whether the calendar's button was dressed, and an error;
+-- and the browsing history's arrows it dressed, with that feature on and off as the calendar is
+local skinRowScenarios = {
+    { Skin = "ElvUI", On = "calendar TOPRIGHT>search TOPLEFT -6,-3 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed arrows=back,forward", Off = "timeline TOPRIGHT>search TOPLEFT -6,-3 usable plain untouched arrows=" },
+    { Skin = "GW2_UI", On = "calendar RIGHT>close LEFT -5,0 / timeline RIGHT>calendar LEFT -4,0 greyed noted dressed arrows=back,forward", Off = "timeline RIGHT>close LEFT -5,0 usable plain untouched arrows=" },
+    { Skin = "EllesmereUI", On = "calendar LEFT>points RIGHT 0,0 / timeline LEFT>calendar RIGHT 0,0 greyed noted dressed arrows=back,forward", Off = "timeline LEFT>points RIGHT 0,0 usable plain untouched arrows=" },
+}
+
+local function SkinRows(optionsEnv, client)
+    local function Row(skinName, on)
+        local ctx = optionsEnv.New(root, client, { BeforeLoad = function(_, bootAddon)
+            local load = bootAddon.Settings.Load
+            bootAddon.Settings.Load = function(...)
+                load(...)
+                bootAddon.Settings.Set("calendar.enabled", on)
+                bootAddon.Settings.Set("window.trackBrowsingHistory", on)
+            end
+        end })
+        assert(#ctx.Errors == 0, "load error: " .. tostring(ctx.Errors[1]))
+        local env, addon = ctx.env, ctx.addon
+        local names = {} -- [frame] = its name in the line
+        local function Named(global, name)
+            rawset(env, global, env["SkinStandIn" .. name]) -- an unknown global answers with a stub
+            names[env[global]] = name
+        end
+        -- the addon's own frames answer everything too; the calendar's are there only while it is on
+        local meta = getmetatable(env)
+        local index = meta.__index
+        meta.__index = function(t, k)
+            local value = index(t, k)
+            -- not a saved variable's; a name built from a stand-in's own starts with "<stub"
+            if value == nil and type(k) == "string" and (k:find("^KrowiAF_%a+Frame") or k == "KrowiAF_AchievementsObjectives" or k:find("^<stub")) and (on or not (k:find("Calendar") or k:find("BrowsingHistory"))) then
+                value = t["SkinStandIn" .. k]
+                rawset(t, k, value)
+            end
+            return value
+        end
+        Named("AchievementFrame", "window")
+        Named("KrowiAF_SearchBoxFrame", "search")
+        Named("AchievementFrameCloseButton", "close")
+        if on then
+            Named("KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "back")
+            Named("KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", "forward")
+        end
+        names[env.AchievementFrame.Header.PointBorder] = "points"
+        rawset(env, "hooksecurefunc", function(target, method, hook)
+            if type(target) ~= "table" then return end
+            local original = target[method]
+            rawset(target, method, function(...)
+                original(...)
+                hook(...)
+            end)
+        end)
+        -- the skin addon
+        rawset(env.C_AddOns, "IsAddOnLoaded", function(name) return name == skinName end)
+        rawset(env.C_AddOns, "GetAddOnMetadata", function() return "@project-version@" end)
+        local dressed = false
+        local function Button(_, button) dressed = dressed or names[button] == "calendar" end
+        local arrows = {}
+        local function Arrow(button)
+            local name = button == nil and "none" or names[button]
+            if name and not arrows[name] then -- EllesmereUI's skin applies at its registration and at the window's load
+                arrows[name] = true
+                arrows[#arrows + 1] = name
+            end
+        end
+        local engine = env.SkinStandInEngine
+        if skinName == "ElvUI" then
+            rawset(engine, "GetModule", function(_, name)
+                local module = env["SkinStandIn" .. name]
+                rawset(module, "HandleButton", Button)
+                rawset(module, "HandleNextPrevButton", function(_, button) Arrow(button) end)
+                return module
+            end)
+            rawset(env, "ElvUI", { engine })
+        elseif skinName == "GW2_UI" then
+            rawset(env, "GW2_ADDON", engine)
+            rawset(engine, "HandleNextPrevButton", Arrow)
+        else
+            rawset(engine, "Button", function(button) Button(nil, button) end)
+            rawset(engine, "PageButton", Arrow)
+            rawset(engine, "GetAccentColor", function() return 1, 1, 1 end)
+            rawset(env, "EllesmereUI", { RegisterSkin = function(_, apply) apply(engine) end, GetBlizzWindowStyle = function() return "flat" end })
+        end
+        -- the row's buttons, made by two entries in place of the features' own
+        local buttons = {}
+        for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
+            local name = entry.Order == 10 and "calendar" or "timeline"
+            entry.Make = function()
+                local button = env["SkinStandIn" .. name .. "Button"]
+                names[button] = name
+                local function SetPoint(self, point, relativeTo, relativePoint, x, y)
+                    self.Place = ("%s %s>%s %s %d,%d"):format(name, point, names[relativeTo] or "?", relativePoint, x, y)
+                end
+                rawset(button, "OffsetX", 0)
+                rawset(button, "OffsetY", 0)
+                rawset(button, "SetPoint", SetPoint)
+                rawset(button, "Point", SetPoint)
+                rawset(button, "GwStripTextures", function(self) Button(nil, self) end)
+                buttons[#buttons + 1] = button
+                if name == "calendar" then
+                    rawset(env, "KrowiAF_AchievementFrameCalendarButton", button)
+                else
+                    addon.EventReminders.Timeline.Button = button
+                end
+                return button
+            end
+        end
+        rawset(addon.Gui, "LoadWithBlizzard_AchievementUI", function() addon.Gui.HeaderButtons.Load() end)
+        env.KrowiAF.PluginsApi.Plugins[skinName]:Load()
+        addon.Gui:LoadWithBlizzard_AchievementUI()
+        local places = {}
+        for i, button in ipairs(buttons) do places[i] = rawget(button, "Place") or "nowhere" end
+        local options = env.KrowiAF_GetOptions.GetTable(addon.Metadata.Prefix .. "_Features", "args.AchievementCalendar.args.Settings.args.Button.args")
+        local note = options[skinName .. "Comment"]
+        local greyed = options.OffsetX.disabled == true and options.OffsetY.disabled == true
+        return ("%s %s %s %s arrows=%s"):format(table.concat(places, " / "), greyed and "greyed" or "usable", note and "noted" or "plain", dressed and "dressed" or "untouched", table.concat(arrows, ","))
+    end
+    local results = {}
+    for _, scenario in ipairs(skinRowScenarios) do
+        for _, on in ipairs({ true, false }) do
+            local target = on and scenario.On or scenario.Off
+            local ok, got = pcall(Row, scenario.Skin, on)
+            if not ok then got = "error: " .. tostring(got) end
+            local name = ("header-row-%s-%s"):format(scenario.Skin, on and "on" or "off")
+            results[#results + 1] = { Name = name, Status = got == target and "PASS" or "FAIL", TargetMet = got == target,
+                Line = ("features/%s: %s got=[%s] target=[%s]"):format(name, got == target and "PASS" or "FAIL", got, target) }
+        end
+    end
+    return results
 end
 
 -- The features that switch off (Tests/Features.lua, docs/work/2026-11-08-feature-split-poc): per state a whole-addon boot
@@ -3730,10 +4264,12 @@ suites.features = function(c)
         if f then f:close() end
         return f ~= nil
     end
-    -- "off" and "on" set every switch alike; the last two turn off one feature of a pair that shares the achievement menu,
-    -- and check that pair only (docs/work/2026-12-25-transmog-feature)
-    local pair = { RightClickMenu = true, TransmogSets = true }
-    for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" } }) do
+    -- "off" and "on" set every switch alike; the others turn off one of the features that share the achievement menu, and
+    -- check those only (docs/work/2026-12-25-transmog-feature, docs/work/2026-12-25-pet-battle-links,
+    -- docs/work/2026-12-25-guides-feature)
+    local sharesMenu = { RightClickMenu = true, TransmogSets = true, PetBattleLinks = true, AchievementGuides = true }
+    for _, boot in ipairs({ { State = "off" }, { State = "on" }, { State = "on", Without = "RightClickMenu" }, { State = "on", Without = "TransmogSets" },
+        { State = "on", Without = "PetBattleLinks" }, { State = "on", Without = "AchievementGuides" } }) do
         local state = boot.State
         local function IsOn(feature) return state == "on" and feature.Name ~= boot.Without end
         -- The known features come from the suite file itself, read once outside the boot for their switch paths
@@ -3790,7 +4326,8 @@ suites.features = function(c)
             HasFeatureFiles = HasFeatureFiles,
             -- a feature without a switch is on in both boots: checked once, in the boot with the switches on
             State = function(feature)
-                if boot.Without then return pair[feature.Name] and (IsOn(feature) and "on" or "off") or nil end
+                -- the reward preview's icon and side panel stand beside the guides'
+                if boot.Without then return (sharesMenu[feature.Name] or boot.Without == "AchievementGuides" and feature.Name == "RewardPreview") and (IsOn(feature) and "on" or "off") or nil end
                 return (feature.Switch or state == "on") and state or nil
             end
         }
@@ -3802,15 +4339,18 @@ suites.features = function(c)
             results[#results + 1] = r
         end
     end
+    if c.isRetail then
+        for _, r in ipairs(SkinRows(optionsEnv, c.client)) do results[#results + 1] = r end
+    end
     return results, "Tests/Features.lua", observations
 end
 
 -- The event timeline (Tests/Timeline.lua, docs/work/2026-12-05-event-timeline): the whole addon booted the way the game
--- loads it (options-env.lua's New), once with Event reminders on and once off, on the real data load and settings
+-- loads it (options-env.lua's New), with Event reminders on, off, and on with Achievement guides off, on the real data load and settings
 -- store. The window (Features/EventReminders/Timeline/Timeline.lua and Button.lua) is made on frames that keep what it
 -- sets (text, size, points, shown, scripts, the window's place against a 1600 by 1200 screen); a method the model lacks
 -- raises. Models in place of the game: the tooltip, the pixel scale, the weekly reset, the tracked achievements (none),
--- the achievement window's header with KAF's calendar button, and the core's calendar cache, which answers only for the
+-- the achievement window's header, and the core's calendar cache, which answers only for the
 -- holiday a scenario puts on (SetHoliday). The side buttons' refresh and the pop-ups' hold are left out (the popups suite
 -- covers the hold). The achievements of Siege on Dragonbane Keep's categories read as earned, so a lane is complete.
 -- The scheduler's names come from the suite's model (options-env.lua stubs them out for the options), so its file runs
@@ -3925,7 +4465,10 @@ suites.timeline = function(c)
     local oldPathOf = {}
     for path, key in next, assert(loadfile(scriptDir .. "/settings-store.lua"))().Runner(root).Renames.Values do oldPathOf[key] = path end
     local results, observations = {}, {}
-    for _, state in ipairs({ "on", "off" }) do
+    -- "on without guides": Event reminders on and Achievement guides off, whose waypoints the pins no longer need
+    -- (docs/work/2026-12-25-guides-feature); it keeps the pins' line only
+    for _, boot in ipairs({ { State = "on" }, { State = "off" }, { State = "on", WithoutGuides = true } }) do
+        local state, withoutGuides = boot.State, boot.WithoutGuides
         -- the switch at its old path in the boot's profile, which the migration moves to its key (as the features suite)
         local profile, tbl, segments = {}, nil, {}
         for segment in assert(oldPathOf["eventReminders.enabled"], "no old path for eventReminders.enabled"):gmatch("[^%.]+") do segments[#segments + 1] = segment end
@@ -3935,10 +4478,17 @@ suites.timeline = function(c)
             tbl = tbl[segments[depth]]
         end
         tbl[segments[#segments]] = state == "on"
-        local ctx = optionsEnv.New(root, c.client, { Profile = profile })
+        local ctx = optionsEnv.New(root, c.client, { Profile = profile, BeforeLoad = withoutGuides and function(_, bootAddon)
+            local load = bootAddon.Settings.Load
+            bootAddon.Settings.Load = function(...)
+                load(...)
+                bootAddon.Settings.Set("guides.enabled", false)
+            end
+        end or nil })
         for _, err in ipairs(ctx.Errors) do
             results[#results + 1] = { Name = state .. "/load-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/load-error: FAIL %s"):format(state, err) }
         end
+        assert(ctx.addon.Features.IsStarted("AchievementGuides") == not withoutGuides, "the guides' switch did not reach the boot")
         local env, addon = ctx.env, ctx.addon
         local scriptErrors = {}
         local New = TimelineFrameModel(env, c.isRetail, scriptErrors)
@@ -3955,8 +4505,7 @@ suites.timeline = function(c)
         env.C_ContentTracking = { GetTrackedIDs = function() return {} end }
         rawset(env.Enum, "ContentTrackingType", { Achievement = 2 })
         rawset(env, "GetTrackedAchievements", c.isRetail and false or function() end)
-        local calendarButton = New("Button", "KrowiAF_AchievementFrameCalendarButton")
-        rawset(env, "KrowiAF_AchievementFrameCalendarButton", calendarButton)
+
         local achievementFrame = New("Frame", "AchievementFrame")
         achievementFrame.Header = New("Frame", nil, achievementFrame)
         rawset(env, "AchievementFrame", achievementFrame)
@@ -3986,7 +4535,7 @@ suites.timeline = function(c)
         if siege and siege.Category then Earn(siege.Category) end
         env.GetAchievementInfo = function(id) return id, "Achievement " .. tostring(id), 10, earned[id] == true end
         if state == "on" and addon.Features.IsStarted("EventReminders") then
-            addon.EventReminders.Timeline.LoadButton() -- the feature's AfterAchievementUI, which ran before the header existed
+            addon.EventReminders.Timeline.LoadButton(achievementFrame.Header) -- the window's header row makes it (Gui/HeaderButtons.lua)
         end
         addon.Tests = addon.Tests or { Suites = {}, Ready = {}, Async = {} }
         for _, rel in ipairs({ "Tests/Events.lua", "Tests/Timeline.lua" }) do
@@ -4006,7 +4555,15 @@ suites.timeline = function(c)
             results[#results + 1] = { Name = state .. "/run-error", Status = "FAIL", TargetMet = false, Line = ("timeline/%s/run-error: FAIL %s"):format(state, tostring(got)) }
         else
             for _, r in ipairs(got) do
-                if (r.Name == "entry-points-off") == (state == "off") then results[#results + 1] = r end
+                if withoutGuides then
+                    if r.Name == "map-pins" then
+                        r.Name = "without-guides/" .. r.Name
+                        r.Line = r.Line:gsub("^timeline/", "timeline/without-guides/")
+                        results[#results + 1] = r
+                    end
+                elseif (r.Name == "entry-points-off") == (state == "off") then
+                    results[#results + 1] = r
+                end
             end
         end
         -- the game's live-lua-errors step, which BugGrabber feeds there: a FAIL line for the errors of the window's scripts
@@ -4329,12 +4886,19 @@ local loaderScenarios = {
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
-    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none",
-        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,PetBattleLink,Guide,Zone,TransmogSet wrong=none"},
+    {Name = "kinds-described", Recorded = "Achievement,CustomCriteria,Category,Event,Tooltip,Zone,Guide,TransmogSet,PetBattleLink wrong=none",
+        Target = "Achievement,CustomCriteria,Category,Event,Tooltip,Zone,Guide,TransmogSet,PetBattleLink wrong=none"},
     -- a feature's kind (docs/work/2026-12-25-transmog-feature, Features.AddDataKind) beside a core kind, the feature
     -- started or not: the groups queued, and the achievements of the real load with their transmog sets while it is off
     {Name = "kind-of-a-feature", Recorded = "started=Achievement,TransmogSet not started=Achievement with sets=0",
         Target = "started=Achievement,TransmogSet not started=Achievement with sets=0"},
+    -- another addon's calls of the pet battle links' three functions (docs/work/2026-12-25-pet-battle-links), the feature
+    -- started or not: the parts achievement 6 has a link for, and whether a call raised
+    {Name = "links-from-a-plugin", Recorded = "started=2 raised=no not started=none raised=no", Target = "started=2 raised=no not started=none raised=no"},
+    -- another addon's calls of the guides' two functions (docs/work/2026-12-25-guides-feature), the feature started or not:
+    -- its own AddGuideData for achievement 6, an entry of the builder put into the table before the login load, for 7,
+    -- and whether the first raised
+    {Name = "guide-from-a-plugin", Recorded = "started=6,7 raised=no not started=none raised=no", Target = "started=6,7 raised=no not started=none raised=no"},
     -- c refers to a and b, b to a, described as c, d, b, a
     {Name = "kinds-order", Recorded = "a,b,c,d", Target = "a,b,c,d"},
     {Name = "kinds-bad-reference", Recorded = "a refers to x, which is not described; b refers to a, which refers back to it; c refers to a, which refers back to it; a refers to a, which refers back to it; a is described twice",
@@ -4598,6 +5162,35 @@ suites.loader = function(c)
             local off, withSets = Load(false)
             return ("started=%s not started=%s with sets=%d"):format(on, off, withSets)
         end,
+        ["links-from-a-plugin"] = function()
+            local function Call(started)
+                local ctx = DataLoad(function(_, addon) addon.Features.IsStarted = function() return started end end)
+                local KrowiAF = ctx:KrowiAF()
+                local ok = pcall(function()
+                    KrowiAF.AddPetBattleLinkData(6, "a", { { 1, "b" } })
+                    KrowiAF.AddPetBattleLinkDatum(6, 2, "c")
+                    KrowiAF.AddCriteriumChildren(6, 1, { { "d", "Child" } })
+                end)
+                local links = ctx.addon.Data.PetBattleLinkData[6]
+                return ("%s raised=%s"):format(links and #links.Criteria or "none", ok and "no" or "yes")
+            end
+            return ("started=%s not started=%s"):format(Call(true), Call(false))
+        end,
+        ["guide-from-a-plugin"] = function()
+            local function Call(started)
+                local ctx = DataLoad(function(KrowiAF, addon)
+                    addon.Features.IsStarted = function() return started end
+                    KrowiAF.GuideData.LoaderTest = { KrowiAF.Guide(7):Travel(1, 2) }
+                end)
+                local ok = pcall(ctx:KrowiAF().AddGuideData, 6, { { Type = "Tip" } })
+                local with = {}
+                for _, id in ipairs({ 6, 7 }) do
+                    if ctx.addon.Data.Achievements[id].Guide then with[#with + 1] = id end
+                end
+                return ("%s raised=%s"):format(#with > 0 and table.concat(with, ",") or "none", ok and "no" or "yes")
+            end
+            return ("started=%s not started=%s"):format(Call(true), Call(false))
+        end,
         ["kinds-order"] = function()
             local client = BuildClient(c.client)
             client.addon.Features = { DataKinds = {} }
@@ -4735,7 +5328,7 @@ suites.loader = function(c)
             if addon.LoadState then addon.LoadState.StillLoading = function(text) line = text end end
             addon.L = setmetatable({}, { __index = function(_, k) return k end })
             addon.SpecialCategories = {}
-            client.loadAddonFile("Gui/WorldMapButton/WorldMapButtonMixin.lua")
+            client.loadAddonFile("Features/WorldMapButton/ButtonMixin.lua")
             local button = { Achievements = { {} }, Text = "Zone" }
             if not pcall(env.KrowiAF_WorldMapButtonMixin.OnClick, button) then
                 return "error"
@@ -4914,19 +5507,20 @@ local settingsScenarios = {
     -- (docs/work/2026-12-05-data-manager); the six lead-up toggles' map defaults differ on Retail, their events gone, and
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
-    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (categories.mergedHeaderAlignment, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=10 (categories.mergedHeaderAlignment, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
-        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (categories.mergedHeaderAlignment, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same",
-        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=10 (categories.mergedHeaderAlignment, eventReminders.timeline.height, eventReminders.timeline.hideCompleted) filters=same search=same"},
+    -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
+        RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same",
+        TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=13 (calendar.enabled, categories.mergedHeaderAlignment, eventReminders.timeline.height) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
     -- own get, and is put back: a row whose get names another key than its set writes (a swapped key) fails here, where
     -- saved-keys-unchanged sees only the writes (docs/work/2026-11-25-settings-store, plan step 7); two rows fewer since the
     -- Data Manager's window and its two settings went (docs/work/2026-12-05-data-manager), six fewer on Retail since the
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
-    -- (docs/work/2026-12-06-transmog-sets-taint) and one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature)
-    {Name = "rows-round-trip", Recorded = "options=355 back=355 differ=0", Target = "options=355 back=355 differ=0",
-        RecordedClassic = "options=257 back=257 differ=0", TargetClassic = "options=257 back=257 differ=0"},
+    -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
+    -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links)
+    {Name = "rows-round-trip", Recorded = "options=358 back=358 differ=0", Target = "options=358 back=358 differ=0",
+        RecordedClassic = "options=260 back=260 differ=0", TargetClassic = "options=260 back=260 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
     -- the old file migrates: the check passes again against a fresh copy, every profile is kept, the old variables go
@@ -5009,6 +5603,9 @@ local settingsScenarios = {
     -- is loaded, else the -1 of its default until the next login, since a profile action never loads Blizzard_Calendar
     -- (calendar-loads)
     {Name = "profile-switch-before-load", Recorded = "errors=0 loads=0 weekday=-1/1 calendar-loads=0", Target = "errors=0 loads=0 weekday=-1/1 calendar-loads=0"},
+    -- the first weekday a login leaves in a profile without one, the achievement calendar on and off
+    -- (docs/work/2026-12-25-calendar-feature)
+    {Name = "calendar-login-weekday", Recorded = "on=1 off=-1", Target = "on=1 off=-1"},
     -- Open Collections Journal saved as off before it moved to the Transmog Sets section
     -- (docs/work/2026-12-25-transmog-feature), with that feature on and off: started/the value, and what its row reads
     {Name = "moved-choice-kept", Recorded = "on=true/false rows=false off=false/false rows=false",
@@ -5119,6 +5716,29 @@ suites.settings = function(c)
         ["Layout.args.Window.args.Movable.args.DataManagerResetPosition"] = true,
         ["Layout.args.DataManager.args.MouseWheelPanScalar.args.MouseWheelPanScalar"] = true,
     }
+    -- Rows that moved under a feature since, by the Id the fixtures hold: Achievement guides'
+    -- (docs/work/2026-12-25-guides-feature)
+    local movedOptions = {}
+    for _, name in ipairs({ "Tooltip", "RightClickMenu", "Icon", "MouseoverShow", "ExpandedRow", "ActionStyle", "WaypointProvider" }) do
+        movedOptions["Layout.args.Achievements.args.Style.args.Style.args.Guide" .. name] =
+            "Features.args.AchievementGuides.args." .. (name == "WaypointProvider" and "" or "Settings.args.") .. "Guide" .. name
+    end
+    -- the browsing history's (docs/work/2026-12-25-browsing-history-feature)
+    movedOptions["Layout.args.Header.args.BrowserHistory.args.Track"] = "Features.args.BrowsingHistory.args.Enabled"
+    -- the world map button's (docs/work/2026-12-25-world-map-button-feature)
+    movedOptions["General.args.Icon.args.WorldMap.args.ShowWorldMapIcon"] = "Features.args.WorldMapButton.args.Enabled"
+    -- the achievement calendar's (docs/work/2026-12-25-calendar-feature)
+    for old, new in next, {
+        ["Layout.args.Calendar.args.General.args.LockAchievementMonth"] = "LockAchievementMonth",
+        ["Layout.args.Calendar.args.General.args.LockMonth"] = "LockMonth",
+        ["Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"] = "FirstDayOfTheWeek",
+        ["Layout.args.Calendar.args.SideFrameMouseWheelPanScalar.args.MouseWheelPanScalar"] = "MouseWheelPanScalar",
+        ["Layout.args.Header.args.CalendarButton.args.OffsetX"] = "Button.args.OffsetX",
+        ["Layout.args.Header.args.CalendarButton.args.OffsetY"] = "Button.args.OffsetY",
+        ["Layout.args.Window.args.Movable.args.CalendarRememberLastPosition"] = "RememberLastPosition",
+        ["Layout.args.Window.args.Movable.args.CalendarResetPosition"] = "ResetPosition",
+    } do movedOptions[old] = "Features.args.AchievementCalendar.args.Settings.args." .. new end
+    movedOptions["General.args.Icon.args.WorldMap.args.AddAddonNameToWorldMapIcon"] = "Features.args.WorldMapButton.args.Settings.args.AddAddonNameToWorldMapIcon"
     -- On a booted ctx: every option in both options profiles, every filter and search value, against what the old
     -- build read (the -values fixture), by option Id
     local firstWeekDayOption = "Layout.args.Calendar.args.Weekdays.args.FirstDayOfTheWeek"
@@ -5129,7 +5749,7 @@ suites.settings = function(c)
         local function Compare(expected)
             local wrong = 0
             for id, value in next, expected do
-                local option = byId[id]
+                local option = byId[movedOptions[id] or id]
                 if retiredOptions[id] then
                     -- retired
                 elseif not option then
@@ -5278,28 +5898,27 @@ suites.settings = function(c)
             return t
         end
         local frameNames = { "AchievementFrame", "KrowiAF_AchievementCalendarFrame", "KrowiAF_AchievementFrameCalendarButton",
-            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame",
-            "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton" }
+            "KrowiAF_SearchBoxFrame", "KrowiAF_SummaryFrame", "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame" }
         function rig.Load()
             loaded = true
             rawset(env, "AchievementFrame", { ResetPosition = Counter("reset-window"), Header = { PointBorder = {} } })
-            rawset(env, "KrowiAF_AchievementCalendarFrame", { ResetPosition = Counter("reset-calendar"),
+            rawset(env, "KrowiAF_AchievementCalendarFrame", {
                 Update = function() rig.Drawn = s.Get("calendar.firstWeekDay"); Count("weekday") end,
                 SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
-            rawset(env, "KrowiAF_AchievementFrameCalendarButton", { SetPoint = Counter("calendar-button") })
+            rawset(env, "KrowiAF_AchievementFrameCalendarButton", {}) -- the header row places it
             rawset(env, "KrowiAF_SearchBoxFrame", { ResultsFrame = Scroll("wheel-search") })
             rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop,
                 UpdateAchievementsOnNextShow = Counter("summary-next") })
             rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") },
                 Update = Counter("categories-update") }))
             rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements", { ForceUpdate = Counter("redraw") }))
-            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", { Show = Counter("history"), Hide = Counter("history") })
-            rawset(env, "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton", { Show = Noop, Hide = Noop })
+            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = { SetShown = Counter("history") }, { SetShown = Noop }
             addon.Gui.SelectedTab = { SelectedCategory = {} }
         end
         function rig.Unload()
             loaded = false
             for _, name in ipairs(frameNames) do rawset(env, name, false) end
+            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = nil, nil
             addon.Gui.SelectedTab = nil
         end
         -- Blizzard_Calendar, whose localization gives the game's first weekday: loaded or not as a scenario says
@@ -5326,10 +5945,20 @@ suites.settings = function(c)
         gui.SetAchievementFrameHeight = Counter("height")
         gui.ShowHideTabs = Noop
         gui.AchievementFrameHeader = { AnchorHeader = Noop }
-        gui.WorldMapButton = { Refresh = Counter("worldmap") }
-        -- the library's button list, which its first Add makes (the button's Load, not run here)
-        local worldMapButtons = env.LibStub("Krowi_WorldMapButtons-1.4")
-        worldMapButtons.Buttons = worldMapButtons.Buttons or {}
+        gui.HeaderButtons.Layout = function() -- counts once the button holds the offsets of the settings
+            local button = rawget(env, "KrowiAF_AchievementFrameCalendarButton")
+            if button and button.OffsetX == s.Get("window.calendarButton.offsetX")
+                and button.OffsetY == s.Get("window.calendarButton.offsetY") then
+                Count("calendar-button")
+            end
+        end
+        local savedData = addon.SavedVariables.SavedData
+        local setPosition = savedData.SetPosition
+        savedData.SetPosition = function(name, ...) -- every way to reset the calendar's place writes it here
+            if name == "Calendar" then Count("reset-calendar") end
+            return setPosition(name, ...)
+        end
+        addon.WorldMapButton.Button = { Refresh = Counter("worldmap") }
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }
         addon.ChangeAchievementMicroButtonOnClick = Noop
@@ -5578,7 +6207,8 @@ suites.settings = function(c)
                 written[id] = list
             end
             local count, match, differ, none, missing, retired = 0, 0, 0, 0, 0, 0
-            for id, paths in next, frozen do
+            for oldId, paths in next, frozen do
+                local id = movedOptions[oldId] or oldId
                 count = count + 1
                 if retiredOptions[id] then
                     retired = retired + 1
@@ -5951,6 +6581,12 @@ suites.settings = function(c)
             local file = ("%s version=%s held=%d/%d"):format(result2, tostring(old.Settings.Version), Held(p.Default), Held(p.Second))
             return ("store: %s / again: %s / old file: %s"):format(store, twice, file)
         end,
+        ["calendar-login-weekday"] = function()
+            local function WeekDay(changes)
+                return Boot({ SavedVariables = { KrowiAF_Settings = CurrentStore(changes) } }).addon.Settings.Get("calendar.firstWeekDay")
+            end
+            return ("on=%s off=%s"):format(WeekDay({}), WeekDay({ ["calendar.enabled"] = false }))
+        end,
         ["profile-switch-window"] = function()
             local ctx = Boot()
             local s = ctx.addon.Settings
@@ -6066,7 +6702,7 @@ suites.settings = function(c)
                 end
                 s.SetProfile("options", "Default")
             end
-            -- a new profile's first weekday, which a login sets from the game's (Options/Layout.lua PostLoad): with
+            -- a new profile's first weekday, which a login sets from the game's (Features/AchievementCalendar/Button.lua FixFirstWeekDay): with
             -- Blizzard_Calendar not loaded, then loaded; a profile action never loads it
             rig.Unload()
             rig.CalendarLoaded = false

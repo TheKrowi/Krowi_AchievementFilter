@@ -10,7 +10,7 @@ description: Add achievement IDs to the correct ZoneData.lua entries in Krowi's 
 `zoneData:Zone(mapIds, ids)` fills `addon.Data.Maps[mapId].Achievements` for **each map id listed, and nothing else**. `addon.GetAchievementsInZone(mapID)` (Globals.lua) is a flat lookup: no parent walk, no link-group expansion, no continent inheritance. Consequences:
 
 - An achievement shows on the world map for a sub-map (dungeon floor, city district, BG variant) only if that sub-map id is in the entry's map list. That is why entries list whole link groups, e.g. `zoneData:Zone({97, 98, 99, 106}, { ... })`.
-- Continent maps carry no entries (Rule 1). On a continent or world map the World Map button shows the union of the Zone-type maps below it (`GetAchievementsForMap` in `Gui/WorldMapButton/WorldMapButtonMixin.lua`; dungeon and micro maps are left out). The Current Zone category never sees a continent: `C_Map.GetBestMapForUnit` returns the zone or sub-zone.
+- Continent maps carry no entries (Rule 1). On a continent or world map the World Map button shows the union of the Zone-type maps below it (`GetAchievementsForMap` in `Features/WorldMapButton/ButtonMixin.lua`; dungeon and micro maps are left out). The Current Zone category never sees a continent: `C_Map.GetBestMapForUnit` returns the zone or sub-zone.
 - `shared.*` tables (`DataAddons/Shared/ZoneData.lua`) and file-local tables (`delves`, `classHalls`, `argus`, ...) are spliced in by reference.
 
 The builder (`Api/ZoneDataBuilder.lua`, `Api/ZoneDataApi.lua`):

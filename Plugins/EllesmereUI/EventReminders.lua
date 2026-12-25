@@ -105,8 +105,7 @@ local function SkinSideButtons()
 end
 
 -- [[ The event timeline's button ]]
--- Timeline/Button.lua: beside the calendar button, which this skin makes a flat 22-pixel button where it stands, so this
--- one takes the same skin and size and stays at its right
+-- Timeline/Button.lua: a flat 22-pixel button where the window's row of header buttons puts it
 local function SkinTimelineButton()
     local skin = GetSkin and GetSkin()
     local button = addon.EventReminders.Timeline.Button

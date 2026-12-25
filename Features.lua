@@ -13,6 +13,8 @@ local features = addon.Features
 --   (DataLoaded); AfterAchievementUI runs once Blizzard's achievement window has loaded, only for a started feature
 --   (AchievementUILoaded, docs/work/2026-11-12-event-reminders). A feature without Switch is always on: it always starts,
 --   has no switch row and nothing greys out, and the matrix leaves it alone (Data Manager, docs/work/2026-12-05-data-manager).
+--   Hosts names a slot whose entries the feature reads (Slots.lua, "AchievementMenu"): IsHostOn(slot) is its switch, so a
+--   row that works only through that slot greys out with it and never names the host (docs/work/2026-12-25-guides-feature).
 -- - AddOptions(name, {Rows, Defaults, Section, Sections, Beside, Into, Late}): its settings, whether it is on or off.
 --   AddOptions only records them; BuildOptions builds every feature's at ADDON_LOADED, after every file loaded (the data
 --   files included) and before the options load, in registration order: Defaults into the profile defaults, Rows() and
@@ -22,14 +24,16 @@ local features = addon.Features
 --   table (Path(name) .. ".args.Settings"). Beside() returns rows put next to the switch, outside that group, which
 --   never grey: the way to the switch stays open. Section (Id, Name, Card, NavGroup, Order, the card fields of
 --   Options/Window/Map.lua, Header and Pairs, the section group's pairs) is one section of the options window drawing
---   the switch and the group; Sections() instead returns the window's sections as Options/Window/Map.lua writes them
+--   the switch and the group; Section = {Joins = id, Header, Pairs} puts them on top of the core's section id instead,
+--   which keeps its own rows below (docs/work/2026-12-25-world-map-button-feature); Sections() instead returns the window's sections as Options/Window/Map.lua writes them
 --   (Groups with Path, Group, Families, Grid and the rest, full paths built on Path(name)), each with NavGroup and Order,
 --   and the switch goes on top of the first one's first group. Into() returns { {Path, Key, Order, Row, FollowsSwitch,
 --   With} }: rows the feature puts into a group of the core (Path, the group's path in the options table) at Key and
 --   Order (after the group's rows when left out); with FollowsSwitch the row greys out while the switch is off;
 --   With = {Key, Row}, a button drawn after the row, which does not follow the switch (docs/work/2026-11-09-pop-out).
--- - AddHelp(name, {Id, Title, Blocks, Scene}): a help page, whether it is on or off, one call per page; Scene is its
---   Show me, wired only while it is started. A feature that is off gets a line on top of each page saying so, and no
+-- - AddHelp(name, {Id, Title, Blocks, Scene, Attach}): a help page, whether it is on or off, one call per page; Scene is
+--   its Show me, wired only while it is started; Attach(page) instead puts a Show me of its own kind on the page
+--   (ShowMeSecure, ShowMeNote; Options/Window/Help/Help.lua), called once and only while it is started. A feature that is off gets a line on top of each page saying so, and no
 --   Show me.
 -- - AddDataFields(name, {field = handler}): the achievement data fields it takes (Slots.lua, AchievementData), added
 --   when it starts.
@@ -91,6 +95,16 @@ function features.Register(def)
         addon.Settings.Declare(record.Switch, {Type = "boolean", Default = true})
     end
     return record
+end
+
+-- Whether the switch of the feature that hosts a slot is on, as saved now: a row follows it as it follows its own feature's
+function features.IsHostOn(slot)
+    for _, record in ipairs(order) do
+        if record.Hosts == slot then
+            return IsOn(record)
+        end
+    end
+    return false
 end
 
 -- The options page every feature's settings hang under; the options window maps them by path (Options/Window/Map.lua)
@@ -238,9 +252,17 @@ local function BuildFeatureOptions(record)
     if record.Switch then
         tinsert(entries, 1, {Path = path .. ".args.Enabled"})
     end
-    section.Groups = {
-        {Header = section.Header or record.Title, Entries = entries}
-    }
+    local group = {Header = section.Header or record.Title, Entries = entries}
+    if section.Joins then
+        for _, joined in ipairs(addon.Options.Window.Map.Sections) do
+            if joined.Id == section.Joins then
+                tinsert(joined.Groups, 1, group)
+                return
+            end
+        end
+        error("feature " .. name .. " joins section " .. tostring(section.Joins) .. ", which does not exist")
+    end
+    section.Groups = {group}
     section.Header, section.Pairs = nil, nil
     AddSection(section)
 end
@@ -317,6 +339,9 @@ local function WireHelp(record)
                     end
                     return def.Scene()
                 end
+            end
+            if def.Attach then
+                def.Attach(help)
             end
         else
             -- The first page is the section with the switch on top; a later one points at that section by its name

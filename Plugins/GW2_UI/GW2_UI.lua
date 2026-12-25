@@ -869,13 +869,6 @@ local function SkinHeader()
         AchievementFrameFilterDropdown.backdrop:SetPoint("BOTTOMRIGHT", AchievementFrameFilterDropdown, "BOTTOMRIGHT", 0, 0)
         AchievementFrameFilterDropdown.backdrop:SetAlpha(0.5)
     end
-
-    GW2_ADDON.HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton)
-    GW2_ADDON.HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton)
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:SetPoint("LEFT", AchievementFrame.Header.breadCrumb, "RIGHT", 10, -2)
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:SetPoint("LEFT", KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "RIGHT")
 end
 
 -- [[ Some Default Blizzard Stuff ]]
@@ -885,20 +878,14 @@ local function ReskinBlizzard()
     KrowiAF_AchievementFrameHeaderButton:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.Points)
 end
 
--- [[ Calendar ]]
-local function SkinCalendarButton()
-    KrowiAF_AchievementFrameCalendarButton:SetText("")
-    KrowiAF_AchievementFrameCalendarButton:ClearAllPoints()
-    KrowiAF_AchievementFrameCalendarButton:SetPoint("RIGHT", AchievementFrameCloseButton, "LEFT", -5, 0)
-    KrowiAF_AchievementFrameCalendarButton:SetHitRectInsets(0, 0, 0, 0)
-    KrowiAF_AchievementFrameCalendarButton:SetSize(32, 32)
-    KrowiAF_AchievementFrameCalendarButton:GwStripTextures()
-    KrowiAF_AchievementFrameCalendarButton:SetNormalTexture("Interface/AddOns/GW2_UI/textures/icons/calendar")
-    KrowiAF_AchievementFrameCalendarButton:SetPushedTexture("Interface/AddOns/GW2_UI/textures/icons/calendar")
-    KrowiAF_AchievementFrameCalendarButton:SetHighlightTexture("Interface/AddOns/GW2_UI/textures/icons/calendar")
-    KrowiAF_AchievementFrameCalendarButton:GetNormalTexture():SetTexCoord(0, 1, 0, 1)
-    KrowiAF_AchievementFrameCalendarButton:GetPushedTexture():SetTexCoord(0, 1, 0, 1)
-    KrowiAF_AchievementFrameCalendarButton:GetHighlightTexture():SetTexCoord(0, 1, 0, 1)
+-- The window's row of header buttons (Gui/HeaderButtons.lua) goes left from the close button; the features' parts dress
+-- the buttons
+local function PlaceHeaderButton(button, previous)
+    if previous then
+        button:SetPoint("RIGHT", previous, "LEFT", -4, 0)
+    else
+        button:SetPoint("RIGHT", AchievementFrameCloseButton, "LEFT", -5, 0)
+    end
 end
 
 -- [[ Gw2Ui ]]
@@ -927,7 +914,7 @@ local function SkinAll()
         SkinSearchPreviewFrame()
         SkinHeader()
         ReskinBlizzard()
-        SkinCalendarButton()
+        addon.Gui.HeaderButtons.SetPlace(PlaceHeaderButton)
         ReskinGw2Ui()
     end
 end
@@ -1020,23 +1007,6 @@ function gw2.InjectOptions()
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "SkinTooltip", AddInfo("Skin Tooltip", function() return doSkin.Tooltip; end))
 end
 
-local function DisableOptions()
-    if not GW2_ADDON.settings.notifications.enabled then
-        return
-    end
-
-    -- The pop-up location options grey out by themselves while GW2_UI places the game's alerts (Features/EventReminders/AlertSystem.lua)
-    if doSkin.Achievements then
-        local appName = addon.Metadata.Prefix .. "_Layout"
-        KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetX").disabled = true
-        KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetY").disabled = true
-        KrowiAF.UtilApi.InjectOptions:AddTable(KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args"), "ElvUIComment", {
-            order = KrowiAF.UtilApi.InjectOptions.AutoOrderPlusPlus(), type = "description", width = "full",
-            name = addon.L["Calendar Button Position Overwrite Desc"]:K_ReplaceVars(addon.L["GW2_UI"])
-        })
-    end
-end
-
 function gw2.Load()
     doSkin = {}
 
@@ -1069,6 +1039,4 @@ function gw2.Load()
     for _, part in ipairs(parts) do
         if part.Install then part.Install(context) end
     end
-
-    DisableOptions()
 end

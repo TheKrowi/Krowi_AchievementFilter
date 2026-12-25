@@ -85,12 +85,7 @@ local function ScrollBoxSelectionChanged(self, achievement, selected)
 	selectedTab.Extend = button:GetHeight() - self.DummyFrame.CollapsedHeight
 
 	-- print("Selecting", selectedTab.SelectedAchievement and selectedTab.SelectedAchievement.Id)
-	if addon.Settings.Get("window.trackBrowsingHistory") then
-		addon.Util.DelayFunction("KrowiAF_AddToBrowsingHistory", 0.1, function()
-			addon.BrowsingHistory:Add(selectedTab.SelectedCategory, selectedTab.SelectedAchievement)
-			addon.Gui.BrowsingHistory:Update()
-		end)
-	end
+	addon.Slots.SelectionWatchers.Selected(selectedTab)
 end
 
 local function AddSelectionBehavior(self)

@@ -4,8 +4,9 @@ paths:
   - "Data/TemporaryObtainable.lua"
   - "DataAddons/**/Event*.lua"
   - "Features/EventReminders/**"
-  - "Gui/Guide/**"
-  - "Gui/WorldMapButton/**"
+  - "Gui/Waypoint.lua"
+  - "Features/AchievementGuides/**"
+  - "Features/WorldMapButton/**"
   - "Tests/Event*.lua"
   - "Tests/Schedul*.lua"
 ---

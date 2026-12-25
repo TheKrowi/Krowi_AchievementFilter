@@ -30,5 +30,6 @@ timeline Features/EventReminders/SideButtonSystem.lua # the side buttons beside 
 
 merged Gui/WindowFrames/AchievementsFrame/**          # window-headers, window-select, window-refresh on the real list
 
+window -                                              # its game-only part is observations (times)
 memory -                                              # its game-only part is observations (bytes, the idle minute)
 events -                                              # its game-only part is live observations (the surge, the soup)

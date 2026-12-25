@@ -14,7 +14,7 @@ local help = addon.Tests.Help
 
 -- The sections of plan.md (Track A, step 4), in the order of the window's navigation
 local sectionIds = {"overview", "tabs", "window", "categories", "summary", "achievements", "filters", "search", "tooltips",
-    "rightclick", "transmogsets", "obtainability", "popout", "rewards", "guides", "calendar", "datamanager", "maps", "criteria", "events", "eventlist", "keys",
+    "rightclick", "transmogsets", "petbattlelinks", "obtainability", "popout", "rewards", "guides", "calendar", "browsinghistory", "datamanager", "maps", "criteria", "events", "eventlist", "keys",
     "plugins", "profiles", "advanced", "about"}
 
 local function Window()
@@ -54,7 +54,7 @@ local function IsBadBlock(block)
     return block.Text == nil
 end
 
--- The Maps help's map route (Options/Window/Help/ShowMe.lua) once: route.Maps.ShowMeSecure with the pane's Show me
+-- The Maps help's map route (Features/WorldMapButton/ShowMe.lua) once: route.Maps.ShowMeSecure with the pane's Show me
 -- button, answered and looked at. "laid": it answers true with its see-through secure button shown over Show me; "off":
 -- it answers false and lays nothing, so the window hides Show me and shows the Maps help's note; anything else is spelt
 -- out
@@ -88,8 +88,8 @@ help.Scenarios = {
             end
             return ("entries=%d missing=%s extra=%s"):format(count, Join(missing), Join(extra))
         end,
-        Recorded = "entries=26 missing=none extra=none",
-        Target = "entries=26 missing=none extra=none"},
+        Recorded = "entries=28 missing=none extra=none",
+        Target = "entries=28 missing=none extra=none"},
     {Name = "blocks",
         Observe = function()
             local entries = Entries()
@@ -136,7 +136,8 @@ help.Scenarios = {
         Target = "missing=0"},
     -- The core's sections only: a feature's Show me exists while the feature is started, which the features suite checks
     -- for each feature in both states (docs/work/2026-11-08-feature-split-poc; rewards was in this list before, and
-    -- rightclick until docs/work/2026-11-09-right-click-menu, events and eventlist until docs/work/2026-11-12-event-reminders)
+    -- rightclick until docs/work/2026-11-09-right-click-menu, events and eventlist until docs/work/2026-11-12-event-reminders,
+    -- guides, on Retail, until docs/work/2026-12-25-guides-feature, and maps until docs/work/2026-12-25-world-map-button-feature)
     {Name = "show-me",
         Observe = function()
             local entries = Entries()
@@ -153,10 +154,8 @@ help.Scenarios = {
             end
             return Join(ids)
         end,
-        Recorded = "achievements,calendar,categories,filters,guides,maps,search,summary,tabs,tooltips,window",
-        RecordedClassic = "achievements,calendar,categories,filters,maps,search,summary,tabs,tooltips,window",
-        Target = "achievements,calendar,categories,filters,guides,maps,search,summary,tabs,tooltips,window",
-        TargetClassic = "achievements,calendar,categories,filters,maps,search,summary,tabs,tooltips,window"},
+        Recorded = "achievements,categories,filters,search,summary,tabs,tooltips,window",
+        Target = "achievements,categories,filters,search,summary,tabs,tooltips,window"},
     {Name = "map-agrees",
         Observe = function()
             -- Track A's map: Map.Sections, each {Id, Name, ...}; Overview is the window's own page and has no entry there

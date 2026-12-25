@@ -59,7 +59,6 @@ Options\Files.xml
 Features.lua
 Libs\Krowi_Util\Icon.lua
 Icon.lua
-BrowsingHistory.lua
 
 Objects\Files.xml
 

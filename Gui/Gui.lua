@@ -7,7 +7,6 @@ local gui = addon.Gui
 local savedData = addon.SavedVariables.SavedData
 
 function gui:LoadWithAddon()
-    self.WorldMapButton:Load()
     self.FloatingAchievementTooltip:Load()
 end
 
@@ -85,6 +84,19 @@ local function LoadHooks(self)
     end)
 end
 
+-- The features' frames that show on the addon's own tabs only (Slots.lua, TabFrames)
+local function MakeTabFrames(self)
+    local frames = {}
+    for _, entry in ipairs(addon.Slots.TabFrames.Entries) do
+        local frame = addon.Slots.TabFrames.Make(entry)
+        if frame then
+            tinsert(self.SubFrames, frame)
+            tinsert(frames, frame)
+        end
+    end
+    return frames
+end
+
 local defaultAchievementFrameWidth
 local defaultAchievementFrameHeight
 local defaultAchievementFrameMetalBorderHeight
@@ -104,8 +116,8 @@ function gui:LoadWithBlizzard_AchievementUI()
     self.FilterButton:Load()
 
     self.Search:Load()
-    self.Calendar:Load()
-    self.BrowsingHistory:Load()
+    self.HeaderButtons.Load()
+    local tabFrames = MakeTabFrames(self)
 
     AchievementFrame.ResetPosition = ResetAchievementWindowPosition
 	self:SetFrameToLastPosition(AchievementFrame, "AchievementWindow")
@@ -122,8 +134,8 @@ function gui:LoadWithBlizzard_AchievementUI()
     }
     for i, t in next, addon.TabsOrder do
         local framesToShow = {KrowiAF_AchievementFrameFilterButton, KrowiAF_SearchBoxFrame, KrowiAF_CategoriesFrame}
-        if self.BrowsingHistory.Frame then -- Only on layouts where Blizzard's own Back button shares the strip
-            tinsert(framesToShow, self.BrowsingHistory.Frame)
+        for _, frame in ipairs(tabFrames) do
+            tinsert(framesToShow, frame)
         end
         addon.Tabs[t].Button = self.AchievementFrameTabButtonFactory:GetNew(t, addon.Tabs[t].Text, framesToShow, addon.Tabs[t].Categories, addon.Tabs[t].Filters, waterMarks[i])
         KrowiAF_RegisterTabButton(addonName, addon.Tabs[t].Name, addon.Tabs[t].Button)

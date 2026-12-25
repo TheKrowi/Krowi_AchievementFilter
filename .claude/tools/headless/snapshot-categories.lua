@@ -5,7 +5,7 @@
 -- docs/how-to/migrate-category-data.md.
 --
 -- Nodes are keyed by PATH, not by id, on purpose: category ids are parse positions, nothing
--- persists them (BrowsingHistory.lua documents the invariant), and they legitimately shift whenever
+-- persists them (Features/BrowsingHistory/Records.lua documents the invariant), and they legitimately shift whenever
 -- a file is reordered. An id-keyed snapshot would produce thousands of meaningless diffs and be
 -- ignored within a day. A path is stable under id reallocation and sensitive to every real
 -- structural change.

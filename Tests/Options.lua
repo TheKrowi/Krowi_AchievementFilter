@@ -130,7 +130,12 @@ local function RowsUnder(sectionId, header)
 end
 
 -- Per feature section (one whose first entry is a feature's switch, Features.lua): whether the first option drawn is the
--- switch, and whether with the switch off every other option is disabled and the switch is not
+-- switch, and whether with the switch off every other option is disabled and the switch is not. A row in staysUsable is
+-- the other way round: never greyed, since the core acts on its setting too
+local staysUsable = {
+    GuideWaypointProvider = true, -- the event timeline places its waypoints by it (docs/work/2026-12-25-guides-feature)
+    ShowMinimapIcon = true -- the core's, in the section the world map button joins (docs/work/2026-12-25-world-map-button-feature)
+}
 local function FeatureSectionsLine()
     local window, features = addon.Options.Window, addon.Features
     local source = window.Source
@@ -153,13 +158,50 @@ local function FeatureSectionsLine()
             features.SetSwitch(name, false)
             local greyed = switch ~= nil and not switch:IsDisabled() and #rows > 1
             for i = 2, #rows do
-                if not rows[i]:IsDisabled() then greyed = false end
+                if rows[i]:IsDisabled() == (staysUsable[rows[i].Info[#rows[i].Info]] or false) then greyed = false end
             end
             features.SetSwitch(name, was)
             if greyed then n.greyed = n.greyed + 1 end
         end
     end
     return ("sections=%d switch-first=%d greyed-when-off=%d"):format(n.sections, n.first, n.greyed)
+end
+
+-- The rows that act only through the right-click menu (docs/work/2026-12-25-guides-feature): greyed while its switch is
+-- off and usable while it is on, as set now, and whether the description names it. The Instance Achievement Tracker
+-- plugin's row is greyed without that addon too, so its state with the switch on is that addon's. Set in the profile
+-- directly, without the switch's setter, and put back
+local function FollowsTheMenuLine()
+    local features = addon.Features
+    local sentence = addon.L["Feature Controls Desc"]:K_ReplaceVars({feature = addon.L["Right-click menu"]})
+    local rows = {
+        {"guides", "^Features%.args%.AchievementGuides%..*%.GuideRightClickMenu$"},
+        {"transmog", "^Features%.args%.TransmogSets%..*%.OpenJournal$"},
+        {"iat", "%.InstanceAchievementTracker%..*%.AddToRightClickMenu$", true}
+    }
+    local was, parts = {}, {}
+    for _, name in ipairs({"RightClickMenu", "AchievementGuides", "TransmogSets"}) do
+        was[name] = features.GetSwitch(name)
+        features.SetSwitch(name, true)
+    end
+    local ok, problem = pcall(function() -- so the switches go back even when a row errors
+        for _, row in ipairs(rows) do
+            local got = "no row"
+            for _, item in ipairs(Model().Options()) do
+                local option = item.Option
+                if tostring(option.Id):find(row[2]) then
+                    features.SetSwitch("RightClickMenu", false)
+                    local off = option:IsDisabled() and "greyed" or "usable"
+                    features.SetSwitch("RightClickMenu", true)
+                    local on = row[3] and "any" or option:IsDisabled() and "greyed" or "usable"
+                    got = ("%s/%s %s"):format(off, on, tostring(option:GetDescription()):find(sentence, 1, true) and "said" or "not said")
+                end
+            end
+            tinsert(parts, row[1] .. "=" .. got)
+        end
+    end)
+    for name, value in next, was do features.SetSwitch(name, value) end
+    return ok and table.concat(parts, " ") or error(problem, 0)
 end
 
 -- What Overview shows under each group's header (docs/work/2026-11-02-overview-cards): the links or cards, the rows the
@@ -408,11 +450,18 @@ options.Scenarios = {
         -- are a place in the saved tab list count as "tab list", since their number follows each file's list (62fa43dd and
         -- 9bdec15c before; docs/work/2026-12-09-tabs-every-profile, where Krowi's Mists file differed from a new install).
         -- Transmog Sets' switch, and Open Collections Journal moved under it (410 / 0e38d22b and 312 / 4e6020ca before;
-        -- docs/work/2026-12-25-transmog-feature)
-        Recorded = "options=412 hash=4abea9db",
-        Target = "options=412 hash=4abea9db",
-        RecordedClassic = "options=314 hash=75618cfa",
-        TargetClassic = "options=314 hash=75618cfa"},
+        -- docs/work/2026-12-25-transmog-feature). Pet Battle Links' switch (411 / 9fdca2b2 and 313 / 2c423d31 before;
+        -- docs/work/2026-12-25-pet-battle-links). Achievement guides' switch, its seven rows moved under it from
+        -- Achievements (412 / 514c219a and 314 / ee209b79 before; docs/work/2026-12-25-guides-feature). Show world map icon
+        -- became the world map button's switch, and its second row moved with it (413 / 0a7d7e39 and 315 / 3d4b0121 before;
+        -- docs/work/2026-12-25-world-map-button-feature). The achievement calendar's switch, its rows moved under it from
+        -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature). Track
+        -- achievement browsing history became the browsing history's switch (414 / 18c2ac6d and 316 / 97696795 before;
+        -- docs/work/2026-12-25-browsing-history-feature)
+        Recorded = "options=415 hash=bc8584c0",
+        Target = "options=415 hash=bc8584c0",
+        RecordedClassic = "options=317 hash=8408d708",
+        TargetClassic = "options=317 hash=8408d708"},
     {Name = "defaults-restore-acedb",
         Observe = function()
             local model = Model()
@@ -593,10 +642,9 @@ options.Scenarios = {
         -- then each button named as its row had been ("[Reset window position]")
         -- then (Krowi, the same day) one "Reset position" for all three: the check box's name says which window; the Data
         -- Manager's pair went with its window (docs/work/2026-12-05-data-manager)
-        Recorded = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]",
-        Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"
-            .. " CalendarRememberLastPosition+CalendarResetPosition[Reset position]"},
+        -- the calendar's pair is in its feature's section since docs/work/2026-12-25-calendar-feature
+        Recorded = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]",
+        Target = "SwitchMovable AchievementWindowRememberLastPosition+AchievementWindowResetPosition[Reset position]"},
     -- Krowi (2026-11-02): the threshold's slider after the Force two columns check box, as the game's Mouse Sensitivity
     {Name = "objectives-rows",
         Observe = function() return RowsUnder("achievements", addon.L["Objectives"]) end,
@@ -614,10 +662,10 @@ options.Scenarios = {
     {Name = "overview-cards",
         Observe = OverviewLine,
         -- the Data Manager's section (docs/work/2026-12-05-data-manager) adds a card with an icon
-        Recorded = "links=0 cards=25 rows=10 pictures=15 icons=10 lines=25", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
-        RecordedClassic = "links=0 cards=25 rows=10 pictures=14 icons=11 lines=25",
-        Target = "links=0 cards=25 rows=10 pictures=15 icons=10 lines=25",
-        TargetClassic = "links=0 cards=25 rows=10 pictures=14 icons=11 lines=25"},
+        Recorded = "links=0 cards=27 rows=10 pictures=15 icons=12 lines=27", -- "links=22 cards=0 rows=0 pictures=0 icons=0 lines=0" before the cards
+        RecordedClassic = "links=0 cards=27 rows=10 pictures=14 icons=13 lines=27",
+        Target = "links=0 cards=27 rows=10 pictures=15 icons=12 lines=27",
+        TargetClassic = "links=0 cards=27 rows=10 pictures=14 icons=13 lines=27"},
     -- The features that switch off (docs/work/2026-11-08-feature-split-poc): each feature's section opens with its switch,
     -- and while the switch is off every other row of the section is greyed out and the switch is not. The switch is set
     -- in the profile directly, without its setter, and put back
@@ -625,8 +673,12 @@ options.Scenarios = {
     -- Pop Out, docs/work/2026-11-09-pop-out)
     {Name = "feature-sections",
         Observe = FeatureSectionsLine,
-        Recorded = "sections=6 switch-first=6 greyed-when-off=5",
-        Target = "sections=6 switch-first=6 greyed-when-off=5"},
+        Recorded = "sections=11 switch-first=11 greyed-when-off=8",
+        Target = "sections=11 switch-first=11 greyed-when-off=8"},
+    {Name = "follows-the-menu",
+        Observe = FollowsTheMenuLine,
+        Recorded = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said",
+        Target = "guides=greyed/usable said transmog=greyed/usable said iat=greyed/any said"},
     -- Clear all and Include all ask before they wipe the Watch List or the exclusions, with the question D1 chose
     -- (docs/work/2026-12-05-ask-before-wiping). "clear-all=none/none include-all=none asking=delete,delete" before: only
     -- the two Delete a Profile rows asked, which are the library's since
@@ -890,7 +942,7 @@ end
 -- onto the page's title first when it rests on an option row (a hover asked of the marker). A step whose state the step
 -- before should have left is not there SKIPs and says why. A click that did not land can leave a Blizzard window open:
 -- the run says so and leaves it to the player. Whether the button is laid is read through the map route's test seam,
--- help.maps.SecureLaid() (Options/Window/Help/ShowMe.lua); "unknown" while it has none.
+-- help.maps.SecureLaid() (Features/WorldMapButton/ShowMe.lua); "unknown" while it has none.
 
 -- What the mouse is on, by the frame's debug name
 local function MouseFocusName()
@@ -904,10 +956,11 @@ local function MouseFocusName()
 end
 
 -- The map route's see-through button through its seam: "laid", "not laid", or "unknown (why)"
+local noSeam = "unknown (no help.maps.SecureLaid seam)" -- as with the world map button off
 local function SecureLaid()
     local maps = addon.Options.Window.Help and addon.Options.Window.Help.maps
     if not (maps and type(maps.SecureLaid) == "function") then
-        return "unknown (no help.maps.SecureLaid seam)"
+        return noSeam
     end
     local ok, laid = pcall(maps.SecureLaid)
     if not ok then
@@ -1134,7 +1187,9 @@ local function SettingsSteps(tab)
                 local laid = SecureLaid()
                 -- The route's own answer (the seam ships with the fix): "not laid" exactly, an unknown is no pass. Show me also
                 -- hides when the minimap's map button is hidden, so settings-showme-back proves the same route lays it again.
-                Add(section == "maps" and not shown and note and laid == "not laid" and "PASS" or "FAIL",
+                -- With the world map button off the page has neither Show me nor its note
+                local isOn = addon.Features.IsStarted("WorldMapButton")
+                Add(section == "maps" and not shown and note == isOn and laid == (isOn and "not laid" or noSeam) and "PASS" or "FAIL",
                     ("on %s over Blizzard's Settings window: %s"):format(tostring(section), Line(shown, note)))
             end
         },
@@ -1238,7 +1293,8 @@ local function SettingsSteps(tab)
                     return
                 end
                 local laid = SecureLaid()
-                Add(section == "maps" and shown and laid == "laid" and "PASS" or "FAIL", ("on %s with Settings and the game menu closed%s: %s"):format(
+                local isOn = addon.Features.IsStarted("WorldMapButton")
+                Add(section == "maps" and shown == isOn and laid == (isOn and "laid" or noSeam) and "PASS" or "FAIL", ("on %s with Settings and the game menu closed%s: %s"):format(
                     tostring(section), live.Reopened and " (opened again by the test)" or "", Line(shown, note)))
             end
         },

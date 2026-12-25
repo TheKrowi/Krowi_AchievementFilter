@@ -7,36 +7,66 @@ local feature = addon.TransmogSets
 local tooltip = {}
 feature.Tooltip = tooltip
 
-local co
-local transmogCriteriaHelper -- made in Create, with the feature's Start
+-- The running lookup of the sets' items: Co, its coroutine; and while it waits for item data the tooltip it is for: Owner,
+-- Achievement and Line, the number of its "Collecting data" line
+local lookup
+local itemDataFrame -- made in Create, with the feature's Start
 
--- coroutine.resume returns an error instead of raising it, so the section hands it to the game's error handler itself,
--- with the coroutine's stack, and stops waiting for item data (docs/work/2026-12-06-error-isolation)
-local function ResumeCriteria()
-    local ok, err = coroutine.resume(co)
-    if ok then
+local function StopLookup()
+    lookup = nil
+    itemDataFrame:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+end
+
+-- Runs the lookup on: true with its results once it is done, nothing while it waits for item data. coroutine.resume
+-- returns an error instead of raising it, so an error is handed to the game's error handler here, with the coroutine's
+-- stack, and the lookup stops (docs/work/2026-12-06-error-isolation)
+local function ResumeLookup(...)
+    local co = lookup.Co
+    local ok, result, invTypes = coroutine.resume(co, ...)
+    if ok and coroutine.status(co) ~= "dead" then
         return
     end
-    local failed = co
-    co = nil
-    transmogCriteriaHelper:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
-    CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(failed)))
+    StopLookup()
+    if not ok then
+        CallErrorHandler(tostring(result) .. "\n" .. tostring(debugstack(co)))
+        return
+    end
+    return true, result, invTypes
+end
+
+-- Whether the tooltip still shows the "Collecting data" line of the waiting lookup: it may be hidden, another frame's, or
+-- the same frame's with other lines by now
+local function IsStillWaitedFor()
+    if not Krowi_Tooltip:IsShown() or Krowi_Tooltip:GetOwner() ~= lookup.Owner or Krowi_Tooltip:NumLines() < lookup.Line then
+        return false
+    end
+    return _G["Krowi_TooltipTextLeft" .. lookup.Line]:GetText() == addon.L["Collecting data"]
+end
+
+-- Once the last item is there the whole tooltip is built again, so the lines stand in their place among the other sections
+-- (docs/work/2026-12-25-transmog-tooltip-place)
+local function OnItemData()
+    if not lookup then
+        return
+    end
+    if not IsStillWaitedFor() then
+        StopLookup()
+        return
+    end
+    local owner, achievement = lookup.Owner, lookup.Achievement
+    if ResumeLookup() then
+        addon.Gui.AchievementTooltip:ShowTooltip(owner, achievement)
+    end
 end
 
 function tooltip.Create()
-    transmogCriteriaHelper = CreateFrame("Frame")
-    transmogCriteriaHelper:SetScript("OnEvent", function(_, event)
-        if event == "GET_ITEM_INFO_RECEIVED" and co ~= nil then
-            ResumeCriteria()
-        end
-    end)
+    itemDataFrame = CreateFrame("Frame")
+    itemDataFrame:SetScript("OnEvent", OnItemData)
 end
 
 function tooltip.Handles(achievement)
     return achievement.TransmogSetIds ~= nil
 end
-
-local transmogSetIds
 
 -- What a slot line calls a set: its description ("Mythic"), or its name when the game gives it none; the id for a set the
 -- game does not know
@@ -50,7 +80,7 @@ local function GetSetText(setInfo, transmogSetId)
     return setInfo.name
 end
 
-local function AnalyzeTransmogSets()
+local function AnalyzeTransmogSets(transmogSetIds)
     local invTypes = {}
     local numCollectedPerSet = {}
 
@@ -91,16 +121,7 @@ local function AnalyzeTransmogSets()
     return numCollectedPerSet, invTypes
 end
 
-local function AchievementHasChanged(prevAchievementId)
-    local owner = Krowi_Tooltip:GetOwner()
-    if not owner or not owner.Achievement or prevAchievementId ~= owner.Achievement.Id then -- Owner gone, changed, or non-KAF frame: stop the current lookup
-        transmogCriteriaHelper:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
-        co = nil
-        return true
-    end
-end
-
-local function AddMissingItems(invTypes)
+local function AddMissingItems(transmogSetIds, invTypes)
     for i = 1, #transmogSetIds, 1 do
         for j, _ in next, invTypes do
             if invTypes[j].Items[i] == nil then
@@ -121,42 +142,6 @@ local function ConvertInvTypeHashSetToSortedList(invTypes)
     end
     sort(list, function(a, b) return a.InvType < b.InvType; end)
     return list
-end
-
-local function GetTooltipText()
-    local r, g, b
-    local linesLeft, linesRight = {}, {}
-    for i = 1, Krowi_Tooltip:NumLines() do
-        r, g, b = _G["Krowi_TooltipTextLeft" .. i]:GetTextColor()
-        tinsert(linesLeft, {
-            Text = _G["Krowi_TooltipTextLeft" .. i]:GetText() or "",
-            R = r,
-            G = g,
-            B = b
-        })
-        r, g, b = _G["Krowi_TooltipTextRight" .. i]:GetTextColor()
-        tinsert(linesRight, {
-            Text = _G["Krowi_TooltipTextRight" .. i]:GetText() or "",
-            R = r,
-            G = g,
-            B = b
-        })
-    end
-    return linesLeft, linesRight
-end
-
-local function CopyPrevTooltipLines(originalOwner)
-    local linesLeft, linesRight = GetTooltipText()
-    Krowi_Tooltip:SetOwner(originalOwner, "ANCHOR_BOTTOMRIGHT", 0, originalOwner:GetHeight())
-    local lineLeft, lineRight
-    for i = 1, #linesLeft - 1, 1 do
-        lineLeft, lineRight = linesLeft[i], linesRight[i]
-        if lineRight == "" then
-            Krowi_Tooltip:AddLine(lineLeft.Text, lineLeft.R, lineLeft.G, lineLeft.B)
-        else
-            Krowi_Tooltip:AddDoubleLine(lineLeft.Text, lineRight.Text, lineLeft.R, lineLeft.G, lineLeft.B, lineRight.R, lineRight.G, lineRight.B)
-        end
-    end
 end
 
 local function GetMostCollectedSet(numCollectedPerSet)
@@ -201,49 +186,21 @@ local function AddCriteriaLine(numCollectedPerSet, invTypes)
     end
 end
 
-local function AddCriteria()
-    local originalOwner = Krowi_Tooltip:GetOwner()
-    Krowi_Tooltip:AddLine(addon.L["Collecting data"])
-    transmogCriteriaHelper:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-
-    local achievementId
-    local owner = Krowi_Tooltip:GetOwner()
-    if owner and owner.Achievement then -- a non-KAF owner stops the lookup below (AchievementHasChanged)
-        achievementId = owner.Achievement.Id
-    end
-
-    local numCollectedPerSet, invTypes = AnalyzeTransmogSets()
-
-    -- AnalyzeTransmogSets might take a while so check if we're still viewing the same achievement
-    if AchievementHasChanged(achievementId) then
-        return
-    end
-
-    AddMissingItems(invTypes)
-
-    invTypes = ConvertInvTypeHashSetToSortedList(invTypes)
-
-    CopyPrevTooltipLines(originalOwner)
-
-    AddCriteriaLine(numCollectedPerSet, invTypes)
-
-    Krowi_Tooltip:Show()
-
-    transmogCriteriaHelper:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
-    co = nil
-end
-
-local function AddTransmogCriteriaAsync()
-    co = coroutine.create(AddCriteria)
-    ResumeCriteria()
-end
-
 function tooltip.AddLines(achievement)
-    transmogSetIds = feature.GetUsableSets(achievement.TransmogSetIds)
-    if #transmogSetIds > 0 then
-        AddTransmogCriteriaAsync()
+    local transmogSetIds = feature.GetUsableSets(achievement.TransmogSetIds)
+    if #transmogSetIds == 0 then
+        Krowi_Tooltip:AddLine(string.format(addon.Util.Colors.Red, addon.L["This achievement can't be earned by this character."]))
+        Krowi_Tooltip:AddLine(string.format(addon.Util.Colors.Red, addon.L["This character's class has no transmog set that meet the requirements."]))
         return
     end
-    Krowi_Tooltip:AddLine(string.format(addon.Util.Colors.Red, addon.L["This achievement can't be earned by this character."]))
-    Krowi_Tooltip:AddLine(string.format(addon.Util.Colors.Red, addon.L["This character's class has no transmog set that meet the requirements."]))
+    lookup = {Co = coroutine.create(AnalyzeTransmogSets)}
+    local isDone, numCollectedPerSet, invTypes = ResumeLookup(transmogSetIds)
+    if isDone then
+        AddMissingItems(transmogSetIds, invTypes)
+        AddCriteriaLine(numCollectedPerSet, ConvertInvTypeHashSetToSortedList(invTypes))
+    elseif lookup then -- it waits for item data; after an error there is no lookup
+        Krowi_Tooltip:AddLine(addon.L["Collecting data"])
+        lookup.Owner, lookup.Achievement, lookup.Line = Krowi_Tooltip:GetOwner(), achievement, Krowi_Tooltip:NumLines()
+        itemDataFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    end
 end

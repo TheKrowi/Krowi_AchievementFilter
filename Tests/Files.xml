@@ -28,4 +28,5 @@
     <Script file="Timeline.lua" />
     <Script file="Merged.lua" />
     <Script file="CategoryHeaders.lua" />
+    <Script file="Window.lua" />
 </Ui>

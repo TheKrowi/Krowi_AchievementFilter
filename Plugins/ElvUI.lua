@@ -442,13 +442,6 @@ local function SkinHeader()
 
     KrowiAF_AchievementFrameHeaderButton:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder)
     KrowiAF_AchievementFrameHeaderButton:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder)
-
-    skins:HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton)
-    skins:HandleNextPrevButton(KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton)
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:ClearPoint("RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton:SetPoint("LEFT", KrowiAF_AchievementFrameFilterButton, "RIGHT")
-    KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton:SetPoint("LEFT", KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton, "RIGHT")
 end
 
 -- [[ Some Default Blizzard Stuff ]]
@@ -487,88 +480,14 @@ local function SkinTextFrame()
     end)
 end
 
--- [[ Calendar ]]
-local function SkinCalendarButton()
-    skins:HandleButton(KrowiAF_AchievementFrameCalendarButton)
-    KrowiAF_AchievementFrameCalendarButton:ClearAllPoints()
-    KrowiAF_AchievementFrameCalendarButton:Point("TOPRIGHT", KrowiAF_SearchBoxFrame, "TOPLEFT", -6, -3)
-    KrowiAF_AchievementFrameCalendarButton:Size(22, 22)
-    local fs = KrowiAF_AchievementFrameCalendarButton:CreateFontString(nil, nil, "GameFontHighlightSmall")
-    fs:SetPoint("CENTER", 0, 0)
-    KrowiAF_AchievementFrameCalendarButton:SetFontString(fs)
-    local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
-    KrowiAF_AchievementFrameCalendarButton:SetText(currentCalendarTime.monthDay)
-end
-
-local function SkinCalendarDayButton(button)
-    button.DarkFrame:SetAlpha(.5)
-
-    if doSkin.NoParchment then
-        button:DisableDrawLayer('BACKGROUND')
+-- The window's row of header buttons (Gui/HeaderButtons.lua) goes left from the search box; the features' parts dress
+-- the buttons
+local function PlaceHeaderButton(button, previous)
+    if previous then
+        button:Point("RIGHT", previous, "LEFT", -4, 0)
+    else
+        button:Point("TOPRIGHT", KrowiAF_SearchBoxFrame, "TOPLEFT", -6, -3)
     end
-
-    button:SetTemplate(nil, nil, nil, true)
-    button:SetBackdropColor(0,0,0,0)
-    button:SetHighlightTexture(engine.media.glossTex)
-    button:SetFrameLevel(button:GetFrameLevel() + 1)
-
-    local hl = button:GetHighlightTexture()
-    hl:SetVertexColor(1, 1, 1, 0.3)
-    hl:Point('TOPLEFT', -1, 1)
-    hl:Point('BOTTOMRIGHT')
-    hl.SetAlpha = engine.noop
-end
-
-local function SkinCalendarFrame()
-    KrowiAF_AchievementCalendarFrame:DisableDrawLayer("BORDER")
-    KrowiAF_AchievementCalendarFrame:CreateBackdrop("Transparent")
-
-    local closeButton = KrowiAF_AchievementCalendarFrame.CloseButton
-    skins:HandleCloseButton(closeButton)
-    closeButton:Point("TOPRIGHT", -4, -4)
-
-    for i = 1, 7 do
-        KrowiAF_AchievementCalendarFrame.WeekDayBackgrounds[i]:SetAlpha(0)
-    end
-
-    KrowiAF_AchievementCalendarFrame.MonthBackground:SetAlpha(0)
-    KrowiAF_AchievementCalendarFrame.YearBackground:SetAlpha(0)
-
-    skins:HandleNextPrevButton(KrowiAF_AchievementCalendarFrame.PrevMonthButton, nil, nil, true)
-    skins:HandleNextPrevButton(KrowiAF_AchievementCalendarFrame.NextMonthButton, nil, nil, true)
-
-    for i = 1, 42 do
-        SkinCalendarDayButton(KrowiAF_AchievementCalendarFrame.DayButtons[i])
-    end
-
-    local weekdaySelectedTexture = KrowiAF_AchievementCalendarFrame.WeekdaySelectedTexture
-    weekdaySelectedTexture:SetDesaturated(true)
-    weekdaySelectedTexture:SetVertexColor(1, 1, 1, 0.6)
-
-    local todayFrame = KrowiAF_AchievementCalendarFrame.TodayFrame
-    todayFrame.Texture:Hide()
-    todayFrame.Glow:Hide()
-
-    todayFrame:SetTemplate()
-    todayFrame:SetBackdropBorderColor(_G.NORMAL_FONT_COLOR:GetRGB())
-    todayFrame:SetBackdropColor(0, 0, 0, 0)
-    todayFrame:SetScript("OnUpdate", nil)
-
-    hooksecurefunc(KrowiAF_AchievementCalendarFrame, "SetToday", function()
-        todayFrame:SetAllPoints()
-    end)
-
-    KrowiAF_AchievementCalendarFrame.MonthAchievementsAndPoints:SetPoint("TOPRIGHT", -40, -13)
-end
-
-local function SkinCalendarSideFrame()
-    KrowiAF_AchievementCalendarFrame.SideFrame:StripTextures(true)
-    KrowiAF_AchievementCalendarFrame.SideFrame:SetTemplate('Transparent')
-    KrowiAF_AchievementCalendarFrame.SideFrame:Point('TOPLEFT', KrowiAF_AchievementCalendarFrame.SideFrame:GetParent(), 'TOPRIGHT', 3, -24)
-    KrowiAF_AchievementCalendarFrame.SideFrame.Header:StripTextures()
-    skins:HandleCloseButton(KrowiAF_AchievementCalendarFrame.SideFrame.CloseButton)
-
-    SkinAchievementsFrameLight(KrowiAF_AchievementCalendarFrame.SideFrame.AchievementsFrame)
 end
 
 -- [[ Skin everything above ]]
@@ -587,18 +506,14 @@ local function SkinAll()
         SkinHeader()
         ReskinBlizzard()
         SkinTextFrame()
-        SkinCalendarButton()
-    end
-    if doSkin.Calendar then
-        SkinCalendarFrame()
-        SkinCalendarSideFrame()
+        addon.Gui.HeaderButtons.SetPlace(PlaceHeaderButton)
     end
 end
 
 -- [[ The features' parts ]]
 -- A feature's skin is a part of its own (Plugins/ElvUI/<Feature>.lua, the feature's file for the feature-boundary lint
 -- rule): Install(context) runs at the end of Load, once ElvUI's skin choices are read, with context = {DoSkin, Engine,
--- Skins} (docs/work/2026-11-12-event-reminders)
+-- Skins, SkinAchievementsFrameLight} (docs/work/2026-11-12-event-reminders)
 local parts = {}
 
 function elv.AddPart(part)
@@ -653,19 +568,6 @@ function elv:InjectOptions()
     KrowiAF.UtilApi.InjectOptions:AddTable(pluginTable, "FixWorldMapButton", AddInfo("Fix World Map Button", function() return doSkin.SmallerWorldMap; end))
 end
 
--- The pop-up location options grey out by themselves while ElvUI places the game's alerts (Features/EventReminders/AlertSystem.lua)
-local function DisableOptions()
-    if doSkin.Achievements then
-        local appName = addon.Metadata.Prefix .. "_Layout"
-        KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetX").disabled = true
-        KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args.OffsetY").disabled = true
-        addon.InjectOptions:AddTable(KrowiAF_GetOptions.GetTable(appName, "args.Header.args.CalendarButton.args"), "ElvUIComment", {
-            order = KrowiAF.UtilApi.InjectOptions.AutoOrderPlusPlus(), type = "description", width = "full",
-            name = addon.L["Calendar Button Position Overwrite Desc"]:K_ReplaceVars(addon.L["ElvUI"])
-        })
-    end
-end
-
 function elv:Load()
     doSkin = {}
 
@@ -693,18 +595,10 @@ function elv:Load()
         SkinAll()
     end)
 
-    if addon.Util.IsWrathClassic then
-        local worldMapModule = engine:GetModule("WorldMap")
-        hooksecurefunc(worldMapModule, "SetSmallWorldMap", function()
-            addon.Gui.WorldMapButton:SetFrameStrata("TOOLTIP")
-        end)
-    end
 
     -- The features' parts before anything else that can error, so a skin never depends on it
-    local context = {DoSkin = doSkin, Engine = engine, Skins = skins}
+    local context = {DoSkin = doSkin, Engine = engine, Skins = skins, SkinAchievementsFrameLight = SkinAchievementsFrameLight}
     for _, part in ipairs(parts) do
         if part.Install then part.Install(context) end
     end
-
-    DisableOptions()
 end

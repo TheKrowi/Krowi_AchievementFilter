@@ -520,7 +520,6 @@ function gameEnv.Show(scenario)
     elseif scenario.Kind == "set-text" then -- the slot lines show whatever this character has done
         achievement = setmetatable({IsCompleted = false, TransmogSetIds = gameEnv.SetIds(scenario)}, {__index = achievement})
     end
-    anchor.Achievement = achievement -- the section checks the tooltip owner's achievement before it writes
     addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
     return true
 end
@@ -540,9 +539,6 @@ function gameEnv.Teardown()
     end
     savedGetItemInfo = nil
     Krowi_Tooltip:Hide()
-    if anchor then
-        anchor.Achievement = nil
-    end
     if categoryButton then
         categoryButton:Hide()
     end

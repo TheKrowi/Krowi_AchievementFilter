@@ -78,15 +78,13 @@ local function SkinSideButtons()
     end
 end
 
--- The event timeline's button (Timeline/Button.lua): GW2_UI moves the calendar button beside the close button as a
--- 32-pixel icon, so this one goes to its left, the same size, the icon trimmed as GW2_UI's icons are
+-- The event timeline's button (Timeline/Button.lua), the icon trimmed as GW2_UI's icons are; the skin places it with the
+-- header's other buttons (Plugins/GW2_UI/GW2_UI.lua, PlaceHeaderButton)
 local function SkinTimelineButton()
     local button = addon.EventReminders.Timeline.Button
     if not button or button.HasGw2UiSkin then
         return
     end
-    button:ClearAllPoints()
-    button:SetPoint("RIGHT", KrowiAF_AchievementFrameCalendarButton, "LEFT", -4, 0)
     button:SetSize(28, 28)
     button:GetNormalTexture():SetAlpha(0) -- the ring's art: GW2_UI's calendar icon has none
     button:GetPushedTexture():SetAlpha(0)

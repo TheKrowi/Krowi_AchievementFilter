@@ -45,7 +45,7 @@ The migration finished in September 2026 and every first-party category file is 
 
 Two measured facts set this up:
 
-- **Churn is safe.** Nothing persists a category id. [`BrowsingHistory.lua:5-13`](../../BrowsingHistory.lua#L5-L13) keeps its records in a session-local table and actively deletes the pre-100.4 saved entry, documenting the invariant. Re-checked across `Data/SavedData/`, every `KrowiAF_SavedData` write and every `Options.db.profile` read: no other code path stores a category id.
+- **Churn is safe.** Nothing persists a category id. [`Records.lua`](../../Features/BrowsingHistory/Records.lua) (the browsing history) keeps its records in a session-local table, documenting the invariant. Re-checked across `Data/SavedData/`, every `KrowiAF_SavedData` write and every `Options.db.profile` read: no other code path stores a category id.
 - **But a per-client node needs a handle.** A Classic-only or Forever-only category cannot be attached into a tree a Shared file builds — by `tinsert`, `NewInjection` or deferral — because no node inside it has an addressable id.
 
 So the requirement is addressability for *some* nodes, not stable ids for all ~1200. Hand-assigning a number to every node buys nothing that the migration needs and costs a second full rewrite; that is exactly the double-rewrite this phase exists to prevent.
@@ -59,7 +59,7 @@ KrowiAF.NewInjection("MoP.Zones"):Named(CT.Scenarios, { ... }):Register()
 
 - `:Key(name)` records `node.CategoryKey` (not `Key`, so the field does not shadow the method). `ParseCategoryV2` registers `addon.Data.CategoryKeys[name] = categoryId` and asserts the key is not already taken.
 - `KrowiAF.NewInjection(target)` accepts a number — today's behaviour, unchanged for V1 and for plugins — or a string key.
-- The numeric id remains auto-allocated, so [`BrowsingHistory.lua`](../../BrowsingHistory.lua)'s invariant is untouched and no saved variable changes. No `DataIntegrityManager` solution is needed.
+- The numeric id remains auto-allocated, so the browsing history's invariant ([`Records.lua`](../../Features/BrowsingHistory/Records.lua)) is untouched and no saved variable changes. No `DataIntegrityManager` solution is needed.
 
 **Why a string and not a hand-assigned number.** The numeric space is already shared by Blizzard's own category ids, the `nextCategoryId = 9000` auto range and `addon.Data.GetNextFreeCategoryId`. Assigning into it by hand needs a central registry nobody maintains, and a collision only surfaces as an `assert` at load. A string needs no registry, is self-documenting at the injection site, and cannot be mistaken for an achievement id in a positional V1 table.
 

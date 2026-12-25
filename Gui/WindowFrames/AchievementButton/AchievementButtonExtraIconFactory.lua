@@ -171,52 +171,6 @@ local function SetExtraIconWarband(self, achievement)
 	extraIcon.Text = addon.L["Warband Achievement"]
 end
 
-local function GuideOnEnter(icon)
-	if not addon.Settings.Get("guides.mouseoverShow") then
-		return
-	end
-	local frame = addon.Gui.Guide.Panel.Frame
-	if frame and frame:IsShown() and frame.Pinned then
-		return -- pinned here already, or pinned for another row; ignore hover
-	end
-	addon.Gui.Guide.Panel:ShowUnpinned(icon:GetParent(), addon.Data.Achievements[icon.AchievementId])
-end
-
-local function GuideOnLeave(icon)
-	if not addon.Settings.Get("guides.mouseoverShow") then
-		return
-	end
-	addon.Gui.Guide.Panel:HideIfUnpinned(icon:GetParent())
-end
-
-local function GuideOnClick(icon)
-	addon.Gui.Guide.Panel:TogglePin(icon:GetParent(), addon.Data.Achievements[icon.AchievementId])
-end
-
-local function SetExtraIconGuide(self, achievement)
-	if achievement.Guide == nil or not addon.Settings.Get("guides.icon") then
-		return
-	end
-
-	local extraIcon = factory.Get(self)
-	if not extraIcon then
-		return
-	end
-
-	extraIcon.Texture:SetAtlas("Waypoint-MapPin-Untracked")
-	if not addon.Util.IsModern then
-		extraIcon.Texture:SetAtlas("flightpath") -- Classic has no Waypoint-MapPin atlas; it has no guide data either
-	end
-	extraIcon.Lines = {
-		addon.L["Guide"],
-		addon.L["Guide Icon Click"]
-	}
-	extraIcon.AchievementId = achievement.Id
-	extraIcon.OnEnterCallback = GuideOnEnter
-	extraIcon.OnLeaveCallback = GuideOnLeave
-	extraIcon.OnClickCallback = GuideOnClick
-end
-
 function factory.SetExtraIcons(self, achievement)
     factory.ResetExtraIcons(self)
 	SetExtraIconWarband(self, achievement)
@@ -226,7 +180,6 @@ function factory.SetExtraIcons(self, achievement)
 	SetExtraIconAlwaysVisible(self, achievement)
 	SetExtraIconIsWatched(self, achievement)
 	SetExtraIconIsExcluded(self, achievement)
-	SetExtraIconGuide(self, achievement)
 	-- Then the features' icons, by their Order, each protected (Slots.lua, RowIcons)
 	addon.Slots.RowIcons.Set(self, achievement, factory.Get)
 end

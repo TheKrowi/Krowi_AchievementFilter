@@ -28,10 +28,6 @@ Declare("advanced.placeholdersFilter", { Type = "boolean", Default = false, Scop
 Declare("advanced.printMapInfo", { Type = "boolean", Default = false, Scope = "account" })
 Declare("advanced.taintDiagnostics", { Type = "boolean", Default = true, Scope = "account" })
 Declare("advanced.traceInfo", { Type = "boolean", Default = false, Scope = "account" })
-Declare("calendar.firstWeekDay", { Type = "number", Default = -1 })
-Declare("calendar.lockAchievementMonth", { Type = "boolean", Default = true })
-Declare("calendar.lockMonth", { Type = "boolean", Default = false })
-Declare("calendar.mouseWheelPanScalar", { Type = "number", Default = 1, Min = 1, Max = 50, Step = 1 })
 Declare("categories.excluded.show", { Type = "boolean", Default = true })
 Declare("categories.excluded.showSubCategories", { Type = "boolean", Default = false })
 Declare("categories.indentation", { Type = "number", Default = 10, Min = 1, Max = 50, Step = 1 })
@@ -45,12 +41,6 @@ Declare("categories.watchList.characterSpecific", { Type = "boolean", Default = 
 Declare("categories.watchList.ignoreFilters", { Type = "boolean", Default = true })
 Declare("categories.watchList.showSubCategories", { Type = "boolean", Default = false })
 Declare("filtering.resetFactionFilters", { Type = "boolean", Default = true })
-Declare("guides.actionStyle", { Type = "number", Default = enum.GuideActionStyle.Icons })
-Declare("guides.expandedRow", { Type = "boolean", Default = false }) -- off: it makes the selected row taller
-Declare("guides.icon", { Type = "boolean", Default = true }) -- the row icon and the side panel it opens
-Declare("guides.mouseoverShow", { Type = "boolean", Default = true }) -- hovering the row icon shows the panel; a click pins it
-Declare("guides.rightClickMenu", { Type = "boolean", Default = true })
-Declare("guides.tooltip", { Type = "boolean", Default = true })
 Declare("guides.waypointProvider", { Type = "number", Default = enum.GuideWaypointProvider.Both })
 Declare("keys.modifiers.pasteToChat", { Type = "number", Default = enum.Modifier.Shift })
 Declare("keys.modifiers.toggleExcluded", { Type = "number", Default = enum.Modifier.None })
@@ -98,22 +88,16 @@ Declare("unitTooltips.criteria.showIf.achievementWasNotEarnedByMe", { Type = "bo
 Declare("unitTooltips.criteria.showIf.criteriaIsCompleted", { Type = "boolean", Default = false })
 Declare("window.achievementFrameHeightOffset", { Type = "number", Default = 250, Min = -50, Max = 750, Step = 1 })
 Declare("window.achievementsFrameWidthOffset", { Type = "number", Default = 0, Min = 0, Max = 500, Step = 1 })
-Declare("window.calendarButton.offsetX", { Type = "number", Default = 0, Min = -50, Max = 50, Step = 1 })
-Declare("window.calendarButton.offsetY", { Type = "number", Default = 0, Min = -50, Max = 50, Step = 1 })
 Declare("window.categoriesFrameWidthOffset", { Type = "number", Default = 50, Min = -125, Max = 250, Step = 1 })
 Declare("window.centerHeader", { Type = "boolean", Default = true })
 Declare("window.microButtonTab", { Type = "number", Default = 1 }) -- KAF's Achievements tab once the tabs register (Api/TabDataApi.lua)
 Declare("window.movable", { Type = "boolean", Default = true })
 Declare("window.pointsFormat", { Type = "number", Default = enum.PointsFormat.CharacterAndAccount })
 Declare("window.rememberPosition.achievementWindow", { Type = "boolean", Default = false })
-Declare("window.rememberPosition.calendar", { Type = "boolean", Default = false })
 Declare("window.resetViewOnOpen", { Type = "boolean", Default = false })
 Declare("window.tabPriority.enabled", { Type = "boolean", Default = false })
 Declare("window.tabPriority.tab", { Type = "number", Default = 5 })
 Declare("window.toggleWindow", { Type = "boolean", Default = true })
-Declare("window.trackBrowsingHistory", { Type = "boolean", Default = true })
-Declare("worldMap.addAddonName", { Type = "boolean", Default = false })
-Declare("worldMap.showIcon", { Type = "boolean", Default = true })
 
 -- Maps: no default of their own; each entry's default is registered by what adds the entry, keyed as the old file keys it
 Declare("tabs.show", { Kind = "map", Depth = 2 }) -- [addon][tab]: Api/TabDataApi.lua
