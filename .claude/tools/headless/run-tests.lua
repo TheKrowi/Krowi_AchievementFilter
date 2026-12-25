@@ -41,7 +41,7 @@
 --         (Gui/WindowFrames/AchievementButton/TrackingSlots.lua: what the Track button does at the tracking cap), options
 --         (the options window's model over the real AceConfig tables, on the whole-addon load of options-env.lua), help
 --         (Options/Window/Help/: the explanations, pictures and Show me the window's help pane reads, on the same load;
---         and Options/Window/Help/ShowMe.lua's map route on a load of its own, against models of Blizzard's Settings
+--         and Features/WorldMapButton/ShowMe.lua, the maps page's route, on a load of its own, against models of Blizzard's Settings
 --         window, the game menu and the minimap's map button: whether it lays its see-through button while either window
 --         is open, docs/work/2026-11-07-settings-panel-taint),
 --         earned (Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua with Api/API.lua and
@@ -2378,7 +2378,7 @@ end
 
 -- The Maps help's map route (Features/WorldMapButton/ShowMe.lua, docs/work/2026-11-07-settings-panel-taint) on a whole-addon
 -- load of its own (options-env.lua's New), so the shared load stays as the other scenarios read it. Its models are
--- installed before ShowMe.lua runs again on that load, so whatever the file hooks at load finds them:
+-- installed before ShowMe.lua runs again on that load and wires its page, so whatever it hooks finds them:
 --   SettingsPanel and GameMenuFrame: Blizzard's Settings window and the game menu, shown and hidden only through
 --     SetWindows, which runs their OnShow and OnHide scripts and hooks as the game does (Settings hides before the menu
 --     shows, as closing Settings goes back to the menu); nothing else of them is modelled

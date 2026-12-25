@@ -32,8 +32,8 @@ local features = addon.Tests.Features
 -- RowIcon: it draws an icon on the achievement rows (Slots.lua, RowIcons), at this Order; RowBlock: it shows a block under
 -- the selected row's objectives (Slots.lua, RowBlocks); TooltipSection: it adds a section to the achievement tooltip
 -- (Slots.lua, TooltipSections), at this Order; Classic: {[check] = {on = value}}, what a check gives on Classic instead
--- NoSlots: it adds no entry to a core slot; Follows: a frame it made and the frame's method that every change of its
--- switch calls at once, without a reload; none while it was never made
+-- NoSlots: it adds no entry to a core slot; Follows: a frame it made, the frame's method that every change of its switch
+-- calls at once, without a reload, and that method's code (the headless frames have no mixin); none while it was never made
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls
 features.Known = {
@@ -100,7 +100,7 @@ features.Known = {
     -- shows a made button at once
     {Name = "WorldMapButton", Switch = "worldMap.showIcon", Help = "maps", NoSlots = true,
         Made = function() return addon.WorldMapButton.Button ~= nil end,
-        Follows = function() return addon.WorldMapButton.Button, "Refresh" end}
+        Follows = function() return addon.WorldMapButton.Button, "Refresh", KrowiAF_WorldMapButtonMixin.Refresh end}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
@@ -113,7 +113,7 @@ features.Scenarios = {
     {Check = "data", When = "Data", Recorded = {off = "none", on = "data"}, Target = {off = "none", on = "data"}},
     {Check = "slots", When = "Switch", Unless = "NoSlots", Recorded = {off = "owns none", on = "owns entries"}, Target = {off = "owns none", on = "owns entries"}},
     -- its switch turned over and back in the session (Known, Follows)
-    {Check = "followswitch", When = "Follows", Recorded = {off = "nothing made", on = "follows twice"}, Target = {off = "nothing made", on = "follows twice"}},
+    {Check = "followswitch", When = "Follows", Recorded = {off = "nothing made", on = "hidden, shown"}, Target = {off = "nothing made", on = "hidden, shown"}},
     -- its help page in the options window: Show me while started; while off no Show me and the off line on top
     {Check = "help", When = "Switch", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
     -- the core opens the achievement menu through the slot only while its host is started
@@ -506,11 +506,21 @@ function observe.tab(feature)
 end
 
 function observe.followswitch(feature)
-    local frame, method = feature.Follows()
-    local calls, original = 0, nil
+    local frame, method, run = feature.Follows()
+    local shown, original = {}, nil
     if frame then
         original = frame[method]
-        frame[method] = function() calls = calls + 1 end
+        -- the method itself, with what it does to the frame noted on the way (the headless frames keep no shown state);
+        -- without a map open it stops once it has shown the button
+        frame[method] = function(self)
+            local ownShow, ownHide = rawget(self, "Show"), rawget(self, "Hide")
+            local show, hide, did = self.Show, self.Hide, "neither"
+            self.Show = function(...) did = "shown" return show(...) end
+            self.Hide = function(...) did = "hidden" return hide(...) end
+            pcall(run, self)
+            self.Show, self.Hide = ownShow, ownHide
+            shown[#shown + 1] = did
+        end
     end
     local was = addon.Features.GetSwitch(feature.Name)
     local ok, problem = pcall(function()
@@ -527,7 +537,7 @@ function observe.followswitch(feature)
     if not feature.Follows() then
         return "nothing made"
     end
-    return calls == 2 and "follows twice" or "follows " .. calls
+    return table.concat(shown, ", ")
 end
 
 function observe.slots(feature)

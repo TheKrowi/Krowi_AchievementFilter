@@ -20,7 +20,10 @@ Brief: [brief.md](brief.md). Status: draft
 - **The see-through button over Show me stays over Blizzard's Settings:** `help` `map-showme-under-settings`, and the `options` suite's live clicks in the game, which now also expect no Show me while the feature is off.
 
 ## Proof
-- Pending.
+- Headless, Retail and Classic: `features`, `help`, `options`, `settings`, `worldmap`, `loader`, `popups`, `progress`, `isolation` pass; the whole-tree lint has only `main`'s own error (the unused text Report Achievement).
+- Taint review: nothing new. Code review: no bug a player would notice; its findings below.
+- Suites, decided: the ones `Get-AffectedSuites.ps1` prints, because the renamed files and the load order reach nothing else; the ElvUI part only by reading, because no Wrath client is installed.
+- In game: pending, with the two features that follow.
 
 ## Follow-ups
 None.
@@ -29,3 +32,6 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| The switch's live scenario counted calls and never saw the button hide or show | `Tests/Features.lua`, `followswitch` | A scenario of a visible effect looks at the frame, not at the call that should cause it: `Tests/Features.lua` |
+| `docs/zone-decisions.md` and a header comment named the old files | both | Search the old file names in `docs/` too when files move: `docs/zone-decisions.md` |
+| The brief named a suite that does not exist | the brief | Take a suite's name from the runner: `.claude/tools/headless/run-tests.lua` |
