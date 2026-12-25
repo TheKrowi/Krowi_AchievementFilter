@@ -1,6 +1,6 @@
 # Brief: The browsing history as a feature that switches off
 Asked by Krowi. Source: the feature split, after docs/work/2026-12-25-calendar-feature; the last of its last three pieces.
-Status: signed (agent, 2026-12-25)
+Status: done, signed (agent, 2026-12-25)
 
 ## What you want and why
 The browsing history is the back and forward arrows on the achievement window and the list of achievements selected this session. Its code is spread over the core: a file at the root, a folder under `Gui/`, a call in the achievement list, a special case where the tabs are made, two key bindings that click the arrows by name, and lines in the three skins. Wanted: the browsing history as its own feature with one switch, on by default, built the same way as the features before it. Off at login or reload means the arrows are not made and nothing is recorded that session. Settings and key bindings keep their values.
