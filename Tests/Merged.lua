@@ -712,6 +712,15 @@ local function CheckRow(row, style, name)
     end
     if isOnRow then
         local touched = TouchedParts(row)
+        -- and beside a tracking check, drawn on an achievement the player does not track
+        local isTracked = row.Check:IsShown()
+        row.Check:Show()
+        addon.Gui.AchievementsFrameHeader.LayoutRowName(row)
+        if label:GetAlpha() > 0 and tContains(TouchedParts(row), "Check") then
+            tinsert(touched, "Check")
+        end
+        row.Check:SetShown(isTracked)
+        addon.Gui.AchievementsFrameHeader.LayoutRowName(row)
         if label:GetText() ~= name then
             return "other name on the row"
         elseif label:GetAlpha() == 0 then

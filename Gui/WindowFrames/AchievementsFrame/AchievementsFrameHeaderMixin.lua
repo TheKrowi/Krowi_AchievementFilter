@@ -5,6 +5,7 @@ local achievementsFrameHeader = addon.Gui.AchievementsFrameHeader
 local styles, alignments = addon.Enum.CategoryHeaderStyle, addon.Enum.CategoryHeaderAlignment
 local gold, white = {NORMAL_FONT_COLOR:GetRGB()}, {HIGHLIGHT_FONT_COLOR:GetRGB()}
 local quiet, onLight = {0.56, 0.5, 0.42}, {0.22, 0.13, 0.05}
+local onRow = {0.87, 0.82, 0.7} -- on the blue, grey and tan of a row's title line, where quiet is lost
 -- Height: the header's row in the list, none when the look has no header. Y: the name against the row's middle
 local looks = {
     -- the header of Blizzard's Statistics tab
@@ -52,6 +53,7 @@ function achievementsFrameHeader.IsShownAfter(numElements)
     local look = GetLook()
     return look.Height ~= nil and not (look.NoText and numElements == 0)
 end
+
 -- The merged category each achievement of the shown list came from
 local namesByAchievement = {}
 function achievementsFrameHeader.ClearNames()
@@ -76,7 +78,7 @@ end
 -- Where the title's line ends for a name on it: at the first of the row's parts on that line, or at the row's edge
 local function GetLineEnd(row)
     local title, lineEnd = row.Header, row:GetRight()
-    for _, part in next, {row.DateCompleted, row.Shield, row.FactionIcon} do
+    for _, part in next, {row.DateCompleted, row.Shield, row.FactionIcon, row.Check} do
         local left = part:IsShown() and part:GetLeft()
         if left and left > title:GetLeft() and left < lineEnd and part:GetTop() > title:GetBottom() and part:GetBottom() < title:GetTop() then
             lineEnd = left
@@ -86,9 +88,10 @@ local function GetLineEnd(row)
 end
 
 -- The name on the title's line: between the plus sign and a centred title, or after a title that starts on the left. Read
--- from the title and not from the option, which rows follow after a reload only and a skin can overrule (GW2_UI)
+-- from the title and not from the option, which rows follow after a reload only and a skin can overrule (GW2_UI). Again when
+-- the row's tracking check comes or goes, which stands where the title's box ends
 local rowGap, shortestName = 10, 24
-local function LayoutRowName(row)
+function achievementsFrameHeader.LayoutRowName(row)
     local label, title = row.MergedCategoryName, row.Header
     if not (label and label:IsShown() and title:GetLeft() and row.PlusMinus:GetRight()) then
         return
@@ -98,7 +101,7 @@ local function LayoutRowName(row)
     local space
     if title:GetJustifyH() == "LEFT" then
         local lineEnd = GetLineEnd(row) - rowGap
-        space = lineEnd - titleLeft - titleWidth - rowGap - 20 -- the tracking check beside the title
+        space = lineEnd - titleLeft - titleWidth - rowGap
         label:SetPoint("RIGHT", title, "LEFT", lineEnd - titleLeft, 0)
         label:SetJustifyH("RIGHT")
     else
@@ -110,6 +113,7 @@ local function LayoutRowName(row)
     label:SetWidth(max(1, min(ceil(label:GetUnboundedStringWidth()) + 1, space)))
     label:SetAlpha(space < shortestName and 0 or 1)
 end
+
 function achievementsFrameHeader.UpdateRow(row)
     local name = GetLook().OnRow and row.MergedCategory or nil
     local label = row.MergedCategoryName
@@ -122,13 +126,13 @@ function achievementsFrameHeader.UpdateRow(row)
     if not label then
         label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         label:SetWordWrap(false)
-        label:SetTextColor(unpack(quiet))
+        label:SetTextColor(unpack(onRow))
         row.MergedCategoryName = label
-        row:HookScript("OnSizeChanged", LayoutRowName)
+        row:HookScript("OnSizeChanged", achievementsFrameHeader.LayoutRowName)
     end
     label:SetText(name)
     label:Show()
-    LayoutRowName(row)
+    achievementsFrameHeader.LayoutRowName(row)
 end
 
 local function GetAlignment()

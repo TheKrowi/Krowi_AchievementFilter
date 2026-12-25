@@ -35,4 +35,6 @@ None yet.
 | EllesmereUI: the name was measured before the skin changed its font | the skin lays the header out again | A width set by hand belongs after the last font change |
 | `look-*` passed with every name on the rows left out | both steps look at the name's alpha | IsShown is true for a text with alpha 0 |
 | An interrupted run (a reload in the middle) leaves the test's style in the player's settings | not fixed: the suite's merge setting has the same limit, and a run is not interrupted by itself | none |
+| In game: On the achievement, compact rows, titles on the left: the name lay over the tracking check, which stands at the end of the title's box beside the date | the check is one of the parts a name ends at, and tracking lays the name out again; `look-on-achievement` draws the check itself | A part only some rows show is drawn by the test, not left to what the player tracks |
+| In game: On the achievement: the dim name was hard to read on the blue and tan of a title line | a lighter color on the row | none |
 | On the achievement, normal rows, titles on the left: the name hung on the date's line under the title | the same | Look at both row sizes: every earlier picture was in compact rows |

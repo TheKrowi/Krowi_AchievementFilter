@@ -33,7 +33,7 @@ The headers that Merge Small Categories puts in the achievement list (docs/work/
 - Decided by the session: the tooltip names the category only in Space only, On the achievement and Tooltip only, in the tooltip a row already shows.
 - Decided by the session: both options stay enabled while Merge Small Categories is off, as its threshold does. A greyed alignment still shows the saved choice, and its description names the three styles it works for.
 - Decided by the session: the choices stand in the order of the table. On the left or right the name keeps a small distance from the edge.
-- Decided by the session: a change redraws the list as the other options for its look do, selection and scroll place included; a profile switch or reset counts as a change.
+- Decided by the session: a change redraws the list as the other options for its look do: the selected achievement stays selected and in view, and without one the list starts at its top; a profile switch or reset counts as a change.
 - Decided by the session: the skins are looked at on Retail; Mists runs the same tests without a skin.
 
 Brief check: 2026-12-25, Sonnet, 47 cases, 2 conflicts, 13 gaps: all settled in the decisions above.
