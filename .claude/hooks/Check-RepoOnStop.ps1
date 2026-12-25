@@ -55,6 +55,10 @@ try {
     $found = $false
     if ($payload -and $payload.cwd) {
         $top = git -C $payload.cwd rev-parse --show-toplevel 2>$null
+        # From inside a submodule (Libs/...) up to the checkout that embeds it
+        while ($LASTEXITCODE -eq 0 -and $top -and -not (Test-Path (Join-Path $top '.claude\tools\Check-Repo.ps1'))) {
+            $top = git -C $top rev-parse --show-superproject-working-tree 2>$null
+        }
         if ($LASTEXITCODE -eq 0 -and $top -and (Test-Path (Join-Path $top '.claude\tools\Check-Repo.ps1'))) { $root = $top.Trim() -replace '/', '\'; $found = $true }
     }
     # Started in the folder above and now outside this repo: the main checkout's state is not this session's to fix

@@ -26,6 +26,7 @@ The exact command from `settings.json`, run with Git Bash on a scratch repo with
 | the folder above | that folder, or another repo | exit 64 | exit 0, nothing linted |
 | the main checkout | another repo | as after | exit 2, linted the main checkout |
 | another repo | that repo | exit 64 | exit 64 |
+| the folder above | a submodule of the worktree | exit 64 | exit 2, linted the worktree |
 | the folder above, `stop_hook_active` | the main checkout | exit 64 | exit 0 |
 
 ## Follow-ups
@@ -35,4 +36,5 @@ The exact command from `settings.json`, run with Git Bash on a scratch repo with
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Second pass: a shell inside one of the repo's `Libs/` submodules counted as outside the repo, so nothing was linted | the hook climbs to the checkout that embeds the submodule; now also for sessions started in the repo | none: one place |
 | A session started in the folder above whose shell had left the repo was sent back over the main checkout's changes, which are not its own | `Check-RepoOnStop.ps1` skips it | none: only this hook has a fallback checkout |
