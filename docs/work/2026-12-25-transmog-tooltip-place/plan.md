@@ -25,3 +25,9 @@ None.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Brief check run after the build instead of before | the brief's text | none: the skill has the order |
+| Taint review: no findings | - | none: nothing to learn from |
+| Code review: no scenario holds the owner check and the text check of `IsStillWaitedFor` | `transmog-late-items-moved-on` leaves enough lines for each to decide | `.claude/tools/headless/run-tests.lua` |
+| Code review: S-032 still Open | `docs/rebuild-suggestions.md` | none: listed in this plan and missed |
+| Code review: the small buttons have headless evidence only | the game test | none: one check |
+| Code review: a comment on the owner's achievement no longer true | `Tests/Tooltip.lua`, with the field it explained | none: corrected in place |

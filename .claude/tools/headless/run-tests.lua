@@ -3426,8 +3426,8 @@ local isolationScenarios = {
         Target = "Objectives progress,Collecting data,Later > Objectives progress,Collecting data,Later registered=yes > Objectives progress,Head,Chest,Later registered=no"},
     -- the items come when the tooltip has moved on: hidden, another frame's, the same row with an achievement without sets
     -- or with other text. It stays as it is and the lookup stops
-    {Name = "transmog-late-items-moved-on", Recorded = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other registered=no / same row: Later registered=no / other text: Other registered=no",
-        Target = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other registered=no / same row: Later registered=no / other text: Other registered=no"},
+    {Name = "transmog-late-items-moved-on", Recorded = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other,Collecting data,Other registered=no / same row: Later registered=no / other text: Other,Other,Other registered=no",
+        Target = "hidden: Objectives progress,Collecting data,Later registered=no / other frame: Other,Collecting data,Other registered=no / same row: Later registered=no / other text: Other,Other,Other registered=no"},
     -- an entry that raises when asked leaves the criteria, one that raises while adding leaves the header; both reported
     {Name = "objectives-slot-error", Recorded = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1",
         Target = "asked: Objectives progress,criteria handler=1 / lines: Objectives progress handler=1"},
@@ -3728,10 +3728,13 @@ suites.isolation = function(c)
                 LateTransmog({ 2 }, false, function(tooltip) tooltip:Hide() end),
                 LateTransmog({ 2 }, false, function(tooltip)
                     tooltip:SetOwner({ GetHeight = function() return 0 end })
-                    tooltip:AddLine("Other")
+                    for _, text in ipairs({ "Other", "Collecting data", "Other" }) do tooltip:AddLine(text) end
                 end),
                 LateTransmog({ 2 }, false, function(_, _, show) show({ Id = 2 }) end),
-                LateTransmog({ 2 }, false, function(tooltip) tooltip:SetText("Other") end))
+                LateTransmog({ 2 }, false, function(tooltip)
+                    tooltip:SetText("Other")
+                    for _ = 1, 2 do tooltip:AddLine("Other") end
+                end))
         end,
         ["transmog-unknown-set"] = function() return Transmog() end,
         ["transmog-error"] = function() return Transmog(function() error("forced failure in the set lookup") end) end,
