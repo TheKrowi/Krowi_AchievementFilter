@@ -217,7 +217,7 @@ end
 
 -- Runs call() with every achievement of the selected tab filtered out, then puts the filters back and recounts
 local function AllFilteredOut(call)
-    local completion = addon.Gui.SelectedTab.Filters.Completion
+    local completion = addon.Tabs[addon.Gui.SelectedTab.Index].Filters.Completion
     local completed, notCompleted = completion.Completed, completion.NotCompleted
     completion.Completed, completion.NotCompleted = false, false
     local ok, result = pcall(call)

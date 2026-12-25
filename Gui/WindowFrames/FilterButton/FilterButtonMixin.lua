@@ -66,13 +66,17 @@ do -- Mixin
 end
 
 do -- Logic
+    -- checkTabs: the filter is one every tab has, so the all-tabs filters write it into each. Without it (Merge Small
+    -- Categories, Earned By, Show placeholders) it stands above the tabs and changes every count. refresh: not for Sort By,
+    -- which changes no count
     function KrowiAF_AchievementFrameFilterButtonMixin:SetSelected(filters, keys, value, checkTabs, refresh)
         addon.Util.WriteNestedKeys(filters, keys, value)
         if not checkTabs then
+            addon.Counts.AllChanged()
             return
         end
-        if addon.Gui.SelectedTab and filters ~= addon.Gui.SelectedTab.Filters then
-            addon.Filters.MarkRecount(filters)
+        if refresh then
+            addon.Counts.FiltersChanged(filters)
         end
         if filters ~= addon.Settings.GetObject("filters") then
             return
@@ -80,14 +84,14 @@ do -- Logic
         for t, _ in next, addon.Tabs do
             addon.Util.WriteNestedKeys(addon.Tabs[t].Filters, keys, addon.Util.ReadNestedKeys(filters, keys))
             if refresh then
-                addon.Filters.MarkRecount(addon.Tabs[t].Filters)
+                addon.Counts.FiltersChanged(addon.Tabs[t].Filters)
             end
         end
     end
 
     function KrowiAF_AchievementFrameFilterButtonMixin:UpdateAchievementFrame()
         addon.Util.DelayFunction("KAF_FilterRefresh", 0.05, function()
-            KrowiAF_CategoriesFrame:Update(true)
+            KrowiAF_CategoriesFrame:Update()
             KrowiAF_AchievementsFrame:ForceUpdate() -- Issue #27: Fix
             KrowiAF_SummaryFrame:Update()
         end)
@@ -118,14 +122,11 @@ do -- Checkbox
 end
 
 do -- Radio
-    -- A radio passes no refresh, so a pick never cancels the recount another change left a tab waiting for. Earned By
-    -- changes what counts as earned: every tab recounts, and the categories and the Summary redraw with the rows
+    -- Sort By only puts the rows in another order. Earned By changes what counts as earned: the categories and the Summary
+    -- redraw with the rows
     function KrowiAF_AchievementFrameFilterButtonMixin:OnRadioSelect(filters, keys, value, checkTabs)
         self:SetSelected(filters, keys, value, checkTabs)
         if keys[1] == "EarnedBy" then
-            for t, _ in next, addon.Tabs do
-                addon.Filters.MarkRecount(addon.Tabs[t].Filters)
-            end
             self:UpdateAchievementFrame()
             return
         end

@@ -4,8 +4,8 @@ local progress = addon.Tests.Progress
 
 -- The parts of a category's progress bar (issue #438, docs/work/438-future-progress): earned in green, the achievements
 -- that come back or arrive later (obtainable state Future) in orange, and those gone for good (Past) in red. The counts
--- come from addon.GetAchievementNumbers (Globals.lua) per achievement and category:GetAchievementNumbers
--- (Objects/Category.lua) per category; the category tooltip and the world map button's tooltip draw them through
+-- come from addon.GetAchievementNumbers per achievement and category:GetAchievementNumbers
+-- per category (Data/Counts.lua); the category tooltip and the world map button's tooltip draw them through
 -- addon.Gui.ShowStatusBarTooltip, the Summary through its own bars.
 -- Fake achievements, made the obtainable suite's way with Obtainable() date windows far from today, give each state; a
 -- fake is earned through the addon's GetAchievementInfo, wrapped for the scenario. Filters are passed as { Ignore = true },

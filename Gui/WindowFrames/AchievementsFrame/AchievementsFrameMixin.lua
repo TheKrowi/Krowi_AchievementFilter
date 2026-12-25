@@ -192,7 +192,7 @@ local function GetFilteredAchievements(achievements, ignoreFilters)
 end
 
 -- The category's own achievements, then each category merged into it under a header with its name, all sorted within
--- their group. The merged ones meet the filters as the category's own do, as its counts take them (Objects/Category.lua)
+-- their group. The merged ones meet the filters as the category's own do, as its counts take them (Data/Counts.lua)
 local function GetListElements(category)
 	local header = addon.Gui.AchievementsFrameHeader
 	header.ClearNames()
@@ -295,7 +295,7 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 	for _, tab in next, addon.Tabs do
 		tabButton = tab.Button
 		if tabButton.SelectedAchievement then
-			if addon.Filters.Validate(tabButton.Filters, tabButton.SelectedAchievement, tabButton.SelectedCategory.IgnoreFilters) < 0 then
+			if addon.Filters.Validate(tab.Filters, tabButton.SelectedAchievement, tabButton.SelectedCategory.IgnoreFilters) < 0 then
 				tabButton.SelectedAchievement = nil
 			end
 		end

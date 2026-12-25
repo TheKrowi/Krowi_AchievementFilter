@@ -44,7 +44,7 @@ local function Comparison_OnClick(tabId)
     onClick(tabId)
 end
 
-function achievementFrameTabButtonFactory:GetNew(index, text, framesToShow, categories, filters, waterMark)
+function achievementFrameTabButtonFactory:GetNew(index, text, framesToShow, categories, waterMark)
     local tabId = AchievementFrame.numTabs + 1
     local button = CreateFrame("Button", "AchievementFrameTab" .. tabId, AchievementFrame, "KrowiAF_AchievementFrameTab_Template") -- Blizzard naming
     button:SetID(tabId)
@@ -55,7 +55,6 @@ function achievementFrameTabButtonFactory:GetNew(index, text, framesToShow, cate
     if button.Categories then
 	    button.SelectedCategory = button.Categories[1]
     end
-    button.Filters = filters
     button.WaterMark = waterMark or "Interface/AchievementFrame/UI-Achievement-AchievementWatermark"
     button.Index = index
     ourTabs[tabId] = button

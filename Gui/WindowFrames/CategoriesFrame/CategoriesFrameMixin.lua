@@ -81,15 +81,14 @@ end
 
 local function GetDisplayCategories(displayCategories, category, getAchNums)
     if category.NotHidden or category.AlwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
-        local needsCounts = (category.NumOfAch == nil) or getAchNums or category.CountsDirty
-        if needsCounts and category.Parent.TabName ~= nil then
-            -- Huge increase over performance if we cache the achievement numbers and only update them when needed,
-            -- only for the top level categories since it works recursive
-            if category:GetAchievementNumbers() > 0 or category.AlwaysVisible then
-                tinsert(displayCategories, category)
+        if category.Parent.TabName ~= nil then -- a top-level category, counted with everything below it
+            if getAchNums then
+                category:GetAchievementNumbers()
+            else
+                addon.Counts.Refresh(category)
             end
-            category.CountsDirty = nil -- counts refreshed
-        elseif category.NumOfAch > 0 or category.AlwaysVisible then
+        end
+        if category.NumOfAch > 0 or category.AlwaysVisible then
             tinsert(displayCategories, category)
         end
     end
@@ -110,15 +109,11 @@ local function UpdateDataProvider(self, categories, retainScrollPosition)
 	self.ScrollBox:SetDataProvider(newDataProvider, retainScrollPosition)
 end
 
+-- Counts what is not right any more (Data/Counts.lua); getAchNums: all of the tab, right or not
 function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 	local selectedTab = addon.Gui.SelectedTab
 	if selectedTab == nil then
 		return
-	end
-
-	local filters = selectedTab.Filters
-	if addon.Filters.TakeRecount(filters) then
-		getAchNums = true
 	end
 
 	local displayCategories = {}

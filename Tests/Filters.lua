@@ -129,9 +129,17 @@ local function OpenFilters()
     return f
 end
 
--- Whether a tab's filters wait for a recount at their next draw
-local function WaitsForRecount(filters)
-    return addon.Filters.WaitsForRecount(filters)
+-- An empty top-level category per tab, which says whether the tab's counts are still right
+local probes = {}
+local function CountEveryTab()
+    for tabName in next, addon.Tabs do
+        probes[tabName] = setmetatable({Parent = {TabName = tabName}}, {__index = addon.Objects.Category})
+        probes[tabName]:GetAchievementNumbers()
+    end
+end
+
+local function WaitsForRecount(tab)
+    return not addon.Counts.IsCurrent(probes[tab.Name])
 end
 
 local function TabsLabel(count, total)
@@ -147,7 +155,7 @@ local function CountTabs(test)
     local count, total = 0, 0
     for _, tab in next, addon.Tabs do
         total = total + 1
-        if test(tab.Filters) then
+        if test(tab) then
             count = count + 1
         end
     end
@@ -493,28 +501,15 @@ local function FilterButton()
     return button, redraws
 end
 
--- Every tab marked to recount at its next draw, so a step leaves no stale count behind
-local function MarkEveryTab()
-    for _, tab in next, addon.Tabs do
-        addon.Filters.MarkRecount(tab.Filters)
-    end
-end
-
-local function ClearEveryTab()
-    for _, tab in next, addon.Tabs do
-        addon.Filters.TakeRecount(tab.Filters)
-    end
-end
-
 steps["earned-by-recounts"] = function()
     local profile = addon.Settings.GetObject("filters")
     local button, redraws = FilterButton()
     local value = profile.EarnedBy == "CharacterOnly" and "Account" or "CharacterOnly"
     return WithValues({{Object = profile, Field = "EarnedBy", Value = profile.EarnedBy}}, function()
-        ClearEveryTab()
+        CountEveryTab()
         local ok, err = pcall(button.OnRadioSelect, button, profile, {"EarnedBy"}, value) -- as Earned By's radios call it
         local count, total = CountTabs(WaitsForRecount)
-        MarkEveryTab()
+        addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
             error(err, 0)
         end
@@ -544,11 +539,12 @@ steps["sort-pick-keeps-recount"] = function()
         tinsert(values, {Object = tab.Filters.SortBy, Field = "Criteria", Value = tab.Filters.SortBy.Criteria})
     end
     return WithValues(values, function()
-        MarkEveryTab()
+        CountEveryTab()
+        addon.Counts.AllChanged()
         -- as Sort By's radios call it, on the value the all-tabs filters already hold
         local ok, err = pcall(button.OnRadioSelect, button, profile, {"SortBy", "Criteria"}, profile.SortBy.Criteria, true)
         local count, total = CountTabs(WaitsForRecount)
-        MarkEveryTab()
+        addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
             error(err, 0)
         end
@@ -563,7 +559,7 @@ steps["ignore-filters-kept"] = function()
         local f = OpenFilters()
         f.CollapseSeries = true
         local before = addon.Filters.Validate(f, second, ignoreFilters)
-        addon.GetAchievementNumbers(f, first, 0, 0, 0, 0, ignoreFilters) -- a category's count, as Objects/Category.lua makes it
+        addon.GetAchievementNumbers(f, first, 0, 0, 0, 0, ignoreFilters) -- a category's count, as Data/Counts.lua makes it
         local after = addon.Filters.Validate(f, second, ignoreFilters)
         return ("before %s, after %s"):format(before, after)
     end)
@@ -587,12 +583,10 @@ steps["saved-flags"] = function()
             local watchFilters = addon.Filters:GetFilters(watchList)
             local ignores = addon.Filters.Validate(watchFilters, plain) == 3
             local savedIgnore = rawget(profile, "Ignore") ~= nil
-            ClearEveryTab()
             -- a checkbox on the all-tabs filters, as the menu calls it, on the value they already hold
             local button = FilterButton()
             button:SetSelected(profile, {"CollapseSeries"}, profile.CollapseSeries, true, true)
-            local count, total = CountTabs(function(filters) return rawget(filters, "Refresh") ~= nil end)
-            MarkEveryTab()
+            local count, total = CountTabs(function(tab) return rawget(tab.Filters, "Refresh") ~= nil end)
             return ("profile Ignore %s, Refresh on %s, watch list ignores %s"):format(YesNo(savedIgnore),
                 count == 0 and "no tab" or (TabsLabel(count, total) .. " tabs"), YesNo(ignores))
         end)

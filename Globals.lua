@@ -57,37 +57,6 @@ function addon.GetAchievementsInZone(mapID, getAll)
     return achievements
 end
 
--- numOfNotObtAch counts the achievements gone for good (Past), numOfFutureAch those that come back or arrive later (Future)
-function addon.GetAchievementNumbers(_filters, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters) -- , numOfIncompAch
-    if achievement.AlwaysVisible then
-        return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
-    end
-    local filters = addon.Filters
-    if not filters then
-        return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
-    end
-    local verdict, earned = filters.Validate(_filters, achievement, ignoreFilters, true) -- If set to false we lag the game
-	if verdict > 0 then
-		numOfAch = numOfAch + 1
-        if earned == nil then -- Validate returned before it read the game: the Watch List ignoring its filters
-            local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
-            earned = filters.IsEarned(completed, wasEarnedByMe)
-        end
-        local state = achievement:GetObtainableState()
-		if earned then -- Earned By, as the rows' filters take it
-			numOfCompAch = numOfCompAch + 1
-		-- else
-		-- 	numOfIncompAch = numOfIncompAch + 1;
-        elseif state == "Past" then
-			numOfNotObtAch = numOfNotObtAch + 1
-        elseif state == "Future" then
-			numOfFutureAch = numOfFutureAch + 1
-		end
-	end
-
-	return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
-end
-
 function addon.GetSecondsSince(date)
     date.day = date.monthDay
     date.monthDay = nil
