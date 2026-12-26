@@ -54,6 +54,8 @@ earned.Scenarios = {
     -- three frames of a test listen, as those of two windows would: two shown, of which the first errors, and one hidden;
     -- two earns, then the wait ends (docs/work/2026-12-26-change-signal-earn). Until then the first window that showed
     -- took the one mark, and the second stayed old
+    -- the same frames all hidden: an earn and a filter start no timer
+    {Name = "earn-none-shown", Recorded = "no wait", Target = "no wait"},
     {Name = "earn-two-windows", Recorded = "first 1, second 1, hidden 0 and missed, again 1", Target = "first 1, second 1, hidden 0 and missed, again 1"},
     -- 862 earned with the window closed, then selected: every Expansions top-level category's counts match a full
     -- recount afterwards. Headlessly the earn really completes 862 (env.SetCompleted), so a place the earn does not mark
@@ -331,6 +333,21 @@ steps["earn-two-windows"] = function(env)
         error(result, 0)
     end
     return result
+end
+
+steps["earn-none-shown"] = function(env)
+    env.CloseWindow()
+    local waits, wait = 0, addon.Changes.Wait
+    addon.Changes.Wait = function() waits = waits + 1 end
+    local ok, err = pcall(function()
+        Earn(earned.Achievement)
+        addon.Changes.Fire("Filters")
+    end)
+    addon.Changes.Wait = wait
+    if not ok then
+        error(err, 0)
+    end
+    return waits == 0 and "no wait" or waits .. " waits"
 end
 
 steps["earn-other-tab"] = function(env)
