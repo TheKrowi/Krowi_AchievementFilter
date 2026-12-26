@@ -40,7 +40,7 @@ local function AddCategoriesTree(category, sourceCategory, extraFunc)
 end
 
 local function AddWatchListCategoriesTree(watchListCategory, achievement)
-    if not addon.Settings.Get("categories.watchList.showSubCategories") then
+    if not addon.Settings.Get("categories.watchList.showSubCategories") or achievement.Category == nil then
         return watchListCategory
     end
     return AddCategoriesTree(watchListCategory, achievement.Category, function(newCategory)
@@ -61,7 +61,7 @@ local function AddTrackingAchievementsCategoriesTree(trackingAchievementsCategor
 end
 
 local function AddExcludedCategoriesTree(excludedCategory, achievement)
-    if not addon.Settings.Get("categories.excluded.showSubCategories") then
+    if not addon.Settings.Get("categories.excluded.showSubCategories") or achievement.Category == nil then
         return excludedCategory
     end
     return AddCategoriesTree(excludedCategory, achievement.Category, function(newCategory)
@@ -145,6 +145,13 @@ function addon.ResetTrackingAchievementsCategories()
     end
 end
 
+-- Filled before and now without an achievement and a sub category: with Show Sub Categories on, an achievement can sit
+-- directly under the list (one in no category) beside the sub categories of the others
+local function IsEmptied(category)
+    local achievements, children = category.Achievements, category.Children
+    return (achievements or children) and #(achievements or {}) == 0 and #(children or {}) == 0
+end
+
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
     if SavedForLater(addon.L["Watch List"]) then
@@ -164,8 +171,7 @@ function addon.ClearWatchAchievement(achievement, update)
         addon.Gui:RefreshView()
     end
     for i = 1, #addon.SpecialCategories.WatchList do
-        if (addon.SpecialCategories.WatchList[i].Achievements and #addon.SpecialCategories.WatchList[i].Achievements == 0) or (addon.SpecialCategories.WatchList[i].Children and #addon.SpecialCategories.WatchList[i].Children == 0) then
-            addon.SpecialCategories.ClearWatchedAchievements()
+        if IsEmptied(addon.SpecialCategories.WatchList[i]) then
             addon.SpecialCategories.WatchList[i].Achievements = nil
         end
     end
@@ -182,7 +188,7 @@ function addon.WatchAchievement(achievement, update)
             watchListCategory:AddWatchedAchievement(achievement)
         end
 	end
-    if update ~= false then
+    if update ~= false and KrowiAF_AchievementsFrame then -- none before the window opens; a chat link's menu watches too
         local scrollPercentage = KrowiAF_AchievementsFrame.ScrollBox:GetScrollPercentage()
         addon.Gui:RefreshView()
         KrowiAF_AchievementsFrame.ScrollBox:SetScrollPercentage(scrollPercentage)
@@ -237,7 +243,7 @@ function addon.IncludeAchievement(achievement, update)
         addon.Gui:RefreshView()
     end
     for i = 1, #addon.SpecialCategories.Excluded do
-        if (addon.SpecialCategories.Excluded[i].Achievements and #addon.SpecialCategories.Excluded[i].Achievements == 0) or (addon.SpecialCategories.Excluded[i].Children and #addon.SpecialCategories.Excluded[i].Children == 0) then
+        if IsEmptied(addon.SpecialCategories.Excluded[i]) then
             addon.SpecialCategories.Excluded[i].Achievements = nil
         end
     end
@@ -256,10 +262,8 @@ function addon.ExcludeAchievement(achievement, update)
                 excludedCategory:AddExcludedAchievement(achievement)
             end
         end
-        if update ~= false then
-            addon.Gui:RefreshView()
-        end
-    else
+    end
+    if update ~= false then
         addon.Gui:RefreshView()
     end
 end

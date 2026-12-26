@@ -29,6 +29,10 @@ All notable changes to this project will be documented in this file.
 - The keys for the browsing history no longer give an error before the achievement window was opened or with the browsing history off
 - Pressing a browsing history key at the first or last achievement no longer makes the next presses do nothing
 - ElvUI and GW2_UI: opening the achievement window with the browsing history off no longer gives an error
+- With an achievement excluded and Show Excluded Category off, logging in no longer gives an error that left Uncategorized, Recently Added and Time Limited empty
+- Watching or excluding an achievement that is in no category, with Show Sub Categories on, no longer leaves those lists empty after logging in
+- With Show Sub Categories on, taking the last achievement that is in a category off the Watch List no longer also removes the ones that are in no category
+- Watching or excluding an achievement from a chat link's right-click menu no longer gives an error before the achievement window was opened
 
 ## 108.1 - 2026-12-24
 ### Changed
