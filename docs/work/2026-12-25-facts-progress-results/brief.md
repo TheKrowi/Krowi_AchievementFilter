@@ -64,6 +64,7 @@ Brief check: 2026-12-25, Sonnet, 49 cases, 3 conflicts, 24 gaps: all settled in 
 ## Rollout
 1. Step 0, merged before the rest; then steps 1 to 5, each as its own branch and pull request, in the order of `plan.md`. Each can ship in a normal release before the next starts.
 2. The header style of the merged categories does not hold this up. When it is chosen, the step in hand is finished first and the header comes next; the start numbers are taken again after it.
+3. After step 5 comes the data load (step 9 of `plan.md`). It is measured first and gets a brief of its own; this one does not cover it.
 
 ## Undo
 Revert the merge commit of a step. No step changes a saved variable, so nothing has to be converted back. A later step builds on an earlier one, so they are undone newest first; steps 6 and 7 depend only on step 0 and can be undone on their own.

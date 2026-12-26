@@ -4,6 +4,8 @@
 --   2. Load the game and type /kafbench
 --   3. Remove the TOC line when done
 
+local _, addon = ...
+
 local ITERATIONS = 10000
 
 -- ============================================================
@@ -156,11 +158,10 @@ end
 
 SLASH_KAFBENCH1 = "/kafbench"
 SlashCmdList["KAFBENCH"] = function()
-    local fps = tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate()
-    local frameBudget = 500 / fps  -- 50% of one frame, matching StartTasksGroups
+    local frameBudget = addon.GetFrameBudget() -- as StartTasksGroups
 
-    print(string.format("|cFF88CCFFKrowiAF Benchmark|r — %d iterations/test  FPS target: %d  budget: %.2fms/frame",
-        ITERATIONS, fps, frameBudget))
+    print(string.format("|cFF88CCFFKrowiAF Benchmark|r — %d iterations/test  budget: %.2fms/frame",
+        ITERATIONS, frameBudget))
     print("--------------------------------------------------------------------")
 
     local queue = {}
