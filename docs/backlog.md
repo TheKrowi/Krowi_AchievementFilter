@@ -2,6 +2,10 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the filters on the change signal (2026-12-26, docs/work/2026-12-26-change-signal-filters)
+
+- **The search box can show old results after a filter click.** With only the filtered achievements searched, type a query, leave the box, change a filter and click back into the box: it shows the results of before (`BoxFrameMixin.lua`, `Focus`). `addon.SearchOptions.Changed` is set by the search options and a profile switch, not by a filter, and nothing ever clears it, so after the first of those every click searches again. `addon.Filters:Set` is the place to set it.
+
 ## From the skin check after the feature splits (2026-12-25, Retail with ElvUI, GW2_UI 13.1.1 and EllesmereUI)
 
 The calendar, browsing history and event timeline buttons were looked at and clicked with each skin on, with everything on, the calendar off and the history off. The splits broke nothing; these flaws were there before.
