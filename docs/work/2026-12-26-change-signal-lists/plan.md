@@ -20,6 +20,8 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Proof
 **Outside the game (2026-12-26).** Results file: step 3 against the signal, 225 of 226 sections equal, the other named in the brief; the later two commits equal to it. `window` 54, `special` 48 on each client, no open target. The four new `special` lines and `load-excluded-hidden` fail on the build before. Left out on purpose: the achievement's own mark (6 `window` and 4 `earned` lines fail), the lists that do not link back (`exclude-zone`, `earn-zone` fail; the other suites did not see it, so both were added).
 
+decided: none beyond what `Get-AffectedSuites.ps1` prints, because the top level of the three frame mixins only names the kinds, which the `window` and `earned` suites run through.
+
 **In the game.** To be filled in.
 
 ## Follow-ups
