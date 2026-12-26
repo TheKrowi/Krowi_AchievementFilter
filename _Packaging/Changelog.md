@@ -1,8 +1,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 108.3
+## 109.1
+### Changed
+- Loading the achievements when you log in takes slightly less work
+
 ### Fixed
+- With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
 - The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
 - The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
 - The Watch List, Excluded and Tracking Achievements categories now follow their Show Sub Categories option at once, also before the achievement window was opened
@@ -11,7 +15,7 @@ All notable changes to this project will be documented in this file.
 - With Character Specific on for the Watch List, achievements another character watches no longer show the star
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
-## 108.2
+## 109.0 - 2026-12-26
 ### Added
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu
 - Merged Category Header Style in the options, with seven styles for the name of a merged category in the achievement list, a small text by default
@@ -27,7 +31,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - The calendar's button and position settings are now in the options' Calendar section
-- With Merge Small Categories on, each merged category's achievements are now listed under a header with its name
+- With Merge Small Categories on, the achievements of each merged category are now listed together under its name
 - Open Collections Journal is now in the options' Transmog Sets section and keeps your choice
 - Settings that only work through the right-click menu are greyed out while that menu is off
 - Show world map icon is now the World Map Button switch and keeps your choice; when off, the button is not made at all

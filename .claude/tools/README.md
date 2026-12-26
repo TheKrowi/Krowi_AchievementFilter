@@ -122,7 +122,7 @@ A deliberate exception goes in `Check-Repo.ignore` (one `<rule or *> <path glob>
 `load-data.lua` runs the data load for both clients in the kit's Lua with WoW globals stubbed: it loads `Api/`, `Objects/`, `Data/Data.lua` and `DataAddons/` in toc order inside a sandboxed environment per client (built by `client-env.lua`), then drives the real task groups the way `LoadOnPlayerLogin` does. In about 0.5 s it reports, with file and line:
 
 - unknown builder methods, misspelled enum members, non-numeric ids and seasons, malformed or mis-suffixed patch keys;
-- duplicate registrations (including AutoFactionSplit mirrors), unregistered build versions, missing injection targets;
+- duplicate registrations (including AutoFactionSplit mirrors), unregistered build versions, missing injection targets, and a duplicate check that no longer refuses one or builds its message for every achievement (`duplicate-id`);
 - every drop the data API reports to `addon.Data.LoadDiagnostics`: references to achievements no data file registers, an event bound to a missing category, a V1 category node no parser branch takes, an `Obtainable()` that matches no form or uses an unknown anchor word.
 
 An id that exists only on the other client and is referenced from a Shared file is skipped by design, as the game does. A metatable proxy on the achievement registry cross-checks the collector: a lookup of an unregistered id that no drop site reported fails as a "silent drop site", so a new skip cannot go quiet.

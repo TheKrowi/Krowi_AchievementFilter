@@ -337,7 +337,7 @@ addon.Faction.IsAlliance = factionName == "Alliance"
 addon.Faction.IsHorde = factionName == "Horde"
 addon.Faction.IsNeutral = factionName == "Neutral"
 rawset(env, "GetClassColor", function() return 1, 1, 1, "ffffffff" end)
-rawset(env, "GetFrameRate", function() return 60 end)
+rawset(env, "GetFramerate", function() return 60 end)
 local cvar = env.C_CVar
 if optionsEnv.IsStub(cvar) then rawset(cvar, "GetCVar", function() return nil end) end
 local achievementFrame = env.AchievementFrame

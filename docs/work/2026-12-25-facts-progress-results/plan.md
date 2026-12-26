@@ -100,6 +100,52 @@ Each step is one pull request. The step's suites are named as "Runs", the suites
 **Step 8. The highlighted row per window.** Only with a second window. Blizzard's intrusive selection writes `selected` on the achievement, so two windows would share the highlight.
 - *Gain:* none before there is a second window. *Risk:* visible: row height, scrolling and selecting are tied to it; needs a look in the game first. *Proof:* to be written then.
 
+**Step 9. The data load.** Built after step 5 and before step 6; the number only avoids renumbering. Not part of 108.2. It gets a brief of its own, written once the open measurements below are in. Nothing is built until then.
+
+It includes [#569](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/569): `Data/AchievementCache.lua` reads the criteria of each achievement that is not earned twice. Measured on Retail with 108.2, the second read costs about 2 ms, once per login, for 1,308 achievements. Small, so it goes in with the walk and not on its own.
+
+*Where the time goes after login*, the biggest first. Work done by the addon on Retail after a `/reload`, measured on 2026-12-07, before the saved data was reshaped (`docs/backlog.md`, the load-time benchmark): 416-494 ms in all. Mists was not measured.
+
+| Part | Then | What it could save |
+|---|---|---|
+| The walk over all achievement ids (`Data/AchievementCache.lua`) | 250-266 ms | Not known yet, and the most to look for. It asks the game for every id from 1 to 20,000 past the highest one: about 84,500 ids for about 11,700 achievements on Retail, so about 86 % of the questions have no answer. Asking only where ids exist would skip those. The criteria once (#569): about 2 ms |
+| The step after the walk (`FinishCacheBuild`: the special lists, their counts, the recount) | 75-82 ms in one frame, 175 ms with 395 addons | Little work, but a long hitch: it is outside the budget. Split, no frame needs more than its budget. Recently Added and Time Limited each go through every achievement; one pass can serve both |
+| Achievement data | 55-66 ms | About 10 ms, the duplicate-id message ([#570](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/570)), its own fix |
+| End-of-load tasks, by the code mainly the Achievements tab from the game's own categories | 38-45 ms | Not known; it asks the game for the previous achievement and the category of every achievement |
+| Zone data | 27-30 ms | No work saved, only moved, if it is made when a zone is first asked for |
+| Category data | 19-23 ms | Nothing worth it: every tab needs it |
+| Tooltip data | 6-7 ms | No work saved, only moved, if it is made at the first tooltip |
+
+Before login, on the loading screen: the addon's files 166-182 ms, its saved file 67-76 ms since docs/work/2026-12-07-saved-data-owners. The ideas for those are in `docs/backlog.md` and are not part of this step.
+
+*How it is spread over frames.* Each frame gets `500 / targetFPS` ms, half a frame. Measured on Retail with 108.2 after a `/reload` ([#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568#issuecomment-8096816475)). Single runs, except `targetFPS` 0 (five), so small differences between rows mean little.
+
+| Frame rate | targetFPS | Work per frame | Frames used | Spread over |
+|---|---|---|---|---|
+| 30 | 30 | 17 ms | 20 | 0.9 s |
+| 60 | 60 | 8 ms | 32 | 1.0 s |
+| 120 | 120 | 4 ms | 66 | 1.3 s |
+| 30 | 60 | 8 ms | 31 | 1.2 s |
+| 120 | 60 | 8 ms | 33 | 0.9 s |
+| 30, 60 or 120 | 0 | 377-440 ms, once | 1 | one frame |
+
+- With the setting equal to the frame rate, the load takes about a second at each of the three. Half a frame each would make it about 0.6 s; the game does not hold its frame rate that early.
+- In the runs that spread the load, one frame still took 62-115 ms: a single step longer than the slice. By its size that is the step after the walk; the measurement did not name it.
+- After a login it is slower: 5.3-5.6 s in the benchmark of 2026-12-07, most of it waiting for frames of up to a few seconds.
+- The setting is not the real frame rate. At a real 120 FPS with the setting on 60, the addon takes 8 ms on top of a frame of 8.3 ms.
+- The fix for #568 (`targetFPS`, then the real frame rate, then 60) is its own pull request and comes first. This step builds on it. A budget from the length of the last frames, with a lower and an upper limit, could go further: it saves no work, but uses the long frames and spares the short ones.
+
+*Order, if the measurements hold:* split the step after the walk; the budget from the real frame time; the walk with #569. Making zone or tooltip data later is not advised: it saves no work, and the first use would wait for it.
+
+*Measure first:*
+- [ ] Which step takes the one long frame, and the load after a login, a few runs each.
+- [ ] The walk split in two: ids the game does not know, and ids it does.
+- [ ] The first table again on the build after step 5, on Retail and Mists.
+
+*Keep open:* emptying the raw data tables after the load ([#571](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/571)) is not built now, and this step does not make it harder. So no new code reads a raw table after its kind has loaded. If a kind is ever loaded later than login, `Data/DataLoader.lua` says so in its `Needed` field, so that each table can be emptied after its own load and not at one fixed moment.
+
+- *Gain:* no long frame at the end of the load, and the data ready sooner. *Risk:* the walk finds the achievements the data files do not list; skipping an id that does exist would lose one from Uncategorized, so the set of ids found must be equal before and after. The *loaded* signal of step 4 still fires once, at the very end. *Proof:* equal sets of achievements, criteria list and saved records; the results fixture; frames and longest frame at three frame rates, before and after. *Runs:* loader, special, earned, progress, memory, features.
+
 ## What is worth it
 | Step | Easier to build and maintain | Needed for a second window | Advice |
 |---|---|---|---|
@@ -112,6 +158,7 @@ Each step is one pull request. The step's suites are named as "Runs", the suites
 | 6 progress | some | no | later |
 | 7 window state | some | yes | with the window part of the rebuild |
 | 8 highlighted row | no | yes | only with the window |
+| 9 data load | no, but players wait less | no | after step 5, measured first |
 
 Left out, with the reason:
 - **New tables for facts and progress.** They are the same for every window. It would touch every reader for tidiness only.
