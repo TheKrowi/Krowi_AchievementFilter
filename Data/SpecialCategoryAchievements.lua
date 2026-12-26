@@ -147,6 +147,13 @@ function addon.ResetTrackingAchievementsCategories()
     end
 end
 
+-- Filled before and now without an achievement and a sub category: with Show Sub Categories on, an achievement can sit
+-- directly under the list (one in no category) beside the sub categories of the others
+local function IsEmptied(category)
+    local achievements, children = category.Achievements, category.Children
+    return (achievements or children) and #(achievements or {}) == 0 and #(children or {}) == 0
+end
+
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
     if SavedForLater(addon.L["Watch List"], update) then
@@ -166,8 +173,7 @@ function addon.ClearWatchAchievement(achievement, update)
         addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
     end
     for i = 1, #addon.SpecialCategories.WatchList do
-        if (addon.SpecialCategories.WatchList[i].Achievements and #addon.SpecialCategories.WatchList[i].Achievements == 0) or (addon.SpecialCategories.WatchList[i].Children and #addon.SpecialCategories.WatchList[i].Children == 0) then
-            addon.SpecialCategories.ClearWatchedAchievements()
+        if IsEmptied(addon.SpecialCategories.WatchList[i]) then
             addon.SpecialCategories.WatchList[i].Achievements = nil
         end
     end
@@ -235,7 +241,7 @@ function addon.IncludeAchievement(achievement, update)
         addon.Changes.Fire("Lists")
     end
     for i = 1, #addon.SpecialCategories.Excluded do
-        if (addon.SpecialCategories.Excluded[i].Achievements and #addon.SpecialCategories.Excluded[i].Achievements == 0) or (addon.SpecialCategories.Excluded[i].Children and #addon.SpecialCategories.Excluded[i].Children == 0) then
+        if IsEmptied(addon.SpecialCategories.Excluded[i]) then
             addon.SpecialCategories.Excluded[i].Achievements = nil
         end
     end
