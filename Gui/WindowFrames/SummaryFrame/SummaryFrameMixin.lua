@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
+KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded", "Looks", "Summary"}} -- Data/Changes.lua
 
 local function OverRideTextures(statusBar)
     local texture = "Interface/AchievementFrame/UI-Achievement-Header"
@@ -345,7 +345,8 @@ end
 
 local function UpdateAchievements(self, isEarned)
     BuildLastCompleted(isEarned)
-    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), addon.Changes.HasMissed(self), addon.Settings.Get("summary.autoNumAchievements"))
+    -- true: every row in view anew, also one that shows the same achievement as before with an old look or star
+    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), true, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
 -- isEarned: an achievement was earned since, so the latest ones are read again

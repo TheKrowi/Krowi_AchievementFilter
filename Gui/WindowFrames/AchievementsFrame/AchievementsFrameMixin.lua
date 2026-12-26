@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_AchievementsFrameMixin = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks", "Blizzard"}} -- Data/Changes.lua
+KrowiAF_AchievementsFrameMixin = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
 
 local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"
@@ -104,7 +104,7 @@ function KrowiAF_AchievementsFrameMixin:OnLoad()
 	AddSelectionBehavior(self)
 
 	hooksecurefunc("AchievementFrame_ForceUpdate", function()
-		addon.Changes.Fire("Blizzard")
+		self:ForceUpdate()
 	end)
 
 	addon.Changes.Listen(self)

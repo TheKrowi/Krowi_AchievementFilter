@@ -378,7 +378,7 @@ local function SetForRun(key, value)
     if saved[key] == nil then
         saved[key] = addon.Settings.Get(key)
     end
-    addon.Settings.Set(key, value)
+    addon.Tests.SetAtOnce(key, value)
 end
 
 local function ColorStep(look, more)

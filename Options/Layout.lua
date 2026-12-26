@@ -342,7 +342,7 @@ OnChange(function()
         return
     end
     addon.Gui:SetAchievementFrameWidth()
-    addon.Changes.Fire("Looks") -- the Summary's bars are as wide as the window
+    addon.Changes.Fire("Summary") -- its bars are as wide as the window
 end, "window.achievementsFrameWidthOffset")
 
 local function SetMaxNumberOfSearchPreviews()
@@ -397,9 +397,10 @@ OnChange(function()
     addon.Changes.Fire("Filters")
 end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
 
--- What an achievement row draws, and how many the Summary has
-OnChange(function() addon.Changes.Fire("Looks") end, "summary.numAchievements",
-    "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
+OnChange(function() addon.Changes.Fire("Summary") end, "summary.numAchievements")
+
+-- What an achievement row draws
+OnChange(function() addon.Changes.Fire("Looks") end, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
     "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor",
     "categories.mergedHeaderAlignment", "categories.mergedHeaderStyle")

@@ -6,7 +6,7 @@ local _, addon = ...
 -- Data/Counts.lua, and firing counts nothing, so it is safe in the game's event in combat.
 -- Kinds: "Earned", an achievement earned; "Filters", a filter or the filter profile; "Order", what the rows are sorted by;
 -- "Lists", one of the player's lists, such as the Watch List; "Loaded", the data was loaded, or a list loaded again;
--- "Looks", a setting of how a row looks or which rows the Summary has; "Blizzard", Blizzard's own window drew its rows again.
+-- "Looks", a setting of how a row looks; "Summary", a setting that only the Summary shows, such as how many latest rows it has.
 addon.Changes = {}
 local changes = addon.Changes
 
@@ -16,7 +16,7 @@ local listeners = {} -- in the order they are redrawn
 local byFrame = {}
 -- kind -> seconds until the redraw, so several changes in a row redraw once: a few earns, the writes of one click in the
 -- filter menu, the settings of another profile. A kind without them redraws at once
-local waits = {Earned = 1, Filters = 0.05, Looks = 0.05}
+local waits = {Earned = 1, Filters = 0.05, Looks = 0.05, Summary = 0.05}
 local isWaiting = {} -- kind -> whether its redraw is on its way
 
 -- frame: redrawn through its OnChanged while it is visible, for the kinds its ChangeKinds lists. Called in the frame's OnLoad, so the frames are redrawn in

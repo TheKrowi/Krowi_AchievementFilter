@@ -750,8 +750,8 @@ local function LookStep(style, side)
     local number = addon.Enum.CategoryHeaderStyle[style]
     return {
         Act = function()
-            addon.Settings.Set(alignmentKey, addon.Enum.CategoryHeaderAlignment[side or "Left"])
-            addon.Settings.Set(styleKey, number)
+            addon.Tests.SetAtOnce(alignmentKey, addon.Enum.CategoryHeaderAlignment[side or "Left"])
+            addon.Tests.SetAtOnce(styleKey, number)
             ScrollToMerged()
         end,
         Check = function()

@@ -5883,7 +5883,7 @@ suites.settings = function(c)
             { "guides.expandedRow", true, "signal-Looks" },
             { "guides.actionStyle", enum.GuideActionStyle.Links, "signal-Looks" },
             { "guides.waypointProvider", enum.GuideWaypointProvider.MapPin, "signal-Looks" },
-            { "summary.numAchievements", 10, "signal-Looks" },
+            { "summary.numAchievements", 10, "signal-Summary" },
             { "calendar.firstWeekDay", 3, "weekday" },
         }
     end

@@ -108,6 +108,7 @@ function model.Boot(root, client, options)
     end
     rawset(env, "AchievementFrame", false) -- not loaded yet at the end of the login load
     addon.Gui.SelectedTab = nil
+    addon.Gui.SetAchievementFrameWidth = function() end -- the model has no pixels
 
     -- the zones: two maps of the data with a good number of achievements, the lowest ids that have them
     local maps = {}

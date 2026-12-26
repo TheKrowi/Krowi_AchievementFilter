@@ -68,6 +68,9 @@ windowSuite.Scenarios = {
     {Name = "look-onsummary", Recorded = "right, rows redrawn"},
     {Name = "latest-onsummary", Recorded = "right, rows redrawn"},
     {Name = "latest-summary", Recorded = "right"},
+    {Name = "latest-shown", Recorded = "right, categories kept, list kept"}, -- a redraw would scroll the list to its top
+    {Name = "width-shown", Recorded = "right, categories kept, list kept"},
+    {Name = "width-onsummary", Recorded = "right, rows redrawn"},
     {Name = "threshold-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "threshold-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "threshold-other", Recorded = "right"},
@@ -340,6 +343,7 @@ local changes = {
     },
     look = {Do = ToggleLook, Undo = ToggleLook},
     latest = SetOption("summary.numAchievements", function(value) return value == 4 and 5 or 4 end),
+    width = SetOption("window.achievementsFrameWidthOffset", function(value) return value + 10 end),
     threshold = SetOption("categories.mergeSmallThreshold", function() return 40 end),
     unmerge = {
         Do = function()

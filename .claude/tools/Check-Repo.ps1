@@ -788,7 +788,7 @@ foreach ($rel in $ownLuaFiles) {
     $lineNo = 0
     foreach ($code in ($text -split "`r?`n")) {
         $lineNo++
-        $m = [regex]::Match($code, '\bKrowiAF_(?:Categories|Achievements|Summary)Frame[:.](?:Update|ForceUpdate|OnChanged|OnShow)\s*\(')
+        $m = [regex]::Match($code, '\bKrowiAF_(?:Categories|Achievements|Summary)Frame(?:\.AchievementsFrame)?[:.](?:Update|ForceUpdate|OnChanged|OnShow)\s*\(')
         if ($m.Success) {
             Add-Finding 'window-refresh' 'Error' $rel $lineNo "'$($m.Value))' redraws the achievement window from outside it: fire the kind of change instead, addon.Changes.Fire(kind) (Data/Changes.lua)"
         }
