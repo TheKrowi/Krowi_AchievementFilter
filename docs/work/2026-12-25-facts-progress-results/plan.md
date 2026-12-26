@@ -118,24 +118,27 @@ It includes [#569](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/56
 
 Before login, on the loading screen: the addon's files 166-182 ms, its saved file 67-76 ms since docs/work/2026-12-07-saved-data-owners. The ideas for those are in `docs/backlog.md` and are not part of this step.
 
-*How it is spread over frames.* Each frame gets `500 / targetFPS` ms, half a frame. The rows for 60 and 0 are measured on Retail with 108.2 ([#567](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/567)); 30 and 120 are calculated from them. The last column assumes the game holds that frame rate.
+*How it is spread over frames.* Each frame gets `500 / targetFPS` ms, half a frame. Measured on Retail with 108.2 after a `/reload` ([#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568#issuecomment-8096816475)). Single runs, except `targetFPS` 0 (five), so small differences between rows mean little.
 
-| targetFPS | Work per frame | Frames | Takes |
-|---|---|---|---|
-| 30 | 16.7 ms | about 16 | about 0.5 s |
-| 60 | 8.3 ms | about 32 (measured) | about 0.5 s |
-| 120 | 4.2 ms | about 64 | about 0.5 s |
-| 0 | no limit | 1 (measured) | a block of about 380 ms, [#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568), its own fix |
+| Frame rate | targetFPS | Work per frame | Frames used | Spread over |
+|---|---|---|---|---|
+| 30 | 30 | 17 ms | 20 | 0.9 s |
+| 60 | 60 | 8 ms | 32 | 1.0 s |
+| 120 | 120 | 4 ms | 66 | 1.3 s |
+| 30 | 60 | 8 ms | 31 | 1.2 s |
+| 120 | 60 | 8 ms | 33 | 0.9 s |
+| 30, 60 or 120 | 0 | 377-440 ms, once | 1 | one frame |
 
-- The time comes out the same at every setting, because the share is always half a frame. While the game holds its frame rate, only less work or a bigger share shortens it.
-- Right after login the game does not hold it: frames lasted 25-230 ms and the addon still used 8.4 ms of each. The load then took 1.1-1.4 s after a reload and 5.3-5.6 s after a login, most of it waiting.
-- The setting is not the real frame rate. At a real 144 FPS with the setting on 60, the addon takes 8.3 ms on top of a frame of 6.9 ms.
-- A budget from the length of the last frames, with a lower and an upper limit, helps both. It saves no work; it uses the long frames and spares the short ones.
+- With the setting equal to the frame rate, the load takes about a second at each of the three. Half a frame each would make it about 0.6 s; the game does not hold its frame rate that early.
+- In the runs that spread the load, one frame still took 62-115 ms: a single step longer than the slice. By its size that is the step after the walk; the measurement did not name it.
+- After a login it is slower: 5.3-5.6 s in the benchmark of 2026-12-07, most of it waiting for frames of up to a few seconds.
+- The setting is not the real frame rate. At a real 120 FPS with the setting on 60, the addon takes 8 ms on top of a frame of 8.3 ms.
+- The fix for #568 (`targetFPS`, then the real frame rate, then 60) is its own pull request and comes first. This step builds on it. A budget from the length of the last frames, with a lower and an upper limit, could go further: it saves no work, but uses the long frames and spares the short ones.
 
 *Order, if the measurements hold:* split the step after the walk; the budget from the real frame time; the walk with #569. Making zone or tooltip data later is not advised: it saves no work, and the first use would wait for it.
 
 *Measure first:*
-- [ ] The load at 30, 60 and 120 FPS in game: frames, longest frame, time until it is done.
+- [ ] Which step takes the one long frame, and the load after a login, a few runs each.
 - [ ] The walk split in two: ids the game does not know, and ids it does.
 - [ ] The first table again on the build after step 5, on Retail and Mists.
 
