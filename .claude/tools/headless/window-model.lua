@@ -41,7 +41,7 @@ function model.Boot(root, client, options)
     rawset(env, "ACHIEVEMENT_FLAGS_ACCOUNT", accountFlag)
     rawset(env, "UnitFullName", function() return "Player", "Realm" end)
     rawset(env, "GetClassColor", function() return 1, 1, 1, "ffffffff" end)
-    rawset(env, "GetFrameRate", function() return 60 end)
+    rawset(env, "GetFramerate", function() return 60 end)
     rawset(env.C_CVar, "GetCVar", function() return nil end)
     addon.Faction.IsAlliance, addon.Faction.IsHorde, addon.Faction.IsNeutral = true, false, false
 

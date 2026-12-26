@@ -37,7 +37,6 @@ Measured on Retail with `C_AddOnProfiler` on 2026-12-07. On a reload's loading s
 - **Data files stripped at packaging**: comments and indentation out of the data files give identical bytecode and save 6-14 % of their size, about 3-5 ms. Plain table constructors instead of the builder chains gain about 1 ms more.
 - **A frame budget that follows the frame time**: the login's work runs at a fixed 8.4 ms a frame while the game's frames last 25-230 ms, so the data is ready 0.8-1.5 s after the first big frame (11.3 s after `PLAYER_LOGIN` with Krowi's 395 addons).
 - **The end-of-load step split**: it runs in one frame of 75-175 ms, the only step outside the budget.
-- **The duplicate-id assert's message built on every call**: `assert(..., "Achievement " .. id .. " is already registered...")` in `AddAchievementData` (`Api/AchievementDataApi.lua`) joins the string for every achievement, about 10 ms; build it only when the check fails.
 
 ## From the event reminder lists fix (2026-12-08, docs/work/2026-12-08-event-reminder-lists)
 
