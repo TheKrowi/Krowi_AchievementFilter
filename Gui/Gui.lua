@@ -445,6 +445,9 @@ function gui:RefreshView()
     for t, _ in next, addon.Tabs do
         addon.Filters.MarkRecount(addon.Tabs[t].Filters)
     end
+    if not KrowiAF_CategoriesFrame then -- the window was not opened yet: it draws the change when it is
+        return
+    end
     KrowiAF_CategoriesFrame:Update()
     KrowiAF_AchievementsFrame:ForceUpdate()
     KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()

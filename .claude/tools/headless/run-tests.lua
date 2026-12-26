@@ -722,7 +722,9 @@ suites.special = function(c)
             local chunk = assert(loadstring(readFile(root .. "/Tests/SpecialCategories.lua"), "@Tests/SpecialCategories.lua"))
             setfenv(chunk, bootEnv)
             chunk("Krowi_AchievementFilter", bootAddon)
-            results[#results + 1] = bootAddon.Tests.SpecialCategories.RunLoadScenario(scenario, { OpenWindow = function() windowLoaded = true end })
+            results[#results + 1] = bootAddon.Tests.SpecialCategories.RunLoadScenario(scenario, { OpenWindow = function() windowLoaded = true end, NoFrames = function()
+                for _, name in ipairs({ "KrowiAF_CategoriesFrame", "KrowiAF_AchievementsFrame", "KrowiAF_SummaryFrame" }) do rawset(bootEnv, name, false) end
+            end })
         end
     end
     return results, "Tests/SpecialCategories.lua", {}

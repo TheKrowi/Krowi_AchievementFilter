@@ -601,11 +601,12 @@ end
 -- lines the option steps printed (how many, and the first one's text), and the fake's place in the kind's trees once the
 -- end of the load ran (the special categories made if not yet, the kind's LoadData, the cache built).
 -- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
--- lines are not counted) | special (the special categories made and their moment triggered) | sub:on|off | show:on|off
+-- lines are not counted) | special (the special categories made and their moment triggered) | loaded (the whole end of
+-- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | sub:on|off | show:on|off
 -- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
 -- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
 -- Before: settings set directly first. Window: false for the options opened with the achievement window never opened
--- since the login (addon.Gui.SelectedTab nil, Blizzard_AchievementUI not loaded).
+-- since the login (addon.Gui.SelectedTab nil, Blizzard_AchievementUI not loaded, the addon's frames not made).
 -- Headless only, each on a whole-addon boot of its own (.claude/tools/headless/options-env.lua), which stops where the
 -- login load would start; SKIP in game, where the player's own load is long done and its moments cannot be undone.
 special.LoadScenarios = {
@@ -621,6 +622,24 @@ special.LoadScenarios = {
     {Kind = "Excluded", Name = "gap-excluded-hidden", Steps = {"save:A", "show:off"},
         Recorded = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
         Target = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    -- the load itself, no window and no frames (docs/work/2026-12-26-login-lists-stop): Show Excluded Category off, and an
+    -- achievement without a category while Show Sub Categories is on
+    {Kind = "Excluded", Name = "load-excluded-hidden", Window = false, Before = {["categories.excluded.show"] = false}, Steps = {"save:A"},
+        Recorded = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    {Kind = "WatchList", Name = "load-watch-uncategorized-sub", Window = false, Before = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:N"}, Observe = "N",
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "load-excluded-uncategorized-sub", Window = false, Before = {["categories.excluded.showSubCategories"] = true}, Steps = {"save:N"}, Observe = "N",
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    -- a chat link's menu before the achievement window was opened
+    {Kind = "WatchList", Name = "never-opened-watch", Window = false, Steps = {"loaded", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "never-opened-exclude", Window = false, Steps = {"loaded", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
     {Kind = "Excluded", Name = "gap-excluded-shown", Before = {["categories.excluded.show"] = false}, Steps = {"save:A", "save:B", "show:on"},
         Recorded = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
         Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
@@ -660,6 +679,11 @@ local saves = {
     TrackingAchievements = function(achievement) addon.TrackingAchievements[achievement.Id] = true end
 }
 
+local picks = {
+    WatchList = function(achievement) addon.WatchAchievement(achievement) end,
+    Excluded = function(achievement) addon.ExcludeAchievement(achievement) end
+}
+
 local function DescribeLine(line)
     if line.Text == addon.L["Still loading change shows in {list}"] then
         return "shows in " .. tostring(line.Vars and line.Vars.list)
@@ -692,9 +716,22 @@ function special.RunLoadScenario(scenario, hooks)
     if scenario.Window ~= false then
         addon.Gui.SelectedTab = {}
         hooks.OpenWindow()
+    else
+        hooks.NoFrames()
     end
     CreateFakes()
     local kindName, asked = scenario.Kind, nil
+    local function FinishLoad()
+        if loadState.IsCacheBuilt() then
+            return
+        end
+        if not loadState.AreSpecialCategoriesLoaded() then
+            addon.SpecialCategories:Load()
+            loadState.TriggerOnSpecialCategoriesLoaded()
+        end
+        kinds[kindName].Fill()
+        loadState.TriggerOnCacheBuilt()
+    end
     local ok, err = pcall(function()
         for _, step in ipairs(scenario.Steps) do
             local verb, argument = step:match("^(%a+):?(%w*)$")
@@ -703,6 +740,10 @@ function special.RunLoadScenario(scenario, hooks)
             elseif verb == "special" then
                 addon.SpecialCategories:Load()
                 loadState.TriggerOnSpecialCategoriesLoaded()
+            elseif verb == "loaded" then
+                FinishLoad()
+            elseif verb == "pick" then
+                picks[kindName](fakes[argument])
             elseif verb == "sub" then
                 asked = {kinds[kindName].SubCategoriesKey, argument == "on"}
                 counting = true
@@ -736,14 +777,7 @@ function special.RunLoadScenario(scenario, hooks)
     else
         local kept = asked == nil or settings.Get(asked[1]) == asked[2]
         local said = #lines == 0 and "lines=0" or ("lines=%d %s"):format(#lines, DescribeLine(lines[1]))
-        local loaded, problem = pcall(function()
-            if not loadState.AreSpecialCategoriesLoaded() then
-                addon.SpecialCategories:Load()
-                loadState.TriggerOnSpecialCategoriesLoaded()
-            end
-            kinds[kindName].Fill()
-            loadState.TriggerOnCacheBuilt()
-        end)
+        local loaded, problem = pcall(FinishLoad)
         local after = loaded and special.Observe(kindName, fakes[scenario.Observe or "A"]) or ("load error: " .. (tostring(problem):gsub("^.-:%d+: ", "")))
         got = ("kept=%s %s / %s"):format(kept and "yes" or "no", said, after)
     end
