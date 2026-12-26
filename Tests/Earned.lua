@@ -90,7 +90,9 @@ earned.Scenarios = {
     -- (docs/work/2026-12-04-early-login-reads): the choice is saved, and a chat line says it shows once loaded (Krowi's
     -- decisions 2 and 3); the saved choice is put back afterwards. Before the fix both raised ("error")
     {Name = "watch-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
-    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"}
+    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
+    -- last: no scenario before it leaves a redraw on its way, for which the next earn, also one of the next suite, would wait
+    {Name = "earn-nothing-waiting", Recorded = "one wait", Target = "one wait"}
 }
 
 -- [[ How the window hears of an earn ]] --
@@ -375,6 +377,22 @@ steps["earn-none-shown"] = function(env)
         error(err, 0)
     end
     return waits == 0 and "no wait" or waits .. " waits"
+end
+
+steps["earn-nothing-waiting"] = function()
+    OpenTab("Expansions")
+    local waiting = {}
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(_, redraw) tinsert(waiting, redraw) end
+    local ok, problem = pcall(Earn, earned.Achievement)
+    addon.Changes.Wait = wait
+    for _, redraw in ipairs(waiting) do
+        redraw()
+    end
+    if not ok then
+        error(problem, 0)
+    end
+    return #waiting == 1 and "one wait" or #waiting .. " waits"
 end
 
 steps["earn-other-tab"] = function(env)
@@ -682,13 +700,30 @@ local function RunScenario(env, observations, scenario, isRetail, ready, reason)
     }
 end
 
+-- Runs a scenario and then the redraws its earns left waiting, instead of a second later in another scenario or suite,
+-- whose own earn would wait for them
+local function RunAndEndWaits(...)
+    local waiting = {}
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(_, redraw) tinsert(waiting, redraw) end
+    local ok, result = pcall(RunScenario, ...)
+    addon.Changes.Wait = wait
+    for _, redraw in ipairs(waiting) do
+        redraw()
+    end
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
 function earned.Run(env, observations)
     local results = {}
     local isRetail = env.IsRetail()
     local ready, reason = env.Setup()
     for _, scenario in ipairs(earned.Scenarios) do
         if env.InGame or not scenario.GameOnly then
-            tinsert(results, RunScenario(env, observations, scenario, isRetail, ready, reason))
+            tinsert(results, RunAndEndWaits(env, observations, scenario, isRetail, ready, reason))
         end
     end
     if ready then
