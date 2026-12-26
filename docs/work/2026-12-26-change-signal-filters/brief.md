@@ -1,6 +1,6 @@
 # Brief: The filters on the change signal
 Asked by Krowi (maintainer). Source: step 3 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: draft
+Status: signed (agent, 2026-12-26)
 
 ## What you want and why
 A click in the filter menu writes the filter in one place, marks the counts there, and then each caller redraws the three frames itself, whether the window is open or not. A caller that forgets it leaves the window old, and a second window would not follow.

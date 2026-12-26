@@ -130,10 +130,12 @@ end
 function filters:Set(filterTable, keys, value, onEveryTab)
     addon.Util.WriteNestedKeys(filterTable, keys, value)
     local isOrder = keys[1] == "SortBy"
-    if not onEveryTab then
-        addon.Counts.AllChanged()
-    elseif not isOrder then
-        addon.Counts.FiltersChanged(filterTable)
+    if not isOrder then
+        if onEveryTab then
+            addon.Counts.FiltersChanged(filterTable)
+        else
+            addon.Counts.AllChanged()
+        end
     end
     if onEveryTab and filterTable == addon.Settings.GetObject("filters") then
         for _, tab in next, addon.Tabs do
