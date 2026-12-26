@@ -243,7 +243,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     addon.Data.SortAchievementIds() -- Sort beforehand to make sure the highest id is at the end
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
     co = coroutine.create(HandleAchievements)
-    coMaxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())
+    coMaxDuration = addon.GetFrameBudget()
     coStart = debugprofilestop()
     tinsert(coOnFinish, onFinish)
     tinsert(coOnDelay, onDelay)

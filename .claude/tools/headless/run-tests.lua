@@ -3564,7 +3564,7 @@ suites.isolation = function(c)
         local r = { seen = {}, handled = 0, finished = 0 }
         env.UnitGUID = function() return "Player-1-00000001" end
         env.C_CVar = { GetCVar = function() return nil end }
-        env.GetFrameRate = function() return 60 end
+        env.GetFramerate = function() return 60 end
         env.debugprofilestop = function() return 0 end
         env.debugstack = function() return "stack" end
         env.CallErrorHandler = function(err) r.handled = r.handled + 1 return err end
@@ -3582,6 +3582,7 @@ suites.isolation = function(c)
             if failAt(id) then error("forced failure for id " .. id) end
             return id, "Name " .. id, 10, false, nil, nil, nil, "", 0, 134400, "", false, false, "", true
         end
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         addon.BuildCacheAsync(function() r.finished = r.finished + 1 end)
         return ("seen=%s handler=%d finish=%d"):format(table.concat(r.seen, ","), r.handled, r.finished)
@@ -4885,6 +4886,11 @@ local loaderScenarios = {
     {Name = "task-error-first-slice", Recorded = "after=yes ran=a1,a3,b1,c1", Target = "after=yes ran=a1,a3,b1,c1"},
     -- three groups without an error: the order and one finish, unchanged by the fix
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
+    -- How much of the load one frame takes: half a frame at targetFPS, else at the actual frame rate, else at 60 (#568),
+    -- and within what the game's own slider for the target allows, 8 to 200 FPS.
+    -- Written <targetFPS>/<frame rate>=<tasks or ids of 1 ms in the first slice>
+    {Name = "slice-data-load", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63 0/1000=3", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63 0/1000=3"},
+    {Name = "slice-cache-walk", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63 0/1000=3", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63 0/1000=3"},
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
@@ -4959,7 +4965,7 @@ suites.loader = function(c)
         local clock = 0
         env.C_Timer = { After = function(_, fn) r.timers[#r.timers + 1] = fn end }
         env.debugprofilestop = function() if stepClock then clock = clock + 1000 end return clock end -- every task over the budget
-        env.GetFrameRate = function() return 60 end
+        env.GetFramerate = function() return 60 end
         env.C_CVar = { GetCVar = function() return nil end }
         env.CallErrorHandler = function(err) r.handled[#r.handled + 1] = tostring(err) return err end
         addon.Data = {}
@@ -4996,6 +5002,22 @@ suites.loader = function(c)
         ctx:RunPipeline(hooks or {})
         return ctx
     end
+    -- The first slice of a load whose every piece of work takes 1 ms, per targetFPS and actual frame rate
+    local function Slices(load)
+        local parts = {}
+        for _, case in ipairs({ { "60", 30 }, { "30", 60 }, { "0", 30 }, { "0", 120 }, { "0", 0 }, { nil, 30 }, { nil, 0 }, { "0", 1 }, { "1", 60 }, { "0", 1000 } }) do
+            local client = BuildClient(c.client)
+            local env, clock = client.env, 0
+            env.C_CVar = { GetCVar = function(name) if name == "targetFPS" then return case[1] end end }
+            env.GetFramerate = function() return case[2] end
+            env.debugprofilestop = function() return clock end
+            env.debugstack = function() return "stack" end
+            env.CallErrorHandler = function(err) return err end
+            local ok, whole = pcall(load, env, client, function() clock = clock + 1 end)
+            parts[#parts + 1] = ("%s/%d=%s"):format(tostring(case[1]), case[2], not ok and "error" or whole and "all" or tostring(clock))
+        end
+        return table.concat(parts, " ")
+    end
     local function TabsWithCategories(ctx)
         local parts = {}
         for _, name in ipairs(tabNames) do
@@ -5014,7 +5036,7 @@ suites.loader = function(c)
         local clock, frames = 0, {}
         env.UnitGUID = function() return "Player-1-00000001" end
         env.C_CVar = { GetCVar = function() return nil end }
-        env.GetFrameRate = function() return 60 end
+        env.GetFramerate = function() return 60 end
         env.debugprofilestop = function() clock = clock + 1000 return clock end
         env.CallErrorHandler = function(err) return err end
         env.GetAchievementNumCriteria = function(id) return id == 2 and 1 or 0 end
@@ -5032,6 +5054,7 @@ suites.loader = function(c)
             SavedData = { CharacterData = { Upsert = function() return {} end }, AchievementData = { IgnoreAchievement = function() return false end } } }
         addon.Objects = {}
         client.loadAddonFile("Data/LoadState.lua")
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         client.loadAddonFile("Objects/Achievement.lua")
         local helper = frames[1]
@@ -5263,18 +5286,44 @@ suites.loader = function(c)
             assert(ok, err)
             return shown
         end,
+        ["slice-data-load"] = function()
+            return Slices(function(env, client, Tick)
+                env.C_Timer = { After = function() end } -- the next slice, never run
+                client.addon.Data = {}
+                client.loadAddonFile("Data/LoadDiagnostics.lua")
+                client.loadAddonFile("Data/TaskRunner.lua")
+                local tasks = {}
+                for i = 1, 100 do tasks[i] = Tick end
+                local whole = client.addon.StartTasksGroups({ tasks })
+                return whole
+            end)
+        end,
+        ["slice-cache-walk"] = function()
+            return Slices(function(env, client, Tick)
+                env.UnitGUID = function() return "Player-1-00000001" end
+                env.GetAchievementInfo = function() Tick() end -- no id is known: the walk ends after its largest gap
+                local whole = false
+                client.addon.Data = { SortAchievementIds = function() end, Achievements = {}, AchievementIds = { 1 } }
+                client.addon.SavedVariables = { SavedData = { Upsert = function() end, ResetPoints = function() end } }
+                client.loadAddonFile("Data/TaskRunner.lua")
+                client.loadAddonFile("Data/AchievementCache.lua")
+                client.addon.BuildCacheAsync(function() whole = true end, function() end)
+                return whole
+            end)
+        end,
         ["cache-error"] = function()
             local client = BuildClient(c.client)
             local env, addon = client.env, client.addon
             local handled, finished = 0, 0
             env.UnitGUID = function() return "Player-1-00000001" end
             env.C_CVar = { GetCVar = function() return nil end }
-            env.GetFrameRate = function() return 60 end
+            env.GetFramerate = function() return 60 end
             env.debugprofilestop = function() return 0 end
             env.debugstack = function() return "stack" end
             env.CallErrorHandler = function(err) handled = handled + 1 return err end
             addon.Data = { SavedData = { CharacterData = { Upsert = function() return {} end } }, SortAchievementIds = function() end, AchievementIds = { 1 } }
             env.GetAchievementInfo = function() error("forced failure in the cache") end
+            client.loadAddonFile("Data/TaskRunner.lua")
             client.loadAddonFile("Data/AchievementCache.lua")
             addon.BuildCacheAsync(function() finished = finished + 1 end)
             return ("handler=%d finish=%d"):format(handled, finished)
@@ -7624,7 +7673,7 @@ suites.walk = function(c)
         env.UnitFactionGroup = function() return "Horde" end
         env.KrowiAF = { Enum = { Faction = { Horde = 2, Alliance = 1 } } }
         env.C_CVar = { GetCVar = function() return nil end }
-        env.GetFrameRate = function() return 60 end
+        env.GetFramerate = function() return 60 end
         env.debugprofilestop = function() return 0 end -- never past the frame budget: the walk runs in one go
         env.debugstack = function() return "stack" end
         env.CallErrorHandler = function(err) error(err, 0) end
@@ -7668,6 +7717,7 @@ suites.walk = function(c)
         client.loadAddonFile("SavedVariables/Owner.lua")
         client.loadAddonFile("SavedVariables/SavedData.lua")
         client.loadAddonFile("SavedVariables/Achievements.lua")
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         local r = { env = env, addon = addon }
         function r.Run()

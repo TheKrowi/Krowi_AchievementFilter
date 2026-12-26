@@ -62,8 +62,24 @@ local function GetNextTask(tasks, workloadTables)
     return tasks, task
 end
 
+-- How long the load may work in one frame, in ms: half a frame at the player's target, or at the actual frame rate
+-- without a usable target. 0 is a number to Lua and would allow a slice without end, the whole load in one frame (#568).
+-- The frame rate is read once, while the loading screen ends, and can be far off (1000 at a first login on Mists): what
+-- counts stays within the range of the game's own slider for the target
+local lowestTargetFPS, highestTargetFPS = 8, 200
+function addon.GetFrameBudget()
+    local fps = tonumber(C_CVar.GetCVar("targetFPS")) or 0
+    if fps <= 0 then
+        fps = GetFramerate()
+    end
+    if fps <= 0 then
+        fps = 60
+    end
+    return 500 / math.min(math.max(fps, lowestTargetFPS), highestTargetFPS)
+end
+
 function addon.StartTasksGroups(tasksGroups, onFinish, onDelay)
-    local maxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())
+    local maxDuration = addon.GetFrameBudget()
     local tasks = tremove(tasksGroups)
     local function continue()
         local startTime = debugprofilestop()

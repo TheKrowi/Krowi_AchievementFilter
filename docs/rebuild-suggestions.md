@@ -82,6 +82,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 |  | [S-064](#s-064-a-way-to-clear-debug-data) | A way to clear debug data | Open |  |
 |  | [S-065](#s-065-an-undo-journal-for-every-in-game-test-that-changes-the-players-state) | An undo journal for every in-game test that changes the player's state | Open |  |
 |  | [S-066](#s-066-complete-translations-or-say-which-parts-are-english) | Complete translations, or say which parts are English | Partly done | KAF's texts in all 11 languages, held by the `locale-complete` and `locale-missing` lint rules ([work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-09-locale-one-file)); Krowi_Util still lacks five languages |
+|  | [S-072](#s-072-the-login-load-never-stops-the-game-whatever-the-target-frame-rate) | The login load never stops the game, whatever the target frame rate | Done | ([work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/568-target-fps-zero)) |
 | Localization | [S-069](#s-069-texts-nothing-shows-removed) | Texts nothing shows removed | Done | [#525](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/525), [#526](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/526); not released yet |
 |  | [S-070](#s-070-one-locale-file-per-language-only-the-players-own-loaded) | One locale file per language, only the player's own loaded | Done | [#527](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/527), [#528](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/528); not released yet |
 
@@ -756,6 +757,14 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 - **Why more intuitive for the player:** no English words in the middle of a translated window.
 - **Impact on existing saved data:** none.
 - **Risk:** none.
+
+### S-072 The login load never stops the game, whatever the target frame rate
+- **Sources:** work item, not an inventory candidate: docs/work/568-target-fps-zero.
+- **Behaviour before:** with `targetFPS` at 0 the whole login load ran in one frame, and the game stood still for about 0.4 seconds.
+- **Now in the legacy addon:** without a usable target the load follows the actual frame rate, else 60, always within 8 to 200 FPS.
+- **Why more intuitive for the player:** logging in is as smooth as with any other target.
+- **Impact on existing saved data:** none.
+- **Risk:** none known; with a target of 8 to 200 nothing changed.
 
 ## Localization
 
