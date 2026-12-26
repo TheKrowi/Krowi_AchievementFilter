@@ -330,17 +330,17 @@ end})
 -- The filters a category is listed and counted with: those of its special list, else those of the tab it is on, whatever tab
 -- is open. No category: the one the open tab shows
 function filters:GetFilters(category)
-    local profile = addon.Settings.GetObject("filters")
     category = category or addon.Gui.SelectedTab.SelectedCategory
 
+    -- The profile is read only where it is needed: a tab's draw asks this for each of its categories
     if category.IsCurrentZone then
-        return profile.CurrentZone
+        return addon.Settings.GetObject("filters").CurrentZone
     elseif category.IsSelectedZone then
-        return profile.SelectedZone
+        return addon.Settings.GetObject("filters").SelectedZone
     elseif category.IsWatchList then
-        return addon.Settings.Get("categories.watchList.ignoreFilters") and watchListIgnoring or profile
+        return addon.Settings.Get("categories.watchList.ignoreFilters") and watchListIgnoring or addon.Settings.GetObject("filters")
     elseif category.IsTracking then
-        return profile.TrackingAchievements
+        return addon.Settings.GetObject("filters").TrackingAchievements
     end
 
     local root = category
@@ -348,7 +348,7 @@ function filters:GetFilters(category)
         root = root.Parent
     end
     local tab = addon.Tabs[root.TabName or ""]
-    return tab and tab.Filters or profile
+    return tab and tab.Filters or addon.Settings.GetObject("filters")
 end
 
 function filters.GetHighestAchievementWhenCollapseSeries(_fliters, achievement)
