@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - The Excluded category no longer lists its achievements twice after switching settings profiles
 - Watching or excluding an achievement while the addon is still loading no longer lists it twice
 - With Character Specific on for the Watch List, achievements another character watches no longer show the star
+- With Merge Small Categories on, the achievement list now follows a change of its threshold at once
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
 ## 108.2
