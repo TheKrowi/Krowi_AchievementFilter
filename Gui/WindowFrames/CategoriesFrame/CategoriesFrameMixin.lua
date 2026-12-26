@@ -41,17 +41,12 @@ function KrowiAF_CategoriesFrameMixin:OnLoad()
 
 	CreateScrollView(self)
 	AddManagedScrollBarVisibilityBehavior(self)
+
+	addon.Changes.Listen(self)
 end
 
-function KrowiAF_CategoriesFrameMixin:OnEvent(event)
-    if event ~= "ACHIEVEMENT_EARNED" then
-        return
-    end
-    addon.Util.DelayFunction("KrowiAF_CategoriesFrame_OnEvent", 1, self.OnAchievementEarned, self)
-end
-
-function KrowiAF_CategoriesFrameMixin:OnAchievementEarned()
-    self:Update() -- addon.MarkEarnedInWindow marked what the earn changed
+function KrowiAF_CategoriesFrameMixin:OnChanged()
+    self:Update()
 end
 
 local function RestoreScrollPosition(frame)
@@ -65,16 +60,15 @@ local function RestoreScrollPosition(frame)
 end
 
 function KrowiAF_CategoriesFrameMixin:OnShow()
-    self:RegisterEvent("ACHIEVEMENT_EARNED")
     self:SetRightPoint()
     AchievementFrameCategories:Hide()
     AchievementFrameWaterMark:SetTexture(addon.Gui.SelectedTab and addon.Gui.SelectedTab.WaterMark or "Interface/AchievementFrame/UI-Achievement-AchievementWatermark")
     self:Update()
+    addon.Changes.SetSeen(self)
     RestoreScrollPosition(self)
 end
 
 function KrowiAF_CategoriesFrameMixin:OnHide()
-	self:UnregisterEvent("ACHIEVEMENT_EARNED")
 	AchievementFrameCategories:Show()
 	AchievementFrameCategoriesBG:SetWidth(195)
 end

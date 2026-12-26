@@ -714,7 +714,7 @@ local paths = {
         local selectedTab = addon.Gui.SelectedTab
         addon.Gui.SelectedTab = nil
         summaryCaptured = out and {} or nil
-        local ok, err = pcall(env.KrowiAF_SummaryFrameMixin.Update, summarySelf, "ACHIEVEMENT_EARNED")
+        local ok, err = pcall(env.KrowiAF_SummaryFrameMixin.Update, summarySelf, true)
         addon.Gui.SelectedTab = selectedTab
         if not ok then error(err, 0) end
         if out then

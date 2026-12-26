@@ -8,3 +8,5 @@ MarkRecount                addon.Counts.AllChanged() or addon.Counts.FiltersChan
 TakeRecount                addon.Counts.IsCurrent(category), which changes nothing
 WaitsForRecount            addon.Counts.IsCurrent(category)
 CountsDirty                category:MarkCountsDirty(), addon.Counts.Refresh(category)
+AchievementEarnedUpdateSummaryFrameOnNextShow      addon.Changes.Fire(kind), addon.Changes.HasMissed(frame) (Data/Changes.lua)
+AchievementEarnedUpdateAchievementsFrameOnNextShow addon.Changes.Fire(kind), addon.Changes.HasMissed(frame)

@@ -322,10 +322,11 @@ local places = {
 
 -- Runs call(...) with every delayed refresh at once, so the scenario reads the window after it
 local function WithoutDelays(call, ...)
-    local delay = addon.Util.DelayFunction
+    local delay, wait = addon.Util.DelayFunction, addon.Changes.Wait
     addon.Util.DelayFunction = function(_, _, func, ...) func(...) end
+    addon.Changes.Wait = function(redraw) redraw() end
     local results = {pcall(call, ...)}
-    addon.Util.DelayFunction = delay
+    addon.Util.DelayFunction, addon.Changes.Wait = delay, wait
     if not results[1] then
         error(results[2], 0)
     end
@@ -463,11 +464,6 @@ end
 function gameEnv.Earn(achievement)
     snapshot.Tracked = achievement.IsTracked
     addon.MarkEarnedInWindow(achievement.Id)
-    for _, frame in ipairs({KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame}) do
-        if frame:IsEventRegistered("ACHIEVEMENT_EARNED") then
-            frame:OnEvent("ACHIEVEMENT_EARNED", achievement.Id)
-        end
-    end
 end
 
 function gameEnv.EarnUnseen(achievement)

@@ -108,6 +108,7 @@ Runtime data management.
 | `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |
 | `AchievementCache.lua` | `addon.BuildCacheAsync`, the coroutine that walks every achievement id after the data load, plus `ResetCache` and `OnAchievementEarned` |
 | `Counts.lua` | `addon.Counts`, the one place that counts the categories: a count is kept per top-level category until something it depends on changed. Whoever changes something calls `AllChanged`, `FiltersChanged(filterTable)` or `category:MarkCountsDirty()`; whoever draws calls `Refresh(category)` |
+| `Changes.lua` | `addon.Changes`, the signal that tells the window something it shows changed: whoever changes something calls `Fire(kind)` ("Earned", "Filters"); a frame calls `Listen(self)` in its OnLoad, is redrawn through its `OnChanged` a second later while visible, and asks `HasMissed(self)` when it shows |
 | `TemporaryObtainable.lua` | resolves an achievement's temporary-obtainable records to Past/Current/Future |
 | `EventData.lua` | the calendar cache, each event's next occurrence and the realm's UTC offset, which the achievement tooltip and Event reminders read |
 | `TooltipData.lua` | tooltip data |

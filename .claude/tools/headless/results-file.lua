@@ -319,7 +319,6 @@ local function Earn(world, achievement)
     world.Earned[achievement.Id] = true
     local reads = world.Reads
     world.addon.OnAchievementEarned(achievement.Id) -- Krowi_AchievementFilter.lua, on the game's event
-    world.Window.Event("ACHIEVEMENT_EARNED", achievement.Id)
     world.EventReads = world.Reads - reads
 end
 

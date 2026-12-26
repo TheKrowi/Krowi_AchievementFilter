@@ -186,9 +186,10 @@ function model.OpenWindow(world)
 
     local function Visible(frame) return window.Shown and frame.shown end
     local function NewFrame(name, mixin)
-        local frame = { shown = false, events = {} }
+        local frame = { shown = false }
         for key, value in next, mixin or {} do frame[key] = value end
         function frame:IsShown() return self.shown end
+        function frame:IsVisible() return Visible(self) end
         function frame:SetShown(shown)
             local before = Visible(self)
             self.shown = shown and true or false
@@ -198,8 +199,6 @@ function model.OpenWindow(world)
         end
         function frame:Show() self:SetShown(true) end
         function frame:Hide() self:SetShown(false) end
-        function frame:RegisterEvent(event) self.events[event] = true end
-        function frame:UnregisterEvent(event) self.events[event] = nil end
         frame.SetPoint, frame.SetRightPoint = Nothing, Nothing
         frame.GetWidth, frame.GetBottom = function() return 0 end, function() return 0 end
         rawset(env, name, frame)
@@ -273,6 +272,8 @@ function model.OpenWindow(world)
         end
     end)
 
+    for _, frame in ipairs(frames) do addon.Changes.Listen(frame) end -- their OnLoad
+
     local buttons = {}
     for _, name in ipairs(addon.TabsOrder) do
         local tab = addon.Tabs[name]
@@ -301,9 +302,6 @@ function model.OpenWindow(world)
         if categories and not button.SelectedCategory then button.SelectedCategory = categories[1] end
         addon.Gui.SelectedTab = button
         button:ShowSubFrames()
-    end
-    function window.Event(event, ...)
-        for _, frame in ipairs(frames) do if window.Shown and frame.events[event] then frame:OnEvent(event, ...) end end
     end
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         window.Open()
