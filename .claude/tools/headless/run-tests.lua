@@ -2688,7 +2688,17 @@ suites.earned = function(c)
     function headless.SetCompleted(id, done) completed[id] = done end -- a real earn, which the game cannot fake
     function headless.Teardown() end
     local observations = {}
-    return addon.Tests.Earned.Run(headless, observations), "Tests/Earned.lua", observations
+    -- a redraw that stops reaches the error handler (Data/Changes.lua); the scenario's own is expected, any other fails
+    local handled = {}
+    env.CallErrorHandler = function(err)
+        if not tostring(err):find(addon.Tests.Earned.StoppedRedraw, 1, true) then handled[#handled + 1] = tostring(err) end
+        return err
+    end
+    local results = addon.Tests.Earned.Run(headless, observations)
+    for _, err in ipairs(handled) do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = "earned/errorhandler: FAIL " .. err }
+    end
+    return results, "Tests/Earned.lua", observations
 end
 
 -- The Zygor Guides Viewer plugin (Plugins/ZygorGuidesViewer.lua), the plugin API (Api/PluginsApi.lua) and the addon's

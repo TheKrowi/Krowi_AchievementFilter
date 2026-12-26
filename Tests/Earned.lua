@@ -54,7 +54,7 @@ earned.Scenarios = {
     -- three frames of a test listen, as those of two windows would: two shown, of which the first errors, and one hidden;
     -- two earns, then the wait ends (docs/work/2026-12-26-change-signal-earn). Until then the first window that showed
     -- took the one mark, and the second stayed old
-    {Name = "earn-two-windows", Recorded = "errors 1, shown 1, hidden 0 and missed, again 1", Target = "errors 1, shown 1, hidden 0 and missed, again 1"},
+    {Name = "earn-two-windows", Recorded = "first 1, second 1, hidden 0 and missed, again 1", Target = "first 1, second 1, hidden 0 and missed, again 1"},
     -- 862 earned with the window closed, then selected: every Expansions top-level category's counts match a full
     -- recount afterwards. Headlessly the earn really completes 862 (env.SetCompleted), so a place the earn does not mark
     -- shows as a difference; the game cannot complete it, so there the counts only have to stay as they were
@@ -299,23 +299,26 @@ local function FakeListener(redraw)
     return fake
 end
 
-steps["earn-two-windows"] = function()
+earned.StoppedRedraw = "a redraw that stops"
+
+steps["earn-two-windows"] = function(env)
     local waiting = {}
     local wait = addon.Changes.Wait
     addon.Changes.Wait = function(redraw) tinsert(waiting, redraw) end
     local function EndWait()
         for _, redraw in ipairs(waiting) do
-            pcall(redraw) -- each its own timer in play
+            redraw()
         end
         wipe(waiting)
     end
-    local failing, shown, hidden = FakeListener(function() error("a redraw that stops") end), FakeListener(), FakeListener()
+    -- the error only headlessly: in game it would reach BugGrabber as one of the addon's own
+    local failing, shown, hidden = FakeListener(not env.InGame and function() error(earned.StoppedRedraw) end), FakeListener(), FakeListener()
     hidden.Shown = false
     local ok, result = pcall(function()
         Earn(earned.Achievement)
         Earn(earned.Achievement)
         EndWait()
-        local first = ("errors %d, shown %d, hidden %d and %s"):format(failing.Drawn, shown.Drawn, hidden.Drawn,
+        local first = ("first %d, second %d, hidden %d and %s"):format(failing.Drawn, shown.Drawn, hidden.Drawn,
             addon.Changes.HasMissed(hidden, "Earned") and not addon.Changes.HasMissed(shown) and "missed" or "not told")
         failing.Drawn = 0
         Earn(earned.Achievement)

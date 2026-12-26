@@ -12,16 +12,14 @@ local revision = 0
 local firedAt = {} -- kind -> the revision of its last change
 local listeners = {} -- in the order they are redrawn
 local byFrame = {}
+local isWaiting
 
 -- frame: redrawn through its OnChanged while it is visible. Called in the frame's OnLoad, so the frames are redrawn in
 -- the order they are made (Gui/Gui.lua): the category list, whose counts merge the small categories, before the
 -- achievements it lists
 function changes.Listen(frame)
     local listener = {Frame = frame, SeenAt = revision}
-    -- made once: an earn allocates nothing here. A timer for each frame, so one that errors, or that the game cuts short
-    -- in combat, leaves the others theirs
     function listener.Redraw()
-        listener.IsWaiting = nil -- first, so an error does not keep the next change from this frame
         if frame:IsVisible() and changes.HasMissed(frame) then
             frame:OnChanged()
             changes.SetSeen(frame)
@@ -29,6 +27,13 @@ function changes.Listen(frame)
     end
     tinsert(listeners, listener)
     byFrame[frame] = listener
+end
+
+local function Redraw()
+    isWaiting = nil -- first, so nothing keeps the next change from the frames
+    for _, listener in ipairs(listeners) do
+        xpcall(listener.Redraw, CallErrorHandler) -- one that errors leaves the others theirs
+    end
 end
 
 -- A second later: earning several at once redraws once
@@ -39,10 +44,14 @@ end
 function changes.Fire(kind)
     revision = revision + 1
     firedAt[kind] = revision
+    if isWaiting then
+        return
+    end
     for _, listener in ipairs(listeners) do
-        if not listener.IsWaiting and listener.Frame:IsVisible() then
-            listener.IsWaiting = true
-            changes.Wait(listener.Redraw)
+        if listener.Frame:IsVisible() then
+            isWaiting = true
+            changes.Wait(Redraw)
+            return
         end
     end
 end
