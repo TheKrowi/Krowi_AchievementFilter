@@ -75,6 +75,7 @@ windowSuite.Scenarios = {
     {Name = "threshold-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "threshold-other", Recorded = "right"},
     {Name = "threshold-list", Recorded = "right"},
+    {Name = "threshold-unmerged-shown", Recorded = "right, categories kept, list kept"}, -- no category merges, so none can change
     {Name = "loaded-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
@@ -309,6 +310,8 @@ local function ListOption(category, row, key)
     }
 end
 
+local threshold = SetOption("categories.mergeSmallThreshold", function() return 40 end)
+
 -- Do(env) makes the change as the player or the game does, Undo(env) puts it back; Prepare() runs before the window is drawn
 local changes = {
     earn = {
@@ -344,7 +347,8 @@ local changes = {
     look = {Do = ToggleLook, Undo = ToggleLook},
     latest = SetOption("summary.numAchievements", function(value) return value == 4 and 5 or 4 end),
     width = SetOption("window.achievementsFrameWidthOffset", function(value) return value + 10 end),
-    threshold = SetOption("categories.mergeSmallThreshold", function() return 40 end),
+    threshold = threshold,
+    ["threshold-unmerged"] = {Prepare = function() Profile().MergeSmallCategories = false end, Do = threshold.Do, Undo = threshold.Undo},
     unmerge = {
         Do = function()
             Profile().MergeSmallCategories = false

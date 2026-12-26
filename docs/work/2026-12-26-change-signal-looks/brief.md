@@ -11,7 +11,7 @@ Wanted: a look says on the signal that it changed, no code outside the window re
 1. **Same results.** The results file, which changes no setting this step gives a new effect, is equal before and after on both clients. Evidence: `results-file.lua -compare`.
 2. **The marks are gone:** `updateOnNextShow`, `updateAchievementsOnNextShow`, `UpdateAchievementsOnNextShow`. Evidence: `Check-Repo.dropped-layers`.
 3. **Nobody outside the window redraws it.** Evidence: the new lint rule `window-refresh`, which fails on a planted call.
-4. **A look shows** on the achievement list, on the Summary, and on either after it was closed or behind the other. Evidence: `window` `look-*`, `latest-*`.
+4. **A look shows** on the rows in use of the achievement list, on the Summary, and on either after it was closed or behind the other. (A row out of use can keep an old look, as before: `docs/backlog.md`.) Evidence: `window` `look-*`, `latest-*`.
 5. **A look counts nothing.** Evidence: `window` `look-closed`; the reads in the results file.
 6. **The merge threshold changes the achievement list too,** not only the categories. Evidence: `window` `threshold-*`.
 7. **Every setting of the window that followed before still follows a profile switch, copy and reset.** Evidence: `settings` `profile-switch-window`, 29 of 29.
@@ -32,7 +32,7 @@ Decided by the session:
 - **Merge Small Categories itself** fired "Filters" since step 3 and is unchanged, as is what is selected after categories merge.
 - **An outside caller of the removed function** would be fixed first, or the function kept. None was found (*Areas of concern*).
 - **How fast a look shows** has no measured limit: it is a click in the options, and the redraw is the same as before.
-- Brief check: 2026-12-26, Sonnet, 51 cases, 3 conflicts, 10 gaps: the wording of the results file, the combat line and the wait corrected; the gaps answered above.
+Brief check: 2026-12-26, Sonnet, 51 cases, 3 conflicts, 10 gaps: the wording of the results file, the combat line and the wait corrected; the gaps answered above.
 
 Differences a player could notice:
 - After a change of the merge threshold the achievement list follows after the 0.05 s of a filter; it stayed old, also after closing and opening the window. So does it after the placeholders filter of the advanced options, and an open Summary follows both.

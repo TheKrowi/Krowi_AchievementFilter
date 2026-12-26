@@ -998,7 +998,7 @@ local function SetupWindow()
         WasShown = AchievementFrame:IsShown()
     }
     filterSettings.MergeSmallCategories = true
-    addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.SmallText)
+    addon.Tests.SetAtOnce(styleKey, addon.Enum.CategoryHeaderStyle.SmallText)
     KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true)
     KrowiAF_CategoriesFrame:Update(true)
     live.Category, live.Achievement = PickCategory()

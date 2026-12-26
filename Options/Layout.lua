@@ -392,10 +392,17 @@ OnChange(function()
     end
 end, "categories.indentation")
 
-OnChange(function()
+local function ChangeWhatIsListed()
     addon.Counts.AllChanged()
     addon.Changes.Fire("Filters")
-end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
+end
+
+OnChange(ChangeWhatIsListed, "advanced.placeholdersFilter")
+OnChange(function()
+    if addon.Settings.GetObject("filters").MergeSmallCategories then -- else no count reads it, and a redraw would scroll the list to its top
+        ChangeWhatIsListed()
+    end
+end, "categories.mergeSmallThreshold")
 
 OnChange(function() addon.Changes.Fire("Summary") end, "summary.numAchievements")
 
