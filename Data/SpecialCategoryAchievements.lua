@@ -11,12 +11,6 @@ local function SavedForLater(listName)
     return true
 end
 
--- A list of the player changed (watched, excluded): the window redraws, now or when it is next shown
-function addon.ListsChanged()
-    addon.Counts.AllChanged()
-    addon.Changes.Fire("Lists")
-end
-
 -- Mirrors sourceCategory's chain (tab category down to the achievement's own category) under the special
 -- category and returns the leaf, reusing nodes of the same name that are already there
 local function AddCategoriesTree(category, sourceCategory, extraFunc)
@@ -169,7 +163,7 @@ function addon.ClearWatchAchievement(achievement, update)
     end
     achievement.WatchListCategories = nil
     if update ~= false then
-        addon.ListsChanged()
+        addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
     end
     for i = 1, #addon.SpecialCategories.WatchList do
         if (addon.SpecialCategories.WatchList[i].Achievements and #addon.SpecialCategories.WatchList[i].Achievements == 0) or (addon.SpecialCategories.WatchList[i].Children and #addon.SpecialCategories.WatchList[i].Children == 0) then
@@ -192,7 +186,7 @@ function addon.WatchAchievement(achievement, update)
 	end
     if update ~= false then
         local scrollPercentage = KrowiAF_AchievementsFrame.ScrollBox:GetScrollPercentage()
-        addon.ListsChanged()
+        addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
         KrowiAF_AchievementsFrame.ScrollBox:SetScrollPercentage(scrollPercentage)
     end
 end
@@ -234,7 +228,8 @@ function addon.IncludeAchievement(achievement, update)
     end
     achievement.ExcludedCategories = nil
     if update ~= false then
-        addon.ListsChanged()
+        addon.MarkAchievementChanged(achievement)
+        addon.Changes.Fire("Lists")
     end
     for i = 1, #addon.SpecialCategories.Excluded do
         if (addon.SpecialCategories.Excluded[i].Achievements and #addon.SpecialCategories.Excluded[i].Achievements == 0) or (addon.SpecialCategories.Excluded[i].Children and #addon.SpecialCategories.Excluded[i].Children == 0) then
@@ -258,6 +253,7 @@ function addon.ExcludeAchievement(achievement, update)
         end
     end
     if update ~= false then
-        addon.ListsChanged()
+        addon.MarkAchievementChanged(achievement)
+        addon.Changes.Fire("Lists")
     end
 end

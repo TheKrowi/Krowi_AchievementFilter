@@ -15,6 +15,7 @@ local windowSuite = addon.Tests.Window
 --   other    the window is open, then switched to the Events tab: does that tab's category list show the change?
 --   summary  the window is open, then the Summary is selected: do its total bar and its latest achievements
 --            show the change?
+--   zone     the window is open, with the achievement on the tab's Selected Zone too: does the category list show the change?
 --   list     the window is open on a category with others merged into it, and only the achievement list is redrawn: does it
 --            show the change, though the category list, which counts the merges, was not redrawn before it?
 -- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
@@ -71,6 +72,9 @@ windowSuite.Scenarios = {
     {Name = "profile-other", Recorded = "right"},
     {Name = "profile-summary", Recorded = "right"},
     {Name = "unmerge-list", Recorded = "right", Target = "right"},
+    -- the achievement also on Selected Zone, a list the achievement does not know of
+    {Name = "exclude-zone", Recorded = "right", HeadlessOnly = true},
+    {Name = "earn-zone", Recorded = "right", HeadlessOnly = true},
     -- the layout options that make a list again, with the window open beside the options
     {Name = "watch-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "watch-tree-closed", Recorded = "right, list redrawn, nothing counted while closed"},
@@ -402,6 +406,12 @@ local places = {
         local got = ListTexts()
         FullRecount()
         return got == ListTexts() and "right" or "old"
+    end,
+    zone = function(_, change)
+        KrowiAF_WorldMapButtonMixin.OnClick({Achievements = {Pick().Achievement}, Text = "Zone"})
+        KrowiAF_SelectCategory(Pick().Category)
+        change()
+        return RightOrOld()
     end,
     summary = function(_, change)
         local summary = Summary()

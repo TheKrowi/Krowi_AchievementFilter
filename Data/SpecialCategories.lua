@@ -127,7 +127,8 @@ local function AddLateTimeLimitedAchievements()
     for _, category in next, specialCategories.TimeLimited do
         category:MarkCountsDirty()
     end
-    addon.ListsChanged() -- the holidays' achievements read otherwise in every category now
+    addon.Counts.AllChanged() -- the holidays' achievements read otherwise in every category now
+    addon.Changes.Fire("Lists")
 end
 
 -- Filled once, at the end of the login load, with the achievements obtainable now

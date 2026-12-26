@@ -180,7 +180,8 @@ local function ExcludedIncludeAllFunc()
             addon.Data.Achievements[id]:Include()
         end
     end
-    addon.ListsChanged()
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Lists")
     addon.SavedVariables.SavedData.ClearExcluded()
 end
 
