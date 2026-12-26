@@ -30,3 +30,4 @@ None.
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | A very low frame rate, read while the loading screen ends, would still allow the whole load in one slice | `Data/TaskRunner.lua`, `GetFrameBudget`: at least 8 FPS; the `0/1` and `1/60` cases | `loader` `slice-data-load`, `slice-cache-walk` |
+| The first login on Mists read 1000 FPS: slices of 0.5 ms would stretch the load (found in the game run) | `Data/TaskRunner.lua`, `GetFrameBudget`: at most 200 FPS; the `0/1000` case | the same scenarios |
