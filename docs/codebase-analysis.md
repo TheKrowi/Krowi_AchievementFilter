@@ -76,7 +76,7 @@ With 1200+ categories and 6400+ achievements, this meaningfully reduces memory a
 `addon.BuildCacheAsync` in `Globals.lua` iterates through all achievement IDs (up to ~80,000+) inside a coroutine that yields when a frame time budget is exceeded:
 
 ```lua
-coMaxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate());
+coMaxDuration = addon.GetFrameBudget();
 ...
 if (debugprofilestop() - coStart > coMaxDuration) then
     coroutine.yield();
@@ -133,7 +133,7 @@ This allows call sites to distinguish _why_ something was filtered, not just _wh
 
 ### 12. Configurable Frame-Time Budget
 
-`coMaxDuration = 500 / (GetFrameRate())` adapts the coroutine yield interval to the player's target FPS. On a 60 fps machine the budget is ~8ms, on a 144 fps machine ~3.5ms. This self-tuning prevents degraded performance on high-refresh-rate monitors.
+`addon.GetFrameBudget()` (`Data/TaskRunner.lua`) adapts the coroutine yield interval to the player's target FPS, or to the actual frame rate without one. On a 60 fps machine the budget is ~8ms, on a 144 fps machine ~3.5ms. This self-tuning prevents degraded performance on high-refresh-rate monitors.
 
 ---
 

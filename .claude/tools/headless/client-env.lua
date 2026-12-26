@@ -152,7 +152,7 @@ function M.New(root, client)
         GetLFGDungeonInfo = true, GetRealZoneText = true, EJ_GetInstanceInfo = true, GetSpellInfo = true, GetCurrentRegion = true,
         ScrollBoxConstants = true, MenuUtil = true, MenuResponse = true, Settings = true, EventRegistry = true, ChatFrame1 = true, DEFAULT_CHAT_FRAME = true,
         TooltipDataProcessor = true, GameTooltip_AddBlankLineToTooltip = true, GameTooltip_AddNormalLine = true, GameTooltip_AddHighlightLine = true,
-        GetCVar = true, SetCVar = true, GetFrameRate = true, debugprofilestop = true, CreateColor = true, CreateColorFromHexString = true,
+        GetCVar = true, SetCVar = true, GetFramerate = true, debugprofilestop = true, CreateColor = true, CreateColorFromHexString = true,
         WrapTextInColorCode = true, GetAchievementCategory = true, GetPreviousAchievement = true, GetNextAchievement = true, GetAchievementLink = true,
         time = true, date = true, GetCurrentBindingSet = true, GetBindingKey = true, SetBinding = true, SaveBindings = true }
     -- Blizzard enum members a data file passes as data get the game's real values (Retail and Classic agree,
