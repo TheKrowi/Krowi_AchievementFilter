@@ -14,11 +14,11 @@ Brief: [brief.md](brief.md). Status: accepted
 4. Documents, lint names, reviews, the game.
 
 ## Risks
-- **The order.** The achievement list reads the merges the category list counts. The order of redraw is the order the frames are made in.
+- **The order.** The achievement list reads the merges the category list counts. The order of redraw is the order the frames are made in, and the list asks for its category's count itself.
 - **A frame that never hears of it.** `HasMissed` at every show catches a change that came while it was hidden.
 
 ## Proof
-**Outside the game (2026-12-26).** Results file, step 1's branch against this one: 226 sections, all equal; every number of reads the same. `earned` 14, `window` 37, all as recorded on both clients.
+**Outside the game (2026-12-26).** Results file, step 1's branch against this one: 226 sections, all equal; every number of reads the same. `earned` 14, `window` 38, all as recorded on both clients; `unmerge-list` was "old" before the list asked for the count.
 
 **In the game.** To be filled in.
 
@@ -29,3 +29,5 @@ None yet.
 
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| The achievement list reads the merges the category list counts: when that one errored or came later, the list stayed old, and opening again no longer repaired it | `AchievementsFrameMixin.lua` (`Update`) | [Tests/Window.lua](../../../Tests/Window.lua): `unmerge-list` |
+| Three timers of the same length have no promised order | `Data/Changes.lua`, one timer | none: said at the code |
