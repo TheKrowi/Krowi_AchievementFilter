@@ -47,7 +47,6 @@ end
 
 -- After the data loaded, or was loaded again, the tab starts over at its first category
 local function StartOver()
-	AchievementFrame.Header.Points:SetText()
 	local selectedTab = addon.Gui.SelectedTab
 	selectedTab.SelectedCategory = nil
 	selectedTab:ShowSubFrames() -- shows this frame again, which updates it

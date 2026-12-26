@@ -61,7 +61,7 @@ local function DrawTrackingAchievementsSubCategories(say)
 end
 
 local function WatchListClearAllFunc()
-    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+    if not addon.LoadState.IsCacheBuilt() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end
@@ -168,7 +168,7 @@ local function ShowExcludedCategory(say) -- say: as DrawWatchListSubCategories
 end
 
 local function ExcludedIncludeAllFunc()
-    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+    if not addon.LoadState.IsCacheBuilt() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end

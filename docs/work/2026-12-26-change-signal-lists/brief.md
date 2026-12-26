@@ -1,6 +1,6 @@
 # Brief: The lists on the change signal
 Asked by Krowi (maintainer). Source: step 4 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: draft
+Status: signed (agent, 2026-12-26)
 
 ## What you want and why
 Watching or excluding an achievement, a layout option that makes one of those lists again, and the end of the login load each redraw the window's three frames themselves, from the data code, and count every category again. Forgetting one, or calling one before the window exists, gave old numbers or an error.
@@ -33,7 +33,10 @@ Decided by the session:
 Brief check: 2026-12-26, Sonnet, 48 cases, 3 conflicts, 14 gaps: answered in Done when 1, 4 and 7 and in *Decisions*.
 
 Differences a player could notice:
-- With Show Excluded Category off and an achievement excluded, the end of the login load stopped with an error, which left the lists after it empty (Uncategorized among them). Fixed.
+- The end of the login load stopping at an excluded achievement went ahead in docs/work/2026-12-26-login-lists-stop (108.2).
+- A watch or an exclusion made after the special categories exist but before they are filled is saved and shows once loaded, instead of being listed twice. Include all then says to try again, as in the seconds before.
+- With Character Specific on, an account-wide watch no longer leaves its star on the row.
+- A window opened during the login load gets the points of its header once the load is done, on whichever tab.
 - Show Sub Categories, and hiding Excluded, take effect at once, also before the window was opened.
 - Excluded no longer lists each achievement twice after a settings profile switch.
 - The Summary's total follows an exclusion made on the Summary (the one line that differs in the results file, Classic `exclude`: 478 before, 477 now, which is the sum of its bars).

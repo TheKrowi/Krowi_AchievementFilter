@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
 - The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
-- Logging in with an excluded achievement and Show Excluded Category off no longer gives an error that leaves special categories empty
 - The Watch List, Excluded and Tracking Achievements categories now follow their Show Sub Categories option at once, also before the achievement window was opened
 - The Excluded category no longer lists its achievements twice after switching settings profiles
+- Watching or excluding an achievement while the addon is still loading no longer lists it twice
+- With Character Specific on for the Watch List, achievements another character watches no longer show the star
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
 ## 108.2
@@ -38,6 +39,10 @@ All notable changes to this project will be documented in this file.
 - The keys for the browsing history no longer give an error before the achievement window was opened or with the browsing history off
 - Pressing a browsing history key at the first or last achievement no longer makes the next presses do nothing
 - ElvUI and GW2_UI: opening the achievement window with the browsing history off no longer gives an error
+- With an achievement excluded and Show Excluded Category off, logging in no longer gives an error that left Uncategorized, Recently Added and Time Limited empty
+- Watching or excluding an achievement that is in no category, with Show Sub Categories on, no longer leaves those lists empty after logging in
+- With Show Sub Categories on, taking the last achievement that is in a category off the Watch List no longer also removes the ones that are in no category
+- Watching or excluding an achievement from a chat link's right-click menu no longer gives an error before the achievement window was opened
 
 ## 108.1 - 2026-12-24
 ### Changed

@@ -52,12 +52,16 @@ function specialCategories.LoadWatchedAchievements()
     for achievementId, watch in next, watched do
         local achievement = data.Achievements[achievementId]
         if achievement then
+            local isListed
             if characterSpecific then
-                if playerId and watch[playerId] then
-                    addon.WatchAchievement(achievement, false)
-                end
-            elseif watch.AccountWide then
+                isListed = playerId and watch[playerId]
+            else
+                isListed = watch.AccountWide
+            end
+            if isListed then
                 addon.WatchAchievement(achievement, false)
+            else
+                achievement.IsWatched = nil -- watched for another owner: no star on its row
             end
         else -- This is to clean up achievements that are no longer in the dataset
             savedAchievements.DropWatched(achievementId)
@@ -66,7 +70,7 @@ function specialCategories.LoadWatchedAchievements()
 end
 
 function specialCategories.ReloadWatchedAchievements()
-    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+    if not addon.LoadState.IsCacheBuilt() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end
