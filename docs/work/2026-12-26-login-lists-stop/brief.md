@@ -1,6 +1,6 @@
 # Brief: The login load stops at a watched or excluded achievement
 Asked by Krowi (maintainer). Source: found while building docs/work/2026-12-25-facts-progress-results, step 4; in 108.1 too.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 The end of the login load fills the special lists one after the other. An error in one stops the rest, so a player with one excluded achievement can miss Uncategorized, Recently Added and Time Limited until the next login, and again then. Wanted in 108.2: the load reaches its end.
@@ -28,7 +28,7 @@ Brief check: not run; a bug fix of a few lines whose cases are the scenarios abo
 Differences a player could notice: only the errors gone and the lists filled.
 
 ## Rollout
-One pull request into `main`, part of 108.2. The release stays Krowi's.
+One pull request into `main`, part of 108.2 (released as 109.0). The release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
