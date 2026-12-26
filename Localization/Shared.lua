@@ -3,8 +3,19 @@
 local _, addon = ...
 local L = addon.L
 
+local covenantNames = {}
 function addon.GetCovenantName(covenantID)
-    return C_Covenants and C_Covenants.GetCovenantData(covenantID).name or tostring(covenantID)
+    if covenantNames[covenantID] then
+        return covenantNames[covenantID]
+    end
+    local covenantData = C_Covenants and C_Covenants.GetCovenantData(covenantID)
+    if covenantData and covenantData.name then
+        if covenantID ~= nil then
+            covenantNames[covenantID] = covenantData.name
+        end
+        return covenantData.name
+    end
+    return tostring(covenantID)
 end
 
 local instanceInfoNames = {}
@@ -70,14 +81,34 @@ function addon.GetLFGDungeonInfo(dungeonId)
     return GetLFGDungeonInfo and GetLFGDungeonInfo(dungeonId) or tostring(dungeonId)
 end
 
+local mapNames = {}
 function addon.GetMapName(uiMapId)
+    if mapNames[uiMapId] then
+        return mapNames[uiMapId]
+    end
     local mapInfo = C_Map.GetMapInfo(uiMapId)
-    return mapInfo and mapInfo.name or tostring(uiMapId)
+    if mapInfo and mapInfo.name then
+        if uiMapId ~= nil then
+            mapNames[uiMapId] = mapInfo.name
+        end
+        return mapInfo.name
+    end
+    return tostring(uiMapId)
 end
 
+local areaPoiNames = {}
 function addon.GetAreaPoiNameName(areaPoiId)
+    if areaPoiNames[areaPoiId] then
+        return areaPoiNames[areaPoiId]
+    end
     local areaPoiInfo = C_AreaPoiInfo.GetAreaPOIInfo(nil, areaPoiId)
-    return areaPoiInfo and areaPoiInfo.name or tostring(areaPoiId)
+    if areaPoiInfo and areaPoiInfo.name then
+        if areaPoiId ~= nil then
+            areaPoiNames[areaPoiId] = areaPoiInfo.name
+        end
+        return areaPoiInfo.name
+    end
+    return tostring(areaPoiId)
 end
 
 function addon.GetLFGActivityFullName(activityId)

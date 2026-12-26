@@ -37,27 +37,26 @@ local function HandleTrackingAchievement(achievementId)
 end
 
 local criteriaCache
-local function AddToCriteriaCache(achievementId)
+-- Reads each criterion once to populate criteriaCache and, for an uncompleted character achievement, record progress
+-- in place (a login walk that finds nothing changed allocates nothing)
+local function HandleCriteria(characterGuid, achievementId, isAccountWide, wasEarnedByMe, recordProgress)
     local numCriteria = GetAchievementNumCriteria(achievementId)
-    if numCriteria <= 0 then
-        return 0
+    if numCriteria < 0 then
+        numCriteria = 0
+    end
+    local achievementData
+    if recordProgress then
+        achievementData = addon.SavedVariables.Achievements
+        achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
     end
     for i = 1, numCriteria do
-        local _, criteriaType, _, _, _, _, _, assetId, _, _, _, _ = GetAchievementCriteriaInfo(achievementId, i)
+        local _, criteriaType, criteriaIsCompleted, quantity, reqQuantity, _, _, assetId = GetAchievementCriteriaInfo(achievementId, i)
         if criteriaType == 8 then -- See https://wowpedia.fandom.com/wiki/API_GetAchievementCriteriaInfo for all criteria types
             tinsert(criteriaCache, {AchievementId = assetId, RequiredForId = achievementId})
         end
-    end
-    return numCriteria
-end
-
--- The progress written into the character's slot in place: a login walk that finds nothing changed allocates nothing
-local function HandleNotCompletedAchievement(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
-    local achievementData = addon.SavedVariables.Achievements
-    achievementData.SetNotEarnedBy(characterGuid, achievementId, isAccountWide, wasEarnedByMe, numCriteria)
-    for i = 1, numCriteria do
-        local _, _, criteriaIsCompleted, quantity, reqQuantity = GetAchievementCriteriaInfo(achievementId, i)
-        achievementData.SetCriteriaProgress(characterGuid, achievementId, isAccountWide, wasEarnedByMe, i, reqQuantity > 1 and quantity or criteriaIsCompleted)
+        if recordProgress then
+            achievementData.SetCriteriaProgress(characterGuid, achievementId, isAccountWide, wasEarnedByMe, i, reqQuantity > 1 and quantity or criteriaIsCompleted)
+        end
     end
 end
 
@@ -86,13 +85,8 @@ local function HandleAchievement(characterGuid, id, points, completed, month, da
         end
     end
 
-    local numCriteria = AddToCriteriaCache(id)
-
-    if wasEarnedByMe or isAccountWide or savedData.Get("CharacterList")[characterGuid].Ignore then
-        return
-    end
-
-    HandleNotCompletedAchievement(characterGuid, id, isAccountWide, wasEarnedByMe, numCriteria)
+    local recordProgress = not (wasEarnedByMe or isAccountWide or savedData.Get("CharacterList")[characterGuid].Ignore)
+    HandleCriteria(characterGuid, id, isAccountWide, wasEarnedByMe, recordProgress)
 end
 
 -- Whether the game knew the last id ReadAndHandle read; set before the id is handled, so an id whose handling raises
@@ -218,6 +212,18 @@ local function HandleAchievements(gapSize, i, highestId, characterGuid)
     FinishCache()
 end
 
+local function GetFrameBudget()
+    local fps = tonumber(C_CVar.GetCVar("targetFPS"))
+    if not fps or fps <= 0 then
+        fps = GetFrameRate()
+    end
+    if not fps or fps <= 0 then
+        fps = 60
+    end
+    local budget = 500 / fps
+    return budget > 50 and 50 or budget
+end
+
 function addon.BuildCacheAsync(onFinish, onDelay)
     if coFinished then
         if onFinish then
@@ -243,7 +249,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     addon.Data.SortAchievementIds() -- Sort beforehand to make sure the highest id is at the end
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
     co = coroutine.create(HandleAchievements)
-    coMaxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())
+    coMaxDuration = GetFrameBudget()
     coStart = debugprofilestop()
     tinsert(coOnFinish, onFinish)
     tinsert(coOnDelay, onDelay)

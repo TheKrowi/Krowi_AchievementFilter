@@ -62,8 +62,20 @@ local function GetNextTask(tasks, workloadTables)
     return tasks, task
 end
 
+local function GetFrameBudget()
+    local fps = tonumber(C_CVar.GetCVar("targetFPS"))
+    if not fps or fps <= 0 then
+        fps = GetFrameRate()
+    end
+    if not fps or fps <= 0 then
+        fps = 60
+    end
+    local budget = 500 / fps
+    return budget > 50 and 50 or budget
+end
+
 function addon.StartTasksGroups(tasksGroups, onFinish, onDelay)
-    local maxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())
+    local maxDuration = GetFrameBudget()
     local tasks = tremove(tasksGroups)
     local function continue()
         local startTime = debugprofilestop()

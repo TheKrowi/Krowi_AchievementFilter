@@ -70,10 +70,28 @@ local function BuildCache(start)
     end)
 end
 
+-- Core ingestion tables populated by DataAddons/ files and consumed by DataLoader.QueueTasks("Login"). Wiped (not
+-- nil'd) once the data groups finish so external callers checking the tables still see tables while Lua's GC reclaims
+-- the raw builder entries; feature-owned tables stay intact.
+local function ReleaseConsumedRawData()
+    if addon.DataLoader and addon.DataLoader.Kinds then
+        for _, kind in ipairs(addon.DataLoader.Kinds) do
+            if kind.Owner == "Core" and kind.Needed == "Login" then
+                local rawTable = KrowiAF[kind.Name]
+                if rawTable then
+                    wipe(rawTable)
+                end
+            end
+        end
+    end
+    data.CategoryKeys = nil
+end
+
 function data:RegisterEndOfLoadTasks(start)
     local v = {
         {self.LoadDiagnostics.SetSource, "EndOfLoad"},
         {self.LoadDiagnostics.Print, self.LoadDiagnostics},
+        ReleaseConsumedRawData,
         SetSummaryMaximum,
         self.LoadBlizzardTabAchievements,
         LoadSpecialCategories,
