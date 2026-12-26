@@ -2,6 +2,9 @@
 All notable changes to this project will be documented in this file.
 
 ## 109.1
+### Changed
+- Loading the achievements when you log in takes slightly less work
+
 ### Fixed
 - With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
 
