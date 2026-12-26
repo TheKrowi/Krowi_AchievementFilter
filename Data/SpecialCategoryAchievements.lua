@@ -1,10 +1,10 @@
 local _, addon = ...
 
--- Watch, unwatch, exclude and include in the login load's first seconds, before the special categories exist
--- (docs/work/2026-12-04-early-login-reads): the choice is saved first, the end of the load builds the Watch List and
+-- Watch, unwatch, exclude and include in the login load's first seconds, until the cache is built and the special
+-- categories are filled (docs/work/2026-12-04-early-login-reads; update is false for the filling itself): the choice is saved first, the end of the load builds the Watch List and
 -- Excluded from what is saved, and a chat line tells the player so (Krowi's decisions 2 and 3). True when it said so
-local function SavedForLater(listName)
-    if addon.LoadState.AreSpecialCategoriesLoaded() then
+local function SavedForLater(listName, update)
+    if addon.LoadState.AreSpecialCategoriesLoaded() and (update == false or addon.LoadState.IsCacheBuilt()) then
         return false
     end
     addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
@@ -40,7 +40,7 @@ local function AddCategoriesTree(category, sourceCategory, extraFunc)
 end
 
 local function AddWatchListCategoriesTree(watchListCategory, achievement)
-    if not addon.Settings.Get("categories.watchList.showSubCategories") then
+    if not addon.Settings.Get("categories.watchList.showSubCategories") or achievement.Category == nil then
         return watchListCategory
     end
     return AddCategoriesTree(watchListCategory, achievement.Category, function(newCategory)
@@ -61,7 +61,7 @@ local function AddTrackingAchievementsCategoriesTree(trackingAchievementsCategor
 end
 
 local function AddExcludedCategoriesTree(excludedCategory, achievement)
-    if not addon.Settings.Get("categories.excluded.showSubCategories") then
+    if not addon.Settings.Get("categories.excluded.showSubCategories") or achievement.Category == nil then
         return excludedCategory
     end
     return AddCategoriesTree(excludedCategory, achievement.Category, function(newCategory)
@@ -149,7 +149,7 @@ end
 
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
-    if SavedForLater(addon.L["Watch List"]) then
+    if SavedForLater(addon.L["Watch List"], update) then
         return
     end
     local numWatchListCategories = achievement.WatchListCategories and #achievement.WatchListCategories or 0
@@ -175,7 +175,7 @@ end
 
 function addon.WatchAchievement(achievement, update)
     achievement:Watch()
-    if SavedForLater(addon.L["Watch List"]) then
+    if SavedForLater(addon.L["Watch List"], update) then
         return
     end
     for i = 1, #addon.SpecialCategories.WatchList do
@@ -185,9 +185,12 @@ function addon.WatchAchievement(achievement, update)
         end
 	end
     if update ~= false then
-        local scrollPercentage = KrowiAF_AchievementsFrame.ScrollBox:GetScrollPercentage()
+        local scrollBox = KrowiAF_AchievementsFrame and KrowiAF_AchievementsFrame.ScrollBox -- none before the window opens; a chat link's menu watches too
+        local scrollPercentage = scrollBox and scrollBox:GetScrollPercentage()
         addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
-        KrowiAF_AchievementsFrame.ScrollBox:SetScrollPercentage(scrollPercentage)
+        if scrollBox then
+            scrollBox:SetScrollPercentage(scrollPercentage)
+        end
     end
 end
 
@@ -214,7 +217,7 @@ end
 
 function addon.IncludeAchievement(achievement, update)
     achievement:Include()
-    if SavedForLater(addon.L["Excluded"]) then
+    if SavedForLater(addon.L["Excluded"], update) then
         return
     end
     local numExcludedCategories = achievement.ExcludedCategories and #achievement.ExcludedCategories or 0
@@ -241,7 +244,7 @@ end
 
 function addon.ExcludeAchievement(achievement, update)
     achievement:Exclude()
-    if SavedForLater(addon.L["Excluded"]) then
+    if SavedForLater(addon.L["Excluded"], update) then
         return
     end
     if addon.Settings.Get("categories.excluded.show") then
