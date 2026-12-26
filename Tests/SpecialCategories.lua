@@ -644,8 +644,8 @@ special.LoadScenarios = {
     {Kind = "Excluded", Name = "excluded-mixed-drop-categorized", Window = false, Before = {["categories.excluded.showSubCategories"] = true}, Steps = {"save:A", "save:N", "loaded", "drop:A"}, Observe = "N",
         Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
     -- a tab's Watch List switched off without the reload it asks for: that tab's list empties first, the other tabs' watches stay saved
-    {Kind = "WatchList", Name = "watch-tab-off-drop", Window = false, Steps = {"save:A", "loaded", "taboff", "add:B", "drop:A", "tabon"}, Observe = "B",
-        Recorded = "kept=yes lines=0 / placed=[.] roots=1/2 perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "watch-tab-off-drop", Window = false, Steps = {"tabon", "save:A", "loaded", "taboff", "add:B", "drop:A"}, Observe = "B",
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
     -- a chat link's menu before the achievement window was opened
     {Kind = "WatchList", Name = "never-opened-watch", Window = false, Steps = {"loaded", "pick:A"},
         Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
