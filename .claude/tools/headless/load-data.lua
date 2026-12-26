@@ -287,6 +287,10 @@ local function runClient(client)
     -- through an AutoFactionSplit's mirror, and a registration that is no duplicate does not build that message (#570).
     -- Last, since the entries registered here are not data
     local taken = data.AchievementIds[1]
+    if not taken then -- registering failed altogether; the errors reported above say why
+        report("Api/AchievementDataApi.lua", 1, prefix .. "[duplicate-id] no achievement was registered, so the duplicate check was not tried")
+        return result
+    end
     local expected = "Achievement " .. taken .. " is already registered. Check for duplicate entries or AutoFactionSplit conflicts."
     local split = { AutoPair = true, AltId = taken, Faction = KrowiAF.Enum.Faction.Alliance }
     for _, case in ipairs{ { "a second registration", taken }, { "a split onto a registered id", -1, split } } do
@@ -300,8 +304,10 @@ local function runClient(client)
         joins = joins + 1
         return ""
     end
-    KrowiAF.AddAchievementData(setmetatable({}, { __concat = join })) -- an id that counts how often a text is made of it
-    if joins > 0 then
+    local ok, err = pcall(KrowiAF.AddAchievementData, setmetatable({}, { __concat = join })) -- an id that counts how often a text is made of it
+    if not ok then
+        report("Api/AchievementDataApi.lua", 1, prefix .. "[duplicate-id] registering the check's stand-in id fails: " .. tostring(err))
+    elseif joins > 0 then
         report("Api/AchievementDataApi.lua", 1, prefix .. "[duplicate-id] registering an achievement that is no duplicate builds the duplicate message")
     end
 
