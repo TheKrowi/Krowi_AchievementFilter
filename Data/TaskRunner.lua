@@ -63,7 +63,9 @@ local function GetNextTask(tasks, workloadTables)
 end
 
 -- How long the load may work in one frame, in ms: half a frame at the player's target, or at the actual frame rate
--- without a usable target. 0 is a number to Lua and would allow a slice without end, the whole load in one frame (#568)
+-- without a usable target. 0 is a number to Lua and would allow a slice without end, the whole load in one frame (#568);
+-- a very low rate, read while the loading screen ends, would come close to that, so it counts as the slider's lowest target
+local lowestTargetFPS = 8
 function addon.GetFrameBudget()
     local fps = tonumber(C_CVar.GetCVar("targetFPS")) or 0
     if fps <= 0 then
@@ -72,7 +74,7 @@ function addon.GetFrameBudget()
     if fps <= 0 then
         fps = 60
     end
-    return 500 / fps
+    return 500 / math.max(fps, lowestTargetFPS)
 end
 
 function addon.StartTasksGroups(tasksGroups, onFinish, onDelay)

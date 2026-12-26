@@ -6,8 +6,8 @@ Status: signed (agent, 2026-12-26)
 The login load works in slices of half a frame, so the game keeps drawing. With `targetFPS` at 0 the slice has no end and the game stands still once: 377 to 440 ms on Krowi's PC, in five runs out of five. Wanted: the load is always spread over frames.
 
 ## Done when
-1. **With `targetFPS` at 0 or without a value the load is sliced,** by the actual frame rate, and by 60 when that is 0 too. Evidence: `loader` `slice-data-load` and `slice-cache-walk`.
-2. **With a usable `targetFPS` nothing changes.** Evidence: the `60` and `30` cases of the same scenarios, and every headless suite as before.
+1. **With `targetFPS` at 0 or without a value the load is sliced,** by the actual frame rate, by 60 when that is 0 too, and never by less than 8. Evidence: `loader` `slice-data-load` and `slice-cache-walk`.
+2. **With a `targetFPS` of 8 or more nothing changes.** Evidence: the `60` and `30` cases of the same scenarios, and every headless suite as before.
 3. **In the game, on Retail and Mists, `targetFPS` 0 no longer loads in one frame,** and the login gives no Lua error. Evidence: the frame times of a `/reload`, as in the issue. Before the merge, after 108.2 is out.
 
 ## Root cause
@@ -19,7 +19,7 @@ The login load works in slices of half a frame, so the game keeps drawing. With 
 
 Decided by the session:
 - **One function, `addon.GetFrameBudget`,** for both loads and the benchmark, instead of the same sum three times.
-- **No upper limit on a slice** (#567 had 50 ms). It would only matter below 10 FPS.
+- **A slice is never longer than at 8 FPS,** 62.5 ms. The frame rate is read once, while the loading screen ends; a reading of 1 would allow 500 ms, the whole load. 8 is the lowest target the game's own slider gives, so no choice made there changes. The readings on Krowi's PC were 60 at a first login and about the earlier rate after a reload, never this low.
 
 Brief check: not run; a bug fix of a few lines whose cases are the scenarios above.
 

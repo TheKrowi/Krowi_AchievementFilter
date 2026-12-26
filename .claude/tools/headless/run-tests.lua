@@ -4886,10 +4886,11 @@ local loaderScenarios = {
     {Name = "task-error-first-slice", Recorded = "after=yes ran=a1,a3,b1,c1", Target = "after=yes ran=a1,a3,b1,c1"},
     -- three groups without an error: the order and one finish, unchanged by the fix
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
-    -- How much of the load one frame takes: half a frame at targetFPS, else at the actual frame rate, else at 60 (#568).
+    -- How much of the load one frame takes: half a frame at targetFPS, else at the actual frame rate, else at 60 (#568),
+    -- and never more than at 8 FPS, the lowest target the game's own slider gives.
     -- Written <targetFPS>/<frame rate>=<tasks or ids of 1 ms in the first slice>
-    {Name = "slice-data-load", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
-    {Name = "slice-cache-walk", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
+    {Name = "slice-data-load", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63"},
+    {Name = "slice-cache-walk", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9 0/1=63 1/60=63"},
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
@@ -5004,7 +5005,7 @@ suites.loader = function(c)
     -- The first slice of a load whose every piece of work takes 1 ms, per targetFPS and actual frame rate
     local function Slices(load)
         local parts = {}
-        for _, case in ipairs({ { "60", 30 }, { "30", 60 }, { "0", 30 }, { "0", 120 }, { "0", 0 }, { nil, 30 }, { nil, 0 } }) do
+        for _, case in ipairs({ { "60", 30 }, { "30", 60 }, { "0", 30 }, { "0", 120 }, { "0", 0 }, { nil, 30 }, { nil, 0 }, { "0", 1 }, { "1", 60 } }) do
             local client = BuildClient(c.client)
             local env, clock = client.env, 0
             env.C_CVar = { GetCVar = function(name) if name == "targetFPS" then return case[1] end end }

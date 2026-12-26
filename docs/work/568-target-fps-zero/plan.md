@@ -13,6 +13,8 @@ Brief: [brief.md](brief.md). Status: accepted
 1. Scenarios first, committed on `main`'s code: the bug shows as `0/30=all` and `nil/30=error`.
 2. The fix; both scenarios meet their target.
 3. Review, pull request.
+decided: `window` in game on both clients, and no suite for `Benchmark.lua` and `.luarc.json`, because neither is loaded by the addon.
+
 4. After 108.2 is released: update the branch, the changelog line, the game runs on Retail and Mists, the merge.
 
 ## Risks
@@ -27,3 +29,4 @@ None.
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| A very low frame rate, read while the loading screen ends, would still allow the whole load in one slice | `Data/TaskRunner.lua`, `GetFrameBudget`: at least 8 FPS; the `0/1` and `1/60` cases | `loader` `slice-data-load`, `slice-cache-walk` |
