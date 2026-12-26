@@ -1,6 +1,6 @@
 # Brief: The login load runs in one frame when targetFPS is 0
 Asked by Krowi (maintainer). Source: [#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568), found while reviewing [#567](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/567).
-Status: signed (agent, 2026-12-26)
+Status: done (signed by the agent, 2026-12-26)
 
 ## What you want and why
 The login load works in slices of half a frame, so the game keeps drawing. With `targetFPS` at 0 the slice has no end and the game stands still once: 377 to 440 ms on Krowi's PC, in five runs out of five. Wanted: the load is always spread over frames.
