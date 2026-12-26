@@ -12,14 +12,14 @@ Three causes, all older than 108.1:
 
 ## Done when
 1. **The load reaches its end** with an achievement excluded and the category hidden, and with an achievement of no category watched or excluded while sub categories show. Evidence: `special` `load-excluded-hidden`, `load-watch-uncategorized-sub`, `load-excluded-uncategorized-sub`, which give an error before the fix; a login in game on Retail and Mists with the category off and an achievement excluded, the later lists filled and no Lua error.
-   Taking one of them off its list leaves the others listed and saved. Evidence: `watch-mixed-*`, `excluded-mixed-*`.
+   Taking one of them off its list leaves the others listed and saved. Evidence: `watch-mixed-*`, `excluded-mixed-*`, `watch-tab-off-drop`.
 2. **Watching and excluding from a chat link work before the window was opened.** Evidence: `special` `never-opened-watch`, `never-opened-exclude`.
 3. **Nothing else changes.** Evidence: every headless suite as before on both clients.
 
 ## Decisions
 Decided by the session:
 - **An achievement in no category sits directly under the list,** as Tracking Achievements already does.
-- **The Watch List is emptied, and its saved watches with it, only when nothing is left on it.** The old test took "no sub categories" or "nothing directly under the list" for empty, so taking off the last achievement of a category also deleted the saved watches of those in no category.
+- **Unwatching deletes no other saved watch.** Emptying the list used to delete every saved watch, though each unwatch already deletes its own; only Clear All deletes them all now. And a list counts as empty only when it has neither achievements nor sub categories left. Before, taking off the last achievement of a category deleted the saved watches of those in no category, and so did emptying the list of a tab that was switched off without a reload.
 - **Without frames there is nothing to redraw:** the numbers are marked to count again, and the window reads the lists when it opens.
 - **Only these three.** The other older defects found with them wait for step 4, which rewrites the same lines: the emptied list after Show Sub Categories, options changed before the window was opened, exclusions listed twice after a profile switch, the Summary's total after an exclusion, a watch or exclusion made while the cache is built listed twice, and the star that stays after Character Specific.
 
