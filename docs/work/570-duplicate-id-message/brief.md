@@ -1,6 +1,6 @@
 # Brief: The login load builds a duplicate-id message for every achievement
 Asked by Krowi (maintainer). Source: [issue #570](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/570), from `docs/backlog.md` (the load-time benchmark of 2026-12-07).
-Status: signed (agent, 2026-12-26)
+Status: done (signed by the agent, 2026-12-26)
 
 ## What you want and why
 At login the addon joins the text "Achievement ... is already registered" for every achievement, about 8,800 on Retail, and throws it away, since no id is a duplicate. The benchmark put that at about 10 ms. Wanted: the text is built only for a real duplicate, and the check and its message stay the same.
@@ -9,7 +9,7 @@ At login the addon joins the text "Achievement ... is already registered" for ev
 1. **Registering an achievement that is no duplicate builds no message.** Evidence: the `duplicate-id` check in `.claude/tools/headless/load-data.lua`, which fails on the old code and passes after, on Retail and Classic.
 2. **A duplicate is still refused, with the same text,** registered directly or through an AutoFactionSplit's mirror. Evidence: the same check, which passes on this point before and after.
 3. **The loaded data is the same.** Evidence: the category and data snapshots unchanged, every headless suite as before.
-4. **The addon loads in the game without an error.** Evidence: a login on Retail and on Mists with this build, no new row in `Read-GameErrors.ps1`. Before the merge, once 108.2 is decided.
+4. **The addon loads in the game without an error.** Evidence: a login on Retail and on Mists with this build, no new row in `Read-GameErrors.ps1`. Before the merge, after the release of 109.0.
 
 ## Root cause
 `AddAchievementData` (`Api/AchievementDataApi.lua:38`) passes the joined message as an argument to `assert`, and Lua works out a call's arguments before the call.
@@ -20,12 +20,12 @@ Decided by the session:
 - **The check lives in the data pipeline** (`load-data.lua`), which runs the real registration for both clients on every lint, not in an in-game suite: a suite would register false achievements in a player's session.
 - **Only this assert.** It runs once per achievement and is the one the benchmark measured. Other asserts in `Api/` join their message too, per patch, anchor or category; their cost was not measured.
 - **A missing id** (nil) errors one step later with Lua's own text instead of at the join. The pipeline already refuses an entry whose id is no number.
-- **No changelog line:** a player does not notice 10 ms.
+- **The changelog line stays modest:** about 10 ms is saved, which a player hardly notices.
 
 Brief check: not run; a change of three lines whose cases are the checks above.
 
 ## Rollout
-One pull request into `main`, merged after 108.2 is decided, since `main` still holds the unreleased 108.2 and this change stays out of it.
+One pull request into `main`, merged after 109.0 (planned as 108.2) was released, so this change stayed out of it. It ships in 109.1.
 
 ## Undo
 Revert the merge commit. Nothing is saved.
@@ -40,7 +40,7 @@ Revert the merge commit. Nothing is saved.
 - Background jobs that allocate: none; this runs once, at login.
 
 ### Rules nothing enforces
-- The merge waits for the 108.2 decision: nothing but this brief and the pull request says so.
+- The merge waited for the release of 109.0: nothing but this brief and the pull request said so.
 
 ## Needs you
 None.
