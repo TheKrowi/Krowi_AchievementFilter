@@ -7,7 +7,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - `.claude/tools/headless/`: the game's real function name in the models; two scenarios in `loader`.
 - `.luarc.json`: the name the game does not have goes.
 - `docs/architecture.md`, `docs/codebase-analysis.md`, `Tests/README.md`: the new function and scenarios.
-- `_Packaging/Changelog.md`: one line under the version after 108.2, added before the merge, so 108.2's own entry stays as it is.
+- `_Packaging/Changelog.md`: one line under 109.1.
 
 ## Order of work
 1. Scenarios first, committed on `main`'s code: the bug shows as `0/30=all` and `nil/30=error`.
@@ -15,10 +15,10 @@ Brief: [brief.md](brief.md). Status: accepted
 3. Review, pull request.
 decided: `window` in game on both clients, and no suite for `Benchmark.lua` and `.luarc.json`, because neither is loaded by the addon.
 
-4. After 108.2 is released: update the branch, the changelog line, the game runs on Retail and Mists, the merge.
+4. After 109.0 (planned as 108.2) is released: update the branch, the changelog line, the game runs on Retail and Mists, the merge.
 
 ## Risks
-- **The 108.2 test results on Krowi's PC.** Deploying this build or running a suite would replace them, so nothing is deployed before that release.
+- **The test results of 108.2, released as 109.0.** Deploying this build or running a suite would have replaced them, so nothing was deployed before that release.
 
 ## Proof
 - **Reproduced in the game** (Retail 12.1.7, 108.2): the table in [#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568#issuecomment-8096816475).

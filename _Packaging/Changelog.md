@@ -1,6 +1,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 109.1
+### Fixed
+- With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
+
 ## 109.0 - 2026-12-26
 ### Added
 - Transmog Sets switch in the options, on by default, to turn off the transmog sets in the achievement tooltip and the right-click menu

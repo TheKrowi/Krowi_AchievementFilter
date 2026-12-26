@@ -8,7 +8,7 @@ The login load works in slices of half a frame, so the game keeps drawing. With 
 ## Done when
 1. **With `targetFPS` at 0 or without a value the load is sliced,** by the actual frame rate, by 60 when that is 0 too, and never by less than 8. Evidence: `loader` `slice-data-load` and `slice-cache-walk`.
 2. **With a `targetFPS` of 8 or more nothing changes.** Evidence: the `60` and `30` cases of the same scenarios, and every headless suite as before.
-3. **In the game, on Retail and Mists, `targetFPS` 0 no longer loads in one frame,** and the login gives no Lua error. Evidence: the frame times of a `/reload`, as in the issue. Before the merge, after 108.2 is out.
+3. **In the game, on Retail and Mists, `targetFPS` 0 no longer loads in one frame,** and the login gives no Lua error. Evidence: the frame times of a `/reload`, as in the issue. Before the merge, after 109.0 is out.
 
 ## Root cause
 - `500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())` in `Data/TaskRunner.lua` and `Data/AchievementCache.lua`: 0 is true in Lua, so the sum is `500 / 0`, infinite.
@@ -24,7 +24,7 @@ Decided by the session:
 Brief check: not run; a bug fix of a few lines whose cases are the scenarios above.
 
 ## Rollout
-One pull request into `main`, merged after 108.2 is released. The release stays Krowi's.
+One pull request into `main`, merged after 109.0 is released. The release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
