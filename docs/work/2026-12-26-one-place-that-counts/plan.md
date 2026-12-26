@@ -37,7 +37,7 @@ Written before the first run of the new build.
 
 decided: `worldmap`, because it is the one suite near the map button, whose `ButtonMixin.lua` no suite runs. None for the shared load, which every suite runs; the paths rule 6 lists (`API.lua` SelectCategory, the right-click menu's categories, the Search preview, the threshold option) are held by `earned`, the results file and `select-unmerged`.
 
-**In the game.** To be filled in.
+**In the game (2026-12-26, Retail 12.1.7 and Mists 5.5.4, commit `cd9c7f1b`).** Every suite passes, but for Mists `window/filter-zone-closed`, where the game already does what the target asks (nothing counted while closed) and the recorded value is the old one; the third step records it. Times, the old build and this one in turns, four rounds a game: Retail filter click 69.4 to 57.7 ms, the rest equal or lower. Mists filter click 23.5 to 22.4, but **the rule of the brief was not met there**: a switch to another tab with nothing changed took 19.45 ms against 19.2 (the slowest old run 19.4), and opening the window with everything to count 33.45 against 32.8, from two of the four runs. The first is real (finding 8): 7645 VM instructions of the addon against 5470 in the headless window, 6919 after its fix. The second is not explained by the work done: that open runs 5% fewer instructions than before. **To be measured again with the fix before this merges.**
 
 ## Follow-ups
 - Krowi_Util's `DelayFunction` clears its entry before it calls, so an error does not block the next refresh (finding 7): `docs/backlog.md`.
@@ -54,3 +54,4 @@ decided: `worldmap`, because it is the one suite near the map button, whose `But
 | 5. The summary raised an error on a filter change in the first seconds after login with Auto number of achievements on | `SummaryFrameMixin.lua` | none: an old gap, one guard |
 | 6. The placeholders option changed the counts without a redraw (taint review; no taint found) | `Options/Layout.lua` redraws the list | none: one case |
 | 7. A redraw that stops on an error in combat would block later filter clicks until a reload, as a filter click's does today (taint review) | not here: Krowi_Util's `DelayFunction` clears its entry only after the call; a follow-up | none: noted under Follow-ups |
+| 8. Asking whether a count is still right looked the filter profile up once per category, on every tab switch | `Filters.lua` `GetFilters` reads the profile only for a special list; same answers | none: found by counting VM instructions of one tab switch outside the game, which tells a real 0.1 ms from noise |
