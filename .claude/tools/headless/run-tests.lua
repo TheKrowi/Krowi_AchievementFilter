@@ -3582,6 +3582,7 @@ suites.isolation = function(c)
             if failAt(id) then error("forced failure for id " .. id) end
             return id, "Name " .. id, 10, false, nil, nil, nil, "", 0, 134400, "", false, false, "", true
         end
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         addon.BuildCacheAsync(function() r.finished = r.finished + 1 end)
         return ("seen=%s handler=%d finish=%d"):format(table.concat(r.seen, ","), r.handled, r.finished)
@@ -4887,8 +4888,8 @@ local loaderScenarios = {
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
     -- How much of the load one frame takes: half a frame at targetFPS, else at the actual frame rate, else at 60 (#568).
     -- Written <targetFPS>/<frame rate>=<tasks or ids of 1 ms in the first slice>
-    {Name = "slice-data-load", Recorded = "60/30=9 30/60=17 0/30=all 0/120=all 0/0=all nil/30=error nil/0=error", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
-    {Name = "slice-cache-walk", Recorded = "60/30=9 30/60=17 0/30=all 0/120=all 0/0=all nil/30=error nil/0=error", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
+    {Name = "slice-data-load", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
+    {Name = "slice-cache-walk", Recorded = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9", Target = "60/30=9 30/60=17 0/30=17 0/120=5 0/0=9 nil/30=17 nil/0=9"},
     -- The kinds of data (docs/work/2026-12-24-one-data-loader, Data/DataLoader.lua): the order they load in, and what is
     -- wrong in a description: a field missing, an owner that is neither the core nor a feature, a table or function
     -- KrowiAF lacks, a registry of data files no kind describes
@@ -5052,6 +5053,7 @@ suites.loader = function(c)
             SavedData = { CharacterData = { Upsert = function() return {} end }, AchievementData = { IgnoreAchievement = function() return false end } } }
         addon.Objects = {}
         client.loadAddonFile("Data/LoadState.lua")
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         client.loadAddonFile("Objects/Achievement.lua")
         local helper = frames[1]
@@ -5320,6 +5322,7 @@ suites.loader = function(c)
             env.CallErrorHandler = function(err) handled = handled + 1 return err end
             addon.Data = { SavedData = { CharacterData = { Upsert = function() return {} end } }, SortAchievementIds = function() end, AchievementIds = { 1 } }
             env.GetAchievementInfo = function() error("forced failure in the cache") end
+            client.loadAddonFile("Data/TaskRunner.lua")
             client.loadAddonFile("Data/AchievementCache.lua")
             addon.BuildCacheAsync(function() finished = finished + 1 end)
             return ("handler=%d finish=%d"):format(handled, finished)
@@ -7713,6 +7716,7 @@ suites.walk = function(c)
         client.loadAddonFile("SavedVariables/Owner.lua")
         client.loadAddonFile("SavedVariables/SavedData.lua")
         client.loadAddonFile("SavedVariables/Achievements.lua")
+        client.loadAddonFile("Data/TaskRunner.lua")
         client.loadAddonFile("Data/AchievementCache.lua")
         local r = { env = env, addon = addon }
         function r.Run()

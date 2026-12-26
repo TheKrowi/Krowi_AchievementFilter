@@ -102,7 +102,7 @@ Runtime data management.
 
 | File or folder | Role |
 |---|---|
-| `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner |
+| `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner, and `addon.GetFrameBudget`, how long the load may work in one frame |
 | `Data.lua` | the central registry; runs the login load |
 | `LoadDiagnostics.lua` | `addon.Data.LoadDiagnostics`, the collector every drop site in the data API reports to; each task group starts with a `SetSource` task so a report names its data file, and the summary prints in debug mode after login |
 | `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |

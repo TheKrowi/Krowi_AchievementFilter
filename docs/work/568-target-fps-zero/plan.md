@@ -1,0 +1,29 @@
+# Plan: The login load runs in one frame when targetFPS is 0
+Brief: [brief.md](brief.md). Status: accepted
+
+## Files that change
+- `Data/TaskRunner.lua`: `addon.GetFrameBudget`, used by `StartTasksGroups`.
+- `Data/AchievementCache.lua`, `Benchmark.lua`: use it.
+- `.claude/tools/headless/`: the game's real function name in the models; two scenarios in `loader`.
+- `.luarc.json`: the name the game does not have goes.
+- `docs/architecture.md`, `docs/codebase-analysis.md`, `Tests/README.md`: the new function and scenarios.
+- `_Packaging/Changelog.md`: one line under the version after 108.2, added before the merge, so 108.2's own entry stays as it is.
+
+## Order of work
+1. Scenarios first, committed on `main`'s code: the bug shows as `0/30=all` and `nil/30=error`.
+2. The fix; both scenarios meet their target.
+3. Review, pull request.
+4. After 108.2 is released: update the branch, the changelog line, the game runs on Retail and Mists, the merge.
+
+## Risks
+- **The 108.2 test results on Krowi's PC.** Deploying this build or running a suite would replace them, so nothing is deployed before that release.
+
+## Proof
+- **Reproduced in the game** (Retail 12.1.7, 108.2): the table in [#568](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/568#issuecomment-8096816475).
+
+## Follow-ups
+None.
+
+## Review findings
+| Finding | Fixed in | Lesson |
+|---|---|---|

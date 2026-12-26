@@ -62,8 +62,21 @@ local function GetNextTask(tasks, workloadTables)
     return tasks, task
 end
 
+-- How long the load may work in one frame, in ms: half a frame at the player's target, or at the actual frame rate
+-- without a usable target. 0 is a number to Lua and would allow a slice without end, the whole load in one frame (#568)
+function addon.GetFrameBudget()
+    local fps = tonumber(C_CVar.GetCVar("targetFPS")) or 0
+    if fps <= 0 then
+        fps = GetFramerate()
+    end
+    if fps <= 0 then
+        fps = 60
+    end
+    return 500 / fps
+end
+
 function addon.StartTasksGroups(tasksGroups, onFinish, onDelay)
-    local maxDuration = 500 / (tonumber(C_CVar.GetCVar("targetFPS")) or GetFrameRate())
+    local maxDuration = addon.GetFrameBudget()
     local tasks = tremove(tasksGroups)
     local function continue()
         local startTime = debugprofilestop()
