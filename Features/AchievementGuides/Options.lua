@@ -109,11 +109,7 @@ function feature.FollowSettings()
         if panel.Frame and panel.Frame:IsShown() then
             panel:Render()
         end
-        if not KrowiAF_AchievementsFrame then
-            return
-        end
-        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-        KrowiAF_AchievementsFrame:ForceUpdate()
+        addon.Changes.Fire("Looks")
     end
     addon.Settings.OnChange("guides.icon", Redraw)
     addon.Settings.OnChange("guides.expandedRow", Redraw)

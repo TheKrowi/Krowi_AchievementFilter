@@ -342,9 +342,7 @@ OnChange(function()
         return
     end
     addon.Gui:SetAchievementFrameWidth()
-    if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsSummary then
-        KrowiAF_SummaryFrame:Update()
-    end
+    addon.Changes.Fire("Looks") -- the Summary's bars are as wide as the window
 end, "window.achievementsFrameWidthOffset")
 
 local function SetMaxNumberOfSearchPreviews()
@@ -396,21 +394,12 @@ end, "categories.indentation")
 
 OnChange(function()
     addon.Counts.AllChanged()
-    if KrowiAF_CategoriesFrame then
-        KrowiAF_CategoriesFrame:Update()
-    end
+    addon.Changes.Fire("Filters")
 end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
 
--- What an achievement row draws: the list again, and the summary's rows the next time it shows
-local function RedrawAchievements()
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-end
-
-OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
+-- What an achievement row draws, and how many the Summary has
+OnChange(function() addon.Changes.Fire("Looks") end, "summary.numAchievements",
+    "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
     "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor",
     "categories.mergedHeaderAlignment", "categories.mergedHeaderStyle")
@@ -444,12 +433,6 @@ local function StartTimeAndEndTimePresetsGet()
     end
     return #startTimeAndEndTimeDateTimeFormats
 end
-
-OnChange(function()
-    if KrowiAF_SummaryFrame then
-        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    end
-end, "summary.numAchievements")
 
 local windowOptions = {
     order = OrderPP(), type = "group",

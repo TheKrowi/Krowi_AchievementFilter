@@ -873,9 +873,6 @@ local function RestoreOptions()
     end
     addon.SavedVariables.DebugTable.Set("PicturesRestore", nil)
     addon.SavedVariables.DebugTable.Set("PicturesRestoreProfile", nil)
-    if KrowiAF_SummaryFrame then
-        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow() -- as the options' own setters do (Options/Layout.lua)
-    end
     if KrowiAF_AchievementsFrame and KrowiAF_AchievementsFrame:IsShown() then
         KrowiAF_AchievementsFrame:ForceUpdate()
     end

@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_AchievementsFrameMixin = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded"}} -- Data/Changes.lua
+KrowiAF_AchievementsFrameMixin = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks", "Blizzard"}} -- Data/Changes.lua
 
 local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"
@@ -104,7 +104,7 @@ function KrowiAF_AchievementsFrameMixin:OnLoad()
 	AddSelectionBehavior(self)
 
 	hooksecurefunc("AchievementFrame_ForceUpdate", function()
-		self:ForceUpdate()
+		addon.Changes.Fire("Blizzard")
 	end)
 
 	addon.Changes.Listen(self)
@@ -133,9 +133,8 @@ local function ShowNoCategoryText(self, selectedTab)
 	self.Text:Show()
 end
 
-local updateOnNextShow
 function KrowiAF_AchievementsFrameMixin:OnShow()
-	if addon.Changes.HasMissed(self) or updateOnNextShow then
+	if addon.Changes.HasMissed(self) then
 		self:ForceUpdate()
 		addon.Changes.SetSeen(self)
 	end
@@ -296,7 +295,6 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 		end
 	end
 
-	updateOnNextShow = true
 	if not self:IsShown() then
 		return
 	end
@@ -305,8 +303,6 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 	if not selectedTab then
 		return
 	end
-	updateOnNextShow = nil
-
 	if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsCurrentZone then
 		addon.Data.GetCurrentZoneAchievements()
 	end

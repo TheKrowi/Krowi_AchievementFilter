@@ -15,3 +15,6 @@ UpdateAchievementFrame     addon.Filters:Set(filterTable, keys, value, onEveryTa
 gui:RefreshView            addon.Changes.Fire(kind), after marking the counts (Data/Counts.lua)
 Gui:RefreshView            addon.Changes.Fire(kind), after marking the counts (Data/Counts.lua)
 RefreshViewAfterPlayerLogin addon.Changes.Fire("Loaded")
+UpdateAchievementsOnNextShow addon.Changes.Fire("Looks")
+updateAchievementsOnNextShow addon.Changes.HasMissed(frame)
+updateOnNextShow           addon.Changes.HasMissed(frame)
