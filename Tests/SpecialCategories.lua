@@ -605,7 +605,7 @@ end
 -- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
 -- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
 -- Before: settings set directly first. Window: false for the options opened with the achievement window never opened
--- since the login (addon.Gui.SelectedTab nil, Blizzard_AchievementUI not loaded).
+-- since the login (addon.Gui.SelectedTab nil, Blizzard_AchievementUI not loaded, the addon's frames not made).
 -- Headless only, each on a whole-addon boot of its own (.claude/tools/headless/options-env.lua), which stops where the
 -- login load would start; SKIP in game, where the player's own load is long done and its moments cannot be undone.
 special.LoadScenarios = {
@@ -621,6 +621,10 @@ special.LoadScenarios = {
     {Kind = "Excluded", Name = "gap-excluded-hidden", Steps = {"save:A", "show:off"},
         Recorded = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
         Target = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    -- the load itself, with Show Excluded Category off: no window, no frames
+    {Kind = "Excluded", Name = "load-excluded-hidden", Window = false, Before = {["categories.excluded.show"] = false}, Steps = {"save:A"},
+        Recorded = "kept=yes lines=0 / load error: attempt to index global 'KrowiAF_CategoriesFrame' (a boolean value)",
+        Target = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
     {Kind = "Excluded", Name = "gap-excluded-shown", Before = {["categories.excluded.show"] = false}, Steps = {"save:A", "save:B", "show:on"},
         Recorded = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
         Target = "kept=yes lines=1 shows in Excluded / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
@@ -692,6 +696,8 @@ function special.RunLoadScenario(scenario, hooks)
     if scenario.Window ~= false then
         addon.Gui.SelectedTab = {}
         hooks.OpenWindow()
+    else
+        hooks.NoFrames()
     end
     CreateFakes()
     local kindName, asked = scenario.Kind, nil

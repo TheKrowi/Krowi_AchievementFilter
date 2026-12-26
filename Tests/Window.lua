@@ -27,7 +27,8 @@ local windowSuite = addon.Tests.Window
 local home, other = "Expansions", "Events"
 
 -- Each: Recorded, and Target where it is not what the code does today. HeadlessOnly: the game cannot earn an achievement for
--- a test, so what the end of the load missed exists only in the headless run. NeedsDifference: skipped where the change
+-- a test, so what the end of the load missed exists only in the headless run; and no list of the player's own is
+-- emptied or loaded again for one. NeedsDifference: skipped where the change
 -- leaves the Events tab as it was, since whether that tab shows Current Zone, and with what, depends on the options and
 -- on where the character stands
 windowSuite.Scenarios = {
@@ -69,7 +70,22 @@ windowSuite.Scenarios = {
     {Name = "profile-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "profile-other", Recorded = "right"},
     {Name = "profile-summary", Recorded = "right"},
-    {Name = "unmerge-list", Recorded = "right", Target = "right"}
+    {Name = "unmerge-list", Recorded = "right", Target = "right"},
+    -- the layout options that make a list again, with the window open beside the options
+    {Name = "watch-tree-shown", Recorded = "old, categories redrawn, list redrawn", Target = "right, categories redrawn, list redrawn"},
+    {Name = "watch-tree-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-tree-other", Recorded = "right"},
+    {Name = "excluded-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "excluded-hide-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "excluded-hide-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "excluded-hide-other", Recorded = "right"},
+    {Name = "watch-reload-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
+    {Name = "watch-reload-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "clear-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
+    {Name = "clear-all-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "include-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
+    {Name = "include-all-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "include-all-other", Recorded = "right", HeadlessOnly = true}
 }
 
 -- [[ What the window shows ]] --
@@ -240,6 +256,31 @@ local function ToggleLook()
     addon.Settings.Set("achievements.showWarbandIcon", not addon.Settings.Get("achievements.showWarbandIcon"))
 end
 
+-- A layout option of a special category that makes its list again (Options/Layout.lua), with the picked achievement on the
+-- list; row is the name the option is registered under, key the setting of a checkbox, which Do and Undo each switch
+local function ListOption(category, row, key)
+    local isWatchList = category == "WatchList"
+    local add, remove = isWatchList and "WatchAchievement" or "ExcludeAchievement", isWatchList and "ClearWatchAchievement" or "IncludeAchievement"
+    local function Click()
+        local option = addon.InjectOptions:GetTable(("Layout.args.AdjustableCategories.args.%s.args.%s"):format(category, row))
+        if key then
+            option.set(nil, not addon.Settings.Get(key))
+        else
+            option.func()
+        end
+    end
+    return {
+        Prepare = function() addon[add](Pick().Achievement, false) end,
+        Do = Click,
+        Undo = function()
+            if key then
+                Click()
+            end
+            addon[remove](Pick().Achievement, false)
+        end
+    }
+end
+
 -- Do(env) makes the change as the player or the game does, Undo(env) puts it back; Prepare() runs before the window is drawn
 local changes = {
     earn = {
@@ -281,6 +322,12 @@ local changes = {
         end,
         Undo = function() end -- the profile goes with the scenario
     },
+    ["watch-tree"] = ListOption("WatchList", "ShowWatchedSubCategories", "categories.watchList.showSubCategories"),
+    ["excluded-tree"] = ListOption("Excluded", "ShowExcludedSubCategories", "categories.excluded.showSubCategories"),
+    ["excluded-hide"] = ListOption("Excluded", "Show", "categories.excluded.show"),
+    ["watch-reload"] = ListOption("WatchList", "CopyAccountWideToCharacter"),
+    ["clear-all"] = ListOption("WatchList", "ClearAll"),
+    ["include-all"] = ListOption("Excluded", "IncludeAll"),
     -- the end of the login load: something was earned that no event told the window of
     loaded = {
         Do = function(env)
