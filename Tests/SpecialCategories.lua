@@ -602,7 +602,7 @@ end
 -- end of the load ran (the special categories made if not yet, the kind's LoadData, the cache built).
 -- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
 -- lines are not counted) | special (the special categories made and their moment triggered) | loaded (the whole end of
--- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | sub:on|off | show:on|off
+-- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | drop:<fake> (off the list again) | sub:on|off | show:on|off
 -- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
 -- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
 -- Before: settings set directly first. Window: false for the options opened with the achievement window never opened
@@ -633,6 +633,15 @@ special.LoadScenarios = {
     {Kind = "Excluded", Name = "load-excluded-uncategorized-sub", Window = false, Before = {["categories.excluded.showSubCategories"] = true}, Steps = {"save:N"}, Observe = "N",
         Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
         Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    -- one with a category and one without, sub categories shown: taking either off the list leaves the other listed and saved
+    {Kind = "WatchList", Name = "watch-mixed-drop-uncategorized", Window = false, Before = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "save:N", "loaded", "drop:N"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "watch-mixed-drop-categorized", Window = false, Before = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "save:N", "loaded", "drop:A"}, Observe = "N",
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "excluded-mixed-drop-uncategorized", Window = false, Before = {["categories.excluded.showSubCategories"] = true}, Steps = {"save:A", "save:N", "loaded", "drop:N"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "excluded-mixed-drop-categorized", Window = false, Before = {["categories.excluded.showSubCategories"] = true}, Steps = {"save:A", "save:N", "loaded", "drop:A"}, Observe = "N",
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
     -- a chat link's menu before the achievement window was opened
     {Kind = "WatchList", Name = "never-opened-watch", Window = false, Steps = {"loaded", "pick:A"},
         Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
@@ -742,6 +751,8 @@ function special.RunLoadScenario(scenario, hooks)
                 loadState.TriggerOnSpecialCategoriesLoaded()
             elseif verb == "loaded" then
                 FinishLoad()
+            elseif verb == "drop" then
+                kinds[kindName].Remove(fakes[argument])
             elseif verb == "pick" then
                 picks[kindName](fakes[argument])
             elseif verb == "sub" then
