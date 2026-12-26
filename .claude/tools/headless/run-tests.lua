@@ -663,7 +663,8 @@ suites.special = function(c)
     end
     function headless.SetExcludedShown(on) -- Options/Layout.lua's ShowExcludedCategory
         addon.Settings.Set("categories.excluded.show", on)
-        if on then addon.SpecialCategories.LoadExcludedAchievements() else addon.ResetExcludedCategories() end
+        addon.ResetExcludedCategories()
+        if on then addon.SpecialCategories.LoadExcludedAchievements() end
     end
     -- Time Limited's calendar stories: Blizzard's calendar with Data/EventData.lua run again for each, and a fake achievement
     -- of the calendar's holiday. Its obtainable state follows Data/TemporaryObtainable.lua's rule for a holiday (no cached

@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
 - The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
+- Logging in with an excluded achievement and Show Excluded Category off no longer gives an error that leaves special categories empty
+- The Watch List, Excluded and Tracking Achievements categories now follow their Show Sub Categories option at once, also before the achievement window was opened
+- The Excluded category no longer lists its achievements twice after switching settings profiles
+- The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
 ## 108.2
 ### Added

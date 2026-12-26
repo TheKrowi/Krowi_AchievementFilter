@@ -72,20 +72,20 @@ windowSuite.Scenarios = {
     {Name = "profile-summary", Recorded = "right"},
     {Name = "unmerge-list", Recorded = "right", Target = "right"},
     -- the layout options that make a list again, with the window open beside the options
-    {Name = "watch-tree-shown", Recorded = "old, categories redrawn, list redrawn", Target = "right, categories redrawn, list redrawn"},
-    {Name = "watch-tree-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "watch-tree-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "watch-tree-other", Recorded = "right"},
     {Name = "excluded-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "excluded-hide-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "excluded-hide-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "excluded-hide-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "excluded-hide-other", Recorded = "right"},
     -- the tab starts over at its Summary, which hides the list
     {Name = "watch-reload-shown", Recorded = "right, categories redrawn, list kept", HeadlessOnly = true},
     {Name = "watch-reload-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "clear-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
-    {Name = "clear-all-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "clear-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "include-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
-    {Name = "include-all-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "include-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "include-all-other", Recorded = "right", HeadlessOnly = true}
 }
 

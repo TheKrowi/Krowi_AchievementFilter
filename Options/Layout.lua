@@ -39,17 +39,12 @@ end
 
 -- [[ InjectDynamicFixedWatchListOptions ]]
 local function DrawSubCategories(reset, load, listName) -- Rebuilds a special category tree from its saved achievements
-    if WaitsForLoad(listName) or addon.Gui.SelectedTab == nil then
+    if WaitsForLoad(listName) then
         return
     end
-
-    -- Reset all
     reset()
-    KrowiAF_CategoriesFrame:Update(true)
-    KrowiAF_AchievementsFrame:ForceUpdate()
-
-    -- Draw again
     load()
+    addon.Changes.Fire("Lists")
 end
 
 -- say: true from the option's own setter, so a toggle in the load's first seconds says so
@@ -71,11 +66,8 @@ local function WatchListClearAllFunc()
         return
     end
     addon.ResetWatchListCategories()
-    if addon.Gui.SelectedTab ~= nil then -- If nil, not yet loaded
-        KrowiAF_CategoriesFrame:Update(true)
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
     addon.SpecialCategories.ClearWatchedAchievements()
+    addon.Changes.Fire("Lists")
 end
 
 local function InjectDynamicFixedWatchListOptions()
@@ -165,16 +157,14 @@ end
 
 -- [[ InjectMoreDynamicExcludedOptions ]]
 local function ShowExcludedCategory(say) -- say: as DrawWatchListSubCategories
-    if WaitsForLoad(say and addon.L["Excluded"]) or addon.Gui.SelectedTab == nil then -- SelectedTab nil: the window not loaded yet
+    if WaitsForLoad(say and addon.L["Excluded"]) then
         return
     end
+    addon.ResetExcludedCategories() -- also before a load: a profile switch comes here with the list filled
     if addon.Settings.Get("categories.excluded.show") then
         addon.SpecialCategories.LoadExcludedAchievements()
-    else
-        addon.ResetExcludedCategories()
     end
-    KrowiAF_CategoriesFrame:Update(true)
-    KrowiAF_AchievementsFrame:ForceUpdate()
+    addon.Changes.Fire("Lists")
 end
 
 local function ExcludedIncludeAllFunc()
@@ -184,19 +174,13 @@ local function ExcludedIncludeAllFunc()
     end
 
     addon.ResetExcludedCategories()
-    if addon.Gui.SelectedTab == nil then -- If nil, not yet loaded
-        addon.SavedVariables.SavedData.ClearExcluded()
-        return
-    end
     local excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements")
     if excluded then
         for id, _ in next, excluded do
             addon.Data.Achievements[id]:Include()
         end
     end
-    addon.Counts.AllChanged()
-    KrowiAF_CategoriesFrame:Update()
-    KrowiAF_AchievementsFrame:ForceUpdate()
+    addon.ListsChanged()
     addon.SavedVariables.SavedData.ClearExcluded()
 end
 
@@ -1251,6 +1235,10 @@ options.OptionsTable.args["Layout"] = {
 -- (size, Movable, the scroll speeds, the icons, ...) have already followed through the store's change events, only
 -- where the new profile differs (docs/work/2026-12-05-profile-switch).
 function RefreshOptions()
+    DrawWatchListSubCategories()
+    DrawTrackingAchievementsSubCategories()
+    ShowExcludedCategory()
+
     -- Before Blizzard_AchievementUI loads, the window's frames do not exist yet (switching profiles from the options
     -- window right after a /reload); each one reads the profile when it is built, so only the options table follows now
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
@@ -1259,7 +1247,4 @@ function RefreshOptions()
     end
     addon.Gui:ShowHideTabs() -- Dynamic Tab Order and Visibility is handled by this one
     CenterHeaderSet(_, addon.Settings.Get("window.centerHeader"))
-    DrawWatchListSubCategories()
-    DrawTrackingAchievementsSubCategories()
-    ShowExcludedCategory() -- Resets or reloads the Excluded tree for the new profile, so no separate redraw is needed
 end
