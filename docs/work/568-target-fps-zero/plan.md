@@ -39,6 +39,6 @@ None.
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
-| A very low frame rate, read while the loading screen ends, would still allow the whole load in one slice | `Data/TaskRunner.lua`, `GetFrameBudget`: at least 8 FPS; the `0/1` and `1/60` cases | `.claude/tools/headless/run-tests.lua`: `slice-data-load`, `slice-cache-walk` |
-| The first login on Mists read 1000 FPS: slices of 0.5 ms would stretch the load (found in the game run) | `Data/TaskRunner.lua`, `GetFrameBudget`: at most 200 FPS; the `0/1000` case | `.claude/tools/headless/run-tests.lua`: the same scenarios |
+| A very low frame rate, read while the loading screen ends, would still allow the whole load in one slice | `Data/TaskRunner.lua`, `GetFrameBudget`: at least 8 FPS; the `0/1` and `1/60` cases | `.claude/tools/headless/run-tests.lua` (`slice-data-load` and `slice-cache-walk`) |
+| The first login on Mists read 1000 FPS: slices of 0.5 ms would stretch the load (found in the game run) | `Data/TaskRunner.lua`, `GetFrameBudget`: at most 200 FPS; the `0/1000` case | `.claude/tools/headless/run-tests.lua` (the same scenarios) |
 | The work folder did not hold the game results | *Proof* above | none: they were still running |
