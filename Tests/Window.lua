@@ -35,19 +35,19 @@ windowSuite.Scenarios = {
     {Name = "earn-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "earn-other", Recorded = "right"},
     {Name = "filter-tab-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "filter-tab-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-tab-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "filter-tab-other", Recorded = "right"},
     {Name = "filter-tab-summary", Recorded = "right"},
     {Name = "filter-merge-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "filter-merge-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-merge-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "filter-merge-other", Recorded = "right"},
     {Name = "filter-merge-summary", Recorded = "right"},
     {Name = "filter-zone-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "filter-zone-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-zone-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "filter-zone-other", Recorded = "right", NeedsDifference = true},
     {Name = "filter-zone-summary", Recorded = "right"},
     {Name = "filter-earned-by-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "filter-earned-by-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "filter-earned-by-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "filter-earned-by-other", Recorded = "right"},
     {Name = "filter-earned-by-summary", Recorded = "right"},
     {Name = "exclude-shown", Recorded = "right, categories redrawn, list redrawn"},
@@ -324,7 +324,7 @@ local places = {
 local function WithoutDelays(call, ...)
     local delay, wait = addon.Util.DelayFunction, addon.Changes.Wait
     addon.Util.DelayFunction = function(_, _, func, ...) func(...) end
-    addon.Changes.Wait = function(redraw) redraw() end
+    addon.Changes.Wait = function(_, redraw) redraw() end
     local results = {pcall(call, ...)}
     addon.Util.DelayFunction, addon.Changes.Wait = delay, wait
     if not results[1] then
@@ -357,7 +357,7 @@ local function RunStep(env, scenario)
             change.Undo(env)
         end
     end)
-    SetProfile(profileBefore)
+    WithoutDelays(SetProfile, profileBefore) -- no redraw on its way into the next scenario, which would wait for it
     for _, name in ipairs({testProfile, secondProfile}) do -- also after a scenario that stopped before its change
         addon.Settings.DeleteProfile("filters", name, true)
     end

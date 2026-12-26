@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_CategoriesFrameMixin = {}
+KrowiAF_CategoriesFrameMixin = {ChangeKinds = {"Earned", "Filters"}} -- Data/Changes.lua
 
 local function CreateScrollView(self)
 	self.ScrollView = CreateScrollBoxListLinearView()

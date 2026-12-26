@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_SummaryFrameMixin = {}
+KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters"}} -- Data/Changes.lua
 
 local function OverRideTextures(statusBar)
     local texture = "Interface/AchievementFrame/UI-Achievement-Header"

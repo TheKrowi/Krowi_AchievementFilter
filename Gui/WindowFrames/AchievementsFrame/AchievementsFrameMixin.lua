@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_AchievementsFrameMixin = {}
+KrowiAF_AchievementsFrameMixin = {ChangeKinds = {"Earned", "Filters", "Order"}} -- Data/Changes.lua
 
 local function CreateScrollView(self)
 	local template = "KrowiAF_AchievementButton_" .. (addon.Settings.Get("achievements.compact") and "Small" or "Normal") .. "_Template"

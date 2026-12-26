@@ -99,7 +99,7 @@ end
 -- The same with the open window's refresh at once instead of a second later
 local function EarnAndRefresh(achievementId)
     local wait = addon.Changes.Wait
-    addon.Changes.Wait = function(redraw) redraw() end
+    addon.Changes.Wait = function(_, redraw) redraw() end
     local ok, problem = pcall(Earn, achievementId)
     addon.Changes.Wait = wait
     if not ok then
@@ -285,7 +285,7 @@ end
 
 -- A listener without a frame: shown while Shown is set, so once the step is over nothing is ever redrawn for it
 local function FakeListener(redraw)
-    local fake = {Shown = true, Drawn = 0}
+    local fake = {Shown = true, Drawn = 0, ChangeKinds = {"Earned"}}
     function fake:IsVisible()
         return self.Shown
     end
@@ -304,7 +304,7 @@ earned.StoppedRedraw = "a redraw that stops"
 steps["earn-two-windows"] = function(env)
     local waiting = {}
     local wait = addon.Changes.Wait
-    addon.Changes.Wait = function(redraw) tinsert(waiting, redraw) end
+    addon.Changes.Wait = function(_, redraw) tinsert(waiting, redraw) end
     local function EndWait()
         for _, redraw in ipairs(waiting) do
             redraw()

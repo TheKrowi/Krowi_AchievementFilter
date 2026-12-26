@@ -92,14 +92,13 @@ end
 
 local function OnPatchSelect(owner, filters, patches, checked)
     for _, patch in next, patches do
-        owner:SetSelected(filters, {"BuildVersion", patch.id}, not checked, true, true)
+        addon.Filters:Set(filters, {"BuildVersion", patch.id}, not checked, true)
     end
 end
 
 local function OnMinorSelect(owner, filters, minorNode)
     local checked = IsMinorChecked(filters, minorNode)
     OnPatchSelect(owner, filters, minorNode.patches, checked)
-    owner:UpdateAchievementFrame()
 end
 
 local function OnMajorSelect(owner, filters, majorNode)
@@ -107,7 +106,6 @@ local function OnMajorSelect(owner, filters, majorNode)
     for _, minorNode in next, majorNode.minors do
         OnPatchSelect(owner, filters, minorNode.patches, checked)
     end
-    owner:UpdateAchievementFrame()
 end
 
 local function CreateMinorVersionGroup(owner, majorGroup, filters, minorNode)
@@ -162,11 +160,10 @@ local function OnAllVersionsSelect(owner, filters, value)
     for _, majorNode in next, nodes.majors do
         for _, minorNode in next, majorNode.minors do
             for _, patch in next, minorNode.patches do
-                owner:SetSelected(filters, {"BuildVersion", patch.id}, value, true, true)
+                addon.Filters:Set(filters, {"BuildVersion", patch.id}, value, true)
             end
         end
     end
-    owner:UpdateAchievementFrame()
 end
 
 local function CreateSelectDeselectAllVersions(owner, versionMenu, filters)
