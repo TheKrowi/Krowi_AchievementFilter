@@ -604,11 +604,10 @@ suites.special = function(c)
     env.KrowiAF_Achievements = { Watched = {} }
     env.KrowiAF_SavedData = {}
     local noop = function() end
-    env.KrowiAF_CategoriesFrame = { Update = noop }
-    env.KrowiAF_AchievementsFrame = { ForceUpdate = noop, ScrollBox = { GetScrollPercentage = function() return 0 end, SetScrollPercentage = noop } }
-    env.KrowiAF_SummaryFrame = { UpdateAchievementsOnNextShow = noop }
+    env.KrowiAF_AchievementsFrame = { ScrollBox = { GetScrollPercentage = function() return 0 end, SetScrollPercentage = noop } }
     addon.Objects = {}
-    addon.Gui = { SelectedTab = {}, RefreshView = noop, RefreshViewAfterPlayerLogin = noop }
+    addon.Gui = { SelectedTab = {} }
+    addon.Changes = { Fire = noop } -- no window listens here
     local profile = {
         Categories = {
             WatchList = { ShowSubCategories = false, IgnoreFilters = true, CharacterSpecific = false },
@@ -2666,6 +2665,7 @@ suites.earned = function(c)
         function button:ShowSubFrames() categoriesFrame:Hide() categoriesFrame:Show() end
         buttons[name] = button
     end
+    env.AchievementFrame = { Header = { Points = { SetText = function() end } } }
     addon.Gui = {}
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         if not window.Shown then

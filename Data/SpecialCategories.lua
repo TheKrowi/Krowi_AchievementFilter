@@ -71,16 +71,8 @@ function specialCategories.ReloadWatchedAchievements()
         return
     end
     addon.ResetWatchListCategories()
-    if addon.Gui.SelectedTab ~= nil then -- If nil, not yet loaded
-        KrowiAF_CategoriesFrame:Update(true)
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
-
     specialCategories.LoadWatchedAchievements()
-
-    if AchievementFrame and AchievementFrame:IsShown() then
-        addon.Gui:RefreshViewAfterPlayerLogin()
-    end
+    addon.Changes.Fire("Loaded")
 end
 
 -- Every watch off: each watched achievement the data has
@@ -135,9 +127,7 @@ local function AddLateTimeLimitedAchievements()
     for _, category in next, specialCategories.TimeLimited do
         category:MarkCountsDirty()
     end
-    if AchievementFrame then -- the window's frames exist; a hidden window updates on its next show
-        addon.Gui:RefreshView()
-    end
+    addon.ListsChanged() -- the holidays' achievements read otherwise in every category now
 end
 
 -- Filled once, at the end of the login load, with the achievements obtainable now

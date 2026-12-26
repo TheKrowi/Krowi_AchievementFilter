@@ -440,18 +440,3 @@ function gui:SetFrameToLastPosition(frame, rememberLastPositionOption)
 	frame:ClearAllPoints()
 	frame:SetPoint(pos.Point or "TOPLEFT", pos.X, pos.Y)
 end
-
-function gui:RefreshView()
-    addon.Counts.AllChanged()
-    KrowiAF_CategoriesFrame:Update()
-    KrowiAF_AchievementsFrame:ForceUpdate()
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-end
-
-function gui:RefreshViewAfterPlayerLogin()
-    AchievementFrame.Header.Points:SetText()
-    local selectedTab = addon.Gui.SelectedTab
-    selectedTab.SelectedCategory = nil
-    selectedTab:ShowSubFrames()
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-end

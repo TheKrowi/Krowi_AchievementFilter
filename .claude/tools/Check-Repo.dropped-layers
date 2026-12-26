@@ -12,3 +12,6 @@ AchievementEarnedUpdateSummaryFrameOnNextShow      addon.Changes.Fire(kind), add
 AchievementEarnedUpdateAchievementsFrameOnNextShow addon.Changes.Fire(kind), addon.Changes.HasMissed(frame)
 RefreshFilterProfile       addon.Changes.Fire("Filters")
 UpdateAchievementFrame     addon.Filters:Set(filterTable, keys, value, onEveryTab) tells the window itself
+gui:RefreshView            addon.ListsChanged(), or addon.Changes.Fire(kind)
+Gui:RefreshView            addon.ListsChanged(), or addon.Changes.Fire(kind)
+RefreshViewAfterPlayerLogin addon.Changes.Fire("Loaded")

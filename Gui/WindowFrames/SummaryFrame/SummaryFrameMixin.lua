@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters"}} -- Data/Changes.lua
+KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded"}} -- Data/Changes.lua
 
 local function OverRideTextures(statusBar)
     local texture = "Interface/AchievementFrame/UI-Achievement-Header"
@@ -351,6 +351,9 @@ end
 
 -- isEarned: an achievement was earned since, so the latest ones are read again
 function KrowiAF_SummaryFrameMixin:Update(isEarned)
+    if addon.Changes.HasMissed(self, "Lists") or addon.Changes.HasMissed(self, "Loaded") then
+        updateAchievementsOnNextShow = true -- a row says whether it is watched or excluded
+    end
     UpdateCategories(self)
     local emptyAchievementsSpace = UpdateAchievements(self, isEarned)
 

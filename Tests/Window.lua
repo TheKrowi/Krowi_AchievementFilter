@@ -54,16 +54,16 @@ windowSuite.Scenarios = {
     {Name = "filter-earned-by-other", Recorded = "right"},
     {Name = "filter-earned-by-summary", Recorded = "right"},
     {Name = "exclude-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "exclude-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "exclude-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "exclude-other", Recorded = "right"},
     {Name = "exclude-summary", Recorded = "right"},
     {Name = "watch-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "watch-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "watch-other", Recorded = "right"},
     {Name = "watch-summary", Recorded = "right"},
     {Name = "look-shown", Recorded = "right, categories kept, list redrawn"},
     {Name = "look-closed", Recorded = "right, list redrawn, nothing counted while closed"},
-    {Name = "loaded-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "loaded-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
     {Name = "profile-shown", Recorded = "right, categories redrawn, list redrawn"},
@@ -79,8 +79,9 @@ windowSuite.Scenarios = {
     {Name = "excluded-hide-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "excluded-hide-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
     {Name = "excluded-hide-other", Recorded = "right"},
-    {Name = "watch-reload-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
-    {Name = "watch-reload-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    -- the tab starts over at its Summary, which hides the list
+    {Name = "watch-reload-shown", Recorded = "right, categories redrawn, list kept", HeadlessOnly = true},
+    {Name = "watch-reload-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "clear-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
     {Name = "clear-all-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "include-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
@@ -591,7 +592,7 @@ end
 
 local function EveryTabToCount()
     gameEnv.Close()
-    addon.Data.RecountAfterLoad()
+    addon.Counts.AllChanged()
 end
 
 -- Each: Before() untimed, Act() timed; the changes' own Undo puts them back
