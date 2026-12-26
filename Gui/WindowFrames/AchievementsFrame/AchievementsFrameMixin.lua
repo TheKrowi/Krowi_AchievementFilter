@@ -230,6 +230,7 @@ function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 	local updateAchievements = cachedCategory ~= selectedCategory or selectedCategory.HasFlexibleData
 	cachedCategory = selectedCategory
 	if updateAchievements then
+		addon.Counts.Refresh(selectedCategory:GetTopLevel()) -- the count merges the small categories into this one
 		cachedElements = GetListElements(cachedCategory)
 	end
 	UpdateDataProvider(self, cachedElements, retainScrollPosition)

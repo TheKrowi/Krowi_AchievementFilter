@@ -1,6 +1,6 @@
 # Brief: The change signal, earning first
 Asked by Krowi (maintainer). Source: step 2 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: draft
+Status: signed (agent, 2026-12-26)
 
 ## What you want and why
 When an achievement is earned, four places react on their own: the core marks the counts and sets two "refresh at the next show" marks, and the category list, the achievement list and the Summary each listen to the game's event with a timer of their own. The Summary also redraws the category list to get fresh counts. The first frame that reads a mark wipes it, so a second window would stay old.
@@ -23,6 +23,7 @@ Decided by the session:
 - **A frame listens once, in its OnLoad,** which gives the order: category list, achievement list, Summary, as `Gui/Gui.lua` makes them. A frame counts as shown when it is visible on the screen.
 - **One timer, and the frames in their order in it.** The achievement list reads what the category list counts, and nothing says in which order the game runs two timers of the same length. The three redraws together took 21 ms at most in game, against the hundreds at which the game stops a script in combat. Each runs guarded, so an error reaches the error handler and stops only its own frame. The wait is written once, as `addon.Changes.Wait`, which the suites replace.
 - **A frame that caught up by showing within that second** is redrawn when the wait ends only if something changed after it showed.
+- **The achievement list asks for the count itself** before it reads which categories are merged, so it is right whichever of the two is drawn first. Added at the review.
 - **A frame starts at the number of its OnLoad:** what came before it was never drawn, so its first show is a plain draw.
 - **A mark that stays and a missed change together** are one draw.
 - **The Summary counts what it shows itself** (`addon.Counts.Refresh`), and no longer redraws the category list, which gets the signal on its own. A category the list never counted stays out of the Summary, as before.
