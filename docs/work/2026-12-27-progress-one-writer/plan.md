@@ -37,7 +37,7 @@ Brief: [brief.md](brief.md). Status: done
 | 100 tooltips, unearned | 738.1 (752.4) | 738.55 | 739.5 (747.3) | 740.6 |
 | 100 tooltips, account-wide | 1313.95 (1331) | 1258.3 | 434.15 (436.9) | 430.25 |
 
-The other actions of step 5's table are at or below main's slowest run too. **On one line the rule of the brief is not met:** opening with nothing changed on Mists, 18.35 ms where main's slowest run is 18.2. It does not come from this step: outside the game that action runs the same number of instructions in both builds (15,067), and the rows, which are drawn only in the game, take at most 31 instructions more each, about 0.01 ms for a page.
+The other actions of step 5's table are at or below main's slowest run too. **On one line the rule of the brief is not met:** opening with nothing changed on Mists, 18.35 ms where main's slowest run is 18.2. Nothing found in this step explains it: outside the game that action runs the same number of instructions in both builds (15,067). Only the rows it draws in the game differ, by at most one small function call more each, and 20 whole pages of new rows moved by 0.4 ms, within main's own runs.
 decided: `help` too, because its Show me scene is the only one that picks the example of Transmog Sets.
 
 ## Review findings
@@ -51,5 +51,7 @@ Code review and `krowi:taint-reviewer`, 2026-12-27: no bug in addon code.
 | The Transmog Sets example can now find none in one more case | brief | none: wanted, now written down |
 | "names" in `earned-state-*` meant only "no account-wide line" | same | none: the test now looks for the line itself |
 
+**Looked at once more before the merge:** an id the game does not know comes back from `addon.GetAchievementInfo` as a placeholder with flags 0, so a tooltip reads it as not earned and not account-wide; a reused row sets or clears its `accountWide` on every draw, before the icons.
+
 ## Follow-ups
-None yet.
+None.
