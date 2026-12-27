@@ -2668,7 +2668,9 @@ suites.windows = function(c)
         end,
         ["row-under-mouse"] = function()
             local shown = 0
-            other.Tab(home)
+            Select(other, y)
+            other.Draw()
+            assert(#Achievements(other) > 0, "no rows for the mouse to be on")
             other.AchievementsFrame:SetHighlightedButton({ ShowTooltip = function() shown = shown + 1 end })
             third.AchievementsFrame:SetHighlightedButton({ ShowTooltip = model.Nothing })
             third.AchievementsFrame:ClearHighlightedButton()
