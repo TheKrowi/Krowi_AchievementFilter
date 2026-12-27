@@ -619,6 +619,7 @@ local function RunScenario(env, scenario, ready, reason)
         Name = scenario.Name,
         Status = status,
         TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
         Line = ("window/%s: %s recorded=[%s] %s"):format(scenario.Name, status, tostring(recorded), tail)
     }
 end
