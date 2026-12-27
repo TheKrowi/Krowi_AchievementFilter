@@ -42,10 +42,10 @@
       dropped-layers   [Error]   no name in Check-Repo.dropped-layers (layers removed because they only renamed or
                                  reshaped the game's values) in addon code or tests; comments are left out
       window-refresh   [Error]   only the window's own code (Gui/, Api/API.lua) and Tests/ redraw its three frames
-      progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
-                                 written in one file
                                  (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame:
                                  Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
+      progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
+                                 written in one file
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
                                  under Features/<Name>/ defines, and a feature names nothing another defines
                                  (addon.* and KrowiAF.* it assigns, KrowiAF_* globals, CreateFrame and XML names);

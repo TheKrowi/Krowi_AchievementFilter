@@ -401,7 +401,8 @@ function tooltip.RunEarned(env)
 end
 
 function tooltip.Run(env, observations)
-    local results = {}    if env.ObserveCategoryTooltip then
+    local results = {}
+    if env.ObserveCategoryTooltip then
         env.ObserveCategoryTooltip(observations)
     end
     if not env.IsRetail() then
@@ -673,7 +674,7 @@ local ownRow
 function gameEnv.Row()
     if not ownRow then
         LoadAchievementUI()
-        ownRow = CreateFrame("EventButton", nil, UIParent, "KrowiAF_AchievementButton_Normal_Template")
+        ownRow = CreateFrame("EventButton", "KrowiAF_TestTooltipRow", UIParent, "KrowiAF_AchievementButton_Normal_Template") -- named: its template names its parts after it
         ownRow:Hide()
     end
     return ownRow
