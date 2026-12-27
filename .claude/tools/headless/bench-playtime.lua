@@ -506,20 +506,6 @@ local bootChanged = SavedDiff(postBoot, frozen) -- frozen is the file as read
 
 -- [[ Samples, all from the model and the addon's data, by sorted id ]] --
 local achievements = addon.Data.Achievements
-local filters = addon.Settings.GetObject("filters")
-local earnedByFilter = type(filters) == "table" and filters.EarnedBy or "Account"
--- IsCompleted and IsAccountWide as the achievement button sets them when the window draws the row
-local function MarkAsShown(achievement)
-    local _, _, _, completed, _, _, _, _, flags, _, _, _, wasEarnedByMe = env.GetAchievementInfo(achievement.Id)
-    achievement.IsAccountWide = flags ~= nil and env.bit.band(flags, accountFlag) == accountFlag or nil
-    if (earnedByFilter == "Account" and completed or wasEarnedByMe) or (earnedByFilter == "CharacterAccount" and completed and wasEarnedByMe)
-        or (earnedByFilter == "CharacterAccount" and completed and not wasEarnedByMe) then
-        achievement.IsCompleted = true
-    else
-        achievement.IsCompleted = nil
-    end
-end
-
 local earnedBySample, mostProgressSample, otherFactionSample, earnSample, watchSample = {}, {}, {}, {}, {}
 do
     local namesCandidates, progressCandidates, factionCandidates, watchCandidates = {}, {}, {}, {}
@@ -547,9 +533,6 @@ do
         end
     end
     earnSample = earnCandidates
-    for _, list in ipairs({ earnedBySample, mostProgressSample, otherFactionSample }) do
-        for _, a in ipairs(list) do MarkAsShown(a) end
-    end
 end
 
 local sections = {}
@@ -739,7 +722,7 @@ local paths = {
     { Name = "achievement-earned", Reps = earnReps * 4, Cycle = earnReps, Ops = 4 * earnReps * math.floor(#earnSample / earnReps),
         Writes = true, Reset = ResetEarnedList,
         Before = function() for _, a in ipairs(earnSample) do earnedOverlay[a.Id] = true end end,
-        After = function() earnedOverlay = {} for _, a in ipairs(earnSample) do MarkAsShown(a) end end,
+        After = function() earnedOverlay = {} end,
         Run = function(out, rep)
             local slice = EarnSlice(((rep or 1) - 1) % earnReps + 1)
             for _, a in ipairs(slice) do addon.OnAchievementEarned(a.Id) end
@@ -748,7 +731,6 @@ local paths = {
                 if #earnedList ~= #slice then error("the earned list holds " .. #earnedList .. " entries after " .. #slice .. " earns") end
                 out[#out + 1] = "points " .. tostring(PlayerPoints())
                 for _, a in ipairs(slice) do
-                    MarkAsShown(a)
                     tipCount = 0
                     if earnedBySection:CheckAdd(a) then earnedBySection:Add(a) end
                     out[#out + 1] = tostring(a.Id) .. ": " .. TipText()

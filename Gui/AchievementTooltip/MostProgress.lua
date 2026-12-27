@@ -6,7 +6,11 @@ local savedData, achievements = addon.SavedVariables.SavedData, addon.SavedVaria
 local numCriteria
 local noProgress = {} -- read only
 function section:CheckAdd(achievement)
-	if achievement.IsCompleted or achievement.IsAccountWide or addon.Settings.Get("tooltips.mostProgress.characters") <= 0 then
+	if addon.Settings.Get("tooltips.mostProgress.characters") <= 0 then
+		return
+	end
+	local isEarned, isAccountWide = achievement:GetEarnedState()
+	if isEarned or isAccountWide then
 		return
 	end
 	local state = achievement:GetObtainableState()

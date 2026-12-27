@@ -44,6 +44,8 @@
       window-refresh   [Error]   only the window's own code (Gui/, Api/API.lua) and Tests/ redraw its three frames
                                  (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame:
                                  Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
+      progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
+                                 written in one file
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
                                  under Features/<Name>/ defines, and a feature names nothing another defines
                                  (addon.* and KrowiAF.* it assigns, KrowiAF_* globals, CreateFrame and XML names);
@@ -795,6 +797,38 @@ foreach ($rel in $ownLuaFiles) {
     }
 }
 Write-Timing 'window-refresh'
+
+# --- progress-writer: drawing writes nothing on an achievement ------------------------------------------------------
+# docs/work/2026-12-27-progress-one-writer: a row once kept earned, account-wide and tracked on the achievement it drew, and
+# tooltips said what the last row had shown. They ask the game now (achievement:GetEarnedState, IsTrackedAchievement).
+# Watched and excluded stay on the achievement, each written in one file; the tests set them on their stand-ins. The saved
+# records' and the migrations' own IsAccountWide is another thing: in the files listed it follows "record." or "context.".
+# a["IsCompleted"] and a table being made are not seen: the review looks for those.
+$accountWideRecords = @('SavedVariables/Achievements.lua', 'Settings/Migrations.lua', '.claude/tools/headless/convert-files.lua', '.claude/tools/headless/run-tests.lua')
+$progressWriters = @{ IsWatched = 'SavedVariables/Achievements.lua'; IsExcluded = 'Objects/Achievement.lua' }
+foreach ($rel in $ownLuaFiles) {
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if ($text -cnotmatch '\.Is(?:Completed|Tracked|AccountWide|Watched|Excluded)\b') { continue }
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
+    $isTest = $rel -like 'Tests/*' -or $rel -like '.claude/*'
+    $lineNo = 0
+    foreach ($code in ($text -split "`r?`n")) {
+        $lineNo++
+        foreach ($m in [regex]::Matches($code, '(?:\b(record|context))?\.(IsCompleted|IsTracked|IsAccountWide)\b')) {
+            if ($m.Groups[1].Success -and $m.Groups[2].Value -eq 'IsAccountWide' -and $rel -in $accountWideRecords) { continue }
+            Add-Finding 'progress-writer' 'Error' $rel $lineNo "'.$($m.Groups[2].Value)': an achievement keeps no such field; ask achievement:GetEarnedState() or IsTrackedAchievement(id)"
+        }
+        if ($isTest) { continue }
+        foreach ($m in [regex]::Matches($code, '\.(IsWatched|IsExcluded)(?:\s*=(?!=)|(?<!\{[^}]*)(?=\s*,[^={}()~<>]*=(?!=)))')) {
+            $writer = $progressWriters[$m.Groups[1].Value]
+            if ($rel -ne $writer) {
+                Add-Finding 'progress-writer' 'Error' $rel $lineNo "$($m.Groups[1].Value) is written only in $writer; call its function"
+            }
+        }
+    }
+}
+Write-Timing 'progress-writer'
 
 # --- feature-boundary: the core names no feature, a feature names no other feature ---------------------------------
 # A feature is a folder Features/<Name>/ (docs/work/2026-11-08-feature-split-poc); a skin file Plugins/<Plugin>/<Name>.lua

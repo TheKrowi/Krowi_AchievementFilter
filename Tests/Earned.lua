@@ -770,7 +770,6 @@ function gameEnv.Setup()
     end
     snapshot = {
         Shown = AchievementFrame:IsShown(),
-        Tracked = {},
         Selected = {}
     }
     local selectedButton = _G["AchievementFrameTab" .. tostring(PanelTemplates_GetSelectedTab(AchievementFrame))]
@@ -783,9 +782,6 @@ function gameEnv.Setup()
     end
     for _, tabName in next, tabNames do
         snapshot.Selected[tabName] = tabs[tabName].SelectedCategory
-    end
-    for _, id in next, {earned.Achievement, earned.EventsAchievement} do
-        snapshot.Tracked[id] = addon.Data.Achievements[id].IsTracked
     end
     tinsert(observations, "window was " .. (snapshot.Shown and ("open on " .. (snapshot.Tab and table.concat(snapshot.Tab, " ") or "an unregistered tab")) or "closed"))
     return true
@@ -813,9 +809,6 @@ function gameEnv.Teardown()
             OpenTab(tabName)
         end
         KrowiAF_CategoriesFrame:Update(true)
-    end
-    for id, tracked in next, snapshot.Tracked do
-        addon.Data.Achievements[id].IsTracked = tracked
     end
     if not snapshot.Shown then
         gameEnv.CloseWindow()

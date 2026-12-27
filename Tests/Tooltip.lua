@@ -268,6 +268,151 @@ local function RunClassicScenario(env, scenario)
     }
 end
 
+-- [[ Whether an achievement counts as earned (docs/work/2026-12-27-progress-one-writer), on every client ]] --
+
+-- earned-rule-*: what a row shows for each pair of the game's answers (completed on the account, earned by this character)
+-- under each Earned By choice: "full" (its colors), "half" (colored in part) or "none" (gray).
+-- earned-state-*: the parts of an achievement's tooltip that depend on it, asked before a row has shown the achievement,
+-- and again after one has when that says otherwise: "names" (who earned it) or the account-wide line, Most progress and
+-- the criteria. Criteria of an earned achievement are off for the scenario. Before 2026-12-27 a row wrote what the tooltip
+-- said, so an achievement no row had shown always read "names, most progress, criteria".
+-- Both run on a stand-in with the id of an achievement that has criteria; the game's answer for it is the scenario's.
+local answers = {
+    {Name = "mine", Completed = true, ByMe = true},
+    {Name = "another", Completed = true, ByMe = false},
+    {Name = "nobody", Completed = false, ByMe = false},
+    {Name = "mine-not-completed", Completed = false, ByMe = true, RuleOnly = true}, -- the game is not known to say so
+}
+local rowShows = {
+    CharacterOnly = {["mine"] = "full", ["another"] = "none", ["nobody"] = "none", ["mine-not-completed"] = "full"},
+    CharacterAccount = {["mine"] = "full", ["another"] = "half", ["nobody"] = "none", ["mine-not-completed"] = "full"},
+    Account = {["mine"] = "full", ["another"] = "full", ["nobody"] = "none", ["mine-not-completed"] = "full"},
+}
+tooltip.EarnedScenarios = {}
+for _, earnedBy in ipairs({"CharacterOnly", "CharacterAccount", "Account"}) do
+    for _, answer in ipairs(answers) do
+        local shows = rowShows[earnedBy][answer.Name]
+        tinsert(tooltip.EarnedScenarios, {Name = ("earned-rule-%s-%s"):format(earnedBy:lower(), answer.Name), Kind = "rule",
+            EarnedBy = earnedBy, Answer = answer, Target = shows})
+        for _, isAccountWide in ipairs(answer.RuleOnly and {} or {false, true}) do
+            local parts
+            if isAccountWide then
+                parts = shows == "none" and "account-wide, criteria" or "account-wide earned"
+            else
+                parts = shows == "none" and "names, most progress, criteria" or "names"
+            end
+            tinsert(tooltip.EarnedScenarios, {Name = ("earned-state-%s-%s%s"):format(earnedBy:lower(), answer.Name, isAccountWide and "-accountwide" or ""),
+                Kind = "state", EarnedBy = earnedBy, Answer = answer, AccountWide = isAccountWide, Target = parts})
+        end
+    end
+end
+
+local function RowLook(row)
+    if not row.Completed then
+        return "none"
+    end
+    return row.saturatedStyle and "full" or "half"
+end
+
+-- Whether a line lists the characters that have, or have not, earned it
+local function IsNamesLine(text)
+    for _, line in next, {ACHIEVEMENT_EARNED_BY, addon.L["Not earned by:"]} do
+        local prefix = line:match("^(.-)%%s") or line
+        if text:sub(1, #prefix) == prefix then
+            return true
+        end
+    end
+    return false
+end
+
+-- env.Lines after the tooltip of the stand-in was shown
+local function EarnedParts(env, achievement)
+    env.ShowAchievement(achievement)
+    local parts, has = {}, {}
+    for _, text in ipairs(env.Lines()) do
+        has[text] = true
+        has.Names = has.Names or IsNamesLine(text)
+    end
+    tinsert(parts, has[ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED] and "account-wide earned" or has[ACCOUNT_WIDE_ACHIEVEMENT] and "account-wide" or has.Names and "names" or "nobody")
+    if has[env.MostProgressText()] then
+        tinsert(parts, "most progress")
+    end
+    if has[env.ProgressText()] then
+        tinsert(parts, "criteria")
+    end
+    return table.concat(parts, ", ")
+end
+
+local earnedSettings = {
+    ["tooltips.objectivesProgress.show"] = true,
+    ["tooltips.objectivesProgress.showWhenAchievementCompleted"] = false,
+    ["tooltips.mostProgress.characters"] = 1,
+    ["tooltips.earnedBy.notCharacters"] = 1,
+}
+
+local function EarnedGot(env, scenario, id)
+    local achievement = addon.Objects.Achievement:New(id)
+    local flags = scenario.AccountWide and ACHIEVEMENT_FLAGS_ACCOUNT or 0
+    local answer = scenario.Answer
+    local function Info()
+        return id, "Kaftest", 10, answer.Completed, 1, 1, 26, "", flags, 134400, "", false, answer.ByMe, "", false, true
+    end
+    local getInfo = addon.GetAchievementInfo -- the addon's own function, which rows and tooltips read the game through
+    addon.GetAchievementInfo = function(askedId)
+        if askedId == id then
+            return Info()
+        end
+        return getInfo(askedId)
+    end
+    local ok, got = pcall(function()
+        local undrawn = scenario.Kind == "state" and EarnedParts(env, achievement)
+        local row = env.Row()
+        row:SetAchievementData(achievement, id, "Kaftest", 10, answer.Completed, 1, 1, 26, "", flags, 134400, "", answer.ByMe)
+        if scenario.Kind == "rule" then
+            return RowLook(row)
+        end
+        local drawn = EarnedParts(env, achievement)
+        return drawn == undrawn and undrawn or ("%s; once drawn: %s"):format(undrawn, drawn)
+    end)
+    addon.GetAchievementInfo = getInfo
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+-- env: Row() -> a row to draw the stand-in on, ShowAchievement(achievement), Lines(), MostProgressText(), ProgressText(), HideTooltip()
+function tooltip.RunEarned(env)
+    local results = {}
+    local id
+    for _, achievementId in ipairs(addon.Data.AchievementIds) do
+        local achievement = addon.Data.Achievements[achievementId]
+        if GetAchievementNumCriteria(achievementId) > 0 and not (achievement and achievement.GetCustomCriteria) then
+            id = achievementId
+            break
+        end
+    end
+    local filterProfile, saved = addon.Settings.GetObject("filters"), {}
+    local earnedBy = filterProfile.EarnedBy
+    for key, value in next, earnedSettings do
+        saved[key] = {Value = addon.Settings.Get(key)}
+        addon.Settings.Set(key, value)
+    end
+    for _, scenario in ipairs(tooltip.EarnedScenarios) do
+        filterProfile.EarnedBy = scenario.EarnedBy -- no signal: nothing is drawn or counted while it differs
+        local ok, got = pcall(EarnedGot, env, scenario, id)
+        filterProfile.EarnedBy = earnedBy
+        local status = ok and got == scenario.Target and "PASS" or "FAIL"
+        tinsert(results, {Name = scenario.Name, Status = status, TargetMet = status == "PASS",
+            Line = ("tooltip/%s: %s got=[%s] target=[%s]"):format(scenario.Name, status, tostring(got), scenario.Target)})
+    end
+    for key, value in next, saved do
+        addon.Settings.Set(key, value.Value)
+    end
+    env.HideTooltip()
+    return results
+end
+
 function tooltip.Run(env, observations)
     local results = {}
     if env.ObserveCategoryTooltip then
@@ -511,17 +656,41 @@ function gameEnv.Setup(scenario, observations)
     return true
 end
 
+local function NotEarned()
+    return false, false
+end
+
 function gameEnv.Show(scenario)
     local achievement = addon.Data.Achievements[scenario.Id]
     if scenario.Kind == "most-progress" then
         -- Seen as neither completed nor account-wide, whatever this character has done, so only a transmog check could
         -- hide the section; fields and methods fall through to the real achievement
-        achievement = setmetatable({IsCompleted = false, IsAccountWide = false}, {__index = achievement})
+        achievement = setmetatable({GetEarnedState = NotEarned}, {__index = achievement})
     elseif scenario.Kind == "set-text" then -- the slot lines show whatever this character has done
-        achievement = setmetatable({IsCompleted = false, TransmogSetIds = gameEnv.SetIds(scenario)}, {__index = achievement})
+        achievement = setmetatable({GetEarnedState = NotEarned, TransmogSetIds = gameEnv.SetIds(scenario)}, {__index = achievement})
     end
     addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
     return true
+end
+
+function gameEnv.ShowAchievement(achievement)
+    PlaceAnchor()
+    addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
+end
+
+function gameEnv.HideTooltip()
+    Krowi_Tooltip:Hide()
+end
+
+-- A row of the suite's own, never shown
+local ownRow
+function gameEnv.Row()
+    if not ownRow then
+        LoadAchievementUI()
+        ownRow = CreateFrame("EventButton", "KrowiAF_TestTooltipRow", UIParent, "KrowiAF_AchievementButton_Normal_Template") -- named: its template names its parts after it
+        ownRow:Hide()
+    end
+    return ownRow
 end
 
 function gameEnv.Lines()
@@ -548,6 +717,9 @@ addon.Tests.Suites.tooltip = function()
     local observations = {}
     touchedGlobal = nil
     local results = tooltip.Run(gameEnv, observations)
+    for _, result in ipairs(tooltip.RunEarned(gameEnv)) do
+        tinsert(results, result)
+    end
     if touchedGlobal then
         tinsert(observations, "the run cleared and restored the global GetItemInfo, which stays tainted until the next /reload")
     end

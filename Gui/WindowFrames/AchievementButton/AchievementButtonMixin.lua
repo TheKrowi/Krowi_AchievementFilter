@@ -182,10 +182,6 @@ end
 KrowiAF_AchievementButtonMixin = {}
 
 local function SetAsTracked(self, isTracked)
-	self.Achievement.IsTracked = nil
-	if isTracked then
-		self.Achievement.IsTracked = true
-	end
 	if isTracked and not self.Compact then
 		self.Tracked:Show()
 	else
@@ -446,34 +442,24 @@ local function SaturatePartial(self)
 	SetTsunamis(self)
 end
 
-local function SetCompletionState(self, achievement, completed, month, day, year, wasEarnedByMe, saturatedStyle)
-	local earnedByFilter = addon.Settings.GetObject("filters").EarnedBy
-	if (earnedByFilter == 'Account' and completed or wasEarnedByMe) or (earnedByFilter == 'CharacterAccount' and completed and wasEarnedByMe) then
-		self.Completed = true
-		achievement.IsCompleted = true
-		self.DateCompleted:SetText(FormatShortDate(day, month, year))
-		if not addon.Settings.Get("achievements.hideDateCompleted") then
-			self.DateCompleted:Show()
-		end
-		if self.saturatedStyle ~= saturatedStyle then
-			Saturate(self)
-		end
+local function SetCompletionState(self, completed, month, day, year, wasEarnedByMe, saturatedStyle)
+	local isEarned, isHalf = addon.Filters.IsShownAsEarned(completed, wasEarnedByMe)
+	if not isEarned then
+		self.Completed = nil
+		self.DateCompleted:Hide()
+		Desaturate(self)
 		return
 	end
-	if (earnedByFilter == 'CharacterAccount' and completed and not wasEarnedByMe) then
-		self.Completed = true
-		achievement.IsCompleted = true
-		self.DateCompleted:SetText(FormatShortDate(day, month, year))
-		if not addon.Settings.Get("achievements.hideDateCompleted") then
-			self.DateCompleted:Show()
-		end
+	self.Completed = true
+	self.DateCompleted:SetText(FormatShortDate(day, month, year))
+	if not addon.Settings.Get("achievements.hideDateCompleted") then
+		self.DateCompleted:Show()
+	end
+	if isHalf then
 		SaturatePartial(self)
-		return
+	elseif self.saturatedStyle ~= saturatedStyle then
+		Saturate(self)
 	end
-	self.Completed = nil
-	achievement.IsCompleted = nil
-	self.DateCompleted:Hide()
-	Desaturate(self)
 end
 
 local function SetRewardText(self, rewardText)
@@ -526,15 +512,13 @@ function KrowiAF_AchievementButtonMixin:SetAchievementData(achievement, id, name
 	local isAccountWide = bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
 	local saturatedStyle = GetSaturatedStyle(self, achievement, isAccountWide)
 
-	achievement.IsAccountWide = isAccountWide or nil
-
 	self.Header:SetText(name)
 	self.Icon.Texture:SetTexture(icon)
 	self.Description:SetText(description)
 	self.HiddenDescription:SetText(description)
 	self.numLines = ceil(self.HiddenDescription:GetHeight() / self.FontHeight)
 	SetShield(self, id, points)
-	SetCompletionState(self, achievement, completed, month, day, year, wasEarnedByMe, saturatedStyle)
+	SetCompletionState(self, completed, month, day, year, wasEarnedByMe, saturatedStyle)
 	SetRewardText(self, rewardText)
 	SetFaction(self, achievement)
 	extraIconFactory.SetExtraIcons(self, achievement)
@@ -648,7 +632,7 @@ end
 -- WatchFrame_Update does nothing on Retail (Gui/BlizzardOverrides.lua).
 function KrowiAF_AchievementButtonMixin:ToggleTracking()
 	local id = self.Achievement.Id
-	if self.Achievement.IsTracked then
+	if IsTrackedAchievement(id) then -- the game's answer: something else may have changed it since the row was drawn
 		RemoveTrackedAchievement(id)
 		SetAsTracked(self, false)
 		WatchFrame_Update()

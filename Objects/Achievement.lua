@@ -65,30 +65,13 @@ function achievement:GetRequiredForIds()
     return self.RequiredForIds
 end
 
-function achievement:GetPartOfAChainIDs(validate, filters)
-    if self.PartOfAChainIDs then -- Return cached list
-        return self.PartOfAChainIDs
-    end
-    self.PartOfAChainIDs = {}
-    if self.Id == 15077 or self.Id == 15078 then -- Issue #49 : Fix
-        return self.PartOfAChainIDs
-    end
-	if not addon.GetNextAchievement(self) and not addon.GetPreviousAchievement(self.Id) then
-		return self.PartOfAChainIDs
-	end
-    local id = addon.GetFirstAchievementId(self.Id)
-    local ach = addon.Data.Achievements[id]
-	while ach do
-        if validate and filters then
-            if validate(filters, ach, true) > 0 then
-                tinsert(self.PartOfAChainIDs, id)
-            end
-        else
-            tinsert(self.PartOfAChainIDs, id)
-        end
-		ach = addon.GetNextAchievement(ach)
-	end
-    return self.PartOfAChainIDs
+-- What a tooltip says of the achievement, from the game's answer now and by the rows' own rule: whether it counts as earned
+-- under Earned By, and whether it is account-wide. Nothing keeps the answer, so it holds for an achievement no row has
+-- shown and right after Earned By changed (docs/work/2026-12-27-progress-one-writer)
+function achievement:GetEarnedState()
+    local _, _, _, completed, _, _, _, _, flags, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(self.Id)
+    local isEarned = addon.Filters.IsShownAsEarned(completed, wasEarnedByMe)
+    return isEarned, bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
 end
 
 function achievement:AddCategory(category)

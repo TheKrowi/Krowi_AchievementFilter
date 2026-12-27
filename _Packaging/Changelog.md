@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - With Character Specific on for the Watch List, achievements another character watches no longer show the star
 - With Merge Small Categories on, the achievement list now follows a change of its threshold at once
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
+- The tooltip of an achievement now shows whether it is account-wide and earned, also before it was shown in the list
 
 ## 109.0 - 2026-12-26
 ### Added

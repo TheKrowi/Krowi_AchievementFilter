@@ -14,7 +14,7 @@ local blocks, kit = window.HelpBlocks, window.ShowMeKit
 local function HasUsableSet(_, achievement)
     return achievement.TransmogSetIds and achievement:GetObtainableState() ~= "Past" and #feature.GetUsableSets(achievement.TransmogSetIds) > 0
         and addon.Settings.Get("tooltips.objectivesProgress.show")
-        and (not achievement.IsCompleted or addon.Settings.Get("tooltips.objectivesProgress.showWhenAchievementCompleted"))
+        and (addon.Settings.Get("tooltips.objectivesProgress.showWhenAchievementCompleted") or not achievement:GetEarnedState())
 end
 
 local function NotEarnedWithUsableSet(id, achievement)

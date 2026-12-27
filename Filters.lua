@@ -164,13 +164,20 @@ end
 
 -- Whether an achievement counts as earned under Earned By, from the game's completed and wasEarnedByMe: Character only
 -- takes what this character earned, Account and Character / Account the account's (the latter changes only the rows'
--- look, Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua). The rows' filters, the counts and the Completion
+-- look, filters.IsShownAsEarned). The rows' filters, the counts and the Completion
 -- sort all ask here (docs/work/2026-12-05-filters-suite)
 function filters.IsEarned(completed, wasEarnedByMe)
     if addon.Settings.GetObject("filters").EarnedBy == "CharacterOnly" then
         return wasEarnedByMe and true or false
     end
     return completed
+end
+
+-- The same for what a row and a tooltip show, which also call it earned whenever this character earned it. Second: whether
+-- the row is colored in half, for an achievement only another character earned under Character / Account
+function filters.IsShownAsEarned(completed, wasEarnedByMe)
+    local isEarned = (wasEarnedByMe or filters.IsEarned(completed, wasEarnedByMe)) and true or false
+    return isEarned, isEarned and not wasEarnedByMe and addon.Settings.GetObject("filters").EarnedBy == "CharacterAccount"
 end
 
 -- [[ Validation ]] --

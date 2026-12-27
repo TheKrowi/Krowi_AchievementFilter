@@ -61,7 +61,7 @@ function specialCategories.LoadWatchedAchievements()
             if isListed then
                 addon.WatchAchievement(achievement, false)
             else
-                achievement.IsWatched = nil -- watched for another owner: no star on its row
+                savedAchievements.MarkNotWatched(achievement) -- watched for another owner
             end
         else -- This is to clean up achievements that are no longer in the dataset
             savedAchievements.DropWatched(achievementId)

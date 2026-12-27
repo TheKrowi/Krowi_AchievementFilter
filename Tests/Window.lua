@@ -610,16 +610,13 @@ end
 
 -- What the game's event does, without saving an earn that did not happen
 function gameEnv.Earn(achievement)
-    snapshot.Tracked = achievement.IsTracked
     addon.MarkEarnedInWindow(achievement.Id)
 end
 
-function gameEnv.EarnUnseen(achievement)
-    snapshot.Tracked = achievement.IsTracked
+function gameEnv.EarnUnseen()
 end
 
-function gameEnv.UndoEarn(achievement)
-    achievement.IsTracked = snapshot.Tracked
+function gameEnv.UndoEarn()
 end
 
 function gameEnv.Teardown()

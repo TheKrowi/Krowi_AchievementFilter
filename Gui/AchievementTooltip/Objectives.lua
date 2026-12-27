@@ -9,7 +9,7 @@ function section:CheckAdd(achievement)
 	if not addon.Settings.Get("tooltips.objectivesProgress.show") or state == "Past" then
 		return
 	end
-	if achievement.IsCompleted and not addon.Settings.Get("tooltips.objectivesProgress.showWhenAchievementCompleted") then
+	if not addon.Settings.Get("tooltips.objectivesProgress.showWhenAchievementCompleted") and achievement:GetEarnedState() then
 		return
 	end
 	slotEntry = addon.Slots.TooltipObjectives.Find(achievement)
