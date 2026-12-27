@@ -189,7 +189,7 @@ local function ResetView()
     resetViewLock = true
 
     if gui.SelectedTab and gui.SelectedTab:GetCategories() then
-        local category = gui.SelectedTab.Categories[1]
+        local category = gui.SelectedTab:GetCategories()[1] -- the button's own Categories are nil when the window was made while the data loaded
         KrowiAF_SelectCategory(category, true)
     end
 

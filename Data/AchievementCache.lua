@@ -218,7 +218,8 @@ local function HandleAchievements(gapSize, i, highestId, characterGuid)
     FinishCache()
 end
 
-function addon.BuildCacheAsync(onFinish, onDelay)
+-- sliceStart: when other work of the load in this frame began, which counts for the first slice
+function addon.BuildCacheAsync(onFinish, onDelay, sliceStart)
     if coFinished then
         if onFinish then
             onFinish(criteriaCache)
@@ -233,6 +234,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     end
 
     coStarted = true
+    coStart = sliceStart or debugprofilestop()
     numFailedIds, firstFailedId = 0, nil
     addon.Diagnostics.Trace("Cache: Start loading data")
     local characterGuid = UnitGUID("player")
@@ -244,17 +246,30 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     local highestId = addon.Data.AchievementIds[#addon.Data.AchievementIds]
     co = coroutine.create(HandleAchievements)
     coMaxDuration = addon.GetFrameBudget()
-    coStart = debugprofilestop()
     tinsert(coOnFinish, onFinish)
     tinsert(coOnDelay, onDelay)
+    local isSortDue, isSameFrame = false, true
     buildCacheHelper:SetScript("OnUpdate", function()
+        if isSameFrame then -- the game updates the frame once more in the frame the walk starts in, whose time is spent
+            isSameFrame = false
+            return
+        end
         if co ~= nil and not addon.IsLoadHeld() then
             coStart = debugprofilestop()
+            if isSortDue then
+                isSortDue = false
+                addon.Data.SortAchievementIds()
+            end
             ResumeCache(gapSize, i, highestId, characterGuid)
         end
     end)
     ResumeCache(gapSize, i, highestId, characterGuid)
-    addon.Data.SortAchievementIds() -- Achievements are added to the back so we need to make sure the list is sorted again
+    -- Achievements are added to the back so we need to make sure the list is sorted again: in the next slice, within its time
+    if coFinished then
+        addon.Data.SortAchievementIds()
+    else
+        isSortDue = true
+    end
 end
 
 function addon.ResetCache()

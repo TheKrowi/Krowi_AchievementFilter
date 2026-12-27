@@ -40,7 +40,7 @@ end
 local function GetCategoryGroups()
     local tasks = {KrowiAF.StartCategories}
     for _, treeName in next, KrowiAF.CategoryTreeOrder do
-        tinsert(tasks, {KrowiAF.CreateCategoryTree, treeName})
+        tinsert(tasks, {KrowiAF.CreateCategoryTree, treeName, CanPause = true})
     end
     tinsert(tasks, KrowiAF.CreatePluginCategoryTrees)
     tinsert(tasks, KrowiAF.FinishCategories)

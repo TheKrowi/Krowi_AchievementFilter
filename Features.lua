@@ -10,7 +10,8 @@ local features = addon.Features
 --   or a setting the feature had before it was one), declared here and on by default; Start makes the feature's frames and adds its entries to
 --   the core's slots (Slots.lua); OnNotStarted lets a feature that stays off drop what its public API queued while the
 --   files loaded; AfterDataLoad runs once the login data load filled addon.Data.Achievements, only for a started feature
---   (DataLoaded); AfterAchievementUI runs once Blizzard's achievement window has loaded, only for a started feature
+--   (DataLoaded); HasLongDataLoad, a function, answers whether its AfterDataLoad has long work to do this time, and the
+--   load then gives that step a frame of its own (docs/work/2026-12-27-data-load); AfterAchievementUI runs once Blizzard's achievement window has loaded, only for a started feature
 --   (AchievementUILoaded, docs/work/2026-11-12-event-reminders). A feature without Switch is always on: it always starts,
 --   has no switch row and nothing greys out, and the matrix leaves it alone (Data Manager, docs/work/2026-12-05-data-manager).
 --   Hosts names a slot whose entries the feature reads (Slots.lua, "AchievementMenu"): IsHostOn(slot) is its switch, so a
@@ -432,6 +433,16 @@ function features.DataLoaded()
             ranAfterDataLoad[record.Name] = xpcall(record.AfterDataLoad, CallErrorHandler)
         end
     end
+end
+
+-- Whether a started feature's AfterDataLoad says it takes long this time (Data/Data.lua)
+function features.HasLongDataLoad()
+    for _, record in ipairs(order) do
+        if started[record.Name] and record.AfterDataLoad and record.HasLongDataLoad and record.HasLongDataLoad() then
+            return true
+        end
+    end
+    return false
 end
 
 function features.DataHasLoaded()

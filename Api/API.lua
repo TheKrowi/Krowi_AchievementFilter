@@ -29,6 +29,13 @@ function KrowiAF_SelectAchievement(achievement)
 		return
 	end
 
+	if achievement.Category and not achievement.Category:IsOnTab() then
+		if not addon.LoadState.AreSpecialCategoriesLoaded() then -- after the load: its tab's step failed, and there is nothing to show
+			addon.LoadState.StillLoading(addon.L["Still loading try again"])
+		end
+		return
+	end
+
 	local filters = addon.Filters
 
 	-- Get category
@@ -44,7 +51,7 @@ function KrowiAF_SelectAchievement(achievement)
 
 	if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
 		for _, moreCategory in next, achievement.MoreCategories do
-			if moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
+			if moreCategory:IsOnTab() and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
 				category = moreCategory
 			end
 		end

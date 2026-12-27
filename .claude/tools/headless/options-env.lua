@@ -261,6 +261,7 @@ local function New(root, client, opts)
     env.GetCurrentBindingSet = function() return ctx.BindingSet end
     env.SaveBindings = function() end
     env.GetTime = function() return 1000 end
+    env.GetTickTime = function() return 1 / 60 end -- the load waits for a calendar read in frames of the normal length
     env.GetServerTime = function() return os.time({ year = 2026, month = 10, day = 25, hour = 21, min = 30, sec = 0 }) end
     env.debugprofilestop = function() return 0 end
     env.GetFramerate = function() return 60 end -- the load's budget per frame (Data/TaskRunner.lua)

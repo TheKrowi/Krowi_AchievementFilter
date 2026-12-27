@@ -136,6 +136,7 @@ Two weaknesses of the Data Manager's character import, older than this work (its
 
 - **The chat-link tooltip reads `tooltipData.id` without a secret-value probe** (`Gui/FloatingAchievementTooltip/FloatingAchievementTooltipMixin.lua:40-47`, the taint review of that work item). The generated API docs flag no secret return for the hyperlink tooltip today; probe it only if chat-link tooltips are reported failing under a communication lockdown.
 - **The matrix command can be too long for the chat box** (2026-12-25, the game test of docs/work/2026-12-25-transmog-feature). With eight steps and fifteen suites `Get-AffectedSuites.ps1` prints a `Run-GameTests.ps1 -Matrix` call whose `/kaftest matrix` line has 291 characters; the game takes 255, so the run stops before its first step. Until `Run-GameTests.ps1` splits the steps itself, run them in two halves.
+- **The escape suite does not say what took a press** (2026-12-27, the game test of docs/work/2026-12-27-data-load). Once on Mists, `escape/achievements` left the window open after one press, and nothing in the result says why; it did not come back in 49 more runs. A Blizzard window shown with `StaticPopupSpecial_Show` (a guild invite, a queue) takes a press and is not among what `OutsideState` in `Tests/Escape.lua` looks for, but that it was one is a guess. Let the suite note which step of the chain took the press when a scenario fails.
 
 ## From moving the library's tests out of KAF (2026-11-06, docs/work/2026-11-06-options-tests-move)
 

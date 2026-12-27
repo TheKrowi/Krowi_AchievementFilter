@@ -88,7 +88,8 @@ function addon.OverwriteFunctions()
 
     local origAchievementFrame_SelectAchievement = AchievementFrame_SelectAchievement
     AchievementFrame_SelectAchievement = function(id)
-        if addon.Data.Achievements[id] and addon.Data.Achievements[id].Category then
+        local category = addon.Data.Achievements[id] and addon.Data.Achievements[id].Category
+        if category and (category:IsOnTab() or not addon.LoadState.AreSpecialCategoriesLoaded()) then
             KrowiAF_SelectAchievementFromID(id)
             return
         end

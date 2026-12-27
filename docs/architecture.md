@@ -102,7 +102,7 @@ Runtime data management.
 
 | File or folder | Role |
 |---|---|
-| `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner, and `addon.GetFrameBudget`, how long the load may work in one frame |
+| `TaskRunner.lua` | `addon.StartTasksGroups`, the frame-budgeted task-group runner, and `addon.GetFrameBudget`, how long the load may work in one frame; a task marked `CanPause` stops at `addon.PauseLoad()` when that is spent and goes on in the next frame |
 | `Data.lua` | the central registry; runs the login load |
 | `LoadDiagnostics.lua` | `addon.Data.LoadDiagnostics`, the collector every drop site in the data API reports to; each task group starts with a `SetSource` task so a report names its data file, and the summary prints in debug mode after login |
 | `DataLoader.lua` | `addon.DataLoader`, one description per kind of data; queues the data chunks as task groups |
@@ -151,7 +151,8 @@ KrowiAF.AchievementData["11_01_00"] = {   -- key = EE_PP_SS (expansion, major, m
 - `DataAddons/Loaders/PrepareEntries.lua` (loaded last) has it prepend the processor function at index 1 of each bare entry (e.g. `KrowiAF.AddEventData`).
 - At login `QueueTasks` pushes each kind's groups into `TasksGroups`, a kind after the ones it refers to; the runner (`addon.StartTasksGroups`, `Data/TaskRunner.lua`) calls `entry[1](unpack(rest))`.
 - For achievements it also inserts `{KrowiAF.SetAchievementPatch, major, minor, patch}` derived from the table key (first-party data files never write that line themselves), and `Ach()` entries resolve to `KrowiAF.AddAchievementData`, which constructs `addon.Objects.Achievement`.
-- The task groups run at `PLAYER_LOGIN` (boot phase 3), yielding on a per-frame time budget.
+- The task groups run at `PLAYER_LOGIN` (boot phase 3), yielding on a per-frame time budget. The category trees and Blizzard's own tab pause inside their task; a tab gets its `Categories` when its tree is whole.
+- After the achievement walk the special lists fill as one more task group (`data.FillListsAfterWalk`, `Data/Data.lua`), whose last task says loaded (`docs/work/2026-12-27-data-load`).
 
 Shared and client files write into the same `KrowiAF.AchievementData` table, so the same key in both would make the later file overwrite the earlier one's entries; that is why a Shared file adds `_S` to its keys. The suffix has no meaning at runtime: `DataLoader.lua` reads the patch from the first three parts of the key.
 
