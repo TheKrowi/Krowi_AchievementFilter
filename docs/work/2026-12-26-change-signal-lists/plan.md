@@ -42,8 +42,8 @@ None.
 | Finding | Fixed in | Lesson |
 |---|---|---|
 | A window opened during the load on a Blizzard tab kept partial points in its header | `HookSetPointsText` sets them once the cache is built | none: the start over belonged to the addon's own tabs |
-| Include all while the cache is built stopped at an achievement without an object | It asks for the built cache; `before-cache-include-all` | `Tests/SpecialCategories.lua`: the time between the special categories and the cache has its own scenarios |
-| A watch or an exclusion in that time was listed twice (older) | Saved for the end of the load; `before-cache-watch`, `before-cache-exclude` | `Tests/SpecialCategories.lua`: as above |
+| Include all while the cache is built stopped at an achievement without an object | It asks for the built cache; `before-cache-include-all` | `Tests/SpecialCategories.lua` (the time between the special categories and the cache has its own scenarios) |
+| A watch or an exclusion in that time was listed twice (older) | Saved for the end of the load; `before-cache-watch`, `before-cache-exclude` | `Tests/SpecialCategories.lua` (as above) |
 | A watched achievement in no category stopped the load, and watching from a chat link before the window was opened gave an error (older) | docs/work/2026-12-26-login-lists-stop | `docs/work/2026-12-26-login-lists-stop/plan.md` |
 | The star stayed after Character Specific (older) | The load of the list clears it; `character-specific` | none: one place sets and clears it now |
 | The achievement list stayed old after the merge threshold changed (older) | Step 5 | none: that option is not on the signal before it |
