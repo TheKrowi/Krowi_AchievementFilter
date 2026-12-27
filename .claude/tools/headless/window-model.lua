@@ -268,6 +268,7 @@ function model.OpenWindow(world)
         Hide = function(self) self.shown = false end }
     achievementsFrame.SelectionBehavior = {
         SelectElementData = function(_, achievement) world.Selection.Tab().SelectedAchievement = achievement end,
+        ToggleSelect = function(self, row) self:SelectElementData(row.Achievement) end,
         ClearSelections = Nothing,
     }
     model.TodaysPart(world, "Objectives", "KrowiAF_AchievementsObjectives", Anything())
@@ -346,7 +347,11 @@ end
 -- What Blizzard's templates and the game answer while a window's frames are made, there only for load()
 local function WithTemplates(env, window, load)
     local game = {
-        CreateFrame = function() return Anything() end,
+        CreateFrame = function() -- keeps its scripts, so a scenario can click it
+            local frame = Anything()
+            rawset(frame, "SetScript", function(self, name, script) rawset(self, name, script) end)
+            return frame
+        end,
         CreateAnchor = Nothing,
         AchievementFrame_ForceUpdate = Nothing,
         hooksecurefunc = Nothing,
@@ -371,6 +376,7 @@ local function WithTemplates(env, window, load)
                     window.Selected.Achievement, element.selected = element, true
                     self.callback(self.owner, element, true)
                 end
+                function behavior:ToggleSelect(row) self:SelectElementData(row.Achievement) end
                 function behavior:ClearSelections()
                     local element = window.Selected.Achievement
                     if not element then return end
@@ -396,7 +402,9 @@ function model.AnotherWindow(world)
     local categories, achievements, summary = MakeFrame(window, env.KrowiAF_CategoriesFrameMixin), MakeFrame(window, env.KrowiAF_AchievementsFrameMixin),
         MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
     window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
-    window.State = addon.Windows.New(function() window.Draw() end)
+    window.State = addon.Windows.New(function() window.Draw() end, function(_, name)
+        if not window.State.Tab or window.State.Tab.Name ~= name then window.Tab(name) end
+    end)
     AsPart(window.State, "CategoriesFrame", categories)
     AsPart(window.State, "AchievementsFrame", achievements)
     AsPart(window.State, "SummaryFrame", summary)
@@ -437,20 +445,50 @@ function model.AnotherWindow(world)
     end
     -- A row of its achievement list, drawn for the achievement as the scroll box does
     function window.DrawRow(achievement)
-        local row = { Update = Nothing }
+        local row = { Update = Nothing, Achievement = achievement }
         achievements.ScrollView.factory(function(_, initialize) initialize(row, achievement) end, achievement)
+        return row
+    end
+    -- the same for a button of its category list, a row of its Summary's latest achievements and one of its search results
+    function window.DrawCategory(category)
+        local button = { Category = category, SetCategory = Nothing }
+        categories.ScrollView.initialize(button, category)
+        return button
+    end
+    local latest = model.SmallList(world, summary)
+    function window.DrawLatest(achievement)
+        local row = { Achievement = achievement, Update = Nothing }
+        latest.ScrollView.initialize(row, achievement)
+        return row
+    end
+    AsPart(window.State, "SearchBox", model.SearchBox(world))
+    function window.DrawResult(achievement)
+        local row = { Achievement = achievement, SetAchievement = Nothing }
+        window.State.SearchBox.ResultsFrame.ScrollView.initialize(row, achievement)
         return row
     end
     return window
 end
 
+-- A search box with the real results frame, which it makes in the game (LoadResultsFrame), and its previews
+function model.SearchBox(world)
+    local box = { Results = {}, GetText = function() return "query" end, ClearFocus = Nothing }
+    local results = MakeFrame({ Shown = true }, world.env.KrowiAF_SearchResultsFrameMixin)
+    results.ScrollBox, results.ScrollBar = NewScrollBox(), {}
+    WithTemplates(world.env, {}, function() results:OnLoad() end)
+    box.ResultsFrame, results.SearchBox = results, box
+    box.PreviewContainer = { GetParent = function() return box end, Hide = Nothing }
+    return box
+end
+
 -- A small list as the Summary and the calendar have one: the real light list on a border and a text that know whether
--- they are shown. DrawRow says what the list asks of a row it draws
-function model.SmallList(world)
+-- they are shown, on the frame it stands on. DrawRow says what the list asks of a row it draws
+function model.SmallList(world, parent)
     local list = MakeFrame({ Shown = true }, world.env.KrowiAF_AchievementsFrameLightMixin)
     list.Border, list.EmptyText = MakeFrame({ Shown = true }), MakeFrame({ Shown = true })
     list.ScrollBox, list.ScrollBar = NewScrollBox(), {}
     list.GetHeight = function() return 100 end
+    list.GetParent = function() return parent or {} end
     WithTemplates(world.env, {}, function() list:OnLoad() end)
     list.DummyFrame = { CollapsedHeight = 50 }
     function list.DrawRow(achievement)

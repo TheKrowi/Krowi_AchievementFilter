@@ -2518,6 +2518,20 @@ local windowsScenarios = {
     {Name = "added-below-open", Recorded = "listed", Target = "listed"}, -- step 3: a sub category added below a category that is open, as Show Sub Categories does on the Watch List; before, hidden until the list was folded and opened
     {Name = "shown-path", Recorded = "only while selecting", Target = "only while selecting"}, -- step 3: a category with nothing to show, listed for its own selection
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
+    -- step 4: a click in the other window, by the frame that is clicked, and the window that goes to what was clicked. A
+    -- frame without a window asks the first, so one that never learned its own shows here and nowhere else
+    {Name = "category-click", Recorded = "goes there in the first", Target = "goes there in the other"},
+    {Name = "summary-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- a bar of the Summary
+    {Name = "latest-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- a row of the Summary's latest achievements
+    {Name = "calendar-click", Recorded = "goes there in the first", Target = "goes there in the first"}, -- the same small list, on a frame of no window
+    {Name = "objectives-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- an achievement among the objectives of a row
+    {Name = "preview-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- the search box's previews, its results, and all of them as a category
+    {Name = "result-click", Recorded = "goes there in the first", Target = "goes there in the other"},
+    {Name = "all-results-click", Recorded = "goes there in the first", Target = "goes there in the other"},
+    {Name = "row-click", Recorded = "selected in the first", Target = "selected in the other"}, -- a row of the achievement list
+    {Name = "row-hover", Recorded = "in the first", Target = "in the other"}, -- the list that keeps the row under the mouse
+    {Name = "row-objectives", Recorded = "the first's", Target = "the other's"}, -- the frame a selected row shows its objectives in
+    {Name = "side-panel", Recorded = "no window", Target = "the other"}, -- the list a panel beside a row closes with
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
     {Name = "row-under-mouse", Recorded = "kept", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
     {Name = "summary-bars", Recorded = "kept", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
@@ -2806,6 +2820,91 @@ suites.windows = function(c)
         ["follow-first"] = function() return Follow(first) end,
         ["follow-other"] = function() return Follow(other) end,
     }
+    -- The window that has the category open after act(), which is not told which one it should be
+    local function GoesTo(act, category)
+        Select(other, x)
+        act()
+        local function Open(state) return state and state.SelectedCategory == category end
+        local inFirst, inOther = Open(first.Selection.Tab()), Open(other.State.Tab)
+        if inFirst == inOther then return inFirst and "goes there in both" or "goes nowhere" end
+        return inFirst and "goes there in the first" or "goes there in the other"
+    end
+    local ofY
+    for _, achievement in ipairs(y.Achievements) do ofY = ofY or achievement.Category == y and achievement end
+    rawset(env, "IsModifierKeyDown", function() return false end)
+    local mainBox = model.TodaysPart(world, "SearchBox", "KrowiAF_SearchBoxFrame", model.SearchBox(world))
+    rawset(env, "KrowiAF_SearchResultsFrame", mainBox.ResultsFrame)
+    local function ChildOf(parent, child)
+        child.GetParent = function() return parent end
+        return child
+    end
+    local clicks = {
+        ["summary-click"] = function()
+            local button = other.Bar.Button
+            button.Category = y
+            button.OnClick(button)
+        end,
+        ["latest-click"] = function() env.KrowiAF_AchievementButtonLightMixin.OnClick(other.DrawLatest(ofY), "LeftButton") end,
+        ["calendar-click"] = function()
+            local row = { Achievement = ofY, Update = model.Nothing }
+            model.SmallList(world).ScrollView.initialize(row, ofY)
+            env.KrowiAF_AchievementButtonLightMixin.OnClick(row, "LeftButton")
+        end,
+        ["objectives-click"] = function()
+            env.KrowiAF_AchievementsObjectivesOtherAchievementMixin.OnClick(ChildOf(other.State.Objectives, { Id = ofY.Id }), "LeftButton")
+        end,
+        ["preview-click"] = function()
+            env.KrowiAF_SearchPreviewButtonMixin.OnClick(ChildOf(other.State.SearchBox.PreviewContainer, { Achievement = ofY }))
+        end,
+        ["result-click"] = function() env.KrowiAF_SearchResultsButtonMixin.OnClick(other.DrawResult(ofY)) end
+    }
+    for name, click in next, clicks do
+        steps[name] = function() return GoesTo(click, y) end
+    end
+    steps["category-click"] = function() -- a top category, which both windows list
+        local top = y:GetTopLevel()
+        return GoesTo(function() env.KrowiAF_CategoryButtonMixin.OnClick(other.DrawCategory(top)) end, top)
+    end
+    steps["all-results-click"] = function()
+        Select(other, x)
+        mainBox.Results, other.State.SearchBox.Results = { ofY }, { ofY }
+        env.KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin.OnClick(ChildOf(other.State.SearchBox.PreviewContainer, {}))
+        local function Open(state) return state.SelectedCategory.Name == addon.L["Search Results"] .. " (query)" end
+        local inFirst, inOther = Open(first.Selection.Tab()), Open(other.State.Tab)
+        if inFirst == inOther then return inFirst and "goes there in both" or "goes nowhere" end
+        return inFirst and "goes there in the first" or "goes there in the other"
+    end
+    steps["row-click"] = function()
+        Select(other, y)
+        env.KrowiAF_SelectCategory(y)
+        env.KrowiAF_AchievementButtonMixin.OnClick(other.DrawRow(ofY), "LeftButton")
+        local inFirst, inOther = first.Selection.Tab().SelectedAchievement == ofY, other.State.Tab.SelectedAchievement == ofY
+        if inFirst == inOther then return inFirst and "selected in both" or "not selected" end
+        return inFirst and "selected in the first" or "selected in the other"
+    end
+    steps["row-hover"] = function()
+        Select(other, y)
+        local row = other.DrawRow(ofY)
+        row.ShowTooltip, row.Highlight = model.Nothing, { Show = model.Nothing }
+        first.AchievementsFrame:ClearHighlightedButton()
+        other.AchievementsFrame:ClearHighlightedButton()
+        env.KrowiAF_AchievementButtonMixin.OnEnter(row)
+        local got = other.AchievementsFrame.HighlightedButton == row and "in the other" or first.AchievementsFrame.HighlightedButton == row and "in the first" or "nowhere"
+        first.AchievementsFrame:ClearHighlightedButton()
+        other.AchievementsFrame:ClearHighlightedButton()
+        return got
+    end
+    -- objectives that are being laid out answer with the height of the last time, which here says whose they are
+    steps["row-objectives"] = function()
+        local row = other.DrawRow(ofY)
+        rawset(env.KrowiAF_AchievementsObjectives, "LastHeight", "the first's")
+        rawset(other.State.Objectives, "LastHeight", "the other's")
+        return env.KrowiAF_AchievementButtonMixin.DisplayObjectives(row)
+    end
+    steps["side-panel"] = function()
+        local list = addon.Gui.GetOwnerWindow(ChildOf(other.AchievementsFrame, other.DrawRow(ofY)))
+        return list == other.AchievementsFrame and "the other" or list == first.AchievementsFrame and "the first" or "no window"
+    end
     local errorAt = #world.Ctx.Errors
     for _, scenario in ipairs(windowsScenarios) do
         local ok, got = pcall(function()
