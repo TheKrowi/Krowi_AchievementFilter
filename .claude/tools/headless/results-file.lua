@@ -323,8 +323,10 @@ local function Earn(world, achievement)
 end
 
 local function ShowResults(world, query)
-    rawset(world.env, "KrowiAF_SearchBoxFrame", { Results = world.env.KrowiAF_SearchBoxFrameMixin.GetResults(query), GetText = function() return query end, ClearFocus = Nothing })
-    world.env.KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin.OnClick(Anything())
+    local searchBox = model.TodaysPart(world, "SearchBox", "KrowiAF_SearchBoxFrame", { Results = world.env.KrowiAF_SearchBoxFrameMixin.GetResults(query),
+        GetText = function() return query end, ClearFocus = Nothing })
+    local previews = { GetParent = function() return searchBox end, Hide = Nothing }
+    world.env.KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin.OnClick({ GetParent = function() return previews end })
 end
 
 -- A row of the options pages (Options/Layout.lua), by the names it is registered under

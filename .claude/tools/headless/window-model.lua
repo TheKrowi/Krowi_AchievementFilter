@@ -219,14 +219,31 @@ local function NewScrollBox()
     return box
 end
 
+-- Makes frame the part of that name of an addon's window, as the window's own frames are (Gui/Windows.lua, AddPart); state is
+-- nil on a build from before the windows
+local function AsPart(state, name, frame)
+    if state then
+        rawset(frame, "Window", state)
+        state[name] = frame
+    end
+    return frame
+end
+
+-- Makes frame a part of today's window and gives it the global name it has in the game: a build from before
+-- docs/work/2026-12-27-window-same-rules, step 4, finds it by that name
+function model.TodaysPart(world, name, globalName, frame)
+    rawset(world.env, globalName, frame)
+    local windows = rawget(world.addon, "Windows")
+    return AsPart(windows and windows.Today, name, frame)
+end
+
 function model.OpenWindow(world)
     local env, addon = world.env, world.addon
     local window = { Shown = false }
     local frames = {}
 
     local function NewFrame(name, mixin)
-        local frame = MakeFrame(window, mixin)
-        rawset(env, name, frame)
+        local frame = model.TodaysPart(world, name, "KrowiAF_" .. name, MakeFrame(window, mixin))
         frames[#frames + 1] = frame
         return frame
     end
@@ -241,10 +258,10 @@ function model.OpenWindow(world)
     rawset(achievementFrame, "IsShown", function() return window.Shown end)
     rawset(env, "AchievementFrame", achievementFrame)
 
-    local categoriesFrame = NewFrame("KrowiAF_CategoriesFrame", env.KrowiAF_CategoriesFrameMixin)
+    local categoriesFrame = NewFrame("CategoriesFrame", env.KrowiAF_CategoriesFrameMixin)
     categoriesFrame.SetRightPoint = Nothing
     categoriesFrame.ScrollBox = NewScrollBox()
-    local achievementsFrame = NewFrame("KrowiAF_AchievementsFrame", env.KrowiAF_AchievementsFrameMixin)
+    local achievementsFrame = NewFrame("AchievementsFrame", env.KrowiAF_AchievementsFrameMixin)
     achievementsFrame.ScrollBox = NewScrollBox()
     achievementsFrame.ScrollView = { GetFrames = function() return {} end }
     achievementsFrame.Text = { shown = false, SetText = function(self, text) self.text = text end, Show = function(self) self.shown = true end,
@@ -253,8 +270,8 @@ function model.OpenWindow(world)
         SelectElementData = function(_, achievement) world.Selection.Tab().SelectedAchievement = achievement end,
         ClearSelections = Nothing,
     }
-    rawset(env, "KrowiAF_AchievementsObjectives", Anything())
-    local summaryFrame = NewFrame("KrowiAF_SummaryFrame", env.KrowiAF_SummaryFrameMixin)
+    model.TodaysPart(world, "Objectives", "KrowiAF_AchievementsObjectives", Anything())
+    local summaryFrame = NewFrame("SummaryFrame", env.KrowiAF_SummaryFrameMixin)
     summaryFrame.Categories = Anything()
     summaryFrame.TotalStatusBar = Anything()
     summaryFrame.bars, summaryFrame.StatusBars = {}, {}
@@ -380,7 +397,10 @@ function model.AnotherWindow(world)
         MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
     window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
     window.State = addon.Windows.New(function() window.Draw() end)
-    categories.Window, achievements.Window, summary.Window = window.State, window.State, window.State
+    AsPart(window.State, "CategoriesFrame", categories)
+    AsPart(window.State, "AchievementsFrame", achievements)
+    AsPart(window.State, "SummaryFrame", summary)
+    AsPart(window.State, "Objectives", Anything())
 
     categories.ScrollBox, categories.ScrollBar = NewScrollBox(), {}
     achievements.ScrollBox, achievements.ScrollBar = NewScrollBox(), {}
