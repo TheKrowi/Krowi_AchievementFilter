@@ -66,12 +66,21 @@ Both parts, 2026-12-27, 60 FPS, builds in turns, medians (Retail: 4 logins and 4
 | Mists, longest frame: login, reload | 37 and 35 ms | 38 and 35 ms |
 | Mists, loaded: login, reload | 0.80 and 0.52 s | 0.86 and 0.59 s |
 
-- **Check 5 holds:** 0.28 s later after a reload on Retail, 0.07 s on Mists, no difference after a login on Retail. An earlier build was 0.47 s later there: the load stood still while the reminders read the calendar, in frames that were long anyway. It now goes on in those.
-- **Check 1, what is left over the limit:** at a Retail login a calendar piece and a slice of the load share a frame that is 30 ms or longer by itself, 22 ms of our work against 110 on `main`. After a reload on Retail 11 to 17 ms. On Mists the 35 ms of the game loading its own achievement window for the saved Pop Outs, one call; without saved Pop Outs it does not happen.
+Once more on the final code (`6a39a3d9`; builds in turns, medians of 2 logins and 4 reloads per build and game):
+
+| | `main` | parts 1 and 2 |
+|---|---|---|
+| Retail, longest frame: login, reload | 103 and 105 ms | 31 and 13 ms |
+| Retail, loaded: login, reload | 11.47 and 1.87 s | 11.30 and 2.07 s |
+| Mists, longest frame: login, reload | 35 and 35 ms | 37 and 35 ms |
+| Mists, loaded: login, reload | 0.77 and 0.52 s | 0.84 and 0.57 s |
+
+- **Check 5 holds:** 0.21 to 0.28 s later after a reload on Retail, 0.05 to 0.07 s on Mists, no difference after a login on Retail. An earlier build was 0.47 s later there: the load stood still while the reminders read the calendar, in frames that were long anyway. It now goes on in those.
+- **Check 1, what is left over the limit:** at a Retail login a calendar piece and a slice of the load share a frame that is 30 ms or longer by itself, 22 to 31 ms of our work against 103 to 110 on `main`. After a reload on Retail 11 to 17 ms. On Mists the 35 ms of the game loading its own achievement window for the saved Pop Outs, one call; without saved Pop Outs it does not happen.
 - **Check 2 holds:** 2517 lines on Retail and 1042 on Mists equal, now with the level, parent, id and tab of every category. The same reminders on both builds.
 - **Check 6 in game:** a throwaway build opened the window in the second frame after the login, switched tabs, searched and selected an achievement while the addon loaded. The window said that it is loading, filled in by itself, and its counts were those of a full recount; the search gave more results as achievements came in. `main` does the same.
 - **In-game suites on `6a39a3d9`:** the fourteen named below, 0 failed on Retail 12.1.7 and Mists 5.5.4.
-- **Matrix on `6a39a3d9`, all 13 steps:** Retail 5288 passed, 0 failed. Mists 5036 passed, 1 failed in the first run and 5037 passed, 0 failed in a second whole run. The failure was `escape/achievements` in `PetBattleLinks-alone`: one press left the window open and did not reach the game menu, so something else took it. The cause is not known. It did not come back in the second run nor in 36 more runs of the suite, 18 on `main` and 18 on this build, with a throwaway test that recorded what took the press. A press is one call without a frame between, so the load cannot run inside it.
+- **Matrix on `6a39a3d9`, all 13 steps:** Retail 5288 passed, 0 failed. Mists 5036 passed, 1 failed in the first run and 5037 passed, 0 failed in a second whole run, which had the recording escape test named below in place of the committed one. The failure was `escape/achievements` in `PetBattleLinks-alone`: one press left the window open and did not reach the game menu, so something else took it. The cause is not known. It did not come back in the second run nor in 36 more runs of the suite, 18 on `main` and 18 on this build, with a throwaway test that recorded what took the press. A press is one call without a frame between, so the load cannot run inside it.
 
 decided: `events, special, tooltip, tracking, window, memory, options, popups, earned, features, filters, help, merged, timeline` in game for the lines no suite runs, because those are the login load itself, which every start of these runs goes through, and the timing builds showed its data equal
 
