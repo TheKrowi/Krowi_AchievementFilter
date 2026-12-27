@@ -16,6 +16,7 @@ local windowSuite = addon.Tests.Window
 --   summary  the window is open, then the Summary is selected: do its total bar and its latest achievements
 --            show the change?
 --   zone     the window is open, with the achievement on the tab's Selected Zone too: does the category list show the change?
+--   onsummary  the Summary is selected when the change is made: does it show the change, and were its rows drawn again?
 --   list     the window is open on a category with others merged into it, and only the achievement list is redrawn: does it
 --            show the change, though the category list, which counts the merges, was not redrawn before it?
 -- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
@@ -64,6 +65,17 @@ windowSuite.Scenarios = {
     {Name = "watch-summary", Recorded = "right"},
     {Name = "look-shown", Recorded = "right, categories kept, list redrawn"},
     {Name = "look-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "look-onsummary", Recorded = "right, rows redrawn"},
+    {Name = "latest-onsummary", Recorded = "right, rows redrawn"},
+    {Name = "latest-summary", Recorded = "right"},
+    {Name = "latest-shown", Recorded = "right, categories kept, list kept"}, -- a redraw would scroll the list to its top
+    {Name = "width-shown", Recorded = "right, categories kept, list kept"},
+    {Name = "width-onsummary", Recorded = "right, rows redrawn"},
+    {Name = "threshold-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "threshold-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "threshold-other", Recorded = "right"},
+    {Name = "threshold-list", Recorded = "right"},
+    {Name = "threshold-unmerged-shown", Recorded = "right, categories kept, list kept"}, -- no category merges, so none can change
     {Name = "loaded-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
@@ -261,6 +273,18 @@ local function ToggleLook()
     addon.Settings.Set("achievements.showWarbandIcon", not addon.Settings.Get("achievements.showWarbandIcon"))
 end
 
+-- An option given another value, and its own again
+local function SetOption(key, change)
+    local before
+    return {
+        Do = function()
+            before = addon.Settings.Get(key)
+            addon.Settings.Set(key, change(before))
+        end,
+        Undo = function() addon.Settings.Set(key, before) end
+    }
+end
+
 -- A layout option of a special category that makes its list again (Options/Layout.lua), with the picked achievement on the
 -- list; row is the name the option is registered under, key the setting of a checkbox, which Do and Undo each switch
 local function ListOption(category, row, key)
@@ -285,6 +309,8 @@ local function ListOption(category, row, key)
         end
     }
 end
+
+local threshold = SetOption("categories.mergeSmallThreshold", function() return 40 end)
 
 -- Do(env) makes the change as the player or the game does, Undo(env) puts it back; Prepare() runs before the window is drawn
 local changes = {
@@ -319,6 +345,10 @@ local changes = {
         Undo = function() addon.ClearWatchAchievement(Pick().Achievement) end
     },
     look = {Do = ToggleLook, Undo = ToggleLook},
+    latest = SetOption("summary.numAchievements", function(value) return value == 4 and 5 or 4 end),
+    width = SetOption("window.achievementsFrameWidthOffset", function(value) return value + 10 end),
+    threshold = threshold,
+    ["threshold-unmerged"] = {Prepare = function() Profile().MergeSmallCategories = false end, Do = threshold.Do, Undo = threshold.Undo},
     unmerge = {
         Do = function()
             Profile().MergeSmallCategories = false
@@ -412,6 +442,18 @@ local places = {
         KrowiAF_SelectCategory(Pick().Category)
         change()
         return RightOrOld()
+    end,
+    onsummary = function(_, change)
+        local summary = Summary()
+        if not summary then
+            return nil, "the Expansions tab's Summary is off (Options > Layout > Summary)"
+        end
+        KrowiAF_SelectCategory(summary)
+        FullRecount()
+        local _, latest = Elements(KrowiAF_SummaryFrame.AchievementsFrame)
+        change()
+        local _, latestAfter = Elements(KrowiAF_SummaryFrame.AchievementsFrame)
+        return ("%s, rows %s"):format(RightOrOld(), Redrawn(latest, latestAfter))
     end,
     summary = function(_, change)
         local summary = Summary()

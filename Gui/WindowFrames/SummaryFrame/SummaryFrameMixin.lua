@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded"}} -- Data/Changes.lua
+KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded", "Looks", "Summary"}} -- Data/Changes.lua
 
 local function OverRideTextures(statusBar)
     local texture = "Interface/AchievementFrame/UI-Achievement-Header"
@@ -343,28 +343,18 @@ local function BuildLastCompleted(isEarned)
     buildAtLeastOnce = true
 end
 
-local updateAchievementsOnNextShow
 local function UpdateAchievements(self, isEarned)
     BuildLastCompleted(isEarned)
-    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), updateAchievementsOnNextShow, addon.Settings.Get("summary.autoNumAchievements"))
+    -- true: every row in view anew, also one that shows the same achievement as before with an old look or star
+    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), true, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
 -- isEarned: an achievement was earned since, so the latest ones are read again
 function KrowiAF_SummaryFrameMixin:Update(isEarned)
-    if addon.Changes.HasMissed(self, "Lists") or addon.Changes.HasMissed(self, "Loaded") then
-        updateAchievementsOnNextShow = true -- a row says whether it is watched or excluded
-    end
     UpdateCategories(self)
     local emptyAchievementsSpace = UpdateAchievements(self, isEarned)
 
     if lastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
         AlignCategoriesHeader(self, lastShown, emptyAchievementsSpace)
-    end
-end
-
-function KrowiAF_SummaryFrameMixin:UpdateAchievementsOnNextShow()
-    updateAchievementsOnNextShow = true
-    if self:IsShown() then
-        UpdateAchievements(self)
     end
 end

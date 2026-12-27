@@ -25,6 +25,17 @@ local tests = addon.Tests
 -- first, so several runs in a row can be read after one /reload (Read-GameTests.ps1 -Run); a /kaftest run keeps every run
 -- it made, however many entries it has, and the next run outside one trims History back to 10.
 
+-- Sets a setting and has the window redrawn before it returns, for a step that then scrolls or looks at the rows
+function tests.SetAtOnce(key, value)
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(_, redraw) redraw() end
+    local ok, problem = pcall(addon.Settings.Set, key, value)
+    addon.Changes.Wait = wait
+    if not ok then
+        error(problem, 0)
+    end
+end
+
 local prefix = "|cFF88CCFFKrowiAF Tests:|r "
 local loginDelay = 5 -- seconds after PLAYER_ENTERING_WORLD before the first attempt
 local loginWait = 120 -- seconds a login run keeps waiting for a suite's Ready check (the data load can take a while on a cold cache)

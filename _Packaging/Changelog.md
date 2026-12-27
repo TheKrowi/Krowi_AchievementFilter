@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 ## 109.1
 ### Changed
 - Loading the achievements when you log in takes slightly less work
+- Changing a filter, and watching or excluding an achievement, updates the achievement window faster
 
 ### Fixed
 - With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
@@ -13,6 +14,7 @@ All notable changes to this project will be documented in this file.
 - The Excluded category no longer lists its achievements twice after switching settings profiles
 - Watching or excluding an achievement while the addon is still loading no longer lists it twice
 - With Character Specific on for the Watch List, achievements another character watches no longer show the star
+- With Merge Small Categories on, the achievement list now follows a change of its threshold at once
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
 ## 109.0 - 2026-12-26

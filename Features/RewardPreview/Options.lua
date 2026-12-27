@@ -8,11 +8,7 @@ local L = addon.L
 local AdjustedWidth = addon.InjectOptions.AdjustedWidth
 
 local function Redraw()
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
+    addon.Changes.Fire("Looks")
 end
 
 local function ShowRewardPreviewIconSet(_, value)

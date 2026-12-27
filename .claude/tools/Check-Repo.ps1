@@ -41,6 +41,9 @@
                                  the panel's OnHide, under the addon's taint; comments are left out
       dropped-layers   [Error]   no name in Check-Repo.dropped-layers (layers removed because they only renamed or
                                  reshaped the game's values) in addon code or tests; comments are left out
+      window-refresh   [Error]   only the window's own code (Gui/, Api/API.lua) and Tests/ redraw its three frames
+                                 (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame:
+                                 Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
                                  under Features/<Name>/ defines, and a feature names nothing another defines
                                  (addon.* and KrowiAF.* it assigns, KrowiAF_* globals, CreateFrame and XML names);
@@ -772,6 +775,26 @@ if (Test-Path $droppedFile) {
     }
 }
 Write-Timing 'dropped-layers'
+
+# --- window-refresh: the window is told, not redrawn, from outside --------------------------------------------------
+# docs/work/2026-12-26-change-signal-looks: whoever changes something the achievement window shows fires its kind
+# (Data/Changes.lua) and knows no frame, so a closed window counts nothing and none is forgotten.
+foreach ($rel in $ownLuaFiles) {
+    if ($rel -like 'Gui/*' -or $rel -like 'Tests/*' -or $rel -like '.claude/*' -or $rel -eq 'Api/API.lua') { continue }
+    $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
+    if ($text -cnotmatch 'KrowiAF_(?:Categories|Achievements|Summary)Frame') { continue }
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
+    $lineNo = 0
+    foreach ($code in ($text -split "`r?`n")) {
+        $lineNo++
+        $m = [regex]::Match($code, '\bKrowiAF_(?:Categories|Achievements|Summary)Frame(?:\.AchievementsFrame)?[:.](?:Update|ForceUpdate|OnChanged|OnShow)\s*\(')
+        if ($m.Success) {
+            Add-Finding 'window-refresh' 'Error' $rel $lineNo "'$($m.Value))' redraws the achievement window from outside it: fire the kind of change instead, addon.Changes.Fire(kind) (Data/Changes.lua)"
+        }
+    }
+}
+Write-Timing 'window-refresh'
 
 # --- feature-boundary: the core names no feature, a feature names no other feature ---------------------------------
 # A feature is a folder Features/<Name>/ (docs/work/2026-11-08-feature-split-poc); a skin file Plugins/<Plugin>/<Name>.lua

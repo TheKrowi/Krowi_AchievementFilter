@@ -710,7 +710,6 @@ suites.special = function(c)
             rawset(bootEnv, "KrowiAF_SavedData", rawget(bootEnv, "KrowiAF_SavedData") or {})
             rawset(bootEnv, "KrowiAF_CategoriesFrame", { Update = noop })
             rawset(bootEnv, "KrowiAF_AchievementsFrame", { ForceUpdate = noop, ScrollBox = { GetScrollPercentage = function() return 0 end, SetScrollPercentage = noop } })
-            rawset(bootEnv, "KrowiAF_SummaryFrame", { UpdateAchievementsOnNextShow = noop })
             bootAddon.TrackingAchievements = bootAddon.TrackingAchievements or {}
             bootAddon.Tests = bootAddon.Tests or { Suites = {}, Ready = {}, Async = {} }
             -- Blizzard_AchievementUI loaded once the scenario opens the window (a profile action refreshes the trees only then)
@@ -5918,22 +5917,22 @@ suites.settings = function(c)
             { "achievements.mouseWheelPanScalar", 9, "wheel-achievements" },
             { "calendar.mouseWheelPanScalar", 9, "wheel-calendar" },
             { "categories.indentation", 20, "indentation" },
-            { "categories.mergeSmallThreshold", 20, "categories-update" },
+            { "categories.mergeSmallThreshold", 20, "signal-Filters" },
             { "minimap.showIcon", true, "minimap" },
             { "worldMap.showIcon", false, "worldmap" },
             { "window.trackBrowsingHistory", false, "history" },
-            { "achievements.showAllianceFactionIcon", true, "redraw" },
-            { "achievements.showHordeFactionIcon", true, "redraw" },
-            { "achievements.factionIconAlpha", 0.5, "redraw" },
-            { "achievements.showTemporarilyObtainableIcon", false, "redraw" },
-            { "achievements.temporarilyObtainableHeaderColors", false, "redraw" },
-            { "achievements.showWarbandIcon", false, "redraw" },
-            { "achievements.warbandHeaderColor", false, "redraw" },
-            { "guides.icon", false, "redraw" },
-            { "guides.expandedRow", true, "redraw" },
-            { "guides.actionStyle", enum.GuideActionStyle.Links, "redraw" },
-            { "guides.waypointProvider", enum.GuideWaypointProvider.MapPin, "redraw" },
-            { "summary.numAchievements", 10, "summary-next" },
+            { "achievements.showAllianceFactionIcon", true, "signal-Looks" },
+            { "achievements.showHordeFactionIcon", true, "signal-Looks" },
+            { "achievements.factionIconAlpha", 0.5, "signal-Looks" },
+            { "achievements.showTemporarilyObtainableIcon", false, "signal-Looks" },
+            { "achievements.temporarilyObtainableHeaderColors", false, "signal-Looks" },
+            { "achievements.showWarbandIcon", false, "signal-Looks" },
+            { "achievements.warbandHeaderColor", false, "signal-Looks" },
+            { "guides.icon", false, "signal-Looks" },
+            { "guides.expandedRow", true, "signal-Looks" },
+            { "guides.actionStyle", enum.GuideActionStyle.Links, "signal-Looks" },
+            { "guides.waypointProvider", enum.GuideWaypointProvider.MapPin, "signal-Looks" },
+            { "summary.numAchievements", 10, "signal-Summary" },
             { "calendar.firstWeekDay", 3, "weekday" },
         }
     end
@@ -5966,11 +5965,9 @@ suites.settings = function(c)
                 SideFrame = { AchievementsFrame = Scroll("wheel-calendar") } })
             rawset(env, "KrowiAF_AchievementFrameCalendarButton", {}) -- the header row places it
             rawset(env, "KrowiAF_SearchBoxFrame", { ResultsFrame = Scroll("wheel-search") })
-            rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop,
-                UpdateAchievementsOnNextShow = Counter("summary-next") })
-            rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") },
-                Update = Counter("categories-update") }))
-            rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements", { ForceUpdate = Counter("redraw") }))
+            rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop })
+            rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") } }))
+            rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements"))
             addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = { SetShown = Counter("history") }, { SetShown = Noop }
             addon.Gui.SelectedTab = { SelectedCategory = {} }
         end
@@ -6017,6 +6014,7 @@ suites.settings = function(c)
             if name == "Calendar" then Count("reset-calendar") end
             return setPosition(name, ...)
         end
+        addon.Changes.Fire = function(kind) Count("signal-" .. kind) end -- what the window redraws (Data/Changes.lua)
         addon.WorldMapButton.Button = { Refresh = Counter("worldmap") }
         addon.MakeWindowMovable, addon.MakeWindowStatic = Counter("movable"), Counter("movable")
         addon.Icon = { Show = Counter("minimap"), Hide = Counter("minimap") }

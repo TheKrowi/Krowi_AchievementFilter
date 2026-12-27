@@ -750,8 +750,8 @@ local function LookStep(style, side)
     local number = addon.Enum.CategoryHeaderStyle[style]
     return {
         Act = function()
-            addon.Settings.Set(alignmentKey, addon.Enum.CategoryHeaderAlignment[side or "Left"])
-            addon.Settings.Set(styleKey, number)
+            addon.Tests.SetAtOnce(alignmentKey, addon.Enum.CategoryHeaderAlignment[side or "Left"])
+            addon.Tests.SetAtOnce(styleKey, number)
             ScrollToMerged()
         end,
         Check = function()
@@ -998,7 +998,7 @@ local function SetupWindow()
         WasShown = AchievementFrame:IsShown()
     }
     filterSettings.MergeSmallCategories = true
-    addon.Settings.Set(styleKey, addon.Enum.CategoryHeaderStyle.SmallText)
+    addon.Tests.SetAtOnce(styleKey, addon.Enum.CategoryHeaderStyle.SmallText)
     KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true)
     KrowiAF_CategoriesFrame:Update(true)
     live.Category, live.Achievement = PickCategory()

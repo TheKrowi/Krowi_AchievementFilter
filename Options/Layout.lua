@@ -342,9 +342,7 @@ OnChange(function()
         return
     end
     addon.Gui:SetAchievementFrameWidth()
-    if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsSummary then
-        KrowiAF_SummaryFrame:Update()
-    end
+    addon.Changes.Fire("Summary") -- its bars are as wide as the window
 end, "window.achievementsFrameWidthOffset")
 
 local function SetMaxNumberOfSearchPreviews()
@@ -394,23 +392,22 @@ OnChange(function()
     end
 end, "categories.indentation")
 
-OnChange(function()
+local function ChangeWhatIsListed()
     addon.Counts.AllChanged()
-    if KrowiAF_CategoriesFrame then
-        KrowiAF_CategoriesFrame:Update()
-    end
-end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
-
--- What an achievement row draws: the list again, and the summary's rows the next time it shows
-local function RedrawAchievements()
-    if not KrowiAF_AchievementsFrame then
-        return
-    end
-    KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    KrowiAF_AchievementsFrame:ForceUpdate()
+    addon.Changes.Fire("Filters")
 end
 
-OnChange(RedrawAchievements, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
+OnChange(ChangeWhatIsListed, "advanced.placeholdersFilter")
+OnChange(function()
+    if addon.Settings.GetObject("filters").MergeSmallCategories then -- else no count reads it, and a redraw would scroll the list to its top
+        ChangeWhatIsListed()
+    end
+end, "categories.mergeSmallThreshold")
+
+OnChange(function() addon.Changes.Fire("Summary") end, "summary.numAchievements")
+
+-- What an achievement row draws
+OnChange(function() addon.Changes.Fire("Looks") end, "achievements.showAllianceFactionIcon", "achievements.showHordeFactionIcon",
     "achievements.factionIconAlpha", "achievements.showTemporarilyObtainableIcon",
     "achievements.temporarilyObtainableHeaderColors", "achievements.showWarbandIcon", "achievements.warbandHeaderColor",
     "categories.mergedHeaderAlignment", "categories.mergedHeaderStyle")
@@ -444,12 +441,6 @@ local function StartTimeAndEndTimePresetsGet()
     end
     return #startTimeAndEndTimeDateTimeFormats
 end
-
-OnChange(function()
-    if KrowiAF_SummaryFrame then
-        KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
-    end
-end, "summary.numAchievements")
 
 local windowOptions = {
     order = OrderPP(), type = "group",
