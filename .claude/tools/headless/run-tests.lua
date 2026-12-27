@@ -2506,13 +2506,13 @@ local windowsScenarios = {
     {Name = "achievement", Recorded = "changed", Target = "kept"}, -- step 2: the other selects an achievement in the same category
     {Name = "folds", Recorded = "changed", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
-    {Name = "merged-names", Recorded = "changed", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
-    {Name = "row-under-mouse", Recorded = "changed", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
-    {Name = "summary-bars", Recorded = "changed", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
+    {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
+    {Name = "row-under-mouse", Recorded = "kept", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
+    {Name = "summary-bars", Recorded = "kept", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
     -- step 1: the Summary's small list next to the calendar's, which never has a border: the borders once the Summary's was
     -- empty and has an achievement again, and whether its rows are still drawn anew after the calendar's list was made
-    {Name = "list-border", Recorded = "summary hidden, calendar hidden", Target = "summary shown, calendar hidden"},
-    {Name = "list-redraw", Recorded = "changed", Target = "kept"},
+    {Name = "list-border", Recorded = "summary shown, calendar hidden", Target = "summary shown, calendar hidden"},
+    {Name = "list-redraw", Recorded = "kept", Target = "kept"},
     -- step 2: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
     {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
     -- step 3 as well: opening the first's category folds the other's away, so the other falls back to its Summary

@@ -255,7 +255,7 @@ function model.OpenWindow(world)
     local summaryFrame = NewFrame("KrowiAF_SummaryFrame", env.KrowiAF_SummaryFrameMixin)
     summaryFrame.Categories = Anything()
     summaryFrame.TotalStatusBar = Anything()
-    summaryFrame.bars = {}
+    summaryFrame.bars, summaryFrame.StatusBars = {}, {}
     function summaryFrame:GetAndAlignStatusBar(index)
         local bar = Anything()
         rawset(bar, "Button", {})
