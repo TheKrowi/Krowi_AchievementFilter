@@ -248,8 +248,12 @@ function addon.BuildCacheAsync(onFinish, onDelay, sliceStart)
     coMaxDuration = addon.GetFrameBudget()
     tinsert(coOnFinish, onFinish)
     tinsert(coOnDelay, onDelay)
-    local isSortDue = false
+    local isSortDue, isSameFrame = false, true
     buildCacheHelper:SetScript("OnUpdate", function()
+        if isSameFrame then -- the game updates the frame once more in the frame the walk starts in, whose time is spent
+            isSameFrame = false
+            return
+        end
         if co ~= nil and not addon.IsLoadHeld() then
             coStart = debugprofilestop()
             if isSortDue then

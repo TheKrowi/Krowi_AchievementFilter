@@ -44,11 +44,12 @@ local function RunPausable(task)
     if ok and coroutine.status(pausable) ~= "dead" then
         return false
     end
+    local thread = pausable
+    pausable = nil
     if not ok then
         currentError = err
-        CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(pausable)))
+        pcall(CallErrorHandler, tostring(err) .. "\n" .. tostring(debugstack(thread))) -- one that raises costs nothing more, as under xpcall
     end
-    pausable = nil
     return true, ok
 end
 

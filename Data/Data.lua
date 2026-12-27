@@ -242,7 +242,7 @@ function data.LoadBlizzardTabAchievements()
     if not addon.Tabs["Achievements"] then
         return
     end
-    local tabCat = addon.Tabs["Achievements"].Category
+    local tabCat = assert(addon.Tabs["Achievements"].Category, "The Achievements tab has no categories to add Blizzard's to")
     local cats = GetCategoryList()
 
     local ids = {}

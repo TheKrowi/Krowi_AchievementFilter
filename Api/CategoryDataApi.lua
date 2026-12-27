@@ -7,7 +7,7 @@ KrowiAF.CategoryData = {}
 local newRoots = {}
 local function SetCategoryRootForTab(id, tabName)
     addon.Data.Categories[id]:SetTabName(tabName)
-    tinsert(newRoots, {Tab = addon.Tabs[tabName], Id = id})
+    tinsert(newRoots, {Tab = assert(addon.Tabs[tabName], "Tab '" .. tostring(tabName) .. "' is not registered"), Id = id})
 end
 
 local function ShowNewRoots()
