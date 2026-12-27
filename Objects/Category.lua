@@ -136,6 +136,12 @@ function category:GetTree()
     return categories
 end
 
+-- A tab gets its categories once its whole tree is made (Api/CategoryDataApi.lua), which takes some frames of the login load
+function category:IsOnTab()
+    local tab = addon.Tabs[self:GetTree()[1].TabName or ""]
+    return tab ~= nil and tab.Categories ~= nil
+end
+
 function category:GetPath()
     local categoriesTree = self:GetTree()
     local path = categoriesTree[1].Name

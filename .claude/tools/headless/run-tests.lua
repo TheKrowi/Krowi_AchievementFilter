@@ -5033,8 +5033,9 @@ local loaderScenarios = {
     {Name = "walk-gets-slice-start", Recorded = "given", Target = "given"},
     -- a tree, then a plugin's, that names a tab nobody registered: the other tabs keep their categories
     {Name = "tree-with-unknown-tab", Recorded = "Achievements=yes Expansions=yes Events=yes PvP=yes Specials=yes; plugin tabs=6/6", Target = "Achievements=yes Expansions=yes Events=yes PvP=yes Specials=yes; plugin tabs=6/6"},
-    -- an achievement selected while its category has no tab yet, then while the tab's tree is being made
-    {Name = "select-during-load", Recorded = "still loading, still loading", Target = "still loading, still loading"},
+    -- an achievement selected while its category has no tab yet, while the tab's tree is being made, and after a load
+    -- whose step for that tab failed; and whether Blizzard's own function takes it, during the load and after that one
+    {Name = "select-during-load", Recorded = "still loading, still loading, nothing; Blizzard's own=no,yes", Target = "still loading, still loading, nothing; Blizzard's own=no,yes"},
     -- the real data load and Blizzard's tab, paused wherever it can and not at all: whether every category, tab and chain
     -- is the same, in order, with another walk sorting the ids while Blizzard's tab pauses; the tabs seen before their
     -- tree was done, and in how many steps Blizzard's categories came
@@ -5498,13 +5499,21 @@ suites.loader = function(c)
                 local ok, err = pcall(b.env.KrowiAF_SelectAchievement, { Id = 1, Category = category })
                 return ok and said or tostring(err)
             end
-            local withoutTab = Select()
+            local function DuringLoad(func) return select(2, addon.LoadState.WithSpecialCategoriesNotLoaded(func)) end
+            local withoutTab = DuringLoad(Select)
             category:SetTabName("Expansions")
             local categories = addon.Tabs.Expansions.Categories
             addon.Tabs.Expansions.Categories = nil
-            local beingMade = Select()
+            local beingMade, afterFailure = DuringLoad(Select), Select()
+            local original, env = "no", b.env
+            rawset(env, "AchievementFrame_SelectAchievement", function() original = "yes" end)
+            addon.Data.Achievements[1] = { Id = 1, Category = category }
+            pcall(addon.OverwriteFunctions) -- the hooks after the functions it replaces need Blizzard's window, which is not modelled
+            local function SelectAsBlizzard() original = "no" env.AchievementFrame_SelectAchievement(1) return original end
+            rawset(env, "KrowiAF_SelectAchievementFromID", function() end)
+            local during, after = DuringLoad(SelectAsBlizzard), SelectAsBlizzard()
             addon.Tabs.Expansions.Categories = categories
-            return withoutTab .. ", " .. beingMade
+            return ("%s, %s, %s; Blizzard's own=%s,%s"):format(withoutTab, beingMade, afterFailure, during, after)
         end,
         ["load-paused-everywhere"] = function()
             local function Load(isPaused)
