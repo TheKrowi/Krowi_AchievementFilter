@@ -2724,7 +2724,8 @@ suites.windows = function(c)
         ["open-tab"] = function()
             local agree = true
             local function Look()
-                local button, tab = addon.Gui.SelectedTab, addon.Windows.Today.Tab
+                local tab = addon.Windows.Today.Tab
+                local button = addon.Gui.SelectedTab
                 agree = agree and (button and button.Index) == (tab and tab.Name)
             end
             for _, act in ipairs({ function() first.Tab(elsewhere) end, function() env.KrowiAF_SelectCategory(x) end, function() other.Tab(elsewhere) end }) do
