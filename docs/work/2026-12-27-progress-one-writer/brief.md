@@ -34,6 +34,7 @@ Differences a player could notice, all for an achievement no row has shown yet (
 - An account-wide one shows its account-wide line in place of the names of who earned it.
 - An earned or account-wide one no longer lists Most progress.
 - An earned one leaves out its criteria when that setting is off.
+- **Show me on the Transmog Sets help page** no longer picks an earned one as its example while "show when achievement completed" is off, where its tooltip had no set lines to show. With no other achievement that fits, it opens nothing, as it already did without any (found in review).
 
 And for all: after a change of Earned By the next tooltip is right, also before the row is drawn again.
 

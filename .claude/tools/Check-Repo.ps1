@@ -802,8 +802,9 @@ Write-Timing 'window-refresh'
 # docs/work/2026-12-27-progress-one-writer: a row once kept earned, account-wide and tracked on the achievement it drew, and
 # tooltips said what the last row had shown. They ask the game now (achievement:GetEarnedState, IsTrackedAchievement).
 # Watched and excluded stay on the achievement, each written in one file; the tests set them on their stand-ins. The saved
-# records' and the migrations' own IsAccountWide is another thing: there it follows "record." or "context.".
+# records' and the migrations' own IsAccountWide is another thing: in the files listed it follows "record." or "context.".
 # a["IsCompleted"] and a table being made are not seen: the review looks for those.
+$accountWideRecords = @('SavedVariables/Achievements.lua', 'Settings/Migrations.lua', '.claude/tools/headless/convert-files.lua', '.claude/tools/headless/run-tests.lua')
 $progressWriters = @{ IsWatched = 'SavedVariables/Achievements.lua'; IsExcluded = 'Objects/Achievement.lua' }
 foreach ($rel in $ownLuaFiles) {
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
@@ -814,11 +815,12 @@ foreach ($rel in $ownLuaFiles) {
     $lineNo = 0
     foreach ($code in ($text -split "`r?`n")) {
         $lineNo++
-        foreach ($m in [regex]::Matches($code, '(?<!\b(?:record|context)(?=\.IsAccountWide))\.(IsCompleted|IsTracked|IsAccountWide)\b')) {
-            Add-Finding 'progress-writer' 'Error' $rel $lineNo "'$($m.Value)': an achievement keeps no such field; ask achievement:GetEarnedState() or IsTrackedAchievement(id)"
+        foreach ($m in [regex]::Matches($code, '(?:\b(record|context))?\.(IsCompleted|IsTracked|IsAccountWide)\b')) {
+            if ($m.Groups[1].Success -and $m.Groups[2].Value -eq 'IsAccountWide' -and $rel -in $accountWideRecords) { continue }
+            Add-Finding 'progress-writer' 'Error' $rel $lineNo "'.$($m.Groups[2].Value)': an achievement keeps no such field; ask achievement:GetEarnedState() or IsTrackedAchievement(id)"
         }
         if ($isTest) { continue }
-        foreach ($m in [regex]::Matches($code, '\.(IsWatched|IsExcluded)\s*(?:,[^=]*)?=(?!=)')) {
+        foreach ($m in [regex]::Matches($code, '\.(IsWatched|IsExcluded)(?:\s*=(?!=)|(?<!\{[^}]*)(?=\s*,[^={}()~<>]*=(?!=)))')) {
             $writer = $progressWriters[$m.Groups[1].Value]
             if ($rel -ne $writer) {
                 Add-Finding 'progress-writer' 'Error' $rel $lineNo "$($m.Groups[1].Value) is written only in $writer; call its function"

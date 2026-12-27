@@ -7,7 +7,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - `Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua`, `AchievementButtonExtraIconFactory.lua`.
 - `Gui/AchievementTooltip/BlizzardDefault.lua`, `MostProgress.lua`, `Objectives.lua`; `Features/TransmogSets/Help.lua`.
 - `Data/AchievementCache.lua`, `Data/SpecialCategories.lua`, `SavedVariables/Achievements.lua`.
-- `Tests/Tooltip.lua`, `Tests/Tracking.lua`, `Tests/Earned.lua`, `Tests/Window.lua`; `.claude/tools/headless/run-tests.lua`, `bench-playtime.lua`.
+- `Tests/Tooltip.lua`, `Tests/README.md`, `Tests/Earned.lua`, `Tests/Window.lua`; `.claude/tools/headless/run-tests.lua`, `bench-playtime.lua`.
 - `.claude/tools/Check-Repo.ps1` (`progress-writer`), `Check-Repo.dropped-layers`, `README.md`.
 
 ## Order of work
@@ -26,6 +26,17 @@ Brief: [brief.md](brief.md). Status: accepted
 **In the game.** Waits for the decision on 109.1. Suites: earned, tooltip, window, special, tracking on both games, and the matrix steps all-on, all-off and TransmogSets-alone.
 
 decided: `help` too, because its Show me scene is the only one that picks the example of Transmog Sets.
+
+## Review findings
+Code review and `krowi:taint-reviewer`, 2026-12-27: no bug in addon code.
+
+| Finding | Fixed in | Lesson |
+|---|---|---|
+| The suite's row had no name, so its template would name its parts after `UIParent` | `a46838b8` | none: one place, commented there |
+| `progress-writer` took three kinds of reads for writes, saw only the first field of a double write, and let `record.IsAccountWide` through in every file | the commit after it | none: planted lines of each kind now prove the rule |
+| The rule's row in the tools README and the suites' lines in the tests README were missing | same | none: named in the plan's list of files, which the review checks |
+| The Transmog Sets example can now find none in one more case | brief | none: wanted, now written down |
+| "names" in `earned-state-*` meant only "no account-wide line" | same | none: the test now looks for the line itself |
 
 ## Follow-ups
 None yet.

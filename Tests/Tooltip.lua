@@ -314,14 +314,26 @@ local function RowLook(row)
     return row.saturatedStyle and "full" or "half"
 end
 
+-- Whether a line lists the characters that have, or have not, earned it
+local function IsNamesLine(text)
+    for _, line in next, {ACHIEVEMENT_EARNED_BY, addon.L["Not earned by:"]} do
+        local prefix = line:match("^(.-)%%s") or line
+        if text:sub(1, #prefix) == prefix then
+            return true
+        end
+    end
+    return false
+end
+
 -- env.Lines after the tooltip of the stand-in was shown
 local function EarnedParts(env, achievement)
     env.ShowAchievement(achievement)
     local parts, has = {}, {}
     for _, text in ipairs(env.Lines()) do
         has[text] = true
+        has.Names = has.Names or IsNamesLine(text)
     end
-    tinsert(parts, has[ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED] and "account-wide earned" or has[ACCOUNT_WIDE_ACHIEVEMENT] and "account-wide" or "names")
+    tinsert(parts, has[ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED] and "account-wide earned" or has[ACCOUNT_WIDE_ACHIEVEMENT] and "account-wide" or has.Names and "names" or "nobody")
     if has[env.MostProgressText()] then
         tinsert(parts, "most progress")
     end
@@ -335,6 +347,7 @@ local earnedSettings = {
     ["tooltips.objectivesProgress.show"] = true,
     ["tooltips.objectivesProgress.showWhenAchievementCompleted"] = false,
     ["tooltips.mostProgress.characters"] = 1,
+    ["tooltips.earnedBy.notCharacters"] = 1,
 }
 
 local function EarnedGot(env, scenario, id)
