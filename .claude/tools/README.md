@@ -18,6 +18,7 @@ The everyday commands and the rules these tools enforce are in `CLAUDE.md` (Buil
 | `headless/run-tests.lua` | the scenario suites in `Tests/`, headless |
 | `headless/results-file.lua` | the counts, lists, Summary and search hits of the achievement window in a file, to compare an old and a new build (*Comparing two builds*) |
 | `headless/window-model.lua` | the achievement window on a whole-addon load, for `results-file.lua` and the `window` suite |
+| `headless/selection.lua` | loads the tests' way to what a tab has selected (`Tests/Selection.lua`) into a headless run; it also works on a checkout from before that file, for `results-file.lua` and `bench-playtime.lua` |
 | `headless/snapshot-categories.lua` | the category tree baselines in `headless/snapshots/` |
 | `headless/snapshot-data.lua` | the achievement, zone and registry baselines in `headless/snapshots/` |
 | `headless/data-format.lua` | the per-achievement lines of the data snapshot (ACH, TIP, TRANSMOG, PETBATTLE, GUIDE, EVENT), shared by `snapshot-data.lua` and `show-achievement.lua` |

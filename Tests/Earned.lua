@@ -242,7 +242,8 @@ local function AllFilteredOut(call)
 end
 
 local function Selected(achievement)
-    local category = addon.Gui.SelectedTab and addon.Gui.SelectedTab.SelectedCategory
+    local tab = addon.Tests.Selection.Tab()
+    local category = tab and tab.SelectedCategory
     for _, key in next, {"Achievements", "MergedAchievements"} do
         for _, listed in next, category and category[key] or {} do
             if listed == achievement then
@@ -409,7 +410,7 @@ steps["expand-path-state"] = function(env, notes)
     Fresh(earned.Achievement)
     env.Select(earned.Achievement)
     local path = {}
-    local tree = addon.Gui.SelectedTab.SelectedCategory:GetTree()
+    local tree = addon.Tests.Selection.Tab().SelectedCategory:GetTree()
     for _, category in next, tree do
         path[category] = true
     end
@@ -493,7 +494,7 @@ steps["select-empty-category"] = function()
         local category = Count(KrowiAF_SelectCategory, achievement.Category)
         local dataProvider = KrowiAF_CategoriesFrame.ScrollBox:GetDataProvider()
         local shown = dataProvider ~= nil and dataProvider:FindIndex(category) ~= nil
-        local selected = addon.Gui.SelectedTab.SelectedCategory == category
+        local selected = addon.Tests.Selection.Tab().SelectedCategory == category
         local state = (shown and selected) and "selected" or (shown and "shown, not selected" or "not shown")
         return state .. ", " .. RecountLabel("Expansions", {}, nil)
     end)
@@ -563,7 +564,8 @@ end
 
 steps["current-zone-key-during-data-load"] = function(_, notes)
     Fresh(earned.Achievement)
-    local selectedBefore = addon.Gui.SelectedTab.SelectedCategory
+    local tab = addon.Tests.Selection.Tab()
+    local selectedBefore = tab.SelectedCategory
     local loadState, said = addon.LoadState, nil
     local stillLoading = loadState.StillLoading
     loadState.StillLoading = function(text) said = text end
@@ -573,7 +575,8 @@ steps["current-zone-key-during-data-load"] = function(_, notes)
         return "error"
     end
     local line = said == nil and "none" or said == addon.L["Still loading try again"] and "try again" or "other"
-    local selected = addon.Gui.SelectedTab.SelectedCategory == selectedBefore and "nothing selected" or "selected " .. tostring(addon.Gui.SelectedTab.SelectedCategory and addon.Gui.SelectedTab.SelectedCategory.Name)
+    tab = addon.Tests.Selection.Tab()
+    local selected = tab.SelectedCategory == selectedBefore and "nothing selected" or "selected " .. tostring(tab.SelectedCategory and tab.SelectedCategory.Name)
     return ("%s, line %s"):format(selected, line)
 end
 
@@ -781,7 +784,7 @@ function gameEnv.Setup()
         end
     end
     for _, tabName in next, tabNames do
-        snapshot.Selected[tabName] = tabs[tabName].SelectedCategory
+        snapshot.Selected[tabName] = addon.Tests.Selection.Tab(tabName).SelectedCategory
     end
     tinsert(observations, "window was " .. (snapshot.Shown and ("open on " .. (snapshot.Tab and table.concat(snapshot.Tab, " ") or "an unregistered tab")) or "closed"))
     return true

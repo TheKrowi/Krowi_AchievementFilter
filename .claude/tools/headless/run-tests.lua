@@ -247,6 +247,7 @@ end
 -- One client: a sandboxed global environment plus the Blizzard model for that client
 -------------------------------------------------------------------------------------------------
 local headlessDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+local loadSelection = assert(loadfile(headlessDir .. "/selection.lua"))() -- after a suite made its addon.Tests
 
 local function BuildClient(client)
     local isRetail = client == "Retail"
@@ -1053,7 +1054,7 @@ suites.navigation = function(c)
             c.loadAddonFile("Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua")
             local titanFactory = gui.AchievementFrameTabButtonFactory
             gui.AchievementFrameTabButtonFactory = factory
-            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} })
+            local tab = titanFactory:GetNew(addon.TabsOrder[1], "Titan", {}, { {} })
             if not rawget(tab, "Text") then rawset(tab, "Text", NewBlizzardFrame(nil, tab)) end -- the label the factory offsets
             titanFactory:AchievementFrame_UpdateTabs(tab:GetID())
             local selected = gui.SelectedTab
@@ -1671,6 +1672,7 @@ end
 -- Features/ObtainabilityReport/Report.lua is loaded for the report scenario; its menu entry is not.
 suites.menu = function(c)
     local env, addon = c.env, c.addon
+    loadSelection(root, c.env, c.addon)
     c.loadAddonFile("Tests/Menu.lua")
     local suite = addon.Tests.Menu
     local observations = {}
@@ -2411,6 +2413,7 @@ suites.filters = function(c)
     for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
     env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
     addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2453,6 +2456,7 @@ suites.merged = function(c)
         return provider
     end
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Merged.lua"), "@Tests/Merged.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2474,6 +2478,7 @@ suites.window = function(c)
     local env, addon = world.env, world.addon
     local window = model.OpenWindow(world)
     addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Window.lua"), "@Tests/Window.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2591,7 +2596,7 @@ suites.windows = function(c)
         end
         first.Tab(elsewhere)
         env.KrowiAF_SelectCategory(x)
-        first.Buttons[home].SelectedAchievement = nil
+        first.Selection.Tab(home).SelectedAchievement = nil
     end
     local function Achievements(window)
         local list = {}
@@ -3011,13 +3016,15 @@ suites.earned = function(c)
     local window = { Shown = false }
     local buttons = {}
     for name, tab in pairs(addon.Tabs) do
-        local button = { Index = name, SelectedCategory = tab.Categories and tab.Categories[1] }
+        local button = { Index = name }
         function button:GetCategories() return addon.Tabs[self.Index].Categories end
         function button:ShowSubFrames() categoriesFrame:Hide() categoriesFrame:Show() end
-        buttons[name] = button
+        buttons[name], tab.Button = button, button
     end
     env.AchievementFrame = { Header = { Points = { SetText = function() end } } }
     addon.Gui = {}
+    local selection = loadSelection(root, env, addon)
+    for name, tab in pairs(addon.Tabs) do selection.Tab(name).SelectedCategory = tab.Categories and tab.Categories[1] end
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         if not window.Shown then
             window.Shown = true
@@ -3025,7 +3032,7 @@ suites.earned = function(c)
         end
         local button = buttons[tabName]
         if self.SelectedTab ~= button then
-            self.SelectedTab = button
+            selection.SetOpen(tabName)
             button:ShowSubFrames()
         end
     end
@@ -4348,7 +4355,8 @@ suites.isolation = function(c)
         env.CreateFrame = Stub
         client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
         env.KrowiAF_AchievementsFrameMixin.OnLoad({ ScrollBox = { FindFrame = Stub }, ScrollBar = {} })
-        addon.Gui = { SelectedTab = { SelectedCategory = addon.Data.Categories[5] } }
+        addon.Gui = {}
+        loadSelection(root, env, addon).SetOpen({ SelectedCategory = addon.Data.Categories[5] })
         local function Pick(id)
             local achievement = addon.Data.Achievements[id]
             achievement.selected = true
@@ -6173,7 +6181,8 @@ suites.loader = function(c)
             client.loadAddonFile("Data/LoadState.lua")
             client.env.CreateDataProvider = function() return { Insert = function() end } end
             addon.Changes = { HasMissed = function() return false end }
-            addon.Gui = { SelectedTab = { GetCategories = function() return nil end } }
+            addon.Gui = {}
+            loadSelection(root, client.env, addon).SetOpen({ GetCategories = function() return nil end })
             client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
             local shown
             local function NoOp() end
@@ -6341,7 +6350,8 @@ suites.loader = function(c)
             addon.Data = { GetCurrentZoneAchievements = function() end }
             addon.L = setmetatable({}, { __index = function(_, k) return k end })
             local tab = { Filters = {}, GetCategories = function() return nil end }
-            addon.Gui = { SelectedTab = tab }
+            addon.Gui = {}
+            loadSelection(root, env, addon).SetOpen(tab)
             env.CreateDataProvider = function() return { Insert = function() end, Empty = true } end
             local inject = rawget(string, "KAF_InjectAddonName")
             string.KAF_InjectAddonName = inject or function(s) return s end

@@ -311,6 +311,7 @@ if ctx.CheckWrites then ctx.CheckWrites() end
 -- not pay for it while a checkout without the check does not
 collectgarbage("collect")
 local env, addon, KrowiAF = ctx.env, ctx.addon, ctx.KrowiAF
+local selection = assert(loadfile(scriptDir .. "/selection.lua"))()(root, env, addon)
 local function Fail(where, err) ctx.Errors[#ctx.Errors + 1] = where .. ": " .. tostring(err) end
 
 -- The game's answers and the frames the paths touch
@@ -594,6 +595,7 @@ local function Dummy()
     return d
 end
 local summarySelf = Dummy()
+rawset(summarySelf, "Window", false) -- today's window
 rawset(summarySelf, "AchievementsFrame", { Update = function(_, list)
     if summaryCaptured then
         local copy = {}
@@ -694,11 +696,10 @@ local paths = {
     { Name = "watchlist-load-account", Reps = 4000, Ops = 4000, Writes = true, Before = WatchMode(false), After = WatchModeBack, Run = WatchLoad },
     { Name = "watchlist-toggle-account", Reps = 160, Ops = 160 * #watchSample, Writes = true, Before = WatchMode(false), After = WatchModeBack, Run = WatchToggle },
     { Name = "summary-refresh", Reps = 20, Ops = 20, Writes = true, Run = function(out)
-        local selectedTab = addon.Gui.SelectedTab
-        addon.Gui.SelectedTab = nil
+        local putBack = selection.SetOpen(nil)
         summaryCaptured = out and {} or nil
         local ok, err = pcall(env.KrowiAF_SummaryFrameMixin.Update, summarySelf, true)
-        addon.Gui.SelectedTab = selectedTab
+        putBack()
         if not ok then error(err, 0) end
         if out then
             if not summaryCaptured[1] then error("the Summary drew no list") end

@@ -503,10 +503,9 @@ end
 local function BuildMenuOf(achievement)
     local root = NewRoot()
     local gui = addon.Gui
-    local selectedTab = gui.SelectedTab
-    gui.SelectedTab = nil
+    local putBack = addon.Tests.Selection.SetOpen(nil)
     local built, problem = pcall(gui.RightClickMenu.AchievementMenu.CreateMenu, gui.RightClickMenu.AchievementMenu, root, achievement)
-    gui.SelectedTab = selectedTab
+    putBack()
     if not built then
         error(problem, 0)
     end

@@ -222,8 +222,8 @@ end
 -- What the open window shows now
 local function WriteWindow(out, world)
     local window, addon = world.Window, world.addon
-    local tab = addon.Gui.SelectedTab
-    out[#out + 1] = "tab " .. tab.Index .. ", selected " .. (tab.SelectedCategory and tab.SelectedCategory:GetPath() or "nothing")
+    local tab = world.Selection.Tab()
+    out[#out + 1] = "tab " .. addon.Gui.SelectedTab.Index .. ", selected " .. (tab.SelectedCategory and tab.SelectedCategory:GetPath() or "nothing")
         .. ", achievement " .. tostring(tab.SelectedAchievement and tab.SelectedAchievement.Id)
     local provider = window.CategoriesFrame.ScrollBox.provider
     for _, category in ipairs(provider and provider.elements or {}) do
@@ -483,7 +483,7 @@ local function RunClient(client)
                 end)
                 for _, category in ipairs(chosen) do
                     world.env.KrowiAF_SelectCategory(category)
-                    out[#out + 1] = "category " .. category:GetPath() .. " shows " .. addon.Gui.SelectedTab.SelectedCategory:GetPath()
+                    out[#out + 1] = "category " .. category:GetPath() .. " shows " .. world.Selection.Tab().SelectedCategory:GetPath()
                     WriteList(out, window)
                 end
             end)
@@ -493,7 +493,7 @@ local function RunClient(client)
         for _, selected in ipairs({ "none", "another" }) do
             Section("raw " .. prefix .. " " .. selected .. " selected", function(out)
                 for i, tabName in ipairs(addon.TabsOrder) do
-                    addon.Gui.SelectedTab = selected == "another" and window.Buttons[addon.TabsOrder[i % #addon.TabsOrder + 1]] or nil
+                    world.Selection.SetOpen(selected == "another" and addon.TabsOrder[i % #addon.TabsOrder + 1] or nil)
                     CountTab(addon.Tabs[tabName])
                     WriteTree(out, addon.Tabs[tabName])
                 end
