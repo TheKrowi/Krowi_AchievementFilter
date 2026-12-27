@@ -36,7 +36,7 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - Outside addons: the installed addons of every client folder and the other Krowi repos were searched; none reads these fields. Krowi_Reminders sets a text on `KrowiAF_AchievementsFrame`, which stays. AlbdExporter registers a tab button of its own, which never becomes the addon's open tab.
 - Lint rule `window-selection`, proven on five planted lines (addon, test, headless tool, XML script, alias) with a comment that must not count.
 - Closed: `tab`, `category`, and the new `row`, `open-tab` and `watchers`. Expected here but still open: `achievement` needs step 4 (a click in the other window clears the first's selection by its global name) and `follow-first` needs step 3, as `follow-other` does (folding). A control run without those two causes closes all three.
-- decided: `window, earned, navigation, merged, menu, plugins, filters, features, worldmap, progress` and an open, click and right-click look on both clients, because every way to select passes here and `Get-AffectedSuites.ps1` leaves the category button's click and the right-click sections to the session. Then the `window` suite's times against the build before.
+- decided: every suite `Get-AffectedSuites.ps1` names (18, on both clients, since the two `Files*.xml` changed) plus `worldmap`, its matrix steps, and an open, click and right-click look on both clients, because every way to select passes here and `Get-AffectedSuites.ps1` leaves the category button's click and the right-click sections to the session. Then the `window` suite's times against the build before.
 
 ## Risks
 - **A scenario that is open because of the model.** The model puts one window on global names. The second window gets stand-ins of its own and never replaces a global, so what leaks is what the addon shares.
@@ -59,4 +59,5 @@ None
 | Step 0, /code-review: `row-under-mouse` had no rows in its list and could never reach its target | PR 591; a control run with the other window doing nothing now reads "kept" | none: the control run is in the plan's proof for each new comparing scenario |
 | Step 1, /code-review and `krowi:taint-reviewer`: nothing found | | none: nothing to learn |
 | Step 2, /code-review: `headless/selection.lua` loaded `Gui/Windows.lua` under its absolute path, which `coverage.lua` leaves out, so `Get-AffectedSuites.ps1` did not see that `earned`, `menu`, `isolation` and `loader` run it | loaded under its path in the repo; coverage of all four lists the file | none: a comment at the loader says why |
+| Step 2, the `REVIEW.md` passes by hand, since `/code-review` did not read that file: the slot's comment, `Tests/README.md` and `docs/architecture.md` did not know the change | written | none: nothing a rule could see |
 | Step 2, `krowi:taint-reviewer`: nothing found | | none: nothing to learn |

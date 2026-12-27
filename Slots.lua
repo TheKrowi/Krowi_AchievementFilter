@@ -214,9 +214,9 @@ function slots.TabFrames.Make(entry)
     return ProtectedCall(entry.Make)
 end
 
--- An achievement selected or let go in the list of one of the addon's tabs
--- (Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua), each entry by Order: OnSelected(tab), whose
--- SelectedCategory and SelectedAchievement are set by then, the achievement nil when none is selected
+-- An achievement selected or let go in the list of one of the addon's tabs, in today's window only
+-- (Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua), each entry by Order: OnSelected(tab), what the open tab
+-- has selected (Gui/Windows.lua): its SelectedCategory and SelectedAchievement, the achievement nil when none is selected
 slots.SelectionWatchers = {Entries = {}}
 
 function slots.SelectionWatchers.Add(entry)
