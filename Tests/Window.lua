@@ -404,7 +404,6 @@ local function WithMerged(categories)
     end
 end
 
--- Each: runs change() and returns the line's result, or nil and why it could not run
 -- A list with a window and an objectives frame of its own, beside today's. Made once a session, since a frame cannot be
 -- removed and its load hooks and listens for good; hidden, it draws nothing
 local secondList
@@ -441,6 +440,7 @@ local function ShowsObjectivesOf(objectives, achievement)
     return objectives:IsVisible() and objectives.Id == achievement.Id and row and row.Achievement == achievement and row.Window.Objectives == objectives
 end
 
+-- Each: runs change() and returns the line's result, or nil and why it could not run
 local places = {
     apart = function(_, change)
         local category = OtherCategory(addon.Tabs[home].Categories)

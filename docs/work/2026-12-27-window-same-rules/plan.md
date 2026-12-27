@@ -72,6 +72,8 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - Before-run in game: the full round of 109.1 on 27 December 2026 (Retail 12.1.7, Mists 5.5.4, 0 failed); `main` differs from that build only in the version and the changelog.
 - In game per step: what `Get-AffectedSuites.ps1` prints, plus `window`, `earned`, `navigation`, `merged` for step 2.
 
+- decided: one game round for steps 1 to 4 on the newest build of the stack, which is what `main` becomes once all four are merged. The search has no suite in game, so its preview, results and options button are clicked by hand on both clients.
+
 ## Follow-ups
 None
 
@@ -87,3 +89,5 @@ None
 | Step 3, `krowi:taint-reviewer`: no taint; two differences a player can see. A sub category added below an open Watch List, Excluded or Tracking Achievements (Show Sub Categories on) shows at once, where it stayed hidden until the list was folded and opened again | kept, since the old way was a fault: scenario `added-below-open`, a changelog line | the random walk made no categories; a comparison of two builds also needs the changes of the data |
 | Same review: a special category of a tab whose tree failed to load no longer empties the list of the open tab | kept, very rare | none |
 | Step 4, /code-review: `objectives-apart` runs in game only, but `Tests/Window.lua` did not hand that on, so the results' reader would have called every run different from the headless one | `GameOnly` in the result, as the other suites have it | none: the reader itself would have shown it at the first run in game |
+| Step 4, `krowi:taint-reviewer`: no taint and nothing a player loses. With a popped out achievement open, the selected row no longer lays its objectives out again for the popout's width | kept: each objectives frame compares with its own width | none: nothing to learn |
+| Same review: clicks inside the window no longer pass through the public `KrowiAF_Select*` functions, so an addon that hooks those would miss them | kept: no installed addon hooks them | none |
