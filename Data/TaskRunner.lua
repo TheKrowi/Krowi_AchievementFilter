@@ -111,6 +111,9 @@ function addon.StartTasksGroups(tasksGroups, onFinish, onDelay, sliceStart)
             C_Timer.After(0, continue)
             return false
         end
+        if not tasks then -- the groups ran out in the frame before: take one added since, whose own start did nothing
+            tasks, taskIndex = tremove(tasksGroups), 1
+        end
         local startTime, hasWorked = sliceStart or debugprofilestop(), sliceStart ~= nil
         sliceStart = nil
         local task = tasks and tasks[taskIndex]

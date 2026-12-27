@@ -145,32 +145,32 @@ events.Scenarios = {
     {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
     -- The read in pieces for the login passes (docs/work/2026-12-27-data-load; before it, one long frame): the pieces and
-    -- the months the calendar stood on after each, when the waiting pass ran and what it found of a holiday today and one
-    -- three months on, whether the load waited meanwhile and no longer after, the selections and the errors
+    -- the months the calendar stood on after each, when the waiting pass ran and what it found of a holiday today, one
+    -- three months on and one in the last month read, next year, whether the load waited meanwhile and no longer after, the selections and the errors
     {Name = "calendar-pieces-slow-selection", Kind = "CalendarRead", SelectMs = 4,
-        Recorded = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 0",
-        Target = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 0"},
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0"},
     {Name = "calendar-pieces-fast-selection", Kind = "CalendarRead", SelectMs = 1,
-        Recorded = "pieces 2 on +0, ran 1 today later, held yes then no, selections 15, errors 0",
-        Target = "pieces 2 on +0, ran 1 today later, held yes then no, selections 15, errors 0"},
+        Recorded = "pieces 2 on +0, ran 1 today later next-year, held yes then no, selections 15, errors 0",
+        Target = "pieces 2 on +0, ran 1 today later next-year, held yes then no, selections 15, errors 0"},
     {Name = "calendar-opened-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 5, Do = "open",
-        Recorded = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later",
-        Target = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later"},
+        Recorded = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later next-year",
+        Target = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later next-year"},
     {Name = "calendar-hidden-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 2, Do = "hide",
         Recorded = "pieces 4 on +0, ran 1 nothing, held yes then no, selections 8, errors 0",
         Target = "pieces 4 on +0, ran 1 nothing, held yes then no, selections 8, errors 0"},
     {Name = "calendar-asked-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 5, Do = "ask",
-        Recorded = "pieces 5 on +0, ran 1 today later, held yes then no, selections 19, errors 0, asked today later",
-        Target = "pieces 5 on +0, ran 1 today later, held yes then no, selections 19, errors 0, asked today later"},
+        Recorded = "pieces 5 on +0, ran 1 today later next-year, held yes then no, selections 19, errors 0, asked today later next-year",
+        Target = "pieces 5 on +0, ran 1 today later next-year, held yes then no, selections 19, errors 0, asked today later next-year"},
     {Name = "calendar-asked-inside-a-piece", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "ask-inside",
-        Recorded = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 0, asked nothing",
-        Target = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 0, asked nothing"},
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0, asked nothing",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0, asked nothing"},
     {Name = "calendar-month-raises", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "bad-month",
-        Recorded = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 1",
-        Target = "pieces 13 on +0, ran 1 today later, held yes then no, selections 26, errors 1"},
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 1",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 1"},
     {Name = "calendar-open-before-the-pass", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "open-first",
-        Recorded = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later",
-        Target = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later"},
+        Recorded = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later next-year",
+        Target = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later next-year"},
     {Name = "active-refresh-before-login", Kind = "LoginPass", Story = "ActiveBeforeLogin",
         Recorded = "refresh 0, login 1, refresh after 1", Target = "refresh 0, login 1, refresh after 1"},
     {Name = "upcoming-refresh-before-login", Kind = "LoginPass", Story = "UpcomingBeforeLogin", Calendar = true,
@@ -789,6 +789,9 @@ local function FoundHolidays(calendar)
     end
     if eventData.GetNextEventOccurance(calendar.LaterHolidayId) then
         tinsert(found, "later")
+    end
+    if eventData.GetNextEventOccurance(calendar.NextYearHolidayId) then
+        tinsert(found, "next-year")
     end
     return #found > 0 and table.concat(found, " ") or "nothing"
 end

@@ -142,11 +142,11 @@ function specialCategories.FillChangedAgain()
     wipe(isFilling)
 end
 
--- listed: achievements already in Time Limited, which every tab's category holds alike. first and last count from the
--- newest id down
-local function AddTimeLimitedAchievements(numIds, first, last, listed)
-    for i = numIds - first + 1, numIds - last + 1, -1 do
-        local achievement = data.Achievements[data.AchievementIds[i]]
+-- listed: achievements already in Time Limited, which every tab's category holds alike. first and last count from the end
+-- of ids
+local function AddTimeLimitedAchievements(ids, first, last, listed)
+    for i = #ids - first + 1, #ids - last + 1, -1 do
+        local achievement = data.Achievements[ids[i]]
         if achievement and not (listed and listed[achievement]) then
             local state = data.TemporaryObtainable:GetObtainableState(achievement)
             if state == "Current" then
@@ -176,7 +176,7 @@ local function AddLateTimeLimitedAchievements()
             listed[achievement] = true
         end
     end
-    AddTimeLimitedAchievements(#data.AchievementIds, 1, #data.AchievementIds, listed)
+    AddTimeLimitedAchievements(data.AchievementIds, 1, #data.AchievementIds, listed)
     CountTimeLimited()
     for _, category in next, specialCategories.TimeLimited do
         category:MarkCountsDirty()
@@ -186,18 +186,20 @@ local function AddLateTimeLimitedAchievements()
 end
 
 -- Filled once, at the end of the login load, with the achievements obtainable now
-local function AddTimeLimitedTasks(tasks)
-    local numIds, isMissingHolidays = #data.AchievementIds, false
-    AddBatches(tasks, numIds, 500, function(first, last)
-        AddTimeLimitedAchievements(numIds, first, last)
+local function AddTimeLimitedTasks(tasks, ids)
+    local isMissingHolidays = false
+    AddBatches(tasks, #ids, 500, function(first, last)
+        AddTimeLimitedAchievements(ids, first, last)
         if not addon.EventData.IsCalendarEventsCacheBuilt() then -- a later batch can find the calendar closed again
             isMissingHolidays = true
         end
     end, function()
         CountTimeLimited()
         if isMissingHolidays then
-            addon.EventData.ContinueOnCalendarEventsCacheBuilt(function()
-                C_Timer.After(0, AddLateTimeLimitedAchievements) -- the build can come from inside a row draw
+            addon.LoadState.ContinueOnCacheBuilt(function() -- not before loaded is said
+                addon.EventData.ContinueOnCalendarEventsCacheBuilt(function()
+                    C_Timer.After(0, AddLateTimeLimitedAchievements) -- the build can come from inside a row draw
+                end)
             end)
         end
     end)
@@ -221,15 +223,14 @@ local function AddTrackingTasks(tasks)
     end)
 end
 
-local function AddRecentlyAddedTasks(tasks)
+local function AddRecentlyAddedTasks(tasks, ids)
     local version = (GetBuildInfo())
     local major, minor, patch = string.match(version, "(%d+)%.(%d+)%.?(%d*)")
     patch = patch ~= nil and patch ~= "" and patch or 0
     local currentBuildId = KrowiAF.GetBuildVersionId(tonumber(major), tonumber(minor), tonumber(patch))
-    local numIds = #data.AchievementIds
-    AddBatches(tasks, numIds, 2000, function(first, last)
-        for i = numIds - first + 1, numIds - last + 1, -1 do
-            local achievement = data.Achievements[data.AchievementIds[i]]
+    AddBatches(tasks, #ids, 2000, function(first, last)
+        for i = #ids - first + 1, #ids - last + 1, -1 do
+            local achievement = data.Achievements[ids[i]]
             if achievement and achievement.BuildVersion and achievement.BuildVersion.Id == currentBuildId then
                 for _, category in next, specialCategories.RecentlyAdded do
                     category:AddAchievement(achievement)
@@ -410,16 +411,20 @@ local function Fill(specialCategory)
 end
 
 -- Every list's tasks, in the matrix's order; the calendar's before the first list that asks for it. A list whose tasks
--- cannot be made costs only itself: the end of the load follows them
+-- cannot be made costs only itself: the end of the load follows them. The batches go by a copy of the ids, since another
+-- walk (Ignore unticked in the Data Manager) sorts them between two frames
 function specialCategories.AddFillTasks(tasks)
-    local isCalendarAdded = false
+    local isCalendarAdded, ids = false, {}
+    for i, id in ipairs(data.AchievementIds) do
+        ids[i] = id
+    end
     for _, specialCategory in next, specialCategoriesMatrix do
         if specialCategory.NeedsCalendar and not isCalendarAdded then
             isCalendarAdded = true
             addon.EventData.AddReadTasks(tasks)
         end
         if specialCategory.AddFillTasks then
-            xpcall(function() specialCategory.AddFillTasks(tasks) end, CallErrorHandler)
+            xpcall(function() specialCategory.AddFillTasks(tasks, ids) end, CallErrorHandler)
         elseif specialCategory.LoadData then
             tinsert(tasks, { Fill, specialCategory })
         end

@@ -21,8 +21,8 @@ eventReminders.Enum = {
     PopUpsGrowDirection = { Up = 1, Down = 2 },
 }
 
--- The reminders on login and on reload, each after its delay and once the calendar is read (Data/EventData.lua); zoning into an instance fires the event too, without
--- either flag (isLogin, isReload)
+-- The reminders on login and on reload, each after its delay and once the calendar is read (Data/EventData.lua); zoning
+-- into an instance fires the event too, without either flag (isLogin, isReload)
 local function OnEnteringWorld(isLogin, isReload)
     if not (isLogin or isReload) then
         return
