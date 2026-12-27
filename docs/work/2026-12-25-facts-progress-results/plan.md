@@ -247,7 +247,7 @@ In the game, 26 and 27 December 2026, Retail 12.1.7 and Mists 5.5.4, same charac
 | the same with the Summary open | Retail | 61.5 | 61.6 | 60.2 | 60.4 | 62.95 | 60.8 |
 | the same with the Summary open | Mists | 19.8 | 19.75 | 18.9 | 19.25 | 19.1 | 19.1 |
 
-- **Step 5, which is what players get:** no action slower on either game beyond the noise. One line is higher by the smallest step of the clock: on Retail, what an earn tells the closed window, 0.0 to 0.1 ms. Timed over 9000 calls it is 0.012 ms more on Retail and 0.010 on Mists, once per earned achievement.
+- **Step 5, which is what players get:** one action is measurably slower, what an earn tells the closed window: timed over 9000 calls 0.012 to 0.024 ms on Retail and 0.011 to 0.021 on Mists, once per earned achievement. No other action is slower on either game beyond the noise.
 - **The steps in between** have small ones that step 5 no longer has: on Mists opening with nothing changed in step 1 (+0.55 ms, within main's own runs), another tab in steps 1 to 3 (+0.25 to +0.45 ms, within main's own runs; the cause is step 1's finding 8) and folding in steps 2 and 3 (+0.2 and +0.1 ms), on Retail folding in step 4 (+0.1 ms). No release holds a step in between.
 
 ## Follow-ups
