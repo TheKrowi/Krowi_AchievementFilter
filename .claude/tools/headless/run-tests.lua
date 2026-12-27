@@ -2509,6 +2509,10 @@ local windowsScenarios = {
     {Name = "merged-names", Recorded = "changed", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
     {Name = "row-under-mouse", Recorded = "changed", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
     {Name = "summary-bars", Recorded = "changed", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
+    -- step 1: the Summary's small list next to the calendar's, which never has a border: the borders once the Summary's was
+    -- empty and has an achievement again, and whether its rows are still drawn anew after the calendar's list was made
+    {Name = "list-border", Recorded = "summary hidden, calendar hidden", Target = "summary shown, calendar hidden"},
+    {Name = "list-redraw", Recorded = "changed", Target = "kept"},
     -- step 2: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
     {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
     -- step 3 as well: opening the first's category folds the other's away, so the other falls back to its Summary
@@ -2677,6 +2681,25 @@ suites.windows = function(c)
             other.AchievementsFrame:Update()
             other.AchievementsFrame:ClearHighlightedButton()
             return shown == 1 and "kept" or "changed"
+        end,
+        ["list-border"] = function()
+            local summary, calendar = model.SmallList(world), model.SmallList(world)
+            local ids = { x.Achievements[1].Id }
+            summary:Update(ids, true)
+            calendar:AlwaysHideBorder()
+            calendar:Update(ids)
+            summary:Update({}, true)
+            summary:Update(ids, true)
+            local function State(list) return list.Border:IsShown() and "shown" or "hidden" end
+            return ("summary %s, calendar %s"):format(State(summary), State(calendar))
+        end,
+        ["list-redraw"] = function()
+            local summary, calendar = model.SmallList(world), model.SmallList(world)
+            local achievement = x.Achievements[1]
+            summary:Update({ achievement.Id }, true)
+            local before = summary.DrawRow(achievement)
+            calendar:Update({ achievement.Id })
+            return before and summary.DrawRow(achievement) == before and "kept" or "changed"
         end,
         ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
         ["follow-first"] = function() return Follow(first) end,
