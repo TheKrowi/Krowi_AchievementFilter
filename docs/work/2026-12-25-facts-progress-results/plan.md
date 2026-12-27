@@ -91,7 +91,7 @@ Each step is one pull request. The step's suites are named as "Runs", the suites
 **Step 5. Looks on the signal.** The options that only change a row fire *looks*. `updateOnNextShow` and `updateAchievementsOnNextShow` go; each window compares revisions. The lint rule for the dropped names and for refresh calls by name comes in.
 - *Gain:* a new row option is one line, and the old way cannot come back. *Risk:* small: a row that keeps its old look. *Proof:* a scenario per option group that the row was drawn again, also after opening a closed window; the lint rule fails on a planted call. *Runs:* options, features, pictures.
 
-**Step 6. Progress has one writer.** The row draw stops writing on the achievement; `ToggleTracking` and the tooltips ask the game. The unused `GetPartOfAChainIDs` goes. A lint rule names the one writer of `IsWatched` and `IsExcluded`.
+**Step 6. Progress has one writer.** Built on 27 December 2026: [2026-12-27-progress-one-writer](../2026-12-27-progress-one-writer/plan.md). The row draw stops writing on the achievement; `ToggleTracking` and the tooltips ask the game. The unused `GetPartOfAChainIDs` goes. A lint rule names the one writer of `IsWatched` and `IsExcluded`.
 - *Gain:* a tooltip no longer depends on what was drawn before. *Risk:* `IsCompleted` follows Earned By, not the game's plain answer, so the tooltips need the same rule. *Proof:* tooltip lines per Earned By choice, for a drawn and an undrawn achievement; tracking on and off. *Runs:* tooltip, tracking.
 
 **Step 7. State belongs to its window.** With the window part of the rebuild (brief, *Decisions*). First the file locals move onto their frame. Then selected tab, category and achievement, scroll place and what is folded open move into one table per window; `addon.Gui.SelectedTab` stays as the main window's answer for the skins.
@@ -155,7 +155,7 @@ Before login, on the loading screen: the addon's files 166-182 ms, its saved fil
 | 3 filters | yes, and fixes a known bug | yes | do |
 | 4 lists | much | yes | do |
 | 5 looks | some, and locks it in | yes | do |
-| 6 progress | some | no | later |
+| 6 progress | some | no | done |
 | 7 window state | some | yes | with the window part of the rebuild |
 | 8 highlighted row | no | yes | only with the window |
 | 9 data load | no, but players wait less | no | after step 5, measured first |

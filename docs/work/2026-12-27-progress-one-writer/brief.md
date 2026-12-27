@@ -1,6 +1,6 @@
 # Brief: Progress has one writer
 Asked by Krowi (maintainer). Source: step 6 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-27)
+Status: done, signed (agent, 2026-12-27)
 
 ## What you want and why
 Drawing a row writes three things on the achievement: whether it counts as earned, whether it is account-wide and whether it is tracked. The tooltips and the Track button read them back. So a tooltip says what the last drawn row showed, not what is true: an achievement that no row has shown yet has no account-wide line, lists criteria that the settings hide for an earned one, and keeps the old answer after Earned By changes.
@@ -39,7 +39,7 @@ Differences a player could notice, all for an achievement no row has shown yet (
 And for all: after a change of Earned By the next tooltip is right, also before the row is drawn again.
 
 ## Rollout
-One pull request into `main` after the decision on 109.1 and its own runs in game on Retail and Mists. The release stays Krowi's.
+One pull request into `main` after its own runs in game on Retail and Mists. Krowi decided on 27 December 2026 that 109.1 waits for this step, so it ships with 109.1. The release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
