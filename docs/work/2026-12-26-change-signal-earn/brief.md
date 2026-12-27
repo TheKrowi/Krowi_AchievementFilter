@@ -1,6 +1,6 @@
 # Brief: The change signal, earning first
 Asked by Krowi (maintainer). Source: step 2 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 When an achievement is earned, four places react on their own: the core marks the counts and sets two "refresh at the next show" marks, and the category list, the achievement list and the Summary each listen to the game's event with a timer of their own. The Summary also redraws the category list to get fresh counts. The first frame that reads a mark wipes it, so a second window would stay old.
@@ -37,7 +37,7 @@ Brief check: 2026-12-26, Sonnet, 42 cases, 1 conflict, 9 gaps: answered in Done 
 Differences a player could notice: none.
 
 ## Rollout
-1. One pull request into `main`, after the one of step 1 and its in-game runs on Retail and Mists. Not part of 108.2; the release stays Krowi's.
+1. One pull request into `main`, after the one of step 1 and its in-game runs on Retail and Mists. Not part of 108.2 or 109.0; it ships with 109.1, and the release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
