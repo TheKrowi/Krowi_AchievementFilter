@@ -89,7 +89,7 @@ All UI code, split into `FilesModern.xml` (Retail) and `FilesClassic.xml` (Class
 | File or folder | Role |
 |---|---|
 | `Gui.lua` | the tabs, the sub-frames, the reshaping of `AchievementFrame` |
-| `Windows.lua` | what each achievement window has open: its tab and, per tab, the selected category and achievement (`addon.Windows`) |
+| `Windows.lua` | what each achievement window has open: its tab and, per tab, the selected category and achievement and the categories folded open (`addon.Windows`) |
 | `FramesForClosing.lua` | Escape handling |
 | `BlizzardOverrides.lua` | `addon.OverwriteFunctions`, `addon.LoadBlizzardApiChanges`, `addon.HookFunctions`: the FrameXML functions the addon replaces, the polyfills for removed API and the hooks on Blizzard's achievement frame, all run in boot phase 2 |
 | `MovableFrames.lua` | `addon.MakeMovable`, `MakeWindowMovable`, `MakeWindowStatic` |

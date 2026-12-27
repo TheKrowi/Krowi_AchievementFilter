@@ -151,7 +151,8 @@ local function SetCategory(self, category)
     self.arrow:Hide()
     if children and #children > 0 and category.ShowCollapseIcon then
         self.arrow:Show()
-        self.arrow:SetRotation(category.NotCollapsed and -1.5707 or 0)
+        local tab = addon.Windows.Of(self).Tab
+        self.arrow:SetRotation(tab and tab:IsExpanded(category) and -1.5707 or 0)
     end
 
     -- Summary and Watch List

@@ -43,7 +43,8 @@ local function SetLabel(self, category)
 	local children = category.Children
 	local name = category.Name
 	if children and #children > 0 and (category.ShowCollapseIcon or category.IsSummary) then
-		if category.NotCollapsed then
+		local tab = addon.Windows.Of(self).Tab
+		if tab and tab:IsExpanded(category) then
 			name = "- " .. name
 		else
 			name = "+ " .. name

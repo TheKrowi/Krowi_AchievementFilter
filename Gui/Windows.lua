@@ -5,8 +5,9 @@ local _, addon = ...
 -- saved: it lasts for the session.
 --   window.Tab    what the open tab has selected, nil while none of the addon's tabs is open
 --   window.Tabs   the same by tab name, for each tab the window asked for
+--   window.ShownPath   the categories shown for the selection under way although the filters hide them, nil otherwise
 -- What a tab has selected: SelectedCategory, SelectedAchievement, and Extend, how much higher the selected row is than a
--- collapsed one. A frame of a window, and each row drawn in it, has its window as Window.
+-- collapsed one; and Expanded, the categories folded open in it (a set). A frame of a window, and each row drawn in it, has its window as Window.
 addon.Windows = {}
 local windows = addon.Windows
 
@@ -18,6 +19,48 @@ function tabMethods:GetCategories()
     return addon.Tabs[self.Name].Categories
 end
 
+-- Weak: a category that is removed, as from the Watch List, is not kept for having been open
+local weakKeys = {__mode = "k"}
+
+local function NewExpanded()
+    return setmetatable({}, weakKeys)
+end
+
+-- A category is shown when its parent is folded open; one right below the tab always
+function tabMethods:IsShown(category)
+    return category.Parent.TabName ~= nil or self.Expanded[category.Parent] or false
+end
+
+function tabMethods:IsExpanded(category)
+    return self.Expanded[category] or false
+end
+
+local function FoldFromLevel(expanded, level)
+    for category in next, expanded do
+        if category.Level >= level then
+            expanded[category] = nil
+        end
+    end
+end
+
+-- One path is open at a time: opening a category folds those beside it, and everything below them and below itself
+function tabMethods:Expand(category)
+    FoldFromLevel(self.Expanded, category.Level)
+    self.Expanded[category] = true
+end
+
+function tabMethods:Collapse(category)
+    FoldFromLevel(self.Expanded, category.Level)
+end
+
+-- Folds open a category and everything above it, and nothing else
+function tabMethods:ExpandPath(category)
+    self.Expanded = NewExpanded()
+    for _, pathCategory in next, category:GetTree() do
+        self.Expanded[pathCategory] = true
+    end
+end
+
 local windowMethods = {}
 windowMethods.__index = windowMethods
 
@@ -25,7 +68,7 @@ windowMethods.__index = windowMethods
 function windowMethods:GetTab(name)
     local tab = self.Tabs[name]
     if not tab then
-        tab = setmetatable({Name = name}, tabMethods)
+        tab = setmetatable({Name = name, Expanded = NewExpanded()}, tabMethods)
         local categories = tab:GetCategories()
         tab.SelectedCategory = categories and categories[1]
         self.Tabs[name] = tab
@@ -36,6 +79,22 @@ end
 -- name: nil when the window goes to a tab that is not the addon's
 function windowMethods:OpenTab(name)
     self.Tab = name and self:GetTab(name) or nil
+end
+
+-- path: a list of categories, or nil once the selection is made, so that the next redraw hides them again
+function windowMethods:ShowPath(path)
+    self.ShownPath = nil
+    if path then
+        self.ShownPath = {}
+        for _, category in next, path do
+            self.ShownPath[category] = true
+        end
+    end
+end
+
+-- Shown whatever the filters say: by the player's setting, for a special category, or for the selection under way
+function windowMethods:IsAlwaysVisible(category)
+    return category.AlwaysVisible or self.ShownPath ~= nil and self.ShownPath[category]
 end
 
 -- showSubFrames(window) shows the frames that belong to what the open tab has selected

@@ -11,7 +11,6 @@ function category:New(id, name, canMerge)
     instance.Name = name or addon.L["Unknown"]
     instance.CanMerge = canMerge
     instance.Level = 0
-    instance.NotHidden = true
     return instance
 end
 
@@ -34,7 +33,6 @@ function category:AddCategory(cat)
     tinsert(self.Children, cat)
     cat.Parent = self
     cat.Level = self.Level + 1
-    cat.NotHidden = self.TabName -- Has parent so initially we are hidden
     return cat
 end
 
@@ -43,7 +41,6 @@ function category:InsertCategory(cat, pos)
     tinsert(self.Children, pos, cat)
     cat.Parent = self
     cat.Level = self.Level + 1
-    cat.NotHidden = self.TabName -- Has parent so initially we are hidden
     return cat
 end
 
@@ -177,9 +174,6 @@ end
 function category:SetTabName(tabName)
 	self.TabName = tabName
 	self.Children = self.Children or {}
-	for _, child in next, self.Children do
-		child.NotHidden = self.TabName -- Has parent so initially we are hidden
-	end
 end
 
 function category:SetAlwaysVisible(value)

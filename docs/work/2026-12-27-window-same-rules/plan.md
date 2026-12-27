@@ -38,6 +38,17 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - Closed: `tab`, `category`, and the new `row`, `open-tab` and `watchers`. Expected here but still open: `achievement` needs step 4 (a click in the other window clears the first's selection by its global name) and `follow-first` needs step 3, as `follow-other` does (folding). A control run without those two causes closes all three.
 - decided: every suite `Get-AffectedSuites.ps1` names (18, on both clients, since the two `Files*.xml` changed) plus `worldmap`, its matrix steps, and an open, click and right-click look on both clients, because every way to select passes here and `Get-AffectedSuites.ps1` leaves the category button's click and the right-click sections to the session. Then the `window` suite's times against the build before.
 
+**Step 3** (on top of step 2's pull request):
+- The tests' helper first (`IsExpanded`, `IsShown`, `ShowPath`), equal on the old code.
+- The tab's state holds `Expanded`, a set of categories with weak keys. A category shows when its parent is in it or is the tab itself, so opening and folding no longer walk the whole tab and nothing is written on a category.
+- `window.ShownPath` is the "shown for this selection" of the brief. An error in the middle of a selection used to leave the categories shown for good; now the next selection takes the path off.
+- `Tests/Selection.lua` alone still names `NotHidden` and `NotCollapsed`, for a build from before. GW2_UI's arrow asks the button's window.
+- Same tree: a throwaway script made 3,000 steps on both builds from one seed, 2,375 clicks, 308 jumps and 317 tab switches; the listed categories, their open mark and the selection were equal after every step, on both clients.
+- The `memory` scenario of the brief became `folds-let-go` in the `windows` suite, since it needs a second window; it keeps a hundred with strong keys and none with weak ones.
+- Outside addons: no installed addon of any client folder reads the two fields.
+- Closed: `folds`, `follow-first`, `follow-other`. Open: `achievement` and `parts`, both step 4.
+- decided for the game: with step 2's list, on the newest build of the stack; a category opened and folded by hand, also with GW2_UI on.
+
 ## Risks
 - **A scenario that is open because of the model.** The model puts one window on global names. The second window gets stand-ins of its own and never replaces a global, so what leaks is what the addon shares.
 - **109.1.** `Tests/` ships in the zip and the release gate counts only runs newer than a suite's file. Nothing of steps 1 and 2 merges while 109.1 waits.

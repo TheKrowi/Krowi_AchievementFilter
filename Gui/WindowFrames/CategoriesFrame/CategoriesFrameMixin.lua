@@ -74,8 +74,9 @@ function KrowiAF_CategoriesFrameMixin:OnHide()
 	AchievementFrameCategoriesBG:SetWidth(195)
 end
 
-local function GetDisplayCategories(displayCategories, category, getAchNums)
-    if category.NotHidden or category.AlwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
+local function GetDisplayCategories(window, displayCategories, category, getAchNums)
+    local alwaysVisible = window:IsAlwaysVisible(category)
+    if window.Tab:IsShown(category) or alwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
         if category.Parent.TabName ~= nil then -- a top-level category, counted with everything below it
             if getAchNums then
                 category:GetAchievementNumbers()
@@ -83,7 +84,7 @@ local function GetDisplayCategories(displayCategories, category, getAchNums)
                 addon.Counts.Refresh(category)
             end
         end
-        if category.NumOfAch > 0 or category.AlwaysVisible then
+        if category.NumOfAch > 0 or alwaysVisible then
             tinsert(displayCategories, category)
         end
     end
@@ -91,7 +92,7 @@ local function GetDisplayCategories(displayCategories, category, getAchNums)
     local children = category.Children
     if children then
         for _, child in next, children do
-            GetDisplayCategories(displayCategories, child, getAchNums)
+            GetDisplayCategories(window, displayCategories, child, getAchNums)
         end
     end
 end
@@ -122,75 +123,13 @@ function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 	addon.Data.GetCurrentZoneAchievements()
 
 	for _, category in next, categories do
-		GetDisplayCategories(displayCategories, category, getAchNums)
+		GetDisplayCategories(window, displayCategories, category, getAchNums)
 	end
 	if not addon.Util.TableFindKeyByValue(displayCategories, tab.SelectedCategory) then
 		tab.SelectedCategory = displayCategories[1]
 		window:ShowSubFrames()
 	end
 	UpdateDataProvider(self, displayCategories, retainScrollPosition)
-end
-
-local function OpenCloseCategory(targetCategory, category)
-	if category.Level == targetCategory.Level and category.Parent == targetCategory.Parent then -- Category on same level and same parent
-		category.NotCollapsed = nil
-	end
-	if category.Level > targetCategory.Level then -- Category on higher level
-		if category.Parent == targetCategory then -- Show child of clicked button
-			category.NotHidden = true
-		else
-			category.NotHidden = nil -- Hide the rest
-		end
-		category.NotCollapsed = nil
-	end
-
-	local children = category.Children
-	if children then
-		for _, child in next, children do
-			OpenCloseCategory(targetCategory, child)
-		end
-	end
-end
-
-local function ExpandCategory(categories, targetCategory)
-	for _, category in next, categories do
-		OpenCloseCategory(targetCategory, category)
-	end
-	targetCategory.NotCollapsed = true
-end
-
--- What ExpandCategory once per level of the path leaves, in one walk: a category is shown when its parent is on the path
--- and expanded when it is on the path itself
-local function ExpandPath(path, category)
-    category.NotHidden = path[category.Parent]
-    category.NotCollapsed = path[category]
-
-    local children = category.Children
-    if children then
-        for _, child in next, children do
-            ExpandPath(path, child)
-        end
-    end
-end
-
-local function HideCategory(targetCategory, category)
-	if category.Level > targetCategory.Level then
-		category.NotHidden = nil
-	end
-
-	local children = category.Children
-	if children then
-		for _, child in next, children do
-			HideCategory(targetCategory, child)
-		end
-	end
-end
-
-local function CollapseCategory(categories, targetCategory)
-	for _, category in next, categories do
-		HideCategory(targetCategory, category)
-	end
-	targetCategory.NotCollapsed = nil
 end
 
 function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
@@ -200,20 +139,10 @@ function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
     end
 
     category = category:GetMergedCategory()
-    local categoriesTree = category:GetTree()
-
-    local categories = tab:GetCategories()
-    if not categories then
+    if not tab:GetCategories() then
         return
     end
-    local path = {}
-    for _, pathCategory in next, categoriesTree do
-        path[pathCategory] = true
-    end
-    for _, topLevel in next, categories do
-        ExpandPath(path, topLevel)
-    end
-    categoriesTree[1].NotCollapsed = true -- the tab root, which the walk does not visit
+    tab:ExpandPath(category)
     tab.SelectedCategory = category
 end
 
@@ -237,14 +166,13 @@ function KrowiAF_CategoriesFrameMixin:SelectCategory(category)
 
 	local prevCategory = tab.SelectedCategory
 
-	local categories = tab:GetCategories()
-    if not categories then
+    if not tab:GetCategories() then
         return
     end
-	if category == tab.SelectedCategory and category.NotCollapsed then
-		CollapseCategory(categories, category)
+	if category == tab.SelectedCategory and tab:IsExpanded(category) then
+		tab:Collapse(category)
 	else
-		ExpandCategory(categories, category)
+		tab:Expand(category)
 		tab.SelectedCategory = category
 	end
     self:Update(nil, true)
