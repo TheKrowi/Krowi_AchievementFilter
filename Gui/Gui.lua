@@ -461,8 +461,7 @@ function gui:RefreshFilterProfile()
         KrowiAF_AchievementFrameFilterButtonMixin:UpdateAchievementFrame()
         return
     end
-    addon.AchievementEarnedUpdateSummaryFrameOnNextShow = true
-    addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = true
+    addon.Changes.Fire("Filters")
 end
 
 function gui:RefreshViewAfterPlayerLogin()

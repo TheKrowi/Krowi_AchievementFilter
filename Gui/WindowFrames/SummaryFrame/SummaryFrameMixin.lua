@@ -91,20 +91,17 @@ function KrowiAF_SummaryFrameMixin:OnLoad()
     LoadTotalStatusBar(self)
     self.AchievementsFrame.ScrollBox.wheelPanScalar = addon.Settings.Get("summary.mouseWheelPanScalar")
 	self.AchievementsFrame.ScrollBar.wheelPanScalar = addon.Settings.Get("summary.mouseWheelPanScalar")
+
+    addon.Changes.Listen(self)
 end
 
-function KrowiAF_SummaryFrameMixin:OnEvent(event)
-    addon.Util.DelayFunction("KrowiAF_SummaryFrame_OnEvent", 1, self.Update, self, event)
+function KrowiAF_SummaryFrameMixin:OnChanged()
+    self:Update(addon.Changes.HasMissed(self, "Earned"))
 end
 
 function KrowiAF_SummaryFrameMixin:OnShow()
-    self:RegisterEvent("ACHIEVEMENT_EARNED")
-    self:Update(addon.AchievementEarnedUpdateSummaryFrameOnNextShow and "ACHIEVEMENT_EARNED" or nil)
-    addon.AchievementEarnedUpdateSummaryFrameOnNextShow = nil
-end
-
-function KrowiAF_SummaryFrameMixin:OnHide()
-    self:UnregisterEvent("ACHIEVEMENT_EARNED")
+    self:OnChanged()
+    addon.Changes.SetSeen(self)
 end
 
 local function AddButton(statusBar)
@@ -258,6 +255,9 @@ local function GetNextCategory()
     repeat
         categoryIndex = categoryIndex + 1
         category = categories[categoryIndex]
+        if category and category.NumOfAch then -- one the category list never showed stays out
+            addon.Counts.Refresh(category)
+        end
     until not category or (category and not category.IsSummary and not category.HasFlexibleData and category.NumOfAch and category.NumOfAch > 0)
     return category
 end
@@ -305,14 +305,10 @@ local function AlignCategoriesHeader(self, lastShown, offset)
 end
 
 local lastShown
-local function UpdateCategories(self, event)
+local function UpdateCategories(self)
     local selectedTab = addon.Gui.SelectedTab
     if not selectedTab then
         return
-    end
-
-    if event == "ACHIEVEMENT_EARNED" then -- Update it here instead of in the categories frame itself to make sure the summary is updated with the correct numbers
-        KrowiAF_CategoriesFrame:Update() -- recounts what addon.MarkEarnedInWindow marked, not the whole tab
     end
 
     categories = selectedTab:GetCategories()
@@ -337,10 +333,10 @@ local function UpdateCategories(self, event)
 end
 
 local buildAtLeastOnce
-local function BuildLastCompleted(event)
+local function BuildLastCompleted(isEarned)
     local numLastCompleted = addon.Settings.Get("summary.numAchievements") or 25
     local lastCompleted = addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player"))
-    if type(lastCompleted) == "table" and #lastCompleted == numLastCompleted and event ~= "ACHIEVEMENT_EARNED" and buildAtLeastOnce then
+    if type(lastCompleted) == "table" and #lastCompleted == numLastCompleted and not isEarned and buildAtLeastOnce then
         return -- Doesn't require an update
     end
     addon.SavedVariables.Achievements.RefreshLastCompleted(UnitGUID("player"))
@@ -348,14 +344,15 @@ local function BuildLastCompleted(event)
 end
 
 local updateAchievementsOnNextShow
-local function UpdateAchievements(self, event)
-    BuildLastCompleted(event)
+local function UpdateAchievements(self, isEarned)
+    BuildLastCompleted(isEarned)
     return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), updateAchievementsOnNextShow, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
-function KrowiAF_SummaryFrameMixin:Update(event)
-    UpdateCategories(self, event)
-    local emptyAchievementsSpace = UpdateAchievements(self, event)
+-- isEarned: an achievement was earned since, so the latest ones are read again
+function KrowiAF_SummaryFrameMixin:Update(isEarned)
+    UpdateCategories(self)
+    local emptyAchievementsSpace = UpdateAchievements(self, isEarned)
 
     if lastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
         AlignCategoriesHeader(self, lastShown, emptyAchievementsSpace)

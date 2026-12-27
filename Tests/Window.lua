@@ -15,6 +15,8 @@ local windowSuite = addon.Tests.Window
 --   other    the window is open, then switched to the Events tab: does that tab's category list show the change?
 --   summary  the window is open, then the Summary is selected: do its total bar and its latest achievements
 --            show the change?
+--   list     the window is open on a category with others merged into it, and only the achievement list is redrawn: does it
+--            show the change, though the category list, which counts the merges, was not redrawn before it?
 -- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
 -- scenarios say with "redrawn" whether the rows were drawn again. In game an earn completes nothing, so there its
 -- scenarios only say that the counts stay and the window is drawn again; the headless run completes the achievement.
@@ -66,7 +68,8 @@ windowSuite.Scenarios = {
     {Name = "profile-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "profile-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "profile-other", Recorded = "right"},
-    {Name = "profile-summary", Recorded = "right"}
+    {Name = "profile-summary", Recorded = "right"},
+    {Name = "unmerge-list", Recorded = "right", Target = "right"}
 }
 
 -- [[ What the window shows ]] --
@@ -121,6 +124,15 @@ local function RightOrOld()
     local shown = Shown()
     FullRecount()
     return shown == Shown() and "right" or "old"
+end
+
+-- The achievement list alone: its rows and the headers of the merged categories
+local function ListTexts()
+    local texts = {}
+    for _, element in ipairs((Elements(KrowiAF_AchievementsFrame))) do
+        tinsert(texts, tostring(element.HeaderText or element.Id))
+    end
+    return table.concat(texts, "\n")
 end
 
 local function OpenTab(tabName)
@@ -261,6 +273,14 @@ local changes = {
         Undo = function() addon.ClearWatchAchievement(Pick().Achievement) end
     },
     look = {Do = ToggleLook, Undo = ToggleLook},
+    unmerge = {
+        Do = function()
+            Profile().MergeSmallCategories = false
+            addon.Counts.AllChanged()
+            KrowiAF_AchievementsFrame:ForceUpdate()
+        end,
+        Undo = function() end -- the profile goes with the scenario
+    },
     -- the end of the login load: something was earned that no event told the window of
     loaded = {
         Do = function(env)
@@ -275,6 +295,23 @@ local changes = {
 
 local function Redrawn(before, after)
     return before ~= after and "redrawn" or "kept"
+end
+
+-- A category that lists an achievement of one merged into it
+local function WithMerged(categories)
+    for _, category in ipairs(categories or {}) do
+        for _, merged in ipairs(not category.HasFlexibleData and category.MergedCategories or {}) do
+            for _, achievement in ipairs(merged.Achievements or {}) do
+                if addon.Filters.Validate(addon.Tabs[home].Filters, achievement) > 0 then
+                    return category
+                end
+            end
+        end
+        local found = WithMerged(category.Children)
+        if found then
+            return found
+        end
+    end
 end
 
 -- Each: runs change() and returns the line's result, or nil and why it could not run
@@ -307,6 +344,17 @@ local places = {
         end
         return got
     end,
+    list = function(_, change)
+        local category = WithMerged(addon.Tabs[home].Categories)
+        if not category then
+            return nil, "no category of the " .. home .. " tab lists an achievement of one merged into it"
+        end
+        KrowiAF_SelectCategory(category)
+        change()
+        local got = ListTexts()
+        FullRecount()
+        return got == ListTexts() and "right" or "old"
+    end,
     summary = function(_, change)
         local summary = Summary()
         if not summary then
@@ -322,10 +370,11 @@ local places = {
 
 -- Runs call(...) with every delayed refresh at once, so the scenario reads the window after it
 local function WithoutDelays(call, ...)
-    local delay = addon.Util.DelayFunction
+    local delay, wait = addon.Util.DelayFunction, addon.Changes.Wait
     addon.Util.DelayFunction = function(_, _, func, ...) func(...) end
+    addon.Changes.Wait = function(redraw) redraw() end
     local results = {pcall(call, ...)}
-    addon.Util.DelayFunction = delay
+    addon.Util.DelayFunction, addon.Changes.Wait = delay, wait
     if not results[1] then
         error(results[2], 0)
     end
@@ -463,11 +512,6 @@ end
 function gameEnv.Earn(achievement)
     snapshot.Tracked = achievement.IsTracked
     addon.MarkEarnedInWindow(achievement.Id)
-    for _, frame in ipairs({KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame}) do
-        if frame:IsEventRegistered("ACHIEVEMENT_EARNED") then
-            frame:OnEvent("ACHIEVEMENT_EARNED", achievement.Id)
-        end
-    end
 end
 
 function gameEnv.EarnUnseen(achievement)

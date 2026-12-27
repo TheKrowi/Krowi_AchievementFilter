@@ -106,13 +106,12 @@ function KrowiAF_AchievementsFrameMixin:OnLoad()
 	hooksecurefunc("AchievementFrame_ForceUpdate", function()
 		self:ForceUpdate()
 	end)
+
+	addon.Changes.Listen(self)
 end
 
-function KrowiAF_AchievementsFrameMixin:OnEvent(event)
-	if event == "ACHIEVEMENT_EARNED" then
-		addon.Util.DelayFunction("KrowiAF_AchievementsFrame_OnEvent", 1, self.ForceUpdate, self)
-		return
-	end
+function KrowiAF_AchievementsFrameMixin:OnChanged()
+	self:ForceUpdate()
 end
 
 local cachedCategory, cachedElements -- Caching this speeds up the scrolling of achievements when the selected category isn't changed
@@ -136,10 +135,9 @@ end
 
 local updateOnNextShow
 function KrowiAF_AchievementsFrameMixin:OnShow()
-    self:RegisterEvent("ACHIEVEMENT_EARNED")
-	if addon.AchievementEarnedUpdateAchievementsFrameOnNextShow or updateOnNextShow then
+	if addon.Changes.HasMissed(self) or updateOnNextShow then
 		self:ForceUpdate()
-		addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = nil
+		addon.Changes.SetSeen(self)
 	end
 
 	local selectedTab = addon.Gui.SelectedTab
@@ -158,10 +156,6 @@ function KrowiAF_AchievementsFrameMixin:OnShow()
 	if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsCurrentZone then
 		self:ForceUpdate()
 	end
-end
-
-function KrowiAF_AchievementsFrameMixin:OnHide()
-    self:UnregisterEvent("ACHIEVEMENT_EARNED")
 end
 
 local function Validate(achievements, displayAchievements, defaultOrder, ignoreFilters)
@@ -236,6 +230,7 @@ function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 	local updateAchievements = cachedCategory ~= selectedCategory or selectedCategory.HasFlexibleData
 	cachedCategory = selectedCategory
 	if updateAchievements then
+		addon.Counts.Refresh(selectedCategory:GetTopLevel()) -- the count merges the small categories into this one
 		cachedElements = GetListElements(cachedCategory)
 	end
 	UpdateDataProvider(self, cachedElements, retainScrollPosition)

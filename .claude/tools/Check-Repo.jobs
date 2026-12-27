@@ -34,7 +34,7 @@ Krowi_AchievementFilter.lua RegisterEvent:PLAYER_ENTERING_WORLD -               
 Krowi_AchievementFilter.lua RegisterEvent:ACHIEVEMENT_EARNED -                         # an achievement earned
 Features/EventReminders/EventReminders.lua RegisterEvent:PLAYER_ENTERING_WORLD -       # loading screens, while event reminders are on; the reminders' timers only after a login or reload
 Features/EventReminders/EventReminders.lua RegisterEvent:ADDON_LOADED -                # once per addon that loads, until Blizzard_Calendar has; only while event reminders are on
-Gui/*Mixin.lua RegisterEvent:ACHIEVEMENT_EARNED -                                      # an achievement earned; the window frames only refresh while shown
+Gui/*Mixin.lua RegisterEvent:ACHIEVEMENT_EARNED -                                      # an achievement earned; the rows and the popout, only while shown
 Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua RegisterEvent:TRACKED_ACHIEVEMENT_LIST_CHANGED - # tracking or untracking an achievement
 Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua RegisterEvent:CONTENT_TRACKING_UPDATE - # Retail: tracking or untracking an achievement, appearance, mount or decor, only while a row or popout is shown; one about anything else returns without allocating
 Gui/WindowFrames/AchievementsObjectives/AchievementsObjectivesMixin.lua RegisterEvent:CRITERIA_UPDATE - # frequent, but a hidden objectives frame only marks itself for its next show; a shown one redraws, open popouts included (deferred in docs/work/2026-10-18-memory-growth)

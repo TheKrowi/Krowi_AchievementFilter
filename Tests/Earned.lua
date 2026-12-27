@@ -51,6 +51,10 @@ earned.Scenarios = {
     -- a small category that merges no more selected: does the category that opens list it? The merge was read before the
     -- recount that undid it (code review of docs/work/2026-12-26-one-place-that-counts: "not selected")
     {Name = "select-unmerged", Recorded = "selected", Target = "selected"},
+    -- three frames of a test listen, as those of two windows would: two shown, of which the first errors, and one hidden;
+    -- two earns, then the wait ends (docs/work/2026-12-26-change-signal-earn). Until then the first window that showed
+    -- took the one mark, and the second stayed old
+    {Name = "earn-two-windows", Recorded = "first 1, second 1, hidden 0 and missed, again 1", Target = "first 1, second 1, hidden 0 and missed, again 1"},
     -- 862 earned with the window closed, then selected: every Expansions top-level category's counts match a full
     -- recount afterwards. Headlessly the earn really completes 862 (env.SetCompleted), so a place the earn does not mark
     -- shows as a difference; the game cannot complete it, so there the counts only have to stay as they were
@@ -81,7 +85,9 @@ earned.Scenarios = {
     -- (docs/work/2026-12-04-early-login-reads): the choice is saved, and a chat line says it shows once loaded (Krowi's
     -- decisions 2 and 3); the saved choice is put back afterwards. Before the fix both raised ("error")
     {Name = "watch-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
-    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"}
+    {Name = "exclude-during-data-load", Recorded = "saved, line shows once loaded", Target = "saved, line shows once loaded"},
+    -- last: no scenario before it leaves a redraw on its way, for which the next earn, also one of the next suite, would wait
+    {Name = "earn-nothing-waiting", Recorded = "one wait", Target = "one wait"}
 }
 
 -- [[ How the window hears of an earn ]] --
@@ -92,18 +98,15 @@ local function Earn(achievementId)
     addon.MarkEarnedInWindow(achievementId)
 end
 
--- The open window's refresh, a second after the earn
-local function RefreshAfterEarn()
-    KrowiAF_CategoriesFrame:OnAchievementEarned()
-end
-
--- What frames still have to redraw for an earn, to put back with SetPending; SetPending() clears it
-local function GetPending()
-    return {addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow}
-end
-
-local function SetPending(pending)
-    addon.AchievementEarnedUpdateSummaryFrameOnNextShow, addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = unpack(pending or {}, 1, 2)
+-- The same with the open window's refresh at once instead of a second later
+local function EarnAndRefresh(achievementId)
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(redraw) redraw() end
+    local ok, problem = pcall(Earn, achievementId)
+    addon.Changes.Wait = wait
+    if not ok then
+        error(problem, 0)
+    end
 end
 
 -- "raised at <file> line <n>: <message>": an observation in the "<file>:<n>: " form would read as a failing scenario to
@@ -195,7 +198,7 @@ local function OpenTab(tabName)
 end
 
 -- The tab shown on the given category (the earned achievement's top-level one unless told otherwise), with every
--- top-level category counted and no earn pending
+-- top-level category counted
 local function Fresh(achievementId, category)
     local achievement = addon.Data.Achievements[achievementId]
     KrowiAF_SelectCategory(category or TopLevel(achievement.Category))
@@ -278,9 +281,74 @@ end
 
 steps["earn-window-open"] = function()
     local achievement = Fresh(earned.Achievement)
-    Earn(achievement.Id)
-    Count(RefreshAfterEarn)
+    Count(EarnAndRefresh, achievement.Id)
     return RecountLabel("Expansions", EarnSet(achievement), TopLevel(achievement.Category))
+end
+
+-- A listener without a frame: shown while Shown is set, so once the step is over nothing is ever redrawn for it
+local function FakeListener(redraw)
+    local fake = {Shown = true, Drawn = 0}
+    function fake:IsVisible()
+        return self.Shown
+    end
+    function fake:OnChanged()
+        self.Drawn = self.Drawn + 1
+        if redraw then
+            redraw()
+        end
+    end
+    addon.Changes.Listen(fake)
+    return fake
+end
+
+earned.StoppedRedraw = "a redraw that stops"
+
+steps["earn-two-windows"] = function(env)
+    local waiting = {}
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(redraw) tinsert(waiting, redraw) end
+    local function EndWait()
+        for _, redraw in ipairs(waiting) do
+            redraw()
+        end
+        wipe(waiting)
+    end
+    -- the error only headlessly: in game it would reach BugGrabber as one of the addon's own
+    local failing, shown, hidden = FakeListener(not env.InGame and function() error(earned.StoppedRedraw) end), FakeListener(), FakeListener()
+    hidden.Shown = false
+    local ok, result = pcall(function()
+        Earn(earned.Achievement)
+        Earn(earned.Achievement)
+        EndWait()
+        local first = ("first %d, second %d, hidden %d and %s"):format(failing.Drawn, shown.Drawn, hidden.Drawn,
+            addon.Changes.HasMissed(hidden, "Earned") and not addon.Changes.HasMissed(shown) and "missed" or "not told")
+        failing.Drawn = 0
+        Earn(earned.Achievement)
+        EndWait()
+        return ("%s, again %d"):format(first, failing.Drawn)
+    end)
+    addon.Changes.Wait = wait
+    failing.Shown, shown.Shown = false, false
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
+steps["earn-nothing-waiting"] = function()
+    OpenTab("Expansions")
+    local waiting = {}
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(redraw) tinsert(waiting, redraw) end
+    local ok, problem = pcall(Earn, earned.Achievement)
+    addon.Changes.Wait = wait
+    for _, redraw in ipairs(waiting) do
+        redraw()
+    end
+    if not ok then
+        error(problem, 0)
+    end
+    return #waiting == 1 and "one wait" or #waiting .. " waits"
 end
 
 steps["earn-other-tab"] = function(env)
@@ -562,8 +630,7 @@ local function RunScenario(env, observations, scenario, isRetail, ready, reason)
     if not ready then
         status, tail = "SKIP", reason or "setup failed"
     else
-        -- no earn left over from the scenario before, nor a forced show from a select that raised
-        SetPending()
+        -- no forced show left over from a select that raised
         for _, id in next, {earned.Achievement, earned.EventsAchievement} do
             addon.Data.Achievements[id].AlwaysVisible = nil
         end
@@ -589,13 +656,30 @@ local function RunScenario(env, observations, scenario, isRetail, ready, reason)
     }
 end
 
+-- Runs a scenario and then the redraws its earns left waiting, instead of a second later in another scenario or suite,
+-- whose own earn would wait for them
+local function RunAndEndWaits(...)
+    local waiting = {}
+    local wait = addon.Changes.Wait
+    addon.Changes.Wait = function(redraw) tinsert(waiting, redraw) end
+    local ok, result = pcall(RunScenario, ...)
+    addon.Changes.Wait = wait
+    for _, redraw in ipairs(waiting) do
+        redraw()
+    end
+    if not ok then
+        error(result, 0)
+    end
+    return result
+end
+
 function earned.Run(env, observations)
     local results = {}
     local isRetail = env.IsRetail()
     local ready, reason = env.Setup()
     for _, scenario in ipairs(earned.Scenarios) do
         if env.InGame or not scenario.GameOnly then
-            tinsert(results, RunScenario(env, observations, scenario, isRetail, ready, reason))
+            tinsert(results, RunAndEndWaits(env, observations, scenario, isRetail, ready, reason))
         end
     end
     if ready then
@@ -642,7 +726,6 @@ function gameEnv.Setup()
     end
     snapshot = {
         Shown = AchievementFrame:IsShown(),
-        Pending = GetPending(),
         Tracked = {},
         Selected = {}
     }
@@ -687,7 +770,6 @@ function gameEnv.Teardown()
         end
         KrowiAF_CategoriesFrame:Update(true)
     end
-    SetPending(snapshot.Pending)
     for id, tracked in next, snapshot.Tracked do
         addon.Data.Achievements[id].IsTracked = tracked
     end

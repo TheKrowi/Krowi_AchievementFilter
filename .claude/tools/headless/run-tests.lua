@@ -2360,7 +2360,6 @@ suites.window = function(c)
     function headless.Earn(achievement)
         world.Earned[achievement.Id] = true
         addon.OnAchievementEarned(achievement.Id) -- Krowi_AchievementFilter.lua, on the game's event
-        window.Event("ACHIEVEMENT_EARNED", achievement.Id)
     end
     function headless.UndoEarn(achievement) world.Earned[achievement.Id] = nil end
     function headless.Teardown() end
@@ -2614,14 +2613,7 @@ suites.earned = function(c)
         end }),
     } } }
     addon.Tests = { Suites = {}, Ready = {} }
-    -- client-env's addon gives a stub for every missing key, which is truthy; the window's earn flags are nil in the game
-    -- until an earn sets them
-    local addonIndex = getmetatable(addon).__index
-    setmetatable(addon, { __index = function(t, k)
-        if type(k) == "string" and k:match("^AchievementEarnedUpdate") then return nil end
-        return addonIndex(t, k)
-    end })
-    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Filters.lua", "Data/LoadState.lua", "Data/SpecialCategories.lua", "Data/SpecialCategoryAchievements.lua",
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Data/Changes.lua", "Filters.lua", "Data/LoadState.lua", "Data/SpecialCategories.lua", "Data/SpecialCategoryAchievements.lua",
         "Data/AchievementCache.lua", "Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua", "Tests/Earned.lua" }) do
         local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
         setfenv(chunk, env)
@@ -2651,6 +2643,7 @@ suites.earned = function(c)
     for k, v in pairs(env.KrowiAF_CategoriesFrameMixin) do categoriesFrame[k] = v end
     categoriesFrame:SetScript("OnShow", categoriesFrame.OnShow)
     categoriesFrame:SetScript("OnHide", categoriesFrame.OnHide)
+    addon.Changes.Listen(categoriesFrame) -- its OnLoad
     local dataProvider
     categoriesFrame.ScrollBox = {
         SetDataProvider = function(_, provider) dataProvider = provider end,
@@ -2697,7 +2690,17 @@ suites.earned = function(c)
     function headless.SetCompleted(id, done) completed[id] = done end -- a real earn, which the game cannot fake
     function headless.Teardown() end
     local observations = {}
-    return addon.Tests.Earned.Run(headless, observations), "Tests/Earned.lua", observations
+    -- a redraw that stops reaches the error handler (Data/Changes.lua); the scenario's own is expected, any other fails
+    local handled = {}
+    env.CallErrorHandler = function(err)
+        if not tostring(err):find(addon.Tests.Earned.StoppedRedraw, 1, true) then handled[#handled + 1] = tostring(err) end
+        return err
+    end
+    local results = addon.Tests.Earned.Run(headless, observations)
+    for _, err in ipairs(handled) do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = "earned/errorhandler: FAIL " .. err }
+    end
+    return results, "Tests/Earned.lua", observations
 end
 
 -- The Zygor Guides Viewer plugin (Plugins/ZygorGuidesViewer.lua), the plugin API (Api/PluginsApi.lua) and the addon's
@@ -5269,7 +5272,7 @@ suites.loader = function(c)
             addon.Data = {}
             client.loadAddonFile("Data/LoadState.lua")
             client.env.CreateDataProvider = function() return { Insert = function() end } end
-            addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = false
+            addon.Changes = { HasMissed = function() return false end }
             addon.Gui = { SelectedTab = { GetCategories = function() return nil end } }
             client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
             local shown

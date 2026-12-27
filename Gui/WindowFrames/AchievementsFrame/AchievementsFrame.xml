@@ -129,9 +129,7 @@
 		</Layers>
 		<Scripts>
 			<OnLoad method="OnLoad"/>
-			<OnEvent method="OnEvent"/>
 			<OnShow method="OnShow"/>
-			<OnHide method="OnHide"/>
 		</Scripts>
 	</Frame>
 </Ui>
