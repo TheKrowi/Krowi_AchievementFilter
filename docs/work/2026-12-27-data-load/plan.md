@@ -1,7 +1,7 @@
 # Plan: The data load without a long frame
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
-Base for "before": `main` at `36ca2349`, which is also the base of 109.1 if that ships first. Nothing here is merged until that is known.
+Base for "before": `main` at `36ca2349`, which stays the base of a 109.1 without this work. Both parts are merged into `main` on 27 December 2026, before it was known what 109.1 holds.
 
 ## Files that change
 Part 1:
@@ -83,6 +83,12 @@ Once more on the final code (`6a39a3d9`; builds in turns, medians of 2 logins an
 - **Matrix on `6a39a3d9`, all 13 steps:** Retail 5288 passed, 0 failed. Mists 5036 passed, 1 failed in the first run and 5037 passed, 0 failed in a second whole run, which had the recording escape test named below in place of the committed one. The failure was `escape/achievements` in `PetBattleLinks-alone`: one press left the window open and did not reach the game menu, so something else took it. The cause is not known. It did not come back in the second run nor in 36 more runs of the suite, 18 on `main` and 18 on this build, with a throwaway test that recorded what took the press. A press is one call without a frame between, so the load cannot run inside it.
 
 decided: `events, special, tooltip, tracking, window, memory, options, popups, earned, features, filters, help, merged, timeline` in game for the lines no suite runs, because those are the login load itself, which every start of these runs goes through, and the timing builds showed its data equal
+
+## Parts 3 and 4: not built
+Decided 27 December 2026, on the measurements above.
+- **Part 3, a budget that follows the frames,** can only shorten the wait, and the load is ready 0.05 to 0.3 s later than it was in 2 s or less after a reload. After a login on Retail nearly all of the 11 s is the game itself loading. A larger budget would make frames longer again, which is what parts 1 and 2 took away, and it would add a rule to tune per PC.
+- **Part 4, the criteria read once** ([#569](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/569)), saves about 2 ms on Retail, spread over the walk, which already keeps to its budget. The player would see nothing. The issue stays open with that measurement.
+- The 35 ms left on Mists is one call of the game for saved Pop Outs; neither part would change it.
 
 ## Follow-ups
 - The one press of Escape on Mists that something unknown took: `docs/backlog.md`.

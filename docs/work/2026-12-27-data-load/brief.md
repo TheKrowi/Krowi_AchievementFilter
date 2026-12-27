@@ -1,6 +1,6 @@
 # Brief: The data load without a long frame
 Asked by Krowi (maintainer). Source: step 9 of docs/work/2026-12-25-facts-progress-results.
-Status: signed (agent, 2026-12-27). Parts 1 and 2 are to be built (Krowi, 26 December 2026: optimizing the data load "is something that we are going to do anyways"); they stay unmerged until it is known whether 109.1 ships first.
+Status: done, signed (agent, 2026-12-27). Parts 1 and 2 are to be built (Krowi, 26 December 2026: optimizing the data load "is something that we are going to do anyways"). Parts 3 and 4 are not built: [plan.md](plan.md) says why.
 
 ## What you want and why
 After every login and `/reload` the addon builds its data in small pieces, half a frame at a time. A few pieces are not small. On Retail everything after the walk over the achievements runs in one frame, about 100 ms after most reloads, twelve times what a frame may take. On Mists the longest piece is the start of the features, 34 ms. The player can see such a frame as a hitch.

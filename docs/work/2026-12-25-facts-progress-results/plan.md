@@ -100,7 +100,7 @@ Each step is one pull request. The step's suites are named as "Runs", the suites
 **Step 8. The highlighted row per window.** Only with a second window. Blizzard's intrusive selection writes `selected` on the achievement, so two windows would share the highlight.
 - *Gain:* none before there is a second window. *Risk:* visible: row height, scrolling and selecting are tied to it; needs a look in the game first. *Proof:* to be written then.
 
-**Step 9. The data load.** Its brief: [2026-12-27-data-load](../2026-12-27-data-load/brief.md), written after step 5 with the measurements of 27 December 2026. Nothing is built until Krowi says so; step 6 does not wait for it.
+**Step 9. The data load.** Its brief: [2026-12-27-data-load](../2026-12-27-data-load/brief.md), written after step 5 with the measurements of 27 December 2026. Parts 1 and 2 are built (27 December 2026), 3 and 4 are not: its [plan](../2026-12-27-data-load/plan.md) says why.
 
 It includes [#569](https://github.com/TheKrowi/Krowi_AchievementFilter/issues/569): `Data/AchievementCache.lua` reads the criteria of each achievement that is not earned twice. Measured on Retail with 108.2, the second read costs about 2 ms, once per login, for 1,308 achievements. Small, so it goes in with the walk and not on its own.
 
