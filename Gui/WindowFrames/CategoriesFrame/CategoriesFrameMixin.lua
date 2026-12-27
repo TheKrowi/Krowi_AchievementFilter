@@ -1,6 +1,6 @@
 local _, addon = ...
 
-KrowiAF_CategoriesFrameMixin = {ChangeKinds = {"Earned", "Filters"}} -- Data/Changes.lua
+KrowiAF_CategoriesFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded"}} -- Data/Changes.lua
 
 local function CreateScrollView(self)
 	self.ScrollView = CreateScrollBoxListLinearView()
@@ -45,8 +45,19 @@ function KrowiAF_CategoriesFrameMixin:OnLoad()
 	addon.Changes.Listen(self)
 end
 
+-- After the data loaded, or was loaded again, the tab starts over at its first category
+local function StartOver()
+	local selectedTab = addon.Gui.SelectedTab
+	selectedTab.SelectedCategory = nil
+	selectedTab:ShowSubFrames() -- shows this frame again, which updates it
+end
+
 function KrowiAF_CategoriesFrameMixin:OnChanged()
-    self:Update()
+	if addon.Changes.HasMissed(self, "Loaded") and addon.Gui.SelectedTab then
+		StartOver()
+		return
+	end
+	self:Update()
 end
 
 local function RestoreScrollPosition(frame)

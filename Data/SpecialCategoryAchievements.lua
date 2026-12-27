@@ -1,10 +1,10 @@
 local _, addon = ...
 
--- Watch, unwatch, exclude and include in the login load's first seconds, before the special categories exist
--- (docs/work/2026-12-04-early-login-reads): the choice is saved first, the end of the load builds the Watch List and
+-- Watch, unwatch, exclude and include in the login load's first seconds, until the cache is built and the special
+-- categories are filled (docs/work/2026-12-04-early-login-reads; update is false for the filling itself): the choice is saved first, the end of the load builds the Watch List and
 -- Excluded from what is saved, and a chat line tells the player so (Krowi's decisions 2 and 3). True when it said so
-local function SavedForLater(listName)
-    if addon.LoadState.AreSpecialCategoriesLoaded() then
+local function SavedForLater(listName, update)
+    if addon.LoadState.AreSpecialCategoriesLoaded() and (update == false or addon.LoadState.IsCacheBuilt()) then
         return false
     end
     addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
@@ -156,7 +156,7 @@ end
 
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
-    if SavedForLater(addon.L["Watch List"]) then
+    if SavedForLater(addon.L["Watch List"], update) then
         return
     end
     local numWatchListCategories = achievement.WatchListCategories and #achievement.WatchListCategories or 0
@@ -170,7 +170,7 @@ function addon.ClearWatchAchievement(achievement, update)
     end
     achievement.WatchListCategories = nil
     if update ~= false then
-        addon.Gui:RefreshView()
+        addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
     end
     for i = 1, #addon.SpecialCategories.WatchList do
         if IsEmptied(addon.SpecialCategories.WatchList[i]) then
@@ -181,7 +181,7 @@ end
 
 function addon.WatchAchievement(achievement, update)
     achievement:Watch()
-    if SavedForLater(addon.L["Watch List"]) then
+    if SavedForLater(addon.L["Watch List"], update) then
         return
     end
     for i = 1, #addon.SpecialCategories.WatchList do
@@ -190,14 +190,17 @@ function addon.WatchAchievement(achievement, update)
             watchListCategory:AddWatchedAchievement(achievement)
         end
 	end
-    if update ~= false and KrowiAF_AchievementsFrame then -- none before the window opens; a chat link's menu watches too
-        local scrollPercentage = KrowiAF_AchievementsFrame.ScrollBox:GetScrollPercentage()
-        addon.Gui:RefreshView()
-        KrowiAF_AchievementsFrame.ScrollBox:SetScrollPercentage(scrollPercentage)
+    if update ~= false then
+        local scrollBox = KrowiAF_AchievementsFrame and KrowiAF_AchievementsFrame.ScrollBox -- none before the window opens; a chat link's menu watches too
+        local scrollPercentage = scrollBox and scrollBox:GetScrollPercentage()
+        addon.Changes.Fire("Lists") -- the lists above are marked; a watch counts nowhere else
+        if scrollBox then
+            scrollBox:SetScrollPercentage(scrollPercentage)
+        end
     end
 end
 
-function addon.AddToTrackingAchievementsCategories(achievement, update)
+function addon.AddToTrackingAchievementsCategories(achievement)
     local category = achievement.Category -- before the first root's AddAchievement can claim it, see AddTrackingAchievementsCategoriesTree
     for i = 1, #addon.SpecialCategories.TrackingAchievements do
         if addon.Settings.GetEntry("categories.shownOnTab", "TrackingAchievements", i) then
@@ -206,13 +209,9 @@ function addon.AddToTrackingAchievementsCategories(achievement, update)
             trackingAchievementsCategory:MarkCountsDirty()
         end
     end
-    if update ~= false then
-        KrowiAF_CategoriesFrame:Update(true)
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
 end
 
-function addon.AddToUncategorizedAchievementsCategories(achievement, update)
+function addon.AddToUncategorizedAchievementsCategories(achievement)
     for i = 1, #addon.SpecialCategories.Uncategorized do
         if addon.Settings.GetEntry("categories.shownOnTab", "Uncategorized", i) then
             local category = addon.SpecialCategories.Uncategorized[i]
@@ -220,15 +219,11 @@ function addon.AddToUncategorizedAchievementsCategories(achievement, update)
             category:MarkCountsDirty()
         end
     end
-    if update ~= false then
-        KrowiAF_CategoriesFrame:Update(true)
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
 end
 
 function addon.IncludeAchievement(achievement, update)
     achievement:Include()
-    if SavedForLater(addon.L["Excluded"]) then
+    if SavedForLater(addon.L["Excluded"], update) then
         return
     end
     local numExcludedCategories = achievement.ExcludedCategories and #achievement.ExcludedCategories or 0
@@ -242,7 +237,8 @@ function addon.IncludeAchievement(achievement, update)
     end
     achievement.ExcludedCategories = nil
     if update ~= false then
-        addon.Gui:RefreshView()
+        addon.MarkAchievementChanged(achievement)
+        addon.Changes.Fire("Lists")
     end
     for i = 1, #addon.SpecialCategories.Excluded do
         if IsEmptied(addon.SpecialCategories.Excluded[i]) then
@@ -254,7 +250,7 @@ end
 
 function addon.ExcludeAchievement(achievement, update)
     achievement:Exclude()
-    if SavedForLater(addon.L["Excluded"]) then
+    if SavedForLater(addon.L["Excluded"], update) then
         return
     end
     if addon.Settings.Get("categories.excluded.show") then
@@ -266,6 +262,7 @@ function addon.ExcludeAchievement(achievement, update)
         end
     end
     if update ~= false then
-        addon.Gui:RefreshView()
+        addon.MarkAchievementChanged(achievement)
+        addon.Changes.Fire("Lists")
     end
 end

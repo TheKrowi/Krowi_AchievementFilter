@@ -9,6 +9,11 @@ All notable changes to this project will be documented in this file.
 - With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
 - The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
 - The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
+- The Watch List, Excluded and Tracking Achievements categories now follow their Show Sub Categories option at once, also before the achievement window was opened
+- The Excluded category no longer lists its achievements twice after switching settings profiles
+- Watching or excluding an achievement while the addon is still loading no longer lists it twice
+- With Character Specific on for the Watch List, achievements another character watches no longer show the star
+- The Summary's total now follows at once when an achievement is excluded from the Summary itself
 
 ## 109.0 - 2026-12-26
 ### Added

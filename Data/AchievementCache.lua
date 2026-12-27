@@ -261,16 +261,13 @@ function addon.ResetCache()
     coFinished = nil
 end
 
--- What the achievement window redraws after an earn; Tests/Earned.lua calls it to simulate an earn without saving anything.
--- Only the categories the earn can change are recounted: recounting a whole tab in one script ran past the game's time
--- limit in combat (docs/work/2026-10-25-toast-script-too-long)
-function addon.MarkEarnedInWindow(achievementId)
-    local achievement = addon.Data.Achievements[achievementId]
+-- Whether this achievement counts changed (earned, excluded): only the categories that list it are counted again. Current
+-- Zone, Selected Zone and Search Results hold lists that do not link back to their achievements, so every tab's are
+function addon.MarkAchievementChanged(achievement)
     if achievement then
-        achievement.IsTracked = nil
-        achievement:MarkCountsDirty() -- the counts ignore collapse series (addon.GetAchievementNumbers), so the next one in a series needs nothing
+        achievement:MarkCountsDirty()
     end
-    for _, tab in next, addon.Tabs do -- Current Zone, Selected Zone and Search Results hold lists that do not link back to their achievements
+    for _, tab in next, addon.Tabs do
         if tab.Categories then
             for _, category in next, tab.Categories do
                 if category.HasFlexibleData then
@@ -279,6 +276,17 @@ function addon.MarkEarnedInWindow(achievementId)
             end
         end
     end
+end
+
+-- What the achievement window redraws after an earn; Tests/Earned.lua calls it to simulate an earn without saving anything.
+-- Only the categories the earn can change are recounted: recounting a whole tab in one script ran past the game's time
+-- limit in combat (docs/work/2026-10-25-toast-script-too-long)
+function addon.MarkEarnedInWindow(achievementId)
+    local achievement = addon.Data.Achievements[achievementId]
+    if achievement then
+        achievement.IsTracked = nil
+    end
+    addon.MarkAchievementChanged(achievement) -- the counts ignore collapse series (addon.GetAchievementNumbers), so the next one in a series needs nothing
     addon.Changes.Fire("Earned")
 end
 

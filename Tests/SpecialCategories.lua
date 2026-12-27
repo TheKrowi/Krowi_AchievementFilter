@@ -603,7 +603,7 @@ end
 -- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
 -- lines are not counted) | special (the special categories made and their moment triggered) | loaded (the whole end of
 -- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | drop:<fake> (off the list again) | add:<fake> (on
--- the list) | taboff, tabon (the first tab's Watch List switched off or on) | sub:on|off | show:on|off
+-- the list) | taboff, tabon (the first tab's Watch List switched off or on) | all (Include all) | own (Character Specific on) | sub:on|off | show:on|off
 -- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
 -- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
 -- Before: settings set directly first. Window: false for the options opened with the achievement window never opened
@@ -623,6 +623,34 @@ special.LoadScenarios = {
     {Kind = "Excluded", Name = "gap-excluded-hidden", Steps = {"save:A", "show:off"},
         Recorded = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
         Target = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    -- a watch, an exclusion and Include all between the special categories and the end of the cache build
+    {Kind = "WatchList", Name = "before-cache-watch", Steps = {"special", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "before-cache-exclude", Steps = {"special", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "before-cache-include-all", Steps = {"save:A", "special", "all"},
+        Recorded = "kept=yes lines=1 try again / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=1 try again / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    -- an account-wide watch once the list is this character's own: off the list, and its row without the star
+    {Kind = "WatchList", Name = "character-specific", Steps = {"save:A", "loaded", "own"},
+        Recorded = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=off",
+        Target = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=off"},
+    -- the options changed once the load is done, with the achievement window never opened since the login
+    {Kind = "WatchList", Name = "never-opened-watch-sub", Window = false, Steps = {"save:A", "loaded", "sub:on"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "never-opened-excluded-hidden", Window = false, Steps = {"save:A", "loaded", "show:off"},
+        Recorded = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    {Kind = "WatchList", Name = "never-opened-profile-switch", Window = false, Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "loaded", "profile"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    -- another profile that shows Excluded too, with the window opened before
+    {Kind = "Excluded", Name = "excluded-profile-switch", Profile = {["categories.excluded.show"] = true}, Steps = {"save:A", "loaded", "profile"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
     -- the load itself, no window and no frames (docs/work/2026-12-26-login-lists-stop): Show Excluded Category off, and an
     -- achievement without a category while Show Sub Categories is on
     {Kind = "Excluded", Name = "load-excluded-hidden", Window = false, Before = {["categories.excluded.show"] = false}, Steps = {"save:A"},
@@ -763,6 +791,15 @@ function special.RunLoadScenario(scenario, hooks)
                 settings.SetEntry("categories.shownOnTab", kindName, 1, verb == "tabon")
             elseif verb == "pick" then
                 picks[kindName](fakes[argument])
+            elseif verb == "all" then
+                counting = true
+                addon.InjectOptions:GetTable("Layout.args.AdjustableCategories.args.Excluded.args.IncludeAll").func()
+                counting = false
+            elseif verb == "own" then
+                asked = {"categories.watchList.characterSpecific", true}
+                counting = true
+                addon.InjectOptions:GetTable("Layout.args.AdjustableCategories.args.WatchList.args.CharacterSpecific").set(nil, true)
+                counting = false
             elseif verb == "sub" then
                 asked = {kinds[kindName].SubCategoriesKey, argument == "on"}
                 counting = true

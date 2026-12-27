@@ -15,6 +15,7 @@ local windowSuite = addon.Tests.Window
 --   other    the window is open, then switched to the Events tab: does that tab's category list show the change?
 --   summary  the window is open, then the Summary is selected: do its total bar and its latest achievements
 --            show the change?
+--   zone     the window is open, with the achievement on the tab's Selected Zone too: does the category list show the change?
 --   list     the window is open on a category with others merged into it, and only the achievement list is redrawn: does it
 --            show the change, though the category list, which counts the merges, was not redrawn before it?
 -- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
@@ -27,7 +28,8 @@ local windowSuite = addon.Tests.Window
 local home, other = "Expansions", "Events"
 
 -- Each: Recorded, and Target where it is not what the code does today. HeadlessOnly: the game cannot earn an achievement for
--- a test, so what the end of the load missed exists only in the headless run. NeedsDifference: skipped where the change
+-- a test, so what the end of the load missed exists only in the headless run; and no list of the player's own is
+-- emptied or loaded again for one. NeedsDifference: skipped where the change
 -- leaves the Events tab as it was, since whether that tab shows Current Zone, and with what, depends on the options and
 -- on where the character stands
 windowSuite.Scenarios = {
@@ -53,23 +55,42 @@ windowSuite.Scenarios = {
     {Name = "filter-earned-by-other", Recorded = "right"},
     {Name = "filter-earned-by-summary", Recorded = "right"},
     {Name = "exclude-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "exclude-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "exclude-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "exclude-other", Recorded = "right"},
     {Name = "exclude-summary", Recorded = "right"},
     {Name = "watch-shown", Recorded = "right, categories redrawn, list redrawn"},
-    {Name = "watch-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "watch-other", Recorded = "right"},
     {Name = "watch-summary", Recorded = "right"},
     {Name = "look-shown", Recorded = "right, categories kept, list redrawn"},
     {Name = "look-closed", Recorded = "right, list redrawn, nothing counted while closed"},
-    {Name = "loaded-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "loaded-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
     {Name = "profile-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "profile-closed", Recorded = "right, list redrawn, nothing counted while closed"},
     {Name = "profile-other", Recorded = "right"},
     {Name = "profile-summary", Recorded = "right"},
-    {Name = "unmerge-list", Recorded = "right", Target = "right"}
+    {Name = "unmerge-list", Recorded = "right", Target = "right"},
+    -- the achievement also on Selected Zone, a list the achievement does not know of
+    {Name = "exclude-zone", Recorded = "right", HeadlessOnly = true},
+    {Name = "earn-zone", Recorded = "right", HeadlessOnly = true},
+    -- the layout options that make a list again, with the window open beside the options
+    {Name = "watch-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "watch-tree-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "watch-tree-other", Recorded = "right"},
+    {Name = "excluded-tree-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "excluded-hide-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "excluded-hide-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "excluded-hide-other", Recorded = "right"},
+    -- the tab starts over at its Summary, which hides the list
+    {Name = "watch-reload-shown", Recorded = "right, categories redrawn, list kept", HeadlessOnly = true},
+    {Name = "watch-reload-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "clear-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
+    {Name = "clear-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "include-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
+    {Name = "include-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
+    {Name = "include-all-other", Recorded = "right", HeadlessOnly = true}
 }
 
 -- [[ What the window shows ]] --
@@ -240,6 +261,31 @@ local function ToggleLook()
     addon.Settings.Set("achievements.showWarbandIcon", not addon.Settings.Get("achievements.showWarbandIcon"))
 end
 
+-- A layout option of a special category that makes its list again (Options/Layout.lua), with the picked achievement on the
+-- list; row is the name the option is registered under, key the setting of a checkbox, which Do and Undo each switch
+local function ListOption(category, row, key)
+    local isWatchList = category == "WatchList"
+    local add, remove = isWatchList and "WatchAchievement" or "ExcludeAchievement", isWatchList and "ClearWatchAchievement" or "IncludeAchievement"
+    local function Click()
+        local option = addon.InjectOptions:GetTable(("Layout.args.AdjustableCategories.args.%s.args.%s"):format(category, row))
+        if key then
+            option.set(nil, not addon.Settings.Get(key))
+        else
+            option.func()
+        end
+    end
+    return {
+        Prepare = function() addon[add](Pick().Achievement, false) end,
+        Do = Click,
+        Undo = function()
+            if key then
+                Click()
+            end
+            addon[remove](Pick().Achievement, false)
+        end
+    }
+end
+
 -- Do(env) makes the change as the player or the game does, Undo(env) puts it back; Prepare() runs before the window is drawn
 local changes = {
     earn = {
@@ -281,6 +327,12 @@ local changes = {
         end,
         Undo = function() end -- the profile goes with the scenario
     },
+    ["watch-tree"] = ListOption("WatchList", "ShowWatchedSubCategories", "categories.watchList.showSubCategories"),
+    ["excluded-tree"] = ListOption("Excluded", "ShowExcludedSubCategories", "categories.excluded.showSubCategories"),
+    ["excluded-hide"] = ListOption("Excluded", "Show", "categories.excluded.show"),
+    ["watch-reload"] = ListOption("WatchList", "CopyAccountWideToCharacter"),
+    ["clear-all"] = ListOption("WatchList", "ClearAll"),
+    ["include-all"] = ListOption("Excluded", "IncludeAll"),
     -- the end of the login load: something was earned that no event told the window of
     loaded = {
         Do = function(env)
@@ -354,6 +406,12 @@ local places = {
         local got = ListTexts()
         FullRecount()
         return got == ListTexts() and "right" or "old"
+    end,
+    zone = function(_, change)
+        KrowiAF_WorldMapButtonMixin.OnClick({Achievements = {Pick().Achievement}, Text = "Zone"})
+        KrowiAF_SelectCategory(Pick().Category)
+        change()
+        return RightOrOld()
     end,
     summary = function(_, change)
         local summary = Summary()
@@ -544,7 +602,7 @@ end
 
 local function EveryTabToCount()
     gameEnv.Close()
-    addon.Data.RecountAfterLoad()
+    addon.Counts.AllChanged()
 end
 
 -- Each: Before() untimed, Act() timed; the changes' own Undo puts them back

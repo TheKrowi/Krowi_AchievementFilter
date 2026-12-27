@@ -52,12 +52,16 @@ function specialCategories.LoadWatchedAchievements()
     for achievementId, watch in next, watched do
         local achievement = data.Achievements[achievementId]
         if achievement then
+            local isListed
             if characterSpecific then
-                if playerId and watch[playerId] then
-                    addon.WatchAchievement(achievement, false)
-                end
-            elseif watch.AccountWide then
+                isListed = playerId and watch[playerId]
+            else
+                isListed = watch.AccountWide
+            end
+            if isListed then
                 addon.WatchAchievement(achievement, false)
+            else
+                achievement.IsWatched = nil -- watched for another owner: no star on its row
             end
         else -- This is to clean up achievements that are no longer in the dataset
             savedAchievements.DropWatched(achievementId)
@@ -66,21 +70,13 @@ function specialCategories.LoadWatchedAchievements()
 end
 
 function specialCategories.ReloadWatchedAchievements()
-    if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+    if not addon.LoadState.IsCacheBuilt() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end
     addon.ResetWatchListCategories()
-    if addon.Gui.SelectedTab ~= nil then -- If nil, not yet loaded
-        KrowiAF_CategoriesFrame:Update(true)
-        KrowiAF_AchievementsFrame:ForceUpdate()
-    end
-
     specialCategories.LoadWatchedAchievements()
-
-    if AchievementFrame and AchievementFrame:IsShown() then
-        addon.Gui:RefreshViewAfterPlayerLogin()
-    end
+    addon.Changes.Fire("Loaded")
 end
 
 -- Every watch off: each watched achievement the data has
@@ -135,9 +131,8 @@ local function AddLateTimeLimitedAchievements()
     for _, category in next, specialCategories.TimeLimited do
         category:MarkCountsDirty()
     end
-    if AchievementFrame then -- the window's frames exist; a hidden window updates on its next show
-        addon.Gui:RefreshView()
-    end
+    addon.Counts.AllChanged() -- the holidays' achievements read otherwise in every category now
+    addon.Changes.Fire("Lists")
 end
 
 -- Filled once, at the end of the login load, with the achievements obtainable now

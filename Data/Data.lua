@@ -30,9 +30,11 @@ data.Events[KrowiAF.Enum.EventType.Widget] = {}
 data.Events[KrowiAF.Enum.EventType.World] = {}
 
 -- A window opened while the load ran counted its categories before the load was done (the excluded achievements, the
--- cache), and a count is kept until something changed; so every tab recounts at its next draw
+-- cache), and a count is kept until something changed; so every tab recounts at its next draw, and an open window starts
+-- over
 function data.RecountAfterLoad()
     addon.Counts.AllChanged()
+    addon.Changes.Fire("Loaded")
 end
 
 -- The end of the login load, a task group of its own that runs after every data group (docs/work/2026-12-04-early-login-
@@ -54,9 +56,6 @@ local function FinishCacheBuild(start)
     addon.LoadState.TriggerOnCacheBuilt() -- every achievement object exists and the special categories are filled
 
     data.RecountAfterLoad()
-    if AchievementFrame and AchievementFrame:IsShown() then
-        addon.Gui:RefreshViewAfterPlayerLogin()
-    end
 
     addon.Diagnostics.Trace("On Player Login: Finished loading data in " .. floor(debugprofilestop() - start + 0.5) .. " ms")
 end

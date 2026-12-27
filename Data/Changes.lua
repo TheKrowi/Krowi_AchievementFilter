@@ -4,7 +4,8 @@ local _, addon = ...
 -- fires its kind and knows no frame; a frame listens once, is redrawn a moment later while it is shown, and asks at its
 -- next show whether it missed something. It says only that something changed: what is counted again is up to
 -- Data/Counts.lua, and firing counts nothing, so it is safe in the game's event in combat.
--- Kinds: "Earned", an achievement earned; "Filters", a filter or the filter profile; "Order", what the rows are sorted by.
+-- Kinds: "Earned", an achievement earned; "Filters", a filter or the filter profile; "Order", what the rows are sorted by;
+-- "Lists", one of the player's lists, such as the Watch List; "Loaded", the data was loaded, or a list loaded again.
 addon.Changes = {}
 local changes = addon.Changes
 

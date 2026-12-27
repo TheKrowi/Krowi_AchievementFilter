@@ -241,4 +241,10 @@ function header:HookSetPointsText()
         end
         processHook = true
     end)
+
+    if not addon.LoadState.IsCacheBuilt() then -- opened during the login load, which is still adding up the character's points
+        addon.LoadState.ContinueOnCacheBuilt(function()
+            AchievementFrame.Header.Points:SetText(BreakUpLargeNumbers(GetTotalAchievementPoints()))
+        end)
+    end
 end
