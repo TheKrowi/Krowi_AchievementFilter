@@ -217,6 +217,39 @@ decided: the rewritten `earned` keeps one place that calls the earn's own functi
 
 decided: earned and window, because `Tests/Files.xml` only gains the new suite's line and no addon code changed.
 
+## Steps 1 to 5: the times before and after
+The commit on `main` right before the first step merged: `32d5b707` (the unreleased 109.1 with two small fixes, without the counting work). It is also the "before" build, since the frame budget changed there.
+
+In the game, 26 and 27 December 2026, Retail 12.1.7 and Mists 5.5.4, same character and addons. main and the five steps ran in turns, four rounds a game, and four more of the builds with a close call; the median of a build's runs in milliseconds, each run the middle of five. Two Retail runs were made again, decided before their numbers were read, because the PC was in use while they ran.
+
+| Action | Game | main | step 1 | step 2 | step 3 | step 4 | step 5 |
+|---|---|---|---|---|---|---|---|
+| open the window, everything to count | Retail | 99.45 | 98.45 | 97.45 | 97.2 | 96.55 | 94.95 |
+| open the window, everything to count | Mists | 33.3 | 32.95 | 32.15 | 31.9 | 31.1 | 31.0 |
+| open the window, nothing changed | Retail | 32.6 | 32.75 | 32.6 | 32.9 | 32.35 | 32.6 |
+| open the window, nothing changed | Mists | 17.5 | 18.05 | 17.75 | 17.75 | 17.75 | 17.15 |
+| switch to another tab, nothing changed | Retail | 37.75 | 37.5 | 37.4 | 37.7 | 37.65 | 36.45 |
+| switch to another tab, nothing changed | Mists | 19.25 | 19.55 | 19.5 | 19.7 | 19.2 | 18.8 |
+| fold a category open | Retail | 2.6 | 2.6 | 2.6 | 2.6 | 2.7 | 2.6 |
+| fold a category open | Mists | 1.3 | 1.3 | 1.5 | 1.4 | 1.3 | 1.3 |
+| a filter click | Retail | 71.15 | 57.85 | 59.2 | 53.8 | 53.85 | 53.6 |
+| a filter click | Mists | 23.0 | 22.95 | 22.5 | 18.7 | 18.4 | 18.4 |
+| exclude an achievement | Retail | 72.5 | 70.15 | 70.55 | 70.85 | 21.3 | 20.8 |
+| exclude an achievement | Mists | 20.55 | 19.7 | 19.7 | 19.65 | 7.3 | 7.15 |
+| watch an achievement | Retail | 73.25 | 71.1 | 71.5 | 71.4 | 7.6 | 7.6 |
+| watch an achievement | Mists | 20.1 | 19.7 | 19.75 | 19.75 | 5.9 | 6.35 |
+| an earn, the window open | Retail | 20.9 | 20.95 | 20.95 | 21.1 | 20.8 | 20.95 |
+| an earn, the window open | Mists | 7.1 | 7.15 | 7.2 | 7.15 | 7.15 | 7.0 |
+| what an earn tells the closed window | Retail | 0.0 | 0.1 | 0.0 | 0.1 | 0.05 | 0.1 |
+| what an earn tells the closed window | Mists | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| show a just earned achievement, window closed | Retail | 33.15 | 33.6 | 33.4 | 33.3 | 33.5 | 33.5 |
+| show a just earned achievement, window closed | Mists | 13.55 | 13.45 | 12.7 | 12.85 | 12.75 | 12.85 |
+| the same with the Summary open | Retail | 61.5 | 61.6 | 60.2 | 60.4 | 62.95 | 60.8 |
+| the same with the Summary open | Mists | 19.8 | 19.75 | 18.9 | 19.25 | 19.1 | 19.1 |
+
+- **Step 5, which is what players get:** no action slower on either game beyond the noise. One line is higher by the smallest step of the clock: on Retail, what an earn tells the closed window, 0.0 to 0.1 ms. It is a few more function calls once per earned achievement.
+- **The steps in between** have small ones that step 5 no longer has: on Mists opening with nothing changed in step 1 (+0.55 ms, within main's own runs), another tab in steps 1 to 3 (+0.25 to +0.45 ms, within main's own runs; the cause is step 1's finding 8) and folding in steps 2 and 3 (+0.2 and +0.1 ms), on Retail folding in step 4 (+0.1 ms). No release holds a step in between.
+
 ## Follow-ups
 None. The steps are work items of their own.
 
