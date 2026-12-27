@@ -1,6 +1,6 @@
 # Brief: The looks on the change signal
 Asked by Krowi (maintainer). Source: step 5 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 A setting of how an achievement row looks still redraws the window's frames by name, from the options and from two features, and the Summary and the achievement list each keep a mark of their own to draw again later. Those are the last ways around the signal.
@@ -38,7 +38,7 @@ Differences a player could notice:
 - After a change of the merge threshold the achievement list follows after the 0.05 s of a filter; it stayed old, also after closing and opening the window. So does it after the placeholders filter of the advanced options, and an open Summary follows both.
 
 ## Rollout
-One pull request into `main`, after the one of step 4 and its in-game runs on Retail and Mists. Not part of 108.2; the release stays Krowi's.
+One pull request into `main`, after the one of step 4 and its in-game runs on Retail and Mists. Not part of 108.2 or 109.0; it ships with 109.1, and the release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
