@@ -1,6 +1,6 @@
 # Brief: The filters on the change signal
 Asked by Krowi (maintainer). Source: step 3 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 A click in the filter menu writes the filter in one place, marks the counts there, and then each caller redraws the three frames itself, whether the window is open or not. A caller that forgets it leaves the window old, and a second window would not follow.
@@ -31,7 +31,7 @@ Brief check: 2026-12-26, Sonnet, 39 cases, 3 conflicts, 11 gaps: answered in Don
 Differences a player could notice: Reverse Sort answers faster.
 
 ## Rollout
-1. One pull request into `main`, after the one of step 2 and its in-game runs on Retail and Mists. Not part of 108.2; the release stays Krowi's.
+1. One pull request into `main`, after the one of step 2 and its in-game runs on Retail and Mists. Not part of 108.2 or 109.0; it ships with 109.1, and the release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
