@@ -5024,6 +5024,10 @@ local loaderScenarios = {
     {Name = "load-held", Recorded = "frames - | - | a1,a2 | o | a3,p,a4", Target = "frames - | - | a1,a2 | o | a3,p,a4"},
     -- held in a frame that is long by itself, as right after a login: the load goes on in it
     {Name = "load-held-in-long-frames", Recorded = "frames a1,a2 | o | a3,p,a4", Target = "frames a1,a2 | o | a3,p,a4"},
+    -- held in frames of 20 ms, slower than the target but not long: the load waits
+    {Name = "load-held-in-slower-frames", Recorded = "frames - | - | a1,a2 | o | a3,p,a4", Target = "frames - | - | a1,a2 | o | a3,p,a4"},
+    -- a task whose question for a frame of its own raises: reported, and the load goes on, the task included
+    {Name = "own-frame-question-raises", Recorded = "frames a1,o,a2 handler=1", Target = "frames a1,o,a2 handler=1"},
     -- a run started at the end of other work of the same frame, 8 of the 8.3 ms spent: what still fits is one task
     {Name = "run-in-rest-of-frame", Recorded = "frames a1 | a2,o,a3", Target = "frames a1 | a2,o,a3"},
     -- a task that can pause (12 steps of 1 ms), after another in the same frame; then one that raises after a pause
@@ -5031,8 +5035,11 @@ local loaderScenarios = {
     {Name = "pausing-task-that-raises", Recorded = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,p1,p2,a1 handler=1 recorded=TaskFailed@Test P", Target = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,p1,p2,a1 handler=1 recorded=TaskFailed@Test P"},
     -- the same with an error handler that raises itself
     {Name = "pausing-task-handler-raises", Recorded = "frames p1,a1", Target = "frames p1,a1"},
-    -- whether the features' start gets a frame of its own: without saved Pop Outs, with one, with one but not kept
-    {Name = "pop-outs-own-frame", Recorded = "none=no saved=yes not kept=no", Target = "none=no saved=yes not kept=no"},
+    -- whether the features' start gets a frame of its own: without saved Pop Outs, with one, with one but not kept, with
+    -- one while Pop Out is off
+    {Name = "pop-outs-own-frame", Recorded = "none=no saved=yes not kept=no off=no", Target = "none=no saved=yes not kept=no off=no"},
+    -- the view reset in a window whose tab button was made before the tab had its categories: the category it goes to
+    {Name = "reset-view-after-early-window", Recorded = "first", Target = "first"},
     -- the task that starts the walk hands it when the load's work in this frame began
     {Name = "walk-gets-slice-start", Recorded = "given", Target = "given"},
     -- a tree, then a plugin's, that names a tab nobody registered: the other tabs keep their categories
@@ -5051,6 +5058,8 @@ local loaderScenarios = {
     {Name = "walk-in-rest-of-frame", Recorded = "ids=4 then 4 then 13 sorts=1 then 2", Target = "ids=4 then 4 then 13 sorts=1 then 2"},
     -- the achievement walk while the load is held: the ids three frames read, then the time its finish hands on
     {Name = "walk-held", Recorded = "read=0 then finished, frame time given", Target = "read=0 then finished, frame time given"},
+    -- the same in frames that are long by themselves: it goes on
+    {Name = "walk-held-in-long-frames", Recorded = "read=yes", Target = "read=yes"},
     -- the lists after the walk on the whole addon, every batch longer than a frame and the ids in another order at
     -- each frame, as another walk leaves them: the frames that read the calendar, the most months selected in one and whether one had
     -- other work; the ids each list holds once, of those it should; and that loaded came once and last
@@ -5305,8 +5314,8 @@ suites.loader = function(c)
     end
 
     -- The whole addon (options-env.lua) with the special lists made and a clock of its own: selecting a month takes 4 ms
-    local function BootForLists()
-        local ctx = assert(loadfile(headlessDir .. "/options-env.lua"))().New(root, c.client)
+    local function BootForLists(savedVariables)
+        local ctx = assert(loadfile(headlessDir .. "/options-env.lua"))().New(root, c.client, { SavedVariables = savedVariables })
         assert(#ctx.Errors == 0, "boot error: " .. tostring(ctx.Errors[1]))
         local env, addon = ctx.env, ctx.addon
         local b = { env = env, addon = addon, loaded = 0 }
@@ -5382,6 +5391,17 @@ suites.loader = function(c)
             w.addon.HoldLoad(false)
             w.Finish()
             return ("read=%d then %s, frame time %s"):format(whileHeld, read > 0 and "finished" or "nothing read", type(given) == "number" and "given" or "missing")
+        end,
+        ["walk-held-in-long-frames"] = function()
+            local w = RequiredForWalk()
+            local read = 0
+            local info = w.env.GetAchievementInfo
+            w.addon.BuildCacheAsync(function() end)
+            w.env.GetAchievementInfo = function(id) read = read + 1 return info(id) end
+            w.env.GetTickTime = function() return 0.026 end
+            w.addon.HoldLoad(true)
+            for _ = 1, 3 do w.Frame() end
+            return "read=" .. (read > 0 and "yes" or "no")
         end,
         ["lists-over-frames"] = function()
             local b = BootForLists()
@@ -5468,7 +5488,7 @@ suites.loader = function(c)
             end)
         end,
         ["pop-outs-own-frame"] = function()
-            local addon = BootForLists().addon
+            local addon
             local function Own()
                 for _, task in ipairs(EndOfLoad(addon.Data)) do
                     if type(task) == "table" and task[1] == addon.LoadState.TriggerOnSpecialCategoriesLoaded then
@@ -5477,13 +5497,36 @@ suites.loader = function(c)
                 end
                 return "no task"
             end
+            addon = BootForLists({ KrowiAF_Settings = { Version = 3, Account = {},
+                Options = { Profiles = { Default = { ["popOut.enabled"] = false } }, ProfileOf = { ["Player - Realm"] = "Default" } },
+                Filters = { Profiles = { Default = {} }, ProfileOf = { ["Player - Realm"] = "Default" } } } }).addon
+            addon.SavedVariables.SavedData.Table("AchievementPopouts")[6] = {}
+            local off = Own()
+            addon = BootForLists().addon
             local popouts = addon.SavedVariables.SavedData.Table("AchievementPopouts")
             for id in pairs(popouts) do popouts[id] = nil end
             local none = Own()
             popouts[6] = {}
             local saved = Own()
             addon.Settings.Set("popOut.persistAcrossSessions", false)
-            return ("none=%s saved=%s not kept=%s"):format(none, saved, Own())
+            return ("none=%s saved=%s not kept=%s off=%s"):format(none, saved, Own(), off)
+        end,
+        ["reset-view-after-early-window"] = function()
+            local b = BootForLists()
+            local env, gui = b.env, b.addon.Gui
+            local function Nothing() end
+            rawset(env, "C_AddOns", setmetatable({ IsAddOnLoaded = function() return true end }, { __index = env.C_AddOns }))
+            rawset(env, "AchievementFrameComparison", { Hide = Nothing })
+            rawset(env, "AchievementFrame", { IsShown = function() return false end, Show = Nothing })
+            for _, name in ipairs({ "AchievementFrame_SetTabs", "AchievementFrame_HideSearchPreview", "AchievementFrameBaseTab_OnClick" }) do rawset(env, name, Nothing) end
+            rawset(env, "KrowiAF_SearchBoxFrame", { SetText = Nothing })
+            local selected = "nothing"
+            rawset(env, "KrowiAF_SelectCategory", function(category) selected = category end)
+            local button = { GetCategories = function() return { "first", "second" } end }
+            button.Select = function() gui.SelectedTab = button end
+            gui.Tabs = { Test = { Tab = button } }
+            gui:ToggleAchievementFrame("Test", "Tab", true)
+            return tostring(selected)
         end,
         ["walk-gets-slice-start"] = function()
             local ctx = DataLoad(function() end, { NoRun = true })
@@ -5664,6 +5707,21 @@ suites.loader = function(c)
                 r.addon.HoldLoad(true)
                 r.Start({ tasks })
             end)
+        end,
+        ["load-held-in-slower-frames"] = function()
+            return Frames(function(r, tasks)
+                r.env.GetTickTime = function() return 0.020 end
+                r.addon.HoldLoad(true)
+                r.Start({ tasks })
+            end)
+        end,
+        ["own-frame-question-raises"] = function()
+            local handled = 0
+            local frames = Frames(function(r, tasks)
+                r.env.CallErrorHandler = function(err) handled = handled + 1 return err end
+                r.Start({ { tasks[1], { tasks.Task("o"), OwnSlice = function() error("forced failure") end }, tasks[2] } })
+            end)
+            return ("%s handler=%d"):format(frames, handled)
         end,
         ["run-in-rest-of-frame"] = function()
             return Frames(function(r, tasks, Now)

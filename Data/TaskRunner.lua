@@ -133,9 +133,14 @@ function addon.IsLoadHeld()
     return held and GetTickTime() * 1000 <= 3 * addon.GetFrameBudget() -- the budget is half a frame
 end
 
--- A task with OwnSlice, a function, runs in a frame without other work of the load while that function answers true
+-- A task with OwnSlice, a function, runs in a frame without other work of the load while that function answers true. One
+-- that raises is reported and counts as no: outside the task's own protection it would stop the load for good
 local function WantsOwnSlice(task)
-    return type(task) == "table" and task.OwnSlice ~= nil and task.OwnSlice()
+    if type(task) ~= "table" or not task.OwnSlice then
+        return false
+    end
+    local ok, wants = xpcall(task.OwnSlice, CallErrorHandler)
+    return ok and wants
 end
 
 -- Runs the groups, the last one first. A run that is still going on takes the groups added to its table, so a second
