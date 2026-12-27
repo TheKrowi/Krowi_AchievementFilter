@@ -62,8 +62,9 @@ local function EvaluateCharacters(achievement)
 end
 
 function section:Add(achievement)
-	if achievement.IsAccountWide then
-		if achievement.IsCompleted then
+	local isEarned, isAccountWide = achievement:GetEarnedState()
+	if isAccountWide then
+		if isEarned then
 			Krowi_Tooltip:AddLine(ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED)
 			return
 		end

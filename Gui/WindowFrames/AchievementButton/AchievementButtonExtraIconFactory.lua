@@ -156,8 +156,8 @@ local function SetExtraIconEvent(self, achievement)
 	}
 end
 
-local function SetExtraIconWarband(self, achievement)
-	if not addon.Settings.Get("achievements.showWarbandIcon") or not achievement.IsAccountWide then
+local function SetExtraIconWarband(self)
+	if not addon.Settings.Get("achievements.showWarbandIcon") or not self.accountWide then
 		return
 	end
 
@@ -173,7 +173,7 @@ end
 
 function factory.SetExtraIcons(self, achievement)
     factory.ResetExtraIcons(self)
-	SetExtraIconWarband(self, achievement)
+	SetExtraIconWarband(self)
 	if not SetExtraIconRemix(self, achievement) then
 		SetExtraIconEvent(self, achievement)
 	end

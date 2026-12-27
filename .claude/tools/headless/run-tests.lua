@@ -1185,6 +1185,10 @@ suites.worldmap = function(c)
     return worldMap.Run(worldMap.GameEnv, observations), "Tests/WorldMap.lua", observations
 end
 
+-- A stand-in achievement's GetEarnedState (Objects/Achievement.lua): not earned or earned, not account-wide
+local function NotEarned() return false, false end
+local function Earned() return true, false end
+
 -- A copy of AchievementTooltip:ShowTooltip (Gui/AchievementTooltip/AchievementTooltip.lua): every registered section that
 -- wants the achievement adds its lines, then the features' (Slots.lua, TooltipSections)
 local function ModelShowTooltip(addon, krowiTooltip)
@@ -1220,6 +1224,56 @@ local function StartTransmogSets(client)
     addon.Features.Starting = definition.Name
     definition.Start()
     addon.Features.Starting = nil
+end
+
+-- A row of the achievement list with the real mixin: its frames and their methods take every call and give 0, and the
+-- fields the mixin keeps on the row are nil until it sets them
+local function StandInRow(env, fontHeight)
+    local child = setmetatable({}, { __call = function() return 0 end })
+    getmetatable(child).__index = function() return child end
+    local kept = { Completed = true, Compact = true, Achievement = true }
+    return setmetatable({ FontHeight = fontHeight }, { __index = function(_, key)
+        if env.KrowiAF_AchievementButtonMixin[key] then return env.KrowiAF_AchievementButtonMixin[key] end
+        if key:find("^%u") and not kept[key] then return child end
+    end })
+end
+
+-- Whether an achievement counts as earned, on rows and in tooltips (tooltip.RunEarned), on both clients: the whole addon of
+-- window-model.lua, so its real sections and its real row mixin, which draws on a stand-in that takes every call. The rows'
+-- few reads of a frame give 0; only what the mixin keeps on the row itself is looked at
+local function RunEarnedState(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local model = assert(loadfile(scriptDir .. "/window-model.lua"))()
+    local results = {}
+    local function Problem(text)
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "tooltip/load: FAIL " .. text }
+    end
+    local world = model.Boot(root, c.client, { Problem = Problem })
+    local env, addon = world.env, world.addon
+    local krowiTooltip, getLines = ModelKrowiTooltip(env)
+    env.ACCOUNT_WIDE_ACHIEVEMENT, env.ACCOUNT_WIDE_ACHIEVEMENT_COMPLETED = "Account-wide", "Account-wide, completed"
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Tooltip.lua"), "@Tests/Tooltip.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+
+    local env_ = {}
+    function env_.Row() return StandInRow(env, 10) end
+    local anchor = { GetHeight = function() return 0 end }
+    function env_.ShowAchievement(achievement) addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement) end
+    function env_.HideTooltip() krowiTooltip:Hide() end
+    function env_.Lines() return getLines() end
+    function env_.MostProgressText() return addon.L["Most progress"] end
+    function env_.ProgressText() return addon.L["Objectives progress"] end
+    local errorAt = #world.Ctx.Errors
+    for _, result in ipairs(addon.Tests.Tooltip.RunEarned(env_)) do results[#results + 1] = result end
+    for i = errorAt + 1, #world.Ctx.Errors do Problem(world.Ctx.Errors[i]) end
+    return results
+end
+
+local function WithEarnedState(c, results)
+    for _, result in ipairs(RunEarnedState(c)) do results[#results + 1] = result end
+    return results
 end
 
 -- The real Gui/AchievementTooltip/Objectives.lua with Features/TransmogSets/Tooltip.lua in its slot, behind a copy of AchievementTooltip:ShowTooltip, against a model of
@@ -1262,7 +1316,7 @@ suites.tooltip = function(c)
         local suite = addon.Tests.Tooltip
         local headless = { TransmogSetCount = suite.GameEnv.TransmogSetCount, CategoryTooltipGlobal = suite.GameEnv.CategoryTooltipGlobal }
         function headless.IsRetail() return false end
-        return suite.Run(headless, observations), "Tests/Tooltip.lua", observations
+        return WithEarnedState(c, suite.Run(headless, observations)), "Tests/Tooltip.lua", observations
     end
     local env, addon = c.env, c.addon
     c.loadAddonFile("Tests/Tooltip.lua")
@@ -1361,14 +1415,14 @@ suites.tooltip = function(c)
     function headless.MostProgressText() return addon.L["Most progress"] end
     function headless.SetIds(scenario) return scenario.SetIds or { 1 } end
     function headless.Show(scenario)
-        local achievement = { Id = scenario.Id, TransmogSetIds = headless.SetIds(scenario), IsCompleted = false, IsAccountWide = false, GetObtainableState = function() return nil end }
+        local achievement = { Id = scenario.Id, TransmogSetIds = headless.SetIds(scenario), GetEarnedState = NotEarned, GetObtainableState = function() return nil end }
         rawset(anchor, "Achievement", achievement)
         addon.Gui.AchievementTooltip:ShowTooltip(anchor, achievement)
         return true
     end
     function headless.Lines() return getLines() end
     function headless.Teardown() string.SetColorRed = hostSetColorRed end
-    return suite.Run(headless, observations), "Tests/Tooltip.lua", observations
+    return WithEarnedState(c, suite.Run(headless, observations)), "Tests/Tooltip.lua", observations
 end
 
 -- Achievement guides (docs/work/2026-10-11-achievement-guides): the guide renderer, the waypoint actions and the tooltip
@@ -1547,9 +1601,9 @@ suites.guide = function(c)
     for _, rel in ipairs({ "Api/GuideDataApi.lua", "Api/GuideDataBuilder.lua", "DataAddons/Retail/07_Legion/GuideData.lua" }) do
         c.loadAddonFile(rel)
     end
-    local achievements = { [11223] = { Id = 11223, IsCompleted = true } }
+    local achievements = { [11223] = { Id = 11223 } }
     for _, entry in ipairs(env.KrowiAF.GuideData.Legion) do
-        achievements[entry[1]] = { Id = entry[1], IsCompleted = false, Guide = entry[2] }
+        achievements[entry[1]] = { Id = entry[1], Guide = entry[2] }
     end
     function headless.Achievement(id) return achievements[id] end
     function headless.Achievements() return achievements end
@@ -1820,6 +1874,49 @@ suites.menu = function(c)
     return suite.Run(headless, observations), "Tests/Menu.lua", observations
 end
 
+-- The row's Track button when the game's tracking changed after the row was drawn (headless only: in game the row hears of
+-- it at once; docs/work/2026-12-27-progress-one-writer): the real row mixin on a stand-in row, against a game that tracks
+-- one achievement or none
+local function RunToggle(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local model = assert(loadfile(scriptDir .. "/window-model.lua"))()
+    local results = {}
+    local world = model.Boot(root, c.client, { Problem = function(text)
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "tracking/load: FAIL " .. text }
+    end })
+    local env, addon = world.env, world.addon
+    local tracked, calls
+    rawset(env, "IsTrackedAchievement", function() return tracked end)
+    rawset(env, "AddTrackedAchievement", function() tracked = true calls[#calls + 1] = "track" end)
+    rawset(env, "RemoveTrackedAchievement", function() tracked = false calls[#calls + 1] = "untrack" end)
+    rawset(env, "GetNumTrackedAchievements", function() return tracked and 1 or 0 end)
+    rawset(env, "WatchFrame_Update", function() end)
+    env.MAX_TRACKED_ACHIEVEMENTS = 10
+    local id
+    for _, achievementId in ipairs(addon.Data.AchievementIds) do
+        if achievementId % 3 ~= 0 and achievementId % 97 ~= 0 then id = achievementId break end -- not earned in the model
+    end
+    for _, case in ipairs({
+        { Name = "untracked-row", Drawn = false, Now = false, Target = "track, check on" },
+        { Name = "tracked-row", Drawn = true, Now = true, Target = "untrack, check off" },
+        { Name = "tracked-elsewhere", Drawn = false, Now = true, Target = "untrack, check off" },
+        { Name = "untracked-elsewhere", Drawn = true, Now = false, Target = "track, check on" },
+    }) do
+        local row = StandInRow(env, 10)
+        local checked
+        row.Tracked = { Show = function() end, Hide = function() end, SetChecked = function(_, on) checked = on end, GetChecked = function() return checked end }
+        tracked, calls = case.Drawn, {}
+        row:SetAchievement(addon.Data.Achievements[id], true)
+        tracked = case.Now
+        row:ToggleTracking()
+        local got = table.concat(calls, " and ") .. ", check " .. (checked and "on" or "off")
+        local status = got == case.Target and "PASS" or "FAIL"
+        results[#results + 1] = { Name = "toggle-asks-game-" .. case.Name, Status = status, TargetMet = status == "PASS",
+            Line = ("tracking/toggle-asks-game-%s: %s got=[%s] target=[%s]"):format(case.Name, status, got, case.Target) }
+    end
+    return results
+end
+
 -- The real Gui/WindowFrames/AchievementButton/TrackingSlots.lua, against the model of the game's
 -- tracking that Tests/Tracking.lua swaps in, the same model in game, so the lines of both runs match. The error texts
 -- are plain strings, which the lines never show.
@@ -1833,7 +1930,9 @@ suites.tracking = function(c)
     addon.L = setmetatable({}, { __index = function(_, key) return key end })
     c.loadAddonFile("Gui/WindowFrames/AchievementButton/TrackingSlots.lua")
     c.loadAddonFile("Tests/Tracking.lua")
-    return addon.Tests.Tracking.Run(), "Tests/Tracking.lua", {}
+    local results = addon.Tests.Tracking.Run()
+    for _, result in ipairs(RunToggle(c)) do results[#results + 1] = result end
+    return results, "Tests/Tracking.lua", {}
 end
 
 -- The real TaintDiagnostics.lua against a model of what its sweep reads: a GameTooltip with about as many string keys as
@@ -3771,6 +3870,7 @@ suites.isolation = function(c)
             end
         end
         local section = addon.Gui.AchievementTooltip.Sections[1]
+        achievement.GetEarnedState = achievement.GetEarnedState or NotEarned
         if section:CheckAdd(achievement) then section:Add(achievement) end
         return ("%s handler=%d"):format(table.concat(lines, ","), handled)
     end
@@ -3860,8 +3960,8 @@ suites.isolation = function(c)
             local show, completed = "tooltips.objectivesProgress.show", "tooltips.objectivesProgress.showWhenAchievementCompleted"
             return ("past: %s / off: %s / completed: %s / completed shown: %s"):format(
                 Objectives(own, { GetObtainableState = function() return "Past" end }, { [show] = true }), Objectives(own, {}, { [show] = false }),
-                Objectives(own, { IsCompleted = true }, { [show] = true, [completed] = false }),
-                Objectives(own, { IsCompleted = true }, { [show] = true, [completed] = true }))
+                Objectives(own, { GetEarnedState = Earned }, { [show] = true, [completed] = false }),
+                Objectives(own, { GetEarnedState = Earned }, { [show] = true, [completed] = true }))
         end,
         ["transmog-no-usable-set"] = function() return Transmog(nil, {}) end,
         ["objectives-slot-error"] = function()

@@ -18,3 +18,4 @@ RefreshViewAfterPlayerLogin addon.Changes.Fire("Loaded")
 UpdateAchievementsOnNextShow addon.Changes.Fire("Looks"), or "Summary" for what only the Summary shows
 updateAchievementsOnNextShow addon.Changes.HasMissed(frame)
 updateOnNextShow           addon.Changes.HasMissed(frame)
+GetPartOfAChainIDs         addon.GetFirstAchievementId, then addon.GetNextAchievement (Gui/AchievementTooltip/PartOfAChain.lua)

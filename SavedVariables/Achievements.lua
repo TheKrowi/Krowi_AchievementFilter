@@ -320,6 +320,11 @@ end, function(achievement, isWatched)
     watched[achievement.Id] = nil
 end)
 
+-- In memory only: no star on its row, for one the Watch List does not hold for whom it lists now
+function achievements.MarkNotWatched(achievement)
+    achievement.IsWatched = nil
+end
+
 -- Whether the Watch List holds the achievement for the character (its own entry or the account-wide one)
 function achievements.IsWatchedBy(achievementId, characterGuid)
     local entry = achievements.Data().Watched[achievementId]

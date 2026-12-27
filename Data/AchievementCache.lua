@@ -282,11 +282,7 @@ end
 -- Only the categories the earn can change are recounted: recounting a whole tab in one script ran past the game's time
 -- limit in combat (docs/work/2026-10-25-toast-script-too-long)
 function addon.MarkEarnedInWindow(achievementId)
-    local achievement = addon.Data.Achievements[achievementId]
-    if achievement then
-        achievement.IsTracked = nil
-    end
-    addon.MarkAchievementChanged(achievement) -- the counts ignore collapse series (addon.GetAchievementNumbers), so the next one in a series needs nothing
+    addon.MarkAchievementChanged(addon.Data.Achievements[achievementId]) -- the counts ignore collapse series (addon.GetAchievementNumbers), so the next one in a series needs nothing
     addon.Changes.Fire("Earned")
 end
 
