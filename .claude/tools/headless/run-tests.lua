@@ -69,6 +69,8 @@
 --         window (what the achievement window shows after a change, on a whole-addon load with window-model.lua,
 --         docs/work/2026-12-25-facts-progress-results: an earn, the filters, the lists, a look, a profile switch, with the
 --         window open, closed, on another tab or on the Summary),
+--         windows (headless only, docs/work/2026-12-27-window-same-rules: two windows next to each other on that load, and
+--         what one changes of what the other has open),
 --         isolation (headless only, docs/work/2026-12-06-error-isolation: what one error costs in the login cache walk,
 --         the features' start, the row slots, the transmog tooltip, the Defaults button, a computed default and the
 --         event scheduler, each on a client of its own, and the places in the achievement window's row of header buttons)
@@ -2493,6 +2495,207 @@ suites.window = function(c)
     return results, "Tests/Window.lua", {}
 end
 
+-- Two windows next to each other (docs/work/2026-12-27-window-same-rules): the first is window-model.lua's OpenWindow, the
+-- others its AnotherWindow. One does something, then the first is drawn again: does it still show what it had open?
+--   kept     it shows what it had
+--   changed  it shows something else, because the addon keeps that state once for every window
+-- The comment on each says which step of the brief closes it.
+local windowsScenarios = {
+    {Name = "tab", Recorded = "changed", Target = "kept"}, -- step 2: the other opens another tab
+    {Name = "category", Recorded = "changed", Target = "kept"}, -- step 2: the other selects a category of the same tab
+    {Name = "achievement", Recorded = "changed", Target = "kept"}, -- step 2: the other selects an achievement in the same category
+    {Name = "folds", Recorded = "changed", Target = "kept"}, -- step 3: the other folds a category open
+    {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
+    {Name = "merged-names", Recorded = "changed", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
+    {Name = "row-under-mouse", Recorded = "changed", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
+    {Name = "summary-bars", Recorded = "changed", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
+    -- step 2: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
+    {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
+    -- step 3 as well: opening the first's category folds the other's away, so the other falls back to its Summary
+    {Name = "follow-other", Recorded = "first wrong, other wrong", Target = "first right, other right"},
+}
+
+suites.windows = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local model = assert(loadfile(scriptDir .. "/window-model.lua"))()
+    local results = {}
+    local world = model.Boot(root, c.client, { Problem = function(text)
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "windows/load: FAIL " .. text }
+    end })
+    local env, addon = world.env, world.addon
+    local first = model.OpenWindow(world)
+    local other, third = model.AnotherWindow(world), model.AnotherWindow(world)
+    local home, elsewhere = "Expansions", "Events"
+    addon.Changes.Wait = function(_, redraw) redraw() end
+
+    local function Ids(window)
+        local ids = {}
+        for _, element in ipairs(window.AchievementsFrame.ScrollBox:GetDataProvider().elements) do ids[#ids + 1] = tostring(element.HeaderText or element.Id) end
+        return ids
+    end
+    local function Categories(window)
+        local paths = {}
+        for _, category in ipairs(window.CategoriesFrame.ScrollBox:GetDataProvider().elements) do paths[#paths + 1] = category:GetPath() end
+        return table.concat(paths, "\n")
+    end
+    -- the first window's own selection, which its model keeps on the addon's selected tab
+    local shownSelection
+    local selection = first.AchievementsFrame.SelectionBehavior
+    local select = selection.SelectElementData
+    function selection:SelectElementData(achievement)
+        shownSelection = achievement
+        select(self, achievement)
+    end
+    local function Look()
+        shownSelection = nil
+        first.CategoriesFrame:Update()
+        first.AchievementsFrame:ForceUpdate()
+        return { Categories = Categories(first), List = table.concat(Ids(first), " "), Achievement = shownSelection }
+    end
+
+    -- two categories of the tab with achievements of their own, each below another top category, and one with others merged into it
+    env.KrowiAF_ToggleAchievementFrame("Krowi_AchievementFilter", home, nil, true)
+    local x, y, merged
+    local function Walk(categories, top)
+        for _, category in ipairs(categories or {}) do
+            if not category.HasFlexibleData and not category.IsSummary then
+                addon.Counts.Refresh(category)
+                if not merged and category.MergedCategories and #category.MergedCategories > 0 and category.NumOfAch > 0 then merged = category end
+                if not category.Children and not category.Merged and (category.NumOfAch or 0) >= 15 then
+                    if not x then x = category
+                    elseif not y and (top or category) ~= x:GetTopLevel() then y = category end
+                end
+                Walk(category.Children, top or category)
+            end
+        end
+    end
+    Walk(addon.Tabs[home].Categories)
+    assert(x and y and merged, "no categories to test with")
+
+    -- Another window opens a category of the tab, as Api/API.lua does it for the first
+    local function Select(window, category)
+        window.Tab(home)
+        window.CategoriesFrame:ExpandToCategory(category)
+        window.CategoriesFrame:Update()
+        window.CategoriesFrame:ShowSubFrame(category)
+    end
+    local function Fresh()
+        for _, window in ipairs({ other, third }) do
+            for _, button in next, window.Buttons do button.SelectedCategory, button.SelectedAchievement = nil, nil end
+            window.Selected.Achievement = nil
+            window.CategoriesFrame.shown, window.AchievementsFrame.shown = false, false
+        end
+        first.Tab(elsewhere)
+        env.KrowiAF_SelectCategory(x)
+        first.Buttons[home].SelectedAchievement = nil
+    end
+    local function Achievements(window)
+        local list = {}
+        for _, element in ipairs(window.AchievementsFrame.ScrollBox:GetDataProvider().elements) do
+            if element.Id then list[#list + 1] = element end
+        end
+        return list
+    end
+    -- Whether the first window shows after act() what it showed before, in the parts asked for
+    local function Compare(act, ...)
+        local before = Look()
+        act()
+        local after = Look()
+        for _, part in ipairs({ ... }) do
+            if before[part] ~= after[part] then return "changed" end
+        end
+        return "kept"
+    end
+    local function Follow(last)
+        local lists, excluded = {}, {}
+        Select(other, y)
+        other.Draw()
+        lists[other], excluded[other] = Ids(other), Achievements(other)[1]
+        first.Tab(home)
+        env.KrowiAF_SelectCategory(x)
+        lists[first], excluded[first] = Ids(first), Achievements(first)[1]
+        if last == other then other.Tab(home) end
+        addon.ExcludeAchievement(excluded[first])
+        addon.ExcludeAchievement(excluded[other])
+        local function Right(window)
+            local want = {}
+            for _, id in ipairs(lists[window]) do
+                if id ~= tostring(excluded[window].Id) then want[#want + 1] = id end
+            end
+            return table.concat(want, " ") == table.concat(Ids(window), " ") and "right" or "wrong"
+        end
+        local got = ("first %s, other %s"):format(Right(first), Right(other))
+        addon.IncludeAchievement(excluded[first])
+        addon.IncludeAchievement(excluded[other])
+        return got
+    end
+
+    local steps = {
+        tab = function()
+            return Compare(function() other.Tab(elsewhere) end, "Categories", "List")
+        end,
+        category = function()
+            return Compare(function() Select(other, y) end, "List")
+        end,
+        achievement = function()
+            first.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(first)[1])
+            return Compare(function()
+                Select(other, x)
+                other.Draw()
+                other.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(other)[2])
+            end, "Achievement")
+        end,
+        folds = function()
+            return Compare(function()
+                other.Tab(home)
+                other.CategoriesFrame:SelectCategory(y:GetTopLevel())
+            end, "Categories")
+        end,
+        parts = function()
+            local before = first.AchievementsFrame.ScrollBox:GetDataProvider()
+            Select(other, y)
+            return first.AchievementsFrame.ScrollBox:GetDataProvider() == before and "left alone" or "drawn by the other"
+        end,
+        ["merged-names"] = function()
+            Select(other, merged)
+            other.Draw()
+            local list = Achievements(other)
+            local achievement = list[#list] -- the merged ones come after the category's own
+            local name = other.DrawRow(achievement).MergedCategory
+            assert(name, "the row of a merged achievement has no name of its category")
+            third.Tab(elsewhere)
+            return other.DrawRow(achievement).MergedCategory == name and "kept" or "changed"
+        end,
+        ["row-under-mouse"] = function()
+            local shown = 0
+            other.Tab(home)
+            other.AchievementsFrame:SetHighlightedButton({ ShowTooltip = function() shown = shown + 1 end })
+            third.AchievementsFrame:SetHighlightedButton({ ShowTooltip = model.Nothing })
+            third.AchievementsFrame:ClearHighlightedButton()
+            other.AchievementsFrame:Update()
+            other.AchievementsFrame:ClearHighlightedButton()
+            return shown == 1 and "kept" or "changed"
+        end,
+        ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
+        ["follow-first"] = function() return Follow(first) end,
+        ["follow-other"] = function() return Follow(other) end,
+    }
+    local errorAt = #world.Ctx.Errors
+    for _, scenario in ipairs(windowsScenarios) do
+        local ok, got = pcall(function()
+            Fresh()
+            return steps[scenario.Name]()
+        end)
+        if not ok then got = "error " .. tostring(got) end
+        local status, targetMet = got == scenario.Recorded and "PASS" or "FAIL", got == scenario.Target
+        results[#results + 1] = { Name = scenario.Name, Status = status, TargetMet = targetMet,
+            Line = ("windows/%s: %s recorded=[%s] got=[%s] target=[%s] %s"):format(scenario.Name, status, scenario.Recorded, got, scenario.Target, targetMet and "met" or "open") }
+    end
+    for i = errorAt + 1, #world.Ctx.Errors do
+        results[#results + 1] = { Name = "errorhandler", Status = "FAIL", TargetMet = false, Line = "windows/errorhandler: FAIL " .. world.Ctx.Errors[i] }
+    end
+    return results, ".claude/tools/headless/run-tests.lua", {}
+end
 -- What reached the error handler of the shared options load (ctx.Errors) after the given count, as FAIL lines of the
 -- suite that ran then: Krowi_Options 2 sends an addon's errors there and goes on (docs/work/2026-11-05-contract-and-errors
 -- in Krowi_Options), so without these lines such an error would pass unseen. options and help share the load

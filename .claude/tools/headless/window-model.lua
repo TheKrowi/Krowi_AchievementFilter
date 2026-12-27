@@ -180,46 +180,53 @@ local function Anything()
     return thing
 end
 
+-- A frame of the window: whether the window is open is the window's Shown
+local function MakeFrame(window, mixin)
+    local function Visible(frame) return window.Shown and frame.shown end
+    local frame = { shown = false }
+    for key, value in next, mixin or {} do frame[key] = value end
+    function frame:IsShown() return self.shown end
+    function frame:IsVisible() return Visible(self) end
+    function frame:SetShown(shown)
+        local before = Visible(self)
+        self.shown = shown and true or false
+        local after = Visible(self)
+        if after and not before and self.OnShow then self:OnShow() end
+        if before and not after and self.OnHide then self:OnHide() end
+    end
+    function frame:Show() self:SetShown(true) end
+    function frame:Hide() self:SetShown(false) end
+    frame.SetPoint, frame.SetRightPoint = Nothing, Nothing
+    frame.GetWidth, frame.GetBottom = function() return 0 end, function() return 0 end
+    return frame
+end
+
+local function NewScrollBox()
+    local box = { ScrollToElementData = Nothing, SetScrollPercentage = Nothing, RecalculateDerivedExtent = Nothing,
+        GetScrollPercentage = function() return 0 end, FindFrameElementDataIndex = Nothing, rows = {} }
+    -- a row keeps what it was drawn with (KrowiAF_CategoryButtonMixin:SetCategory), whatever its category counts later
+    function box:SetDataProvider(provider)
+        self.provider, self.rows = provider, {}
+        for _, element in ipairs(provider.elements) do
+            self.rows[element] = { NumOfAch = element.NumOfAch, NumOfCompAch = element.NumOfCompAch, NumOfNotObtAch = element.NumOfNotObtAch,
+                NumOfFutureAch = element.NumOfFutureAch, ShowCollapseIcon = element.ShowCollapseIcon, Merged = element.Merged }
+        end
+    end
+    function box:FindFrame(element) return self.rows[element] end
+    function box:GetDataProvider() return self.provider end
+    return box
+end
+
 function model.OpenWindow(world)
     local env, addon = world.env, world.addon
     local window = { Shown = false }
     local frames = {}
 
-    local function Visible(frame) return window.Shown and frame.shown end
     local function NewFrame(name, mixin)
-        local frame = { shown = false }
-        for key, value in next, mixin or {} do frame[key] = value end
-        function frame:IsShown() return self.shown end
-        function frame:IsVisible() return Visible(self) end
-        function frame:SetShown(shown)
-            local before = Visible(self)
-            self.shown = shown and true or false
-            local after = Visible(self)
-            if after and not before and self.OnShow then self:OnShow() end
-            if before and not after and self.OnHide then self:OnHide() end
-        end
-        function frame:Show() self:SetShown(true) end
-        function frame:Hide() self:SetShown(false) end
-        frame.SetPoint, frame.SetRightPoint = Nothing, Nothing
-        frame.GetWidth, frame.GetBottom = function() return 0 end, function() return 0 end
+        local frame = MakeFrame(window, mixin)
         rawset(env, name, frame)
         frames[#frames + 1] = frame
         return frame
-    end
-    local function NewScrollBox()
-        local box = { ScrollToElementData = Nothing, SetScrollPercentage = Nothing, RecalculateDerivedExtent = Nothing,
-            GetScrollPercentage = function() return 0 end, FindFrameElementDataIndex = Nothing, rows = {} }
-        -- a row keeps what it was drawn with (KrowiAF_CategoryButtonMixin:SetCategory), whatever its category counts later
-        function box:SetDataProvider(provider)
-            self.provider, self.rows = provider, {}
-            for _, element in ipairs(provider.elements) do
-                self.rows[element] = { NumOfAch = element.NumOfAch, NumOfCompAch = element.NumOfCompAch, NumOfNotObtAch = element.NumOfNotObtAch,
-                    NumOfFutureAch = element.NumOfFutureAch, ShowCollapseIcon = element.ShowCollapseIcon, Merged = element.Merged }
-            end
-        end
-        function box:FindFrame(element) return self.rows[element] end
-        function box:GetDataProvider() return self.provider end
-        return box
     end
     rawset(env, "CreateDataProvider", function()
         local provider = { elements = {} }
@@ -310,6 +317,109 @@ function model.OpenWindow(world)
     end
     window.Buttons, window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = buttons, categoriesFrame, achievementsFrame, summaryFrame
     world.Window = window
+    return window
+end
+
+-- [[ Another window ]] --
+
+-- One more window next to the first, open, for the windows suite of run-tests.lua (docs/work/2026-12-27-window-same-rules):
+-- the same mixins with their own OnLoad, on stand-ins of its own, and no global name, so nothing of the first is replaced
+-- and what one does to the other goes through the addon. Its rows are drawn by the list's own initializer (DrawRow).
+function model.AnotherWindow(world)
+    local env, addon = world.env, world.addon
+    local window = { Shown = true, Selected = {} }
+    local categories, achievements, summary = MakeFrame(window, env.KrowiAF_CategoriesFrameMixin), MakeFrame(window, env.KrowiAF_AchievementsFrameMixin),
+        MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
+    window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
+
+    -- what Blizzard's templates and the game answer while the frames are made
+    local game = {
+        CreateFrame = function() return Anything() end,
+        CreateAnchor = Nothing,
+        AchievementFrame_ForceUpdate = Nothing,
+        hooksecurefunc = Nothing,
+        SelectionBehaviorFlags = {},
+        SelectionBehaviorMixin = { Event = {} },
+        CreateScrollBoxListLinearView = function()
+            local view = Anything()
+            rawset(view, "SetElementFactory", function(self, factory) rawset(self, "factory", factory) end)
+            rawset(view, "GetFrames", function() return {} end)
+            return view
+        end,
+        ScrollUtil = {
+            InitScrollBoxListWithScrollBar = Nothing, AddResizableChildrenBehavior = Nothing, AddManagedScrollBarVisibilityBehavior = Nothing,
+            -- one row selected at a time, told as Blizzard's behaviour tells it; what is selected is kept per window here,
+            -- the mark on the achievement is a step of its own (step 8 of docs/work/2026-12-25-facts-progress-results)
+            AddSelectionBehavior = function()
+                local behavior = {}
+                function behavior:RegisterCallback(_, callback, owner) self.callback, self.owner = callback, owner end
+                function behavior:SelectElementData(element)
+                    self:ClearSelections()
+                    window.Selected.Achievement, element.selected = element, true
+                    self.callback(self.owner, element, true)
+                end
+                function behavior:ClearSelections()
+                    local element = window.Selected.Achievement
+                    if not element then return end
+                    window.Selected.Achievement, element.selected = nil, false
+                    self.callback(self.owner, element, false)
+                end
+                return behavior
+            end
+        }
+    }
+    local before = {}
+    for name, value in next, game do before[name] = rawget(env, name) rawset(env, name, value) end
+    categories.ScrollBox, categories.ScrollBar = NewScrollBox(), {}
+    achievements.ScrollBox, achievements.ScrollBar = NewScrollBox(), {}
+    achievements.Text = { SetText = Nothing, Show = Nothing, Hide = Nothing }
+    summary.Categories = Anything()
+    summary.AchievementsFrame = { ScrollBox = NewScrollBox(), ScrollBar = {}, Update = function() return 0 end }
+    local lib = addon.ProgressBarLib
+    local getNew = lib.GetNew
+    lib.GetNew = function()
+        local bar = Anything()
+        rawset(bar, "GetName", function() return "Bar" end)
+        rawset(bar, "Fill", {})
+        return bar
+    end
+    local ok, problem = pcall(function()
+        categories:OnLoad()
+        achievements:OnLoad()
+        summary:OnLoad()
+        window.Bar = summary:GetStatusBar(1)
+    end)
+    lib.GetNew = getNew
+    for name in next, game do rawset(env, name, before[name]) end
+    assert(ok, problem)
+    achievements.DummyFrame = { CollapsedHeight = 0 }
+    achievements.ScrollBox.FindFrame = Nothing -- the selected row is out of view
+
+    -- a tab button of its own per tab, which shows this window's frames
+    window.Buttons = {}
+    for _, name in ipairs(addon.TabsOrder) do
+        local button = { Index = name, GetCategories = env.KrowiAF_AchievementFrameTabMixin.GetCategories }
+        function button:ShowSubFrames() window.Draw() end
+        window.Buttons[name] = button
+    end
+    function window.Draw()
+        categories:Update()
+        achievements:ForceUpdate()
+    end
+    -- what a click on its tab does today: the button becomes the addon's selected tab
+    function window.Tab(name)
+        local button = window.Buttons[name]
+        button.SelectedCategory = button.SelectedCategory or button:GetCategories()[1]
+        addon.Gui.SelectedTab = button
+        categories.shown, achievements.shown = true, true
+        window.Draw()
+    end
+    -- A row of its achievement list, drawn for the achievement as the scroll box does
+    function window.DrawRow(achievement)
+        local row = { Update = Nothing }
+        achievements.ScrollView.factory(function(_, initialize) initialize(row, achievement) end, achievement)
+        return row
+    end
     return window
 end
 
