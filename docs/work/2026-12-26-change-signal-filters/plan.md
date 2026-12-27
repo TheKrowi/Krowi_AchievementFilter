@@ -1,5 +1,5 @@
 # Plan: The filters on the change signal
-Brief: [brief.md](brief.md). Status: accepted
+Brief: [brief.md](brief.md). Status: done
 
 ## Files that change
 - `Filters.lua`: `Set`; the profile switch fires. `Gui/Gui.lua`: `RefreshFilterProfile` goes.
@@ -20,7 +20,8 @@ Brief: [brief.md](brief.md). Status: accepted
 
 decided: none for the shared load: `Data/Changes.lua` and the top level of `Gui.lua`, `AchievementsFrameMixin.lua` and `CategoriesFrameMixin.lua` run at every login, so in every suite.
 
-**In the game (2026-12-26, Retail 12.1.7 and Mists 5.5.4, commit `f1716bd4`).** Every suite passes on both. Times, the old build and this one in turns, four rounds a game: a filter click 69.4 to 53.3 ms on Retail and 23.5 to 18.6 on Mists. The rest is equal or lower, but for one line where **the rule of the brief was not met**: on Mists a switch to another tab with nothing changed took 19.6 ms against 19.2 (the slowest old run 19.4). Its cause and fix are step 1's finding 8. **To be measured again with that fix before this merges.**
+**In the game (2026-12-26, Retail 12.1.7 and Mists 5.5.4, commit `f1716bd4`).** Every suite passes on both. Times, the old build and this one in turns, four rounds a game: a filter click 69.4 to 53.3 ms on Retail and 23.5 to 18.6 on Mists. The rest is equal or lower, but for one line where **the rule of the brief was not met**: on Mists a switch to another tab with nothing changed took 19.6 ms against 19.2 (the slowest old run 19.4). Its cause and fix are step 1's finding 8. **Measured again** with that fix, on main `32d5b707` against commit `f69f77b6` (26 and 27 December, eight rounds a game): a filter click 71.15 to 53.8 ms on Retail and 23.0 to 18.7 on Mists. A switch to another tab on Mists 19.7 ms against 19.25, within main's own runs, gone in step 4. Folding a category open on Mists 1.4 against 1.3 and, on Retail, what an earn tells the closed window 0.1 against 0.0: each one step of the clock. All numbers: [the plan of the whole](../2026-12-25-facts-progress-results/plan.md), *Steps 1 to 5: the times before and after*. The suites passed again on both games.
+decided: merged with those 0.1 ms, because the five steps ship together.
 
 ## Follow-ups
 - The search box can show its old results after a filter click (`docs/backlog.md`).
