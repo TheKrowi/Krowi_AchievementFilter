@@ -224,13 +224,13 @@ function achievementPopout:RefreshAllChrome()
 	end
 end
 
-function achievementPopout:Load()
-	if not PersistenceEnabled() then
-		return
-	end
+-- Whether Load opens windows again, for which the game first loads its own achievement window, in one go
+function achievementPopout:HasSaved()
+	return PersistenceEnabled() and next(SavedPopouts()) ~= nil
+end
 
-	local hasSaved = next(SavedPopouts()) ~= nil
-	if not hasSaved then
+function achievementPopout:Load()
+	if not self:HasSaved() then
 		return
 	end
 

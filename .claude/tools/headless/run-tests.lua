@@ -5029,6 +5029,8 @@ local loaderScenarios = {
     {Name = "pausing-task-that-raises", Recorded = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,p1,p2,a1 handler=1 recorded=TaskFailed@Test P", Target = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,p1,p2,a1 handler=1 recorded=TaskFailed@Test P"},
     -- the same with an error handler that raises itself
     {Name = "pausing-task-handler-raises", Recorded = "frames p1,a1", Target = "frames p1,a1"},
+    -- whether the features' start gets a frame of its own: without saved Pop Outs, with one, with one but not kept
+    {Name = "pop-outs-own-frame", Recorded = "none=no saved=yes not kept=no", Target = "none=no saved=yes not kept=no"},
     -- the task that starts the walk hands it when the load's work in this frame began
     {Name = "walk-gets-slice-start", Recorded = "given", Target = "given"},
     -- a tree, then a plugin's, that names a tab nobody registered: the other tabs keep their categories
@@ -5460,6 +5462,24 @@ suites.loader = function(c)
                 r.env.CallErrorHandler = function() error("the handler itself") end
                 r.Start({ { { Pausing(r, tasks.Task, 1, true), CanPause = true }, tasks[1] } })
             end)
+        end,
+        ["pop-outs-own-frame"] = function()
+            local addon = BootForLists().addon
+            local function Own()
+                for _, task in ipairs(EndOfLoad(addon.Data)) do
+                    if type(task) == "table" and task[1] == addon.LoadState.TriggerOnSpecialCategoriesLoaded then
+                        return task.OwnSlice and task.OwnSlice() and "yes" or "no"
+                    end
+                end
+                return "no task"
+            end
+            local popouts = addon.SavedVariables.SavedData.Table("AchievementPopouts")
+            for id in pairs(popouts) do popouts[id] = nil end
+            local none = Own()
+            popouts[6] = {}
+            local saved = Own()
+            addon.Settings.Set("popOut.persistAcrossSessions", false)
+            return ("none=%s saved=%s not kept=%s"):format(none, saved, Own())
         end,
         ["walk-gets-slice-start"] = function()
             local ctx = DataLoad(function() end, { NoRun = true })

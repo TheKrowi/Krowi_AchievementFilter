@@ -24,5 +24,6 @@ addon.Features.Register({
     Title = addon.L["Pop Out"],
     Switch = "popOut.enabled",
     Start = Start,
-    AfterDataLoad = AfterDataLoad
+    AfterDataLoad = AfterDataLoad,
+    HasLongDataLoad = function() return addon.Gui.AchievementPopout:HasSaved() end
 })

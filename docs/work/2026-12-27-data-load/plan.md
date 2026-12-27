@@ -12,7 +12,16 @@ Part 1:
 - `Features/EventReminders/EventReminders.lua`: the login passes wait for the read.
 - `Tests/SpecialCategories.lua`, `Tests/Events.lua`, `.claude/tools/headless/run-tests.lua`: the scenarios below.
 
-Part 2, on a branch of its own on top: see its section when it starts.
+Part 2, on a branch of its own on top:
+- `Data/TaskRunner.lua`: a task marked `CanPause` runs as a coroutine and stops at `addon.PauseLoad()` when the frame's share is spent. The work keeps its order, so what it makes is the same.
+- `Data/DataLoader.lua`, `Api/CategoryDataApi.lua`: the category trees pause after each category; a tab gets its categories when its tree is whole. The plugins' trees run under `xpcall`, which Lua 5.1 cannot pause across.
+- `Data/Data.lua`: Blizzard's own tab pauses, over a copy of the ids, and is linked in one go at the end; the ids are sorted in a task before the walk, and only when out of order.
+- `Data/AchievementCache.lua`: the walk starts in the rest of the frame, works once in it, and does its second sort within the next slice.
+- `Objects/Category.lua`, `Api/API.lua`, `Gui/BlizzardOverrides.lua`: an achievement selected while its tab is being made says that the addon is loading; after a failed step it opens in Blizzard's own list.
+- `Gui/Gui.lua`: resetting the view in a window made while the data loaded.
+- `.claude/tools/headless/run-tests.lua`: the scenarios below.
+
+Not done from the brief's part 2: one feature a task. Of the features' start only Pop Out is long, on Mists, when pop-outs are saved. Nearly all of it is the game loading its own achievement window (`C_AddOns.LoadAddOn`), one call that cannot be cut.
 
 ## Order of work
 1. Part 1's code with its scenarios; each scenario seen to fail with the code broken.
@@ -29,6 +38,7 @@ Part 2, on a branch of its own on top: see its section when it starts.
 ## Proof
 - `loader`: a list that fails, a task list that cannot be made, loaded once; a task with its own frame; the hold.
 - `special`: the list changed between two tasks (watch, exclude, sub categories, profile), Time Limited with the calendar in each state.
+- `loader`, part 2: a task that pauses, one that raises after a pause, one whose error handler raises; the whole load paused everywhere against the load in one go; a tree with an unknown tab, core and plugin; the walk in the rest of a frame; an achievement selected during the load.
 - `events`: the month after every piece, the calendar opened between two pieces, hidden values, a month that raises, an ask in the middle and from inside a piece, the reminders after every ending.
 - In game: `/kaftest` suites from `Get-AffectedSuites.ps1`, list dumps, and the times per build.
 
@@ -58,3 +68,10 @@ None
 | Part 1: the late Time Limited fill could run before loaded | `Data/SpecialCategories.lua` | none: ordering of one call |
 | Part 1: nine breakages no suite noticed (the hold in the walk, the read as tasks, the reminders' wait, batches past the first) | `loader`, `special`, `events` scenarios, each seen to fail | none: `.claude/rules/tests.md` asks for it already |
 | Part 1, taint: a month is selected before the hidden values are probed, so a restriction starting between two pieces can raise in Blizzard's hidden calendar | left: the old read did the same at its start, and it takes Blizzard's calendar loaded and a restriction within 13 frames | none: accepted |
+| Part 2: a tree naming an unknown tab took the categories from every later tab | `Api/CategoryDataApi.lua`; `loader` `tree-with-unknown-tab` | none: work put off to the end keeps its check at the start |
+| Part 2: selecting an achievement while its tab was being made raised | `Api/API.lua`, `Objects/Category.lua`; `loader` `select-during-load` | none: found by the review, now a scenario |
+| Part 2: an error handler that raises stopped the load for good | `Data/TaskRunner.lua`; `loader` `pausing-task-handler-raises` | none: a coroutine has no `xpcall` around its error |
+| Part 2: without a root the Achievements tab left achievements in categories without a tab | `Data/Data.lua` | none: checked before the work |
+| Part 2: the walk worked twice in the frame it started in, 16.4 ms | `Data/AchievementCache.lua`; `loader` `walk-in-rest-of-frame` | none: the old scenario had no frame boundary |
+| Part 2: the scenarios passed with pausing switched off | `loader` `load-paused-everywhere` counts real pauses, on the tasks the login registers | none: `.claude/rules/tests.md` asks to see each fail |
+| Part 2, taint review: after a failed step for Blizzard's tab its achievements said "Still loading" for the whole session | `Gui/BlizzardOverrides.lua`, `Api/API.lua`; `loader` `select-during-load` | none: found by the review, now a scenario |

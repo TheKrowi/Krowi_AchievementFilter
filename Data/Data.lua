@@ -85,7 +85,7 @@ function data:RegisterEndOfLoadTasks(start)
         SetSummaryMaximum,
         {self.LoadBlizzardTabAchievements, CanPause = true},
         LoadSpecialCategories,
-        addon.LoadState.TriggerOnSpecialCategoriesLoaded,
+        {addon.LoadState.TriggerOnSpecialCategoriesLoaded, OwnSlice = addon.Features.HasLongDataLoad},
         self.SortAchievementIds, -- here, so the walk finds them sorted
         {BuildCache, start},
     }
