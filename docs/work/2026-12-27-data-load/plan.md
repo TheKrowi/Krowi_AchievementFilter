@@ -1,0 +1,60 @@
+# Plan: The data load without a long frame
+Brief: [brief.md](brief.md). Status: accepted
+
+Base for "before": `main` at `36ca2349`, which is also the base of 109.1 if that ships first. Nothing here is merged until that is known.
+
+## Files that change
+Part 1:
+- `Data/TaskRunner.lua`: a second run in a session, a run that takes groups added to it, a task with a frame to itself, the load on hold while the reminders read the calendar.
+- `Data/EventData.lua`: the calendar read in pieces of whole months, as tasks of the load or over frames for the reminders.
+- `Data/SpecialCategories.lua`, `Data/SpecialCategoryAchievements.lua`, `Options/Layout.lua`: each list its own tasks, long ones in batches; a list changed by the player meanwhile filled again at the end.
+- `Data/Data.lua`, `Data/AchievementCache.lua`: the lists' tasks and the final step after the walk, in the rest of the walk's last frame.
+- `Features/EventReminders/EventReminders.lua`: the login passes wait for the read.
+- `Tests/SpecialCategories.lua`, `Tests/Events.lua`, `.claude/tools/headless/run-tests.lua`: the scenarios below.
+
+Part 2, on a branch of its own on top: see its section when it starts.
+
+## Order of work
+1. Part 1's code with its scenarios; each scenario seen to fail with the code broken.
+2. The results file of every suite equal to `main`'s, apart from the new scenarios.
+3. Code review and taint review.
+4. In game, one client at a time: suites, dumps of the lists before and after, times in turns.
+
+## Risks
+- **A few more frames** could make "loaded" later than now (check 5), most on Mists, whose reload is half a second. Measured first of all in game.
+- **One month of the calendar on Retail** is two selections, 6 to 9.5 ms: over the 8.3 ms and not to be cut, since a month must be selected and today's selected again before the frame ends. It has a frame without other work of the load.
+- **The load waits while the reminders read.** The wait must end however the read ends: each month and each piece is protected.
+- **A stand-in that skips the real end of the load** keeps a scenario green: the load scenarios run the real tasks.
+
+## Proof
+- `loader`: a list that fails, a task list that cannot be made, loaded once; a task with its own frame; the hold.
+- `special`: the list changed between two tasks (watch, exclude, sub categories, profile), Time Limited with the calendar in each state.
+- `events`: the month after every piece, the calendar opened between two pieces, hidden values, a month that raises, an ask in the middle and from inside a piece, the reminders after every ending.
+- In game: `/kaftest` suites from `Get-AffectedSuites.ps1`, list dumps, and the times per build.
+
+## Measured
+First round of part 1, 2026-12-27, 60 FPS, one login and two reloads per build, in turns, before the review fixes:
+
+| | `main` | part 1 |
+|---|---|---|
+| Retail, longest frame after the walk | 102 to 107 ms | about 10 ms, calendar pieces up to 22 at the login |
+| Retail, longest frame of the load | 102 to 107 ms | 26 ms (part 2) |
+| Retail, loaded: login, reloads | 11.4 s, 1.89 and 1.82 s | 11.6 s, 2.10 and 2.07 s |
+| Mists, longest frame after the walk | 26 to 27 ms | under 10 ms |
+| Mists, longest frame of the load | 34 to 40 ms | 35 to 38 ms (part 2) |
+| Mists, loaded: login, reloads | 0.84 s, 0.50 and 0.50 s | 0.77 s, 0.53 and 0.57 s |
+
+- **Check 2 holds in game:** every category of every tab with its counts and ids, the special lists, the ids with their flags, the holidays and the criteria list are equal, 2517 lines on Retail and 1042 on Mists.
+- **Check 5 does not hold:** loaded comes about 0.2 s later on Retail and 0.05 s on Mists. It cannot hold together with check 1: 105 ms of work at 8.3 ms a frame takes 13 frames of 16.7 ms, twice the time it took in one. It goes to Krowi, as the brief says.
+
+## Follow-ups
+None
+
+## Review findings
+| Finding | Fixed in | Lesson |
+|---|---|---|
+| Part 1: a list group added in the frame after the last task was never run, so loaded was never said | `Data/TaskRunner.lua`; `loader` `group-added-after-last-task` | none: the runner now has a scenario per moment a start can come |
+| Part 1: the batches went by position in the ids, which another walk sorts between two frames: achievements twice or missing | `Data/SpecialCategories.lua`; `loader` `lists-over-frames` | none: work over frames takes its own copy, said at the copy |
+| Part 1: the late Time Limited fill could run before loaded | `Data/SpecialCategories.lua` | none: ordering of one call |
+| Part 1: nine breakages no suite noticed (the hold in the walk, the read as tasks, the reminders' wait, batches past the first) | `loader`, `special`, `events` scenarios, each seen to fail | none: `.claude/rules/tests.md` asks for it already |
+| Part 1, taint: a month is selected before the hidden values are probed, so a restriction starting between two pieces can raise in Blizzard's hidden calendar | left: the old read did the same at its start, and it takes Blizzard's calendar loaded and a restriction within 13 frames | none: accepted |

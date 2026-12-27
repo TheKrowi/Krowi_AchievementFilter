@@ -51,8 +51,13 @@ local function LoadSpecialCategories()
     addon.SpecialCategories:Load()
 end
 
-local function FinishCacheBuild(start)
-    xpcall(addon.SpecialCategories.LoadData, CallErrorHandler)
+local function TraceRemaining(numOfWork, start)
+    addon.Diagnostics.Trace(numOfWork .. " remaining after " .. ("%.2d"):format(debugprofilestop() - start) / 1000)
+end
+
+-- One step without a frame in between: what the player changed while the lists filled is in them when loaded is said
+local function FinishLoad(start)
+    addon.SpecialCategories.FillChangedAgain()
     addon.LoadState.TriggerOnCacheBuilt() -- every achievement object exists and the special categories are filled
 
     data.RecountAfterLoad()
@@ -60,10 +65,17 @@ local function FinishCacheBuild(start)
     addon.Diagnostics.Trace("On Player Login: Finished loading data in " .. floor(debugprofilestop() - start + 0.5) .. " ms")
 end
 
+-- The special lists after the walk, over frames like the rest of the load (docs/work/2026-12-27-data-load)
+function data.FillListsAfterWalk(start, sliceStart)
+    local tasks = {}
+    addon.SpecialCategories.AddFillTasks(tasks)
+    tinsert(tasks, {FinishLoad, start})
+    tinsert(data.TasksGroups, 1, tasks)
+    addon.StartTasksGroups(data.TasksGroups, nil, function(numOfWork) TraceRemaining(numOfWork, start) end, sliceStart)
+end
+
 local function BuildCache(start)
-    addon.BuildCacheAsync(function() FinishCacheBuild(start) end, function(numOfWork)
-        addon.Diagnostics.Trace(numOfWork .. " remaining after " .. ("%.2d"):format(debugprofilestop() - start) / 1000)
-    end)
+    addon.BuildCacheAsync(function(_, sliceStart) data.FillListsAfterWalk(start, sliceStart) end, function(numOfWork) TraceRemaining(numOfWork, start) end)
 end
 
 function data:RegisterEndOfLoadTasks(start)
@@ -93,9 +105,7 @@ function data:LoadOnPlayerLogin()
     addon.StartTasksGroups(
         self.TasksGroups,
         nil,
-        function(numOfWork)
-            addon.Diagnostics.Trace(numOfWork .. " remaining after " .. ("%.2d"):format(debugprofilestop() - overallStart) / 1000)
-        end
+        function(numOfWork) TraceRemaining(numOfWork, overallStart) end
     )
 end
 

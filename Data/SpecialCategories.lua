@@ -71,6 +71,7 @@ end
 
 function specialCategories.ReloadWatchedAchievements()
     if not addon.LoadState.IsCacheBuilt() then -- the login load's first seconds (docs/work/2026-12-04-early-login-reads)
+        specialCategories.MarkChangedInLoad("WatchList")
         addon.LoadState.StillLoading(addon.L["Still loading try again"])
         return
     end
@@ -96,10 +97,56 @@ function specialCategories.CopyAccountWideToCharacter()
     specialCategories.ReloadWatchedAchievements()
 end
 
--- listed: achievements already in Time Limited, which every tab's category holds alike
-local function AddTimeLimitedAchievements(listed)
-    for i = #data.AchievementIds, 1, -1 do
-        local achievement = data.Achievements[data.AchievementIds[i]]
+-- The filling at the end of the login load, as tasks (docs/work/2026-12-27-data-load). A list in batches stops at its first
+-- error, with what it has by then
+local function AddBatches(tasks, numItems, batchSize, fill, finish)
+    local hasFailed = false
+    local function Protected(func, ...)
+        if hasFailed then
+            return
+        end
+        hasFailed = true -- until func has returned
+        func(...)
+        hasFailed = false
+    end
+    for first = 1, numItems, batchSize do
+        tinsert(tasks, { Protected, fill, first, min(first + batchSize - 1, numItems) })
+    end
+    if finish then
+        tinsert(tasks, { Protected, finish })
+    end
+end
+
+-- The lists the player's choices fill. A choice made after a list began to fill and before the load is done is saved, and
+-- the list is filled again right before the end
+local changeable = {
+    WatchList = { Reset = function() addon.ResetWatchListCategories() end, Fill = specialCategories.LoadWatchedAchievements },
+    TrackingAchievements = { Reset = function() addon.ResetTrackingAchievementsCategories() end, Fill = specialCategories.LoadTrackingAchievements },
+    Excluded = { Reset = function() addon.ResetExcludedCategories() end, Fill = specialCategories.LoadExcludedAchievements }
+}
+local isFilling, isChanged = {}, {}
+
+function specialCategories.MarkChangedInLoad(categoryType)
+    if isFilling[categoryType] then
+        isChanged[categoryType] = true
+    end
+end
+
+function specialCategories.FillChangedAgain()
+    for categoryType in next, isChanged do
+        local list = changeable[categoryType]
+        xpcall(list.Reset, CallErrorHandler)
+        xpcall(list.Fill, CallErrorHandler)
+    end
+    wipe(isChanged)
+    wipe(isFilling)
+end
+
+-- listed: achievements already in Time Limited, which every tab's category holds alike. first and last count from the end
+-- of ids
+local function AddTimeLimitedAchievements(ids, first, last, listed)
+    for i = #ids - first + 1, #ids - last + 1, -1 do
+        local achievement = data.Achievements[ids[i]]
         if achievement and not (listed and listed[achievement]) then
             local state = data.TemporaryObtainable:GetObtainableState(achievement)
             if state == "Current" then
@@ -109,7 +156,9 @@ local function AddTimeLimitedAchievements(listed)
             end
         end
     end
+end
 
+local function CountTimeLimited()
     for _, category in next, specialCategories.TimeLimited do
         category:GetAchievementNumbers()
     end
@@ -127,7 +176,8 @@ local function AddLateTimeLimitedAchievements()
             listed[achievement] = true
         end
     end
-    AddTimeLimitedAchievements(listed)
+    AddTimeLimitedAchievements(data.AchievementIds, 1, #data.AchievementIds, listed)
+    CountTimeLimited()
     for _, category in next, specialCategories.TimeLimited do
         category:MarkCountsDirty()
     end
@@ -136,13 +186,61 @@ local function AddLateTimeLimitedAchievements()
 end
 
 -- Filled once, at the end of the login load, with the achievements obtainable now
-function specialCategories.LoadTimeLimitedAchievements()
-    AddTimeLimitedAchievements()
-    if addon.EventData.IsCalendarEventsCacheBuilt() then
-        return
+local function AddTimeLimitedTasks(tasks, ids)
+    local isMissingHolidays = false
+    AddBatches(tasks, #ids, 500, function(first, last)
+        AddTimeLimitedAchievements(ids, first, last)
+        if not addon.EventData.IsCalendarEventsCacheBuilt() then -- a later batch can find the calendar closed again
+            isMissingHolidays = true
+        end
+    end, function()
+        CountTimeLimited()
+        if isMissingHolidays then
+            addon.LoadState.ContinueOnCacheBuilt(function() -- not before loaded is said
+                addon.EventData.ContinueOnCalendarEventsCacheBuilt(function()
+                    C_Timer.After(0, AddLateTimeLimitedAchievements) -- the build can come from inside a row draw
+                end)
+            end)
+        end
+    end)
+end
+
+local function AddTrackingTasks(tasks)
+    local ids = {}
+    for achievementId in next, addon.TrackingAchievements do
+        ids[#ids + 1] = achievementId
     end
-    addon.EventData.ContinueOnCalendarEventsCacheBuilt(function()
-        C_Timer.After(0, AddLateTimeLimitedAchievements) -- the build can come from inside a row draw
+    AddBatches(tasks, #ids, 100, function(first, last)
+        isFilling.TrackingAchievements = true
+        for i = first, last do
+            local achievement = data.Achievements[ids[i]]
+            if achievement then
+                addon.AddToTrackingAchievementsCategories(achievement)
+            else -- This is to clean up achievements that are no longer in the dataset
+                addon.TrackingAchievements[ids[i]] = nil
+            end
+        end
+    end)
+end
+
+local function AddRecentlyAddedTasks(tasks, ids)
+    local version = (GetBuildInfo())
+    local major, minor, patch = string.match(version, "(%d+)%.(%d+)%.?(%d*)")
+    patch = patch ~= nil and patch ~= "" and patch or 0
+    local currentBuildId = KrowiAF.GetBuildVersionId(tonumber(major), tonumber(minor), tonumber(patch))
+    AddBatches(tasks, #ids, 2000, function(first, last)
+        for i = #ids - first + 1, #ids - last + 1, -1 do
+            local achievement = data.Achievements[ids[i]]
+            if achievement and achievement.BuildVersion and achievement.BuildVersion.Id == currentBuildId then
+                for _, category in next, specialCategories.RecentlyAdded do
+                    category:AddAchievement(achievement)
+                end
+            end
+        end
+    end, function()
+        for _, category in next, specialCategories.RecentlyAdded do
+            category:GetAchievementNumbers()
+        end
     end)
 end
 
@@ -205,10 +303,7 @@ local specialCategoriesMatrix = { -- Order of this list is important
             category:SetFlexibleData(true)
             category.IsTracking = true
         end,
-        LoadData = function()
-            specialCategories.LoadTrackingAchievements()
-            addon.Diagnostics.Trace("Tracking achievements loaded")
-        end
+        AddFillTasks = AddTrackingTasks
     },
     {
         CategoryType = "Excluded",
@@ -237,34 +332,16 @@ local specialCategoriesMatrix = { -- Order of this list is important
     {
         CategoryType = "RecentlyAdded",
         Text = addon.L["Recently Added"],
-        LoadData = function()
-            local version = (GetBuildInfo())
-            local major, minor, patch = string.match(version, "(%d+)%.(%d+)%.?(%d*)")
-            patch = patch ~= nil and patch ~= "" and patch or 0
-            local currentBuildId = KrowiAF.GetBuildVersionId(tonumber(major), tonumber(minor), tonumber(patch))
-
-            for i = #data.AchievementIds, 1, -1 do
-                local achievement = data.Achievements[data.AchievementIds[i]]
-                if achievement and achievement.BuildVersion and achievement.BuildVersion.Id == currentBuildId then
-                    for _, category in next, specialCategories.RecentlyAdded do
-                        category:AddAchievement(achievement)
-                    end
-                end
-            end
-
-            for _, category in next, specialCategories.RecentlyAdded do
-                category:GetAchievementNumbers()
-            end
-        end,
+        NeedsCalendar = true, -- its count reads whether a holiday is on
+        AddFillTasks = AddRecentlyAddedTasks,
         ParentCategoryType = "Summary",
     },
     -- here
     {
         CategoryType = "TimeLimited",
         Text = addon.L["Time Limited"],
-        LoadData = function()
-            specialCategories.LoadTimeLimitedAchievements()
-        end,
+        NeedsCalendar = true,
+        AddFillTasks = AddTimeLimitedTasks,
         ParentCategoryType = "Summary",
     },
 }
@@ -328,10 +405,28 @@ function specialCategories.InjectDynamicOptions()
     end
 end
 
-function specialCategories.LoadData()
+local function Fill(specialCategory)
+    isFilling[specialCategory.CategoryType] = true
+    specialCategory.LoadData()
+end
+
+-- Every list's tasks, in the matrix's order; the calendar's before the first list that asks for it. A list whose tasks
+-- cannot be made costs only itself: the end of the load follows them. The batches go by a copy of the ids, since another
+-- walk (Ignore unticked in the Data Manager) sorts them between two frames
+function specialCategories.AddFillTasks(tasks)
+    local isCalendarAdded, ids = false, {}
+    for i, id in ipairs(data.AchievementIds) do
+        ids[i] = id
+    end
     for _, specialCategory in next, specialCategoriesMatrix do
-        if specialCategory.LoadData then
-            specialCategory.LoadData()
+        if specialCategory.NeedsCalendar and not isCalendarAdded then
+            isCalendarAdded = true
+            addon.EventData.AddReadTasks(tasks)
+        end
+        if specialCategory.AddFillTasks then
+            xpcall(function() specialCategory.AddFillTasks(tasks, ids) end, CallErrorHandler)
+        elseif specialCategory.LoadData then
+            tinsert(tasks, { Fill, specialCategory })
         end
     end
 end

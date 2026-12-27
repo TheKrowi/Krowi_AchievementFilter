@@ -21,8 +21,8 @@ eventReminders.Enum = {
     PopUpsGrowDirection = { Up = 1, Down = 2 },
 }
 
--- The reminders on login and on reload, each after its delay; zoning into an instance fires the event too, without
--- either flag (isLogin, isReload)
+-- The reminders on login and on reload, each after its delay and once the calendar is read (Data/EventData.lua); zoning
+-- into an instance fires the event too, without either flag (isLogin, isReload)
 local function OnEnteringWorld(isLogin, isReload)
     if not (isLogin or isReload) then
         return
@@ -33,14 +33,18 @@ local function OnEnteringWorld(isLogin, isReload)
     local popUpsUpcoming, chatMessagesUpcoming = triggers["popUps." .. when .. "Upcoming"], triggers["chatMessages." .. when .. "Upcoming"]
     C_Timer.After(0, function()
         C_Timer.After(addon.Settings.Get("eventReminders.onLoginDelay"), function()
-            eventReminders.EventScheduler.EnsureData() -- the times of the events from Blizzard's event scheduler, for the reminders below
-            addon.Gui.EventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUps, chatMessages)
-            eventReminders.EventObserver.Start() -- after the reminders, so nothing it does can stop them; learns the older events' starts, once a session
+            addon.EventData.ContinueOnCalendarRead(function()
+                eventReminders.EventScheduler.EnsureData() -- the times of the events from Blizzard's event scheduler, for the reminders below
+                addon.Gui.EventReminderAlertSystem:ShowActiveEventsOnPlayerEnteringWorld(popUps, chatMessages)
+                eventReminders.EventObserver.Start() -- after the reminders, so nothing it does can stop them; learns the older events' starts, once a session
+            end)
         end)
     end)
     C_Timer.After(0, function()
         C_Timer.After(addon.Settings.Get("eventReminders.onLoginUpcomingDelay"), function()
-            addon.Gui.EventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsUpcoming, chatMessagesUpcoming)
+            addon.EventData.ContinueOnCalendarRead(function()
+                addon.Gui.EventReminderAlertSystem:ShowUpcomingCalendarEventsOnPlayerEnteringWorld(popUpsUpcoming, chatMessagesUpcoming)
+            end)
         end)
     end)
 end

@@ -263,6 +263,11 @@ local function New(root, client, opts)
     env.GetTime = function() return 1000 end
     env.GetServerTime = function() return os.time({ year = 2026, month = 10, day = 25, hour = 21, min = 30, sec = 0 }) end
     env.debugprofilestop = function() return 0 end
+    env.GetFramerate = function() return 60 end -- the load's budget per frame (Data/TaskRunner.lua)
+    rawset(env.C_CVar, "GetCVar", function() return nil end)
+    -- an empty calendar on a fixed day: the end of the load and the reminders read it in whole months (Data/EventData.lua)
+    rawset(env.C_Calendar, "GetNumDayEvents", function() return 0 end)
+    rawset(env.C_DateAndTime, "GetCurrentCalendarTime", function() return { year = 2027, month = 1, monthDay = 15, weekday = 6, hour = 12, minute = 0 } end)
     env.debugstack = env.debugstack or function(start) return debug.traceback("", (start or 1) + 1) end -- a migration's failure record (Settings/Migrations.lua)
     local fixedNow = os.time({ year = 2026, month = 10, day = 25, hour = 21, min = 30, sec = 0 })
     env.time = function(t) if t then return os.time(t) end return fixedNow end

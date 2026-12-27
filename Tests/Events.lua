@@ -144,6 +144,33 @@ events.Scenarios = {
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
     {Name = "calendar-not-loaded", Kind = "CalendarMonth", Story = "not-loaded",
         Recorded = "month +0, holiday found", Target = "month +0, holiday found"},
+    -- The read in pieces for the login passes (docs/work/2026-12-27-data-load; before it, one long frame): the pieces and
+    -- the months the calendar stood on after each, when the waiting pass ran and what it found of a holiday today, one
+    -- three months on and one in the last month read, next year, whether the load waited meanwhile and no longer after, the selections and the errors
+    {Name = "calendar-pieces-slow-selection", Kind = "CalendarRead", SelectMs = 4,
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0"},
+    {Name = "calendar-pieces-fast-selection", Kind = "CalendarRead", SelectMs = 1,
+        Recorded = "pieces 2 on +0, ran 1 today later next-year, held yes then no, selections 15, errors 0",
+        Target = "pieces 2 on +0, ran 1 today later next-year, held yes then no, selections 15, errors 0"},
+    {Name = "calendar-opened-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 5, Do = "open",
+        Recorded = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later next-year",
+        Target = "pieces 5 on +0, ran 1 nothing, held yes then no, selections 12, errors 0, player's month +2, closed today later next-year"},
+    {Name = "calendar-hidden-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 2, Do = "hide",
+        Recorded = "pieces 4 on +0, ran 1 nothing, held yes then no, selections 8, errors 0",
+        Target = "pieces 4 on +0, ran 1 nothing, held yes then no, selections 8, errors 0"},
+    {Name = "calendar-asked-between-pieces", Kind = "CalendarRead", SelectMs = 4, After = 5, Do = "ask",
+        Recorded = "pieces 5 on +0, ran 1 today later next-year, held yes then no, selections 19, errors 0, asked today later next-year",
+        Target = "pieces 5 on +0, ran 1 today later next-year, held yes then no, selections 19, errors 0, asked today later next-year"},
+    {Name = "calendar-asked-inside-a-piece", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "ask-inside",
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0, asked nothing",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 0, asked nothing"},
+    {Name = "calendar-month-raises", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "bad-month",
+        Recorded = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 1",
+        Target = "pieces 13 on +0, ran 1 today later next-year, held yes then no, selections 26, errors 1"},
+    {Name = "calendar-open-before-the-pass", Kind = "CalendarRead", SelectMs = 4, After = 0, Do = "open-first",
+        Recorded = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later next-year",
+        Target = "pieces 0 on -, ran 1 nothing, held no then no, selections 2, errors 0, player's month +2, closed today later next-year"},
     {Name = "active-refresh-before-login", Kind = "LoginPass", Story = "ActiveBeforeLogin",
         Recorded = "refresh 0, login 1, refresh after 1", Target = "refresh 0, login 1, refresh after 1"},
     {Name = "upcoming-refresh-before-login", Kind = "LoginPass", Story = "UpcomingBeforeLogin", Calendar = true,
@@ -753,6 +780,96 @@ local function TellCalendarStory(env, scenario, observations)
     return got
 end
 
+-- The holidays found now; the ask reads the calendar when it is not read yet
+local function FoundHolidays(calendar)
+    local eventData = addon.EventData
+    local found = {}
+    if eventData.GetNextEventOccurance(calendar.HolidayId) then
+        tinsert(found, "today")
+    end
+    if eventData.GetNextEventOccurance(calendar.LaterHolidayId) then
+        tinsert(found, "later")
+    end
+    if eventData.GetNextEventOccurance(calendar.NextYearHolidayId) then
+        tinsert(found, "next-year")
+    end
+    return #found > 0 and table.concat(found, " ") or "nothing"
+end
+
+local function TellCalendarRead(env, scenario, observations)
+    local calendar = env.Calendar
+    calendar.Install()
+    local ran, got = pcall(function()
+        calendar.Fresh()
+        calendar.SelectMs = scenario.SelectMs
+        local pieces, passes, found, months, extra = 0, 0, nil, {}, ""
+        local function OpenCalendar()
+            calendar.Show()
+            calendar.Page(2)
+        end
+        local function Act()
+            if scenario.Do == "open" then
+                OpenCalendar()
+            elseif scenario.Do == "hide" then
+                calendar.LaterSecret = true
+            elseif scenario.Do == "ask" then
+                extra = ", asked " .. FoundHolidays(calendar)
+            elseif scenario.Do == "ask-inside" then
+                calendar.OnSelect = function()
+                    calendar.OnSelect = nil
+                    extra = ", asked " .. FoundHolidays(calendar)
+                end
+            elseif scenario.Do == "bad-month" then
+                calendar.BadMonth = 1
+            end
+        end
+        if scenario.Do == "open-first" then
+            OpenCalendar()
+        end
+        addon.EventData.ContinueOnCalendarRead(function()
+            passes = passes + 1
+            found = FoundHolidays(calendar)
+        end)
+        local wasHeld = calendar.IsHeld
+        if scenario.After == 0 then
+            Act()
+        end
+        for _ = 1, 50 do
+            local selections = calendar.Selections
+            if not calendar.RunTimers() then
+                break
+            end
+            if calendar.Selections > selections then
+                pieces = pieces + 1
+                months[("%+d"):format(calendar.MonthOffset())] = true
+                if pieces == scenario.After then
+                    Act()
+                end
+            end
+        end
+        local stoodOn = {}
+        for month in next, months do
+            tinsert(stoodOn, month)
+        end
+        table.sort(stoodOn)
+        local selections = calendar.Selections
+        if scenario.Do == "open" or scenario.Do == "open-first" then
+            extra = (", player's month %+d"):format(calendar.MonthOffset())
+            calendar.Hide()
+            extra = extra .. ", closed " .. FoundHolidays(calendar)
+        end
+        return ("pieces %d on %s, ran %d %s, held %s then %s, selections %d, errors %d%s"):format(pieces,
+            #stoodOn > 0 and table.concat(stoodOn, " ") or "-", passes, tostring(found), wasHeld and "yes" or "no",
+            calendar.IsHeld and "yes" or "no", selections, calendar.Handled, extra)
+    end)
+    calendar.Remove()
+    if not ran then
+        tinsert(observations, scenario.Name .. " " .. DescribeError(got))
+        return "error"
+    end
+    return got
+end
+
 -- env: IsRetail() -> bool; Region() -> GetCurrentRegion(); PoiName(id) -> the game's name for an area POI; SetPoi and
 -- Calendar, the headless runner's only
 -- Result: Name, Status (PASS = behaves as Recorded, FAIL = differs, SKIP = could not run), TargetMet, Line
@@ -784,11 +901,11 @@ local function RunScenario(env, scenario, observations)
         else
             got = DescribePoiSeconds(env, scenario, observations)
         end
-    elseif scenario.Kind == "CalendarMonth" then
+    elseif scenario.Kind == "CalendarMonth" or scenario.Kind == "CalendarRead" then
         if not env.Calendar then
             blocked = "needs a model of Blizzard's calendar: test code never opens it, and the game's C_Calendar cannot be swapped for a model; the headless run has one"
         else
-            got = TellCalendarStory(env, scenario, observations)
+            got = (scenario.Kind == "CalendarMonth" and TellCalendarStory or TellCalendarRead)(env, scenario, observations)
         end
     elseif scenario.Kind == "LoginPass" then
         if scenario.Calendar and not env.Calendar then

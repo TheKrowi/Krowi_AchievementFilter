@@ -147,15 +147,15 @@ local function OnIdError(err)
     end
 end
 
-local currentCallback, currentArg
+local currentCallback, currentArg, currentSliceStart
 local function RunCurrentCallback()
-    currentCallback(currentArg)
+    currentCallback(currentArg, currentSliceStart)
 end
 
-local function RunCallback(callback, arg)
-    currentCallback, currentArg = callback, arg
+local function RunCallback(callback, arg, sliceStart)
+    currentCallback, currentArg, currentSliceStart = callback, arg, sliceStart
     xpcall(RunCurrentCallback, CallErrorHandler)
-    currentCallback, currentArg = nil, nil
+    currentCallback, currentArg, currentSliceStart = nil, nil, nil
 end
 
 local function FinishCache()
@@ -170,7 +170,7 @@ local function FinishCache()
     local onFinishes = coOnFinish
     coOnFinish, coOnDelay = {}, {}
     for _, onFinish in next, onFinishes do
-        RunCallback(onFinish, criteriaCache)
+        RunCallback(onFinish, criteriaCache, coStart) -- coStart: the work this frame did already counts for what follows
     end
 end
 
@@ -248,7 +248,7 @@ function addon.BuildCacheAsync(onFinish, onDelay)
     tinsert(coOnFinish, onFinish)
     tinsert(coOnDelay, onDelay)
     buildCacheHelper:SetScript("OnUpdate", function()
-        if co ~= nil then
+        if co ~= nil and not addon.IsLoadHeld() then
             coStart = debugprofilestop()
             ResumeCache(gapSize, i, highestId, characterGuid)
         end

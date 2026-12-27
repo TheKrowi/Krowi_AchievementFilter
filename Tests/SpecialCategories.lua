@@ -449,7 +449,11 @@ local function TellTimeLimitedStory(env, scenario)
         elseif scenario.Story == "restricted-at-login" then
             calendar.Secret = true
         end
-        addon.SpecialCategories.LoadTimeLimitedAchievements()
+        local tasks = {} -- every list's, as the login load queues them
+        addon.SpecialCategories.AddFillTasks(tasks)
+        for _, task in ipairs(tasks) do
+            task[1](unpack(task, 2))
+        end
         calendar.RunTimers()
         local atLogin = CountTimeLimited(holiday)
         if scenario.Story == "calendar-open-at-login" then
@@ -602,7 +606,7 @@ end
 -- end of the load ran (the special categories made if not yet, the kind's LoadData, the cache built).
 -- Steps: save:<fake> (watch or exclude as in the load's first seconds, for tracking what the cache build records; their
 -- lines are not counted) | special (the special categories made and their moment triggered) | loaded (the whole end of
--- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | drop:<fake> (off the list again) | add:<fake> (on
+-- the load) | pick:<fake> (Watch or Exclude in the right-click menu of a chat link's tooltip) | unpick:<fake> (Unwatch there) | drop:<fake> (off the list again) | add:<fake> (on
 -- the list) | taboff, tabon (the first tab's Watch List switched off or on) | all (Include all) | own (Character Specific on) | sub:on|off | show:on|off
 -- | ignore:on|off (Watch List's Ignore Filters) (the real setters, as the in-game run above calls them) | profile (a
 -- switch to the settings profile "Other", whose values Profile sets, while the window is closed, before the steps).
@@ -707,6 +711,31 @@ special.LoadScenarios = {
     {Kind = "WatchList", Name = "gap-profile-switch", Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "profile"},
         Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
         Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    -- changed after the lists filled and before loaded is said (docs/work/2026-12-27-data-load): filled again
+    {Kind = "WatchList", Name = "filled-watch", Steps = {"filling", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "WatchList", Name = "filled-unwatch", Steps = {"save:A", "filling", "unpick:A"},
+        Recorded = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=no flag=off",
+        Target = "kept=yes lines=0 / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=no flag=off"},
+    {Kind = "WatchList", Name = "filled-character-specific", Steps = {"save:A", "filling", "own"},
+        Recorded = "kept=yes lines=1 try again / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=off",
+        Target = "kept=yes lines=1 try again / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=off"},
+    {Kind = "WatchList", Name = "filled-watch-sub-on", Steps = {"save:A", "filling", "sub:on"},
+        Recorded = "kept=yes lines=1 shows in Watch List / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Watch List / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "filled-exclude", Steps = {"filling", "pick:A"},
+        Recorded = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[.] roots=all perroot=1 testnodes=0 links=ok saved=yes flag=on"},
+    {Kind = "Excluded", Name = "filled-exclude-hide", Steps = {"save:A", "filling", "show:off"},
+        Recorded = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on",
+        Target = "kept=yes lines=1 shows in Excluded / placed=[-] roots=none perroot=0 testnodes=0 links=none saved=yes flag=on"},
+    {Kind = "TrackingAchievements", Name = "filled-tracking-sub-on", Steps = {"save:A", "filling", "sub:on"},
+        Recorded = "kept=yes lines=1 shows in Tracking Achievements / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 category=own refs=1/root nested=no",
+        Target = "kept=yes lines=1 shows in Tracking Achievements / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 category=own refs=1/root nested=no"},
+    {Kind = "WatchList", Name = "filled-profile-switch", Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "filling", "profile"},
+        Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
+        Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"},
     {Kind = "WatchList", Name = "before-cache-profile-switch", Profile = {["categories.watchList.showSubCategories"] = true}, Steps = {"save:A", "special", "profile"},
         Recorded = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on",
         Target = "kept=yes lines=0 / placed=[Tab/Expansion/Zone] roots=all perroot=1 testnodes=3 links=ok saved=yes flag=on"}
@@ -723,6 +752,11 @@ local saves = {
 local picks = {
     WatchList = function(achievement) addon.WatchAchievement(achievement) end,
     Excluded = function(achievement) addon.ExcludeAchievement(achievement) end
+}
+
+-- as the row's star and the right-click menu do; kinds' Remove leaves the tree's update out
+local unpicks = {
+    WatchList = function(achievement) addon.ClearWatchAchievement(achievement) end
 }
 
 local function DescribeLine(line)
@@ -770,11 +804,25 @@ function special.RunLoadScenario(scenario, hooks)
             addon.SpecialCategories:Load()
             loadState.TriggerOnSpecialCategoriesLoaded()
         end
-        kinds[kindName].Fill()
-        loadState.TriggerOnCacheBuilt()
+        addon.Data.FillListsAfterWalk(0) -- the real end of the load; headless its clock stands still, so all in one go
+        assert(loadState.IsCacheBuilt(), "loaded was not said")
     end
-    local ok, err = pcall(function()
-        for _, step in ipairs(scenario.Steps) do
+    -- The steps after "filling" run once every list is filled and right before loaded is said (docs/work/2026-12-27-data-load)
+    local RunSteps
+    local function RunStepsInFilledLoad(first)
+        local fillChangedAgain, stepsOk, stepsErr = addon.SpecialCategories.FillChangedAgain, true, nil
+        addon.SpecialCategories.FillChangedAgain = function()
+            addon.SpecialCategories.FillChangedAgain = fillChangedAgain
+            stepsOk, stepsErr = pcall(RunSteps, first)
+            counting = false
+            fillChangedAgain()
+        end
+        FinishLoad()
+        assert(stepsOk, stepsErr)
+    end
+    RunSteps = function(first)
+        for i = first, #scenario.Steps do
+            local step = scenario.Steps[i]
             local verb, argument = step:match("^(%a+):?(%w*)$")
             if verb == "save" then
                 saves[kindName](fakes[argument])
@@ -783,6 +831,9 @@ function special.RunLoadScenario(scenario, hooks)
                 loadState.TriggerOnSpecialCategoriesLoaded()
             elseif verb == "loaded" then
                 FinishLoad()
+            elseif verb == "filling" then
+                RunStepsInFilledLoad(i + 1)
+                return
             elseif verb == "drop" then
                 kinds[kindName].Remove(fakes[argument])
             elseif verb == "add" then
@@ -791,6 +842,8 @@ function special.RunLoadScenario(scenario, hooks)
                 settings.SetEntry("categories.shownOnTab", kindName, 1, verb == "tabon")
             elseif verb == "pick" then
                 picks[kindName](fakes[argument])
+            elseif verb == "unpick" then
+                unpicks[kindName](fakes[argument])
             elseif verb == "all" then
                 counting = true
                 addon.InjectOptions:GetTable("Layout.args.AdjustableCategories.args.Excluded.args.IncludeAll").func()
@@ -825,7 +878,8 @@ function special.RunLoadScenario(scenario, hooks)
                 error("unknown step " .. step)
             end
         end
-    end)
+    end
+    local ok, err = pcall(RunSteps, 1)
     counting = false
     local got
     if not ok then
