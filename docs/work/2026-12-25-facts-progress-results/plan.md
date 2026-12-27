@@ -135,10 +135,10 @@ Before login, on the loading screen: the addon's files 166-182 ms, its saved fil
 - The setting is not the real frame rate. At a real 120 FPS with the setting on 60, the addon takes 8 ms on top of a frame of 8.3 ms.
 - The fix for #568 (`targetFPS`, then the real frame rate, then 60) is its own pull request and comes first. This step builds on it. A budget from the length of the last frames, with a lower and an upper limit, could go further: it saves no work, but uses the long frames and spares the short ones.
 
-*Order:* split the step after the walk, about 98 ms in one frame on Retail; the budget from the real frame time; #569. Making zone or tooltip data later is not advised: it saves no work, and the first use would wait for it.
+*Order:* split the step after the walk, about 100 ms in one frame on Retail; split the long tasks before it, of which the start of the features is the longest on Mists, 34 ms; the budget from the real frame time; #569. Making zone or tooltip data later is not advised: it saves no work, and the first use would wait for it.
 
 *Measure first:*
-- [x] Which step takes the one long frame, and the load after a login, a few runs each: the step after the walk (the brief has the table).
+- [x] Which step takes the one long frame, and the load after a login, a few runs each: on Retail the step after the walk, on Mists the start of the features before it (the brief has the table).
 - [x] The walk split in two: ids the game does not know, and ids it does.
 - [ ] The first table again on the build after step 5, on Retail and Mists.
 
@@ -158,7 +158,7 @@ Before login, on the loading screen: the addon's files 166-182 ms, its saved fil
 | 6 progress | some | no | done |
 | 7 window state | some | yes | with the window part of the rebuild |
 | 8 highlighted row | no | yes | only with the window |
-| 9 data load | no, but no hitch at the end of the load | no | measured; its first part is worth it, Krowi decides |
+| 9 data load | no, but no hitch at the end of the load | no | measured; its first two parts are worth it, Krowi decides |
 
 Left out, with the reason:
 - **New tables for facts and progress.** They are the same for every window. It would touch every reader for tidiness only.
