@@ -72,3 +72,6 @@ None
 | Step 2, /code-review: `headless/selection.lua` loaded `Gui/Windows.lua` under its absolute path, which `coverage.lua` leaves out, so `Get-AffectedSuites.ps1` did not see that `earned`, `menu`, `isolation` and `loader` run it | loaded under its path in the repo; coverage of all four lists the file | none: a comment at the loader says why |
 | Step 2, the `REVIEW.md` passes by hand, since `/code-review` did not read that file: the slot's comment, `Tests/README.md` and `docs/architecture.md` did not know the change | written | none: nothing a rule could see |
 | Step 2, `krowi:taint-reviewer`: nothing found | | none: nothing to learn |
+| Step 3, /code-review: nothing found | | none: nothing to learn |
+| Step 3, `krowi:taint-reviewer`: no taint; two differences a player can see. A sub category added below an open Watch List, Excluded or Tracking Achievements (Show Sub Categories on) shows at once, where it stayed hidden until the list was folded and opened again | kept, since the old way was a fault: scenario `added-below-open`, a changelog line | the random walk made no categories; a comparison of two builds also needs the changes of the data |
+| Same review: a special category of a tab whose tree failed to load no longer empties the list of the open tab | kept, very rare | none |

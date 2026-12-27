@@ -2515,6 +2515,7 @@ local windowsScenarios = {
     {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
     {Name = "folds", Recorded = "kept", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "folds-let-go", Recorded = "none kept", Target = "none kept"}, -- step 3: a hundred categories made, folded open in a closed window and removed; what it still holds
+    {Name = "added-below-open", Recorded = "listed", Target = "listed"}, -- step 3: a sub category added below a category that is open, as Show Sub Categories does on the Watch List; before, hidden until the list was folded and opened
     {Name = "shown-path", Recorded = "only while selecting", Target = "only while selecting"}, -- step 3: a category with nothing to show, listed for its own selection
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
@@ -2690,6 +2691,20 @@ suites.windows = function(c)
                 if category.Id < -1000 then kept = kept + 1 end
             end
             return kept == 0 and "none kept" or kept .. " kept"
+        end,
+        ["added-below-open"] = function()
+            env.KrowiAF_SelectCategory(y)
+            local top = y:GetTopLevel()
+            local added = top:AddCategory(addon.Objects.Category:New(-3000, "Added"))
+            added:SetAlwaysVisible(nil)
+            added.Achievements = { y.Achievements[1] }
+            top:MarkCountsDirty()
+            first.CategoriesFrame:Update()
+            local listed = false
+            for _, element in ipairs(first.CategoriesFrame.ScrollBox:GetDataProvider().elements) do listed = listed or element == added end
+            top:RemoveCategory(added)
+            top:MarkCountsDirty()
+            return listed and "listed" or "hidden"
         end,
         ["shown-path"] = function()
             local top = y:GetTopLevel()
