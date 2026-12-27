@@ -46,6 +46,7 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - `results-file.lua -compare` between the build before and after each step, both clients: no difference.
 - Every headless suite; every existing scenario line equal, apart from the ones a step means to change.
 - Control runs, so that a scenario that compares can fail: in step 0 with the other window doing nothing, every comparing scenario read "kept"; in step 2 with every window on one shared state, `tab`, `category`, `row`, `open-tab` and `watchers` all failed.
+- `bench-playtime.lua` cannot say anything about step 2: it stops on every saved file here, with the build before as well (backlog), so its one changed line is untested and speed is measured in the game run.
 - Before-run in game: the full round of 109.1 on 27 December 2026 (Retail 12.1.7, Mists 5.5.4, 0 failed); `main` differs from that build only in the version and the changelog.
 - In game per step: what `Get-AffectedSuites.ps1` prints, plus `window`, `earned`, `navigation`, `merged` for step 2.
 
@@ -57,3 +58,5 @@ None
 |---|---|---|
 | Step 0, /code-review: `row-under-mouse` had no rows in its list and could never reach its target | PR 591; a control run with the other window doing nothing now reads "kept" | none: the control run is in the plan's proof for each new comparing scenario |
 | Step 1, /code-review and `krowi:taint-reviewer`: nothing found | | none: nothing to learn |
+| Step 2, /code-review: `headless/selection.lua` loaded `Gui/Windows.lua` under its absolute path, which `coverage.lua` leaves out, so `Get-AffectedSuites.ps1` did not see that `earned`, `menu`, `isolation` and `loader` run it | loaded under its path in the repo; coverage of all four lists the file | none: a comment at the loader says why |
+| Step 2, `krowi:taint-reviewer`: nothing found | | none: nothing to learn |

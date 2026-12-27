@@ -7,19 +7,23 @@
 
 local here = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*)/") or "."
 
+local function Read(path)
+    local file = io.open(path, "rb")
+    local text = file and file:read("*a")
+    if file then file:close() end
+    return text
+end
+
 return function(root, env, addon)
-    local function Load(path)
-        local chunk = assert(loadfile(path))
+    -- named by its path in the repo, as the runner does: coverage.lua leaves out a chunk with an absolute path
+    local function Load(text, rel)
+        local chunk = assert(loadstring(text, "@" .. rel))
         setfenv(chunk, env)
         chunk("Krowi_AchievementFilter", addon)
     end
-    local state = root .. "/Gui/Windows.lua"
-    local file = not rawget(addon, "Windows") and io.open(state, "rb") -- rawget: client-env.lua's addon answers any name
-    if file then
-        file:close()
-        Load(state)
-    end
+    local state = not rawget(addon, "Windows") and Read(root .. "/Gui/Windows.lua") -- rawget: client-env.lua's addon answers any name
+    if state then Load(state, "Gui/Windows.lua") end
     addon.Tests = addon.Tests or {}
-    Load(here .. "/../../../Tests/Selection.lua")
+    Load(assert(Read(here .. "/../../../Tests/Selection.lua")), "Tests/Selection.lua")
     return addon.Tests.Selection
 end
