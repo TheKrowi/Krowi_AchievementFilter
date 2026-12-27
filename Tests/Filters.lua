@@ -47,11 +47,11 @@ filtersSuite.Scenarios = {
         Target = "account 3/2, character only 3/1, character only ignoring filters 3/1"},
     -- row 37: a pick of Earned By in the filter menu: how many tabs then wait for a recount, and whether the
     -- categories, rows and Summary are redrawn
-    {Name = "earned-by-recounts", Recorded = "tabs to recount all, redraw yes", Target = "tabs to recount all, redraw yes"},
+    {Name = "earned-by-recounts", Recorded = "tabs to recount all, change Filters", Target = "tabs to recount all, change Filters"},
     -- D2: Sort By Completion on the same three fakes, default order: by another character, by nobody, by this one
     {Name = "sort-completion-earned-by", Recorded = "account 1 3 2, character only 3 1 2", Target = "account 1 3 2, character only 3 1 2"},
     -- a Sort By pick on the all-tabs filters changes no count: every tab counted, then the pick
-    {Name = "sort-pick-recounts-nothing", Recorded = "tabs to recount none", Target = "tabs to recount none"},
+    {Name = "sort-pick-recounts-nothing", Recorded = "tabs to recount none, change Order", Target = "tabs to recount none, change Order"},
     -- a new filter profile holds the defaults, which show neither faction: the character's own is on at once with Reset
     -- Faction Filters on, and stays as the profile has it with it off (docs/work/2026-12-26-one-place-that-counts)
     {Name = "profile-new-faction", Recorded = "reset on: own faction shown, reset off: as saved", Target = "reset on: own faction shown, reset off: as saved"},
@@ -498,27 +498,33 @@ steps["counts-earned-by"] = function()
     end)
 end
 
--- The filter button's methods on a stand-in that counts the redraws (UpdateAchievementFrame) instead of drawing
-local function FilterButton()
-    local redraws = {Count = 0}
-    local button = setmetatable({UpdateAchievementFrame = function() redraws.Count = redraws.Count + 1 end},
+-- A click in the filter menu (OnCheckboxSelect, OnRadioSelect) without its menu; returns the kinds of change it told the
+-- window of (Data/Changes.lua), which is not redrawn for it: the step puts the value back itself
+local function Click(method, ...)
+    local button = setmetatable({menuBuilder = {KeyIsTrue = function(_, filters, keys) return addon.Util.ReadNestedKeys(filters, keys) end}},
         {__index = KrowiAF_AchievementFrameFilterButtonMixin})
-    return button, redraws
+    local kinds, fire = {}, addon.Changes.Fire
+    addon.Changes.Fire = function(kind) tinsert(kinds, kind) end
+    local ok, err = pcall(button[method], button, ...)
+    addon.Changes.Fire = fire
+    if not ok then
+        error(err, 0)
+    end
+    return table.concat(kinds, ", ")
 end
 
 steps["earned-by-recounts"] = function()
     local profile = addon.Settings.GetObject("filters")
-    local button, redraws = FilterButton()
     local value = profile.EarnedBy == "CharacterOnly" and "Account" or "CharacterOnly"
     return WithValues({{Object = profile, Field = "EarnedBy", Value = profile.EarnedBy}}, function()
         CountEveryTab()
-        local ok, err = pcall(button.OnRadioSelect, button, profile, {"EarnedBy"}, value) -- as Earned By's radios call it
+        local ok, told = pcall(Click, "OnRadioSelect", profile, {"EarnedBy"}, value) -- as Earned By's radios call it
         local count, total = CountTabs(NeedsCount)
         addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
-            error(err, 0)
+            error(told, 0)
         end
-        return ("tabs to recount %s, redraw %s"):format(TabsLabel(count, total), YesNo(redraws.Count > 0))
+        return ("tabs to recount %s, change %s"):format(TabsLabel(count, total), told)
     end)
 end
 
@@ -537,7 +543,6 @@ end
 
 steps["sort-pick-recounts-nothing"] = function()
     local profile = addon.Settings.GetObject("filters")
-    local button = FilterButton()
     -- the pick writes its value into every tab; each tab's own sort is put back after
     local values = {}
     for _, tab in next, addon.Tabs do
@@ -546,13 +551,13 @@ steps["sort-pick-recounts-nothing"] = function()
     return WithValues(values, function()
         CountEveryTab()
         -- as Sort By's radios call it, on the value the all-tabs filters already hold
-        local ok, err = pcall(button.OnRadioSelect, button, profile, {"SortBy", "Criteria"}, profile.SortBy.Criteria, true)
+        local ok, told = pcall(Click, "OnRadioSelect", profile, {"SortBy", "Criteria"}, profile.SortBy.Criteria, true)
         local count, total = CountTabs(NeedsCount)
         addon.Counts.AllChanged() -- the value goes back: no count of this step stays
         if not ok then
-            error(err, 0)
+            error(told, 0)
         end
-        return "tabs to recount " .. TabsLabel(count, total)
+        return ("tabs to recount %s, change %s"):format(TabsLabel(count, total), told)
     end)
 end
 
@@ -638,9 +643,8 @@ steps["saved-flags"] = function()
             local watchFilters = addon.Filters:GetFilters(watchList)
             local ignores = addon.Filters.Validate(watchFilters, plain) == 3
             local savedIgnore = rawget(profile, "Ignore") ~= nil
-            -- a checkbox on the all-tabs filters, as the menu calls it, on the value they already hold
-            local button = FilterButton()
-            button:SetSelected(profile, {"CollapseSeries"}, profile.CollapseSeries, true, true)
+            -- a filter of the all-tabs filters, written as the menu does, with the value they already hold
+            Click("OnRadioSelect", profile, {"CollapseSeries"}, profile.CollapseSeries, true)
             local count, total = CountTabs(function(tab) return rawget(tab.Filters, "Refresh") ~= nil end)
             return ("profile Ignore %s, Refresh on %s, watch list ignores %s"):format(YesNo(savedIgnore),
                 count == 0 and "no tab" or (TabsLabel(count, total) .. " tabs"), YesNo(ignores))
@@ -812,7 +816,7 @@ function gameEnv.IsRetail()
     return addon.Util.IsMainline
 end
 
--- The data and the cache built, and the achievement window loaded: the filter button's radios redraw its rows
+-- The data and the cache built, and the achievement window loaded: the filter button's mixin loads with it
 function gameEnv.Setup()
     if not addon.LoadState.IsCacheBuilt() then
         return false, "the data load has not finished"

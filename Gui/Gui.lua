@@ -451,19 +451,6 @@ function gui:RefreshView()
     KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
 end
 
--- After a switch, copy or reset of the filter profile: the open window at once, one closed or on a tab of Blizzard's at
--- its next show
-function gui:RefreshFilterProfile()
-    if not KrowiAF_CategoriesFrame then -- the window is not made yet
-        return
-    end
-    if self.SelectedTab and AchievementFrame:IsShown() then
-        KrowiAF_AchievementFrameFilterButtonMixin:UpdateAchievementFrame()
-        return
-    end
-    addon.Changes.Fire("Filters")
-end
-
 function gui:RefreshViewAfterPlayerLogin()
     AchievementFrame.Header.Points:SetText()
     local selectedTab = addon.Gui.SelectedTab

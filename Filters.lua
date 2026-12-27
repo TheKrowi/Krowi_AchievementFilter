@@ -120,8 +120,32 @@ function filters:RefreshFilters()
         addon.Tabs[t].Filters = profile.Tabs[t]
     end
     addon.Counts.AllChanged()
-    addon.Gui:RefreshFilterProfile()
+    addon.Changes.Fire("Filters")
     addon.SearchOptions.Changed = true
+end
+
+-- Writes one filter; the only place that does once the player changes one. onEveryTab: the filter is one every tab has,
+-- so the all-tabs filters write it into each. Without it (Merge Small Categories, Earned By, Show placeholders) it stands
+-- above the tabs and changes every count. What the rows are sorted by changes no count
+function filters:Set(filterTable, keys, value, onEveryTab)
+    addon.Util.WriteNestedKeys(filterTable, keys, value)
+    local isOrder = keys[1] == "SortBy"
+    if not isOrder then
+        if onEveryTab then
+            addon.Counts.FiltersChanged(filterTable)
+        else
+            addon.Counts.AllChanged()
+        end
+    end
+    if onEveryTab and filterTable == addon.Settings.GetObject("filters") then
+        for _, tab in next, addon.Tabs do
+            addon.Util.WriteNestedKeys(tab.Filters, keys, value)
+            if not isOrder then
+                addon.Counts.FiltersChanged(tab.Filters)
+            end
+        end
+    end
+    addon.Changes.Fire(isOrder and "Order" or "Filters")
 end
 
 -- At the options' load (Options/Profiles.lua), once the filters' defaults are in (InjectDefaults)

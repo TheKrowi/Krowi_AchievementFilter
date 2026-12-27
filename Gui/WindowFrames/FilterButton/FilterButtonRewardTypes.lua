@@ -64,12 +64,11 @@ function rewardTypes.BuildRewardItems()
 end
 
 function rewardTypes.SetRewardsFilters(owner, filters, value)
-    owner:SetSelected(filters, {"HasReward", "Yes"}, value, true, true)
-    owner:SetSelected(filters, {"HasReward", "No"}, value, true, true)
+    addon.Filters:Set(filters, {"HasReward", "Yes"}, value, true)
+    addon.Filters:Set(filters, {"HasReward", "No"}, value, true)
     for rewardType, _ in next, filters.RewardType do
-        owner:SetSelected(filters, {"RewardType", rewardType}, value, true, true)
+        addon.Filters:Set(filters, {"RewardType", rewardType}, value, true)
     end
-    owner:UpdateAchievementFrame()
 end
 
 function rewardTypes.CreateRewardMenu(owner, menu, filters)

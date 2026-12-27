@@ -65,39 +65,6 @@ do -- Mixin
     end
 end
 
-do -- Logic
-    -- checkTabs: the filter is one every tab has, so the all-tabs filters write it into each. Without it (Merge Small
-    -- Categories, Earned By, Show placeholders) it stands above the tabs and changes every count. refresh: not for Sort By,
-    -- which changes no count
-    function KrowiAF_AchievementFrameFilterButtonMixin:SetSelected(filters, keys, value, checkTabs, refresh)
-        addon.Util.WriteNestedKeys(filters, keys, value)
-        if not checkTabs then
-            addon.Counts.AllChanged()
-            return
-        end
-        if refresh then
-            addon.Counts.FiltersChanged(filters)
-        end
-        if filters ~= addon.Settings.GetObject("filters") then
-            return
-        end
-        for t, _ in next, addon.Tabs do
-            addon.Util.WriteNestedKeys(addon.Tabs[t].Filters, keys, addon.Util.ReadNestedKeys(filters, keys))
-            if refresh then
-                addon.Counts.FiltersChanged(addon.Tabs[t].Filters)
-            end
-        end
-    end
-
-    function KrowiAF_AchievementFrameFilterButtonMixin:UpdateAchievementFrame()
-        addon.Util.DelayFunction("KAF_FilterRefresh", 0.05, function()
-            KrowiAF_CategoriesFrame:Update()
-            KrowiAF_AchievementsFrame:ForceUpdate() -- Issue #27: Fix
-            KrowiAF_SummaryFrame:Update()
-        end)
-    end
-end
-
 do -- Checkbox
     local function CheckBoxStateIsIndeterminate(keys)
         local numChecked, numUnchecked = 0, 0
@@ -116,30 +83,21 @@ do -- Checkbox
     end
 
     function KrowiAF_AchievementFrameFilterButtonMixin:OnCheckboxSelect(filters, keys, checkTabs)
-        self:SetSelected(filters, keys, not self.menuBuilder:KeyIsTrue(filters, keys), checkTabs, true)
-        self:UpdateAchievementFrame()
+        addon.Filters:Set(filters, keys, not self.menuBuilder:KeyIsTrue(filters, keys), checkTabs)
     end
 end
 
 do -- Radio
-    -- Sort By only puts the rows in another order. Earned By changes what counts as earned: the categories and the Summary
-    -- redraw with the rows
     function KrowiAF_AchievementFrameFilterButtonMixin:OnRadioSelect(filters, keys, value, checkTabs)
-        self:SetSelected(filters, keys, value, checkTabs)
-        if keys[1] == "EarnedBy" then
-            self:UpdateAchievementFrame()
-            return
-        end
-        KrowiAF_AchievementsFrame:ForceUpdate()
+        addon.Filters:Set(filters, keys, value, checkTabs)
     end
 end
 
 do -- AchievementFilters
     function KrowiAF_AchievementFrameFilterButtonMixin:SetFactionFilters(filters, value)
         for faction, _ in next, filters.Faction do
-            self:SetSelected(filters, {"Faction", faction}, value, true, true)
+            addon.Filters:Set(filters, {"Faction", faction}, value, true)
         end
-        self:UpdateAchievementFrame()
     end
 
     local function SortByValueIsIndeterminate(keys)
