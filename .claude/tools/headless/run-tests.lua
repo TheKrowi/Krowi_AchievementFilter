@@ -455,22 +455,36 @@ local function ModelCalendar(env, addon, loadEventData)
     local today = { year = 2027, month = 1, monthDay = 15, weekday = 6, hour = 12, minute = 0 }
     local now = os.time({ year = today.year, month = today.month, day = today.monthDay, hour = today.hour, min = today.minute })
     local secret = "a secret calendarType"
-    local model = { HolidayId = 141, Secret = false }
-    local selected, timers, saved
+    -- LaterHolidayId: on 10 April only. A selection costs SelectMs on the model's clock; OnSelect is another addon's code run
+    -- by it; the days of BadMonth (its offset from today's) cannot be read
+    local model = { HolidayId = 141, LaterHolidayId = 142, Secret = false }
+    local selected, timers, saved, clock
     local frame = { shown = false }
     function frame:IsShown() return self.shown end
-    local function Select(month, year) selected = { month = month, year = year } end
+    local function Select(month, year)
+        selected = { month = month, year = year }
+        model.Selections, clock = (model.Selections or 0) + 1, (clock or 0) + (model.SelectMs or 0)
+        if model.OnSelect then model.OnSelect() end
+    end
     local function CalendarTime(t)
         local d = os.date("*t", t)
         return { year = d.year, month = d.month, monthDay = d.day, hour = d.hour, minute = d.min }
     end
-    local function NumDayEvents(offset, monthDay)
-        local onToday = offset == 0 and selected.year == today.year and selected.month == today.month and monthDay == today.monthDay
-        return onToday and 1 or 0
+    local function HolidayOn(offset, monthDay)
+        if model.BadMonth and model.MonthOffset() == model.BadMonth then error("forced failure in a month") end
+        if offset ~= 0 or selected.year ~= today.year then return nil end
+        if selected.month == today.month and monthDay == today.monthDay then return model.HolidayId end
+        if selected.month == 4 and monthDay == 10 then return model.LaterHolidayId end
     end
-    local envNames = { "C_Calendar", "C_DateAndTime", "C_Timer", "CalendarFrame", "canaccessvalue", "GetServerTime", "KrowiAF_GetUtcOffsetSeconds" }
+    local function NumDayEvents(offset, monthDay) return HolidayOn(offset, monthDay) and 1 or 0 end
+    local envNames = { "C_Calendar", "C_DateAndTime", "C_Timer", "CalendarFrame", "canaccessvalue", "GetServerTime", "KrowiAF_GetUtcOffsetSeconds", "debugprofilestop", "CallErrorHandler" }
     function model.Install()
-        saved = { env = {}, EventData = rawget(addon, "EventData"), GetSecondsSince = rawget(addon, "GetSecondsSince") }
+        saved = { env = {}, EventData = rawget(addon, "EventData"), GetSecondsSince = rawget(addon, "GetSecondsSince"),
+            GetFrameBudget = rawget(addon, "GetFrameBudget"), HoldLoad = rawget(addon, "HoldLoad") }
+        addon.GetFrameBudget = function() return 8 end
+        addon.HoldLoad = function(hold) model.IsHeld = hold end -- Data/TaskRunner.lua's
+        rawset(env, "debugprofilestop", function() return clock end)
+        rawset(env, "CallErrorHandler", function(err) model.Handled = model.Handled + 1 return err end)
         for _, name in ipairs(envNames) do saved.env[name] = rawget(env, name) end
         rawset(env, "C_Calendar", {
             SetAbsMonth = function(month, year) Select(month, year) end,
@@ -482,7 +496,7 @@ local function ModelCalendar(env, addon, loadEventData)
             GetNumDayEvents = NumDayEvents,
             GetDayEvent = function(offset, monthDay, index)
                 if index ~= 1 or NumDayEvents(offset, monthDay) == 0 then return nil end
-                return { eventID = model.HolidayId, calendarType = model.Secret and secret or "HOLIDAY", title = "a holiday going on",
+                return { eventID = HolidayOn(offset, monthDay), calendarType = (model.Secret or model.LaterSecret and HolidayOn(offset, monthDay) == model.LaterHolidayId) and secret or "HOLIDAY", title = "a holiday going on",
                     startTime = CalendarTime(now - 86400), endTime = CalendarTime(now + 86400) }
             end,
         })
@@ -500,10 +514,13 @@ local function ModelCalendar(env, addon, loadEventData)
     function model.Remove()
         for _, name in ipairs(envNames) do rawset(env, name, saved.env[name]) end
         addon.EventData, addon.GetSecondsSince = saved.EventData, saved.GetSecondsSince
+        addon.GetFrameBudget, addon.HoldLoad = saved.GetFrameBudget, saved.HoldLoad
     end
     function model.Fresh()
         timers, model.Secret, frame.shown = {}, false, false
+        model.SelectMs, model.OnSelect, model.BadMonth, model.LaterSecret, model.IsHeld, model.Handled, clock = 0, nil, nil, nil, false, 0, 0
         Select(today.month, today.year)
+        model.Selections = 0
         model.SetLoaded(true)
         loadEventData()
     end
@@ -519,6 +536,7 @@ local function ModelCalendar(env, addon, loadEventData)
         local due = timers
         timers = {}
         for _, func in ipairs(due) do func() end
+        return #due > 0
     end
     return model
 end
@@ -2031,6 +2049,7 @@ suites.memory = function(c)
         GetCurrentCalendarTime = function() return { year = today.year, month = today.month, monthDay = today.day } end,
         GetServerTimeLocal = function() return now end,
     }
+    env.debugprofilestop = function() return 0 end -- the calendar read's clock (Data/EventData.lua)
     env.C_Calendar = {
         SetAbsMonth = function() end,
         SetMonth = function() end,
@@ -4989,6 +5008,18 @@ local loaderScenarios = {
     {Name = "task-error-reported", Recorded = "handler=1 recorded=TaskFailed@Test A", Target = "handler=1 recorded=TaskFailed@Test A"},
     -- the failing task in the load's first slice, which runs inside the PLAYER_LOGIN handler: the handler's next step
     {Name = "task-error-first-slice", Recorded = "after=yes ran=a1,a3,b1,c1", Target = "after=yes ran=a1,a3,b1,c1"},
+    -- one table of groups (docs/work/2026-12-27-data-load), every task over the budget, so a frame each: a group added by the
+    -- run's last task, a second start while it runs, and a run started after it ended
+    {Name = "groups-added-and-second-run", Recorded = "ran=a1,b1,b2 then c1,c2 finish=1,1", Target = "ran=a1,b1,b2 then c1,c2 finish=1,1"},
+    -- the tasks a frame does with nothing over the budget: o has its frame to itself, p would but has nothing to do; then
+    -- the same with the load held for two frames
+    {Name = "task-with-own-frame", Recorded = "frames a1,a2 | o | a3,p,a4", Target = "frames a1,a2 | o | a3,p,a4"},
+    {Name = "load-held", Recorded = "frames - | - | a1,a2 | o | a3,p,a4", Target = "frames - | - | a1,a2 | o | a3,p,a4"},
+    -- a run started at the end of other work of the same frame, 8 of the 8.3 ms spent: what still fits is one task
+    {Name = "run-in-rest-of-frame", Recorded = "frames a1 | a2,o,a3", Target = "frames a1 | a2,o,a3"},
+    -- the lists after the walk on the whole addon (options-env.lua): one that raises and one whose tasks cannot be made;
+    -- the lists that filled, how often loaded was said and the errors handed over
+    {Name = "list-that-fails", Recorded = "filled=Excluded loaded=1 errors=2", Target = "filled=Excluded loaded=1 errors=2"},
     -- three groups without an error: the order and one finish, unchanged by the fix
     {Name = "no-error-same-order", Recorded = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0", Target = "ran=a1,a2,b1,c1 finish=1 escaped=0 handler=0"},
     -- How much of the load one frame takes: half a frame at targetFPS, else at the actual frame rate, else at 60 (#568),
@@ -5183,7 +5214,77 @@ suites.loader = function(c)
         return w
     end
 
+    -- Frames of a run whose tasks take 1 ms each: the names each frame ran
+    local function Frames(prepare)
+        local r = Runner()
+        local clock, frame = 0, {}
+        r.env.debugprofilestop = function() return clock end
+        local function Task(name) return function() clock = clock + 1 frame[#frame + 1] = name end end
+        local own = true
+        local function A3() own = false Task("a3")() end
+        local function WantsOwn() return own end
+        local tasks = { Task("a1"), Task("a2"), { Task("o"), OwnSlice = WantsOwn }, A3, { Task("p"), OwnSlice = WantsOwn }, Task("a4") }
+        local parts = {}
+        local function EndFrame() parts[#parts + 1] = #frame > 0 and table.concat(frame, ",") or "-" frame = {} end
+        prepare(r, tasks, function() return clock end)
+        EndFrame()
+        while #r.timers > 0 do
+            table.remove(r.timers, 1)()
+            EndFrame()
+            if #parts == 2 then r.addon.HoldLoad(false) end
+        end
+        return "frames " .. table.concat(parts, " | ")
+    end
+
     local reads = {
+        ["groups-added-and-second-run"] = function()
+            local r = Runner(true)
+            local groups = {}
+            local function Start() r.Start(groups) end
+            groups[1] = { r.Task("a1"), function() groups[1] = { r.Task("b1"), r.Task("b2") } Start() end }
+            Start()
+            r.Drain()
+            local first, finished = table.concat(r.ran, ","), r.finished
+            r.ran = {}
+            groups[1] = { r.Task("c1"), r.Task("c2") }
+            Start()
+            r.Drain()
+            return ("ran=%s then %s finish=%d,%d"):format(first, table.concat(r.ran, ","), finished, r.finished - finished)
+        end,
+        ["task-with-own-frame"] = function() return Frames(function(r, tasks) r.Start({ tasks }) end) end,
+        ["load-held"] = function() return Frames(function(r, tasks) r.addon.HoldLoad(true) r.Start({ tasks }) end) end,
+        ["run-in-rest-of-frame"] = function()
+            return Frames(function(r, tasks, Now)
+                table.remove(tasks) table.remove(tasks)
+                tasks[3].OwnSlice = nil
+                r.addon.StartTasksGroups({ tasks }, nil, nil, Now() - 8)
+            end)
+        end,
+        ["list-that-fails"] = function()
+            local ctx = assert(loadfile(headlessDir .. "/options-env.lua"))().New(root, c.client)
+            local env, addon = ctx.env, ctx.addon
+            assert(#ctx.Errors == 0, "boot error: " .. tostring(ctx.Errors[1]))
+            local handled, loaded = 0, 0
+            rawset(env, "CallErrorHandler", function(err) handled = handled + 1 return err end)
+            rawset(env, "KrowiAF_Achievements", rawget(env, "KrowiAF_Achievements") or { Watched = {} })
+            rawset(env, "KrowiAF_SavedData", rawget(env, "KrowiAF_SavedData") or {})
+            addon.SpecialCategories:Load()
+            addon.LoadState.TriggerOnSpecialCategoriesLoaded()
+            addon.LoadState.ContinueOnCacheBuilt(function() loaded = loaded + 1 end)
+            addon.Data.TemporaryObtainable.GetObtainableState = function() end -- this boot has no PvP season to ask for
+            local id = addon.Data.AchievementIds[1]
+            addon.TrackingAchievements = { [id] = true }
+            addon.AddToTrackingAchievementsCategories = function() error("forced failure in a list") end
+            env.KrowiAF.GetBuildVersionId = function() error("forced failure making a list's tasks") end
+            addon.Data.Achievements[id]:Exclude()
+            addon.Data.FillListsAfterWalk(0)
+            local filled = {}
+            for _, name in ipairs({ "WatchList", "TrackingAchievements", "Excluded", "Uncategorized", "RecentlyAdded" }) do
+                local category = addon.SpecialCategories[name][#addon.TabsOrder] -- the Specials tab, where the lists show by default
+                if (category.Achievements and #category.Achievements > 0) or (category.Children and #category.Children > 0) then filled[#filled + 1] = name end
+            end
+            return ("filled=%s loaded=%d errors=%d"):format(table.concat(filled, ","), loaded, handled)
+        end,
         ["required-for-during-walk"] = function()
             local w = RequiredForWalk()
             w.StartLogin()

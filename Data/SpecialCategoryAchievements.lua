@@ -3,10 +3,11 @@ local _, addon = ...
 -- Watch, unwatch, exclude and include in the login load's first seconds, until the cache is built and the special
 -- categories are filled (docs/work/2026-12-04-early-login-reads; update is false for the filling itself): the choice is saved first, the end of the load builds the Watch List and
 -- Excluded from what is saved, and a chat line tells the player so (Krowi's decisions 2 and 3). True when it said so
-local function SavedForLater(listName, update)
+local function SavedForLater(categoryType, listName, update)
     if addon.LoadState.AreSpecialCategoriesLoaded() and (update == false or addon.LoadState.IsCacheBuilt()) then
         return false
     end
+    addon.SpecialCategories.MarkChangedInLoad(categoryType)
     addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
     return true
 end
@@ -156,7 +157,7 @@ end
 
 function addon.ClearWatchAchievement(achievement, update)
     achievement:ClearWatch()
-    if SavedForLater(addon.L["Watch List"], update) then
+    if SavedForLater("WatchList", addon.L["Watch List"], update) then
         return
     end
     local numWatchListCategories = achievement.WatchListCategories and #achievement.WatchListCategories or 0
@@ -181,7 +182,7 @@ end
 
 function addon.WatchAchievement(achievement, update)
     achievement:Watch()
-    if SavedForLater(addon.L["Watch List"], update) then
+    if SavedForLater("WatchList", addon.L["Watch List"], update) then
         return
     end
     for i = 1, #addon.SpecialCategories.WatchList do
@@ -223,7 +224,7 @@ end
 
 function addon.IncludeAchievement(achievement, update)
     achievement:Include()
-    if SavedForLater(addon.L["Excluded"], update) then
+    if SavedForLater("Excluded", addon.L["Excluded"], update) then
         return
     end
     local numExcludedCategories = achievement.ExcludedCategories and #achievement.ExcludedCategories or 0
@@ -250,7 +251,7 @@ end
 
 function addon.ExcludeAchievement(achievement, update)
     achievement:Exclude()
-    if SavedForLater(addon.L["Excluded"], update) then
+    if SavedForLater("Excluded", addon.L["Excluded"], update) then
         return
     end
     if addon.Settings.Get("categories.excluded.show") then

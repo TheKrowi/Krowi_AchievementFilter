@@ -78,19 +78,55 @@ function addon.GetFrameBudget()
     return 500 / math.min(math.max(fps, lowestTargetFPS), highestTargetFPS)
 end
 
-function addon.StartTasksGroups(tasksGroups, onFinish, onDelay)
+-- While Event reminders' login pass reads the calendar in pieces (Data/EventData.lua), the load waits: a piece has its
+-- frame to itself (docs/work/2026-12-27-data-load)
+local held = false
+function addon.HoldLoad(hold)
+    held = hold
+end
+
+function addon.IsLoadHeld()
+    return held
+end
+
+-- A task with OwnSlice, a function, runs in a frame without other work of the load while that function answers true
+local function WantsOwnSlice(task)
+    return type(task) == "table" and task.OwnSlice ~= nil and task.OwnSlice()
+end
+
+-- Runs the groups, the last one first. A run that is still going on takes the groups added to its table, so a second
+-- start on the same table does nothing. sliceStart: when the work of this frame began, for a run started at the end of
+-- other work of the load; nil starts a slice of its own
+local running
+function addon.StartTasksGroups(tasksGroups, onFinish, onDelay, sliceStart)
+    if running == tasksGroups then
+        return
+    end
+    running = tasksGroups
+    taskIndex = 1
     local maxDuration = addon.GetFrameBudget()
     local tasks = tremove(tasksGroups)
     local function continue()
-        local startTime = debugprofilestop()
+        if held then
+            C_Timer.After(0, continue)
+            return false
+        end
+        local startTime, hasWorked = sliceStart or debugprofilestop(), sliceStart ~= nil
+        sliceStart = nil
         local task = tasks and tasks[taskIndex]
         while task do
+            local ownSlice = WantsOwnSlice(task)
+            if ownSlice and hasWorked and Delay(continue, startTime, 0, onDelay, tasksGroups, tasks) then
+                return false
+            end
             RunTask(task)
+            hasWorked = true
             tasks, task = GetNextTask(tasks, tasksGroups) -- Get the new task first so in case the task takes longer than a frame duration, the current tasks keeps looping
-            if Delay(continue, startTime, maxDuration, onDelay, tasksGroups, tasks) then -- Really need to solve this in a different way!!!
+            if Delay(continue, startTime, ownSlice and 0 or maxDuration, onDelay, tasksGroups, tasks) then -- Really need to solve this in a different way!!!
                 return false
             end
         end
+        running = nil
         if onFinish then
             onFinish()
         end

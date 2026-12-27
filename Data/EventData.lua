@@ -26,8 +26,15 @@ function KrowiAF_GetUtcOffsetSeconds()
     return utcOffsetSeconds
 end
 
+-- The calendar is read a month at a time, from today's day to the end of the twelfth month after it. Each selection of a
+-- month makes Blizzard's hidden calendar redraw, so the whole read is a long frame; the login load and Event reminders'
+-- login pass read it in pieces over frames (docs/work/2026-12-27-data-load). The selected month is shared with Blizzard's
+-- calendar and other addons: every piece ends on today's month
+local numMonths = 13
 local calendarEventsCache, calendarEventsCacheDeferred
 local waitingForCalendarEventsCache = {} -- ContinueOnCalendarEventsCacheBuilt's functions, until a build succeeds
+local reading -- a read going on: Today, the number of the next Month (0 is today's) and the Events so far
+local inPiece -- another addon's code run by a selection can ask for a holiday
 local function CacheDayEvent(monthDay, index)
     local event = C_Calendar.GetDayEvent(0, monthDay, index)
     if not event then
@@ -45,13 +52,13 @@ local function CacheDayEvent(monthDay, index)
         return
     end
 
-    if calendarEventsCache[event.eventID] then
+    if reading.Events[event.eventID] then
         return
     end
 
     local startTime = addon.GetSecondsSince(event.startTime) - KrowiAF_GetUtcOffsetSeconds()
     local endTime = addon.GetSecondsSince(event.endTime) - KrowiAF_GetUtcOffsetSeconds()
-    calendarEventsCache[event.eventID] = {
+    reading.Events[event.eventID] = {
         StartTime = startTime,
         EndTime = endTime,
         Name = event.title
@@ -78,41 +85,30 @@ local function CacheMonthEvents(startDay)
     end
 end
 
-function eventData.BuildCalendarEventsCache()
-    if calendarEventsCacheDeferred then
-        return
-    end
+local function ReadNextMonth()
+    local today = reading.Today
+    local month = today.month - 1 + reading.Month
+    C_Calendar.SetAbsMonth(month % 12 + 1, today.year + floor(month / 12))
+    CacheMonthEvents(reading.Month == 0 and today.monthDay or 1)
+end
 
-    -- Blizzard's calendar shows whichever month C_Calendar has selected (CalendarFrame_Update reads GetMonthInfo), and the
-    -- walk below ends on today's month, so it waits while the player has the calendar open, as the event reminders do;
-    -- the cache stays nil and the next read after the calendar closes builds it (docs/work/2026-12-05-calendar-month-jump)
-    if CalendarFrame and CalendarFrame:IsShown() then
-        return
-    end
+local function SelectTodaysMonth()
+    C_Calendar.SetAbsMonth(reading.Today.month, reading.Today.year)
+end
 
-    calendarEventsCache = {}
+-- Blizzard's calendar shows whichever month C_Calendar has selected (CalendarFrame_Update reads GetMonthInfo), and a piece
+-- ends on today's month, so a read waits while the player has the calendar open, as the event reminders do; the cache
+-- stays nil and the next ask after the calendar closes builds it (docs/work/2026-12-05-calendar-month-jump)
+local function IsCalendarOpen()
+    return CalendarFrame and CalendarFrame:IsShown() or false
+end
 
-    local currentDate = C_DateAndTime.GetCurrentCalendarTime()
-    C_Calendar.SetAbsMonth(currentDate.month, currentDate.year)
+function eventData.CanReadCalendar()
+    return not calendarEventsCache and not calendarEventsCacheDeferred and not inPiece and not IsCalendarOpen()
+end
 
-    local startDay = currentDate.monthDay
-    for _ = 1, 13 do
-        CacheMonthEvents(startDay)
-        if calendarEventsCacheDeferred then
-            break
-        end
-        C_Calendar.SetMonth(1)
-        startDay = nil
-    end
-
-    C_Calendar.SetAbsMonth(currentDate.month, currentDate.year)
-
-    if calendarEventsCacheDeferred then
-        calendarEventsCache = nil
-        addon.Diagnostics.Debug("Calendar events cache deferred, C_Calendar.GetDayEvent returned secret values")
-        return
-    end
-
+local function FinishRead()
+    calendarEventsCache, reading = reading.Events, nil
     if #waitingForCalendarEventsCache > 0 then
         local waiting = waitingForCalendarEventsCache
         waitingForCalendarEventsCache = {}
@@ -122,6 +118,81 @@ function eventData.BuildCalendarEventsCache()
     end
 end
 
+-- Reads at least one month, and as many as fit in maxDuration with the way back to today's month; every month left
+-- without it. A month that raises costs only itself. A read the player's calendar or secret values stop is dropped
+local function ReadMonths(maxDuration)
+    if not eventData.CanReadCalendar() then
+        if not inPiece then
+            reading = nil
+        end
+        return
+    end
+
+    reading = reading or { Today = C_DateAndTime.GetCurrentCalendarTime(), Month = 0, Events = {} }
+    inPiece = true
+    local start = debugprofilestop()
+    local now = start
+    repeat
+        local monthStart = now
+        xpcall(ReadNextMonth, CallErrorHandler)
+        reading.Month = reading.Month + 1
+        now = debugprofilestop()
+        local isFull = maxDuration and now - start + 2 * (now - monthStart) > maxDuration
+    until calendarEventsCacheDeferred or reading.Month >= numMonths or isFull
+    xpcall(SelectTodaysMonth, CallErrorHandler)
+    inPiece = nil
+
+    if calendarEventsCacheDeferred then
+        reading = nil
+        addon.Diagnostics.Debug("Calendar events cache deferred, C_Calendar.GetDayEvent returned secret values")
+    elseif reading.Month >= numMonths then
+        FinishRead()
+    end
+end
+
+function eventData.BuildCalendarEventsCache()
+    ReadMonths()
+end
+
+local function ReadPiece()
+    ReadMonths(addon.GetFrameBudget())
+end
+
+-- The read as tasks of the login load, one for each month: a piece with more months leaves the later ones nothing to do
+function eventData.AddReadTasks(tasks)
+    for _ = 1, numMonths do
+        tinsert(tasks, { ReadPiece, OwnSlice = eventData.CanReadCalendar })
+    end
+end
+
+local waitingForRead = {}
+local function ReadOverFrames()
+    if eventData.CanReadCalendar() and xpcall(ReadPiece, CallErrorHandler) then
+        C_Timer.After(0, ReadOverFrames)
+        return
+    end
+    reading = nil -- stopped by the calendar opening: a later ask starts over, on its own day
+    addon.HoldLoad(false)
+    local waiting = waitingForRead
+    waitingForRead = {}
+    for i = 1, #waiting do
+        xpcall(waiting[i], CallErrorHandler)
+    end
+end
+
+-- Runs func once the calendar needs no reading or cannot be read: at once, else after a read in pieces, however it ends.
+-- The first piece comes a frame later, since the load may have worked in this one already
+function eventData.ContinueOnCalendarRead(func)
+    if not eventData.CanReadCalendar() then
+        xpcall(func, CallErrorHandler)
+        return
+    end
+    tinsert(waitingForRead, func)
+    if #waitingForRead == 1 then
+        addon.HoldLoad(true)
+        C_Timer.After(0, ReadOverFrames)
+    end
+end
 function eventData.ClearCalendarEventsCacheDeferral()
     calendarEventsCacheDeferred = nil
 end

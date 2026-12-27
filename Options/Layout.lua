@@ -27,10 +27,11 @@ end
 -- now would error or leave every achievement's back references twice. The setting is saved already, so the tree shows it
 -- once loaded. listName: the list a player's own toggle names in the chat line; nil for a profile action, which prints
 -- nothing
-local function WaitsForLoad(listName)
+local function WaitsForLoad(categoryType, listName)
     if addon.LoadState.IsCacheBuilt() then
         return false
     end
+    addon.SpecialCategories.MarkChangedInLoad(categoryType)
     if listName then
         addon.LoadState.StillLoading(addon.L["Still loading change shows in {list}"], { list = listName })
     end
@@ -38,8 +39,8 @@ local function WaitsForLoad(listName)
 end
 
 -- [[ InjectDynamicFixedWatchListOptions ]]
-local function DrawSubCategories(reset, load, listName) -- Rebuilds a special category tree from its saved achievements
-    if WaitsForLoad(listName) then
+local function DrawSubCategories(categoryType, reset, load, listName) -- Rebuilds a special category tree from its saved achievements
+    if WaitsForLoad(categoryType, listName) then
         return
     end
     reset()
@@ -49,15 +50,15 @@ end
 
 -- say: true from the option's own setter, so a toggle in the load's first seconds says so
 local function DrawWatchListSubCategories(say)
-    DrawSubCategories(addon.ResetWatchListCategories, addon.SpecialCategories.LoadWatchedAchievements, say and addon.L["Watch List"])
+    DrawSubCategories("WatchList", addon.ResetWatchListCategories, addon.SpecialCategories.LoadWatchedAchievements, say and addon.L["Watch List"])
 end
 
 local function DrawExcludedSubCategories(say)
-    DrawSubCategories(addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements, say and addon.L["Excluded"])
+    DrawSubCategories("Excluded", addon.ResetExcludedCategories, addon.SpecialCategories.LoadExcludedAchievements, say and addon.L["Excluded"])
 end
 
 local function DrawTrackingAchievementsSubCategories(say)
-    DrawSubCategories(addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements, say and addon.L["Tracking Achievements"])
+    DrawSubCategories("TrackingAchievements", addon.ResetTrackingAchievementsCategories, addon.SpecialCategories.LoadTrackingAchievements, say and addon.L["Tracking Achievements"])
 end
 
 local function WatchListClearAllFunc()
@@ -157,7 +158,7 @@ end
 
 -- [[ InjectMoreDynamicExcludedOptions ]]
 local function ShowExcludedCategory(say) -- say: as DrawWatchListSubCategories
-    if WaitsForLoad(say and addon.L["Excluded"]) then
+    if WaitsForLoad("Excluded", say and addon.L["Excluded"]) then
         return
     end
     addon.ResetExcludedCategories() -- also before a load: a profile switch comes here with the list filled
