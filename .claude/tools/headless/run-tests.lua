@@ -5024,6 +5024,17 @@ local loaderScenarios = {
     {Name = "load-held", Recorded = "frames - | - | a1,a2 | o | a3,p,a4", Target = "frames - | - | a1,a2 | o | a3,p,a4"},
     -- a run started at the end of other work of the same frame, 8 of the 8.3 ms spent: what still fits is one task
     {Name = "run-in-rest-of-frame", Recorded = "frames a1 | a2,o,a3", Target = "frames a1 | a2,o,a3"},
+    -- a task that can pause (12 steps of 1 ms), after another in the same frame; then one that raises after a pause
+    {Name = "task-that-pauses", Recorded = "frames a1,p1,p2,p3,p4,p5,p6,p7,p8 | p9,p10,p11,p12,a2", Target = "frames a1,p1,p2,p3,p4,p5,p6,p7,p8 | p9,p10,p11,p12,a2"},
+    {Name = "pausing-task-that-raises", Recorded = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,a1 handler=1 recorded=TaskFailed@Test P", Target = "frames p1,p2,p3,p4,p5,p6,p7,p8,p9 | p10,a1 handler=1 recorded=TaskFailed@Test P"},
+    -- the real data load and Blizzard's tab, paused wherever it can and not at all: whether every category, tab and chain
+    -- is the same, in order, with another walk sorting the ids while Blizzard's tab pauses; the tabs seen before their
+    -- tree was done, and in how many steps Blizzard's categories came
+    {Name = "load-paused-everywhere", Recorded = "same=yes paused=yes shown early=0 blizzard steps=1", Target = "same=yes paused=yes shown early=0 blizzard steps=1"},
+    -- a tree that raises halfway, then the next: the tab keeps what its tree had made, as before trees could pause
+    {Name = "category-tree-error-halfway", Recorded = "PvP=1 Specials=yes", Target = "PvP=1 Specials=yes"},
+    -- the walk started 5 ms into a frame: the ids it reads in it, at 1 ms an id, and the slice the second sort falls in
+    {Name = "walk-in-rest-of-frame", Recorded = "ids=4 sorts=1 then 2", Target = "ids=4 sorts=1 then 2"},
     -- the achievement walk while the load is held: the ids three frames read, then the time its finish hands on
     {Name = "walk-held", Recorded = "read=0 then finished, frame time given", Target = "read=0 then finished, frame time given"},
     -- the lists after the walk on the whole addon, every batch longer than a frame and the ids in another order at
@@ -5151,6 +5162,12 @@ suites.loader = function(c)
         assert(#loadErrors == 0, "data files failed to load (run load-data.lua): " .. tostring(loadErrors[1]))
         ctx.env.CallErrorHandler = function(err) return err end
         prepare(ctx:KrowiAF(), ctx.addon)
+        if hooks and hooks.NoRun then -- queued as the login does, for the caller to run
+            ctx:KrowiAF().LoadTabs()
+            ctx:KrowiAF().CreateBuildVersions()
+            ctx.addon.DataLoader.QueueTasks("Login")
+            return ctx
+        end
         ctx:RunPipeline(hooks or {})
         return ctx
     end
@@ -5240,7 +5257,7 @@ suites.loader = function(c)
         local own = true
         local function A3() own = false Task("a3")() end
         local function WantsOwn() return own end
-        local tasks = { Task("a1"), Task("a2"), { Task("o"), OwnSlice = WantsOwn }, A3, { Task("p"), OwnSlice = WantsOwn }, Task("a4") }
+        local tasks = { Task = Task, Task("a1"), Task("a2"), { Task("o"), OwnSlice = WantsOwn }, A3, { Task("p"), OwnSlice = WantsOwn }, Task("a4") }
         local parts = {}
         local function EndFrame() parts[#parts + 1] = #frame > 0 and table.concat(frame, ",") or "-" frame = {} end
         prepare(r, tasks, function() return clock end)
@@ -5251,6 +5268,17 @@ suites.loader = function(c)
             if #parts == 2 then r.addon.HoldLoad(false) end
         end
         return "frames " .. table.concat(parts, " | ")
+    end
+
+    -- A task's function of so many steps, able to pause after each; raises = in its last
+    local function Pausing(r, Task, steps, raises)
+        return function()
+            for i = 1, steps do
+                Task("p" .. i)()
+                if raises and i == steps then error("forced failure after a pause") end
+                r.addon.PauseLoad()
+            end
+        end
     end
 
     -- The whole addon (options-env.lua) with the special lists made and a clock of its own: selecting a month takes 4 ms
@@ -5392,6 +5420,127 @@ suites.loader = function(c)
             onEvent(listener, "PLAYER_ENTERING_WORLD", true, false)
             b.RunFrames()
             return ("frames=%d active=%s upcoming=%s held=%s"):format(b.CalendarFrames(), tostring(read.active), tostring(read.upcoming), addon.IsLoadHeld() and "yes" or "no")
+        end,
+        ["task-that-pauses"] = function()
+            return Frames(function(r, tasks)
+                r.Start({ { tasks[1], { Pausing(r, tasks.Task, 12), CanPause = true }, tasks[2] } })
+            end)
+        end,
+        ["pausing-task-that-raises"] = function()
+            local runner
+            local frames = Frames(function(r, tasks)
+                runner = r
+                r.env.debugstack = function() return "stack" end
+                r.addon.Data.LoadDiagnostics.SetSource("Test", "P")
+                r.Start({ { { Pausing(r, tasks.Task, 10, true), CanPause = true }, tasks[1] } })
+            end)
+            local entry = (runner.addon.Data.LoadDiagnostics.Entries or {})[1]
+            return ("%s handler=%d recorded=%s"):format(frames, #runner.handled, entry and entry.Kind .. "@" .. runner.addon.Data.LoadDiagnostics.SourceToString(entry.Source) or "nothing")
+        end,
+        ["load-paused-everywhere"] = function()
+            local function Load(pauses)
+                local paused, isSorting, done, early, steps = false, false, {}, {}, 0
+                local ctx = DataLoad(function() end, { NoRun = true })
+                local env, addon = ctx.env, ctx.addon
+                local data, clock, timers = addon.Data, 0, {}
+                local runner = assert(loadstring(readFile(root .. "/Data/TaskRunner.lua"), "@Data/TaskRunner.lua"))
+                setfenv(runner, env)("Krowi_AchievementFilter", addon)
+                env.C_Timer = { After = function(_, func) timers[#timers + 1] = func end }
+                env.debugprofilestop = function() if pauses then clock = clock + 1000 end return clock end
+                env.C_CVar = { GetCVar = function() return nil end }
+                env.GetFramerate = function() return 60 end
+                env.CallErrorHandler = function(err) error(err, 0) end
+                env.debugstack = function() return "stack" end
+                local ids = { 101, 102, 103, 104, 105, 106, 107, 108 }
+                env.GetCategoryList = function() isSorting = true return ids end
+                for _, group in ipairs(data.TasksGroups) do
+                    for _, task in ipairs(group) do
+                        if type(task) == "table" and task[1] == ctx:KrowiAF().CreateCategoryTree then
+                            task[1] = function(name) ctx:KrowiAF().CreateCategoryTree(name) done[name] = true end
+                        end
+                    end
+                end
+                env.GetCategoryInfo = function(id) return "Category " .. id, id > 106 and id - 6 or -1 end
+                env.GetAchievementCategory = function(id) return ids[id % 9 + 1] end
+                addon.GetPreviousAchievement = function(id) if id % 7 == 0 and data.Achievements[id - 1] then return id - 1 end end
+                addon.GetFirstAchievementId = function(id) return addon.GetPreviousAchievement(id) or id end
+                addon.Settings.Get = function() return true end
+                table.insert(data.TasksGroups, 1, { { data.LoadBlizzardTabAchievements, CanPause = true } })
+                local function Count(category)
+                    local n = #(category.Achievements or {})
+                    for _, child in ipairs(category.Children or {}) do n = n + 1 + Count(child) end
+                    return n
+                end
+                local function Look()
+                    for _, name in ipairs(tabNames) do
+                        if (addon.Tabs[name].Category or addon.Tabs[name].Categories) and not done[name] then early[name] = true end
+                    end
+                end
+                addon.StartTasksGroups(data.TasksGroups)
+                Look()
+                local blizzard = nil
+                while #timers > 0 do
+                    paused = true
+                    if isSorting then data.SortAchievementIds() end
+                    table.remove(timers, 1)()
+                    Look()
+                    local now = Count(addon.Tabs.Achievements.Category or {})
+                    if isSorting and now ~= blizzard then steps = steps + 1 end
+                    blizzard = now
+                end
+                local lines = {}
+                local function Dump(category, path)
+                    local parts = {}
+                    for _, achievement in ipairs(category.Achievements or {}) do parts[#parts + 1] = achievement.Id end
+                    lines[#lines + 1] = table.concat({ path, category.Id, tostring(category.Name), category.Level, tostring(category.NotHidden), table.concat(parts, ",") }, "|")
+                    for i, child in ipairs(category.Children or {}) do
+                        assert(child.Parent == category, "a child without its parent")
+                        Dump(child, path .. "/" .. i)
+                    end
+                end
+                for _, name in ipairs(tabNames) do
+                    Dump(addon.Tabs[name].Category, name)
+                end
+                data.SortAchievementIds()
+                for _, id in ipairs(data.AchievementIds) do
+                    local achievement, nexts = data.Achievements[id], {}
+                    for nextId in pairs(achievement.NextAchievements or {}) do nexts[#nexts + 1] = nextId end
+                    table.sort(nexts)
+                    lines[#lines + 1] = id .. ">" .. table.concat(nexts, ",") .. ":" .. tostring(achievement.Category and achievement.Category.Id) .. ":" .. #(achievement.MoreCategories or {})
+                end
+                local numEarly = 0
+                for _ in pairs(early) do numEarly = numEarly + 1 end
+                return table.concat(lines, "\n"), paused, numEarly, steps
+            end
+            local atOnce = Load(false)
+            local inPieces, paused, early, steps = Load(true)
+            return ("same=%s paused=%s shown early=%d blizzard steps=%d"):format(atOnce == inPieces and "yes" or "no", paused and "yes" or "no", early, steps)
+        end,
+        ["category-tree-error-halfway"] = function()
+            local ctx = DataLoad(function(KrowiAF)
+                KrowiAF.CategoryData.PvP = { _v2 = true, Name = "PvP", TabName = "PvP", Children = { { _v2 = true, Name = "whole" }, BadTree() } }
+            end)
+            local tabs = ctx.addon.Tabs
+            return ("PvP=%s Specials=%s"):format(tabs.PvP.Categories and #tabs.PvP.Categories or "none", tabs.Specials.Categories and "yes" or "no")
+        end,
+        ["walk-in-rest-of-frame"] = function()
+            local client = BuildClient(c.client)
+            local env, addon, frames, clock, ids, sorts = client.env, client.addon, {}, 5, 0, 0
+            local createFrame = env.CreateFrame
+            env.CreateFrame = function(...) local frame = createFrame(...) frames[#frames + 1] = frame return frame end
+            env.UnitGUID = function() return "Player-1-00000001" end
+            env.debugprofilestop = function() return clock end
+            env.GetFramerate = function() return 60 end
+            env.C_CVar = { GetCVar = function() return nil end }
+            env.GetAchievementInfo = function() clock, ids = clock + 1, ids + 1 end
+            addon.Data = { SortAchievementIds = function() sorts = sorts + 1 end, Achievements = {}, AchievementIds = { 1 } }
+            addon.SavedVariables = { SavedData = { Upsert = function() end, ResetPoints = function() end } }
+            client.loadAddonFile("Data/TaskRunner.lua")
+            client.loadAddonFile("Data/AchievementCache.lua")
+            addon.BuildCacheAsync(function() end, function() end, 0)
+            local first, before = ids, sorts
+            frames[1]:GetScript("OnUpdate")(frames[1])
+            return ("ids=%d sorts=%d then %d"):format(first, before, sorts)
         end,
         ["task-with-own-frame"] = function() return Frames(function(r, tasks) r.Start({ tasks }) end) end,
         ["load-held"] = function() return Frames(function(r, tasks) r.addon.HoldLoad(true) r.Start({ tasks }) end) end,

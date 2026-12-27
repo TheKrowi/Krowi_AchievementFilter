@@ -17,15 +17,57 @@ local function OnTaskError(err)
     return CallErrorHandler(err)
 end
 
-local function RunTask(task)
-    currentTask = task
-    local ok = xpcall(RunCurrentTask, OnTaskError)
-    currentTask = nil
+-- A task with CanPause runs as a coroutine: its function calls PauseLoad wherever it can stop, which goes on in the next
+-- frame once this one's budget is spent. Its work keeps its order, so what it makes is the same
+-- (docs/work/2026-12-27-data-load)
+local pausable, sliceStarted, sliceBudget
+function addon.PauseLoad()
+    if pausable and coroutine.running() == pausable and debugprofilestop() - sliceStarted > sliceBudget then
+        coroutine.yield()
+    end
+end
+
+-- When the work of the load in this frame began
+function addon.GetSliceStart()
+    return sliceStarted
+end
+
+-- Whether the task is done, and whether without an error; coroutine.resume returns an error instead of raising it
+local function RunPausable(task)
+    local ok, err
+    if pausable then
+        ok, err = coroutine.resume(pausable)
+    else
+        pausable = coroutine.create(task[1])
+        ok, err = coroutine.resume(pausable, unpack(task, 2, #task))
+    end
+    if ok and coroutine.status(pausable) ~= "dead" then
+        return false
+    end
     if not ok then
+        currentError = err
+        CallErrorHandler(tostring(err) .. "\n" .. tostring(debugstack(pausable)))
+    end
+    pausable = nil
+    return true, ok
+end
+
+-- Whether the task is done: not when it paused
+local function RunTask(task)
+    local isDone, ok = true, nil
+    if type(task) == "table" and task.CanPause then
+        isDone, ok = RunPausable(task)
+    else
+        currentTask = task
+        ok = xpcall(RunCurrentTask, OnTaskError)
+        currentTask = nil
+    end
+    if isDone and not ok then
         local diagnostics = addon.Data.LoadDiagnostics
         diagnostics:Report(diagnostics.Kind.TaskFailed, "task", tostring(currentError))
         currentError = nil
     end
+    return isDone
 end
 
 local taskIndex = 1
@@ -122,8 +164,13 @@ function addon.StartTasksGroups(tasksGroups, onFinish, onDelay, sliceStart)
             if ownSlice and hasWorked and Delay(continue, startTime, 0, onDelay, tasksGroups, tasks) then
                 return false
             end
-            RunTask(task)
+            sliceStarted, sliceBudget = startTime, maxDuration
+            local isDone = RunTask(task)
             hasWorked = true
+            if not isDone then
+                Delay(continue, startTime, -1, onDelay, tasksGroups, tasks)
+                return false
+            end
             tasks, task = GetNextTask(tasks, tasksGroups) -- Get the new task first so in case the task takes longer than a frame duration, the current tasks keeps looping
             if Delay(continue, startTime, ownSlice and 0 or maxDuration, onDelay, tasksGroups, tasks) then -- Really need to solve this in a different way!!!
                 return false

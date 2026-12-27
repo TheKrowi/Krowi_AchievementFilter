@@ -75,7 +75,7 @@ function data.FillListsAfterWalk(start, sliceStart)
 end
 
 local function BuildCache(start)
-    addon.BuildCacheAsync(function(_, sliceStart) data.FillListsAfterWalk(start, sliceStart) end, function(numOfWork) TraceRemaining(numOfWork, start) end)
+    addon.BuildCacheAsync(function(_, sliceStart) data.FillListsAfterWalk(start, sliceStart) end, function(numOfWork) TraceRemaining(numOfWork, start) end, addon.GetSliceStart())
 end
 
 function data:RegisterEndOfLoadTasks(start)
@@ -83,9 +83,10 @@ function data:RegisterEndOfLoadTasks(start)
         {self.LoadDiagnostics.SetSource, "EndOfLoad"},
         {self.LoadDiagnostics.Print, self.LoadDiagnostics},
         SetSummaryMaximum,
-        self.LoadBlizzardTabAchievements,
+        {self.LoadBlizzardTabAchievements, CanPause = true},
         LoadSpecialCategories,
         addon.LoadState.TriggerOnSpecialCategoriesLoaded,
+        self.SortAchievementIds, -- here, so the walk finds them sorted
         {BuildCache, start},
     }
     self.InjectLoadingDebug(v, "End of load")
@@ -145,7 +146,13 @@ function data.AddAchievementIfNil(id)
 end
 
 function data.SortAchievementIds()
-    sort(data.AchievementIds)
+    local ids = data.AchievementIds
+    for i = 2, #ids do
+        if ids[i - 1] > ids[i] then
+            sort(ids)
+            return
+        end
+    end
 end
 
 -- function data:LoadZoneAchievements()
@@ -157,10 +164,15 @@ end
 -- end
 
 local tmpC = {}
-local function LoadAllCategories(tabCat, cats)
+local function MakeCategories(cats)
     for _, id in next, cats do
-		local name, parentID = GetCategoryInfo(id)
-        tmpC[id] = addon.Objects.Category:New(id, name)
+        tmpC[id] = addon.Objects.Category:New(id, (GetCategoryInfo(id)))
+    end
+end
+
+local function LinkRoots(tabCat, cats)
+    for _, id in next, cats do
+		local _, parentID = GetCategoryInfo(id)
 		if parentID == -1 then
 			tabCat:AddCategory(tmpC[id])
 		end
@@ -176,12 +188,13 @@ local function LinkParentAndChildren(cats)
 	end
 end
 
-local function LinkChainAchievements()
-    for i = 1, #data.AchievementIds do
-        local prevId = addon.GetPreviousAchievement(data.AchievementIds[i])
+local function LinkChainAchievements(ids)
+    for i = 1, #ids do
+        local prevId = addon.GetPreviousAchievement(ids[i])
         if prevId and data.Achievements[prevId] then
-            data.Achievements[prevId]:AddNext(data.Achievements[data.AchievementIds[i]])
+            data.Achievements[prevId]:AddNext(data.Achievements[ids[i]])
         end
+        addon.PauseLoad()
     end
 end
 
@@ -200,10 +213,10 @@ local function AddAchievementToCategory(categoryID, achId, excludeTracking)
     end
 end
 
-local function AddAchievementsToCategory()
+local function AddAchievementsToCategory(ids)
     local excludeTracking = not addon.Settings.Get("categories.trackingAchievements.doLoad")
-    for i = 1, #data.AchievementIds do
-        local achId = data.AchievementIds[i]
+    for i = 1, #ids do
+        local achId = ids[i]
         if addedOutOfOrder[achId] == nil then -- Not yet added
             local categoryID = GetAchievementCategory(achId)
             if tmpC[categoryID] ~= nil then
@@ -211,6 +224,7 @@ local function AddAchievementsToCategory()
                 AddAchievementToCategory(categoryID, achId, excludeTracking)
             end
         end
+        addon.PauseLoad()
     end
 end
 
@@ -222,6 +236,8 @@ local function AddCategoriesToList()
     end
 end
 
+-- The long steps can pause (Data/TaskRunner.lua), so they come first and go by a copy of the ids, which another walk can
+-- sort meanwhile; the tab gets its categories filled, in one go
 function data.LoadBlizzardTabAchievements()
     if not addon.Tabs["Achievements"] then
         return
@@ -229,10 +245,16 @@ function data.LoadBlizzardTabAchievements()
     local tabCat = addon.Tabs["Achievements"].Category
     local cats = GetCategoryList()
 
-    LoadAllCategories(tabCat, cats) -- Load all categories, this is done in a random order and is possible for a child to load before a parent
+    local ids = {}
+    for i, id in ipairs(data.AchievementIds) do
+        ids[i] = id
+    end
+
+    MakeCategories(cats) -- Load all categories, this is done in a random order and is possible for a child to load before a parent
+    LinkChainAchievements(ids)
+    AddAchievementsToCategory(ids)
+    LinkRoots(tabCat, cats)
     LinkParentAndChildren(cats) -- When everything is loaded, we can link children and parents
-    LinkChainAchievements()
-    AddAchievementsToCategory()
     AddCategoriesToList()
 
     -- Clean up after ourselves

@@ -2,10 +2,20 @@ local _, addon = ...
 
 KrowiAF.CategoryData = {}
 
+-- The tabs whose tree is being made: a tree can take more than a frame (Data/TaskRunner.lua, PauseLoad), and until it is
+-- done its tab stays without categories, as before its turn. A tree that failed shows what it had made once the next is
+local newRoots = {}
 local function SetCategoryRootForTab(id, tabName)
     addon.Data.Categories[id]:SetTabName(tabName)
-    addon.Tabs[tabName].Categories = addon.Data.Categories[id].Children
-    addon.Tabs[tabName].Category = addon.Data.Categories[id]
+    tinsert(newRoots, {Tab = addon.Tabs[tabName], Id = id})
+end
+
+local function ShowNewRoots()
+    for _, root in ipairs(newRoots) do
+        root.Tab.Categories = addon.Data.Categories[root.Id].Children
+        root.Tab.Category = addon.Data.Categories[root.Id]
+    end
+    wipe(newRoots)
 end
 
 local function AddAchievements(categoryId, achievementIds)
@@ -145,6 +155,7 @@ function ParseCategoryV2(node, parent)
             ParseChildData(categoryId, child)
         end
     end
+    addon.PauseLoad()
 end
 
 function ParseCategory(category, parent)
@@ -214,6 +225,7 @@ function KrowiAF.CreateCategoryTree(treeName)
     if categoryData then
         ParseOnce(categoryData)
     end
+    ShowNewRoots()
 end
 
 -- The plugins' trees, walked when the task runs: a plugin registers its tree in its own PLAYER_LOGIN, after this addon's
@@ -236,6 +248,7 @@ function KrowiAF.CreatePluginCategoryTrees()
         end
     end
     pluginTree = nil
+    ShowNewRoots()
 end
 
 function KrowiAF.FinishCategories()
