@@ -16,7 +16,7 @@ end
 
 function KrowiAF_AchievementsObjectivesOtherAchievementMixin:OnClick(button)
 	if button == "LeftButton" then
-		KrowiAF_SelectAchievementFromID(self.Id)
+		addon.Windows.Of(self:GetParent()):SelectAchievementFromId(self.Id)
 	elseif button == "RightButton" then
 		addon.Slots.AchievementMenu.Open(self, addon.Data.Achievements[self.Id])
 	end

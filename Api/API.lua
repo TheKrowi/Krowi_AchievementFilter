@@ -1,128 +1,21 @@
-local addonName, addon = ...
+local _, addon = ...
 KrowiAF = {}
 
-local function SelectAchievement(achievement)
-	local scrollBox = KrowiAF_AchievementsFrame.ScrollBox
-	local dataProvider = scrollBox:GetDataProvider()
-	if not dataProvider then
-		return
-	end
-
-	KrowiAF_AchievementsFrame:ForceUpdate()
-	scrollBox:ScrollToElementData(achievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
-	-- print("api select")
-	KrowiAF_AchievementsFrame.SelectionBehavior:SelectElementData(achievement)
-	KrowiAF_AchievementsFrame:ScrollToNearest(achievement)
-end
-
+-- The functions that show something mean today's window, also when another one is open (Gui/Windows.lua)
 function KrowiAF_SelectAchievementWithCategory(achievement, category)
-	KrowiAF_SelectCategory(category)
-
-	SelectAchievement(achievement)
-
-	achievement.AlwaysVisible = nil -- Can be reached though vscode thinks not
+	addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
 end
 
 function KrowiAF_SelectAchievement(achievement)
-	if not achievement then
-		addon.Diagnostics.Debug("No achievement provided")
-		return
-	end
-
-	if achievement.Category and not achievement.Category:IsOnTab() then
-		if not addon.LoadState.AreSpecialCategoriesLoaded() then -- after the load: its tab's step failed, and there is nothing to show
-			addon.LoadState.StillLoading(addon.L["Still loading try again"])
-		end
-		return
-	end
-
-	local filters = addon.Filters
-
-	-- Get category
-	local category
-	if filters and addon.Settings.GetObject("filters").MergeSmallCategories then
-		if achievement.Category then
-			addon.Counts.Refresh(achievement.Category:GetTopLevel()) -- a change since that tab was drawn can have undone the merge
-		end
-		category = achievement:GetMergedCategory() -- This way we get the parent category
-	else
-		category = achievement.Category
-	end
-
-	if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
-		for _, moreCategory in next, achievement.MoreCategories do
-			if moreCategory:IsOnTab() and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
-				category = moreCategory
-			end
-		end
-	end
-
-	if not category and achievement.IsTracking then
-		return
-	end
-
-	local tabFilters = addon.Tabs[category:GetTree()[1].TabName].Filters
-	achievement = filters.GetHighestAchievementWhenCollapseSeries(tabFilters, achievement)
-	if filters.Validate(tabFilters, achievement, category.IgnoreFilters) < 0 then
-		achievement.AlwaysVisible = true
-	end
-
-	KrowiAF_SelectAchievementWithCategory(achievement, category)
+	addon.Windows.Today:SelectAchievement(achievement)
 end
 
 function KrowiAF_SelectAchievementFromID(id)
-	if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-    end
-
-	local achievement = addon.Data.Achievements[id]
-	KrowiAF_SelectAchievement(achievement)
+	addon.Windows.Today:SelectAchievementFromId(id)
 end
 
-local function SelectCategory(category, collapsed, quick)
-	KrowiAF_CategoriesFrame:ExpandToCategory(category)
-	KrowiAF_CategoriesFrame:Update()
-
-	local scrollBox = KrowiAF_CategoriesFrame.ScrollBox
-	local dataProvider = scrollBox:GetDataProvider()
-	if not dataProvider then
-		return
-	end
-
-	scrollBox:ScrollToElementData(category, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
-
-	KrowiAF_CategoriesFrame:ShowSubFrame(category)
-end
-
-function KrowiAF_SelectCategory(category, collapsed)
-	-- Select tab
-	local categoriesTree = category:GetTree()
-	-- print("toggle")
-	KrowiAF_ToggleAchievementFrame(addonName, categoriesTree[1].TabName, nil, true) -- This will call both category and achievement update
-	-- print("end toggle")
-
-    -- Something the open window has not redrawn yet, such as an earn, can have changed the counts: made right before they and
-    -- the merges are read, or the redraw in SelectCategory changes them under us
-    addon.Counts.Refresh(category:GetTopLevel())
-
-	-- Get the merged category now we're sure it's loaded
-	category = category:GetMergedCategory()
-	categoriesTree = category:GetTree()
-
-	-- Force showing the catgory if it would not be visible normally due to filters
-    if category.NumOfAch == nil then
-        category:GetAchievementNumbers()
-    end
-    -- Set anew by every selection, so one that stopped on an error leaves nothing shown for good
-    addon.Windows.Today:ShowPath(category.NumOfAch == 0 and categoriesTree or nil)
-
-	-- Select category
-	SelectCategory(category, collapsed, collapsed) -- Issue #23: Broken
-
-	-- Reset the forced show so when clicking away, the category will be hidden again
-    addon.Windows.Today:ShowPath(nil)
-
-	return category
+function KrowiAF_SelectCategory(category)
+	return addon.Windows.Today:SelectCategory(category)
 end
 
 function KrowiAF_ToggleAchievementFrame(_addonName, tabName, resetView, forceOpen)

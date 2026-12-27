@@ -8,6 +8,7 @@ local function CreateScrollView(self)
 
 	self.ScrollView = CreateScrollBoxListLinearView()
 	self.ScrollView:SetElementInitializer(template, function(button, achievement)
+		button.Window = self:GetParent().Window -- the Summary's; the calendar has none
 		button:Update(achievement, self.RefreshAchievements, true)
 	end)
 	self.ScrollView:SetElementExtent(self.DummyFrame.CollapsedHeight)

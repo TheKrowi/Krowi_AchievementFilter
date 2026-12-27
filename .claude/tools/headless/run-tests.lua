@@ -949,8 +949,9 @@ suites.navigation = function(c)
         c.loadAddonFile(rel)
     end
     local gui = addon.Gui
-    local function FakeSubFrame(name)
+    local function FakeSubFrame(name, part)
         local frame = env.CreateFrame("Frame", name, achievementFrame)
+        addon.Windows.Today:AddPart(part, frame)
         table.insert(gui.SubFrames, frame)
         return frame
     end
@@ -960,15 +961,15 @@ suites.navigation = function(c)
     local rowLoads = 0
     gui.HeaderButtons = { Load = function() rowLoads = rowLoads + 1 end }
     gui.CategoriesFrame = { Load = function() -- CategoriesFrame.lua's anchors and CategoriesFrameMixin:SetRightPoint
-        local frame = FakeSubFrame("KrowiAF_CategoriesFrame")
+        local frame = FakeSubFrame("KrowiAF_CategoriesFrame", "CategoriesFrame")
         frame:SetPoint("TOPLEFT", blizzardCategories, "TOPLEFT", 0, 0)
         frame.SetRightPoint = function(self)
             self:SetPoint("RIGHT", blizzardCategories, "RIGHT", addon.Settings.Get("window.categoriesFrameWidthOffset"), 0)
         end
     end }
-    gui.AchievementsFrame = { Load = function() FakeSubFrame("KrowiAF_AchievementsFrame").Update = noop end }
-    gui.SummaryFrame = { Load = function() FakeSubFrame("KrowiAF_SummaryFrame") end }
-    gui.FilterButton = { Load = function() FakeSubFrame("KrowiAF_AchievementFrameFilterButton") end }
+    gui.AchievementsFrame = { Load = function() FakeSubFrame("KrowiAF_AchievementsFrame", "AchievementsFrame").Update = noop end }
+    gui.SummaryFrame = { Load = function() FakeSubFrame("KrowiAF_SummaryFrame", "SummaryFrame") end }
+    gui.FilterButton = { Load = function() FakeSubFrame("KrowiAF_AchievementFrameFilterButton", "FilterButton") end }
     gui.SetFrameToLastPosition, gui.RegisterFrameForClosing = noop, noop -- Gui/MovableFrames.lua, Gui/FramesForClosing.lua
     addon.Slots.TabFrames.Add({ Order = 10, Make = addon.BrowsingHistory.LoadButtons }) -- from the feature's Start
     addon.BrowsingHistory.FollowSwitch()
@@ -2510,28 +2511,28 @@ local windowsScenarios = {
     {Name = "category", Recorded = "kept", Target = "kept"}, -- step 2: the other selects a category of the same tab
     {Name = "row", Recorded = "kept", Target = "kept"}, -- step 2: the other has the same category open and selects another achievement in it
     -- step 4 as well: the other opens the category with a click first, which clears the selection of the first by name
-    {Name = "achievement", Recorded = "changed", Target = "kept"},
+    {Name = "achievement", Recorded = "kept", Target = "kept"},
     {Name = "open-tab", Recorded = "agree", Target = "agree"}, -- step 2: today's window and its tab button name the same tab, whatever the other does
     {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
     {Name = "folds", Recorded = "kept", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "folds-let-go", Recorded = "none kept", Target = "none kept"}, -- step 3: a hundred categories made, folded open in a closed window and removed; what it still holds
     {Name = "added-below-open", Recorded = "listed", Target = "listed"}, -- step 3: a sub category added below a category that is open, as Show Sub Categories does on the Watch List; before, hidden until the list was folded and opened
     {Name = "shown-path", Recorded = "only while selecting", Target = "only while selecting"}, -- step 3: a category with nothing to show, listed for its own selection
-    {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
+    {Name = "parts", Recorded = "left alone", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
     -- step 4: a click in the other window, by the frame that is clicked, and the window that goes to what was clicked. A
     -- frame without a window asks the first, so one that never learned its own shows here and nowhere else
-    {Name = "category-click", Recorded = "goes there in the first", Target = "goes there in the other"},
-    {Name = "summary-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- a bar of the Summary
-    {Name = "latest-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- a row of the Summary's latest achievements
+    {Name = "category-click", Recorded = "goes there in the other", Target = "goes there in the other"},
+    {Name = "summary-click", Recorded = "goes there in the other", Target = "goes there in the other"}, -- a bar of the Summary
+    {Name = "latest-click", Recorded = "goes there in the other", Target = "goes there in the other"}, -- a row of the Summary's latest achievements
     {Name = "calendar-click", Recorded = "goes there in the first", Target = "goes there in the first"}, -- the same small list, on a frame of no window
-    {Name = "objectives-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- an achievement among the objectives of a row
-    {Name = "preview-click", Recorded = "goes there in the first", Target = "goes there in the other"}, -- the search box's previews, its results, and all of them as a category
-    {Name = "result-click", Recorded = "goes there in the first", Target = "goes there in the other"},
-    {Name = "all-results-click", Recorded = "goes there in the first", Target = "goes there in the other"},
-    {Name = "row-click", Recorded = "selected in the first", Target = "selected in the other"}, -- a row of the achievement list
-    {Name = "row-hover", Recorded = "in the first", Target = "in the other"}, -- the list that keeps the row under the mouse
-    {Name = "row-objectives", Recorded = "the first's", Target = "the other's"}, -- the frame a selected row shows its objectives in
-    {Name = "side-panel", Recorded = "no window", Target = "the other"}, -- the list a panel beside a row closes with
+    {Name = "objectives-click", Recorded = "goes there in the other", Target = "goes there in the other"}, -- an achievement among the objectives of a row
+    {Name = "preview-click", Recorded = "goes there in the other", Target = "goes there in the other"}, -- the search box's previews, its results, and all of them as a category
+    {Name = "result-click", Recorded = "goes there in the other", Target = "goes there in the other"},
+    {Name = "all-results-click", Recorded = "goes there in the other", Target = "goes there in the other"},
+    {Name = "row-click", Recorded = "selected in the other", Target = "selected in the other"}, -- a row of the achievement list
+    {Name = "row-hover", Recorded = "in the other", Target = "in the other"}, -- the list that keeps the row under the mouse
+    {Name = "row-objectives", Recorded = "the other's", Target = "the other's"}, -- the frame a selected row shows its objectives in
+    {Name = "side-panel", Recorded = "the other", Target = "the other"}, -- the list a panel beside a row closes with
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
     {Name = "row-under-mouse", Recorded = "kept", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
     {Name = "summary-bars", Recorded = "kept", Target = "kept"}, -- step 1: both ask for the first bar of their Summary
@@ -3219,6 +3220,7 @@ suites.earned = function(c)
     env.AchievementFrame = { Header = { Points = { SetText = function() end } } }
     addon.Gui = {}
     local selection = loadSelection(root, env, addon)
+    for _, name in ipairs({ "CategoriesFrame", "AchievementsFrame", "SummaryFrame" }) do addon.Windows.Today:AddPart(name, env["KrowiAF_" .. name]) end
     for name, tab in pairs(addon.Tabs) do selection.Tab(name).SelectedCategory = tab.Categories and tab.Categories[1] end
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         if not window.Shown then
@@ -4089,7 +4091,7 @@ suites.isolation = function(c)
         env.CallErrorHandler = function(err) handled = handled + 1 return err end
         local frames = { points = { Name = "points" }, search = { Name = "search" } }
         env.AchievementFrame = { Header = { PointBorder = frames.points } }
-        env.KrowiAF_SearchBoxFrame = frames.search
+        addon.Windows = { Today = { SearchBox = frames.search } }
         addon.Util.IsModern = modern
         addon.Gui = {}
         client.loadAddonFile("Slots.lua")
@@ -5470,7 +5472,7 @@ local loaderScenarios = {
     -- one while Pop Out is off
     {Name = "pop-outs-own-frame", Recorded = "none=no saved=yes not kept=no off=no", Target = "none=no saved=yes not kept=no off=no"},
     -- the view reset in a window whose tab button was made before the tab had its categories: the category it goes to
-    {Name = "reset-view-after-early-window", Recorded = "first", Target = "first"},
+    {Name = "reset-view-after-early-window", Recorded = "first, search cleared", Target = "first, search cleared"},
     -- the task that starts the walk hands it when the load's work in this frame began
     {Name = "walk-gets-slice-start", Recorded = "given", Target = "given"},
     -- a tree, then a plugin's, that names a tab nobody registered: the other tabs keep their categories
@@ -5950,14 +5952,15 @@ suites.loader = function(c)
             rawset(env, "AchievementFrameComparison", { Hide = Nothing })
             rawset(env, "AchievementFrame", { IsShown = function() return false end, Show = Nothing })
             for _, name in ipairs({ "AchievementFrame_SetTabs", "AchievementFrame_HideSearchPreview", "AchievementFrameBaseTab_OnClick" }) do rawset(env, name, Nothing) end
-            rawset(env, "KrowiAF_SearchBoxFrame", { SetText = Nothing })
+            local cleared = "search kept"
+            b.addon.Windows.Today:AddPart("SearchBox", { SetText = function(_, text) cleared = text == "" and "search cleared" or "search kept" end })
             local selected = "nothing"
             rawset(env, "KrowiAF_SelectCategory", function(category) selected = category end)
             local button = { GetCategories = function() return { "first", "second" } end }
             button.Select = function() gui.SelectedTab = button end
             gui.Tabs = { Test = { Tab = button } }
             gui:ToggleAchievementFrame("Test", "Tab", true)
-            return tostring(selected)
+            return tostring(selected) .. ", " .. cleared
         end,
         ["walk-gets-slice-start"] = function()
             local ctx = DataLoad(function() end, { NoRun = true })
@@ -6507,10 +6510,11 @@ suites.loader = function(c)
             local function NoOp() end
             env.KrowiAF_SearchPreviewButtonMixin = {}
             env.CreateFromMixins = function(...) local t = {} for _, m in ipairs({...}) do for k, v in pairs(m) do t[k] = v end end return t end
-            env.KrowiAF_SearchBoxFrame = { Results = { {} }, GetText = function() return "query" end, ClearFocus = NoOp }
+            local searchBox = { Results = { {} }, GetText = function() return "query" end, ClearFocus = NoOp }
             env.PlaySound, env.SOUNDKIT = NoOp, { IG_MAINMENU_OPTION_CHECKBOX_ON = 0 }
             client.loadAddonFile("Gui/WindowFrames/Search/PreviewContainer/PreviewContainerMixin.lua")
-            local button = { GetParent = function() return { Hide = function() previewHidden = true end } end }
+            local previews = { GetParent = function() return searchBox end, Hide = function() previewHidden = true end }
+            local button = { GetParent = function() return previews end }
             if not pcall(env.KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin.OnClick, button) then
                 return "error"
             end

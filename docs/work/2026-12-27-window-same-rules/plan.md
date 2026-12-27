@@ -5,7 +5,8 @@ Brief: [brief.md](brief.md). Status: accepted
 - Step 0: `.claude/tools/headless/window-model.lua` (a second window on stand-ins of its own), `.claude/tools/headless/run-tests.lua` (the scenarios), `.claude/tools/README.md` or `Tests/README.md` for the suite's line.
 - Step 1: `Gui/WindowFrames/AchievementsFrameLight/AchievementsFrameLightMixin.lua`, `AchievementsFrame/AchievementsFrameMixin.lua`, `AchievementsFrame/AchievementsFrameHeaderMixin.lua`, `SummaryFrame/SummaryFrameMixin.lua`, `Search/ResultsFrame/ResultsFrameMixin.lua`, `AchievementsObjectives/AchievementsObjectivesMixin.lua`, their callers, the changelog.
 - Step 2: a new file for the window's state, the tab buttons, `Api/API.lua`, `Filters.lua`, the three frames, the row and category button, two features, the options, the tests' helper and the 13 readers.
-- Steps 3 and 4: written when they start.
+- Step 3: `Gui/Windows.lua`, `Api/API.lua`, the category list and its button, the tests' helper, GW2_UI's arrow, the changelog.
+- Step 4: `Gui/Windows.lua` and `Api/API.lua`, every file under `Gui/WindowFrames/` that named a part, `Gui/Gui.lua`, `Gui/SidePanels.lua`, `Gui/HeaderButtons.lua`, `Gui/BlizzardOverrides.lua`, `Check-Repo.ps1`, the headless setups that make a part, `Tests/Window.lua`.
 
 ## Order of work
 Each step is one branch on the step before it and one pull request. A step's pull request stays open until its game test has run.
@@ -19,7 +20,7 @@ Each step is one branch on the step before it and one pull request. A step's pul
 
 **Step 1** (its pull request waits for the game test):
 - Two scenarios more, both red before the fix: `list-border`, the known fault, and `list-redraw`, a second fault of the same kind. Once the calendar's list was made, a row of the Summary's list that comes into view was no longer drawn anew.
-- What the list, the Summary, the small list and the objectives keep is on their frame. The search results frame needed no state at all: its one caller always gives the query and the results.
+- What the list, the Summary, the small list and the objectives keep is on their frame. (Not true of one: the width the objectives were last laid out for stayed a file local in `AchievementButtonMixin.lua` until step 4 moved it.) The search results frame needed no state at all: its one caller always gives the query and the results.
 - Proof: five scenarios closed; every line of the other suites and `results-file.lua` on both clients equal to `main`'s.
 - To run in game, both clients: `merged`, `window`, `progress`, `earned`, and a look at the Summary's border: open the calendar, empty the latest list, fill it again.
 - decided: `features` as well, because no suite in game draws the small list on purpose and that one opens the calendar.
@@ -48,6 +49,16 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - Outside addons: no installed addon of any client folder reads the two fields.
 - Closed: `folds`, `follow-first`, `follow-other`. Open: `achievement` and `parts`, both step 4.
 - decided for the game: with step 2's list, on the newest build of the stack; a category opened and folded by hand, also with GW2_UI on.
+
+**Step 4** (on top of step 3's pull request):
+- The tests first: twelve scenarios, one per click or question that can go to the wrong window. Eleven were red; `calendar-click` was green and stays so, since the calendar belongs to no window and means today's.
+- A window has its parts (`window:AddPart(name, frame)`), which each part's own file registers when it makes the frame. No file has to put the window together, so the lint rule needs no exception.
+- Showing a category or an achievement is the window's own (`window:SelectCategory`, `SelectAchievement`, `SelectAchievementWithCategory`, `SelectAchievementFromId`), moved from `Api/API.lua` in the same order. The public functions pass on to today's window. A window is made with how it opens a tab; today's goes through `KrowiAF_ToggleAchievementFrame`, as before.
+- A click in a row, a category button, a Summary bar, a latest achievement, the objectives or the search goes to the window it is in. A popped out achievement and the calendar have none and mean today's.
+- Left as they are, for the modern window's own brief: what the category list does to Blizzard's frames when it shows and hides, and the scroll place `WatchAchievement` keeps (`Data/SpecialCategoryAchievements.lua`).
+- Lint rule `window-parts`, proven on planted lines: an alias, an anchor, a comparison, `_G["..."]`, an XML script, each part's name; a comment beside them did not count. `window-refresh` also sees the new way to name today's three frames, proven the same way.
+- `Tests/Window.lua` has `objectives-apart`, in game only: a second list with a window of its own beside today's, each with the objectives of its own row.
+- Closed: `achievement`, `parts` and the eleven clicks; the `windows` suite has nothing open. Every other suite line and `results-file.lua` equal to step 3's on both clients. Control runs: with every frame on today's window, and with the second window's list and objectives those of the first, the scenarios fail.
 
 ## Risks
 - **A scenario that is open because of the model.** The model puts one window on global names. The second window gets stand-ins of its own and never replaces a global, so what leaks is what the addon shares.

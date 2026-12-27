@@ -4,8 +4,9 @@ KrowiAF_SearchResultsButtonMixin = {}
 
 function KrowiAF_SearchResultsButtonMixin:OnClick()
     if self.Achievement then
-        KrowiAF_SearchResultsFrame:Hide()
-        KrowiAF_SelectAchievement(self.Achievement)
+        local window = addon.Windows.Of(self)
+        window.SearchBox.ResultsFrame:Hide()
+        window:SelectAchievement(self.Achievement)
 	end
 end
 

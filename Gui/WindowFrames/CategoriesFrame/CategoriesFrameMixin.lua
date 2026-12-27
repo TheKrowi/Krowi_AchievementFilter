@@ -147,14 +147,16 @@ function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
 end
 
 function KrowiAF_CategoriesFrameMixin:ShowSubFrame(category)
+	local window = addon.Windows.Of(self)
+	local achievementsFrame, summaryFrame = window.AchievementsFrame, window.SummaryFrame
 	if category.IsSummary then
-		KrowiAF_AchievementsFrame:Hide()
-		KrowiAF_SummaryFrame:Show()
+		achievementsFrame:Hide()
+		summaryFrame:Show()
 	else
-		KrowiAF_SummaryFrame:Hide()
-		KrowiAF_AchievementsFrame:Show()
-		KrowiAF_AchievementsFrame:ClearFullSelection()
-		KrowiAF_AchievementsFrame:Update()
+		summaryFrame:Hide()
+		achievementsFrame:Show()
+		achievementsFrame:ClearFullSelection()
+		achievementsFrame:Update()
 	end
 end
 

@@ -42,11 +42,14 @@
       dropped-layers   [Error]   no name in Check-Repo.dropped-layers (layers removed because they only renamed or
                                  reshaped the game's values) in addon code or tests; comments are left out
       window-refresh   [Error]   only the window's own code (Gui/, Api/API.lua) and Tests/ redraw its three frames
-                                 (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame:
+                                 (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame, also as addon.Windows.Today's parts:
                                  Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
       window-selection [Error]   SelectedCategory, SelectedAchievement and Extend are read from a window's own tab state, and
                                  no category has NotHidden or NotCollapsed any more
                                  (Gui/Windows.lua), never from a tab button; not Gui/Collections/ and Tests/Selection.lua
+      window-parts     [Error]   in Gui/ and Api/API.lua no part of the achievement window is reached by its global name
+                                 (the lists, the Summary, the objectives, the search box and what it makes, the filter
+                                 button): a frame asks its window, addon.Windows.Of(frame); not Gui/Collections/
       progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
                                  written in one file
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
@@ -787,13 +790,13 @@ Write-Timing 'dropped-layers'
 foreach ($rel in $ownLuaFiles) {
     if ($rel -like 'Gui/*' -or $rel -like 'Tests/*' -or $rel -like '.claude/*' -or $rel -eq 'Api/API.lua') { continue }
     $text = [Text.Encoding]::UTF8.GetString($fileBytes[$rel])
-    if ($text -cnotmatch 'KrowiAF_(?:Categories|Achievements|Summary)Frame') { continue }
+    if ($text -cnotmatch '(?:KrowiAF_|Windows\.Today\.)(?:Categories|Achievements|Summary)Frame') { continue }
     $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
     $text = [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank)
     $lineNo = 0
     foreach ($code in ($text -split "`r?`n")) {
         $lineNo++
-        $m = [regex]::Match($code, '\bKrowiAF_(?:Categories|Achievements|Summary)Frame(?:\.AchievementsFrame)?[:.](?:Update|ForceUpdate|OnChanged|OnShow)\s*\(')
+        $m = [regex]::Match($code, '\b(?:KrowiAF_|Windows\.Today\.)(?:Categories|Achievements|Summary)Frame(?:\.AchievementsFrame)?[:.](?:Update|ForceUpdate|OnChanged|OnShow)\s*\(')
         if ($m.Success) {
             Add-Finding 'window-refresh' 'Error' $rel $lineNo "'$($m.Value))' redraws the achievement window from outside it: fire the kind of change instead, addon.Changes.Fire(kind) (Data/Changes.lua)"
         }
@@ -829,6 +832,29 @@ foreach ($rel in @($ownLuaFiles) + $ownXmlFiles + $headlessFiles) {
     }
 }
 Write-Timing 'window-selection'
+
+# --- window-parts: a part of the window finds another through their window -------------------------------------------
+# docs/work/2026-12-27-window-same-rules, step 4: a global name always means today's window, so a second window's list would
+# act on the first. Giving a frame its name when it is made is no use of it (skins and other addons still find it by that
+# name); the bare name and _G["name"] are, also in a script of an XML file. Mixins and templates are other names.
+$windowPart = '(?:CategoriesFrame|AchievementsFrame|SummaryFrame|AchievementsObjectives|SearchBoxFrame|SearchOptionsMenuButton|SearchPreview|SearchResultsFrame|AchievementFrameFilterButton)'
+foreach ($rel in @($ownLuaFiles) + $ownXmlFiles) {
+    if ($rel -notlike 'Gui/*' -and $rel -ne 'Api/API.lua' -or $rel -like 'Gui/Collections/*') { continue }
+    $bytes = if ($fileBytes.ContainsKey($rel)) { $fileBytes[$rel] } else { [IO.File]::ReadAllBytes((Join-Path $root $rel)) }
+    $text = [Text.Encoding]::UTF8.GetString($bytes)
+    if ($text -cnotmatch "KrowiAF_$windowPart") { continue }
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = if ($rel -like '*.xml') { [regex]::Replace($text, '<!--.*?-->', $blank, 'Singleline') }
+        else { [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank) }
+    $lineNo = 0
+    foreach ($code in ($text -split "`r?`n")) {
+        $lineNo++
+        foreach ($m in [regex]::Matches($code, "(?:(?<![""'\w$])|(?<=\b_G\[\s*[""']))KrowiAF_$windowPart(?!\w*(?:Mixin|_Template)\b)\w*")) {
+            Add-Finding 'window-parts' 'Error' $rel $lineNo "'$($m.Value)' is a part of today's window only: ask the frame's own, addon.Windows.Of(frame) (Gui/Windows.lua)"
+        }
+    }
+}
+Write-Timing 'window-parts'
 
 # --- progress-writer: drawing writes nothing on an achievement ------------------------------------------------------
 # docs/work/2026-12-27-progress-one-writer: a row once kept earned, account-wide and tracked on the achievement it drew, and

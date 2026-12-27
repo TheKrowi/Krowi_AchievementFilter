@@ -17,7 +17,7 @@ local function Place(button, previous)
     if not previous then
         button:SetPoint("LEFT", AchievementFrame.Header.PointBorder, "RIGHT", x, y)
     elseif previous == buttons[1] and not addon.Util.IsModern then
-        button:SetPoint("LEFT", KrowiAF_SearchBoxFrame, "RIGHT", 2 + x, y)
+        button:SetPoint("LEFT", addon.Windows.Today.SearchBox, "RIGHT", 2 + x, y)
     else
         button:SetPoint("LEFT", previous, "RIGHT", x, y)
     end

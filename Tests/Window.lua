@@ -19,6 +19,8 @@ local windowSuite = addon.Tests.Window
 --   onsummary  the Summary is selected when the change is made: does it show the change, and were its rows drawn again?
 --   list     the window is open on a category with others merged into it, and only the achievement list is redrawn: does it
 --            show the change, though the category list, which counts the merges, was not redrawn before it?
+--   apart    the window is open with an achievement selected, and a second list, in a window of the test's own, selects
+--            another one: does each show the objectives of its own (docs/work/2026-12-27-window-same-rules, step 4)?
 -- "right" when the window equals its full recount, "old" when it does not. A look changes no count and no list, so its
 -- scenarios say with "redrawn" whether the rows were drawn again. In game an earn completes nothing, so there its
 -- scenarios only say that the counts stay and the window is drawn again; the headless run completes the achievement.
@@ -30,7 +32,8 @@ local home, other = "Expansions", "Events"
 
 -- Each: Recorded, and Target where it is not what the code does today. HeadlessOnly: the game cannot earn an achievement for
 -- a test, so what the end of the load missed exists only in the headless run; and no list of the player's own is
--- emptied or loaded again for one. NeedsDifference: skipped where the change
+-- emptied or loaded again for one. GameOnly: it is about the game's own frames, and the windows suite has the model's
+-- version. NeedsDifference: skipped where the change
 -- leaves the Events tab as it was, since whether that tab shows Current Zone, and with what, depends on the options and
 -- on where the character stands
 windowSuite.Scenarios = {
@@ -102,7 +105,8 @@ windowSuite.Scenarios = {
     {Name = "clear-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "include-all-shown", Recorded = "right, categories redrawn, list redrawn", HeadlessOnly = true},
     {Name = "include-all-closed", Recorded = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
-    {Name = "include-all-other", Recorded = "right", HeadlessOnly = true}
+    {Name = "include-all-other", Recorded = "right", HeadlessOnly = true},
+    {Name = "objectives-apart", Recorded = "each its own, then the first's alone", GameOnly = true}
 }
 
 -- [[ What the window shows ]] --
@@ -348,6 +352,10 @@ local changes = {
     latest = SetOption("summary.numAchievements", function(value) return value == 4 and 5 or 4 end),
     width = SetOption("window.achievementsFrameWidthOffset", function(value) return value + 10 end),
     threshold = threshold,
+    objectives = {
+        Do = function() KrowiAF_SelectAchievementWithCategory(Pick().Achievement, Pick().Category) end,
+        Undo = function() KrowiAF_AchievementsFrame:ClearFullSelection() end
+    },
     ["threshold-unmerged"] = {Prepare = function() Profile().MergeSmallCategories = false end, Do = threshold.Do, Undo = threshold.Undo},
     unmerge = {
         Do = function()
@@ -397,7 +405,77 @@ local function WithMerged(categories)
 end
 
 -- Each: runs change() and returns the line's result, or nil and why it could not run
+-- A list with a window and an objectives frame of its own, beside today's. Made once a session, since a frame cannot be
+-- removed and its load hooks and listens for good; hidden, it draws nothing
+local secondList
+local function SecondList()
+    if secondList then
+        return secondList
+    end
+    local window = addon.Windows.New(function() end, function(self, tabName) self:OpenTab(tabName) end)
+    local list = CreateFrame("Frame", "KrowiAF_WindowTestAchievementsFrame", UIParent, "KrowiAF_AchievementsFrame_Template")
+    list:SetSize(540, 400)
+    list:SetPoint("CENTER")
+    window:AddPart("AchievementsFrame", list)
+    window:AddPart("Objectives", CreateFrame("Frame", "KrowiAF_WindowTestObjectives", nil, "KrowiAF_AchievementsObjectives_Template"))
+    secondList = list
+    return list
+end
+
+-- A category that lists something and not the picked achievement: which one is selected is still marked on the achievement
+local function OtherCategory(categories)
+    for _, category in ipairs(categories or {}) do
+        if not category.HasFlexibleData and not category.IsSummary and not category.Children and not category.Merged
+            and category ~= Pick().Category and (category.NumOfAch or 0) > 0 and not tContains(category.Achievements or {}, Pick().Achievement) then
+            return category
+        end
+        local found = OtherCategory(category.Children)
+        if found then
+            return found
+        end
+    end
+end
+
+local function ShowsObjectivesOf(objectives, achievement)
+    local row = objectives:GetParent()
+    return objectives:IsVisible() and objectives.Id == achievement.Id and row and row.Achievement == achievement and row.Window.Objectives == objectives
+end
+
 local places = {
+    apart = function(_, change)
+        local category = OtherCategory(addon.Tabs[home].Categories)
+        if not category then
+            return nil, "no second category of the " .. home .. " tab lists an achievement"
+        end
+        change()
+        local list, first = SecondList(), Pick().Achievement
+        local window = list.Window
+        local ok, got = pcall(function()
+            window:OpenTab(home)
+            window.Tab.SelectedCategory = category
+            list:Show()
+            list:ForceUpdate()
+            local second
+            for _, element in ipairs((Elements(list))) do
+                second = second or not element.HeaderText and element or nil
+            end
+            local function Click()
+                list.ScrollBox:FindFrame(second):OnClick("LeftButton", nil, true)
+            end
+            Click()
+            local each = ShowsObjectivesOf(KrowiAF_AchievementsObjectives, first) and ShowsObjectivesOf(window.Objectives, second)
+            Click()
+            local alone = ShowsObjectivesOf(KrowiAF_AchievementsObjectives, first) and not window.Objectives:IsVisible()
+            return ("%s, then %s"):format(each and "each its own" or "mixed", alone and "the first's alone" or "not the first's alone")
+        end)
+        list:ClearFullSelection()
+        list:Hide()
+        window:OpenTab(nil)
+        if not ok then
+            error(got, 0)
+        end
+        return got
+    end,
     shown = function(_, change)
         local _, categories = Elements(KrowiAF_CategoriesFrame)
         local _, list = Elements(KrowiAF_AchievementsFrame)
@@ -551,7 +629,9 @@ function windowSuite.Run(env)
     local results = {}
     local ready, reason = env.Setup()
     for _, scenario in ipairs(windowSuite.Scenarios) do
-        tinsert(results, RunScenario(env, scenario, ready, reason)) -- in game RunInFrames runs them, without the HeadlessOnly ones
+        if not scenario.GameOnly then
+            tinsert(results, RunScenario(env, scenario, ready, reason)) -- in game RunInFrames runs them, without the HeadlessOnly ones
+        end
     end
     if ready then
         env.Teardown()

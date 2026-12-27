@@ -277,8 +277,9 @@ function KrowiAF_AchievementsFrameMixin:ScrollToNearest(achievement)
 end
 
 function KrowiAF_AchievementsFrameMixin:ClearFullSelection()
-	KrowiAF_AchievementsObjectives:Hide()
-	addon.Windows.Of(self).Tab.SelectedAchievement = nil
+	local window = addon.Windows.Of(self)
+	window.Objectives:Hide()
+	window.Tab.SelectedAchievement = nil
 	self.SelectionBehavior:ClearSelections()
 end
 
