@@ -1,6 +1,6 @@
 # Brief: The lists on the change signal
 Asked by Krowi (maintainer). Source: step 4 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 Watching or excluding an achievement, a layout option that makes one of those lists again, and the end of the login load each redraw the window's three frames themselves, from the data code, and count every category again. Forgetting one, or calling one before the window exists, gave old numbers or an error.
@@ -33,7 +33,7 @@ Decided by the session:
 Brief check: 2026-12-26, Sonnet, 48 cases, 3 conflicts, 14 gaps: answered in Done when 1, 4 and 7 and in *Decisions*.
 
 Differences a player could notice:
-- The end of the login load stopping at an excluded achievement went ahead in docs/work/2026-12-26-login-lists-stop (108.2).
+- The end of the login load stopping at an excluded achievement went ahead in docs/work/2026-12-26-login-lists-stop (in 109.0).
 - A watch or an exclusion made after the special categories exist but before they are filled is saved and shows once loaded, instead of being listed twice. Include all then says to try again, as in the seconds before.
 - With Character Specific on, an account-wide watch no longer leaves its star on the row.
 - A window opened during the login load gets the points of its header once the load is done, on whichever tab.
@@ -43,7 +43,7 @@ Differences a player could notice:
 - Watching and excluding answer faster.
 
 ## Rollout
-1. One pull request into `main`, after the one of step 3 and its in-game runs on Retail and Mists. Its own check in game: an earn, a filter, a filter profile, a search and a tab switch, with the window open and closed. Not part of 108.2; the release stays Krowi's.
+1. One pull request into `main`, after the one of step 3 and its in-game runs on Retail and Mists. Its own check in game: an earn, a filter, a filter profile, a search and a tab switch, with the window open and closed. Not part of 108.2 or 109.0; it ships with 109.1, and the release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
