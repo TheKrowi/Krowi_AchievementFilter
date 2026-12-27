@@ -214,25 +214,15 @@ local function CategoryInTab(achievement, tabName)
     end
 end
 
--- Selects the achievement's category in the tab without a draw: the always visible marks on its path that
--- KrowiAF_SelectCategory sets for a category the filters would hide (Api/API.lua), so the categories frame keeps it
--- selected, and the tab's selected achievement, so ShowSubFrames scrolls the list to it. Returns the undo of the marks.
+-- Selects the achievement's category in the tab without a draw: its path shown as
+-- KrowiAF_SelectCategory does for a category the filters would hide (Api/API.lua), so the categories frame keeps it
+-- selected, and the tab's selected achievement, so ShowSubFrames scrolls the list to it. Returns the undo of the shown path.
 local function Preset(tabName, picked)
     local tab = addon.Tests.Selection.Tab(tabName)
     snapshot[tabName] = snapshot[tabName] or {Category = tab.SelectedCategory, Achievement = tab.SelectedAchievement}
-    local tree = picked.Category:GetTree()
-    local marks = {}
-    for i, pathCategory in ipairs(tree) do
-        marks[i] = pathCategory.AlwaysVisible
-        pathCategory.AlwaysVisible = true
-    end
     tab.SelectedCategory = picked.Category
     tab.SelectedAchievement = picked.Achievement
-    return function()
-        for i, pathCategory in ipairs(tree) do
-            pathCategory.AlwaysVisible = marks[i]
-        end
-    end
+    return addon.Tests.Selection.ShowPath(picked.Category:GetTree())
 end
 
 function gameEnv.Setup(observations)

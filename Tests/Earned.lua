@@ -417,7 +417,7 @@ steps["expand-path-state"] = function(env, notes)
     local total, mismatches = 0, 0
     local function Check(category)
         total = total + 1
-        local shown, expanded = category.NotHidden and true or false, category.NotCollapsed and true or false
+        local shown, expanded = addon.Tests.Selection.IsShown(category), addon.Tests.Selection.IsExpanded(category)
         if shown ~= (path[category.Parent] or false) or expanded ~= (path[category] or false) then
             mismatches = mismatches + 1
         end

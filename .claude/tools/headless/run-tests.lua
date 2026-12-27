@@ -5928,7 +5928,7 @@ suites.loader = function(c)
                 local function Dump(category, path)
                     local parts = {}
                     for _, achievement in ipairs(category.Achievements or {}) do parts[#parts + 1] = achievement.Id end
-                    lines[#lines + 1] = table.concat({ path, category.Id, tostring(category.Name), category.Level, tostring(category.NotHidden), table.concat(parts, ",") }, "|")
+                    lines[#lines + 1] = table.concat({ path, category.Id, tostring(category.Name), category.Level, table.concat(parts, ",") }, "|")
                     for i, child in ipairs(category.Children or {}) do
                         assert(child.Parent == category, "a child without its parent")
                         Dump(child, path .. "/" .. i)

@@ -1,9 +1,10 @@
 local _, addon = ...
 
--- What a tab of the achievement window has selected, for the suites and the offline tools: the only file that knows where
+-- What a tab of the achievement window has selected and folded open, for the suites and the offline tools: the only file that knows where
 -- it is kept. On this build that is the state of today's window (Gui/Windows.lua); on a build before
 -- docs/work/2026-12-27-window-same-rules, step 2, it is the tab button. The offline tools run on both, to compare them. The
--- fields are the same on either: SelectedCategory, SelectedAchievement, Extend.
+-- fields are the same on either: SelectedCategory, SelectedAchievement, Extend. What is folded open is in the state since
+-- step 3, before it on the category.
 addon.Tests.Selection = {}
 local selection = addon.Tests.Selection
 
@@ -57,4 +58,43 @@ function selection.With(tab, call)
         error(result, 0)
     end
     return result
+end
+
+-- Whether a category is folded open in the open tab, and whether it is shown there because its parent is
+function selection.IsExpanded(category)
+    local tab = selection.Tab()
+    if tab.Expanded then
+        return tab.Expanded[category] or false
+    end
+    return category.NotCollapsed and true or false
+end
+
+function selection.IsShown(category)
+    local tab = selection.Tab()
+    if tab.Expanded then
+        return category.Parent.TabName ~= nil or tab.Expanded[category.Parent] or false
+    end
+    return category.NotHidden and true or false
+end
+
+-- Shows the categories of a path although the filters hide them, as KrowiAF_SelectCategory does. Returns the function that
+-- takes it back
+function selection.ShowPath(path)
+    local today = HasWindows() and addon.Windows.Today
+    if today and today.ShowPath then
+        today:ShowPath(path)
+        return function()
+            today:ShowPath(nil)
+        end
+    end
+    local marks = {}
+    for i, category in ipairs(path) do
+        marks[i] = category.AlwaysVisible
+        category.AlwaysVisible = true
+    end
+    return function()
+        for i, category in ipairs(path) do
+            category.AlwaysVisible = marks[i]
+        end
+    end
 end
