@@ -185,8 +185,8 @@ local function SetAsTracked(self, isTracked)
 	if isTracked and not self.Compact then
 		self.Tracked:Show()
 	else
-		local selectedTab = addon.Gui.SelectedTab
-		if selectedTab and selectedTab.SelectedAchievement ~= self.Achievement then
+		local tab = addon.Windows.Of(self).Tab
+		if tab and tab.SelectedAchievement ~= self.Achievement then
 			self.Tracked:Hide()
 		end
 	end
@@ -250,8 +250,8 @@ end
 function KrowiAF_AchievementButtonMixin:OnLeave()
 	KrowiAF_AchievementsFrame:ClearHighlightedButton()
 	Krowi_Tooltip:Hide()
-	local selectedTab = addon.Gui.SelectedTab
-	if selectedTab and self.Achievement ~= selectedTab.SelectedAchievement then
+	local tab = addon.Windows.Of(self).Tab
+	if tab and self.Achievement ~= tab.SelectedAchievement then
 		self.Highlight:Hide()
 	end
 end
@@ -261,8 +261,8 @@ function KrowiAF_AchievementButtonMixin:OnClick(button, _, ignoreModifiers)
 end
 
 function KrowiAF_AchievementButtonMixin:OnSizeChanged(width)
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab or not self.Achievement or selectedTab.SelectedAchievement ~= self.Achievement then
+	local tab = addon.Windows.Of(self).Tab
+	if not tab or not self.Achievement or tab.SelectedAchievement ~= self.Achievement then
 		return
 	end
 	if self.CachedWidthOnSizeChanged and self.CachedWidthOnSizeChanged ~= width then
@@ -543,15 +543,15 @@ function KrowiAF_AchievementButtonMixin:Update(achievement, refresh, notSelectab
 	local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
 	self:SetAchievement(achievement, refresh)
 
-	local selectedTab = addon.Gui.SelectedTab
+	local tab = addon.Windows.Of(self).Tab
 	local objectives = KrowiAF_AchievementsObjectives
 	local objectivesParent = objectives:GetParent()
-	if (objectivesParent and objectivesParent.Achievement and objectivesParent.Achievement.Id ~= objectives.Id) or (selectedTab and selectedTab.SelectedAchievement == nil) then
+	if (objectivesParent and objectivesParent.Achievement and objectivesParent.Achievement.Id ~= objectives.Id) or (tab and tab.SelectedAchievement == nil) then
 		objectives:Hide()
 	end
 
-	-- print(achievement and achievement.Id, selectedTab and achievement == selectedTab.SelectedAchievement)
-	if selectedTab and achievement == selectedTab.SelectedAchievement and not notSelectable then
+	-- print(achievement and achievement.Id, tab and achievement == tab.SelectedAchievement)
+	if tab and achievement == tab.SelectedAchievement and not notSelectable then
 		self.Highlight:Show()
 		local height = self:DisplayObjectives(self.ForceDisplayObjectives)
 		self:Expand(height)

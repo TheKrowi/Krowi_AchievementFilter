@@ -940,7 +940,7 @@ suites.navigation = function(c)
             rawset(t, k, v)
         end
     end
-    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua", "Gui/Windows.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
@@ -2506,9 +2506,13 @@ end
 --   changed  it shows something else, because the addon keeps that state once for every window
 -- The comment on each says which step of the brief closes it.
 local windowsScenarios = {
-    {Name = "tab", Recorded = "changed", Target = "kept"}, -- step 2: the other opens another tab
-    {Name = "category", Recorded = "changed", Target = "kept"}, -- step 2: the other selects a category of the same tab
-    {Name = "achievement", Recorded = "changed", Target = "kept"}, -- step 2: the other selects an achievement in the same category
+    {Name = "tab", Recorded = "kept", Target = "kept"}, -- step 2: the other opens another tab
+    {Name = "category", Recorded = "kept", Target = "kept"}, -- step 2: the other selects a category of the same tab
+    {Name = "row", Recorded = "kept", Target = "kept"}, -- step 2: the other has the same category open and selects another achievement in it
+    -- step 4 as well: the other opens the category with a click first, which clears the selection of the first by name
+    {Name = "achievement", Recorded = "changed", Target = "kept"},
+    {Name = "open-tab", Recorded = "agree", Target = "agree"}, -- step 2: today's window and its tab button name the same tab, whatever the other does
+    {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
     {Name = "folds", Recorded = "changed", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
@@ -2518,10 +2522,11 @@ local windowsScenarios = {
     -- empty and has an achievement again, and whether its rows are still drawn anew after the calendar's list was made
     {Name = "list-border", Recorded = "summary shown, calendar hidden", Target = "summary shown, calendar hidden"},
     {Name = "list-redraw", Recorded = "kept", Target = "kept"},
-    -- step 2: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
+    -- steps 2 and 3: an achievement of each window's category is excluded, then both are drawn; the window clicked last is
+    -- named. Since step 2 the first is right in both; opening its category folds the other's away, so the other falls back
+    -- to its Summary until step 3
     {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
-    -- step 3 as well: opening the first's category folds the other's away, so the other falls back to its Summary
-    {Name = "follow-other", Recorded = "first wrong, other wrong", Target = "first right, other right"},
+    {Name = "follow-other", Recorded = "first right, other wrong", Target = "first right, other right"},
 }
 
 suites.windows = function(c)
@@ -2590,7 +2595,7 @@ suites.windows = function(c)
     end
     local function Fresh()
         for _, window in ipairs({ other, third }) do
-            for _, button in next, window.Buttons do button.SelectedCategory, button.SelectedAchievement = nil, nil end
+            window.State.Tab, window.State.Tabs = nil, {}
             window.Selected.Achievement = nil
             window.CategoriesFrame.shown, window.AchievementsFrame.shown = false, false
         end
@@ -2645,6 +2650,16 @@ suites.windows = function(c)
         end,
         category = function()
             return Compare(function() Select(other, y) end, "List")
+        end,
+        row = function()
+            first.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(first)[1])
+            return Compare(function()
+                other.Tab(home)
+                other.CategoriesFrame:ExpandToCategory(x)
+                other.Draw()
+                other.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(other)[2])
+                assert(other.State.Tab.SelectedAchievement == Achievements(other)[2], "the other window selected nothing")
+            end, "Achievement")
         end,
         achievement = function()
             first.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(first)[1])
@@ -2705,6 +2720,35 @@ suites.windows = function(c)
             local before = summary.DrawRow(achievement)
             calendar:Update({ achievement.Id })
             return before and summary.DrawRow(achievement) == before and "kept" or "changed"
+        end,
+        ["open-tab"] = function()
+            local agree = true
+            local function Look()
+                local button, tab = addon.Gui.SelectedTab, addon.Windows.Today.Tab
+                agree = agree and (button and button.Index) == (tab and tab.Name)
+            end
+            for _, act in ipairs({ function() first.Tab(elsewhere) end, function() env.KrowiAF_SelectCategory(x) end, function() other.Tab(elsewhere) end }) do
+                act()
+                Look()
+            end
+            return agree and addon.Windows.Today.Tab.Name == home and other.State.Tab.Name == elsewhere and "agree" or "differ"
+        end,
+        watchers = function()
+            local told = {}
+            local entries = addon.Slots.SelectionWatchers.Entries
+            addon.Slots.SelectionWatchers.Entries = { { OnSelected = function(tab) told[#told + 1] = tab end } }
+            local ok, problem = pcall(function()
+                Select(other, x)
+                other.Draw()
+                other.AchievementsFrame.ScrollBox.FindFrame = function() return { Update = model.Nothing, GetHeight = function() return 0 end } end
+                rawset(env, "SetFocusedAchievement", model.Nothing)
+                other.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(other)[1])
+            end)
+            other.AchievementsFrame.ScrollBox.FindFrame = model.Nothing
+            addon.Slots.SelectionWatchers.Entries = entries
+            assert(ok, problem)
+            assert(other.State.Tab.SelectedAchievement, "the other window selected nothing")
+            return #told == 0 and "not told" or "told"
         end,
         ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
         ["follow-first"] = function() return Follow(first) end,

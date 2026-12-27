@@ -335,10 +335,8 @@ local watchListIgnoring = setmetatable({Ignore = true}, {__index = function(_, k
 end})
 
 -- The filters a category is listed and counted with: those of its special list, else those of the tab it is on, whatever tab
--- is open. No category: the one the open tab shows
+-- is open
 function filters:GetFilters(category)
-    category = category or addon.Gui.SelectedTab.SelectedCategory
-
     -- The profile is read only where it is needed: a tab's draw asks this for each of its categories
     if category.IsCurrentZone then
         return addon.Settings.GetObject("filters").CurrentZone
@@ -469,8 +467,9 @@ local function ComparePoints(a, b, reverse, default)
     return pointsA < pointsB
 end
 
-function filters:Sort(achievements, defaultOrder)
-	local filters2 = self:GetFilters()
+-- category: the one whose list this is
+function filters:Sort(achievements, defaultOrder, category)
+	local filters2 = self:GetFilters(category)
 	local criteria = filters2.SortBy.Criteria
 	local reverse = filters2.SortBy.ReverseSort
 

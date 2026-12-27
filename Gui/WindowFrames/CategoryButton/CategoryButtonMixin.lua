@@ -73,12 +73,12 @@ function KrowiAF_CategoryButtonMixin:SetCategory(category)
 	SetLabel(self, category)
 	SetTooltipData(self, category)
 
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local tab = addon.Windows.Of(self).Tab
+	if not tab then
 		return
 	end
 
-	if category == selectedTab.SelectedCategory then
+	if category == tab.SelectedCategory then
 		self:LockHighlight()
 	else
 		self:UnlockHighlight()

@@ -4,6 +4,7 @@ local categoriesFrame = addon.Gui.CategoriesFrame
 
 function categoriesFrame:Load()
 	local frame = CreateFrame("Frame", "KrowiAF_CategoriesFrame", AchievementFrame, "KrowiAF_CategoriesFrame_Template")
+	frame.Window = addon.Windows.Today
 	frame:SetPoint("TOPLEFT", AchievementFrameCategories)
 	frame:SetPoint("BOTTOM", 0, 20)
 	frame:SetRightPoint()

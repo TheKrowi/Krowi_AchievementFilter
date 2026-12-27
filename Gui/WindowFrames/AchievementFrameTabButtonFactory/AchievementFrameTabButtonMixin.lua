@@ -11,18 +11,19 @@ function KrowiAF_AchievementFrameTabMixin:ShowSubFrames()
     AchievementFrame_ShowSubFrame() -- Hide all frames
 
     AchievementFrame_ShowSubFrame(unpack(self.FramesToShow))
-    if self.SelectedCategory and self.SelectedCategory.IsSummary then
+    local tab = addon.Windows.Today:GetTab(self.Index)
+    if tab.SelectedCategory and tab.SelectedCategory.IsSummary then
 		KrowiAF_SummaryFrame:Show()
 		KrowiAF_AchievementsFrame:Hide()
 	else
 		KrowiAF_SummaryFrame:Hide()
 		KrowiAF_AchievementsFrame:Show()
         KrowiAF_AchievementsFrame:Update()
-        if self.SelectedAchievement then
-            KrowiAF_AchievementsFrame.ScrollBox:ScrollToElementData(self.SelectedAchievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
-            -- print("tab select", self.SelectedAchievement and self.SelectedAchievement.Id)
-            KrowiAF_AchievementsFrame.SelectionBehavior:SelectElementData(self.SelectedAchievement)
-            KrowiAF_AchievementsFrame:ScrollToNearest(self.SelectedAchievement)
+        if tab.SelectedAchievement then
+            KrowiAF_AchievementsFrame.ScrollBox:ScrollToElementData(tab.SelectedAchievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+            -- print("tab select", tab.SelectedAchievement and tab.SelectedAchievement.Id)
+            KrowiAF_AchievementsFrame.SelectionBehavior:SelectElementData(tab.SelectedAchievement)
+            KrowiAF_AchievementsFrame:ScrollToNearest(tab.SelectedAchievement)
         end
 	end
     AchievementFrameWaterMark:SetTexture(self.WaterMark)

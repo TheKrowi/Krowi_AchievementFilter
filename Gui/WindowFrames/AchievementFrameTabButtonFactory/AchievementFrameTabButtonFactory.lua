@@ -20,9 +20,10 @@ local function Base_OnClick(tabId)
         return
     end
 
-    local categories = tab:GetCategories()
-    if categories and not tab.SelectedCategory then
-	    tab.SelectedCategory = categories[1]
+    local state = addon.Windows.Today:GetTab(tab.Index)
+    local categories = state:GetCategories()
+    if categories and not state.SelectedCategory then
+        state.SelectedCategory = categories[1]
     end
 
     if addon.Util.IsWrathClassic then
@@ -50,13 +51,10 @@ function achievementFrameTabButtonFactory:GetNew(index, text, framesToShow, cate
     button:SetID(tabId)
     button:SetText(text)
     button.FramesToShow = framesToShow
-    button.SelectedAchievement = nil -- Issue #6: Fix
 	button.Categories = categories
-    if button.Categories then
-	    button.SelectedCategory = button.Categories[1]
-    end
     button.WaterMark = waterMark or "Interface/AchievementFrame/UI-Achievement-AchievementWatermark"
     button.Index = index
+    addon.Windows.Today:GetTab(index) -- the tab starts at its first category
     ourTabs[tabId] = button
 
     PanelTemplates_SetNumTabs(AchievementFrame, tabId)
@@ -103,6 +101,7 @@ function achievementFrameTabButtonFactory:AchievementFrame_UpdateTabs(clickedTab
         gui:ResetAchievementFrameWidth()
         gui:ResetAchievementFrameHeight()
         gui.SelectedTab = nil
+        addon.Windows.Today:OpenTab(nil)
     end
 
     for id, tab in next, ourTabs do
@@ -110,6 +109,7 @@ function achievementFrameTabButtonFactory:AchievementFrame_UpdateTabs(clickedTab
 		tab.Text:SetPoint("CENTER", 0, y)
         if clickedTabId == id then
             gui.SelectedTab = tab
+            addon.Windows.Today:OpenTab(tab.Index)
         end
 	end
 
