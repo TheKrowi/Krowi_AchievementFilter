@@ -1,6 +1,6 @@
 # Brief: One place that counts
 Asked by Krowi (maintainer). Source: step 1 of docs/work/2026-12-25-facts-progress-results, whose plan orders the steps.
-Status: signed (agent, 2026-12-26)
+Status: done, signed (agent, 2026-12-26)
 
 ## What you want and why
 The numbers beside the categories are counted once and kept until something changes. Today "something changed" is written down in two different ways, in about fifteen places, and the first window that reads such a mark wipes it. The count also takes the filters of the tab that happens to be open, whatever tab the category is on. So a number can stay old: with Merge Small Categories, its threshold, a Current Zone filter or a switch of the filter profile, the tabs that are not open keep their old numbers.
@@ -44,7 +44,7 @@ Differences a player could notice:
 2. The open window follows a switch of the filter profile.
 
 ## Rollout
-1. One pull request into `main`, after its in-game runs on Retail and Mists. It is not part of 108.2; the release stays Krowi's.
+1. One pull request into `main`, after its in-game runs on Retail and Mists. Not part of 108.2 or 109.0; it ships with 109.1, and the release stays Krowi's.
 
 ## Undo
 Revert the merge commit. No saved variable changes.
