@@ -5022,6 +5022,8 @@ local loaderScenarios = {
     -- the same with the load held for two frames
     {Name = "task-with-own-frame", Recorded = "frames a1,a2 | o | a3,p,a4", Target = "frames a1,a2 | o | a3,p,a4"},
     {Name = "load-held", Recorded = "frames - | - | a1,a2 | o | a3,p,a4", Target = "frames - | - | a1,a2 | o | a3,p,a4"},
+    -- held in a frame that is long by itself, as right after a login: the load goes on in it
+    {Name = "load-held-in-long-frames", Recorded = "frames a1,a2 | o | a3,p,a4", Target = "frames a1,a2 | o | a3,p,a4"},
     -- a run started at the end of other work of the same frame, 8 of the 8.3 ms spent: what still fits is one task
     {Name = "run-in-rest-of-frame", Recorded = "frames a1 | a2,o,a3", Target = "frames a1 | a2,o,a3"},
     -- a task that can pause (12 steps of 1 ms), after another in the same frame; then one that raises after a pause
@@ -5139,6 +5141,7 @@ suites.loader = function(c)
         local r = { env = env, addon = addon, timers = {}, handled = {}, ran = {}, finished = 0, escaped = 0 }
         local clock = 0
         env.C_Timer = { After = function(_, fn) r.timers[#r.timers + 1] = fn end }
+        env.GetTickTime = function() return 1 / 60 end
         env.debugprofilestop = function() if stepClock then clock = clock + 1000 end return clock end -- every task over the budget
         env.GetFramerate = function() return 60 end
         env.C_CVar = { GetCVar = function() return nil end }
@@ -5218,6 +5221,7 @@ suites.loader = function(c)
         env.UnitGUID = function() return "Player-1-00000001" end
         env.C_CVar = { GetCVar = function() return nil end }
         env.GetFramerate = function() return 60 end
+        env.GetTickTime = function() return 1 / 60 end
         env.debugprofilestop = function() clock = clock + 1000 return clock end
         env.CallErrorHandler = function(err) return err end
         env.GetAchievementNumCriteria = function(id) return id == 2 and 1 or 0 end
@@ -5654,6 +5658,13 @@ suites.loader = function(c)
         end,
         ["task-with-own-frame"] = function() return Frames(function(r, tasks) r.Start({ tasks }) end) end,
         ["load-held"] = function() return Frames(function(r, tasks) r.addon.HoldLoad(true) r.Start({ tasks }) end) end,
+        ["load-held-in-long-frames"] = function()
+            return Frames(function(r, tasks)
+                r.env.GetTickTime = function() return 0.026 end
+                r.addon.HoldLoad(true)
+                r.Start({ tasks })
+            end)
+        end,
         ["run-in-rest-of-frame"] = function()
             return Frames(function(r, tasks, Now)
                 table.remove(tasks) table.remove(tasks)

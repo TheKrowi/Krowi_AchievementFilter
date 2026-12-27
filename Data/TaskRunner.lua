@@ -122,14 +122,15 @@ function addon.GetFrameBudget()
 end
 
 -- While Event reminders' login pass reads the calendar in pieces (Data/EventData.lua), the load waits: a piece has its
--- frame to itself (docs/work/2026-12-27-data-load)
+-- frame to itself (docs/work/2026-12-27-data-load). Not in a frame that is long by itself, half as long again as the target:
+-- right after a login the game draws slowly, and waiting there made the load a second longer
 local held = false
 function addon.HoldLoad(hold)
     held = hold
 end
 
 function addon.IsLoadHeld()
-    return held
+    return held and GetTickTime() * 1000 <= 3 * addon.GetFrameBudget() -- the budget is half a frame
 end
 
 -- A task with OwnSlice, a function, runs in a frame without other work of the load while that function answers true
@@ -150,7 +151,7 @@ function addon.StartTasksGroups(tasksGroups, onFinish, onDelay, sliceStart)
     local maxDuration = addon.GetFrameBudget()
     local tasks = tremove(tasksGroups)
     local function continue()
-        if held then
+        if addon.IsLoadHeld() then
             C_Timer.After(0, continue)
             return false
         end
