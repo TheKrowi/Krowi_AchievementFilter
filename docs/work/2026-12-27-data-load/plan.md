@@ -55,7 +55,23 @@ First round of part 1, 2026-12-27, 60 FPS, one login and two reloads per build, 
 | Mists, loaded: login, reloads | 0.84 s, 0.50 and 0.50 s | 0.77 s, 0.53 and 0.57 s |
 
 - **Check 2 holds in game:** every category of every tab with its counts and ids, the special lists, the ids with their flags, the holidays and the criteria list are equal, 2517 lines on Retail and 1042 on Mists.
-- **Check 5 does not hold:** loaded comes about 0.2 s later on Retail and 0.05 s on Mists. It cannot hold together with check 1: 105 ms of work at 8.3 ms a frame takes 13 frames of 16.7 ms, twice the time it took in one. It goes to Krowi, as the brief says.
+- **Check 5's first wording does not hold:** loaded comes about 0.2 s later on Retail and 0.05 s on Mists. It cannot hold together with check 1: 105 ms of work at 8.3 ms a frame takes 13 frames of 16.7 ms, twice the time it took in one.
+
+Both parts, 2026-12-27, 60 FPS, builds in turns, medians (Retail: 4 logins and 4 reloads each on `d9c16090`; Mists: `main` 2 logins and 6 reloads, the parts 2 logins and 4 reloads on `b1bd4aa8`):
+
+| | `main` | parts 1 and 2 |
+|---|---|---|
+| Retail, longest frame: login, reload | 110 and 106 ms | 22 and 13 ms |
+| Retail, loaded: login, reload | 11.26 and 1.78 s | 11.27 and 2.06 s |
+| Mists, longest frame: login, reload | 37 and 35 ms | 38 and 35 ms |
+| Mists, loaded: login, reload | 0.80 and 0.52 s | 0.86 and 0.59 s |
+
+- **Check 5 holds:** 0.28 s later after a reload on Retail, 0.07 s on Mists, no difference after a login on Retail. An earlier build was 0.47 s later there: the load stood still while the reminders read the calendar, in frames that were long anyway. It now goes on in those.
+- **Check 1, what is left over the limit:** at a Retail login a calendar piece and a slice of the load share a frame that is 30 ms or longer by itself, 22 ms of our work against 110 on `main`. After a reload on Retail 11 to 17 ms. On Mists the 35 ms of the game loading its own achievement window for the saved Pop Outs, one call; without saved Pop Outs it does not happen.
+- **Check 2 holds:** 2517 lines on Retail and 1042 on Mists equal, now with the level, parent, id and tab of every category. The same reminders on both builds.
+- **Check 6 in game:** a throwaway build opened the window in the second frame after the login, switched tabs, searched and selected an achievement while the addon loaded. The window said that it is loading, filled in by itself, and its counts were those of a full recount; the search gave more results as achievements came in. `main` does the same.
+
+decided: `events, special, tooltip, tracking, window, memory, options, popups, earned, features, filters, help, merged, timeline` in game for the lines no suite runs, because those are the login load itself, which every start of these runs goes through, and the timing builds showed its data equal
 
 ## Follow-ups
 None
