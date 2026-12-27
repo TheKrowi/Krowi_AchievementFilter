@@ -276,7 +276,7 @@ function addon.MarkEarnedInWindow(achievementId)
         if tab.Categories then
             for _, category in next, tab.Categories do
                 if category.HasFlexibleData then
-                    category.CountsDirty = true
+                    category:MarkCountsDirty()
                 end
             end
         end

@@ -137,7 +137,7 @@ function gui:LoadWithBlizzard_AchievementUI()
         for _, frame in ipairs(tabFrames) do
             tinsert(framesToShow, frame)
         end
-        addon.Tabs[t].Button = self.AchievementFrameTabButtonFactory:GetNew(t, addon.Tabs[t].Text, framesToShow, addon.Tabs[t].Categories, addon.Tabs[t].Filters, waterMarks[i])
+        addon.Tabs[t].Button = self.AchievementFrameTabButtonFactory:GetNew(t, addon.Tabs[t].Text, framesToShow, addon.Tabs[t].Categories, waterMarks[i])
         KrowiAF_RegisterTabButton(addonName, addon.Tabs[t].Name, addon.Tabs[t].Button)
     end
     LoadOldAchievementFrameTabsCompatibility()
@@ -442,15 +442,27 @@ function gui:SetFrameToLastPosition(frame, rememberLastPositionOption)
 end
 
 function gui:RefreshView()
-    for t, _ in next, addon.Tabs do
-        addon.Filters.MarkRecount(addon.Tabs[t].Filters)
-    end
+    addon.Counts.AllChanged()
     if not KrowiAF_CategoriesFrame then -- the window was not opened yet: it draws the change when it is
         return
     end
     KrowiAF_CategoriesFrame:Update()
     KrowiAF_AchievementsFrame:ForceUpdate()
     KrowiAF_SummaryFrame:UpdateAchievementsOnNextShow()
+end
+
+-- After a switch, copy or reset of the filter profile: the open window at once, one closed or on a tab of Blizzard's at
+-- its next show
+function gui:RefreshFilterProfile()
+    if not KrowiAF_CategoriesFrame then -- the window is not made yet
+        return
+    end
+    if self.SelectedTab and AchievementFrame:IsShown() then
+        KrowiAF_AchievementFrameFilterButtonMixin:UpdateAchievementFrame()
+        return
+    end
+    addon.AchievementEarnedUpdateSummaryFrameOnNextShow = true
+    addon.AchievementEarnedUpdateAchievementsFrameOnNextShow = true
 end
 
 function gui:RefreshViewAfterPlayerLogin()

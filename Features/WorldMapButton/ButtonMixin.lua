@@ -31,7 +31,7 @@ function KrowiAF_WorldMapButtonMixin:OnClick()
             local category = addon.SpecialCategories.SelectedZone[i]
             category.Achievements = addon.Settings.GetEntry("categories.shownOnTab", "SelectedZone", i) and achievements or nil
             category.Name = addon.L["Selected Zone"] .. " (" .. self.Text .. ")"
-            category.CountsDirty = true
+            category:MarkCountsDirty()
         end
         for i = 1, #addon.SpecialCategories.SelectedZone do
             if addon.Settings.GetEntry("categories.shownOnTab", "SelectedZone", i) then

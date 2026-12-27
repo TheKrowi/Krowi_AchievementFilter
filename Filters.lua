@@ -106,37 +106,21 @@ function filters:ResetFilters()
         for t, _ in next, addon.Tabs do
             ResetFactionFilters(profile.Tabs[t].Faction)
         end
+        addon.Counts.AllChanged()
     end
 end
 
--- The filter tables waiting for a recount of their categories at their next draw. Kept here, not as a field on the
--- tables, which are the saved filter profile's: a field there was saved (docs/work/2026-12-05-filters-suite, migration
--- 3 drops the old ones). Weak keys: a table of a profile switched away from goes with it
-local waitingForRecount = setmetatable({}, {__mode = "k"})
-
-function filters.MarkRecount(filterTable)
-    waitingForRecount[filterTable] = true
-end
-
--- Whether the table waited for a recount; it no longer does
-function filters.TakeRecount(filterTable)
-    local waiting = waitingForRecount[filterTable] == true
-    waitingForRecount[filterTable] = nil
-    return waiting
-end
-
-function filters.WaitsForRecount(filterTable)
-    return waitingForRecount[filterTable] == true
-end
-
--- Every tab's filters on the current filter profile's, each counted again at its next draw; the search toggles follow
--- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8)
+-- Every tab's filters on the current filter profile's, everything counted again at its next draw; the search toggles follow
+-- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8). The faction
+-- filters are reset as at the window's load: a new or reset profile holds the defaults, which show neither faction
 function filters:RefreshFilters()
+    self:ResetFilters()
     local profile = addon.Settings.GetObject("filters")
     for t, _ in next, addon.Tabs do
         addon.Tabs[t].Filters = profile.Tabs[t]
-        filters.MarkRecount(profile.Tabs[t])
     end
+    addon.Counts.AllChanged()
+    addon.Gui:RefreshFilterProfile()
     addon.SearchOptions.Changed = true
 end
 
@@ -288,19 +272,20 @@ local validations = {
 
 -- The verdict: negative = rejected by rule -n, 1 = shown, 2 = always visible, 3 = the filters are ignored, 4 = Always Show
 -- Completed. Second, once it read the game: whether the achievement counts as earned under Earned By, so a count asks
--- the game once per achievement (addon.GetAchievementNumbers)
-function filters.Validate(_filters, achievement, ignoreFilters, ignoreCollapseSeries)
+-- the game once per achievement (addon.GetAchievementNumbers). isCount: a count takes every step of a chain, and not the
+-- mark a followed link puts on an achievement the filters hide (Api/API.lua)
+function filters.Validate(_filters, achievement, ignoreFilters, isCount)
     if _filters.Ignore then
         return 3
     end
-    if achievement.AlwaysVisible then
+    if achievement.AlwaysVisible and not isCount then
         return 2
     end
     local _, _, points, completed, _, _, _, _, _, _, rewardText, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
     isCompleted, hasReward, infoPoints = filters.IsEarned(completed, wasEarnedByMe), rewardText ~= "", points
     ignoreFilters = ignoreFilters or noIgnoreFilters
     -- for this call only: the caller's table (a category's IgnoreFilters) is never written
-    ignoreChain = ignoreFilters.CollapsedChainFilter == true or ignoreCollapseSeries == true
+    ignoreChain = ignoreFilters.CollapsedChainFilter == true or isCount == true
     if _filters.Completion.AlwaysShowCompleted and isCompleted then
         return 4, isCompleted -- Special filter that overwrites the rest
     end
@@ -318,45 +303,28 @@ local watchListIgnoring = setmetatable({Ignore = true}, {__index = function(_, k
     return addon.Settings.GetObject("filters")[key]
 end})
 
+-- The filters a category is listed and counted with: those of its special list, else those of the tab it is on, whatever tab
+-- is open. No category: the one the open tab shows
 function filters:GetFilters(category)
-    local profile = addon.Settings.GetObject("filters")
+    category = category or addon.Gui.SelectedTab.SelectedCategory
 
-    if addon.Gui.SelectedTab == nil then
-        local categoriesTree = category:GetTree()
-
-        local tab = addon.Tabs[categoriesTree[1].Name]
-        if tab == nil then
-            return profile
-        end
-
-        local filters2 = addon.Tabs[categoriesTree[1].Name].Filters
-        if filters2 then
-            return filters2
-        end
-
-        return profile
-    end
-
-    if category == nil then
-        category = addon.Gui.SelectedTab.SelectedCategory
-    end
-
-	if category.IsCurrentZone then
-		return profile.CurrentZone
-	elseif category.IsSelectedZone then
-		return profile.SelectedZone
-	elseif category.IsWatchList then
-        if addon.Settings.Get("categories.watchList.ignoreFilters") then
-            return watchListIgnoring
-        end
-        return profile
+    -- The profile is read only where it is needed: a tab's draw asks this for each of its categories
+    if category.IsCurrentZone then
+        return addon.Settings.GetObject("filters").CurrentZone
+    elseif category.IsSelectedZone then
+        return addon.Settings.GetObject("filters").SelectedZone
+    elseif category.IsWatchList then
+        return addon.Settings.Get("categories.watchList.ignoreFilters") and watchListIgnoring or addon.Settings.GetObject("filters")
     elseif category.IsTracking then
-        return profile.TrackingAchievements
-    elseif addon.Gui.SelectedTab.Filters ~= nil then
-        return addon.Gui.SelectedTab.Filters
-	end
+        return addon.Settings.GetObject("filters").TrackingAchievements
+    end
 
-    return profile
+    local root = category
+    while root.Parent do
+        root = root.Parent
+    end
+    local tab = addon.Tabs[root.TabName or ""]
+    return tab and tab.Filters or addon.Settings.GetObject("filters")
 end
 
 function filters.GetHighestAchievementWhenCollapseSeries(_fliters, achievement)

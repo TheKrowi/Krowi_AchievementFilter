@@ -7,7 +7,7 @@ local function ShowSearchResultsAsCategory(query, results)
         local category = addon.SpecialCategories.SearchResults[i]
         category.Achievements = addon.Settings.GetEntry("categories.shownOnTab", "SearchResults", i) and results or nil
         category.Name = addon.L["Search Results"] .. " (" .. query .. ")"
-        category.CountsDirty = true
+        category:MarkCountsDirty()
     end
     for i = 1, #addon.SpecialCategories.SearchResults do
         if addon.Settings.GetEntry("categories.shownOnTab", "SearchResults", i) then

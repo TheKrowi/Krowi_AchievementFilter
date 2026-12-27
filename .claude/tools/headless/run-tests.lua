@@ -21,7 +21,7 @@
 --         Retail the strata game rule the map reads when it shows),
 --         obtainable (Objects/Achievement.lua's SetTemporaryObtainable and Data/TemporaryObtainable.lua: the record an
 --         Obtainable() call stores and the state it gives, on the real data load of client-env.lua), progress
---         (Globals.lua, Objects/Category.lua and Gui/Gui.lua: the green, orange and red parts of a progress bar, issue #438,
+--         (Data/Counts.lua and Gui/Gui.lua: the green, orange and red parts of a progress bar, issue #438,
 --         on the real data load of client-env.lua), tooltip
 --         (Features/TransmogSets/Tooltip.lua: whether the transmog set progress section of the achievement
 --         tooltip finishes in a 12.1.5 environment without the global GetItemInfo; MostProgress.lua: whether the Most
@@ -60,7 +60,7 @@
 --         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
 --         while they load), store (Settings/Store.lua on its own through settings-store.lua,
 --         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
---         filters (Filters.lua, Globals.lua's counts, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
+--         filters (Filters.lua, Data/Counts.lua, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
 --         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
 --         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state),
 --         merged (Objects/Category.lua's merge and the achievement list's rows,
@@ -626,6 +626,8 @@ suites.special = function(c)
     addon.TrackingAchievements, addon.UncategorizedAchievements = {}, {} -- Data/AchievementCache.lua's tables
     c.loadAddonFile("Objects/Achievement.lua")
     c.loadAddonFile("Objects/Category.lua")
+    c.loadAddonFile("Data/Counts.lua")
+    addon.GetAchievementNumbers = function(_, _, ...) return ... end -- the counts ask the filters, which this suite does not load
     c.loadAddonFile("SavedVariables/Owner.lua")
     c.loadAddonFile("SavedVariables/SavedData.lua")
     c.loadAddonFile("SavedVariables/Achievements.lua")
@@ -913,7 +915,7 @@ suites.navigation = function(c)
             rawset(t, k, v)
         end
     end
-    for _, rel in ipairs({ "Globals.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
@@ -1027,7 +1029,7 @@ suites.navigation = function(c)
             c.loadAddonFile("Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua")
             local titanFactory = gui.AchievementFrameTabButtonFactory
             gui.AchievementFrameTabButtonFactory = factory
-            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} }, {})
+            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} })
             if not rawget(tab, "Text") then rawset(tab, "Text", NewBlizzardFrame(nil, tab)) end -- the label the factory offsets
             titanFactory:AchievementFrame_UpdateTabs(tab:GetID())
             local selected = gui.SelectedTab
@@ -2230,7 +2232,7 @@ suites.progress = function(c)
     env.GameTooltip_AddColoredLine = function(_, text, color) table.insert(bar.Lines, { Text = text, R = color.r, G = color.g, B = color.b }) end
     env.CreateColor = function(r, g, b) return { r = r, g = g, b = b } end
     addon.Tests = { Suites = {}, Ready = {} }
-    for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/TemporaryObtainable.lua", "Gui/Gui.lua", "Tests/Progress.lua" }) do
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Filters.lua", "Data/TemporaryObtainable.lua", "Gui/Gui.lua", "Tests/Progress.lua" }) do
         local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
         setfenv(chunk, env)
         chunk("Krowi_AchievementFilter", addon)
@@ -2619,7 +2621,7 @@ suites.earned = function(c)
         if type(k) == "string" and k:match("^AchievementEarnedUpdate") then return nil end
         return addonIndex(t, k)
     end })
-    for _, rel in ipairs({ "Globals.lua", "Filters.lua", "Data/LoadState.lua", "Data/SpecialCategories.lua", "Data/SpecialCategoryAchievements.lua",
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Filters.lua", "Data/LoadState.lua", "Data/SpecialCategories.lua", "Data/SpecialCategoryAchievements.lua",
         "Data/AchievementCache.lua", "Gui/WindowFrames/CategoriesFrame/CategoriesFrameMixin.lua", "Tests/Earned.lua" }) do
         local chunk = assert(loadstring(readFile(root .. "/" .. rel), "@" .. rel))
         setfenv(chunk, env)
@@ -2666,7 +2668,7 @@ suites.earned = function(c)
     local window = { Shown = false }
     local buttons = {}
     for name, tab in pairs(addon.Tabs) do
-        local button = { Index = name, Filters = tab.Filters, SelectedCategory = tab.Categories and tab.Categories[1] }
+        local button = { Index = name, SelectedCategory = tab.Categories and tab.Categories[1] }
         function button:GetCategories() return addon.Tabs[self.Index].Categories end
         function button:ShowSubFrames() categoriesFrame:Hide() categoriesFrame:Show() end
         buttons[name] = button

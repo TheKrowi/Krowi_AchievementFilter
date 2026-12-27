@@ -91,7 +91,7 @@ function category:AddWatchedAchievement(achievement)
     self.Achievements = self.Achievements or {} -- By creating the achievements table here we reduce memory usage because not every category has achievements
     achievement:AddWatchListCategory(self)
     tinsert(self.Achievements, achievement)
-	self.CountsDirty = true
+    self:MarkCountsDirty()
     return achievement
 end
 
@@ -99,7 +99,7 @@ function category:AddExcludedAchievement(achievement)
     self.Achievements = self.Achievements or {} -- By creating the achievements table here we reduce memory usage because not every category has achievements
     achievement:AddExcludedCategory(self)
     tinsert(self.Achievements, achievement)
-	self.CountsDirty = true
+    self:MarkCountsDirty()
     return achievement
 end
 
@@ -117,12 +117,12 @@ end
 
 function category:RemoveWatchedAchievement(achievement)
     self:RemoveAchievement(achievement)
-	self.CountsDirty = true
+    self:MarkCountsDirty()
 end
 
 function category:RemoveExcludedAchievement(achievement)
     self:RemoveAchievement(achievement)
-	self.CountsDirty = true
+    self:MarkCountsDirty()
 end
 
 function category:GetTree()
@@ -145,84 +145,7 @@ function category:GetPath()
     return path
 end
 
-local function GetFilteredAchievementNumbers(achievements, filters, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters) -- , numOfIncompAch
-	if not achievements then
-		return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
-	end
-	for _, achievement in next, achievements do
-		numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = addon.GetAchievementNumbers(filters, achievement, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, ignoreFilters) -- , numOfIncompAch
-	end
-	return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
-end
-
-function category:GetAchievementNumbers()
-    -- numOfIncompAch is not used right now so we can leave this one out untill needed
-	local numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = 0, 0, 0, 0 -- , numOfIncompAch = 0
-
-	if not self then
-		return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch
-	end
-
-	self:UnMergeAchievements()
-	self.Merged = nil
-
-	local showCollapseIcon = false
-	local children = self.Children
-	if children then
-		for _, child in next, children do
-			local childNumOfAch, childNumOfCompAch, childNumOfNotObtAch, childNumOfFutureAch = child:GetAchievementNumbers() -- , childNumOfIncompAch
-			numOfAch = numOfAch + childNumOfAch
-			numOfCompAch = numOfCompAch + childNumOfCompAch
-			numOfNotObtAch = numOfNotObtAch + childNumOfNotObtAch
-			numOfFutureAch = numOfFutureAch + childNumOfFutureAch
-			-- numOfIncompAch = numOfIncompAch + childNumOfIncompAch;
-			showCollapseIcon = showCollapseIcon or childNumOfAch > 0
-		end
-	end
-
-	local filters = addon.Filters
-	local filters2
-	if filters then
-		filters2 = filters:GetFilters(self)
-	end
-
-	numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = GetFilteredAchievementNumbers(self.Achievements, filters2, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, self.IgnoreFilters) -- , numOfIncompAch
-	numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = GetFilteredAchievementNumbers(self.MergedAchievements, filters2, numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch, self.IgnoreFilters) -- , numOfIncompAch
-
-	local mergeSmallCategories = false
-	if filters then
-		mergeSmallCategories = addon.Settings.GetObject("filters").MergeSmallCategories
-	end
-	if mergeSmallCategories then
-		local mergeSmallCategoriesThreshold = addon.Settings.Get("categories.mergeSmallThreshold")
-		if self.Parent and self.CanMerge then
-			if self.Achievements then
-				if numOfAch < mergeSmallCategoriesThreshold then
-					if not self.Merged then
-						self.Parent:MergeCategory(self)
-						for _, merged in next, self.MergedCategories or {} do -- the smaller ones merged into this one go along
-							self.Parent:MergeCategory(merged)
-						end
-						self.Merged = true
-					end
-					numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch = 0, 0, 0, 0
-				end
-			end
-		end
-	end
-
-	-- Caching the data in the category increases memory usage but improves performance which is more important here
-	self.NumOfAch = numOfAch
-	self.NumOfCompAch = numOfCompAch
-	self.NumOfNotObtAch = numOfNotObtAch
-	self.NumOfFutureAch = numOfFutureAch
-	-- category.NumOfIncompAch = numOfIncompAch;
-	self.ShowCollapseIcon = showCollapseIcon
-
-	return numOfAch, numOfCompAch, numOfNotObtAch, numOfFutureAch -- , numOfIncompAch
-end
-
--- The child of the tab root above self: the categories frame counts per top-level category (GetDisplayCategories)
+-- The child of the tab root above self: a count is made and kept per top-level category (Data/Counts.lua)
 function category:GetTopLevel()
     local topLevel = self
     while topLevel.Parent and not topLevel.Parent.TabName do
@@ -232,7 +155,7 @@ function category:GetTopLevel()
 end
 
 function category:MarkCountsDirty()
-    self:GetTopLevel().CountsDirty = true
+    addon.Counts.CategoryChanged(self:GetTopLevel())
 end
 
 function category:GetMergedCategory()
@@ -259,5 +182,4 @@ end
 
 function category:SetFlexibleData(value)
 	self.HasFlexibleData = value
-	self.CountsDirty = value -- Mark flexible categories dirty until first calculation
 end

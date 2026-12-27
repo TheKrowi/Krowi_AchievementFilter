@@ -4,3 +4,7 @@
 GetAchievementInfoTable    the game's GetAchievementInfo (the login walk) or addon.GetAchievementInfo, read into locals
 Objects.Flags              bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT, or EVALUATION_TREE_FLAG_PROGRESS_BAR
 Objects.Tab                a plain table, as Api/TabDataApi.lua makes one
+MarkRecount                addon.Counts.AllChanged() or addon.Counts.FiltersChanged(filterTable) (Data/Counts.lua)
+TakeRecount                addon.Counts.IsCurrent(category), which changes nothing
+WaitsForRecount            addon.Counts.IsCurrent(category)
+CountsDirty                category:MarkCountsDirty(), addon.Counts.Refresh(category)

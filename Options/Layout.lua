@@ -194,7 +194,8 @@ local function ExcludedIncludeAllFunc()
             addon.Data.Achievements[id]:Include()
         end
     end
-    KrowiAF_CategoriesFrame:Update(true)
+    addon.Counts.AllChanged()
+    KrowiAF_CategoriesFrame:Update()
     KrowiAF_AchievementsFrame:ForceUpdate()
     addon.SavedVariables.SavedData.ClearExcluded()
 end
@@ -409,10 +410,11 @@ OnChange(function()
 end, "categories.indentation")
 
 OnChange(function()
+    addon.Counts.AllChanged()
     if KrowiAF_CategoriesFrame then
-        KrowiAF_CategoriesFrame:Update(true)
+        KrowiAF_CategoriesFrame:Update()
     end
-end, "categories.mergeSmallThreshold")
+end, "categories.mergeSmallThreshold", "advanced.placeholdersFilter")
 
 -- What an achievement row draws: the list again, and the summary's rows the next time it shows
 local function RedrawAchievements()

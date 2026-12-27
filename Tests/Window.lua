@@ -40,11 +40,11 @@ windowSuite.Scenarios = {
     {Name = "filter-tab-summary", Recorded = "right"},
     {Name = "filter-merge-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "filter-merge-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
-    {Name = "filter-merge-other", Recorded = "old", Target = "right"},
+    {Name = "filter-merge-other", Recorded = "right"},
     {Name = "filter-merge-summary", Recorded = "right"},
     {Name = "filter-zone-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "filter-zone-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
-    {Name = "filter-zone-other", Recorded = "old", Target = "right", NeedsDifference = true},
+    {Name = "filter-zone-other", Recorded = "right", NeedsDifference = true},
     {Name = "filter-zone-summary", Recorded = "right"},
     {Name = "filter-earned-by-shown", Recorded = "right, categories redrawn, list redrawn"},
     {Name = "filter-earned-by-closed", Recorded = "right, list redrawn, counted while closed", Target = "right, list redrawn, nothing counted while closed"},
@@ -63,10 +63,10 @@ windowSuite.Scenarios = {
     {Name = "loaded-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed", HeadlessOnly = true},
     {Name = "loaded-other", Recorded = "right", HeadlessOnly = true},
     {Name = "loaded-summary", Recorded = "right", HeadlessOnly = true},
-    {Name = "profile-shown", Recorded = "old, categories kept, list kept", Target = "right, categories redrawn, list redrawn"},
-    {Name = "profile-closed", Recorded = "old, list kept, nothing counted while closed", Target = "right, list redrawn, nothing counted while closed"},
-    {Name = "profile-other", Recorded = "old", Target = "right"},
-    {Name = "profile-summary", Recorded = "old", Target = "right"}
+    {Name = "profile-shown", Recorded = "right, categories redrawn, list redrawn"},
+    {Name = "profile-closed", Recorded = "right, list redrawn, nothing counted while closed"},
+    {Name = "profile-other", Recorded = "right"},
+    {Name = "profile-summary", Recorded = "right"}
 }
 
 -- [[ What the window shows ]] --
@@ -117,16 +117,8 @@ local function FullRecount()
     end
 end
 
--- A tab's button keeps the filters of the profile it was made with: given the ones in use
-local function FollowProfile()
-    for _, tab in next, addon.Tabs do
-        tab.Button.Filters = tab.Filters
-    end
-end
-
 local function RightOrOld()
     local shown = Shown()
-    FollowProfile()
     FullRecount()
     return shown == Shown() and "right" or "old"
 end
@@ -344,13 +336,15 @@ local function RunStep(env, scenario)
     local kind, place = scenario.Name:match("^(.*)%-(%a+)$")
     local change = changes[kind]
     local profileBefore = addon.Settings.CurrentProfile("filters")
+    -- off for the scenario: the switches would set the faction filters of the player's own profile again
+    local resetFactions = addon.Settings.Get("filtering.resetFactionFilters")
+    addon.Settings.Set("filtering.resetFactionFilters", false)
     local changed
     local ok, got, skipped = pcall(WithoutDelays, function()
         SetProfile(testProfile)
         if change.Prepare then
             change.Prepare()
         end
-        FollowProfile()
         Fresh()
         return places[place](env, function()
             changed = true
@@ -366,7 +360,7 @@ local function RunStep(env, scenario)
     for _, name in ipairs({testProfile, secondProfile}) do -- also after a scenario that stopped before its change
         addon.Settings.DeleteProfile("filters", name, true)
     end
-    FollowProfile()
+    addon.Settings.Set("filtering.resetFactionFilters", resetFactions)
     if not ok or not undone then
         error(ok and problem or got, 0)
     end

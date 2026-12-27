@@ -47,6 +47,10 @@ earned.Scenarios = {
     -- every Expansions achievement filtered out, then 862's category selected: is it listed and selected, and what was
     -- recounted on the way?
     {Name = "select-empty-category", Recorded = "selected, none", Target = "selected, none"},
+    -- Expansions drawn with Merge Small Categories on, the Events tab open, the threshold lowered, then an achievement of
+    -- a small category that merges no more selected: does the category that opens list it? The merge was read before the
+    -- recount that undid it (code review of docs/work/2026-12-26-one-place-that-counts: "not selected")
+    {Name = "select-unmerged", Recorded = "selected", Target = "selected"},
     -- 862 earned with the window closed, then selected: every Expansions top-level category's counts match a full
     -- recount afterwards. Headlessly the earn really completes 862 (env.SetCompleted), so a place the earn does not mark
     -- shows as a difference; the game cannot complete it, so there the counts only have to stay as they were
@@ -217,7 +221,7 @@ end
 
 -- Runs call() with every achievement of the selected tab filtered out, then puts the filters back and recounts
 local function AllFilteredOut(call)
-    local completion = addon.Gui.SelectedTab.Filters.Completion
+    local completion = addon.Tabs[addon.Gui.SelectedTab.Index].Filters.Completion
     local completed, notCompleted = completion.Completed, completion.NotCompleted
     completion.Completed, completion.NotCompleted = false, false
     local ok, result = pcall(call)
@@ -313,6 +317,58 @@ steps["expand-path-state"] = function(env, notes)
     end
     tinsert(notes, ("expand-path-state: %d categories checked, %d on the path"):format(total, #tree))
     return mismatches == 0 and "matches path rule" or ("differs in %d of %d"):format(mismatches, total)
+end
+
+-- An achievement below category that is listed in a merged category with at least two shown ones
+local function FindMerged(category, filters)
+    if category.Merged and not category.HasFlexibleData then
+        local shown, found = 0, nil
+        for _, achievement in next, category.Achievements or {} do
+            if achievement.Category == category and not achievement.MoreCategories and addon.Filters.Validate(filters, achievement) == 1 then
+                shown, found = shown + 1, achievement
+            end
+        end
+        if shown >= 2 then
+            return found
+        end
+    end
+    for _, child in next, category.Children or {} do
+        local found = FindMerged(child, filters)
+        if found then
+            return found
+        end
+    end
+end
+
+steps["select-unmerged"] = function(env, notes)
+    local profile, key = addon.Settings.GetObject("filters"), "categories.mergeSmallThreshold"
+    local merge, threshold = profile.MergeSmallCategories, addon.Settings.Get(key)
+    local ok, result, reason = pcall(function()
+        profile.MergeSmallCategories = true
+        addon.Settings.Set(key, 10)
+        Fresh(earned.Achievement)
+        local achievement
+        for _, category in next, addon.Tabs.Expansions.Categories do
+            achievement = achievement or FindMerged(category, addon.Tabs.Expansions.Filters)
+        end
+        if not achievement then
+            return nil, "no merged category with two shown achievements under these filters"
+        end
+        tinsert(notes, ("select-unmerged: achievement %d"):format(achievement.Id))
+        OpenTab("Events")
+        addon.Settings.Set(key, 2)
+        addon.Counts.AllChanged() -- as the option does (Options/Layout.lua), which the headless run does not load
+        env.Select(achievement.Id)
+        return Selected(achievement) and "selected" or "not selected"
+    end)
+    profile.MergeSmallCategories = merge
+    addon.Settings.Set(key, threshold)
+    addon.Counts.AllChanged()
+    KrowiAF_CategoriesFrame:Update()
+    if not ok then
+        error(result, 0)
+    end
+    return result, reason
 end
 
 steps["select-empty-category"] = function()

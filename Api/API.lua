@@ -34,6 +34,9 @@ function KrowiAF_SelectAchievement(achievement)
 	-- Get category
 	local category
 	if filters and addon.Settings.GetObject("filters").MergeSmallCategories then
+		if achievement.Category then
+			addon.Counts.Refresh(achievement.Category:GetTopLevel()) -- a change since that tab was drawn can have undone the merge
+		end
 		category = achievement:GetMergedCategory() -- This way we get the parent category
 	else
 		category = achievement.Category
@@ -91,13 +94,9 @@ function KrowiAF_SelectCategory(category, collapsed)
 	KrowiAF_ToggleAchievementFrame(addonName, categoriesTree[1].TabName, nil, true) -- This will call both category and achievement update
 	-- print("end toggle")
 
-    -- An earn the open window has not redrawn yet left its top-level category marked: recount it before reading its counts
-    -- and merges, or the redraw in SelectCategory changes them under us
-    local topLevel = category:GetTopLevel()
-    if topLevel.CountsDirty then
-        topLevel:GetAchievementNumbers()
-        topLevel.CountsDirty = nil
-    end
+    -- Something the open window has not redrawn yet, such as an earn, can have changed the counts: made right before they and
+    -- the merges are read, or the redraw in SelectCategory changes them under us
+    addon.Counts.Refresh(category:GetTopLevel())
 
 	-- Get the merged category now we're sure it's loaded
 	category = category:GetMergedCategory()

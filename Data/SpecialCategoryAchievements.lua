@@ -102,6 +102,7 @@ local function ResetCategories(categories, listName)
         ClearAchievementCategoryLists(categories[i], listName)
         categories[i].Achievements = nil
         categories[i].Children = nil
+        categories[i]:MarkCountsDirty()
     end
 end
 
@@ -142,6 +143,7 @@ function addon.ResetTrackingAchievementsCategories()
         UnlinkTrackingCategories(categories[i])
         categories[i].Achievements = nil
         categories[i].Children = nil
+        categories[i]:MarkCountsDirty()
     end
 end
 
@@ -201,7 +203,7 @@ function addon.AddToTrackingAchievementsCategories(achievement, update)
         if addon.Settings.GetEntry("categories.shownOnTab", "TrackingAchievements", i) then
             local trackingAchievementsCategory = AddTrackingAchievementsCategoriesTree(addon.SpecialCategories.TrackingAchievements[i], category)
             trackingAchievementsCategory:AddAchievement(achievement)
-            trackingAchievementsCategory.CountsDirty = true
+            trackingAchievementsCategory:MarkCountsDirty()
         end
     end
     if update ~= false then
@@ -215,7 +217,7 @@ function addon.AddToUncategorizedAchievementsCategories(achievement, update)
         if addon.Settings.GetEntry("categories.shownOnTab", "Uncategorized", i) then
             local category = addon.SpecialCategories.Uncategorized[i]
             category:AddAchievement(achievement)
-            category.CountsDirty = true
+            category:MarkCountsDirty()
         end
     end
     if update ~= false then

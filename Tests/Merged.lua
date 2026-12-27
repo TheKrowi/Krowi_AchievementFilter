@@ -3,7 +3,7 @@ addon.Tests.Merged = {}
 local merged = addon.Tests.Merged
 
 -- What the achievement list shows of a category that small categories were merged into
--- (docs/work/2026-12-24-merged-category-headers): Objects/Category.lua's GetAchievementNumbers merges them, and
+-- (docs/work/2026-12-24-merged-category-headers): Data/Counts.lua's GetAchievementNumbers merges them, and
 -- Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua puts each under a header with its name.
 -- Fake categories and achievements, counted by the real GetAchievementNumbers and listed by the real
 -- KrowiAF_AchievementsFrameMixin.Update on a stand-in for the frame that keeps the data provider it is given. The
@@ -457,7 +457,7 @@ steps["real-tree"] = function(env, observations)
     end)
     filterSettings.MergeSmallCategories = mergeBefore
     for _, category in next, addon.Tabs.Expansions.Categories do
-        category.CountsDirty = true -- recounted with the player's own setting at the next draw
+        category:MarkCountsDirty() -- recounted with the player's own setting at the next draw
     end
     if not ok then
         error(result, 0)

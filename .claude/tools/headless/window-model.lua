@@ -278,7 +278,7 @@ function model.OpenWindow(world)
         local tab = addon.Tabs[name]
         local button = {}
         for key, value in next, env.KrowiAF_AchievementFrameTabMixin do button[key] = value end
-        button.Index, button.Categories, button.Filters = name, tab.Categories, tab.Filters
+        button.Index, button.Categories = name, tab.Categories
         button.FramesToShow = { categoriesFrame }
         button.SelectedCategory = tab.Categories and tab.Categories[1]
         buttons[name], tab.Button = button, button

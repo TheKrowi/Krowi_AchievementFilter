@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - With the game's target frame rate (targetFPS) set to 0, logging in no longer freezes the game for a moment while the achievements load
+- The achievement window now follows a switch, copy or reset of the filter profile at once instead of after a reload
+- The numbers beside the categories of the other tabs now follow Merge Small Categories, its threshold and the Current Zone filters
 
 ## 109.0 - 2026-12-26
 ### Added

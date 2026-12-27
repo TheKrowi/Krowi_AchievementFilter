@@ -40,13 +40,14 @@ end
 
 local function GetDisplayCategories(displayCategories, category, getAchNums)
 	if category.NotHidden or category.AlwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
-		if (category.NumOfAch == nil or getAchNums or category.HasFlexibleData) and category.Parent.TabName ~= nil then
-			-- Huge increase over performance if we cache the achievement numbers and only update them when needed,
-			-- only for the top level categories since it works recursive
-			if category:GetAchievementNumbers() > 0 or category.AlwaysVisible then
-				tinsert(displayCategories, category)
+		if category.Parent.TabName ~= nil then -- a top-level category, counted with everything below it
+			if getAchNums then
+				category:GetAchievementNumbers()
+			else
+				addon.Counts.Refresh(category)
 			end
-		elseif category.NumOfAch > 0 or category.AlwaysVisible then
+		end
+		if category.NumOfAch > 0 or category.AlwaysVisible then
 			tinsert(displayCategories, category)
 		end
 	end
@@ -67,14 +68,10 @@ local function UpdateDataProvider(self, categories, retainScrollPosition)
 	self.Inset.CategoriesScrollBox:SetDataProvider(newDataProvider, retainScrollPosition)
 end
 
-function KrowiAF_Collections_CategoriesFrameMixin:Update(achievementFrame, categories, filters, getAchNums, retainScrollPosition)
+function KrowiAF_Collections_CategoriesFrameMixin:Update(achievementFrame, categories, getAchNums, retainScrollPosition)
     if not categories then
         return
     end
-
-    if addon.Filters.TakeRecount(filters) then
-		getAchNums = true
-	end
 
     local displayCategories = {}
 	for _, category in next, categories do
@@ -119,7 +116,7 @@ function KrowiAF_Collections_AchievementFrameMixin:OnLoad()
             end
 
             -- Update categories and achievements
-            KrowiAF_Collections_CategoriesFrameMixin:Update(self, categories, button.Filters)
+            KrowiAF_Collections_CategoriesFrameMixin:Update(self, categories)
 
             PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
         end)
@@ -130,7 +127,6 @@ function KrowiAF_Collections_AchievementFrameMixin:OnLoad()
         if button.Categories then
             button.SelectedCategory = button.Categories[1]
         end
-        button.Filters = addon.Tabs[t].Filters
         button.WaterMark = waterMarks[i] or "Interface/AchievementFrame/UI-Achievement-AchievementWatermark"
         -- button.Index = t;
 

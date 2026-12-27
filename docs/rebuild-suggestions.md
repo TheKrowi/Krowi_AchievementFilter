@@ -28,7 +28,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
 |  | [S-012](#s-012-each-special-category-has-its-own-filter-defaults) | Each special category has its own filter defaults | Open |  |
 |  | [S-013](#s-013-faction-filters-that-keep-the-players-choice) | Faction filters that keep the player's choice | Open |  |
 |  | [S-014](#s-014-one-switch-for-placeholder-achievements) | One switch for placeholder achievements | Open |  |
-|  | [S-015](#s-015-the-list-follows-a-filter-profile-switch-at-once) | The list follows a filter profile switch at once | Open |  |
+|  | [S-015](#s-015-the-list-follows-a-filter-profile-switch-at-once) | The list follows a filter profile switch at once | Done | [work](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-26-one-place-that-counts) |
 |  | [S-016](#s-016-say-what-the-all-tabs-filters-change) | Say what the "all tabs" filters change | Open |  |
 |  | [S-017](#s-017-criteria-search-with-current-texts) | Criteria search with current texts | Open |  |
 |  | [S-018](#s-018-number-of-search-previews-applies-without-a-reload) | Number of search previews applies without a reload | Open |  |
@@ -236,6 +236,7 @@ Status: **Open**, **Partly done** (the note says which part), **Done** (the note
   - Tab buttons keep the filter tables of the profile that was active when the window loaded (WIN-025).
   - After a filter profile switch, copy or reset, the list keeps filtering with the old values while the filter menu shows the new ones.
   - The buttons are made only at the first load of Blizzard's achievement window (`Gui/Gui.lua:128`, `Krowi_AchievementFilter.lua:56,71`), so this lasts until a reload. The profile buttons call the store directly (`Options/Profiles.lua:24-27`).
+- **Now in the legacy addon:** as proposed: the tab buttons keep no filters, and a switch, copy or reset redraws the open window at once and a closed one when it opens (`Gui/Gui.lua`, `RefreshFilterProfile`). docs/work/2026-12-26-one-place-that-counts.
 - **Proposed behaviour:** the list, the counts and the menu always use the active profile's filters.
 - **Why more intuitive for the player:** the list does what the menu shows.
 - **Impact on existing saved data:** none.

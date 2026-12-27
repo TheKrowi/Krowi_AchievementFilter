@@ -30,12 +30,9 @@ data.Events[KrowiAF.Enum.EventType.Widget] = {}
 data.Events[KrowiAF.Enum.EventType.World] = {}
 
 -- A window opened while the load ran counted its categories before the load was done (the excluded achievements, the
--- cache), and the categories frame keeps a count until its tab's filters ask for a recount; so every tab recounts at
--- its next draw
+-- cache), and a count is kept until something changed; so every tab recounts at its next draw
 function data.RecountAfterLoad()
-    for _, tab in next, addon.Tabs do
-        addon.Filters.MarkRecount(tab.Filters)
-    end
+    addon.Counts.AllChanged()
 end
 
 -- The end of the login load, a task group of its own that runs after every data group (docs/work/2026-12-04-early-login-
@@ -124,7 +121,7 @@ function data.GetCurrentZoneAchievements()
     for i = 1, #currentZone do
         local category = currentZone[i]
         category.Achievements = addon.Settings.GetEntry("categories.shownOnTab", "CurrentZone", i) and achievements or nil
-        category.CountsDirty = true
+        category:MarkCountsDirty()
     end
     return true -- Output that the zone has changed
 end
