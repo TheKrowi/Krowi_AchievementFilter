@@ -60,10 +60,15 @@ local function OnDragStop(self)
     SavePlace()
 end
 
-local function OnShow()
-    PlaySound(SOUNDKIT.ACHIEVEMENT_MENU_OPEN)
+local function DrawTab()
+    frame.TabStrip:Update()
     modernWindow.Window.CategoriesFrame:OnOpen()
     modernWindow.Window.AchievementsFrame:OnOpen()
+end
+
+local function OnShow()
+    PlaySound(SOUNDKIT.ACHIEVEMENT_MENU_OPEN)
+    DrawTab()
 end
 
 local function OnHide(self)
@@ -93,6 +98,7 @@ local function Make()
     local window = modernWindow.NewWindow()
     modernWindow.MakeCategories(made, window) -- first: it is redrawn first, and its counts merge the small categories
     modernWindow.MakeAchievements(made, window)
+    modernWindow.MakeTabs(made)
     modernWindow.MakeSwitchButton(made)
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
@@ -107,10 +113,20 @@ function modernWindow.IsShown()
     return frame ~= nil and frame:IsShown()
 end
 
-function modernWindow.Open()
+-- tabName: nil for the tab it last had, or the first one with a button. Only the tab it opens on is counted and drawn
+function modernWindow.Open(tabName)
     frame = frame or Make()
+    local window = modernWindow.Window
+    local tab = window.Tab
+    window:OpenTab(tabName or tab and tab.Name or modernWindow.GetShownTabs()[1] or "Expansions")
     frame:SetMovable(addon.Settings.Get("window.movable"))
-    frame:Show()
+    if frame:IsShown() then
+        if window.Tab ~= tab then
+            DrawTab()
+        end
+    else
+        frame:Show()
+    end
     frame:Raise()
 end
 

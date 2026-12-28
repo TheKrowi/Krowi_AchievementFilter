@@ -27,7 +27,8 @@ function model.New(env)
 
     for _, method in ipairs({ "SetFrameStrata", "SetToplevel", "EnableMouse", "RegisterForDrag", "RegisterForClicks", "SetJustifyH", "SetJustifyV",
         "SetWordWrap", "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
-        "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture" }) do
+        "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture",
+        "SetClampRectInsets", "SetDisabledFontObject" }) do
         Frame[method] = Noop
     end
 
@@ -70,11 +71,12 @@ function model.New(env)
         local old = self._scripts[kind]
         self._scripts[kind] = function(...) if old then old(...) end script(...) end
     end
-    function Frame:Click(button) Run(self, "OnClick", button or "LeftButton") end
+    function Frame:Click(button) if not self._disabled then Run(self, "OnClick", button or "LeftButton") end end -- as in the game
     function Frame:Raise() model.Raised = self end
     function Frame:RegisterEvent(event) self._events[event] = true end
     function Frame:UnregisterEvent(event) self._events[event] = nil end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
+    function Frame:IsEnabled() return not self._disabled end
     function Frame:IsMouseMotionFocus() return self._hovered == true end
 
     function Frame:SetSize(w, h) self._w, self._h = w, h end
@@ -222,12 +224,23 @@ function model.New(env)
             frame.CloseButton._scripts.OnClick = function(button) -- UIPanelCloseButton_OnClick (SharedUIPanelTemplates.lua)
                 if not frame.onCloseCallback or frame.onCloseCallback(button) then error("HideUIPanel was called") end
             end
+        elseif template == "PanelTabButtonTemplate" then
+            frame.Text = New("FontString", nil, frame)
+            function frame:SetText(text) self.Text:SetText(text) end
         elseif template == "WowScrollBoxList" then
             NewScrollBox(frame)
         end
         if type(name) == "string" then rawset(env, name, frame) end
         return frame
     end
+
+    -- Blizzard's tab buttons (SharedUIPanelTemplates.lua): six points a letter, never narrower than their two ends
+    env.PanelTemplates_TabResize = function(tab, padding, _, minWidth, maxWidth)
+        local width = #tab.Text:GetText() * 6 + 20 + (padding or 0)
+        tab:SetWidth(maxWidth and width > maxWidth and maxWidth or math.max(width, minWidth or 72))
+    end
+    env.PanelTemplates_SelectTab = function(tab) tab:SetEnabled(false) end
+    env.PanelTemplates_DeselectTab = function(tab) tab:SetEnabled(true) end
 
     local frames = { New = New, UIParent = ui }
     function frames.Resize(width, height)

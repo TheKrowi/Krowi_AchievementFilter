@@ -2,10 +2,9 @@ local addonName, addon = ...
 local modernWindow = addon.ModernWindow
 local L = addon.L
 
--- A button in each window opens the other on the same category and achievement, and leaves its own open. Going to today's
+-- A button in each window opens the other on the same tab, category and achievement, and leaves its own open. Going to today's
 -- window loads Blizzard's achievement window, as opening it any other way does.
 
-local tabName = "Expansions"
 local icon = "Interface\\Icons\\Achievement_Dungeon_Heroic_GloryoftheRaider"
 
 -- Shows in the window what the tab has selected; with no achievement selected there, none is here
@@ -32,8 +31,8 @@ end
 -- What today's window shows; where the modern one last was when it does not have that
 local function GoToModern()
     local tab = addon.Windows.Today.Tab
-    if tab and tab.Name == tabName and tab.SelectedCategory and IsListed(tab.SelectedCategory) then
-        modernWindow.Open() -- first: it makes the window
+    if tab and tab.SelectedCategory and IsListed(tab.SelectedCategory) then
+        modernWindow.Open(tab.Name) -- first: it makes the window
         ShowSame(modernWindow.Window, tab)
     else
         modernWindow.Open()
@@ -45,7 +44,7 @@ local function GoToTodays()
     if tab.SelectedCategory then
         ShowSame(addon.Windows.Today, tab)
     else
-        KrowiAF_ToggleAchievementFrame(addonName, tabName, nil, true)
+        KrowiAF_ToggleAchievementFrame(addonName, tab.Name, nil, true)
     end
     AchievementFrame:Raise()
 end
