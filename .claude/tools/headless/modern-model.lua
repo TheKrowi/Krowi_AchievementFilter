@@ -2,7 +2,7 @@
 -- Frames for the modern window (docs/work/2026-12-28-modern-window), for the modern suite of run-tests.lua on a whole-addon
 -- load: they keep what is set on them, run OnShow and OnHide for everything that becomes visible or hidden with them and
 -- know where they stand against a 1600 by 1200 screen. A method the model lacks raises, so a new call is modelled or
--- questioned. Not modelled: pixels.
+-- questioned. A scroll list draws the rows in view through its own factory. Not modelled: pixels.
 -- WithoutBlizzardsAchievementUI leaves the game as the window finds it while Blizzard_AchievementUI is not loaded: a read
 -- of any global it defines raises (fixtures/achievementui-globals.txt and every name that starts with AchievementFrame),
 -- and every way to load it is counted.
@@ -91,6 +91,7 @@ function model.New(env)
         elseif type(relativeTo) == "number" then relativeTo, relativePoint, x, y = self._parent, point, relativeTo, relativePoint end
         self._points[#self._points + 1] = { point, relativeTo, relativePoint or point, x or 0, y or 0 }
     end
+    function Frame:GetPoint(index) return unpack(self._points[index or 1] or {}) end
     -- its place against the screen, clamped to it as the game does for a frame told so
     local function Place(frame)
         local p = frame._points[1]
@@ -136,6 +137,76 @@ function model.New(env)
     function Frame:CreateFontString() return New("FontString", nil, self) end
     function Frame:CreateTexture() return New("Texture", nil, self) end
 
+    -- [[ Scroll lists ]] --
+
+    -- Keeps its elements and draws the rows in view through the view's own factory, twelve of them, from the one it was last
+    -- scrolled to; a row goes back to its pool at every redraw, as in the game
+    local rowsInView = 12
+    local function NewScrollBox(box)
+        box._offset, box._pool, box._drawn = 1, {}, {}
+        local function Draw()
+            local elements = box._provider.elements
+            box._offset = math.max(1, math.min(box._offset, #elements - rowsInView + 1))
+            for _, rows in pairs(box._pool) do
+                for _, row in ipairs(rows) do row._shown, row._used = false, false end
+            end
+            box._drawn = {}
+            for index = box._offset, math.min(#elements, box._offset + rowsInView - 1) do
+                local element = elements[index]
+                box._view.factory(function(kind, initialize)
+                    local pool, row = box._pool[kind] or {}, nil
+                    box._pool[kind] = pool
+                    for _, candidate in ipairs(pool) do if not candidate._used then row = candidate break end end
+                    if not row then
+                        row = New(kind, nil, box)
+                        pool[#pool + 1] = row
+                    end
+                    row._used, row._shown, row.GetElementData = true, true, function() return element end
+                    row._h = box._view.extent(index, element)
+                    box._drawn[#box._drawn + 1] = row
+                    initialize(row, element)
+                end, element)
+            end
+        end
+        function box:GetDataProvider() return self._provider end
+        function box:SetDataProvider(provider, retainScrollPosition)
+            self._provider = provider
+            if not retainScrollPosition then self._offset = 1 end
+            Draw()
+        end
+        function box:FindFrame(element)
+            for _, row in ipairs(self._drawn) do if row:GetElementData() == element then return row end end
+        end
+        function box:ForEachFrame(func) for _, row in ipairs(self._drawn) do func(row) end end
+        function box:ScrollToElementData(element)
+            local index = self._provider:FindIndex(element)
+            if index then
+                self._offset = index
+                Draw()
+            end
+        end
+        function box:GetScrollIndex() return self._offset end -- the tests' own: the first element in view
+    end
+    env.CreateDataProvider = function()
+        local provider = { elements = {} }
+        function provider:Insert(element) self.elements[#self.elements + 1] = element end
+        function provider:ForEach(func) for _, element in ipairs(self.elements) do func(element) end end
+        function provider:FindIndex(element) for index, other in ipairs(self.elements) do if other == element then return index end end end
+        return provider
+    end
+    env.CreateScrollBoxListLinearView = function()
+        local view = {}
+        function view:SetElementInitializer(kind, initialize) self.factory = function(make) make(kind, initialize) end end
+        function view:SetElementExtent(extent) self.extent = function() return extent end end
+        return view
+    end
+    env.CreateAnchor = function(...) return { ... } end
+    env.ScrollUtil = {
+        InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,
+        AddManagedScrollBarVisibilityBehavior = Noop
+    }
+    env.ScrollBoxConstants = { AlignCenter = 0.5, NoScrollInterpolation = true }
+
     ui = New("Frame", "UIParent")
     ui._w, ui._h = screen.Width, screen.Height
     env.UIParent = ui
@@ -146,6 +217,8 @@ function model.New(env)
             frame.CloseButton._scripts.OnClick = function(button) -- UIPanelCloseButton_OnClick (SharedUIPanelTemplates.lua)
                 if not frame.onCloseCallback or frame.onCloseCallback(button) then error("HideUIPanel was called") end
             end
+        elseif template == "WowScrollBoxList" then
+            NewScrollBox(frame)
         end
         if type(name) == "string" then rawset(env, name, frame) end
         return frame

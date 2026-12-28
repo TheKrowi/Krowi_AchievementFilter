@@ -10,6 +10,7 @@ local addonName, addon = ...
 -- collapsed one; and Expanded, the categories folded open in it (a set).
 -- A frame of a window, and each row drawn in it, has its window as Window, and the window has its parts by name:
 --   CategoriesFrame, AchievementsFrame, SummaryFrame, Objectives (the frame under the selected row), SearchBox, FilterButton
+-- A window without a Summary says so with HidesSummary, and its lists leave out the categories that are one.
 -- A part reaches another through their window, never by its global name (window-parts lint rule).
 addon.Windows = {}
 local windows = addon.Windows

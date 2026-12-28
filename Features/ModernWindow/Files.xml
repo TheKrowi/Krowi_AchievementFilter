@@ -1,6 +1,8 @@
 <Ui>
     <!-- The registration first: the other files add their parts to it (Features.lua) -->
     <Script file="ModernWindow.lua" />
+    <Script file="Window.lua" />
+    <Script file="Categories.lua" />
     <Script file="Frame.lua" />
     <Script file="Options.lua" />
 </Ui>

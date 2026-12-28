@@ -21,6 +21,9 @@ Each step is one pull request. A step that ships files merges after its game tes
 - decided: the new texts go to CurseForge before the next release's import, not at the merge: an English text CurseForge lacks holds back every import of its namespace.
 - decided: the minimap icon's Ctrl click comes with step 2, not 5, because without it nobody can open the empty window to test it.
 - decided: the frame does not join the `MovableFrames` slot: that acts only once Blizzard's achievement window has loaded, which this window must not need. It reads *Make windows movable* at each opening.
+- decided: the category list takes today's list's own functions for folding and selecting (`KrowiAF_CategoriesFrameMixin`) and draws rows of its own; a window says with `HidesSummary` that its lists have no Summary, so nothing below one is counted for it.
+- decided: a change redraws the category list where it was scrolled to, where today's goes back to its top.
+- decided: the reviews of steps 3 to 5 run once over the three together, since each is of little use without the next.
 - decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
 
 ## Risks
