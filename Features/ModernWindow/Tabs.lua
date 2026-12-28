@@ -18,8 +18,9 @@ function modernWindow.GetShownTabs()
     local names, places, count = {}, {}, 0
     local function Add(name)
         count = count + 1
-        local addonName = GetTabData(name).AddonName
-        if addon.Settings.GetEntry("tabs.show", addonName, name) then
+        local tab = GetTabData(name)
+        local addonName = tab.AddonName
+        if addon.Settings.GetEntry("tabs.show", addonName, name) and (not tab.IsAvailable or tab.IsAvailable()) then
             tinsert(names, name)
             -- two in one place keep the order they were registered in
             places[name] = (addon.Settings.GetEntry("tabs.order", addonName, name) or #addon.TabsOrder) + count / 1000

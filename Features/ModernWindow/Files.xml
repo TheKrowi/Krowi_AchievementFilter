@@ -5,6 +5,7 @@
     <Script file="Categories.lua" />
     <Script file="Achievements.lua" />
     <Script file="GameTabs.lua" />
+    <Script file="Guild.lua" />
     <Script file="Statistics.lua" />
     <Script file="Tabs.lua" />
     <Script file="Switching.lua" />

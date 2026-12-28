@@ -2508,7 +2508,7 @@ suites.modern = function(c)
         local env, addon = world.env, world.addon
         local madeAtLogin = rawget(env, "KrowiAF_ModernWindow") ~= nil
         local today = both and windowModel.OpenWindow(world)
-        local frames, statistics = model.New(env), model.Statistics(env)
+        local frames, statistics, guild = model.New(env), model.Statistics(env), model.Guild(env)
         if not both then rawset(env, "AchievementFrame", nil) end
         local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
         if both then -- going to one of Blizzard's tabs, which the model has no frames for
@@ -2552,6 +2552,7 @@ suites.modern = function(c)
             Observations = observations,
             OpenToday = function(tabName) today.Tab(tabName or "Expansions") end,
             Statistics = statistics,
+            Guild = guild,
             -- the third is Statistics; without a name the one the modern window does not have
             OpenBlizzardsTab = function(name)
                 world.Selection.SetOpen(nil)

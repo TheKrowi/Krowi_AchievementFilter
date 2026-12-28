@@ -75,6 +75,7 @@ function model.New(env)
     function Frame:Raise() model.Raised = self end
     function Frame:RegisterEvent(event) self._events[event] = true end
     function Frame:UnregisterEvent(event) self._events[event] = nil end
+    function Frame:UnregisterAllEvents() self._events = {} end
     function Frame:IsEventRegistered(event) return self._events[event] == true end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
     function Frame:IsEnabled() return not self._disabled end
@@ -225,9 +226,10 @@ function model.New(env)
     local function Menu()
         local count = 0
         local menu
-        menu = setmetatable({}, { __index = function(_, method)
-            return function()
+        menu = setmetatable({ Radios = {} }, { __index = function(_, method)
+            return function(_, text, isSelected, select, data)
                 if method:match("^Create") then count = count + 1 end
+                if method == "CreateRadio" then table.insert(menu.Radios, { Text = text, IsSelected = isSelected, Select = select, Data = data }) end
                 return menu
             end
         end })
@@ -322,6 +324,63 @@ function model.Statistics(env)
     local canaccessvalue = env.canaccessvalue
     rawset(env, "canaccessvalue", function(value) return value ~= statistics.Hidden and canaccessvalue(value) end)
     return statistics
+end
+
+-- The game's guild: three categories, one more below the first, the earned ones first in each. Member: whether the player is in one;
+-- Names: who earned an achievement, once the server answered; AskedFor: the ids it was asked for; Earn(categoryId): one more
+function model.Guild(env)
+    local guild = { Member = true, Names = {}, AskedFor = {}, IsEnabled = true, Tooltip = {} }
+    local categories = { [951] = { -1, 40, 25 }, [952] = { -1, 3, 0 }, [953] = { 951, 2, 1 }, [15093] = { -1, 0, 0 } } -- parent, all, earned
+    local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
+    local GetAchievementNumCriteria, GetAchievementCriteriaInfo = env.GetAchievementNumCriteria, env.GetAchievementCriteriaInfo
+    local function IsGuilds(id) return type(id) == "number" and id > 95100000 and id < 95400000 end
+    rawset(env, "ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS", 0x8000)
+    rawset(env, "ACHIEVEMENT_FLAGS_SHOW_CRITERIA_MEMBERS", 0x10000)
+    rawset(env, "FormatShortDate", function(day, month, year) return day .. "/" .. month .. "/" .. year end)
+    rawset(env, "IsInGuild", function() return guild.Member end)
+    rawset(env, "GetGuildCategoryList", function() return { 951, 953, 952, 15093 } end)
+    env.C_AchievementInfo.AreGuildAchievementsEnabled = function() return guild.IsEnabled end
+    env.C_AchievementInfo.IsGuildAchievement = IsGuilds
+    rawset(env, "GetCategoryInfo", function(id)
+        if categories[id] then return "Guild " .. id, categories[id][1], 0 end
+        return GetCategoryInfo(id)
+    end)
+    rawset(env, "GetCategoryNumAchievements", function(id, ...)
+        local category = categories[id]
+        if category then return category[2], category[3], category[2] - category[3] end
+        return GetCategoryNumAchievements(id, ...)
+    end)
+    rawset(env, "GetAchievementInfo", function(id, index)
+        if categories[id] and index then id = id * 100000 + index end
+        if not IsGuilds(id) then return GetAchievementInfo(id, index) end
+        local number = id % 100000
+        local isEarned = number <= categories[(id - number) / 100000][3]
+        return id, "Guild achievement " .. id, 10, isEarned, isEarned and 1 or nil, isEarned and 2 or nil, isEarned and 24 or nil, "Description " .. id,
+            number % 2 == 1 and 0x8000 or 0x10000, 134400, "", true, false, nil
+    end)
+    rawset(env, "GetAchievementNumCriteria", function(id)
+        if IsGuilds(id) then return id % 2 == 1 and 0 or 2 end
+        return GetAchievementNumCriteria(id)
+    end)
+    rawset(env, "GetAchievementCriteriaInfo", function(id, index)
+        if IsGuilds(id) then return "Part " .. index, 0, index == 1, 0, 1, index == 1 and "Someone" or nil end
+        return GetAchievementCriteriaInfo(id, index)
+    end)
+    rawset(env, "GetGuildAchievementNumMembers", function(id) return guild.Names[id] and #guild.Names[id] or 0 end)
+    rawset(env, "GetGuildAchievementMemberInfo", function(id, index) return guild.Names[id][index] end)
+    rawset(env, "GetGuildAchievementMembers", function(id) table.insert(guild.AskedFor, id) end)
+    function guild.Earn(id) categories[id][3] = categories[id][3] + 1 return id * 100000 + categories[id][3] end
+    function guild.UndoEarn(id) categories[id][3] = categories[id][3] - 1 end
+
+    local lines = guild.Tooltip -- the text of the addon's own tooltip while it shows
+    local function Add(_, text) lines[#lines + 1] = text end
+    local tooltip = setmetatable({}, { __index = function() return Noop end })
+    function tooltip:SetOwner() for i = #lines, 1, -1 do lines[i] = nil end end
+    tooltip.Hide, tooltip.SetText, tooltip.AddLine = tooltip.SetOwner, Add, Add
+    function tooltip:AddDoubleLine(left, right) Add(self, left .. "|" .. right) end
+    function tooltip:NumLines() return #lines end
+    rawset(env, "Krowi_Tooltip", tooltip)
+    return guild
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

@@ -7,7 +7,7 @@ local modernWindow = addon.ModernWindow
 -- writes on no Blizzard frame. Retail only (its line in the .toc), off by default, and its switch shows in debug mode
 -- only: players get it once it has Guild, Statistics and Compare. Its files, in load order (Files.xml): this
 -- registration, what it has open (Window.lua), its two lists (Categories.lua, Achievements.lua), the tabs
--- that list what the game does (GameTabs.lua, Statistics.lua), all its tabs (Tabs.lua), the buttons between the two windows
+-- that list what the game does (GameTabs.lua, Guild.lua, Statistics.lua), all its tabs (Tabs.lua), the buttons between the two windows
 -- (Switching.lua), the filter button and the search box, the frame (Frame.lua) and the switch (Options.lua).
 
 local function Start()
