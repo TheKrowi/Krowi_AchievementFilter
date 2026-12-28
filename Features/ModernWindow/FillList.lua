@@ -36,24 +36,32 @@ local function ReadOn(state)
     return rows, true
 end
 
+local function SetRows(list, rows, isPlaceKept)
+    if list.OnRedraw then
+        list:OnRedraw() -- the rows go to other entries
+    end
+    list.ScrollBox:SetDataProvider(CreateDataProvider(rows), isPlaceKept)
+end
+
 -- Shows the parts in the list, one after the other: {Name} for a header, or {First, Last, Ids, Read(index)}, where Read asks the
--- game for the id at a place (false for one to leave out, nil for one the game hides now) and Ids keeps the answers. A list drawn anew (isPlaceKept) changes only
--- once it is whole, so that it neither empties nor jumps in between.
+-- game for the id at a place (nil for one to leave out now) and Ids keeps the answers. A whole
+-- list drawn anew (isPlaceKept) changes only once the new one is whole, so that it neither empties nor jumps in between.
 function modernWindow.FillList(list, parts, isPlaceKept)
     local state = {Parts = parts, At = 1}
     local rows, isWhole = ReadOn(state)
-    if isWhole or not isPlaceKept then
-        list.ScrollBox:SetDataProvider(CreateDataProvider(rows), isPlaceKept)
+    local isHeldBack = not isWhole and isPlaceKept and not list:GetScript("OnUpdate")
+    if not isHeldBack then
+        SetRows(list, rows, isPlaceKept)
     end
     list:SetScript("OnUpdate", not isWhole and function(self)
         local more, isWholeNow = ReadOn(state)
-        if isPlaceKept then
+        if not isHeldBack then
+            self.ScrollBox:GetDataProvider():InsertTable(more)
+        else
             tAppendAll(rows, more)
             if isWholeNow then
-                self.ScrollBox:SetDataProvider(CreateDataProvider(rows), true)
+                SetRows(self, rows, true)
             end
-        else
-            self.ScrollBox:GetDataProvider():InsertTable(more)
         end
         if isWholeNow then
             self:SetScript("OnUpdate", nil)

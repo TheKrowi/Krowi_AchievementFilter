@@ -145,7 +145,8 @@ local function GetPart(categoryId)
         known[categoryId] = {State = state, Ids = {}}
     end
     return {First = first, Last = last, Ids = known[categoryId].Ids, Read = function(index)
-        return (GetAchievementInfo(categoryId, index))
+        local id = GetAchievementInfo(categoryId, index)
+        return canaccessvalue(id) and id or nil
     end}
 end
 
@@ -158,8 +159,9 @@ local function GetEmptyText(category)
     return addon.L["This category has no achievements"]
 end
 
+list.OnRedraw = CloseTooltip
+
 function list:ShowCategory(category)
-    CloseTooltip(self)
     local part = category and GetPart(category.Id)
     modernWindow.FillList(self, {part}, category ~= nil and category.Id == self.ShownId)
     self.ShownId = category and category.Id

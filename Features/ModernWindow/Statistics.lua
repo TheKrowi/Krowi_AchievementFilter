@@ -64,15 +64,16 @@ local function DrawRow(button, element)
     button:Update()
 end
 
-local ids = {} -- those of a category by their place in it, which stay the same for the session
+local ids = {} -- those of a category by their place in it, but for the few the game skips, which are asked for again
 
 local function GetPart(categoryId)
-    ids[categoryId] = ids[categoryId] or {}
-    return {First = 1, Last = (GetCategoryNumAchievements(categoryId)), Ids = ids[categoryId], Read = function(index)
+    local count = GetCategoryNumAchievements(categoryId)
+    if not ids[categoryId] or ids[categoryId].Count ~= count then
+        ids[categoryId] = {Count = count}
+    end
+    return {First = 1, Last = count, Ids = ids[categoryId], Read = function(index)
         local _, isSkipped, id = GetStatistic(categoryId, index)
-        if canaccessvalue(id) and canaccessvalue(isSkipped) then
-            return not isSkipped and id
-        end
+        return canaccessvalue(id) and canaccessvalue(isSkipped) and not isSkipped and id or nil
     end}
 end
 
