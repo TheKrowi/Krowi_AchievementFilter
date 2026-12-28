@@ -69,8 +69,9 @@ end
 
 -- [[ The list ]] --
 
--- The category's achievements in the list beside it
+-- Another category was selected: its achievements in the list beside it, none selected
 function list:ShowSubFrame()
+    self.Window.AchievementsFrame:ClearFullSelection()
     self.Window:ShowSubFrames()
 end
 
@@ -83,7 +84,7 @@ end
 function list:OnChanged()
     local isNewData = addon.Changes.HasMissed(self, "Loaded")
     if isNewData then -- the data loaded, or was loaded again: the window starts over at its first category
-        self.Window.Tab.SelectedCategory = nil
+        self.Window.Tab.SelectedCategory, self.Window.Tab.SelectedAchievement = nil, nil
     end
     self:Update(nil, not isNewData)
 end
@@ -100,10 +101,6 @@ function modernWindow.MakeCategories(frame, window)
     Mixin(made, list)
     window:AddPart("CategoriesFrame", made)
 
-    made.ScrollBar = CreateFrame("EventFrame", nil, made, "MinimalScrollBar")
-    made.ScrollBar:SetPoint("TOPRIGHT", -4, -4)
-    made.ScrollBar:SetPoint("BOTTOMRIGHT", -4, 4)
-    made.ScrollBox = CreateFrame("Frame", nil, made, "WowScrollBoxList")
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(rowHeight)
     view:SetElementInitializer("Button", function(button, category)
@@ -113,10 +110,7 @@ function modernWindow.MakeCategories(frame, window)
         button.Window = window
         button:SetCategory(category)
     end)
-    ScrollUtil.InitScrollBoxListWithScrollBar(made.ScrollBox, made.ScrollBar, view)
-    ScrollUtil.AddManagedScrollBarVisibilityBehavior(made.ScrollBox, made.ScrollBar,
-        {CreateAnchor("TOPLEFT", made, "TOPLEFT", 0, 0), CreateAnchor("BOTTOMRIGHT", made, "BOTTOMRIGHT", -18, 0)},
-        {CreateAnchor("TOPLEFT", made, "TOPLEFT", 0, 0), CreateAnchor("BOTTOMRIGHT", made, "BOTTOMRIGHT", 0, 0)})
+    modernWindow.AddScrollList(made, view)
 
     addon.Changes.Listen(made)
     frame.LeftInset = inset

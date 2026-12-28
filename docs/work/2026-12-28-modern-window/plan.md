@@ -23,6 +23,8 @@ Each step is one pull request. A step that ships files merges after its game tes
 - decided: the frame does not join the `MovableFrames` slot: that acts only once Blizzard's achievement window has loaded, which this window must not need. It reads *Make windows movable* at each opening.
 - decided: the category list takes today's list's own functions for folding and selecting (`KrowiAF_CategoriesFrameMixin`) and draws rows of its own; a window says with `HidesSummary` that its lists have no Summary, so nothing below one is counted for it.
 - decided: a change redraws the category list where it was scrolled to, where today's goes back to its top.
+- decided: the achievement list keeps its selection itself, without Blizzard's selection behaviour: rows have one height, so nothing has to grow. An achievement that is no longer listed is let go, whatever took it out.
+- decided: the mark for *no longer obtainable* stands on rows not shown as earned only, at the place of the date.
 - decided: the reviews of steps 3 to 5 run once over the three together, since each is of little use without the next.
 - decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
 

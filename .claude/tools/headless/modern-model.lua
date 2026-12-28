@@ -197,9 +197,13 @@ function model.New(env)
     env.CreateScrollBoxListLinearView = function()
         local view = {}
         function view:SetElementInitializer(kind, initialize) self.factory = function(make) make(kind, initialize) end end
+        function view:SetElementFactory(factory) self.factory = factory end
+        function view:SetElementExtentCalculator(calculate) self.extent = calculate end
+        view.SetPanExtent = Noop
         function view:SetElementExtent(extent) self.extent = function() return extent end end
         return view
     end
+    env.IsModifierKeyDown = function() return false end
     env.CreateAnchor = function(...) return { ... } end
     env.ScrollUtil = {
         InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,

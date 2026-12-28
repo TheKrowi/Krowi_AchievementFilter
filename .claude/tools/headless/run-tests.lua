@@ -2515,6 +2515,18 @@ suites.modern = function(c)
             Both = both,
             Today = today,
             World = world,
+            Fire = frames.Fire,
+            Earn = function(achievement)
+                world.Earned[achievement.Id] = true
+                addon.OnAchievementEarned(achievement.Id)
+                world.RunTimers()
+            end,
+            UndoEarn = function(achievement)
+                world.Earned[achievement.Id] = nil
+                addon.Counts.AllChanged()
+                addon.Changes.Fire("Earned")
+                world.RunTimers()
+            end,
             MadeAtLogin = madeAtLogin,
             Observations = observations,
             OpenToday = function() today.Tab("Expansions") end,

@@ -7,7 +7,8 @@ local modernWindow = addon.ModernWindow
 local tabName = "Expansions"
 
 -- What belongs to the selected category
-local function ShowSubFrames()
+local function ShowSubFrames(window)
+    window.AchievementsFrame:Update()
 end
 
 local function GetFirstCategory(_, categories)
@@ -16,6 +17,18 @@ local function GetFirstCategory(_, categories)
             return category
         end
     end
+end
+
+-- A scroll box over the whole of a list, with a bar that is there only when there is something to scroll
+function modernWindow.AddScrollList(list, view)
+    list.ScrollBar = CreateFrame("EventFrame", nil, list, "MinimalScrollBar")
+    list.ScrollBar:SetPoint("TOPRIGHT", -4, -4)
+    list.ScrollBar:SetPoint("BOTTOMRIGHT", -4, 4)
+    list.ScrollBox = CreateFrame("Frame", nil, list, "WowScrollBoxList")
+    ScrollUtil.InitScrollBoxListWithScrollBar(list.ScrollBox, list.ScrollBar, view)
+    ScrollUtil.AddManagedScrollBarVisibilityBehavior(list.ScrollBox, list.ScrollBar,
+        {CreateAnchor("TOPLEFT", list, "TOPLEFT", 0, 0), CreateAnchor("BOTTOMRIGHT", list, "BOTTOMRIGHT", -18, 0)},
+        {CreateAnchor("TOPLEFT", list, "TOPLEFT", 0, 0), CreateAnchor("BOTTOMRIGHT", list, "BOTTOMRIGHT", 0, 0)})
 end
 
 -- Made with the frame, so the tab's filters are the character's before its first count

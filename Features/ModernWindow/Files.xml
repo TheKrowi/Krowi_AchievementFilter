@@ -3,6 +3,7 @@
     <Script file="ModernWindow.lua" />
     <Script file="Window.lua" />
     <Script file="Categories.lua" />
+    <Script file="Achievements.lua" />
     <Script file="Frame.lua" />
     <Script file="Options.lua" />
 </Ui>
