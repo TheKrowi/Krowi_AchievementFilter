@@ -2508,9 +2508,16 @@ suites.modern = function(c)
         local env, addon = world.env, world.addon
         local madeAtLogin = rawget(env, "KrowiAF_ModernWindow") ~= nil
         local today = both and windowModel.OpenWindow(world)
-        local frames = model.New(env)
+        local frames, statistics = model.New(env), model.Statistics(env)
         if not both then rawset(env, "AchievementFrame", nil) end
         local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
+        if both then -- going to one of Blizzard's tabs, which the model has no frames for
+            local toggle = env.KrowiAF_ToggleAchievementFrame
+            rawset(env, "KrowiAF_ToggleAchievementFrame", function(tabAddonName, name, ...)
+                if tabAddonName ~= "Blizzard_AchievementUI" then return toggle(tabAddonName, name, ...) end
+                env.AchievementFrame.selectedTab = name == "Statistics" and 3 or 1
+            end)
+        end
         addon.Tests = { Suites = {}, Ready = {}, Async = {} }
         loadSelection(root, env, addon)
         local chunk = assert(loadstring(readFile(root .. "/Tests/Modern.lua"), "@Tests/Modern.lua"))
@@ -2544,7 +2551,14 @@ suites.modern = function(c)
             MadeAtLogin = madeAtLogin,
             Observations = observations,
             OpenToday = function(tabName) today.Tab(tabName or "Expansions") end,
-            OpenBlizzardsTab = function() world.Selection.SetOpen(nil) end,
+            Statistics = statistics,
+            -- the third is Statistics; without a name the one the modern window does not have
+            OpenBlizzardsTab = function(name)
+                world.Selection.SetOpen(nil)
+                addon.Gui.Tabs.Blizzard_AchievementUI = { Statistics = { GetID = function() return 3 end } }
+                env.AchievementFrame.selectedTab = name and 3 or 1
+            end,
+            GetBlizzardsTab = function() return env.AchievementFrame.selectedTab == 3 and "Statistics" or nil end,
             PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
             HasLoadedBlizzards = function() return #loads > 0 end,
             WithScreen = function(width, func)

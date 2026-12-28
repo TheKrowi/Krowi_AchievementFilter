@@ -45,7 +45,7 @@ Each step is one pull request. A step that ships files merges after its game tes
 - *Done when* 8: the times of the first opening, the largest category and an earn, in both windows.
 
 Results:
-- 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either.
+- 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either. Again on main after the last merge (`abe7f9e8`), with the same numbers and no error.
 - 2026-12-28, the `window` and `earned` suites' times, `main` against step 5's build with the switch off, three runs each in turn, medians: at most 1.2 ms more on Retail (`earn-select-closed`, 33.1 to 34.3), at most 0.3 ms on Mists. Within the limit.
 - 2026-12-28, memory after login on Retail, two runs each, switch off: 66603 and 66632 KB on `main`, 66828 and 66840 KB on step 5's build. **A deviation from *Done when* 7:** about 0.2 MB more, where the runs differ by 50 KB at most. It is the size of the new code, which the client holds whether it runs or not: about 100 KB of scenarios, about 60 KB of the window, the rest small. It does not grow with the achievements or with time. With every feature on, the difference is the same.
 - 2026-12-28, today's window's times with the switch on and the modern window opened and closed first: no slower than with it off.

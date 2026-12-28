@@ -137,7 +137,7 @@ end
 
 -- [[ A merged category's header ]] --
 
-local function SetHeader(header, element)
+function modernWindow.DrawHeader(header, element)
     if not header.Label then
         header.Label = header:CreateFontString(nil, "ARTWORK", "GameFontDisable")
         header.Label:SetPoint("BOTTOMLEFT", 8, 5)
@@ -233,9 +233,15 @@ function list:ShowResults(query)
             self.ScrolledTo, self.HasChanged = self.ScrollBox:GetScrollPercentage(), false
         end
         self.Query, self.Results = query, results
+        modernWindow.ShowLists()
         DrawResults(self)
     elseif self.Query then
         self.Query, self.Results = nil, nil
+        if modernWindow.GameTab then
+            self.ShownCategory = nil -- drawn anew when a tab of the addon's opens
+            modernWindow.ShowLists()
+            return
+        end
         local tab = self.Window.Tab
         local isSameCategory = self.ShownCategory == tab.SelectedCategory
         -- One the filters hide was let through when it was selected, and a search changes nothing about that
@@ -350,7 +356,7 @@ local function CreateView(window)
         if element.Achievement then
             factory("Button", DrawRow)
         else
-            factory("Frame", SetHeader)
+            factory("Frame", modernWindow.DrawHeader)
         end
     end)
     view:SetElementExtentCalculator(function(_, element)

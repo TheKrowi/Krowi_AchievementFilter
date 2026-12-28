@@ -4,6 +4,8 @@
     <Script file="Window.lua" />
     <Script file="Categories.lua" />
     <Script file="Achievements.lua" />
+    <Script file="GameTabs.lua" />
+    <Script file="Statistics.lua" />
     <Script file="Tabs.lua" />
     <Script file="Switching.lua" />
     <Script file="FilterButton.lua" />

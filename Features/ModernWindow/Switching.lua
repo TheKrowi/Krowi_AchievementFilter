@@ -28,9 +28,24 @@ local function IsListed(category)
     return true
 end
 
+-- The name of the one of Blizzard's tabs today's window has open, when the modern window has it too
+local function GetTodaysGameTab()
+    for name, gameTab in next, modernWindow.GameTabs do
+        local button = addon.Gui.Tabs[gameTab.AddonName][name]
+        if button and button:GetID() == AchievementFrame.selectedTab then
+            return name
+        end
+    end
+end
+
 -- What today's window shows; where the modern one last was when it does not have that
 local function GoToModern()
     local tab = addon.Windows.Today.Tab
+    local gameTab = not tab and GetTodaysGameTab()
+    if gameTab then
+        modernWindow.Open(gameTab)
+        return
+    end
     if tab and tab.SelectedCategory and IsListed(tab.SelectedCategory) then
         modernWindow.Open(tab.Name) -- first: it makes the window
         ShowSame(modernWindow.Window, tab)
@@ -41,8 +56,10 @@ end
 
 local function GoToTodays()
     modernWindow.EndSearch()
-    local tab = modernWindow.Window.Tab
-    if tab.SelectedCategory then
+    local gameTab, tab = modernWindow.GameTab, modernWindow.Window.Tab
+    if gameTab then
+        KrowiAF_ToggleAchievementFrame(gameTab.AddonName, gameTab.Name, nil, true)
+    elseif tab.SelectedCategory then
         ShowSame(addon.Windows.Today, tab)
     else
         KrowiAF_ToggleAchievementFrame(addonName, tab.Name, nil, true)

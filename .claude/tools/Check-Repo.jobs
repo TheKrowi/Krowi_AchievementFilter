@@ -27,6 +27,7 @@ Features/EventReminders/Timeline/Timeline.lua NewTicker -                       
 Features/EventReminders/Timeline/Timeline.lua RegisterEvent:VIGNETTES_UPDATED -               # Retail, only while the event timeline window is shown; unregistered when it hides; reads the game only while a Curse Surge goes on on the player's map
 Features/EventReminders/Timeline/Timeline.lua RegisterEvent:PLAYER_ENTERING_WORLD -           # Retail, loading screens while the event timeline window is shown; unregistered when it hides; wipes one table
 Features/ModernWindow/Achievements.lua RegisterEvent:CONTENT_TRACKING_UPDATE -           # only while the modern window is shown; OnHide lets go
+Features/ModernWindow/Statistics.lua RegisterEvent:CRITERIA_UPDATE -                    # only while the modern window shows its Statistics tab; OnHide lets go; reads the values in view at most once a second
 Features/AchievementCalendar/Frame/Frame.xml OnUpdate -                                # only while the achievement calendar is shown
 Features/AchievementCalendar/Frame/FrameMixin.lua RegisterEvent:ACHIEVEMENT_EARNED -   # only while the achievement calendar is shown; OnHide lets go
 Krowi_AchievementFilter.lua RegisterEvent:ADDON_LOADED -                               # once per addon that loads

@@ -28,7 +28,7 @@ function model.New(env)
     for _, method in ipairs({ "SetFrameStrata", "SetToplevel", "EnableMouse", "RegisterForDrag", "RegisterForClicks", "SetJustifyH", "SetJustifyV",
         "SetWordWrap", "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
         "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture",
-        "SetClampRectInsets", "SetDisabledFontObject" }) do
+        "SetClampRectInsets", "SetDisabledFontObject", "SetPropagateMouseClicks" }) do
         Frame[method] = Noop
     end
 
@@ -75,6 +75,7 @@ function model.New(env)
     function Frame:Raise() model.Raised = self end
     function Frame:RegisterEvent(event) self._events[event] = true end
     function Frame:UnregisterEvent(event) self._events[event] = nil end
+    function Frame:IsEventRegistered(event) return self._events[event] == true end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
     function Frame:IsEnabled() return not self._disabled end
     function Frame:IsMouseMotionFocus() return self._hovered == true end
@@ -292,6 +293,35 @@ function model.New(env)
         end
     end
     return frames
+end
+
+-- The game's statistics: two categories and two below the first, each with some statistics of which the game says to skip every
+-- fifth. Values is what it answers for one, nil for nothing, Hidden for a secret; Asked counts the questions by id
+function model.Statistics(env)
+    local statistics = { Values = {}, Asked = 0, Hidden = {} }
+    local parents, counts = { [901] = -1, [902] = -1, [903] = 901, [904] = 901 }, { [901] = 4, [902] = 30, [903] = 11, [904] = 2 }
+    local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
+    rawset(env, "GetStatisticsCategoryList", function() return { 901, 903, 902, 904 } end)
+    rawset(env, "GetCategoryInfo", function(id)
+        if parents[id] then return "Statistics " .. id, parents[id], 0 end
+        return GetCategoryInfo(id)
+    end)
+    rawset(env, "GetCategoryNumAchievements", function(id, ...)
+        if counts[id] then return counts[id], 0, 0 end
+        return GetCategoryNumAchievements(id, ...)
+    end)
+    rawset(env, "GetAchievementInfo", function(id, ...)
+        if type(id) == "number" and id > 90100000 and id < 90500000 then return id, "Statistic " .. id end
+        return GetAchievementInfo(id, ...)
+    end)
+    rawset(env, "GetStatistic", function(id, index)
+        if index then return nil, index % 5 == 0, id * 100000 + index end
+        statistics.Asked = statistics.Asked + 1
+        return statistics.Values[id]
+    end)
+    local canaccessvalue = env.canaccessvalue
+    rawset(env, "canaccessvalue", function(value) return value ~= statistics.Hidden and canaccessvalue(value) end)
+    return statistics
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

@@ -124,6 +124,19 @@ modern.Scenarios = {
     -- the game stops a script that runs too long in combat: the list is as it was, and the same text can be searched again
     {Name = "search-stopped", Headless = true, Recorded = "as it was, then found", Target = "as it was, then found"},
     {Name = "search-not-loaded", Headless = true, Recorded = "not loaded, then found", Target = "not loaded, then found"},
+    -- [[ Statistics ]] --
+    -- every category: its own, then those of each category below it under its name, without the ones the game says to skip, and
+    -- the value of every row in view
+    {Name = "statistics-lists", Recorded = "every category as the game has it", Target = "every category as the game has it"},
+    {Name = "statistics-blizzards", Both = true, GameOnly = true, Recorded = "as in Blizzard's tab", Target = "as in Blizzard's tab"},
+    {Name = "statistics-values", Headless = true, Recorded = "nothing --, hidden ?, 12", Target = "nothing --, hidden ?, 12"},
+    {Name = "statistics-folds", Recorded = "opened, folded, still selected", Target = "opened, folded, still selected"},
+    {Name = "statistics-comes-back", Recorded = "filters off, filters on, same category", Target = "filters off, filters on, same category"},
+    -- the game's event a hundred times: asked again once, a second later, and only while the tab shows
+    {Name = "statistics-follow", Headless = true, Recorded = "nothing yet, once, new value, deaf on another tab, deaf when closed", Target = "nothing yet, once, new value, deaf on another tab, deaf when closed"},
+    {Name = "statistics-search", Recorded = "results, filters on, statistics again, goes to the hit", Target = "results, filters on, statistics again, goes to the hit"},
+    {Name = "statistics-first", Headless = true, Recorded = "opens on it, then Events", Target = "opens on it, then Events"}, -- before any tab of the addon's was open
+    {Name = "statistics-switch", Both = true, Recorded = "to today's, to the modern one", Target = "to today's, to the modern one"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -366,7 +379,7 @@ end
 local function WithTabOptions(func)
     local before = {}
     local function Set(key, name, value)
-        local addonNameOfTab = addon.Tabs[name].AddonName
+        local addonNameOfTab = (modernWindow.GameTabs[name] or addon.Tabs[name]).AddonName
         tinsert(before, 1, {key, addonNameOfTab, name, addon.Settings.GetEntry(key, addonNameOfTab, name)})
         addon.Settings.SetEntry(key, addonNameOfTab, name, value)
     end
@@ -418,7 +431,7 @@ steps["tab-click"] = function()
         local button = Buttons()[i]
         local name = button.Name
         button:Click()
-        if Window().Tab.Name ~= name then
+        if modernWindow.GetOpenTabName() ~= name then
             return name .. " does not open"
         end
         for _, other in ipairs(Buttons()) do
@@ -426,9 +439,14 @@ steps["tab-click"] = function()
                 return other.Name .. " looks wrong on " .. name
             end
         end
+        local isGameTab = modernWindow.GameTabs[name] ~= nil
+        if Window().CategoriesFrame:IsShown() == isGameTab or Window().AchievementsFrame:IsShown() == isGameTab
+                or isGameTab ~= (Window().GameCategoriesFrame ~= nil and Window().GameCategoriesFrame:IsShown()) then
+            return name .. " shows the wrong lists"
+        end
         local selected = Window().Tab.SelectedCategory
         local first = Listed(Window().CategoriesFrame)[1]
-        if not selected or selected:GetTree()[1].TabName ~= name or first:GetTree()[1].TabName ~= name then
+        if not isGameTab and (not selected or selected:GetTree()[1].TabName ~= name or first:GetTree()[1].TabName ~= name) then
             return name .. " lists another tab"
         end
     end
@@ -473,6 +491,9 @@ steps["tabs-all-hidden"] = function()
         for _, name in ipairs(addon.TabsOrder) do
             Set("tabs.show", name, false)
         end
+        for _, name in ipairs(modernWindow.GameTabsOrder) do
+            Set("tabs.show", name, false)
+        end
         Frame():Hide()
         modernWindow.Open()
         return ("%s, %s"):format(#Buttons() == 0 and "no buttons" or "buttons", Window().Tab.Name == "Expansions" and "where it last was" or "another tab")
@@ -486,10 +507,13 @@ steps["tabs-all-hidden-first"] = function()
         for _, name in ipairs(addon.TabsOrder) do
             Set("tabs.show", name, false)
         end
+        for _, name in ipairs(modernWindow.GameTabsOrder) do
+            Set("tabs.show", name, false)
+        end
         Frame():Hide()
         Window().Tab = nil
         modernWindow.Open()
-        return Window().Tab.Name
+        return modernWindow.GetOpenTabName()
     end)
 end
 
@@ -1850,6 +1874,249 @@ steps["search-not-loaded"] = function()
     return ("%s, %s"):format(got, count > 0 and not AchievementList().Text:IsShown() and "then found" or "then nothing")
 end
 
+-- [[ Statistics ]] --
+
+local function OpenStatistics()
+    modernWindow.Open("Statistics")
+    return Window().GameCategoriesFrame, modernWindow.GameTabs.Statistics
+end
+
+local function CategoryRow(categoriesFrame, id)
+    for _, category in ipairs(Listed(categoriesFrame)) do
+        if category.Id == id then
+            categoriesFrame.ScrollBox:ScrollToElementData(category)
+            return categoriesFrame.ScrollBox:FindFrame(category)
+        end
+    end
+end
+
+-- What a list of statistics holds, in one line: ids, and the names of the headers
+local function Contents(scrollBox, getHeader)
+    local contents = {}
+    scrollBox:GetDataProvider():ForEach(function(element)
+        tinsert(contents, tostring(getHeader(element) or element.Id or element.id))
+    end)
+    return table.concat(contents, " ")
+end
+
+local function StatisticsContents(gameTab)
+    return Contents(gameTab.List.ScrollBox, function(element) return element.Name end)
+end
+
+-- Straight from the game: {Id, Parent, Below} of each category
+local function ReadStatisticsCategories()
+    local categories, byId = {}, {}
+    for _, id in ipairs(GetStatisticsCategoryList()) do
+        byId[id] = {Id = id, Parent = select(2, GetCategoryInfo(id)), Below = {}}
+        tinsert(categories, byId[id])
+    end
+    for _, category in ipairs(categories) do
+        if byId[category.Parent] then
+            tinsert(byId[category.Parent].Below, category)
+        end
+    end
+    return categories, byId
+end
+
+steps["statistics-lists"] = function(env)
+    local categoriesFrame, gameTab = OpenStatistics()
+    local categories, byId = ReadStatisticsCategories()
+    local count, rows = 0, 0
+    for _, category in ipairs(categories) do
+        if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
+            CategoryRow(categoriesFrame, category.Parent):Click()
+        end
+        local button = assert(CategoryRow(categoriesFrame, category.Id), "category " .. category.Id .. " is not listed")
+        if gameTab.SelectedId ~= category.Id then
+            button:Click()
+        end
+        local expected = {}
+        local function Add(id)
+            for index = 1, (GetCategoryNumAchievements(id)) do
+                local _, isSkipped, statistic = GetStatistic(id, index)
+                if not isSkipped then
+                    tinsert(expected, tostring(statistic))
+                    count = count + 1
+                end
+            end
+        end
+        Add(category.Id)
+        for _, below in ipairs(category.Below) do
+            tinsert(expected, (GetCategoryInfo(below.Id)))
+            Add(below.Id)
+        end
+        if StatisticsContents(gameTab) ~= table.concat(expected, " ") then
+            return "other statistics in category " .. category.Id
+        end
+        local wrong
+        gameTab.List.ScrollBox:ForEachFrame(function(frame)
+            if frame.Id then
+                rows = rows + 1
+                local value = GetStatistic(frame.Id)
+                wrong = wrong or (canaccessvalue(value) and frame.Value:GetText() ~= (value or "--") or frame.Label:GetText() ~= select(2, GetAchievementInfo(frame.Id))) and frame.Id
+            end
+        end)
+        if wrong then
+            return "another value or name for " .. wrong
+        end
+    end
+    tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view"):format(#categories, count, rows))
+    return count > 0 and "every category as the game has it" or "no statistics"
+end
+
+steps["statistics-blizzards"] = function(env)
+    env.OpenBlizzardsTab("Statistics")
+    local categoriesFrame, gameTab = OpenStatistics()
+    local categories, byId = ReadStatisticsCategories()
+    for _, category in ipairs(categories) do
+        if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
+            CategoryRow(categoriesFrame, category.Parent):Click()
+        end
+        if gameTab.SelectedId ~= category.Id then
+            CategoryRow(categoriesFrame, category.Id):Click()
+        end
+        AchievementFrame_UpdateAndSelectCategory(category.Id)
+        local own = GetCategoryInfo(category.Id) -- Blizzard's starts with the name of the category itself
+        local blizzards = Contents(AchievementFrameStats.ScrollBox, function(element) return element.header and GetCategoryInfo(element.id) end)
+        local contents = StatisticsContents(gameTab)
+        if blizzards ~= (contents == "" and own or own .. " " .. contents) then
+            return "another list for category " .. category.Id
+        end
+    end
+    return "as in Blizzard's tab"
+end
+
+steps["statistics-values"] = function(env)
+    OpenAchievements()
+    local values = env.Statistics.Values
+    values[90100002], values[90100003] = env.Statistics.Hidden, "12"
+    local _, gameTab = OpenStatistics()
+    CategoryRow(Window().GameCategoriesFrame, 902):Click()
+    CategoryRow(Window().GameCategoriesFrame, 901):Click()
+    local shown = {}
+    gameTab.List.ScrollBox:ForEachFrame(function(frame)
+        if frame.Id then
+            shown[frame.Id] = frame.Value:GetText()
+        end
+    end)
+    values[90100002], values[90100003] = nil, nil
+    return ("nothing %s, hidden %s, %s"):format(shown[90100001], shown[90100002], shown[90100003])
+end
+
+steps["statistics-folds"] = function()
+    local categoriesFrame, gameTab = OpenStatistics()
+    local categories = ReadStatisticsCategories()
+    local parent
+    for _, category in ipairs(categories) do
+        parent = parent or #category.Below > 0 and category or nil
+    end
+    for _, category in ipairs(categories) do -- away from it first
+        if category.Id ~= parent.Id and CategoryRow(categoriesFrame, category.Id) and category.Parent ~= parent.Id then
+            CategoryRow(categoriesFrame, category.Id):Click()
+            break
+        end
+    end
+    CategoryRow(categoriesFrame, parent.Id):Click()
+    local opened = CategoryRow(categoriesFrame, parent.Below[1].Id) and "opened" or "not opened"
+    CategoryRow(categoriesFrame, parent.Id):Click()
+    local folded = CategoryRow(categoriesFrame, parent.Below[1].Id) and "still open" or "folded"
+    local button = CategoryRow(categoriesFrame, parent.Id)
+    return ("%s, %s, %s"):format(opened, folded, gameTab.SelectedId == parent.Id and button.Selected:IsShown() and "still selected" or "not selected")
+end
+
+steps["statistics-comes-back"] = function()
+    OpenAchievements()
+    local categoriesFrame, gameTab = OpenStatistics()
+    local listed = Listed(categoriesFrame)
+    CategoryRow(categoriesFrame, listed[#listed].Id):Click()
+    local id, got = gameTab.SelectedId, {Frame().FilterButton:IsEnabled() and "filters on" or "filters off"}
+    ButtonOf("Expansions"):Click()
+    tinsert(got, Frame().FilterButton:IsEnabled() and Window().CategoriesFrame:IsShown() and "filters on" or "filters off")
+    ButtonOf("Statistics"):Click()
+    tinsert(got, gameTab.SelectedId == id and gameTab.List.ShownId == id and CategoryRow(categoriesFrame, id).Selected:IsShown() and "same category" or "another category")
+    return table.concat(got, ", ")
+end
+
+steps["statistics-follow"] = function(env)
+    OpenAchievements()
+    local categoriesFrame, gameTab = OpenStatistics()
+    CategoryRow(categoriesFrame, 902):Click()
+    env.World.RunTimers()
+    local statistics, got = env.Statistics, {}
+    local function Fire()
+        statistics.Asked = 0
+        for _ = 1, 100 do
+            env.Fire("CRITERIA_UPDATE")
+        end
+    end
+    statistics.Values[90200001] = "7"
+    Fire()
+    tinsert(got, statistics.Asked == 0 and "nothing yet" or "at once")
+    env.World.RunTimers()
+    tinsert(got, statistics.Asked > 0 and statistics.Asked <= 12 and "once" or statistics.Asked .. " times")
+    local value
+    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90200001 and frame.Value:GetText() end)
+    tinsert(got, value == "7" and "new value" or "old value")
+    ButtonOf("Expansions"):Click()
+    Fire()
+    env.World.RunTimers()
+    tinsert(got, statistics.Asked == 0 and not gameTab.List:IsEventRegistered("CRITERIA_UPDATE") and "deaf on another tab" or "listens on another tab")
+    ButtonOf("Statistics"):Click()
+    Frame():Hide()
+    Fire()
+    env.World.RunTimers()
+    tinsert(got, statistics.Asked == 0 and not gameTab.List:IsEventRegistered("CRITERIA_UPDATE") and "deaf when closed" or "listens when closed")
+    statistics.Values[90200001] = nil
+    return table.concat(got, ", ")
+end
+
+steps["statistics-search"] = function()
+    OpenAchievements()
+    local achievement, tabName = FindElsewhere()
+    local _, gameTab = OpenStatistics()
+    local contents, got = StatisticsContents(gameTab), {}
+    local results = Type("#1")
+    tinsert(got, #results > 0 and AchievementList():IsVisible() and not gameTab.List:IsShown() and "results" or "no results")
+    tinsert(got, Frame().FilterButton:IsEnabled() and "filters on" or "filters off")
+    Type("")
+    tinsert(got, gameTab.List:IsVisible() and not AchievementList():IsShown() and StatisticsContents(gameTab) == contents
+        and not Frame().FilterButton:IsEnabled() and "statistics again" or "no statistics")
+    Type("#" .. achievement.Id)
+    AchievementRow(achievement):Click()
+    tinsert(got, modernWindow.GetOpenTabName() == tabName and Window().Tab.SelectedAchievement == achievement and AchievementList():IsVisible()
+        and AchievementRow(achievement) and not gameTab.List:IsShown() and "goes to the hit" or "goes elsewhere")
+    return table.concat(got, ", ")
+end
+
+steps["statistics-first"] = function()
+    StartOver()
+    return WithTabOptions(function(Set)
+        Set("tabs.order", "Statistics", 0)
+        Frame():Hide()
+        Window().Tab, modernWindow.GameTab = nil, nil
+        modernWindow.Open()
+        local first = modernWindow.GetOpenTabName() == "Statistics" and Window().GameCategoriesFrame:IsVisible() and "opens on it" or "opens elsewhere"
+        if #Type("#1") == 0 then
+            return first .. ", finds nothing"
+        end
+        Type("")
+        ButtonOf("Events"):Click()
+        return first .. ", then " .. modernWindow.GetOpenTabName()
+    end)
+end
+
+steps["statistics-switch"] = function(env)
+    env.OpenToday()
+    OpenAchievements()
+    OpenStatistics()
+    Frame().SwitchButton:Click()
+    local got = env.GetBlizzardsTab() == "Statistics" and "to today's" or "elsewhere in today's"
+    ButtonOf("Expansions"):Click()
+    env.OpenBlizzardsTab("Statistics")
+    env.GetHeaderButton():Click()
+    return ("%s, %s"):format(got, modernWindow.GetOpenTabName() == "Statistics" and Window().GameCategoriesFrame:IsVisible() and "to the modern one" or "elsewhere")
+end
+
 local function RunScenario(env, scenario)
     local ok, got, reason = true, nil, nil
     if not (modernWindow and addon.Features.IsStarted("ModernWindow")) then
@@ -1878,7 +2145,7 @@ local function RunScenario(env, scenario)
 end
 
 -- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
--- GetHeaderButton(), GetTodaysFilterButton(), Observations; headlessly also Headless, OpenBlizzardsTab(), MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
+-- GetHeaderButton(), GetTodaysFilterButton(), OpenBlizzardsTab(name), GetBlizzardsTab(), Observations; headlessly also Headless, Statistics, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
     local results = {}
@@ -1914,7 +2181,11 @@ addon.Tests.Suites.modern = function(done)
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
         OpenToday = function(tabName) KrowiAF_ToggleAchievementFrame(addonName, tabName or "Expansions", nil, true) end,
         GetHeaderButton = function() return modernWindow.HeaderButton end, -- today's window made it when it loaded
-        GetTodaysFilterButton = function() return KrowiAF_AchievementFrameFilterButton end
+        GetTodaysFilterButton = function() return KrowiAF_AchievementFrameFilterButton end,
+        OpenBlizzardsTab = function(name) KrowiAF_ToggleAchievementFrame("Blizzard_AchievementUI", name or "Achievements", nil, true) end,
+        GetBlizzardsTab = function()
+            return AchievementFrame:IsShown() and AchievementFrame.selectedTab == addon.Gui.Tabs.Blizzard_AchievementUI.Statistics:GetID() and "Statistics" or nil
+        end
     }
     local results = modern.Run(env)
     if not Frame() then
