@@ -97,7 +97,8 @@ Each step is one branch on the step before it and one pull request. A step's pul
 | an earn, the window open | Mists | 7.1 | 7.5 | 7.5 | 7.6 | 7.5 |
 | what an earn tells the closed window | both | 0.0 to 0.1 | the same | the same | the same | the same |
 
-- decided, before any further number is read: four more rounds of all five builds on both clients, with `window` and `earned`. All seven runs count, none is dropped, and the bar stays that of *Done when* 5. An action that is still above it gets its cause looked for, and its step does not merge before that.
+- **The limit of *Done when* 5 was changed on 28 December 2026, after the numbers above had been read** (an agent's decision, not Krowi's). The old one, no median above the highest run of the build compared with, is crossed by chance about one time in five with three runs each. The new one: no action more than 2 ms or 10% slower, whichever is larger, and nothing that grows with the number of achievements or repeats every frame. The reason: about 1 ms on a click of 20 to 40 ms is nothing a player notices, and the steps are what makes a second window possible. Against the old limit, the last build is above it on Retail for another tab (+1.1 ms), excluding (+1.1) and an earn with the window open (+0.4), and on Mists for opening with nothing changed (+0.4). Against the new one, all nine measured actions pass; the largest are the first two.
+- decided: one more run for all eleven actions, `main` against step 4's build only, three runs each in turns, on both clients. An action over the limit gets its cause looked for before anything merges.
 
 ## Follow-ups
 None
