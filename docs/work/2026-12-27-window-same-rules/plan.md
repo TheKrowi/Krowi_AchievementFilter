@@ -120,7 +120,8 @@ Each step is one branch on the step before it and one pull request. A step's pul
   - ExtendedVendorUI on Retail held a newer copy of Krowi_Options than in the first three rounds, for both builds alike, so the two sets of numbers are not compared with each other.
 
 ## Follow-ups
-None
+- In `docs/backlog.md`: `bench-playtime.lua` stops on every saved file.
+- The modern window: [2026-12-28-modern-window](../2026-12-28-modern-window/brief.md).
 
 ## Review findings
 | Finding | Fixed in | Lesson |
