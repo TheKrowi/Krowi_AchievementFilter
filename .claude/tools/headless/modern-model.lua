@@ -139,6 +139,7 @@ function model.New(env)
     function Frame:SetAtlas(atlas) self._atlas = atlas end
     function Frame:SetDesaturated(desaturated) self._desaturated = desaturated end
     function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
+    function Frame:GetTextColor() return unpack(self._color or { 1, 1, 1 }) end
     function Frame:CreateFontString() return New("FontString", nil, self) end
     function Frame:CreateTexture() return New("Texture", nil, self) end
     function Frame:CreateMaskTexture() return New("MaskTexture", nil, self) end
@@ -328,14 +329,14 @@ function model.Statistics(env)
         return GetCategoryNumAchievements(id, ...)
     end)
     rawset(env, "GetAchievementInfo", function(id, ...)
-        if type(id) == "number" and id > 90100000 and id < 90500000 then return id, "Statistic " .. id end
+        if type(id) == "number" and id > 90100 and id < 90500 then return id, "Statistic " .. id, 0, false, nil, nil, nil, "", 1, 0, "", false, false, "", true end
         return GetAchievementInfo(id, ...)
     end)
     rawset(env, "GetStatistic", function(id, index)
         if index then
             statistics.Found = statistics.Found + 1
             if statistics.IsPlaceHidden then return nil, statistics.Hidden, statistics.Hidden end
-            return nil, index % 5 == 0, id * 100000 + index
+            return nil, index % 5 == 0, id * 100 + index
         end
         statistics.Asked = statistics.Asked + 1
         return statistics.Values[id]
@@ -410,6 +411,45 @@ function model.Guild(env)
     function tooltip:NumLines() return #lines end
     rawset(env, "Krowi_Tooltip", tooltip)
     return guild
+end
+
+-- Another player to compare with. Units is who stands behind a unit: {Guid, Name, IsPlayer, CanInspect, Earned = {[id] = {month, day, year}},
+-- Statistics, Points}; an earned one, a value or a guid can be Hidden, a secret. Asked is who the game was asked for last; Answer lets
+-- the game answer about a player, for as long as Cleared is not called
+function model.Compare(env, fire)
+    local compare = { Units = {}, Asked = {}, Hidden = {}, Clears = 0 }
+    local function Of(unit) return compare.Units[unit] or {} end
+    rawset(env, "INCOMPLETE", "Incomplete")
+    rawset(env, "BreakUpLargeNumbers", function(n) return (tostring(n):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) end)
+    rawset(env, "COMPARE_ACHIEVEMENTS", "Compare Achievements")
+    rawset(env, "UnitIsPlayer", function(unit) return unit == "player" or Of(unit).IsPlayer == true end)
+    rawset(env, "UnitIsUnit", function(unit, other) return unit == other or Of(unit).IsSelf == true end)
+    rawset(env, "CanInspect", function(unit) return Of(unit).CanInspect == true end)
+    local UnitGUID, UnitName = env.UnitGUID, env.UnitName
+    rawset(env, "UnitGUID", function(unit) if unit == "target" or unit == "focus" then return Of(unit).Guid end return UnitGUID(unit) end)
+    rawset(env, "UnitName", function(unit) if unit == "target" or unit == "focus" then return Of(unit).Name end return UnitName(unit) end)
+    rawset(env, "SetAchievementComparisonUnit", function(unit) compare.Asked[#compare.Asked + 1] = Of(unit).Guid compare.Player = nil return true end)
+    rawset(env, "ClearAchievementComparisonUnit", function() compare.Clears = compare.Clears + 1 end)
+    rawset(env, "GetAchievementComparisonInfo", function(id)
+        local earned = compare.Player and compare.Player.Earned[id]
+        if earned == compare.Hidden then return earned end
+        if earned then return true, unpack(earned) end
+        return false
+    end)
+    rawset(env, "GetComparisonStatistic", function(id) return compare.Player and compare.Player.Statistics[id] end)
+    rawset(env, "GetComparisonAchievementPoints", function() return compare.Player and compare.Player.Points or 0 end)
+    function compare.Answer(player, guid)
+        compare.Player, compare.IsProbed = player, false
+        fire("INSPECT_ACHIEVEMENT_READY", guid or player.Guid)
+        assert(guid ~= compare.Hidden or compare.IsProbed, "a secret guid was used")
+    end
+    function compare.Cleared() compare.Player = nil end
+    local canaccessvalue = env.canaccessvalue
+    rawset(env, "canaccessvalue", function(value)
+        compare.IsProbed = compare.IsProbed or value == compare.Hidden
+        return value ~= compare.Hidden and canaccessvalue(value)
+    end)
+    return compare
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

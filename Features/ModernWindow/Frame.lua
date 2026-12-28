@@ -110,6 +110,7 @@ local function Make()
     modernWindow.MakeSwitchButton(made)
     modernWindow.MakeFilterButton(made) -- next to the switch button
     modernWindow.MakeSearch(made, window) -- next to the filter button
+    modernWindow.MakeCompareButton(made) -- from the left up to the search box
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)

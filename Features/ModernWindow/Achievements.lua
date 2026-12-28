@@ -68,6 +68,9 @@ local function MakeRow(self)
     self.NotObtainable:SetPoint("TOPRIGHT", -10, -24)
     self.NotObtainable:SetSize(12, 12)
     self.NotObtainable:SetAtlas("common-icon-redx")
+    self.Other = modernWindow.MakeOthersText(self, "GameFontDisableSmall")
+    self.Other:SetPoint("TOPRIGHT", -10, -38) -- under the player's own date
+    self.Other:SetPoint("LEFT", self, "RIGHT", -78, 0)
 end
 
 function row:OnEnter()
@@ -98,6 +101,11 @@ end
 
 function row:UpdateTracked()
     self.Check:SetShown(trackingSlots.IsAchievementTracked(self.Achievement.Id))
+end
+
+-- The date of the player compared with (Compare.lua)
+function row:UpdateOther()
+    self.Other:SetText(modernWindow.GetOthersDate(self.Achievement.Id))
 end
 
 function row:UpdateSelected()
@@ -141,6 +149,7 @@ function row:SetAchievement(achievement)
     self.NotObtainable:SetShown(not isEarned and achievement:GetObtainableState() == "Past")
     self:UpdateTracked()
     self:UpdateSelected()
+    self:UpdateOther()
 end
 
 -- [[ A merged category's header ]] --

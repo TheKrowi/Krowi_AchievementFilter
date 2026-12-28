@@ -6,6 +6,7 @@ local modernWindow = addon.ModernWindow
 -- at most once a second after it said that something changed.
 
 local rowHeight, headerHeight = 24, 26
+local comparedWidth = 95 -- of each of the two values while a player is compared with
 local list = {}
 local row = {}
 
@@ -26,11 +27,25 @@ function row:Update()
     end
 end
 
--- The whole name when it is cut, in the addon's own tooltip
+-- The value of the player compared with (Compare.lua) at the right end, and the player's own before it
+function row:UpdateOther()
+    local value = modernWindow.GetOthersStatistic(self.Id)
+    self.Other:SetText(value)
+    self.Value:ClearAllPoints()
+    self.Value:SetPoint("RIGHT", value and -20 - comparedWidth or -10, 0)
+    self.Value:SetWidth(value and comparedWidth or 0) -- 0: as wide as the text
+end
+
+-- What is cut in whole, in the addon's own tooltip
 function row:OnEnter()
-    if self.Label:IsTruncated() then
+    local isValueCut = self.Value:IsTruncated() or self.Other:IsTruncated()
+    if self.Label:IsTruncated() or isValueCut then
         Krowi_Tooltip:SetOwner(self, "ANCHOR_RIGHT")
         Krowi_Tooltip:SetText(self.Label:GetText(), 1, 1, 1, 1, true)
+        if isValueCut then
+            Krowi_Tooltip:AddLine(self.Value:GetText())
+            Krowi_Tooltip:AddLine(self.Other:GetText(), self.Other:GetTextColor())
+        end
         Krowi_Tooltip:Show()
     end
 end
@@ -47,7 +62,11 @@ local function MakeRow(self)
     highlight:SetAllPoints()
     highlight:SetColorTexture(1, 1, 1, 0.06)
     self.Value = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    self.Value:SetPoint("RIGHT", -10, 0)
+    self.Value:SetJustifyH("RIGHT")
+    self.Value:SetWordWrap(false)
+    self.Other = modernWindow.MakeOthersText(self, "GameFontNormal")
+    self.Other:SetPoint("RIGHT", -10, 0)
+    self.Other:SetWidth(comparedWidth)
     self.Label = self:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     self.Label:SetPoint("LEFT", 10, 0)
     self.Label:SetPoint("RIGHT", self.Value, "LEFT", -10, 0)
@@ -62,6 +81,7 @@ local function DrawRow(button, element)
     button.Id = element.Id
     button.Label:SetText((select(2, GetAchievementInfo(element.Id))))
     button:Update()
+    button:UpdateOther()
 end
 
 local ids = {} -- those of a category by their place in it, but for the few the game skips, which are asked for again
