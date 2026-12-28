@@ -54,3 +54,5 @@ None
 | 2, the same: a drag's end calls `SetUserPlaced`, which the game refuses on a frame that does not move | step 2, `Frame.lua` | `not-movable`; the model refuses it too |
 | 3 to 5, `/code-review`: switching chose the last earned step of a series in place of the one selected, which a category that lists every step, such as the Watch List, may not even have | step 5, `Switching.lua` | `switch-series-step`, red before the fix |
 | 3 to 5, the same: after switching back, Escape closes the window behind the one in front | not changed | none: decided in the brief, Escape takes the window opened last first, whichever was clicked last |
+| 3 to 5, taint review: tracking from a modern row runs the objective tracker tainted, as from today's | the brief: *Areas of concern*, and the order of the combat test | none: the game sends its event inside the call, so there is nothing to test but that the click works |
+| 3 to 5, the same: the switch buttons took over Blizzard's own tooltip | step 5, `Switching.lua`, the addon's own tooltip | none: `.claude/rules/taint.md` has the rule on refreshing Blizzard's frames, and the case is rare |

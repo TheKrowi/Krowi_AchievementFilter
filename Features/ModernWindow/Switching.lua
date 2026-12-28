@@ -52,20 +52,19 @@ end
 
 -- [[ The buttons ]] --
 
-local function OnLeave(self)
-    if GameTooltip:IsOwned(self) then -- hiding another's from addon code can taint it (Timeline/Button.lua)
-        GameTooltip:Hide()
-    end
+-- The addon's own tooltip: taking over Blizzard's from addon code can taint it (WoWUIBugs #811)
+local function OnLeave()
+    Krowi_Tooltip:Hide()
 end
 
 local function NewButton(parent, title, description, onClick)
     local button = addon.Gui.HeaderButtons.NewRound(parent, icon)
     button:SetScript("OnClick", onClick)
     button:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(title, 1, 0.82, 0)
-        GameTooltip:AddLine(description, 1, 1, 1, true)
-        GameTooltip:Show()
+        Krowi_Tooltip:SetOwner(self, "ANCHOR_RIGHT")
+        Krowi_Tooltip:SetText(title, 1, 0.82, 0)
+        Krowi_Tooltip:AddLine(description, 1, 1, 1, true)
+        Krowi_Tooltip:Show()
     end)
     button:SetScript("OnLeave", OnLeave)
     return button
