@@ -35,7 +35,7 @@ local function GoToModern()
         modernWindow.Open(tab.Name) -- first: it makes the window
         ShowSame(modernWindow.Window, tab)
     else
-        modernWindow.Open()
+        modernWindow.Open(tab and not tab.SelectedCategory and tab.Name or nil) -- the same tab when it has nothing selected there
     end
 end
 
