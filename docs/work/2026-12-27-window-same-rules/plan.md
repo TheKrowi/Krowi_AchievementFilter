@@ -73,6 +73,31 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - In game per step: what `Get-AffectedSuites.ps1` prints, plus `window`, `earned`, `navigation`, `merged` for step 2.
 
 - decided: one game round for steps 1 to 4 on the newest build of the stack, which is what `main` becomes once all four are merged. The search has no suite in game, so its preview, results and options button are clicked by hand on both clients.
+- **The game round, 27 and 28 December 2026,** Retail 12.1.7 and Mists 5.5.4, step 4's build: 19 suites and the three matrix steps on each client, 0 failed, no new Lua error, the addon's settings equal before and after.
+- **By hand, 28 December 2026,** both clients: search preview, a result, all results, the search options, a Summary bar, a latest achievement, folding, the right-click menu, the calendar and the Summary's border after it; on Retail folding and the search with GW2_UI on as well. All as before. Two things seen that are not of these steps: a search result that is a hidden tracking achievement opens its category without a selected row (`main` does the same), and Escape on Mists closes the window along with an open older menu (known, `dropdown-over-map-verifier`).
+- **Times, first three rounds** (28 December 2026, five builds in turns, median of three runs in ms). The number of achievements counted is equal in every build. *Done when* 5 is **not proven yet**: some medians lie above the highest run of the build they are compared with, and the two actions of the `earned` suite were not run.
+
+| Action | Game | before | step 1 | step 2 | step 3 | step 4 |
+|---|---|---|---|---|---|---|
+| open the window, everything to count | Retail | 99.8 | 98.3 | 97.0 | 97.7 | 101.3 |
+| open the window, everything to count | Mists | 31.9 | 31.9 | 31.7 | 32.9 | 32.5 |
+| open the window, nothing changed | Retail | 33.3 | 33.0 | 32.8 | 33.8 | 32.9 |
+| open the window, nothing changed | Mists | 18.0 | 18.3 | 18.2 | 18.7 | 18.4 |
+| switch to another tab, nothing changed | Retail | 36.8 | 36.8 | 37.4 | 37.7 | 37.9 |
+| switch to another tab, nothing changed | Mists | 19.7 | 20.2 | 19.9 | 20.1 | 19.8 |
+| fold a category open | Retail | 2.6 | 2.6 | 2.6 | 2.6 | 2.6 |
+| fold a category open | Mists | 1.4 | 1.4 | 1.3 | 1.3 | 1.3 |
+| a filter click | Retail | 53.9 | 54.6 | 54.3 | 54.1 | 55.6 |
+| a filter click | Mists | 18.8 | 18.7 | 18.7 | 19.0 | 19.0 |
+| exclude an achievement | Retail | 20.8 | 20.8 | 21.9 | 21.5 | 21.9 |
+| exclude an achievement | Mists | 7.4 | 7.3 | 7.8 | 7.8 | 7.8 |
+| watch an achievement | Retail | 8.0 | 7.8 | 7.7 | 8.0 | 8.0 |
+| watch an achievement | Mists | 5.9 | 6.5 | 6.0 | 6.3 | 6.2 |
+| an earn, the window open | Retail | 21.2 | 20.8 | 21.5 | 21.3 | 21.6 |
+| an earn, the window open | Mists | 7.1 | 7.5 | 7.5 | 7.6 | 7.5 |
+| what an earn tells the closed window | both | 0.0 to 0.1 | the same | the same | the same | the same |
+
+- decided, before any further number is read: four more rounds of all five builds on both clients, with `window` and `earned`. All seven runs count, none is dropped, and the bar stays that of *Done when* 5. An action that is still above it gets its cause looked for, and its step does not merge before that.
 
 ## Follow-ups
 None
