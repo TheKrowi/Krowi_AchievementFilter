@@ -30,6 +30,8 @@ Each step is one pull request. A step that ships files merges after its game tes
 - decided: the reviews of steps 3 to 5 run once over the three together, since each is of little use without the next.
 - decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
 
+- decided: the whole matrix for steps 1a to 5 together, because the change reaches nearly every suite.
+
 ## Risks
 - **The registry changes,** so `Get-AffectedSuites.ps1` asks for the whole matrix in step 2. Step 2's change to it is kept to two fields.
 - **Today's window changes in step 1b** though nothing is to be seen: `results-file.lua -compare` on both clients, every suite line equal, and the `window` suite's times.
@@ -41,6 +43,9 @@ Each step is one pull request. A step that ships files merges after its game tes
 - *Done when* 6: the combat test's six lines. A session does what the kit's own command check accepts, without changing that check; the rest goes to one short sitting.
 - *Done when* 7: memory after login and the `window` suite's times, with the switch off, and on with the window closed.
 - *Done when* 8: the times of the first opening, the largest category and an earn, in both windows.
+
+Results:
+- 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either.
 
 ## Follow-ups
 None
