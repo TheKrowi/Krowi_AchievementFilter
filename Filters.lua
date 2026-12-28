@@ -110,6 +110,16 @@ function filters:ResetFilters()
     end
 end
 
+-- Once a session, by whichever achievement window opens first: the second would count everything again for nothing
+local hasResetForWindow = false
+function filters:ResetForWindow()
+    if hasResetForWindow then
+        return
+    end
+    hasResetForWindow = true
+    self:ResetFilters()
+end
+
 -- Every tab's filters on the current filter profile's, everything counted again at its next draw; the search toggles follow
 -- that profile too, so the search results are made again (docs/work/2026-11-25-settings-store, requirement 8). The faction
 -- filters are reset as at the window's load: a new or reset profile holds the defaults, which show neither faction
@@ -444,13 +454,13 @@ local function ComparePoints(a, b, reverse, default)
     if a then
         pointsA = select(3, addon.GetAchievementInfo(a.Id))
         if addon.GetPreviousAchievement(a.Id) and pointsA > 0 then
-            pointsA = AchievementButton_GetProgressivePoints(a.Id)
+            pointsA = addon.GetSeriesPoints(a.Id)
         end
     end
     if b then
         pointsB = select(3, addon.GetAchievementInfo(b.Id))
         if addon.GetPreviousAchievement(b.Id) and pointsB > 0 then
-            pointsB = AchievementButton_GetProgressivePoints(b.Id)
+            pointsB = addon.GetSeriesPoints(b.Id)
         end
     end
 

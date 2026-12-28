@@ -6,9 +6,9 @@ function section:CheckAdd(achievement)
     return achievement.MoreCategories
 end
 
-function section:Add(menu, achievement, menuBuilder)
+function section:Add(menu, achievement, menuBuilder, caller)
 	menuBuilder:CreateTitle(menu, addon.L["Other locations"])
-	local tab = addon.Windows.Today.Tab -- where the menu's lines go
+	local tab = addon.Windows.Of(caller).Tab -- what the player looks at
 	local selectedCategory = tab and tab.SelectedCategory
 	if selectedCategory ~= achievement.Category then
 		addon.Gui.RightClickMenu.AchievementMenu:AddGoToAchievementWithCategoryLine(menu, achievement, achievement.Category)

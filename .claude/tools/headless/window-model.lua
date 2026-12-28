@@ -91,7 +91,14 @@ function model.Boot(root, client, options)
     end)
     for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end -- they read quantities the model lacks
     rawset(env, "GetPreviousAchievement", function(id) if id % 7 == 0 and inData[id] and inData[id - 1] then return id - 1 end end)
-    rawset(env, "AchievementButton_GetProgressivePoints", function(id) return 10 + id % 50 end)
+    rawset(env, "AchievementButton_GetProgressivePoints", function(id) -- as Blizzard's (Blizzard_AchievementUI.lua)
+        local points = select(3, env.GetAchievementInfo(id))
+        while env.GetPreviousAchievement(id) do
+            id = env.GetPreviousAchievement(id)
+            points = points + select(3, env.GetAchievementInfo(id))
+        end
+        return points
+    end)
     -- the game's five latest, sorted as SavedVariables/Achievements.lua sorts its own records, so that both name the same five
     rawset(env, "GetLatestCompletedAchievements", function()
         local latest, records = {}, addon.SavedVariables.Achievements.GetEarnedByCharacter(env.UnitGUID("player"))

@@ -7,6 +7,44 @@ local trackingSlots = addon.Gui.TrackingSlots
 -- crash before the game saved or when another character completed it, and Blizzard's tracker hides it while it keeps its
 -- slot; so at the cap the checks first stop tracking the achievements that are done, and name each in chat.
 
+-- The game's calls, by client: Retail tracks through C_ContentTracking; Classic has functions of its own, and a
+-- C_ContentTracking that knows only appearances. Retail's old names (IsTrackedAchievement and the rest) are stand-ins that
+-- call these and exist only once Blizzard's achievement window has loaded (Gui/BlizzardOverrides.lua).
+function trackingSlots.IsAchievementTracked(id)
+    if addon.Util.IsModern then
+        return C_ContentTracking.IsTracking(Enum.ContentTrackingType.Achievement, id)
+    end
+    return IsTrackedAchievement(id)
+end
+
+-- securecall only keeps the tracker refresh from tainting our own continuation; it cannot make the refresh itself run
+-- secure (Issue #300). Returns the game's error, if it gives one
+function trackingSlots.Track(id)
+    if addon.Util.IsModern then
+        return securecall(C_ContentTracking.StartTracking, Enum.ContentTrackingType.Achievement, id)
+    end
+    return AddTrackedAchievement(id)
+end
+
+function trackingSlots.Untrack(id)
+    if addon.Util.IsModern then
+        securecall(C_ContentTracking.StopTracking, Enum.ContentTrackingType.Achievement, id, Enum.ContentTrackingStopType.Manual)
+        return
+    end
+    RemoveTrackedAchievement(id)
+end
+
+function trackingSlots.GetNumTracked()
+    if addon.Util.IsModern then
+        return #C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)
+    end
+    return GetNumTrackedAchievements()
+end
+
+function trackingSlots.GetMaxTracked()
+    return MAX_TRACKED_ACHIEVEMENTS or Constants.ContentTrackingConsts.MaxTrackedAchievements
+end
+
 -- What the checks read from and do in the game. The tracking suite swaps in a model of it (Tests/Tracking.lua,
 -- UseSourceForTest), so the same steps run in game and headlessly; these functions are made once, at load.
 local game = {
@@ -17,12 +55,12 @@ local game = {
         end
         return C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)
     end,
-    GetNumTracked = function() return GetNumTrackedAchievements() end,
-    GetMaxTracked = function() return MAX_TRACKED_ACHIEVEMENTS end,
+    GetNumTracked = trackingSlots.GetNumTracked,
+    GetMaxTracked = trackingSlots.GetMaxTracked,
     GetAchievementInfo = function(id) return GetAchievementInfo(id) end,
     GetAchievementLink = function(id) return GetAchievementLink(id) end,
     GetEarnedByFilter = function() return addon.Settings.GetObject("filters").EarnedBy end,
-    Untrack = function(id) RemoveTrackedAchievement(id) end,
+    Untrack = trackingSlots.Untrack,
     ShowError = function(text) UIErrorsFrame:AddMessage(text, 1.0, 0.1, 0.1, 1.0) end,
     Print = function(...) print(...) end,
 }
@@ -73,6 +111,40 @@ function trackingSlots.MakeRoom(id)
             return "full"
         end
     end
+end
+
+-- Classic's watch frame does not listen to the tracking events; whoever changes the tracking redraws it, as Blizzard's own
+-- Track button does, so this does once per change of its own, and never from an event handler, which can run inside
+-- Blizzard's call. Retail has none
+local function RedrawWatchFrame()
+    if WatchFrame_Update then
+        WatchFrame_Update()
+    end
+end
+
+-- Tracks the achievement, or stops tracking it, by what the game says now: something else may have changed it since the row
+-- was drawn. Returns whether it is tracked after it; nil when the tracker is full, which leaves the row as it is
+function trackingSlots.Toggle(id)
+    if trackingSlots.IsAchievementTracked(id) then
+        trackingSlots.Untrack(id)
+        RedrawWatchFrame()
+        return false
+    end
+
+    local refused = trackingSlots.MakeRoom(id)
+    if refused == "completed" then
+        return false
+    elseif refused then
+        RedrawWatchFrame() -- the checks may have freed slots before they found the tracker still full
+        return nil
+    end
+
+    local trackingError = trackingSlots.Track(id)
+    RedrawWatchFrame()
+    if trackingError then
+        ContentTrackingUtil.DisplayTrackingError(trackingError)
+    end
+    return true
 end
 
 -- [[ For the suites ]] --

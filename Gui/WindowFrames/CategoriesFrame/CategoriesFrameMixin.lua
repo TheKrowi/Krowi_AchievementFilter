@@ -74,29 +74,6 @@ function KrowiAF_CategoriesFrameMixin:OnHide()
 	AchievementFrameCategoriesBG:SetWidth(195)
 end
 
-local function GetDisplayCategories(window, displayCategories, category, getAchNums)
-    local alwaysVisible = window:IsAlwaysVisible(category)
-    if window.Tab:IsShown(category) or alwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
-        if category.Parent.TabName ~= nil then -- a top-level category, counted with everything below it
-            if getAchNums then
-                category:GetAchievementNumbers()
-            else
-                addon.Counts.Refresh(category)
-            end
-        end
-        if category.NumOfAch > 0 or alwaysVisible then
-            tinsert(displayCategories, category)
-        end
-    end
-
-    local children = category.Children
-    if children then
-        for _, child in next, children do
-            GetDisplayCategories(window, displayCategories, child, getAchNums)
-        end
-    end
-end
-
 local function UpdateDataProvider(self, categories, retainScrollPosition)
 	local newDataProvider = CreateDataProvider()
 	for _, category in next, categories do
@@ -105,7 +82,7 @@ local function UpdateDataProvider(self, categories, retainScrollPosition)
 	self.ScrollBox:SetDataProvider(newDataProvider, retainScrollPosition)
 end
 
--- Counts what is not right any more (Data/Counts.lua); getAchNums: all of the tab, right or not
+-- getAchNums: counts all of the tab, right or not (Gui/ListContents.lua)
 function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 	local window = addon.Windows.Of(self)
 	local tab = window.Tab
@@ -113,18 +90,12 @@ function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 		return
 	end
 
-	local displayCategories = {}
-	local categories = tab:GetCategories()
-    if not categories then -- not loaded yet, or failed to load: the list of the tab before goes (#337's look gate)
-        self.ScrollBox:SetDataProvider(CreateDataProvider())
-        return
-    end
-
-	addon.Data.GetCurrentZoneAchievements()
-
-	for _, category in next, categories do
-		GetDisplayCategories(window, displayCategories, category, getAchNums)
+	local displayCategories = addon.Gui.ListContents.GetCategories(window, getAchNums)
+	if not displayCategories then -- not loaded yet, or failed to load: the list of the tab before goes (#337's look gate)
+		self.ScrollBox:SetDataProvider(CreateDataProvider())
+		return
 	end
+
 	if not addon.Util.TableFindKeyByValue(displayCategories, tab.SelectedCategory) then
 		tab.SelectedCategory = displayCategories[1]
 		window:ShowSubFrames()
@@ -144,6 +115,20 @@ function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
     end
     tab:ExpandPath(category)
     tab.SelectedCategory = category
+end
+
+-- Selects the category with its path folded open, brings its row into view and shows what belongs to it
+function KrowiAF_CategoriesFrameMixin:ShowCategory(category)
+	self:ExpandToCategory(category)
+	self:Update()
+
+	if not self.ScrollBox:GetDataProvider() then
+		return
+	end
+
+	self.ScrollBox:ScrollToElementData(category, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+
+	self:ShowSubFrame(category)
 end
 
 function KrowiAF_CategoriesFrameMixin:ShowSubFrame(category)

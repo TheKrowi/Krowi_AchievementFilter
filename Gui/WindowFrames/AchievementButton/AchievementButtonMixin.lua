@@ -68,7 +68,7 @@ KrowiAF_AchievementButtonTrackedMixin = {}
 
 function KrowiAF_AchievementButtonTrackedMixin:OnShow()
 	if self:GetParent().Achievement then
-		self:SetChecked(IsTrackedAchievement(self:GetParent().Achievement.Id))
+		self:SetChecked(trackingSlots.IsAchievementTracked(self:GetParent().Achievement.Id))
 	end
 end
 
@@ -222,7 +222,7 @@ function KrowiAF_AchievementButtonMixin:OnEvent(event, ...)
 			self:Update(achievement)
 		end
 	elseif achievementButton.TrackingEventAchievementId(event, ...) == achievement.Id then
-		SetAsTracked(self, IsTrackedAchievement(achievement.Id))
+		SetAsTracked(self, trackingSlots.IsAchievementTracked(achievement.Id))
 	end
 end
 
@@ -335,7 +335,7 @@ end
 
 local function SetShield(self, id, points)
 	if addon.GetPreviousAchievement(id) and points > 0 then
-		points = AchievementButton_GetProgressivePoints(id)
+		points = addon.GetSeriesPoints(id)
 	end
 	local normalFont = self.Compact and GameFontHighlight or AchievementPointsFontHighlight
 	local smallFont = self.Compact and GameFontHighlightSmall or AchievementPointsFontHighlightSmall
@@ -537,7 +537,7 @@ function KrowiAF_AchievementButtonMixin:SetAchievement(achievement, refresh)
 		self:SetAchievementData(achievement, id, name, points, completed, month, day, year, description, flags, icon, rewardText, wasEarnedByMe)
 	end
 
-	SetAsTracked(self, IsTrackedAchievement(achievement.Id))
+	SetAsTracked(self, trackingSlots.IsAchievementTracked(achievement.Id))
 	UpdatePlusMinusTexture(self)
 end
 
@@ -628,34 +628,12 @@ function KrowiAF_AchievementButtonMixin:ShowTooltip()
 	addon.Gui.AchievementTooltip:ShowTooltip(self, self.Achievement)
 end
 
--- The row keeps listening to the tracking events while it tracks or untracks: its handler redraws the check from the game.
--- Classic's watch frame does not listen to them; whoever changes the tracking redraws it, as Blizzard's own Track button
--- does, so this does once per change of its own, and never from an event handler, which can run inside Blizzard's call.
--- WatchFrame_Update does nothing on Retail (Gui/BlizzardOverrides.lua).
+-- Returns true when the achievement is tracked now. The row keeps listening to the tracking events meanwhile: its handler
+-- redraws the check from the game.
 function KrowiAF_AchievementButtonMixin:ToggleTracking()
-	local id = self.Achievement.Id
-	if IsTrackedAchievement(id) then -- the game's answer: something else may have changed it since the row was drawn
-		RemoveTrackedAchievement(id)
-		SetAsTracked(self, false)
-		WatchFrame_Update()
-		return
+	local isTracked = trackingSlots.Toggle(self.Achievement.Id)
+	if isTracked ~= nil then
+		SetAsTracked(self, isTracked)
 	end
-
-	local refused = trackingSlots.MakeRoom(id)
-	if refused == "completed" then
-		SetAsTracked(self, false)
-		return
-	elseif refused then
-		WatchFrame_Update() -- the checks may have freed slots before they found the tracker still full
-		return
-	end
-
-	local trackingError = AddTrackedAchievement(id)
-	SetAsTracked(self, true)
-	WatchFrame_Update()
-	if trackingError then
-		ContentTrackingUtil.DisplayTrackingError(trackingError)
-	end
-
-	return true
+	return isTracked or nil
 end

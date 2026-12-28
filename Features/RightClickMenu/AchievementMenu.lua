@@ -55,7 +55,7 @@ function achievementMenu:CreateMenu(menuObj, achievement, caller)
 		else
 			section, i = own[i], i + 1
 		end
-		if section:CheckAdd(achievement) then
+		if section:CheckAdd(achievement, caller) then
 			section:Add(menuObj, achievement, menuBuilder, caller)
 		end
 	end

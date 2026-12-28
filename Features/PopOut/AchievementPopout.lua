@@ -80,6 +80,11 @@ function achievementPopout:Open(achievement)
 		return existing
 	end
 
+	-- The button/objectives templates rely on Blizzard_AchievementUI globals, which aren't guaranteed loaded yet
+	if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
+		C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+	end
+
 	local isFirstPopout = next(self.OpenPopouts) == nil
 
 	local popout = CreatePopout(achievement)
@@ -232,11 +237,6 @@ end
 function achievementPopout:Load()
 	if not self:HasSaved() then
 		return
-	end
-
-	-- The button/objectives templates rely on Blizzard_AchievementUI globals, which aren't guaranteed loaded yet
-	if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-		C_AddOns.LoadAddOn("Blizzard_AchievementUI")
 	end
 
 	for id in next, SavedPopouts() do
