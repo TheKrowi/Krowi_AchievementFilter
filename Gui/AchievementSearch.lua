@@ -104,16 +104,17 @@ local criteriaCache
 local function SearchCriteria(text, numAchievementIds, results, excludeExcluded, excludeTracking)
     local achievement
     if criteriaCache == nil then
-        criteriaCache = {}
+        local cache = {} -- kept only once it is whole: the game can stop a long script halfway in combat
         local numCriteria, criteriaString
         for i = 1, numAchievementIds do
             achievement = addon.Data.Achievements[addon.Data.AchievementIds[i]]
             numCriteria = addon.GetAchievementNumCriteria(achievement.Id)
             for j = 1, numCriteria do -- Build the cache the first time to limit API requests
                 criteriaString = addon.GetAchievementCriteriaInfo(achievement.Id, j) or "" -- Custom criteria can resolve to no text
-                tinsert(criteriaCache, {Achievement = achievement, CriteriaString = criteriaString})
+                tinsert(cache, {Achievement = achievement, CriteriaString = criteriaString})
             end
         end
+        criteriaCache = cache
     end
 
     local criteriaString
