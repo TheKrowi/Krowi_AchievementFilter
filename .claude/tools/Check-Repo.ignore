@@ -14,3 +14,5 @@ collections-journal Features/TransmogSets/MenuEntry.lua LoadAddOn
 # Line endings owned by external tools
 line-endings Localization/*.lua          # CurseForge exports these with LF
 line-endings Krowi_AchievementFilter.toc # written by the addon manager with LF
+# Its code is gone (docs/work/2026-12-28-modern-window); taking the declaration out of the saved files is a migration
+settings-keys Settings/Declarations.lua advanced.experimental.collectionsAchievementWindow

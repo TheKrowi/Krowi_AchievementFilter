@@ -46,10 +46,10 @@
                                  Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
       window-selection [Error]   SelectedCategory, SelectedAchievement and Extend are read from a window's own tab state, and
                                  no category has NotHidden or NotCollapsed any more
-                                 (Gui/Windows.lua), never from a tab button; not Gui/Collections/ and Tests/Selection.lua
+                                 (Gui/Windows.lua), never from a tab button; not Tests/Selection.lua
       window-parts     [Error]   in Gui/ and Api/API.lua no part of the achievement window is reached by its global name
                                  (the lists, the Summary, the objectives, the search box and what it makes, the filter
-                                 button): a frame asks its window, addon.Windows.Of(frame); not Gui/Collections/
+                                 button): a frame asks its window, addon.Windows.Of(frame)
       progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
                                  written in one file
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
@@ -808,12 +808,12 @@ Write-Timing 'window-refresh'
 # docs/work/2026-12-27-window-same-rules, steps 2 and 3: Gui/Windows.lua keeps it per window, what is folded open included
 # (tab:IsExpanded, tab:IsShown; NotHidden and NotCollapsed on a category are gone), and code reads it from a local tab
 # or state that a window gave it (Windows.Of(frame).Tab, window:GetTab(name)), a test through Tests/Selection.lua. That file
-# also reads builds from before it and is left out, as is Gui/Collections/, which never loads. Not seen: a button in a local
+# also reads builds from before it and is left out. Not seen: a button in a local
 # named tab that is not taken from SelectedTab, and tab["SelectedCategory"]; the review looks for those.
 $ownXmlFiles = @($allFiles | Where-Object { $_ -like '*.xml' -and $_ -notlike 'Libs/*' })
 $headlessFiles = @(Get-ChildItem -Path "$root\.claude\tools\headless\*" -File -Include *.lua | ForEach-Object { ConvertTo-RelativePath $_.FullName }) # not among the addon files above
 foreach ($rel in @($ownLuaFiles) + $ownXmlFiles + $headlessFiles) {
-    if ($rel -like 'Gui/Collections/*' -or $rel -eq 'Tests/Selection.lua') { continue }
+    if ($rel -eq 'Tests/Selection.lua') { continue }
     $bytes = if ($fileBytes.ContainsKey($rel)) { $fileBytes[$rel] } else { [IO.File]::ReadAllBytes((Join-Path $root $rel)) }
     $text = [Text.Encoding]::UTF8.GetString($bytes)
     if ($text -cnotmatch '\.(?:SelectedCategory|SelectedAchievement|Extend|CategoryScrollPercentage|NotHidden|NotCollapsed)\b|SelectedTab\b') { continue }
@@ -839,7 +839,7 @@ Write-Timing 'window-selection'
 # name); the bare name and _G["name"] are, also in a script of an XML file. Mixins and templates are other names.
 $windowPart = '(?:CategoriesFrame|AchievementsFrame|SummaryFrame|AchievementsObjectives|SearchBoxFrame|SearchOptionsMenuButton|SearchPreview|SearchResultsFrame|AchievementFrameFilterButton)'
 foreach ($rel in @($ownLuaFiles) + $ownXmlFiles) {
-    if ($rel -notlike 'Gui/*' -and $rel -ne 'Api/API.lua' -or $rel -like 'Gui/Collections/*') { continue }
+    if ($rel -notlike 'Gui/*' -and $rel -ne 'Api/API.lua') { continue }
     $bytes = if ($fileBytes.ContainsKey($rel)) { $fileBytes[$rel] } else { [IO.File]::ReadAllBytes((Join-Path $root $rel)) }
     $text = [Text.Encoding]::UTF8.GetString($bytes)
     if ($text -cnotmatch "KrowiAF_$windowPart") { continue }

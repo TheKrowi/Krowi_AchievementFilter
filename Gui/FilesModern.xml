@@ -11,7 +11,6 @@
     <Include file="FloatingAchievementTooltip\FloatingAchievementTooltip.xml"/>
     <Include file="AchievementTooltip\Files.xml"/>
     <Include file="WindowFrames\FilesModern.xml"/>
-    <!-- <Include file="Collections\Files.xml"/> -->
     <Include file="TextFrame\Files.xml"/>
     <Include file="MapVerifier\MapVerifier.xml"/>
 </Ui>
