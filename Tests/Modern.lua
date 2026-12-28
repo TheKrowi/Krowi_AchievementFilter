@@ -107,6 +107,7 @@ modern.Scenarios = {
     {Name = "search-same", Both = true, Headless = true, Recorded = "every search the same, today's as it was", Target = "every search the same, today's as it was"},
     {Name = "search-short", Recorded = "results, back where it was", Target = "results, back where it was"},
     {Name = "search-none", Recorded = "one line, none", Target = "one line, none"}, -- and the line goes again
+    {Name = "search-mark", Recorded = "marked, not marked, marked, not when drawn anew; the same", Target = "marked, not marked, marked, not when drawn anew; the same"},
     {Name = "search-click", Recorded = "selected on its tab, box empty", Target = "selected on its tab, box empty"},
     {Name = "search-hidden-achievement", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
     {Name = "search-no-category", Headless = true, Recorded = "nothing happens", Target = "nothing happens"}, -- an achievement the addon has in no category
@@ -1617,6 +1618,40 @@ steps["search-none"] = function()
     local line = #results == 0 and text:IsShown() and text:GetText() == addon.L["No achievements found"] and "one line" or "no line"
     Type("")
     return line .. ", " .. (text:IsShown() and text:GetText() or "none")
+end
+
+-- The list shows no category while it shows results, so none looks selected on the left
+steps["search-mark"] = function()
+    local function Try(categoriesFrame, isSelected)
+        local got = {}
+        local function Look(text)
+            if text then
+                Type(text)
+            end
+            local isMarked = false
+            categoriesFrame.ScrollBox:ForEachFrame(function(button)
+                isMarked = isMarked or button.Selected:IsShown() and isSelected(button.Category)
+            end)
+            tinsert(got, isMarked and "marked" or "not marked")
+        end
+        Look()
+        Look("#1")
+        Look("")
+        Type("#1")
+        if categoriesFrame.Draw then
+            categoriesFrame:Draw()
+        else
+            categoriesFrame:Update(nil, true)
+        end
+        Look()
+        Type("")
+        return ("%s, %s, %s, %s"):format(got[1], got[2], got[3], got[4] == "marked" and "marked when drawn anew" or "not when drawn anew")
+    end
+    OpenAchievements()
+    local own = Try(Window().CategoriesFrame, function(category) return category == Window().Tab.SelectedCategory end)
+    modernWindow.Open("Statistics")
+    local games = Try(Window().GameCategoriesFrame, function(category) return category.Id == modernWindow.GameTab.SelectedId end)
+    return ("%s; %s"):format(own, games == own and "the same" or games)
 end
 
 steps["search-click"] = function()
