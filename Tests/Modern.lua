@@ -84,6 +84,8 @@ modern.Scenarios = {
     {Name = "switch-from-other-tab", Both = true, Recorded = "where it last was", Target = "where it last was"},
     {Name = "switch-from-summary", Both = true, Recorded = "where it last was", Target = "where it last was"},
     {Name = "switch-hidden-achievement", Both = true, Headless = true, Recorded = "shown in the modern one", Target = "shown in the modern one"},
+    -- an earlier step of a series, where the filters collapse series but this category lists them all
+    {Name = "switch-series-step", Both = true, Headless = true, Recorded = "the same step", Target = "the same step"},
     -- the modern window with no category to show: today's on Expansions, where it last was there
     {Name = "switch-from-nothing", Both = true, Headless = true, Recorded = "Expansions, where it last was", Target = "Expansions, where it last was"}
 }
@@ -950,6 +952,19 @@ steps["switch-hidden-achievement"] = function(env)
     addon.Changes.Fire("Lists")
     env.World.RunTimers()
     return got and "shown in the modern one" or "not shown"
+end
+
+steps["switch-series-step"] = function(env)
+    local category, achievement = OpenBothApart(env)
+    local filters, highest = addon.Filters, addon.Filters.GetHighestAchievementWhenCollapseSeries
+    local other = ListedAchievements()[1]
+    filters.GetHighestAchievementWhenCollapseSeries = function() return other end
+    local ok, problem = pcall(function() env.GetHeaderButton():Click() end)
+    filters.GetHighestAchievementWhenCollapseSeries = highest
+    if not ok then
+        error(problem, 0)
+    end
+    return Shows(Window(), category, achievement) and "the same step" or "another one"
 end
 
 steps["switch-from-nothing"] = function(env)

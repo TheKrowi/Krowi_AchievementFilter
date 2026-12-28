@@ -52,3 +52,5 @@ None
 | 2, `/code-review`: the first place took the width today's window has at that moment, which is 50 less until one of the addon's tabs is open, so the two could overlap | step 2, `Frame.lua` | `first-place-narrow-today`, red before the fix |
 | 2, taint review: `not-movable` in the game would have rebuilt how today's window moves | step 2, `Tests/Modern.lua` | none: headless only now, and nothing in the shipped code was found |
 | 2, the same: a drag's end calls `SetUserPlaced`, which the game refuses on a frame that does not move | step 2, `Frame.lua` | `not-movable`; the model refuses it too |
+| 3 to 5, `/code-review`: switching chose the last earned step of a series in place of the one selected, which a category that lists every step, such as the Watch List, may not even have | step 5, `Switching.lua` | `switch-series-step`, red before the fix |
+| 3 to 5, the same: after switching back, Escape closes the window behind the one in front | not changed | none: decided in the brief, Escape takes the window opened last first, whichever was clicked last |

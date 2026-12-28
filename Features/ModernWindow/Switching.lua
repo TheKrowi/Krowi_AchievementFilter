@@ -10,8 +10,10 @@ local icon = "Interface\\Icons\\Achievement_Dungeon_Heroic_GloryoftheRaider"
 
 -- Shows in the window what the tab has selected; with no achievement selected there, none is here
 local function ShowSame(window, tab)
-    if tab.SelectedAchievement then
-        window:SelectAchievementIn(tab.SelectedAchievement, tab.SelectedCategory)
+    local achievement = tab.SelectedAchievement
+    if achievement then
+        achievement.AlwaysVisible = true -- this very one, also when the filters hide it or show a later one of its series
+        window:SelectAchievementWithCategory(achievement, tab.SelectedCategory)
     else
         window:SelectCategory(tab.SelectedCategory)
     end
