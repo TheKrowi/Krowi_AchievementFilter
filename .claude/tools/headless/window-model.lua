@@ -131,8 +131,8 @@ function model.Boot(root, client, options)
     rawset(env, "GetDifficultyInfo", function(id) return "Difficulty " .. id end)
 
     -- timers run when the step says so
-    local function NewTimer(_, func)
-        local timer = { Func = func, Cancel = function(self) self.Func = nil end }
+    local function NewTimer(delay, func)
+        local timer = { Delay = delay, Func = func, Cancel = function(self) self.Func = nil end }
         world.Timers[#world.Timers + 1] = timer
         return timer
     end

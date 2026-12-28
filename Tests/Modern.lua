@@ -130,12 +130,15 @@ modern.Scenarios = {
     {Name = "statistics-lists", Recorded = "every category as the game has it", Target = "every category as the game has it"},
     {Name = "statistics-blizzards", Both = true, GameOnly = true, Recorded = "as in Blizzard's tab", Target = "as in Blizzard's tab"},
     {Name = "statistics-values", Headless = true, Recorded = "nothing --, hidden ?, 12", Target = "nothing --, hidden ?, 12"},
-    {Name = "statistics-folds", Recorded = "opened, folded, still selected", Target = "opened, folded, still selected"},
+    {Name = "statistics-folds", Recorded = "opened, set in, folded, still selected", Target = "opened, set in, folded, still selected"},
     {Name = "statistics-comes-back", Recorded = "filters off, filters on, same category", Target = "filters off, filters on, same category"},
     -- the game's event a hundred times: asked again once, a second later, and only while the tab shows
-    {Name = "statistics-follow", Headless = true, Recorded = "nothing yet, once, new value, deaf on another tab, deaf when closed", Target = "nothing yet, once, new value, deaf on another tab, deaf when closed"},
-    {Name = "statistics-search", Recorded = "results, filters on, statistics again, goes to the hit", Target = "results, filters on, statistics again, goes to the hit"},
-    {Name = "statistics-first", Headless = true, Recorded = "opens on it, then Events", Target = "opens on it, then Events"}, -- before any tab of the addon's was open
+    {Name = "statistics-follow", Headless = true, Recorded = "nothing yet, once, new value, again, one wait after quick searches, right after a search, deaf on another tab, deaf when closed", Target = "nothing yet, once, new value, again, one wait after quick searches, right after a search, deaf on another tab, deaf when closed"},
+    {Name = "statistics-search", Recorded = "results, filters on, statistics again, a category ends it, goes to the hit", Target = "results, filters on, statistics again, a category ends it, goes to the hit"},
+    -- the addon's tab beneath, after a search on Statistics: its own list, and a selected achievement the filters hide is still there
+    {Name = "statistics-search-beneath", Headless = true, Recorded = "own list, still selected, new results", Target = "own list, still selected, new results"},
+    {Name = "statistics-scroll", Headless = true, Recorded = "kept, another from its top", Target = "kept, another from its top"},
+    {Name = "statistics-first", Headless = true, Recorded = "opens on it, first one folded open, then Events", Target = "opens on it, first one folded open, then Events"}, -- before any tab of the addon's was open
     {Name = "statistics-switch", Both = true, Recorded = "to today's, to the modern one", Target = "to today's, to the modern one"},
     -- [[ Guild ]] --
     -- every category with each of the tab's own filters, the counts at its row, and the name, points and date of every row in view
@@ -498,6 +501,7 @@ end
 
 steps["tabs-all-hidden"] = function()
     StartOver()
+    ButtonOf("Events"):Click() -- not the one it falls back on
     return WithTabOptions(function(Set)
         for _, name in ipairs(addon.TabsOrder) do
             Set("tabs.show", name, false)
@@ -507,7 +511,7 @@ steps["tabs-all-hidden"] = function()
         end
         Frame():Hide()
         modernWindow.Open()
-        return ("%s, %s"):format(#Buttons() == 0 and "no buttons" or "buttons", Window().Tab.Name == "Expansions" and "where it last was" or "another tab")
+        return ("%s, %s"):format(#Buttons() == 0 and "no buttons" or "buttons", modernWindow.GetOpenTabName() == "Events" and "where it last was" or "another tab")
     end)
 end
 
@@ -1637,7 +1641,7 @@ steps["search-hidden-achievement"] = function()
 end
 
 -- With both completion filters off the category lists nothing
-local function WithNothingShown(env, act)
+local function WithCompletion(env, isCompletedShown, isNotCompletedShown, act)
     local completion = addon.Tabs.Expansions.Filters.Completion
     local completed, notCompleted = completion.Completed, completion.NotCompleted
     local function Set(isCompleted, isNotCompleted)
@@ -1646,13 +1650,17 @@ local function WithNothingShown(env, act)
         addon.Changes.Fire("Filters")
         env.World.RunTimers() -- the redraw waits a moment
     end
-    Set(false, false)
+    Set(isCompletedShown, isNotCompletedShown)
     local ok, got = pcall(act)
     Set(completed, notCompleted)
     if not ok then
         error(got, 0)
     end
     return got
+end
+
+local function WithNothingShown(env, act)
+    return WithCompletion(env, false, false, act)
 end
 
 steps["search-keeps-hidden"] = function(env)
@@ -2028,7 +2036,11 @@ steps["statistics-folds"] = function()
         end
     end
     CategoryRow(categoriesFrame, parent.Id):Click()
-    local opened = CategoryRow(categoriesFrame, parent.Below[1].Id) and "opened" or "not opened"
+    local below = CategoryRow(categoriesFrame, parent.Below[1].Id)
+    local opened = below and "opened" or "not opened"
+    local x, hasArrow = below and select(4, below.Label:GetPoint(1)), below and below.Arrow:IsShown()
+    local above = CategoryRow(categoriesFrame, parent.Id)
+    opened = opened .. (above.Arrow:IsShown() and not hasArrow and x and x > select(4, above.Label:GetPoint(1)) and ", set in" or ", looks the same")
     CategoryRow(categoriesFrame, parent.Id):Click()
     local folded = CategoryRow(categoriesFrame, parent.Below[1].Id) and "still open" or "folded"
     local button = CategoryRow(categoriesFrame, parent.Id)
@@ -2068,11 +2080,34 @@ steps["statistics-follow"] = function(env)
     local value
     gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90200001 and frame.Value:GetText() end)
     tinsert(got, value == "7" and "new value" or "old value")
+    Fire()
+    local delay = env.World.Timers[#env.World.Timers].Delay
+    env.World.RunTimers()
+    tinsert(got, statistics.Asked > 0 and delay == 1 and "again" or "only the first time")
+    for _ = 1, 3 do
+        Fire()
+        Type("#1")
+        Type("")
+    end
+    Fire()
+    local waits = 0
+    for _, timer in ipairs(env.World.Timers) do
+        waits = waits + (timer.Delay == 1 and 1 or 0)
+    end
+    tinsert(got, waits == 1 and "one wait after quick searches" or waits .. " waits after quick searches")
+    env.World.RunTimers()
+    Type("#1")
+    statistics.Values[90200001] = "8"
+    Type("")
+    value = nil
+    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90200001 and frame.Value:GetText() end)
+    tinsert(got, value == "8" and "right after a search" or "old after a search")
     ButtonOf("Expansions"):Click()
     Fire()
     env.World.RunTimers()
     tinsert(got, statistics.Asked == 0 and not gameTab.List:IsEventRegistered("CRITERIA_UPDATE") and "deaf on another tab" or "listens on another tab")
     ButtonOf("Statistics"):Click()
+    env.Fire("CRITERIA_UPDATE") -- a wait that ends after it closed
     Frame():Hide()
     Fire()
     env.World.RunTimers()
@@ -2092,11 +2127,66 @@ steps["statistics-search"] = function()
     Type("")
     tinsert(got, gameTab.List:IsVisible() and not AchievementList():IsShown() and StatisticsContents(gameTab) == contents
         and not Frame().FilterButton:IsEnabled() and "statistics again" or "no statistics")
+    Type("#1")
+    local listed = Listed(Window().GameCategoriesFrame)
+    CategoryRow(Window().GameCategoriesFrame, listed[#listed].Id):Click()
+    tinsert(got, gameTab.List:IsVisible() and not AchievementList():IsShown() and "a category ends it" or "a category changes nothing")
     Type("#" .. achievement.Id)
     AchievementRow(achievement):Click()
     tinsert(got, modernWindow.GetOpenTabName() == tabName and Window().Tab.SelectedAchievement == achievement and AchievementList():IsVisible()
         and AchievementRow(achievement) and not gameTab.List:IsShown() and "goes to the hit" or "goes elsewhere")
     return table.concat(got, ", ")
+end
+
+steps["statistics-search-beneath"] = function(env)
+    local achievement, got = OpenAchievements()[1], {}
+    local before = ListedAchievements()
+    local function SearchOnStatistics()
+        OpenStatistics()
+        Type("#1")
+        Type("")
+        ButtonOf("Expansions"):Click()
+    end
+    SearchOnStatistics()
+    tinsert(got, IsSameList((ListedAchievements()), before) and "own list" or "another list")
+    for _, listed in ipairs(before) do -- an earned one, in a category that keeps others when those are hidden
+        achievement = select(4, GetAchievementInfo(listed.Id)) and listed or achievement
+    end
+    tinsert(got, WithCompletion(env, false, true, function()
+        if tContains((ListedAchievements()), achievement) then
+            return "not hidden"
+        end
+        Type("#" .. achievement.Id)
+        AchievementRow(achievement):Click()
+        SearchOnStatistics()
+        return Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "still selected" or "lost"
+    end))
+    OpenStatistics()
+    local excludeExcluded, results = addon.Settings.Get("searchBox.excludeExcluded"), Type("#1")
+    addon.Settings.Set("searchBox.excludeExcluded", true)
+    Frame():Hide()
+    results[1].IsExcluded = true
+    addon.Changes.Fire("Lists")
+    modernWindow.Open()
+    tinsert(got, AchievementList():IsVisible() and not tContains((ListedAchievements()), results[1]) and "new results" or "old results")
+    results[1].IsExcluded = nil
+    addon.Settings.Set("searchBox.excludeExcluded", excludeExcluded)
+    addon.Changes.Fire("Lists")
+    Type("")
+    return table.concat(got, ", ")
+end
+
+steps["statistics-scroll"] = function()
+    OpenAchievements()
+    local categoriesFrame, gameTab = OpenStatistics()
+    CategoryRow(categoriesFrame, 902):Click()
+    local scrollBox = gameTab.List.ScrollBox
+    scrollBox:ScrollToElementData(scrollBox:GetDataProvider().elements[3])
+    Frame():Hide()
+    modernWindow.Open()
+    local kept = scrollBox:GetScrollIndex() == 3 and "kept" or "lost"
+    CategoryRow(categoriesFrame, 901):Click()
+    return kept .. ", another " .. (scrollBox:GetScrollIndex() == 1 and "from its top" or "halfway")
 end
 
 steps["statistics-first"] = function()
@@ -2105,8 +2195,12 @@ steps["statistics-first"] = function()
         Set("tabs.order", "Statistics", 0)
         Frame():Hide()
         Window().Tab, modernWindow.GameTab = nil, nil
+        local gameTab = modernWindow.GameTabs.Statistics
+        gameTab.SelectedId, gameTab.ExpandedIds = -5, nil -- one the game no longer has
         modernWindow.Open()
         local first = modernWindow.GetOpenTabName() == "Statistics" and Window().GameCategoriesFrame:IsVisible() and "opens on it" or "opens elsewhere"
+        local top = Listed(Window().GameCategoriesFrame)
+        first = first .. (gameTab.SelectedId == top[1].Id and top[2].Level == 2 and ", first one folded open" or ", nothing folded open")
         if #Type("#1") == 0 then
             return first .. ", finds nothing"
         end
