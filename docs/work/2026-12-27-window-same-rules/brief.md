@@ -1,6 +1,6 @@
 # Brief: Today's window behind the same rules as any later window
 Asked by Krowi (maintainer). Source: step 7 of [docs/work/2026-12-25-facts-progress-results](https://github.com/TheKrowi/Krowi_AchievementFilter/blob/main/docs/work/2026-12-25-facts-progress-results/plan.md) ([PR 561](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/561)), "State belongs to its window".
-Status: signed (agent, 2026-12-27)
+Status: done
 
 All five steps are built now, in order. The modern window itself gets a brief of its own.
 
