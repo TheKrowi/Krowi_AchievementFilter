@@ -214,9 +214,17 @@ function model.New(env)
     }
     env.ScrollBoxConstants = { AlignCenter = 0.5, NoScrollInterpolation = true }
 
-    -- a menu that takes every entry and shows none
+    -- a menu that counts its entries and shows none
     local function Menu()
-        return setmetatable({}, { __index = function() return Menu end })
+        local count = 0
+        local menu
+        menu = setmetatable({}, { __index = function(_, method)
+            return function()
+                if method:match("^Create") then count = count + 1 end
+                return menu
+            end
+        end })
+        return menu, function() return count end
     end
 
     ui = New("Frame", "UIParent")
@@ -235,8 +243,16 @@ function model.New(env)
         elseif template == "WowScrollBoxList" then
             NewScrollBox(frame)
         elseif template == "WowStyle1FilterDropdownTemplate" then -- opened, it asks for its menu anew, as in the game
-            function frame:SetupMenu(generator) self._generator = generator end
-            function frame:OpenMenu() self._menu = Menu() self._generator(self, self._menu) end
+            local function Build(self)
+                local menu, entries = Menu()
+                self._generator(self, menu)
+                return entries() > 0 and menu or nil -- an empty one does not open (Menu.lua, OpenMenu)
+            end
+            function frame:SetupMenu(generator) -- built at once when the button shows (DropdownButton.lua)
+                self._generator = generator
+                if self._shown then self.BuiltEarly = Build(self) end
+            end
+            function frame:OpenMenu() self._menu = Build(self) end
             function frame:CloseMenu() self._menu = nil end
             function frame:IsMenuOpen() return self._menu ~= nil end
         end

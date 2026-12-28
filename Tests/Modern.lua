@@ -96,6 +96,7 @@ modern.Scenarios = {
     -- an earn with both open: both show it, and it counts no more than with today's alone
     {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"},
     -- [[ The filter button ]]
+    {Name = "filter-built-at-click", Headless = true, Recorded = "nothing before", Target = "nothing before"}, -- Blizzard's builds it at once for a button that shows
     {Name = "filter-opens", Recorded = "open, closed", Target = "open, closed"},
     {Name = "filter-menu-same", Both = true, Recorded = "every entry the same", Target = "every entry the same"},
     -- a pick in either window's menu, one of each kind of change: both windows redraw, and show the same
@@ -1361,6 +1362,11 @@ local function Pick(button, path)
     error("no entry " .. path, 0)
 end
 
+steps["filter-built-at-click"] = function()
+    modernWindow.Open()
+    return Frame().FilterButton.BuiltEarly and "built with the window" or "nothing before"
+end
+
 steps["filter-opens"] = function()
     modernWindow.Open()
     local button = Frame().FilterButton
@@ -1403,7 +1409,7 @@ steps["filter-pick-reaches-both"] = function(env)
         return table.concat(state, " ")
     end
     local tab, sortBy = "/" .. addon.Tabs.Expansions.Text, "/" .. addon.L["Sort By"]
-    local buttons = {Frame().FilterButton, env.GetTodaysFilterButton()}
+    local buttons = {(assert(Frame().FilterButton, "no filter button")), (assert(env.GetTodaysFilterButton(), "no filter button in today's window"))}
     local problem
     -- there with the one button and back with the other, both ways round
     local function Try(path, back)
