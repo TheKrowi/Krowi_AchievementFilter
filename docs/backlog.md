@@ -125,10 +125,6 @@ Two weaknesses of the Data Manager's character import, older than this work (its
   - Fix: the layout options of 2026-12-06 ask `IsCacheBuilt` for this reason. Moving these three to it, as "shows once loaded", would close it.
 - *Done:* "Other special categories read before the data load made them" (scope B, 2026-11-13). Its three actions were fixed by [3fda6215](https://github.com/TheKrowi/Krowi_AchievementFilter/commit/3fda6215f3ca632d82697f587b5298888db721fe) ([#450](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/450)). What was left (the layout options, a profile switch, the Open Current Zone key, Current Zone on the load state) was fixed by [docs/work/2026-12-06-early-categories](https://github.com/TheKrowi/Krowi_AchievementFilter/tree/main/docs/work/2026-12-06-early-categories).
 
-## From the dead Collections binding (2026-11-13, docs/work/2026-11-13-dead-collections-binding)
-
-- **The Collections Achievements tab is a parked experiment** (Krowi, 2026-11-13: an achievement window written from scratch with full control, backlog). `Gui/Collections/` (an Achievements tab in Blizzard's Collections window, from `9de10d44`, 2025-05-03) never loads: its include in `Gui/FilesModern.xml:12` is commented out. Its key binding and its Experimental setting were taken out in this work item and are in `9de10d44` if wanted back; the setting's default (`Experimental.CollectionsAchievementWindow`) and its three locale strings stay, and players who switched it on still have `true` saved. Taking it up again starts with its own work item.
-
 ## Moved from session memory (2026-11-09)
 
 - **Agent-made translations** of "Aqir Invasions" and "The Promise of Tomorrow" (12.1.5): swap for Blizzard's own names (Krowi deferred, 2026-10-14).
