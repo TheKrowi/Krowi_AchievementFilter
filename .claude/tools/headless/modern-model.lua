@@ -135,6 +135,7 @@ function model.New(env)
     function Frame:SetTitle(text) self._title = text end
     function Frame:SetPortraitToAsset(asset) self._portrait = asset end
     function Frame:SetTexture(texture) self._texture = texture end
+    function Frame:GetTexture() return self._texture end
     function Frame:SetAtlas(atlas) self._atlas = atlas end
     function Frame:SetDesaturated(desaturated) self._desaturated = desaturated end
     function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
@@ -328,9 +329,10 @@ end
 
 -- The game's guild: three categories, one more below the first, the earned ones first in each. Member: whether the player is in one;
 -- Names: who earned an achievement, once the server answered, or something else than a list as their number; Criteria: whether the
--- first one is done and by whom; AskedFor: the ids it was asked for; Earn(categoryId): one more
+-- first one is done and by whom; the fourth, eighth ... in a category have criteria without a name; Unlisted: what a category counts
+-- of a series beside the step it lists, all and earned; AskedFor: the ids it was asked for; Earn(categoryId): one more
 function model.Guild(env)
-    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, AskedFor = {}, IsEnabled = true, Tooltip = {} }
+    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, Unlisted = { [951] = { 5, 2 } }, AskedFor = {}, IsEnabled = true, Tooltip = {} }
     local categories = { [951] = { -1, 40, 25 }, [952] = { -1, 3, 0 }, [953] = { 951, 2, 1 }, [15093] = { -1, 0, 0 } } -- parent, all, earned
     local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
     local GetAchievementNumCriteria, GetAchievementCriteriaInfo = env.GetAchievementNumCriteria, env.GetAchievementCriteriaInfo
@@ -338,6 +340,7 @@ function model.Guild(env)
     rawset(env, "ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS", 0x8000)
     rawset(env, "ACHIEVEMENT_FLAGS_SHOW_CRITERIA_MEMBERS", 0x10000)
     rawset(env, "FormatShortDate", function(day, month, year) return day .. "/" .. month .. "/" .. year end)
+    rawset(env, "GetAchievementLink", function(id) return "link " .. id end)
     rawset(env, "IsInGuild", function() return guild.Member end)
     rawset(env, "GetGuildCategoryList", function() return { 951, 953, 952, 15093 } end)
     env.C_AchievementInfo.AreGuildAchievementsEnabled = function() return guild.IsEnabled end
@@ -346,10 +349,10 @@ function model.Guild(env)
         if categories[id] then return "Guild " .. id, categories[id][1], 0 end
         return GetCategoryInfo(id)
     end)
-    rawset(env, "GetCategoryNumAchievements", function(id, ...)
-        local category = categories[id]
-        if category then return category[2], category[3], category[2] - category[3] end
-        return GetCategoryNumAchievements(id, ...)
+    rawset(env, "GetCategoryNumAchievements", function(id, isAll, ...)
+        local category, unlisted = categories[id], isAll and guild.Unlisted[id] or { 0, 0 }
+        if category then return category[2] + unlisted[1], category[3] + unlisted[2], category[2] - category[3] end
+        return GetCategoryNumAchievements(id, isAll, ...)
     end)
     rawset(env, "GetAchievementInfo", function(id, index)
         if categories[id] and index then id = id * 100000 + index end
@@ -357,7 +360,7 @@ function model.Guild(env)
         local number = id % 100000
         local isEarned = number <= categories[(id - number) / 100000][3]
         return id, "Guild achievement " .. id, 10, isEarned, isEarned and 1 or nil, isEarned and 2 or nil, isEarned and 24 or nil, "Description " .. id,
-            number % 2 == 1 and 0x8000 or 0x10000, 134400, "", true, false, nil
+            number % 2 == 1 and 0x8000 or number % 4 == 2 and 0x10000 or 0, 134400, "", true, false, nil
     end)
     rawset(env, "GetAchievementNumCriteria", function(id)
         if IsGuilds(id) then return id % 2 == 1 and 0 or 2 end

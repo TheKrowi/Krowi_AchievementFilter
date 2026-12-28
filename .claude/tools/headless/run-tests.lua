@@ -2511,11 +2511,12 @@ suites.modern = function(c)
         local frames, statistics, guild = model.New(env), model.Statistics(env), model.Guild(env)
         if not both then rawset(env, "AchievementFrame", nil) end
         local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
+        local blizzardsTabs = { Guild = 2, Statistics = 3 }
         if both then -- going to one of Blizzard's tabs, which the model has no frames for
             local toggle = env.KrowiAF_ToggleAchievementFrame
             rawset(env, "KrowiAF_ToggleAchievementFrame", function(tabAddonName, name, ...)
                 if tabAddonName ~= "Blizzard_AchievementUI" then return toggle(tabAddonName, name, ...) end
-                env.AchievementFrame.selectedTab = name == "Statistics" and 3 or 1
+                env.AchievementFrame.selectedTab = blizzardsTabs[name] or 1
             end)
         end
         addon.Tests = { Suites = {}, Ready = {}, Async = {} }
@@ -2553,13 +2554,16 @@ suites.modern = function(c)
             OpenToday = function(tabName) today.Tab(tabName or "Expansions") end,
             Statistics = statistics,
             Guild = guild,
-            -- the third is Statistics; without a name the one the modern window does not have
+            -- without a name the one the modern window does not have
             OpenBlizzardsTab = function(name)
                 world.Selection.SetOpen(nil)
-                addon.Gui.Tabs.Blizzard_AchievementUI = { Statistics = { GetID = function() return 3 end } }
-                env.AchievementFrame.selectedTab = name and 3 or 1
+                addon.Gui.Tabs.Blizzard_AchievementUI = {}
+                for tabName, id in pairs(blizzardsTabs) do
+                    addon.Gui.Tabs.Blizzard_AchievementUI[tabName] = { GetID = function() return id end }
+                end
+                env.AchievementFrame.selectedTab = blizzardsTabs[name] or 1
             end,
-            GetBlizzardsTab = function() return env.AchievementFrame.selectedTab == 3 and "Statistics" or nil end,
+            GetBlizzardsTab = function() return ({ [2] = "Guild", [3] = "Statistics" })[env.AchievementFrame.selectedTab] end,
             Pause = function() end, NextFrame = function() end,
             PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
             HasLoadedBlizzards = function() return #loads > 0 end,

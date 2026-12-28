@@ -79,21 +79,24 @@ end
 -- [[ A row ]] --
 
 function row:OnEnter()
+    guild.List.TooltipRow = self
     if ShowTooltip(self) then
-        guild.List.AskedRow = self
         guild.List:RegisterEvent("RECEIVED_ACHIEVEMENT_MEMBER_LIST")
         GetGuildAchievementMembers(self.Id)
     end
 end
 
-local function StopWaiting(self)
-    self.AskedRow = nil
-    self:UnregisterEvent("RECEIVED_ACHIEVEMENT_MEMBER_LIST")
+-- Also when the list is drawn anew or hides under the mouse: the row may be another achievement's then
+local function CloseTooltip(self)
+    if self.TooltipRow then
+        self.TooltipRow = nil
+        self:UnregisterEvent("RECEIVED_ACHIEVEMENT_MEMBER_LIST")
+        Krowi_Tooltip:Hide()
+    end
 end
 
 function row:OnLeave()
-    Krowi_Tooltip:Hide()
-    StopWaiting(guild.List)
+    CloseTooltip(guild.List)
 end
 
 function row:OnClick()
@@ -141,6 +144,7 @@ local function GetEmptyText(category)
 end
 
 function list:ShowCategory(category)
+    CloseTooltip(self)
     local provider, first, last = CreateDataProvider(), 1, 0
     if category then
         first, last = GetRange(category.Id)
@@ -156,10 +160,9 @@ end
 
 -- The names a tooltip waited for. Not asked again when there are none: the answer would come back here
 local function OnEvent(self, _, id)
-    local asked = self.AskedRow
-    if asked and asked.Id == id then
-        StopWaiting(self)
-        ShowTooltip(asked)
+    if self.TooltipRow.Id == id then
+        self:UnregisterEvent("RECEIVED_ACHIEVEMENT_MEMBER_LIST")
+        ShowTooltip(self.TooltipRow)
     end
 end
 
@@ -178,7 +181,7 @@ function guild.MakeList(inset)
     view:SetPanExtent(rowHeight)
     modernWindow.AddScrollList(made, view)
     made:SetScript("OnEvent", OnEvent)
-    made:SetScript("OnHide", StopWaiting)
+    made:SetScript("OnHide", CloseTooltip)
     return made
 end
 
@@ -192,13 +195,14 @@ function guild.GetCategoryIds()
     return IsInGuild() and GetGuildCategoryList() or {}
 end
 
--- Earned and all, with those of the categories below it
+-- Earned and all, with those of the categories below it and every step of a series, as Blizzard counts them: its list shows
+-- one step, so a category can count more than it lists
 function guild.GetCount(category)
     if category.Id == featsOfStrengthId then
         return ""
     end
     local function Count(counted)
-        local count, numEarned = GetCategoryNumAchievements(counted.Id)
+        local count, numEarned = GetCategoryNumAchievements(counted.Id, true)
         for _, child in ipairs(counted.Children) do
             local childCount, childEarned = Count(child)
             count, numEarned = count + childCount, numEarned + childEarned
