@@ -40,6 +40,7 @@ local function GoToModern()
 end
 
 local function GoToTodays()
+    modernWindow.EndSearch()
     local tab = modernWindow.Window.Tab
     if tab.SelectedCategory then
         ShowSame(addon.Windows.Today, tab)

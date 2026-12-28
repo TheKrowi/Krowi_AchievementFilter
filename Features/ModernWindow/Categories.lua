@@ -69,6 +69,12 @@ end
 
 -- [[ The list ]] --
 
+-- A click on one, the selected one too, ends a search
+function list:SelectCategory(category)
+    modernWindow.EndSearch()
+    KrowiAF_CategoriesFrameMixin.SelectCategory(self, category)
+end
+
 -- Another category was selected: its achievements in the list beside it, none selected
 function list:ShowSubFrame()
     self.Window.AchievementsFrame:ClearFullSelection()

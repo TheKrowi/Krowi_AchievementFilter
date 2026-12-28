@@ -77,7 +77,12 @@ function row:OnClick(button)
     if button == "RightButton" then
         addon.Slots.AchievementMenu.Open(self, self.Achievement)
     elseif not addon.Gui.AchievementButton.ProcessModifiers(self) then
-        self.Window.AchievementsFrame:ToggleSelected(self.Achievement)
+        local shownList = self.Window.AchievementsFrame
+        if shownList.Query then -- a result: to where it stands, which ends the search
+            self.Window:SelectAchievement(self.Achievement)
+        else
+            shownList:ToggleSelected(self.Achievement)
+        end
     end
 end
 
@@ -202,22 +207,70 @@ local function Redraw(self)
     addon.Changes.SetSeen(self)
 end
 
+-- [[ The results of a search ]] --
+
+-- Shown in place of the category's achievements while Query, the text searched for, is set
+
+local function FindResults(self)
+    self.Results = addon.LoadState.AreCategoriesLoaded() and addon.Gui.AchievementSearch.GetResults(self.Query) or {}
+end
+
+local function DrawResults(self, retainScrollPosition)
+    local provider = CreateDataProvider()
+    for _, achievement in ipairs(self.Results) do
+        provider:Insert(GetElement(self, achievement))
+    end
+    self.ScrollBox:SetDataProvider(provider, retainScrollPosition)
+    ShowText(self, not addon.LoadState.AreCategoriesLoaded() and GetNoCategoryText(self.Window.Tab) or #self.Results == 0 and addon.L["No achievements found"] or nil)
+    addon.Changes.SetSeen(self)
+end
+
+-- query: nil when there is none any more, and the list is back as it was
+function list:ShowResults(query)
+    if query then
+        if not self.Query then
+            self.ScrolledTo = self.ScrollBox:GetScrollPercentage()
+        end
+        self.Query = query
+        FindResults(self)
+        DrawResults(self)
+    elseif self.Query then
+        self.Query, self.Results = nil, nil
+        local isSameCategory = self.ShownCategory == self.Window.Tab.SelectedCategory
+        Redraw(self)
+        if isSameCategory then
+            self.ScrollBox:SetScrollPercentage(self.ScrolledTo, ScrollBoxConstants.NoScrollInterpolation)
+        end
+    end
+end
+
 -- Redrawn only when it does not show the selected category yet, or that one's achievements come and go by themselves
 function list:Update()
     local category = self.Window.Tab.SelectedCategory
+    if self.Query then
+        return
+    end
     if not category or category ~= self.ShownCategory or category.HasFlexibleData then
         Redraw(self)
     end
 end
 
 function list:OnChanged()
-    Redraw(self)
+    if not self.Query then
+        Redraw(self)
+        return
+    end
+    -- what a search finds hangs on these: the option Only Search Filtered, an achievement excluded, the data
+    if addon.Changes.HasMissed(self, "Filters") or addon.Changes.HasMissed(self, "Lists") or addon.Changes.HasMissed(self, "Loaded") then
+        FindResults(self)
+    end
+    DrawResults(self, true)
 end
 
 -- After the category list, whose counts merge the small categories
 function list:OnOpen()
     if addon.Changes.HasMissed(self) then
-        Redraw(self)
+        self:OnChanged()
     else
         self:Update()
     end
