@@ -34,9 +34,14 @@ Results:
 - 2026-12-28, steps 1 to 5 together, Retail 12.1.7, `/kaftest matrix`, every suite with everything on, everything off and the modern window alone: 1459 passed, 2 failed, both `guild-members-game`, a fault in the test. No Lua error from the addon. Decided: every matrix suite, on both clients, because the shared load, the tabs' data and the menu and search moved.
 - 2026-12-28, Retail: **the game needs up to 2 ms to find one statistic or achievement by its place in a category**, so the largest category of statistics (249 of its own, 2059 in all) stood the game still for 3128 ms, as Blizzard's own tab does. With the lists filling over the frames the slowest click is 10 ms.
 - 2026-12-28, Retail: **the game asks its server once a login for the members who earned a guild achievement**, and has names for about one in five. A question asked before gets no answer, also after a `/reload`, so `guild-members-game` needs a fresh login.
+- 2026-12-28, the final code of steps 1 to 5: Retail, the modern window's suite after a fresh login 50 passed, 0 failed; Mists 5.5.4, every suite with everything on and everything off, 0 failed; no Lua error from the addon in either.
+- 2026-12-28, the combat test for the new parts, Retail, on the look branch's build, after a `/reload`, with a dummy: **everything worked in combat, nothing blocked, no error**, Blizzard's achievement window never loaded. The window's first opening 76 ms. The first opening of a tab: Guild 9, Statistics 9, Expansions 69, Events 12, Player vs. Player 10, Specials 34 ms; the second 2 to 8. A search letter by letter for two words and one through the criteria gave their results. The filter menu opens in 51 ms and prints the game's "Interface action failed because of an AddOn", as every addon's menu does in combat (the first version's plan). Not run in combat: a search with Only Search Filtered on.
+- 2026-12-28, the search's time on Retail: finding 66 ms (146 the first time), in the code both windows share; drawing the results adds 3 to 12 ms.
+- 2026-12-28, *Done when* 8 with the switch off, Retail: memory after a `/reload` 49.69 MB (twice) against 49.41 MB on `main` (twice), **0.28 MB more, the size of the code**, of which the scenarios are the largest part (`Tests/Modern.lua` 50 to 137 KB of text). Frames over 5 ms in a load: 53 against 51 and 53; none over 50 ms.
+- 2026-12-28, a lesson for the kit: a script that runs `Start-Game.ps1` must not be stopped between the start and the moment the kit has recorded it. The client then counts as the player's own and `-Quit` refuses, rightly. Check the length of every typed command (255 characters) before the script starts.
 
 ## Follow-ups
-None
+- Step 6 explains why the check sum of another player's statistics differs at each reading.
 
 ## Review findings
 | Finding | Fixed in | Lesson |
