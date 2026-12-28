@@ -350,7 +350,7 @@ end
 -- first one is done and by whom; the fourth, eighth ... in a category have criteria without a name; Unlisted: what a category counts
 -- of a series beside the step it lists, all and earned; AskedFor: the ids it was asked for; Earn(categoryId): one more
 function model.Guild(env)
-    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, Unlisted = { [951] = { 5, 2 } }, AskedFor = {}, IsEnabled = true, Tooltip = {} }
+    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, Unlisted = { [951] = { 5, 2 } }, AskedFor = {}, IsEnabled = true, Tooltip = {}, IsKeyDown = false, Links = {} }
     local categories = { [951] = { -1, 40, 25 }, [952] = { -1, 3, 0 }, [953] = { 951, 2, 1 }, [15093] = { -1, 0, 0 } } -- parent, all, earned
     local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
     local GetAchievementNumCriteria, GetAchievementCriteriaInfo = env.GetAchievementNumCriteria, env.GetAchievementCriteriaInfo
@@ -396,6 +396,8 @@ function model.Guild(env)
     end)
     rawset(env, "GetGuildAchievementMemberInfo", function(id, index) return guild.Names[id][index] end)
     rawset(env, "GetGuildAchievementMembers", function(id) table.insert(guild.AskedFor, id) end)
+    rawset(env, "IsModifierKeyDown", function() return guild.IsKeyDown end)
+    env.ChatFrameUtil.InsertLink = function(link) table.insert(guild.Links, link) end
     function guild.Earn(id) categories[id][3] = categories[id][3] + 1 return id * 100000 + categories[id][3] end
     function guild.UndoEarn(id) categories[id][3] = categories[id][3] - 1 end
 

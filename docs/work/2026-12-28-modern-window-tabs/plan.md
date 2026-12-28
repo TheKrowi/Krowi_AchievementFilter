@@ -39,6 +39,7 @@ Results:
 - 2026-12-28, the search's time on Retail: finding 66 ms (146 the first time), in the code both windows share; drawing the results adds 3 to 12 ms.
 - 2026-12-28, *Done when* 8 with the switch off, Retail: memory after a `/reload` 49.69 MB (twice) against 49.41 MB on `main` (twice), **0.28 MB more, the size of the code**, of which the scenarios are the largest part (`Tests/Modern.lua` 50 to 137 KB of text). Frames over 5 ms in a load: 53 against 51 and 53; none over 50 ms.
 - 2026-12-28, a lesson for the kit: a script that runs `Start-Game.ps1` must not be stopped between the start and the moment the kit has recorded it. The client then counts as the player's own and `-Quit` refuses, rightly. Check the length of every typed command (255 characters) before the script starts.
+- 2026-12-28, the last look before the merge: the whole-tree lint found four errors that `-ChangedOnly` no longer saw once they were committed: `guild-link` put its stand-ins on the game's own functions. They are in the headless model now; no addon code changed. Lesson: a branch is linted as a whole tree before its merge.
 
 ## Follow-ups
 - Step 6 explains why the check sum of another player's statistics differs at each reading.

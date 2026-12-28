@@ -2610,20 +2610,16 @@ steps["statistics-hidden-places"] = function(env)
     return hidden .. ", " .. shown
 end
 
-steps["guild-link"] = function()
-    local gameTab, links = OpenGuildAt(951), {}
-    local IsDown, IsCustomDown, Insert = IsModifierKeyDown, addon.IsCustomModifierKeyDown, ChatFrameUtil.InsertLink
-    local isDown = false
-    IsModifierKeyDown = function() return isDown end
+steps["guild-link"] = function(env)
+    local row, links = GuildRow(OpenGuildAt(951), 95100002), env.Guild.Links
+    local IsCustomDown = addon.IsCustomModifierKeyDown
     addon.IsCustomModifierKeyDown = IsModifierKeyDown
-    ChatFrameUtil.InsertLink = function(link) tinsert(links, link) end
-    local row = GuildRow(gameTab, 95100002)
     local ok, problem = pcall(function()
         row:Click()
-        isDown = true
+        env.Guild.IsKeyDown = true
         row:Click()
     end)
-    IsModifierKeyDown, addon.IsCustomModifierKeyDown, ChatFrameUtil.InsertLink = IsDown, IsCustomDown, Insert
+    env.Guild.IsKeyDown, addon.IsCustomModifierKeyDown = false, IsCustomDown
     if not ok then
         error(problem, 0)
     end
