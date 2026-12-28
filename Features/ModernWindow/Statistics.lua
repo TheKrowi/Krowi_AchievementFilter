@@ -64,25 +64,28 @@ local function DrawRow(button, element)
     button:Update()
 end
 
-local function AddStatistics(provider, categoryId)
-    for index = 1, (GetCategoryNumAchievements(categoryId)) do
+local ids = {} -- those of a category by their place in it, which stay the same for the session
+
+local function GetPart(categoryId)
+    ids[categoryId] = ids[categoryId] or {}
+    return {First = 1, Last = (GetCategoryNumAchievements(categoryId)), Ids = ids[categoryId], Read = function(index)
         local _, isSkipped, id = GetStatistic(categoryId, index)
-        if canaccessvalue(id) and canaccessvalue(isSkipped) and not isSkipped then
-            provider:Insert({Id = id})
+        if canaccessvalue(id) and canaccessvalue(isSkipped) then
+            return not isSkipped and id
         end
-    end
+    end}
 end
 
 function list:ShowCategory(category)
-    local provider = CreateDataProvider()
+    local parts = {}
     if category then
-        AddStatistics(provider, category.Id)
+        tinsert(parts, GetPart(category.Id))
         for _, child in ipairs(category.Children) do
-            provider:Insert({Name = child.Name})
-            AddStatistics(provider, child.Id)
+            tinsert(parts, {Name = child.Name})
+            tinsert(parts, GetPart(child.Id))
         end
     end
-    self.ScrollBox:SetDataProvider(provider, category ~= nil and category.Id == self.ShownId)
+    modernWindow.FillList(self, parts, category ~= nil and category.Id == self.ShownId)
     self.ShownId = category and category.Id
 end
 

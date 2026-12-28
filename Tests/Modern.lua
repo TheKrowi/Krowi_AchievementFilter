@@ -149,6 +149,10 @@ modern.Scenarios = {
     {Name = "guild-members", Headless = true, Recorded = "asked once, names, not asked again, let go", Target = "asked once, names, not asked again, let go"},
     {Name = "guild-empty", Headless = true, Recorded = "no achievements, Feats of Strength, none beside a list", Target = "no achievements, Feats of Strength, none beside a list"},
     {Name = "guild-tooltip", Headless = true, Recorded = "name and description, criteria without names, not asked while not earned, closes with a redraw", Target = "name and description, criteria without names, not asked while not earned, closes with a redraw"},
+    -- a long list fills over the frames
+    {Name = "guild-fills", Headless = true, Recorded = "bit by bit, place kept, whole, at once when known, changes once whole, another category", Target = "bit by bit, place kept, whole, at once when known, changes once whole, another category"},
+    {Name = "statistics-known", Headless = true, Recorded = "not looked for again", Target = "not looked for again"},
+    {Name = "statistics-hidden-places", Headless = true, Recorded = "left out, listed", Target = "left out, listed"},
     {Name = "guild-link", Headless = true, Recorded = "only with the key", Target = "only with the key"},
     {Name = "guild-criteria", Headless = true, Recorded = "Part 1|Someone, Part 2", Target = "Part 1|Someone, Part 2"},
     -- where the game hides them: a name, whether one is done, how many earned it
@@ -1926,6 +1930,17 @@ local function Contents(scrollBox, getHeader)
     return table.concat(contents, " ")
 end
 
+-- What the game lists comes in over the frames (FillList.lua)
+local function WaitForList(env, gameTab)
+    for _ = 1, 3000 do
+        if not gameTab.List:GetScript("OnUpdate") then
+            return
+        end
+        env.Pause()
+    end
+    error("the list never gets whole")
+end
+
 local function StatisticsContents(gameTab)
     return Contents(gameTab.List.ScrollBox, function(element) return element.Name end)
 end
@@ -1948,7 +1963,7 @@ end
 steps["statistics-lists"] = function(env)
     local categoriesFrame, gameTab = OpenStatistics()
     local categories, byId = ReadStatisticsCategories()
-    local count, rows, slowest = 0, 0, 0
+    local count, rows, slowest, known = 0, 0, 0, {}
     for _, category in ipairs(categories) do
         env.Pause()
         if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
@@ -1960,15 +1975,21 @@ steps["statistics-lists"] = function(env)
             button:Click()
             slowest = max(slowest, debugprofilestop() - start)
         end
+        WaitForList(env, gameTab)
         local expected = {}
         local function Add(id)
-            for index = 1, (GetCategoryNumAchievements(id)) do
-                local _, isSkipped, statistic = GetStatistic(id, index)
-                if not isSkipped then
-                    tinsert(expected, tostring(statistic))
-                    count = count + 1
+            if not known[id] then
+                env.Pause() -- finding them by their place takes the game up to half a second
+                known[id] = {}
+                for index = 1, (GetCategoryNumAchievements(id)) do
+                    local _, isSkipped, statistic = GetStatistic(id, index)
+                    if not isSkipped then
+                        tinsert(known[id], tostring(statistic))
+                    end
                 end
             end
+            tAppendAll(expected, known[id])
+            count = count + #known[id]
         end
         Add(category.Id)
         for _, below in ipairs(category.Below) do
@@ -1991,6 +2012,9 @@ steps["statistics-lists"] = function(env)
         end
     end
     tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view, slowest click %.1f ms"):format(#categories, count, rows, slowest))
+    if slowest > 50 then
+        return ("a click of %.0f ms"):format(slowest)
+    end
     return count > 0 and "every category as the game has it" or "no statistics"
 end
 
@@ -2006,6 +2030,7 @@ steps["statistics-blizzards"] = function(env)
         if gameTab.SelectedId ~= category.Id then
             CategoryRow(categoriesFrame, category.Id):Click()
         end
+        WaitForList(env, gameTab)
         AchievementFrame_UpdateAndSelectCategory(category.Id)
         local own = GetCategoryInfo(category.Id) -- Blizzard's starts with the name of the category itself
         local blizzards = Contents(AchievementFrameStats.ScrollBox, function(element) return element.header and GetCategoryInfo(element.id) end)
@@ -2128,10 +2153,11 @@ steps["statistics-follow"] = function(env)
     return table.concat(got, ", ")
 end
 
-steps["statistics-search"] = function()
+steps["statistics-search"] = function(env)
     OpenAchievements()
     local achievement, tabName = FindElsewhere()
     local _, gameTab = OpenStatistics()
+    WaitForList(env, gameTab)
     local contents, got = StatisticsContents(gameTab), {}
     local results = Type("#1")
     tinsert(got, #results > 0 and AchievementList():IsVisible() and not gameTab.List:IsShown() and "results" or "no results")
@@ -2193,7 +2219,7 @@ steps["statistics-scroll"] = function()
     local categoriesFrame, gameTab = OpenStatistics()
     CategoryRow(categoriesFrame, 902):Click()
     local scrollBox = gameTab.List.ScrollBox
-    scrollBox:ScrollToElementData(scrollBox:GetDataProvider().elements[3])
+    scrollBox:ScrollToElementData(scrollBox:GetDataProvider():GetCollection()[3])
     Frame():Hide()
     modernWindow.Open()
     local kept = scrollBox:GetScrollIndex() == 3 and "kept" or "lost"
@@ -2299,12 +2325,14 @@ steps["guild-lists"] = function(env)
         end
         for filter, expected in next, {All = all, Earned = earned, Missing = missing} do
             gameTab.SetFilter(filter)
+            WaitForList(env, gameTab)
             if GuildContents(gameTab) ~= table.concat(expected, " ") then
                 gameTab.SetFilter("All")
                 return "another list with " .. filter
             end
         end
         gameTab.SetFilter("All")
+        WaitForList(env, gameTab)
         rows = rows + #all
         local count, numEarned = 0, 0
         for other in next, parents do
@@ -2339,6 +2367,7 @@ steps["guild-blizzards"] = function(env)
         AchievementFrame_UpdateAndSelectCategory(id)
         for filter, GetBlizzardsRange in next, ranges do
             gameTab.SetFilter(filter)
+            WaitForList(env, gameTab)
             local count, _, offset = GetBlizzardsRange(id)
             local expected = {}
             for index = offset + 1, offset + count do
@@ -2401,7 +2430,7 @@ steps["guild-filter-button"] = function()
     local first, last = GetGuildIds(951, true), GetGuildIds(951, false)
     tinsert(got, radios[1].IsSelected(radios[1].Data) and not radios[2].IsSelected(radios[2].Data) and "All" or "another one")
     local before = GuildContents(gameTab)
-    gameTab.List.ScrollBox:ScrollToElementData(gameTab.List.ScrollBox:GetDataProvider().elements[10])
+    gameTab.List.ScrollBox:ScrollToElementData(gameTab.List.ScrollBox:GetDataProvider():GetCollection()[10])
     radios[2].Select(radios[2].Data)
     tinsert(got, gameTab.List.ScrollBox:GetScrollIndex() == 1 and "from the top" or "halfway")
     local earned = GuildContents(gameTab)
@@ -2421,7 +2450,7 @@ steps["guild-filter-button"] = function()
 end
 
 local function GuildRow(gameTab, id)
-    for _, element in ipairs(gameTab.List.ScrollBox:GetDataProvider().elements) do
+    for _, element in ipairs(gameTab.List.ScrollBox:GetDataProvider():GetCollection()) do
         if element.Id == id then
             gameTab.List.ScrollBox:ScrollToElementData(element)
             return gameTab.List.ScrollBox:FindFrame(element)
@@ -2501,6 +2530,74 @@ steps["guild-tooltip"] = function(env)
     return table.concat(got, ", ")
 end
 
+steps["guild-fills"] = function(env)
+    local gameTab, guild, got = OpenGuildAt(951), env.Guild, {}
+    local whole = GuildContents(gameTab)
+    guild.Earn(951) -- what was read before no longer counts
+    env.WithSlowGame(function()
+        gameTab.SetFilter("All")
+        local before = GuildContents(gameTab)
+        env.Pause()
+        local after = GuildContents(gameTab)
+        tinsert(got, #before > 0 and #before < #after and #after < #whole and whole:sub(1, #after) == after and "bit by bit" or "in one go")
+        for _ = 1, 20 do -- until there are more than are in view
+            if #gameTab.List.ScrollBox:GetDataProvider():GetCollection() < 14 then
+                env.Pause()
+            end
+        end
+        gameTab.List.ScrollBox:ScrollToElementData(gameTab.List.ScrollBox:GetDataProvider():GetCollection()[2])
+        env.Pause()
+        tinsert(got, gameTab.List:GetScript("OnUpdate") and gameTab.List.ScrollBox:GetScrollIndex() == 2 and "place kept" or "jumps")
+        WaitForList(env, gameTab)
+        tinsert(got, GuildContents(gameTab) == whole and "whole" or "not whole")
+        gameTab.SetFilter("Earned")
+        tinsert(got, GuildContents(gameTab) == GetGuildIds(951, true) and not gameTab.List:GetScript("OnUpdate") and "at once when known" or "read again")
+        local earned = GuildContents(gameTab)
+        env.Fire("ACHIEVEMENT_EARNED", guild.Earn(951))
+        env.Pause()
+        local isKept = GuildContents(gameTab) == earned
+        WaitForList(env, gameTab)
+        tinsert(got, isKept and GuildContents(gameTab) == GetGuildIds(951, true) and GuildContents(gameTab) ~= earned and "changes once whole" or "empties")
+        env.Fire("ACHIEVEMENT_EARNED", guild.Earn(951))
+        OpenGuildAt(952) -- in the middle of it
+        WaitForList(env, gameTab)
+        tinsert(got, GuildContents(gameTab) == GetGuildIds(952, true) and "another category" or "mixed")
+    end)
+    for _ = 1, 3 do
+        guild.UndoEarn(951)
+    end
+    gameTab.SetFilter("All")
+    return table.concat(got, ", ")
+end
+
+steps["statistics-known"] = function(env)
+    local categoriesFrame = OpenStatistics()
+    CategoryRow(categoriesFrame, 902):Click()
+    CategoryRow(categoriesFrame, 901):Click()
+    env.Statistics.Found = 0
+    CategoryRow(categoriesFrame, 902):Click()
+    Frame():Hide()
+    modernWindow.Open()
+    return env.Statistics.Found == 0 and "not looked for again" or "looked for again"
+end
+
+steps["statistics-hidden-places"] = function(env)
+    local categoriesFrame, gameTab = OpenStatistics()
+    CategoryRow(categoriesFrame, 901):Click()
+    local function EndsWithNewOne()
+        CategoryRow(categoriesFrame, 902):Click()
+        local isListed = StatisticsContents(gameTab):find("90200031", 1, true)
+        CategoryRow(categoriesFrame, 901):Click()
+        return isListed and "listed" or "left out"
+    end
+    env.Statistics.Counts[902], env.Statistics.IsPlaceHidden = 31, true
+    local hidden = EndsWithNewOne()
+    env.Statistics.IsPlaceHidden = nil
+    local shown = EndsWithNewOne()
+    env.Statistics.Counts[902] = 30
+    return hidden .. ", " .. shown
+end
+
 steps["guild-link"] = function()
     local gameTab, links = OpenGuildAt(951), {}
     local IsDown, IsCustomDown, Insert = IsModifierKeyDown, addon.IsCustomModifierKeyDown, ChatFrameUtil.InsertLink
@@ -2539,6 +2636,7 @@ steps["guild-members-game"] = function(env)
         for index = 1, (select(2, GetCategoryNumAchievements(category))) do
             local id, _, _, _, _, _, _, _, flags = GetAchievementInfo(category, index)
             if asked + withoutAsking < 10 and bit.band(flags, ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS) ~= 0 then
+                WaitForList(env, gameTab)
                 local button = GuildRow(gameTab, id)
                 button:OnEnter()
                 local isAsked, start = gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST"), GetTime()

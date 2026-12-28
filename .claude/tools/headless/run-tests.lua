@@ -2564,7 +2564,15 @@ suites.modern = function(c)
                 env.AchievementFrame.selectedTab = blizzardsTabs[name] or 1
             end,
             GetBlizzardsTab = function() return ({ [2] = "Guild", [3] = "Statistics" })[env.AchievementFrame.selectedTab] end,
-            Pause = function() end, NextFrame = function() end,
+            Pause = frames.Update, NextFrame = function() end,
+            WithSlowGame = function(func) -- each look at the clock takes 3 ms more
+                local clock, stop = 0, env.debugprofilestop
+                rawset(env, "debugprofilestop", function() clock = clock + 3 return clock end)
+                local ok, got = pcall(func)
+                rawset(env, "debugprofilestop", stop)
+                if not ok then error(got, 0) end
+                return got
+            end,
             PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
             HasLoadedBlizzards = function() return #loads > 0 end,
             WithScreen = function(width, func)

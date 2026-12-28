@@ -176,7 +176,7 @@ function model.New(env)
         end
         function box:GetDataProvider() return self._provider end
         function box:SetDataProvider(provider, retainScrollPosition)
-            self._provider = provider
+            self._provider, provider._draw = provider, Draw
             if not retainScrollPosition then self._offset = 1 end
             Draw()
         end
@@ -199,9 +199,15 @@ function model.New(env)
         end
         function box:GetScrollIndex() return self._offset end -- the tests' own: the first element in view
     end
-    env.CreateDataProvider = function()
-        local provider = { elements = {} }
-        function provider:Insert(element) self.elements[#self.elements + 1] = element end
+    rawset(env, "tAppendAll", function(tbl, added) for _, element in ipairs(added) do tbl[#tbl + 1] = element end end)
+    env.CreateDataProvider = function(elements)
+        local provider = { elements = elements or {} }
+        function provider:Insert(element) self:InsertTable({ element }) end
+        function provider:InsertTable(added)
+            for _, element in ipairs(added) do self.elements[#self.elements + 1] = element end
+            if self._draw and #added > 0 then self._draw() end
+        end
+        function provider:GetCollection() return self.elements end
         function provider:ForEach(func) for _, element in ipairs(self.elements) do func(element) end end
         function provider:FindIndex(element) for index, other in ipairs(self.elements) do if other == element then return index end end end
         return provider
@@ -295,14 +301,22 @@ function model.New(env)
             if frame._events[event] then Run(frame, "OnEvent", event, ...) end
         end
     end
+    -- One frame of the game for those that are shown
+    function frames.Update()
+        for _, frame in ipairs(made) do
+            if frame._scripts.OnUpdate and Visible(frame) then Run(frame, "OnUpdate", 0.01) end
+        end
+    end
     return frames
 end
 
 -- The game's statistics: two categories and two below the first, each with some statistics of which the game says to skip every
--- fifth. Values is what it answers for one, nil for nothing, Hidden for a secret; Asked counts the questions by id
+-- fifth. Values is what it answers for one, nil for nothing, Hidden for a secret; Asked counts the questions by id, Found those by place,
+-- which stay secret while IsPlaceHidden, Counts how many each category has
 function model.Statistics(env)
-    local statistics = { Values = {}, Asked = 0, Hidden = {} }
+    local statistics = { Values = {}, Asked = 0, Found = 0, Hidden = {} }
     local parents, counts = { [901] = -1, [902] = -1, [903] = 901, [904] = 901 }, { [901] = 4, [902] = 30, [903] = 11, [904] = 2 }
+    statistics.Counts = counts
     local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
     rawset(env, "GetStatisticsCategoryList", function() return { 901, 903, 902, 904 } end)
     rawset(env, "GetCategoryInfo", function(id)
@@ -318,7 +332,11 @@ function model.Statistics(env)
         return GetAchievementInfo(id, ...)
     end)
     rawset(env, "GetStatistic", function(id, index)
-        if index then return nil, index % 5 == 0, id * 100000 + index end
+        if index then
+            statistics.Found = statistics.Found + 1
+            if statistics.IsPlaceHidden then return nil, statistics.Hidden, statistics.Hidden end
+            return nil, index % 5 == 0, id * 100000 + index
+        end
         statistics.Asked = statistics.Asked + 1
         return statistics.Values[id]
     end)
@@ -340,6 +358,7 @@ function model.Guild(env)
     rawset(env, "ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS", 0x8000)
     rawset(env, "ACHIEVEMENT_FLAGS_SHOW_CRITERIA_MEMBERS", 0x10000)
     rawset(env, "FormatShortDate", function(day, month, year) return day .. "/" .. month .. "/" .. year end)
+    rawset(env, "GetGuildInfo", function() return guild.Member and "A guild" or nil end)
     rawset(env, "GetAchievementLink", function(id) return "link " .. id end)
     rawset(env, "IsInGuild", function() return guild.Member end)
     rawset(env, "GetGuildCategoryList", function() return { 951, 953, 952, 15093 } end)

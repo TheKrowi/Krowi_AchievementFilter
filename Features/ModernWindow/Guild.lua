@@ -134,6 +134,21 @@ local function GetRange(categoryId)
     return 1, count
 end
 
+local known = {} -- by category: the ids by their place in it, and what the game said of the category then
+
+-- What was read before counts while nobody earned one and the guild is the same
+local function GetPart(categoryId)
+    local first, last = GetRange(categoryId)
+    local state = table.concat({tostring((GetGuildInfo("player"))), strjoin(" ", tostringall(GetCategoryNumAchievements(categoryId))),
+        strjoin(" ", tostringall(GetCategoryNumAchievements(categoryId, true)))}, " ")
+    if not known[categoryId] or known[categoryId].State ~= state then
+        known[categoryId] = {State = state, Ids = {}}
+    end
+    return {First = first, Last = last, Ids = known[categoryId].Ids, Read = function(index)
+        return (GetAchievementInfo(categoryId, index))
+    end}
+end
+
 local function GetEmptyText(category)
     if not category then
         return not IsInGuild() and ERR_GUILD_PLAYER_NOT_IN_GUILD or addon.L["No category selected"]
@@ -145,17 +160,12 @@ end
 
 function list:ShowCategory(category)
     CloseTooltip(self)
-    local provider, first, last = CreateDataProvider(), 1, 0
-    if category then
-        first, last = GetRange(category.Id)
-        for index = first, last do
-            provider:Insert({Id = (GetAchievementInfo(category.Id, index))})
-        end
-    end
-    self.ScrollBox:SetDataProvider(provider, category ~= nil and category.Id == self.ShownId)
+    local part = category and GetPart(category.Id)
+    modernWindow.FillList(self, {part}, category ~= nil and category.Id == self.ShownId)
     self.ShownId = category and category.Id
-    self.Text:SetText(first > last and GetEmptyText(category) or nil)
-    self.Text:SetShown(first > last)
+    local isEmpty = not part or part.First > part.Last
+    self.Text:SetText(isEmpty and GetEmptyText(category) or nil)
+    self.Text:SetShown(isEmpty)
 end
 
 -- The names a tooltip waited for. Not asked again when there are none: the answer would come back here
