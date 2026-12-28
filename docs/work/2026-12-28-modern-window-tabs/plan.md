@@ -4,6 +4,7 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Files that change
 - Step 1, the tabs: `Features/ModernWindow/` (new `Tabs.lua`; `Window.lua`, `Frame.lua`, both lists, `Switching.lua`), `Api/TabDataApi.lua` (a tab knows the addon that registered it), `Tests/Modern.lua`, `.claude/tools/headless/modern-model.lua` and the suite's setup.
 - Step 2, the filter button: what the menu holds out of `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua` into a file of the core, listed for both clients; `Features/ModernWindow/FilterButton.lua`.
+- Step 6, Compare: `Features/ModernWindow/Compare.lua` (the copy, the button); a second text in the rows of `Achievements.lua` and `Statistics.lua`; `Categories.lua` and `GameTabs.lua` for the category marked during a search; seven texts in every language.
 - Step 3, the search: finding out of `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua` into a file of the core without frames; `Features/ModernWindow/Search.lua`.
 
 ## Order of work
@@ -17,6 +18,12 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 - decided: coming back to a tab shows its selected category and achievement in view, not the place it was scrolled to.
 
 - decided: Compare rests on its own copy of the answer, not on the game's comparison lasting. That drops the check of the total of points before each redraw and the window ending its comparison when another one starts.
+
+- decided: the copy holds every achievement and statistic of the game, found by walking its ids once a session, not the achievements the addon has loaded by then: an answer during the login load would show the missing ones as not earned.
+- decided: the ids are walked over the frames from the mouse on the button on, and the game is asked only once they are there, so the answer never waits for that walk in one long script.
+- decided: no comparison is ever cleared for the game, also not before a second question; whether the game answers that one is for the game round.
+- decided: hiding the whole interface does not end a comparison, closing the window does.
+- decided: while a search's results show, no category is marked; the mark is back when the search is cleared.
 
 ## Risks
 - **Every tab counts at its first opening:** only the tab that is opened is counted (`tab-counts-itself-only`); its time is held against today's in the game.
@@ -41,8 +48,10 @@ Results:
 - 2026-12-28, a lesson for the kit: a script that runs `Start-Game.ps1` must not be stopped between the start and the moment the kit has recorded it. The client then counts as the player's own and `-Quit` refuses, rightly. Check the length of every typed command (255 characters) before the script starts.
 - 2026-12-28, the last look before the merge: the whole-tree lint found four errors that `-ChangedOnly` no longer saw once they were committed: `guild-link` put its stand-ins on the game's own functions. They are in the headless model now; no addon code changed. Lesson: a branch is linted as a whole tree before its merge.
 
+- 2026-12-28, step 6 outside the game: the modern window's suite 118 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
+
 ## Follow-ups
-- Step 6 explains why the check sum of another player's statistics differs at each reading.
+- Step 6, in the game, before its merge, with another player as the target and other inspect addons off: `compare-game` (every date, statistic and the points against the game's own; a second question about the same player; how many statistics change between two answers, which is to explain the check sum that differed at each reading in step 0); the first comparison after a `/reload` in combat; whether the answer can come inside the question itself; the time against Blizzard's own list.
 
 ## Review findings
 | Finding | Fixed in | Lesson |
@@ -70,3 +79,8 @@ Results:
 | Steps 4 and 5, in the game: a click on a long category stood the game still for 3 seconds; the suite had measured it and nothing held it to a limit | step 5, `FillList.lua`, `guild-fills`, `statistics-known`; `statistics-lists` fails on a click over 50 ms | a time a suite prints needs a limit in the suite |
 | Step 5, review of the filling lists: a tooltip stayed open at the late redraw; a half-filled list stood still when drawn again; a guild achievement's id was used before it was checked for a secret; a skipped statistic was left out for the session | step 5, `guild-fills`, `statistics-known`, `statistics-hidden-places`; the secret by reading | work put off to a later frame takes along what was done before it |
 | Step 5, in the game: the suite passed the limit on how long a script may run | step 5, it runs over several frames | a suite that walks all of the game's data pauses between its parts |
+| Step 6, code review: an answer before the addon's data was whole showed earned achievements as not earned | step 6, `compare-whole` | "not there" and "no" need two different answers |
+| Step 6, code review: hiding the whole interface ended the comparison | step 6, `compare-interface-hidden` | `OnHide` also fires when a parent hides: ask the window itself |
+| Step 6, both reviews: the walk over the game's ids could run in one script at the answer, in combat | step 6, `compare-first` | work spread over the frames is never finished in one go at the end: what needs it waits |
+| Step 6, taint review: no taint. Whether an id is a statistic was used before it was checked for a secret | step 6, by reading | |
+| Step 6, code review: thirteen faults put in went unseen (secrets, the walk, a copy stopped halfway, the greyed button, places and widths) | step 6, each fails when broken | a stand-in that turns a secret into a plain "no" hides the missing check |

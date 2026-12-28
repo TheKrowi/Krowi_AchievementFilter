@@ -8,27 +8,35 @@ local L = addon.L
 -- The game compares with one player at a time for all addons together, and whoever asks last or clears it ends it for
 -- everyone. So the moment the answer comes, everything the window may show is copied, and from then on only that copy is
 -- read. The game's comparison itself is never cleared here: it may be another addon's by then. The copy is never saved.
-local current -- {Guid, Name}, and once there: {Earned, Statistics, Points}, or HasNoAnswer; nil while nothing is compared
+local current -- {Unit, Guid, Name}, IsAsked, and once there: {Earned, Statistics, Points}, or HasNoAnswer; nil while nothing is compared
 local maxWait = 10 -- seconds
 local icon = "Interface\\Icons\\INV_Misc_GroupLooking"
 local otherR, otherG, otherB = 0.55, 0.78, 1 -- the other's side, in the rows as at the top
 
--- [[ Which achievements are statistics ]] --
+-- [[ Which ids there are ]] --
 
--- The game finds one by its place in a category far too slowly (FillList.lua), but tells of an id at once whether it is one.
--- Asked once a session, over the frames while the answer is on its way
+-- What the copy asks for: every achievement and statistic of the game, not only what the addon has loaded by then. The game finds
+-- a statistic by its place in a category far too slowly (FillList.lua), but tells of an id at once what it is. Walked
+-- once a session over the frames, from the mouse on the button on, and the question waits for it: the copy cannot
 local lastId = 100000 -- far past the game's highest
 local sliceTime = 4 -- ms a frame
-local statisticIds, nextId = {}, 1
+local achievementIds, statisticIds, nextId = {}, {}, 1
 
-local function FindStatistics(maxDuration)
+local function HasIds()
+    return nextId > lastId
+end
+
+local function FindIds()
     local start = debugprofilestop()
-    while nextId <= lastId do
-        if select(15, GetAchievementInfo(nextId)) then
+    while not HasIds() do
+        local id, _, _, _, _, _, _, _, _, _, _, _, _, _, isStatistic = GetAchievementInfo(nextId)
+        if canaccessvalue(isStatistic) and isStatistic then
             tinsert(statisticIds, nextId)
+        elseif id then
+            tinsert(achievementIds, nextId)
         end
         nextId = nextId + 1
-        if maxDuration and nextId % 100 == 0 and debugprofilestop() - start >= maxDuration then
+        if nextId % 100 == 0 and debugprofilestop() - start >= sliceTime then
             return
         end
     end
@@ -38,7 +46,7 @@ end
 
 local function CopyEarned()
     local earned = {}
-    for id in next, addon.Data.Achievements do
+    for _, id in ipairs(achievementIds) do
         local isEarned, month, day, year = GetAchievementComparisonInfo(id)
         if not canaccessvalue(isEarned) or isEarned and not (canaccessvalue(month) and canaccessvalue(day) and canaccessvalue(year)) then
             earned[id] = "?"
@@ -50,7 +58,6 @@ local function CopyEarned()
 end
 
 local function CopyStatistics()
-    FindStatistics()
     local statistics = {}
     for _, id in ipairs(statisticIds) do
         local value = GetComparisonStatistic(id)
@@ -145,7 +152,18 @@ end
 
 local function StopWaiting(button)
     button:UnregisterEvent("INSPECT_ACHIEVEMENT_READY")
-    button:SetScript("OnUpdate", nil)
+end
+
+-- Once the ids are there. Another player can stand behind the unit by then
+local function Ask(button)
+    current.IsAsked = true
+    if GetReadable(UnitGUID(current.Unit)) == current.Guid then
+        button:RegisterEvent("INSPECT_ACHIEVEMENT_READY") -- before the question
+        SetAchievementComparisonUnit(current.Unit)
+    else
+        current.HasNoAnswer = true
+        Update()
+    end
 end
 
 function modernWindow.EndCompare()
@@ -157,9 +175,18 @@ function modernWindow.EndCompare()
 end
 
 local function OnUpdate(self)
-    FindStatistics(sliceTime)
-    if nextId > lastId then
+    FindIds()
+    if HasIds() then
         self:SetScript("OnUpdate", nil)
+        if current and not current.IsAsked then
+            Ask(self)
+        end
+    end
+end
+
+local function StartFindingIds(button)
+    if not HasIds() then
+        button:SetScript("OnUpdate", OnUpdate)
     end
 end
 
@@ -169,19 +196,22 @@ function modernWindow.StartCompare(unit)
         return false
     end
     local name = GetReadable((UnitName(unit))) or "?"
-    local started = {Guid = UnitGUID(unit), Name = name}
+    local started = {Unit = unit, Guid = UnitGUID(unit), Name = name}
     current = started
     local button = KrowiAF_ModernWindow.CompareButton
-    button:RegisterEvent("INSPECT_ACHIEVEMENT_READY") -- before the question
-    button:SetScript("OnUpdate", OnUpdate)
+    StopWaiting(button) -- for the one before
     C_Timer.After(maxWait, function()
         started.HasNoAnswer = true -- one that comes later still counts
         if current == started then
             Update()
         end
     end)
-    SetAchievementComparisonUnit(unit)
     Update()
+    if HasIds() then
+        Ask(button)
+    else
+        StartFindingIds(button)
+    end
     return true
 end
 
@@ -217,6 +247,9 @@ end
 -- The target may have come within reach since, which no event tells
 local function OnEnter(self)
     UpdateButton(self)
+    if not self.IsGreyed then
+        StartFindingIds(self)
+    end
     Krowi_Tooltip:SetOwner(self, "ANCHOR_RIGHT")
     Krowi_Tooltip:SetText(COMPARE_ACHIEVEMENTS, 1, 0.82, 0)
     Krowi_Tooltip:AddLine(current and L["Compare End Desc"] or GetProblem("target") or L["Compare Start Desc"], 1, 1, 1, true)
@@ -234,7 +267,9 @@ end
 
 local function OnHide(self)
     self:UnregisterEvent("PLAYER_TARGET_CHANGED")
-    modernWindow.EndCompare()
+    if not modernWindow.IsShown() then -- not when the whole interface is hidden
+        modernWindow.EndCompare()
+    end
 end
 
 -- After the search box, which the name ends at

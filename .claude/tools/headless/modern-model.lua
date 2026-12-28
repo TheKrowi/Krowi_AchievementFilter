@@ -138,6 +138,8 @@ function model.New(env)
     function Frame:GetTexture() return self._texture end
     function Frame:SetAtlas(atlas) self._atlas = atlas end
     function Frame:SetDesaturated(desaturated) self._desaturated = desaturated end
+    function Frame:IsDesaturated() return self._desaturated == true end
+    function Frame:IsTruncated() return self._truncated == true end -- the tests set it: no text has a width here
     function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
     function Frame:GetTextColor() return unpack(self._color or { 1, 1, 1 }) end
     function Frame:CreateFontString() return New("FontString", nil, self) end
@@ -414,7 +416,7 @@ function model.Guild(env)
 end
 
 -- Another player to compare with. Units is who stands behind a unit: {Guid, Name, IsPlayer, CanInspect, Earned = {[id] = {month, day, year}},
--- Statistics, Points}; an earned one, a value or a guid can be Hidden, a secret. Asked is who the game was asked for last; Answer lets
+-- Statistics, Points}; any of these can be Hidden, a secret. Asked is who the game was asked for last; Answer lets
 -- the game answer about a player, for as long as Cleared is not called
 function model.Compare(env, fire)
     local compare = { Units = {}, Asked = {}, Hidden = {}, Clears = 0 }
@@ -422,9 +424,9 @@ function model.Compare(env, fire)
     rawset(env, "INCOMPLETE", "Incomplete")
     rawset(env, "BreakUpLargeNumbers", function(n) return (tostring(n):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) end)
     rawset(env, "COMPARE_ACHIEVEMENTS", "Compare Achievements")
-    rawset(env, "UnitIsPlayer", function(unit) return unit == "player" or Of(unit).IsPlayer == true end)
-    rawset(env, "UnitIsUnit", function(unit, other) return unit == other or Of(unit).IsSelf == true end)
-    rawset(env, "CanInspect", function(unit) return Of(unit).CanInspect == true end)
+    rawset(env, "UnitIsPlayer", function(unit) return unit == "player" or Of(unit).IsPlayer or false end)
+    rawset(env, "UnitIsUnit", function(unit, other) return unit == other or Of(unit).IsSelf or false end)
+    rawset(env, "CanInspect", function(unit) return Of(unit).CanInspect or false end)
     local UnitGUID, UnitName = env.UnitGUID, env.UnitName
     rawset(env, "UnitGUID", function(unit) if unit == "target" or unit == "focus" then return Of(unit).Guid end return UnitGUID(unit) end)
     rawset(env, "UnitName", function(unit) if unit == "target" or unit == "focus" then return Of(unit).Name end return UnitName(unit) end)
@@ -436,7 +438,10 @@ function model.Compare(env, fire)
         if earned then return true, unpack(earned) end
         return false
     end)
-    rawset(env, "GetComparisonStatistic", function(id) return compare.Player and compare.Player.Statistics[id] end)
+    rawset(env, "GetComparisonStatistic", function(id)
+        if compare.IsStopped then error("script ran too long") end
+        return compare.Player and compare.Player.Statistics[id]
+    end)
     rawset(env, "GetComparisonAchievementPoints", function() return compare.Player and compare.Player.Points or 0 end)
     function compare.Answer(player, guid)
         compare.Player, compare.IsProbed = player, false
