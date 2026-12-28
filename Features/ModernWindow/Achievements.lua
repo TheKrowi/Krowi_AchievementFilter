@@ -237,11 +237,7 @@ function list:ShowResults(query)
         DrawResults(self)
     elseif self.Query then
         self.Query, self.Results = nil, nil
-        if modernWindow.GameTab then
-            self.ShownCategory = nil -- drawn anew when a tab of the addon's opens
-            modernWindow.ShowLists()
-            return
-        end
+        modernWindow.ShowLists()
         local tab = self.Window.Tab
         local isSameCategory = self.ShownCategory == tab.SelectedCategory
         -- One the filters hide was let through when it was selected, and a search changes nothing about that

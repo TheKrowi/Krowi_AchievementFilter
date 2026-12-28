@@ -139,6 +139,7 @@ function modernWindow.DrawGameTab()
     if not gameTab.List then
         gameTab.List = gameTab.MakeList(window.AchievementsFrame:GetParent())
     end
+    modernWindow.ShowLists() -- first, so that the window is whole when the game stops what follows
     local categoriesFrame, byId = window.GameCategoriesFrame, nil
     categoriesFrame.Categories, byId = ReadCategories(gameTab)
     local category = byId[gameTab.SelectedId] or categoriesFrame.Categories[1]
@@ -148,5 +149,4 @@ function modernWindow.DrawGameTab()
     end
     categoriesFrame:Draw()
     gameTab.List:ShowCategory(category)
-    modernWindow.ShowLists()
 end

@@ -67,7 +67,7 @@ end
 local function AddStatistics(provider, categoryId)
     for index = 1, (GetCategoryNumAchievements(categoryId)) do
         local _, isSkipped, id = GetStatistic(categoryId, index)
-        if not isSkipped then
+        if canaccessvalue(id) and canaccessvalue(isSkipped) and not isSkipped then
             provider:Insert({Id = id})
         end
     end
@@ -98,9 +98,14 @@ local function UpdateRow(frame)
 end
 
 local function UpdateValues()
+    shown.ScrollBox:ForEachFrame(UpdateRow)
+end
+
+-- Only here is the wait over: ended anywhere else, a second one would run beside it
+local function OnWaited()
     isWaiting = nil
     if shown:IsVisible() then
-        shown.ScrollBox:ForEachFrame(UpdateRow)
+        UpdateValues()
     end
 end
 
@@ -108,7 +113,7 @@ end
 local function OnEvent()
     if not isWaiting then
         isWaiting = true
-        C_Timer.After(1, UpdateValues)
+        C_Timer.After(1, OnWaited)
     end
 end
 
