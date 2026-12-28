@@ -16,6 +16,8 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 - decided: a search stays while the window is closed, where today's box empties: the window opens as it was left. An earn does not search again (Only Search Filtered on), as today; a search at every earn is too much for a fight.
 - decided: coming back to a tab shows its selected category and achievement in view, not the place it was scrolled to.
 
+- decided: Compare rests on its own copy of the answer, not on the game's comparison lasting. That drops the check of the total of points before each redraw and the window ending its comparison when another one starts.
+
 ## Risks
 - **Every tab counts at its first opening:** only the tab that is opened is counted (`tab-counts-itself-only`); its time is held against today's in the game.
 - **The core changes in steps 2 and 3** (the filter button's menu, the search): each move is a commit of its own, with every line of today's suites equal on both clients.
@@ -27,7 +29,7 @@ Per step: its scenarios, each proven by breaking the code; every headless suite;
 Results:
 - 2026-12-28, step 0, Retail 12.1.7, a fresh login, `Blizzard_AchievementUI` not loaded, then loaded: **the game answers all three without it.** Guild (31 categories, 394 entries, 287 earned, the points) and the player's statistics (40 categories, 2059 entries, 1792 with a value): the same check sum before and after. Compare with a player nearby: the answer names the player at once; points, 1678 earned with their dates and the counts per category the same before and after, nothing secret. Of the other's statistics 788 had a value both times; the check sum of their values differed at each reading, which is still to be explained (step 6). The names of a guild achievement's members were asked for and answered, but empty for the one asked: to be proven in step 5.
 - 2026-12-28, what step 0 changes for step 6: **a comparison may last only 0.3 seconds.** Method Raid Tools clears it that long after the game's answer unless Blizzard's window is open. So Compare copies the other's side when the answer comes: 11682 achievements and 2059 statistics took 6 ms. After a clear the total of points is 0, so it does tell that a comparison was ended.
-- 2026-12-28, the same: **Blizzard's window gives a Lua error** at every such answer while it is loaded and closed on its Summary (`AchievementFrameComparison_UpdateStatusBars` gets `"summary"`), whoever started the comparison. To be settled in the brief before step 6.
+- 2026-12-28, the same: **Blizzard's window gives a Lua error** at every such answer while it is loaded and closed on its Summary (`AchievementFrameComparison_UpdateStatusBars` gets `"summary"`), whoever started the comparison. Settled in the brief: the window copies the other's side when it arrives, and Blizzard's window is left alone.
 
 ## Follow-ups
 None
