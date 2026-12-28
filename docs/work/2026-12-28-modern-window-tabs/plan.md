@@ -31,6 +31,10 @@ Results:
 - 2026-12-28, what step 0 changes for step 6: **a comparison may last only 0.3 seconds.** Method Raid Tools clears it that long after the game's answer unless Blizzard's window is open. So Compare copies the other's side when the answer comes: 11682 achievements and 2059 statistics took 6 ms. After a clear the total of points is 0, so it does tell that a comparison was ended.
 - 2026-12-28, the same: **Blizzard's window gives a Lua error** at every such answer while it is loaded and closed on its Summary (`AchievementFrameComparison_UpdateStatusBars` gets `"summary"`), whoever started the comparison. Settled in the brief: the window copies the other's side when it arrives, and Blizzard's window is left alone.
 
+- 2026-12-28, steps 1 to 5 together, Retail 12.1.7, `/kaftest matrix`, every suite with everything on, everything off and the modern window alone: 1459 passed, 2 failed, both `guild-members-game`, a fault in the test. No Lua error from the addon. Decided: every matrix suite, on both clients, because the shared load, the tabs' data and the menu and search moved.
+- 2026-12-28, Retail: **the game needs up to 2 ms to find one statistic or achievement by its place in a category**, so the largest category of statistics (249 of its own, 2059 in all) stood the game still for 3128 ms, as Blizzard's own tab does. With the lists filling over the frames the slowest click is 10 ms.
+- 2026-12-28, Retail: **the game asks its server once a login for the members who earned a guild achievement**, and has names for about one in five. A question asked before gets no answer, also after a `/reload`, so `guild-members-game` needs a fresh login.
+
 ## Follow-ups
 None
 
@@ -57,4 +61,6 @@ None
 | Step 5, code review: a category counted only the steps of a series the list shows, Blizzard counts them all | step 5, `guild-lists`, `guild-blizzards` | an expected value worked out with the call under test proves nothing: hold it against Blizzard's own function |
 | Step 5, code review: a tooltip stayed open when the list was drawn anew under the mouse, and could then be of another row | step 5, `guild-tooltip` | a list that uses its rows again closes what a row opened |
 | Step 5, code review: eleven faults put in went unseen (points, icon, description, the filter's names, two empty texts, criteria without names, the link, both switches), and `guild-members-game` never touched the addon | step 5, each fails when broken; the game step hovers rows now | a game step goes through the addon's own frame |
+| Steps 4 and 5, in the game: a click on a long category stood the game still for 3 seconds; the suite had measured it and nothing held it to a limit | step 5, `FillList.lua`, `guild-fills`, `statistics-known`; `statistics-lists` fails on a click over 50 ms | a time a suite prints needs a limit in the suite |
+| Step 5, review of the filling lists: a tooltip stayed open at the late redraw; a half-filled list stood still when drawn again; a guild achievement's id was used before it was checked for a secret; a skipped statistic was left out for the session | step 5, `guild-fills`, `statistics-known`, `statistics-hidden-places`; the secret by reading | work put off to a later frame takes along what was done before it |
 | Step 5, in the game: the suite passed the limit on how long a script may run | step 5, it runs over several frames | a suite that walks all of the game's data pauses between its parts |
