@@ -46,6 +46,7 @@ Each step is one pull request. A step that ships files merges after its game tes
 
 Results:
 - 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either.
+- 2026-12-28, the `window` and `earned` suites' times, `main` against step 5's build with the switch off, three runs each in turn, medians: at most 1.2 ms more on Retail (`earn-select-closed`, 33.1 to 34.3), at most 0.3 ms on Mists. Within the limit.
 
 ## Follow-ups
 None
@@ -62,3 +63,4 @@ None
 | 3 to 5, taint review: tracking from a modern row runs the objective tracker tainted, as from today's | the brief: *Areas of concern*, and the order of the combat test | none: the game sends its event inside the call, so there is nothing to test but that the click works |
 | 3 to 5, the same: the switch buttons took over Blizzard's own tooltip | step 5, `Switching.lua`, the addon's own tooltip | none: `.claude/rules/taint.md` has the rule on refreshing Blizzard's frames, and the case is rare |
 | 4, the first pictures: a description of two lines ran over the name, and lost its second line in other rows, because the texts were also held at the row's middle | step 5's branch, `Achievements.lua`; rows 52 high | `achievement-row-fits`, red in the game before the fix; only the game measures a text |
+| 3 to 5, the `REVIEW.md` pass: the achievement list's small tables were weak by key while each holds its key, so none was ever freed, the achievements of an earlier data load included | step 5's branch, `Achievements.lua`: weak by value | none: Lua 5.1 frees such a pair only when the value is the weak side; what a run shows of it is a few KB |

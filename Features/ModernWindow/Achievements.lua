@@ -298,7 +298,7 @@ function modernWindow.MakeAchievements(frame, window)
     made:SetPoint("TOPLEFT", 3, -4)
     made:SetPoint("BOTTOMRIGHT", -4, 4)
     Mixin(made, list)
-    made.Elements = setmetatable({}, {__mode = "k"})
+    made.Elements = setmetatable({}, {__mode = "v"}) -- weak by value: an element holds its achievement, the key
     window:AddPart("AchievementsFrame", made)
 
     made.Text = made:CreateFontString(nil, "ARTWORK", "GameFontDisable")
