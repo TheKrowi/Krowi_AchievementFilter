@@ -98,7 +98,7 @@ Line 1 is done with today's window not opened in that session. An achievement ea
 The test is about our own window only. The addon replaces Blizzard's functions only once `Blizzard_AchievementUI` loads, so lines 1 to 3 run without them and line 4 with them. Line 1 first checks that it is not loaded, since another addon or a saved Pop Out can load it. The test does not answer the question of the [rebuild plan](https://claude.ai/artifact/CeUrvtctAgvHJmQJvZM11P) whether today's window could open in combat without them.
 
 - **The state it starts from.** The addon's data is loaded, so line 1 counts for real. When another addon has loaded Blizzard's part, that addon goes off for the test. Every line runs on the baseline look; each other variant with a new kind of part gets lines 1 and 2 as well, each after a login of its own.
-- **Line 2 includes** *Go to* and the modifier clicks. *Go to* opens today's window, so it comes after the first pass of line 6.
+- **Line 2 includes** *Go to* and the modifier clicks. *Go to* opens today's window, and tracking runs Blizzard's objective tracker from the addon, so these two come after the first pass of line 6.
 - **When line 1, 2, 3 or 5 fails, or line 6 in its first pass,** the cause is found and fixed; when it cannot be fixed, the work stops there and Krowi hears what that means for the modern window. The screenshots can go to Krowi before the test is done, with a line that says so; the chosen look merges only after it passed.
 - **When line 4 fails, or line 6 only in its second pass,** the same is tried with the modern window switched off. Today's window has it on its own as well: a finding for today's window, and it does not count. Otherwise it is fixed before this work is done; when it cannot be fixed, the work is not done and Krowi hears that.
 - **After a fix** the failed line and line 1 are done again.
@@ -124,7 +124,7 @@ Revert the merge commits, newest first. With the switch off the window is not th
 ## Areas of concern
 - Data leaving the machine, money, anything irreversible: none.
 - Live devices: in-game runs on an idle PC by the workspace's rule. The combat test may need Krowi for a part.
-- **Taint:** the reason for this design. No hook, no replaced function, nothing entered in Blizzard's panel system. The right-click menu and the tooltip are today's.
+- **Taint:** the reason for this design. No hook, no replaced function, nothing entered in Blizzard's panel system. The right-click menu and the tooltip are today's. So is tracking: the game tells its objective tracker inside the call, so that then runs tainted, as it does after a click in today's window. No code of ours can prevent it, and here it can happen without today's window ever open.
 - **Secret values:** the window reads achievement data, the addon's own counts and the current zone, as today's does, and nothing new.
 - **Time in combat:** line 1 of the combat test. If the first count is too long for combat, it is spread over frames, not skipped, in and out of combat alike, with the text for loading data shown meanwhile; closed halfway, it stops and goes on at the next opening. *Done when* 8 then still holds for the time until everything is there.
 - **Clients:** Retail only. WoW Forever has the same frame templates, but the addon does not load there yet. Step 1 changes shared code, so it is tested on Mists too.

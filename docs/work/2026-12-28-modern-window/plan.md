@@ -25,8 +25,12 @@ Each step is one pull request. A step that ships files merges after its game tes
 - decided: a change redraws the category list where it was scrolled to, where today's goes back to its top.
 - decided: the achievement list keeps its selection itself, without Blizzard's selection behaviour: rows have one height, so nothing has to grow. An achievement that is no longer listed is let go, whatever took it out.
 - decided: the mark for *no longer obtainable* stands on rows not shown as earned only, at the place of the date.
+- decided: the round button of the event timeline is a function of the header row now (`HeaderButtons.NewRound`), since a feature may not name another and both windows need one.
+- decided: the button in today's window never closes the modern one, it goes to what is selected here; the icon's click opens and closes.
 - decided: the reviews of steps 3 to 5 run once over the three together, since each is of little use without the next.
 - decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
+
+- decided: the whole matrix for steps 1a to 5 together, because the change reaches nearly every suite.
 
 ## Risks
 - **The registry changes,** so `Get-AffectedSuites.ps1` asks for the whole matrix in step 2. Step 2's change to it is kept to two fields.
@@ -40,6 +44,13 @@ Each step is one pull request. A step that ships files merges after its game tes
 - *Done when* 7: memory after login and the `window` suite's times, with the switch off, and on with the window closed.
 - *Done when* 8: the times of the first opening, the largest category and an earn, in both windows.
 
+Results:
+- 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either.
+- 2026-12-28, the `window` and `earned` suites' times, `main` against step 5's build with the switch off, three runs each in turn, medians: at most 1.2 ms more on Retail (`earn-select-closed`, 33.1 to 34.3), at most 0.3 ms on Mists. Within the limit.
+- 2026-12-28, memory after login on Retail, two runs each, switch off: 66603 and 66632 KB on `main`, 66828 and 66840 KB on step 5's build. **A deviation from *Done when* 7:** about 0.2 MB more, where the runs differ by 50 KB at most. It is the size of the new code, which the client holds whether it runs or not: about 100 KB of scenarios, about 60 KB of the window, the rest small. It does not grow with the achievements or with time. With every feature on, the difference is the same.
+- 2026-12-28, today's window's times with the switch on and the modern window opened and closed first: no slower than with it off.
+- 2026-12-28, the combat test on Retail, on the look branch's build (step 5 with the look switches), with a training dummy toy. In combat, with nothing blocked, no error and `Blizzard_AchievementUI` not loaded: line 1 passed (the first opening after a fresh login 71 ms; 87 and 72 ms out of combat), line 3 passed. Line 2 and the first pass of line 6 worked out of combat only (the largest category 28 ms with the clicks around it, the menu 4 ms); the bags did not show in the picture, since the B key opens the group finder there. Lines 2, 4, 5 and 6 are still to be done in combat: the client lost its connection before them.
+
 ## Follow-ups
 None
 
@@ -50,3 +61,9 @@ None
 | 2, `/code-review`: the first place took the width today's window has at that moment, which is 50 less until one of the addon's tabs is open, so the two could overlap | step 2, `Frame.lua` | `first-place-narrow-today`, red before the fix |
 | 2, taint review: `not-movable` in the game would have rebuilt how today's window moves | step 2, `Tests/Modern.lua` | none: headless only now, and nothing in the shipped code was found |
 | 2, the same: a drag's end calls `SetUserPlaced`, which the game refuses on a frame that does not move | step 2, `Frame.lua` | `not-movable`; the model refuses it too |
+| 3 to 5, `/code-review`: switching chose the last earned step of a series in place of the one selected, which a category that lists every step, such as the Watch List, may not even have | step 5, `Switching.lua` | `switch-series-step`, red before the fix |
+| 3 to 5, the same: after switching back, Escape closes the window behind the one in front | not changed | none: decided in the brief, Escape takes the window opened last first, whichever was clicked last |
+| 3 to 5, taint review: tracking from a modern row runs the objective tracker tainted, as from today's | the brief: *Areas of concern*, and the order of the combat test | none: the game sends its event inside the call, so there is nothing to test but that the click works |
+| 3 to 5, the same: the switch buttons took over Blizzard's own tooltip | step 5, `Switching.lua`, the addon's own tooltip | none: `.claude/rules/taint.md` has the rule on refreshing Blizzard's frames, and the case is rare |
+| 4, the first pictures: a description of two lines ran over the name, and lost its second line in other rows, because the texts were also held at the row's middle | step 5's branch, `Achievements.lua`; rows 52 high | `achievement-row-fits`, red in the game before the fix; only the game measures a text |
+| 3 to 5, the `REVIEW.md` pass: the achievement list's small tables were weak by key while each holds its key, so none was ever freed, the achievements of an earlier data load included | step 5's branch, `Achievements.lua`: weak by value | none: Lua 5.1 frees such a pair only when the value is the weak side; what a run shows of it is a few KB |

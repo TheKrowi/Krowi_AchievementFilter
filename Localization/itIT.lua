@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "per aprire o chiudere la finestra moderna."
 L["Modern Window"] = "Finestra moderna"
+L["Switch To Achievement Window Desc"] = "Apre la finestra delle imprese sulla categoria e sull'impresa selezionate qui."
+L["Switch To Modern Window Desc"] = "Apre la finestra moderna sulla categoria e sull'impresa selezionate qui."
 L["Merged Category Header Style"] = "Stile delle categorie unite"
 L["Merged Category Header Style Desc"] = [=[Imposta come l'elenco delle imprese mostra il nome di una categoria unita.
 

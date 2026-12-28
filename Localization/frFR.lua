@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "pour ouvrir ou fermer la fenêtre moderne."
 L["Modern Window"] = "Fenêtre moderne"
+L["Switch To Achievement Window Desc"] = "Ouvre la fenêtre des hauts faits sur la catégorie et le haut fait sélectionnés ici."
+L["Switch To Modern Window Desc"] = "Ouvre la fenêtre moderne sur la catégorie et le haut fait sélectionnés ici."
 L["Merged Category Header Style"] = "Style des catégories fusionnées"
 L["Merged Category Header Style Desc"] = [=[Définit comment la liste des hauts faits affiche le nom d'une catégorie fusionnée.
 

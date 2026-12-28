@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "새로운 창을 열거나 닫습니다."
 L["Modern Window"] = "새로운 창"
+L["Switch To Achievement Window Desc"] = "여기에서 선택한 분류와 업적으로 업적 창을 엽니다."
+L["Switch To Modern Window Desc"] = "여기에서 선택한 분류와 업적으로 새로운 창을 엽니다."
 L["Merged Category Header Style"] = "합친 카테고리 제목 모양"
 L["Merged Category Header Style Desc"] = [=[업적 목록에서 합친 카테고리의 이름을 표시하는 방식을 정합니다.
 

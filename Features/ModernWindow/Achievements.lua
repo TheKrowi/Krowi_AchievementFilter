@@ -9,7 +9,7 @@ local trackingSlots = addon.Gui.TrackingSlots
 -- behaviours write on the element, and today's window has the achievement itself as its element. The one of an achievement
 -- is kept from redraw to redraw.
 
-local rowHeight, headerHeight, iconSize = 46, 26, 34
+local rowHeight, headerHeight, iconSize = 52, 26, 36
 local list = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
 local row = {}
 
@@ -53,14 +53,15 @@ local function MakeRow(self)
     self.NotObtainable:SetAtlas("common-icon-redx")
 
     self.Label = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    self.Label:SetPoint("TOPLEFT", self.Icon, "TOPRIGHT", 8, 1)
-    self.Label:SetPoint("RIGHT", -80, 0)
+    self.Label:SetPoint("TOPLEFT", 50, -5)
+    self.Label:SetPoint("TOPRIGHT", -80, -5)
     self.Label:SetJustifyH("LEFT")
     self.Label:SetWordWrap(false)
     self.Description = self:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     self.Description:SetPoint("TOPLEFT", self.Label, "BOTTOMLEFT", 0, -1)
-    self.Description:SetPoint("RIGHT", -80, 0)
+    self.Description:SetPoint("BOTTOMRIGHT", -80, 3) -- a longer one is cut here: SetMaxLines alone lets it grow on
     self.Description:SetJustifyH("LEFT")
+    self.Description:SetJustifyV("TOP")
     self.Description:SetMaxLines(2)
 end
 
@@ -297,7 +298,7 @@ function modernWindow.MakeAchievements(frame, window)
     made:SetPoint("TOPLEFT", 3, -4)
     made:SetPoint("BOTTOMRIGHT", -4, 4)
     Mixin(made, list)
-    made.Elements = setmetatable({}, {__mode = "k"})
+    made.Elements = setmetatable({}, {__mode = "v"}) -- weak by value: an element holds its achievement, the key
     window:AddPart("AchievementsFrame", made)
 
     made.Text = made:CreateFontString(nil, "ARTWORK", "GameFontDisable")

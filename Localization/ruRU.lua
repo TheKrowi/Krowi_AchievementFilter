@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "чтобы открыть или закрыть современное окно."
 L["Modern Window"] = "Современное окно"
+L["Switch To Achievement Window Desc"] = "Открывает окно достижений на выбранных здесь категории и достижении."
+L["Switch To Modern Window Desc"] = "Открывает современное окно на выбранных здесь категории и достижении."
 L["Merged Category Header Style"] = "Стиль объединенных категорий"
 L["Merged Category Header Style Desc"] = [=[Задает, как список достижений показывает название объединенной категории.
 

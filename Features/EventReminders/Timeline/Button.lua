@@ -22,46 +22,8 @@ local function OnLeave(self)
     end
 end
 
-local ring = "Interface/Calendar/UI-Calendar-Button" -- the game's calendar button: its gold ring
-local roundMask = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
-local traceInset, iconInset = 6, 7 -- inside the ring: a dark circle, then the clock a pixel smaller, so the ring frames it
-
--- A round texture inside the ring, inset pixels from the button's edges
-local function RoundTexture(button, layer, subLevel, inset)
-    local mask = button:CreateMaskTexture()
-    mask:SetTexture(roundMask, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-    mask:SetPoint("TOPLEFT", inset, -inset)
-    mask:SetPoint("BOTTOMRIGHT", -inset, inset)
-    local texture = button:CreateTexture(nil, layer, nil, subLevel)
-    texture:SetPoint("TOPLEFT", inset, -inset)
-    texture:SetPoint("BOTTOMRIGHT", -inset, inset)
-    texture:AddMaskTexture(mask)
-    return texture, mask
-end
-
-local function RingTexture(button, left, right)
-    local texture = button:CreateTexture()
-    texture:SetTexture(ring)
-    texture:SetTexCoord(left, right, 0, 0.78125)
-    texture:SetAllPoints()
-    return texture
-end
-
 function timeline.LoadButton(header)
-    local button = CreateFrame("Button", nil, header)
-    button:SetSize(40, 40)
-    button:SetNormalTexture(RingTexture(button, 0, 0.390625))
-    button:SetPushedTexture(RingTexture(button, 0.5, 0.890625))
-    -- the clock over the calendar's page, traced by a dark circle; a skin with square buttons hides both rounds
-    button.Trace = RoundTexture(button, "OVERLAY", 1, traceInset)
-    button.Trace:SetColorTexture(0, 0, 0, 0.85)
-    button.Icon, button.IconMask = RoundTexture(button, "OVERLAY", 2, iconInset)
-    button.Icon:SetTexture("Interface\\Icons\\INV_Misc_PocketWatch_01")
-    local highlight = button:CreateTexture(nil, "HIGHLIGHT")
-    highlight:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-    highlight:SetBlendMode("ADD")
-    highlight:SetAllPoints()
-    button:SetHighlightTexture(highlight)
+    local button = addon.Gui.HeaderButtons.NewRound(header, "Interface\\Icons\\INV_Misc_PocketWatch_01")
     button:SetScript("OnClick", timeline.Toggle)
     button:SetScript("OnEnter", OnEnter)
     button:SetScript("OnLeave", OnLeave)
