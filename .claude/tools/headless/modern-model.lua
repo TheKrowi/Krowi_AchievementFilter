@@ -75,6 +75,7 @@ function model.New(env)
     function Frame:Raise() model.Raised = self end
     function Frame:RegisterEvent(event) self._events[event] = true end
     function Frame:UnregisterEvent(event) self._events[event] = nil end
+    function Frame:UnregisterAllEvents() self._events = {} end
     function Frame:IsEventRegistered(event) return self._events[event] == true end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
     function Frame:IsEnabled() return not self._disabled end
@@ -134,6 +135,7 @@ function model.New(env)
     function Frame:SetTitle(text) self._title = text end
     function Frame:SetPortraitToAsset(asset) self._portrait = asset end
     function Frame:SetTexture(texture) self._texture = texture end
+    function Frame:GetTexture() return self._texture end
     function Frame:SetAtlas(atlas) self._atlas = atlas end
     function Frame:SetDesaturated(desaturated) self._desaturated = desaturated end
     function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
@@ -174,7 +176,7 @@ function model.New(env)
         end
         function box:GetDataProvider() return self._provider end
         function box:SetDataProvider(provider, retainScrollPosition)
-            self._provider = provider
+            self._provider, provider._draw = provider, Draw
             if not retainScrollPosition then self._offset = 1 end
             Draw()
         end
@@ -197,9 +199,15 @@ function model.New(env)
         end
         function box:GetScrollIndex() return self._offset end -- the tests' own: the first element in view
     end
-    env.CreateDataProvider = function()
-        local provider = { elements = {} }
-        function provider:Insert(element) self.elements[#self.elements + 1] = element end
+    rawset(env, "tAppendAll", function(tbl, added) for _, element in ipairs(added) do tbl[#tbl + 1] = element end end)
+    env.CreateDataProvider = function(elements)
+        local provider = { elements = elements or {} }
+        function provider:Insert(element) self:InsertTable({ element }) end
+        function provider:InsertTable(added)
+            for _, element in ipairs(added) do self.elements[#self.elements + 1] = element end
+            if self._draw and #added > 0 then self._draw() end
+        end
+        function provider:GetCollection() return self.elements end
         function provider:ForEach(func) for _, element in ipairs(self.elements) do func(element) end end
         function provider:FindIndex(element) for index, other in ipairs(self.elements) do if other == element then return index end end end
         return provider
@@ -225,9 +233,10 @@ function model.New(env)
     local function Menu()
         local count = 0
         local menu
-        menu = setmetatable({}, { __index = function(_, method)
-            return function()
+        menu = setmetatable({ Radios = {} }, { __index = function(_, method)
+            return function(_, text, isSelected, select, data)
                 if method:match("^Create") then count = count + 1 end
+                if method == "CreateRadio" then table.insert(menu.Radios, { Text = text, IsSelected = isSelected, Select = select, Data = data }) end
                 return menu
             end
         end })
@@ -292,14 +301,22 @@ function model.New(env)
             if frame._events[event] then Run(frame, "OnEvent", event, ...) end
         end
     end
+    -- One frame of the game for those that are shown
+    function frames.Update()
+        for _, frame in ipairs(made) do
+            if frame._scripts.OnUpdate and Visible(frame) then Run(frame, "OnUpdate", 0.01) end
+        end
+    end
     return frames
 end
 
 -- The game's statistics: two categories and two below the first, each with some statistics of which the game says to skip every
--- fifth. Values is what it answers for one, nil for nothing, Hidden for a secret; Asked counts the questions by id
+-- fifth. Values is what it answers for one, nil for nothing, Hidden for a secret; Asked counts the questions by id, Found those by place,
+-- which stay secret while IsPlaceHidden, Counts how many each category has
 function model.Statistics(env)
-    local statistics = { Values = {}, Asked = 0, Hidden = {} }
+    local statistics = { Values = {}, Asked = 0, Found = 0, Hidden = {} }
     local parents, counts = { [901] = -1, [902] = -1, [903] = 901, [904] = 901 }, { [901] = 4, [902] = 30, [903] = 11, [904] = 2 }
+    statistics.Counts = counts
     local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
     rawset(env, "GetStatisticsCategoryList", function() return { 901, 903, 902, 904 } end)
     rawset(env, "GetCategoryInfo", function(id)
@@ -315,13 +332,84 @@ function model.Statistics(env)
         return GetAchievementInfo(id, ...)
     end)
     rawset(env, "GetStatistic", function(id, index)
-        if index then return nil, index % 5 == 0, id * 100000 + index end
+        if index then
+            statistics.Found = statistics.Found + 1
+            if statistics.IsPlaceHidden then return nil, statistics.Hidden, statistics.Hidden end
+            return nil, index % 5 == 0, id * 100000 + index
+        end
         statistics.Asked = statistics.Asked + 1
         return statistics.Values[id]
     end)
     local canaccessvalue = env.canaccessvalue
     rawset(env, "canaccessvalue", function(value) return value ~= statistics.Hidden and canaccessvalue(value) end)
     return statistics
+end
+
+-- The game's guild: three categories, one more below the first, the earned ones first in each. Member: whether the player is in one;
+-- Names: who earned an achievement, once the server answered, or something else than a list as their number; Criteria: whether the
+-- first one is done and by whom; the fourth, eighth ... in a category have criteria without a name; Unlisted: what a category counts
+-- of a series beside the step it lists, all and earned; AskedFor: the ids it was asked for; Earn(categoryId): one more
+function model.Guild(env)
+    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, Unlisted = { [951] = { 5, 2 } }, AskedFor = {}, IsEnabled = true, Tooltip = {}, IsKeyDown = false, Links = {} }
+    local categories = { [951] = { -1, 40, 25 }, [952] = { -1, 3, 0 }, [953] = { 951, 2, 1 }, [15093] = { -1, 0, 0 } } -- parent, all, earned
+    local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
+    local GetAchievementNumCriteria, GetAchievementCriteriaInfo = env.GetAchievementNumCriteria, env.GetAchievementCriteriaInfo
+    local function IsGuilds(id) return type(id) == "number" and id > 95100000 and id < 95400000 end
+    rawset(env, "ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS", 0x8000)
+    rawset(env, "ACHIEVEMENT_FLAGS_SHOW_CRITERIA_MEMBERS", 0x10000)
+    rawset(env, "FormatShortDate", function(day, month, year) return day .. "/" .. month .. "/" .. year end)
+    rawset(env, "GetGuildInfo", function() return guild.Member and "A guild" or nil end)
+    rawset(env, "GetAchievementLink", function(id) return "link " .. id end)
+    rawset(env, "IsInGuild", function() return guild.Member end)
+    rawset(env, "GetGuildCategoryList", function() return { 951, 953, 952, 15093 } end)
+    env.C_AchievementInfo.AreGuildAchievementsEnabled = function() return guild.IsEnabled end
+    env.C_AchievementInfo.IsGuildAchievement = IsGuilds
+    rawset(env, "GetCategoryInfo", function(id)
+        if categories[id] then return "Guild " .. id, categories[id][1], 0 end
+        return GetCategoryInfo(id)
+    end)
+    rawset(env, "GetCategoryNumAchievements", function(id, isAll, ...)
+        local category, unlisted = categories[id], isAll and guild.Unlisted[id] or { 0, 0 }
+        if category then return category[2] + unlisted[1], category[3] + unlisted[2], category[2] - category[3] end
+        return GetCategoryNumAchievements(id, isAll, ...)
+    end)
+    rawset(env, "GetAchievementInfo", function(id, index)
+        if categories[id] and index then id = id * 100000 + index end
+        if not IsGuilds(id) then return GetAchievementInfo(id, index) end
+        local number = id % 100000
+        local isEarned = number <= categories[(id - number) / 100000][3]
+        return id, "Guild achievement " .. id, 10, isEarned, isEarned and 1 or nil, isEarned and 2 or nil, isEarned and 24 or nil, "Description " .. id,
+            number % 2 == 1 and 0x8000 or number % 4 == 2 and 0x10000 or 0, 134400, "", true, false, nil
+    end)
+    rawset(env, "GetAchievementNumCriteria", function(id)
+        if IsGuilds(id) then return id % 2 == 1 and 0 or 2 end
+        return GetAchievementNumCriteria(id)
+    end)
+    rawset(env, "GetAchievementCriteriaInfo", function(id, index)
+        if IsGuilds(id) then return "Part " .. index, 0, index == 1 and guild.Criteria[1], 0, 1, index == 1 and guild.Criteria[2] or nil end
+        return GetAchievementCriteriaInfo(id, index)
+    end)
+    rawset(env, "GetGuildAchievementNumMembers", function(id)
+        local names = guild.Names[id]
+        if not env.canaccessvalue(names) then return names end
+        return names and #names or 0
+    end)
+    rawset(env, "GetGuildAchievementMemberInfo", function(id, index) return guild.Names[id][index] end)
+    rawset(env, "GetGuildAchievementMembers", function(id) table.insert(guild.AskedFor, id) end)
+    rawset(env, "IsModifierKeyDown", function() return guild.IsKeyDown end)
+    env.ChatFrameUtil.InsertLink = function(link) table.insert(guild.Links, link) end
+    function guild.Earn(id) categories[id][3] = categories[id][3] + 1 return id * 100000 + categories[id][3] end
+    function guild.UndoEarn(id) categories[id][3] = categories[id][3] - 1 end
+
+    local lines = guild.Tooltip -- the text of the addon's own tooltip while it shows
+    local function Add(_, text) lines[#lines + 1] = text end
+    local tooltip = setmetatable({}, { __index = function() return Noop end })
+    function tooltip:SetOwner() for i = #lines, 1, -1 do lines[i] = nil end end
+    tooltip.Hide, tooltip.SetText, tooltip.AddLine = tooltip.SetOwner, Add, Add
+    function tooltip:AddDoubleLine(left, right) Add(self, left .. "|" .. right) end
+    function tooltip:NumLines() return #lines end
+    rawset(env, "Krowi_Tooltip", tooltip)
+    return guild
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

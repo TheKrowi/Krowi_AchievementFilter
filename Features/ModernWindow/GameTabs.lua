@@ -8,6 +8,11 @@ local modernWindow = addon.ModernWindow
 --   Text             on its button
 --   GetCategoryIds   the game's list of its categories
 --   MakeList(inset)  the list on the right, with ShowCategory(category)
+-- and what not every one has:
+--   IsAvailable()       false: the game has none, so there is no button
+--   GetCount(category)  the text at the end of a category's row
+--   MakeMenu            the menu of a filter button of its own; without it the button is greyed
+--   Events, IsChangedBy(event, ...)  what the game says when it lists something else, and whether this one is about the tab
 -- and keeps for the session which category is selected and which is folded open, by id: the categories are read anew each
 -- time the tab or the window opens.
 modernWindow.GameTabs = {} -- by name
@@ -106,12 +111,43 @@ local function MakeList(inset)
         if #category.Children > 0 then
             isExpanded = IsExpanded(gameTab, category)
         end
-        modernWindow.DrawCategoryRow(button, category.Name, category.Level, "", isExpanded, category.Id == gameTab.SelectedId)
+        modernWindow.DrawCategoryRow(button, category.Name, category.Level, gameTab.GetCount and gameTab.GetCount(category) or "", isExpanded, category.Id == gameTab.SelectedId)
     end)
+    made:SetScript("OnEvent", function(_, event, ...)
+        if modernWindow.GameTab.IsChangedBy(event, ...) then
+            modernWindow.DrawGameTab()
+        end
+    end)
+    made:SetScript("OnHide", made.UnregisterAllEvents)
     return made
 end
 
 -- [[ The window ]] --
+
+-- For the open one only
+local function Listen(categoriesFrame, gameTab)
+    categoriesFrame:UnregisterAllEvents()
+    for _, event in ipairs(gameTab.Events or {}) do
+        categoriesFrame:RegisterEvent(event)
+    end
+end
+
+-- The button of the open tab: its own when it has one, but the addon's over the results of a search
+local function ShowFilterButton(gameTab)
+    local frame = KrowiAF_ModernWindow
+    if gameTab and gameTab.MakeMenu and not gameTab.FilterButton then
+        gameTab.FilterButton = modernWindow.MakeFilterButtonFrame(frame)
+        gameTab.FilterButton:SetupMenu(gameTab.MakeMenu)
+    end
+    local own = gameTab and gameTab.FilterButton
+    for _, other in next, modernWindow.GameTabs do
+        if other.FilterButton then
+            other.FilterButton:SetShown(other.FilterButton == own)
+        end
+    end
+    frame.FilterButton:SetShown(not own)
+    frame.FilterButton:SetEnabled(not gameTab)
+end
 
 -- Which of the lists show: the results of a search take the right side whatever tab is open
 function modernWindow.ShowLists()
@@ -127,7 +163,7 @@ function modernWindow.ShowLists()
             other.List:SetShown(gameTab ~= nil and name == gameTab.Name and not isSearching)
         end
     end
-    KrowiAF_ModernWindow.FilterButton:SetEnabled(not gameTab or isSearching) -- the filters say nothing about what the game lists
+    ShowFilterButton(not isSearching and gameTab or nil) -- the addon's filters say nothing about what the game lists
 end
 
 -- The open one, read anew; the first category the first time, and when the one selected is gone
@@ -149,4 +185,5 @@ function modernWindow.DrawGameTab()
     end
     categoriesFrame:Draw()
     gameTab.List:ShowCategory(category)
+    Listen(categoriesFrame, gameTab)
 end

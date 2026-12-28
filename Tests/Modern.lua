@@ -140,6 +140,27 @@ modern.Scenarios = {
     {Name = "statistics-scroll", Headless = true, Recorded = "kept, another from its top", Target = "kept, another from its top"},
     {Name = "statistics-first", Headless = true, Recorded = "opens on it, first one folded open, then Events", Target = "opens on it, first one folded open, then Events"}, -- before any tab of the addon's was open
     {Name = "statistics-switch", Both = true, Recorded = "to today's, to the modern one", Target = "to today's, to the modern one"},
+    {Name = "guild-switch", Both = true, Recorded = "to today's, to the modern one", Target = "to today's, to the modern one"},
+    -- [[ Guild ]] --
+    -- every category with each of the tab's own filters, the counts at its row, and the name, points and date of every row in view
+    {Name = "guild-lists", Recorded = "every category as the game has it", Target = "every category as the game has it"},
+    {Name = "guild-blizzards", Both = true, GameOnly = true, Recorded = "as in Blizzard's tab", Target = "as in Blizzard's tab"},
+    {Name = "guild-filter-button", Headless = true, Recorded = "3 radios, All, from the top, picks, addon's on Expansions, addon's over results, kept", Target = "3 radios, All, from the top, picks, addon's on Expansions, addon's over results, kept"},
+    {Name = "guild-members", Headless = true, Recorded = "asked once, names, not asked again, let go", Target = "asked once, names, not asked again, let go"},
+    {Name = "guild-empty", Headless = true, Recorded = "no achievements, Feats of Strength, none beside a list", Target = "no achievements, Feats of Strength, none beside a list"},
+    {Name = "guild-tooltip", Headless = true, Recorded = "name and description, criteria without names, not asked while not earned, closes with a redraw", Target = "name and description, criteria without names, not asked while not earned, closes with a redraw"},
+    -- a long list fills over the frames
+    {Name = "guild-fills", Headless = true, Recorded = "bit by bit, place kept, whole, at once when known, tooltip closes, changes once whole, fills on when reopened, another category", Target = "bit by bit, place kept, whole, at once when known, tooltip closes, changes once whole, fills on when reopened, another category"},
+    {Name = "statistics-known", Headless = true, Recorded = "not looked for again", Target = "not looked for again"},
+    {Name = "statistics-hidden-places", Headless = true, Recorded = "left out, listed", Target = "left out, listed"},
+    {Name = "guild-link", Headless = true, Recorded = "only with the key", Target = "only with the key"},
+    {Name = "guild-criteria", Headless = true, Recorded = "Part 1|Someone, Part 2", Target = "Part 1|Someone, Part 2"},
+    -- where the game hides them: a name, whether one is done, how many earned it
+    {Name = "guild-secrets", Headless = true, Recorded = "One|?, Part 1|?, not done, no names, not asked", Target = "One|?, Part 1|?, not done, no names, not asked"},
+    {Name = "guild-members-game", GameOnly = true, Recorded = "names arrive", Target = "names arrive"},
+    {Name = "guild-follow", Headless = true, Recorded = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed", Target = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed"},
+    {Name = "guild-none", Headless = true, Recorded = "one line, joined: lists, left: one line", Target = "one line, joined: lists, left: one line"},
+    {Name = "guild-disabled", Headless = true, Recorded = "no button", Target = "no button"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -553,14 +574,16 @@ steps["tabs-fit"] = function()
         return buttons[#buttons]:GetRight() <= strip:GetRight() + 0.5
     end
     local fit, made = Fits(), {}
-    for i = 1, 6 do
-        local name = "KrowiAF_Test" .. i
-        addon.Tabs[name] = {Name = name, Text = "A tab with a long name " .. i, AddonName = addonName}
-        tinsert(addon.TabsOrder, name)
-        addon.Settings.SetEntry("tabs.show", addonName, name, true)
-        tinsert(made, name)
-    end
-    local ok, problem = pcall(strip.Update, strip)
+    local ok, problem = pcall(function()
+        repeat -- until they no longer fit; many more would not fit at Blizzard's smallest width either
+            local name = "KrowiAF_Test" .. #made + 1
+            addon.Tabs[name] = {Name = name, Text = "A tab with a long name " .. #made + 1, AddonName = addonName}
+            tinsert(addon.TabsOrder, name)
+            addon.Settings.SetEntry("tabs.show", addonName, name, true)
+            tinsert(made, name)
+            strip:Update()
+        until strip.maxTabWidth or #made == 10
+    end)
     local cut = ok and Fits() and ButtonOf("KrowiAF_Test1").Text:IsTruncated()
     for _, name in ipairs(made) do
         addon.Tabs[name] = nil
@@ -1907,6 +1930,17 @@ local function Contents(scrollBox, getHeader)
     return table.concat(contents, " ")
 end
 
+-- What the game lists comes in over the frames (FillList.lua)
+local function WaitForList(env, gameTab)
+    for _ = 1, 3000 do
+        if not gameTab.List:GetScript("OnUpdate") then
+            return
+        end
+        env.Pause()
+    end
+    error("the list never gets whole")
+end
+
 local function StatisticsContents(gameTab)
     return Contents(gameTab.List.ScrollBox, function(element) return element.Name end)
 end
@@ -1929,24 +1963,33 @@ end
 steps["statistics-lists"] = function(env)
     local categoriesFrame, gameTab = OpenStatistics()
     local categories, byId = ReadStatisticsCategories()
-    local count, rows = 0, 0
+    local count, rows, slowest, known = 0, 0, 0, {}
     for _, category in ipairs(categories) do
+        env.Pause()
         if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
             CategoryRow(categoriesFrame, category.Parent):Click()
         end
         local button = assert(CategoryRow(categoriesFrame, category.Id), "category " .. category.Id .. " is not listed")
         if gameTab.SelectedId ~= category.Id then
+            local start = debugprofilestop()
             button:Click()
+            slowest = max(slowest, debugprofilestop() - start)
         end
+        WaitForList(env, gameTab)
         local expected = {}
         local function Add(id)
-            for index = 1, (GetCategoryNumAchievements(id)) do
-                local _, isSkipped, statistic = GetStatistic(id, index)
-                if not isSkipped then
-                    tinsert(expected, tostring(statistic))
-                    count = count + 1
+            if not known[id] then
+                env.Pause() -- finding them by their place takes the game up to half a second
+                known[id] = {}
+                for index = 1, (GetCategoryNumAchievements(id)) do
+                    local _, isSkipped, statistic = GetStatistic(id, index)
+                    if not isSkipped then
+                        tinsert(known[id], tostring(statistic))
+                    end
                 end
             end
+            tAppendAll(expected, known[id])
+            count = count + #known[id]
         end
         Add(category.Id)
         for _, below in ipairs(category.Below) do
@@ -1968,7 +2011,10 @@ steps["statistics-lists"] = function(env)
             return "another value or name for " .. wrong
         end
     end
-    tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view"):format(#categories, count, rows))
+    tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view, slowest click %.1f ms"):format(#categories, count, rows, slowest))
+    if slowest > 50 then
+        return ("a click of %.0f ms"):format(slowest)
+    end
     return count > 0 and "every category as the game has it" or "no statistics"
 end
 
@@ -1977,12 +2023,14 @@ steps["statistics-blizzards"] = function(env)
     local categoriesFrame, gameTab = OpenStatistics()
     local categories, byId = ReadStatisticsCategories()
     for _, category in ipairs(categories) do
+        env.Pause()
         if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
             CategoryRow(categoriesFrame, category.Parent):Click()
         end
         if gameTab.SelectedId ~= category.Id then
             CategoryRow(categoriesFrame, category.Id):Click()
         end
+        WaitForList(env, gameTab)
         AchievementFrame_UpdateAndSelectCategory(category.Id)
         local own = GetCategoryInfo(category.Id) -- Blizzard's starts with the name of the category itself
         local blizzards = Contents(AchievementFrameStats.ScrollBox, function(element) return element.header and GetCategoryInfo(element.id) end)
@@ -2105,10 +2153,11 @@ steps["statistics-follow"] = function(env)
     return table.concat(got, ", ")
 end
 
-steps["statistics-search"] = function()
+steps["statistics-search"] = function(env)
     OpenAchievements()
     local achievement, tabName = FindElsewhere()
     local _, gameTab = OpenStatistics()
+    WaitForList(env, gameTab)
     local contents, got = StatisticsContents(gameTab), {}
     local results = Type("#1")
     tinsert(got, #results > 0 and AchievementList():IsVisible() and not gameTab.List:IsShown() and "results" or "no results")
@@ -2170,7 +2219,7 @@ steps["statistics-scroll"] = function()
     local categoriesFrame, gameTab = OpenStatistics()
     CategoryRow(categoriesFrame, 902):Click()
     local scrollBox = gameTab.List.ScrollBox
-    scrollBox:ScrollToElementData(scrollBox:GetDataProvider().elements[3])
+    scrollBox:ScrollToElementData(scrollBox:GetDataProvider():GetCollection()[3])
     Frame():Hide()
     modernWindow.Open()
     local kept = scrollBox:GetScrollIndex() == 3 and "kept" or "lost"
@@ -2199,16 +2248,489 @@ steps["statistics-first"] = function()
     end)
 end
 
-steps["statistics-switch"] = function(env)
+local function SwitchAndBack(env, name)
     env.OpenToday()
     OpenAchievements()
-    OpenStatistics()
+    modernWindow.Open(name)
     Frame().SwitchButton:Click()
-    local got = env.GetBlizzardsTab() == "Statistics" and "to today's" or "elsewhere in today's"
+    local got = env.GetBlizzardsTab() == name and "to today's" or "elsewhere in today's"
     ButtonOf("Expansions"):Click()
-    env.OpenBlizzardsTab("Statistics")
+    env.OpenBlizzardsTab(name)
     env.GetHeaderButton():Click()
-    return ("%s, %s"):format(got, modernWindow.GetOpenTabName() == "Statistics" and Window().GameCategoriesFrame:IsVisible() and "to the modern one" or "elsewhere")
+    return ("%s, %s"):format(got, modernWindow.GetOpenTabName() == name and Window().GameCategoriesFrame:IsVisible() and "to the modern one" or "elsewhere")
+end
+
+steps["statistics-switch"] = function(env) return SwitchAndBack(env, "Statistics") end
+steps["guild-switch"] = function(env) return SwitchAndBack(env, "Guild") end
+
+-- [[ Guild ]] --
+
+local function OpenGuild()
+    modernWindow.Open("Guild")
+    return Window().GameCategoriesFrame, modernWindow.GameTabs.Guild
+end
+
+local function GuildContents(gameTab)
+    return Contents(gameTab.List.ScrollBox, function() end)
+end
+
+-- Runs func(category) with each category of the guild selected, until it says something
+local function WithGuildCategories(env, categoriesFrame, gameTab, func)
+    local ids, parents = GetGuildCategoryList(), {}
+    for _, id in ipairs(ids) do
+        parents[id] = select(2, GetCategoryInfo(id))
+    end
+    for _, id in ipairs(ids) do
+        env.Pause()
+        if parents[parents[id]] and not CategoryRow(categoriesFrame, id) then
+            CategoryRow(categoriesFrame, parents[id]):Click()
+        end
+        local button = assert(CategoryRow(categoriesFrame, id), "category " .. id .. " is not listed")
+        if gameTab.SelectedId ~= id then
+            button:Click()
+        end
+        local got = func(id, parents)
+        if got then
+            return got .. " in category " .. id
+        end
+    end
+end
+
+local function WrongGuildRow(gameTab)
+    local wrong
+    gameTab.List.ScrollBox:ForEachFrame(function(frame)
+        local _, name, points, isEarned, month, day, year, description, _, icon = GetAchievementInfo(frame.Id)
+        local dateText = isEarned and not addon.Settings.Get("achievements.hideDateCompleted") and FormatShortDate(day, month, year) or ""
+        local pointsText = points > 0 and tostring(addon.GetSeriesPoints(frame.Id)) or ""
+        if frame.Label:GetText() ~= name or (frame.Date:GetText() or "") ~= dateText or tostring(frame.Points:GetText() or "") ~= pointsText
+            or (frame.Description:GetText() or "") ~= description or frame.Icon:GetTexture() ~= icon then
+            wrong = frame.Id
+        end
+    end)
+    return wrong
+end
+
+steps["guild-lists"] = function(env)
+    if not IsInGuild() then
+        return nil, "not in a guild"
+    end
+    local categoriesFrame, gameTab = OpenGuild()
+    local rows = 0
+    local got = WithGuildCategories(env, categoriesFrame, gameTab, function(id, parents)
+        local all, earned, missing = {}, {}, {}
+        for index = 1, (GetCategoryNumAchievements(id)) do
+            local achievement, _, _, isEarned = GetAchievementInfo(id, index)
+            tinsert(all, achievement)
+            tinsert(isEarned and earned or missing, achievement)
+        end
+        for filter, expected in next, {All = all, Earned = earned, Missing = missing} do
+            gameTab.SetFilter(filter)
+            WaitForList(env, gameTab)
+            if GuildContents(gameTab) ~= table.concat(expected, " ") then
+                gameTab.SetFilter("All")
+                return "another list with " .. filter
+            end
+        end
+        gameTab.SetFilter("All")
+        WaitForList(env, gameTab)
+        rows = rows + #all
+        local count, numEarned = 0, 0
+        for other in next, parents do
+            if other == id or parents[other] == id then
+                local otherCount, otherEarned = GetCategoryNumAchievements(other, true) -- with every step of a series, as Blizzard counts
+                count, numEarned = count + otherCount, numEarned + otherEarned
+            end
+        end
+        local text = CategoryRow(categoriesFrame, id).Count:GetText() or ""
+        if text ~= (id == 15093 and "" or numEarned .. "/" .. count) then
+            return "another count, " .. text .. ","
+        end
+        local wrong = WrongGuildRow(gameTab)
+        return wrong and "another name, date, points, description or icon for " .. wrong
+    end)
+    tinsert(env.Observations, ("guild-lists: %d achievements"):format(rows))
+    return got or rows > 0 and "every category as the game has it" or "no achievements"
+end
+
+steps["guild-blizzards"] = function(env)
+    if not IsInGuild() then
+        return nil, "not in a guild"
+    end
+    env.OpenBlizzardsTab("Guild")
+    local categoriesFrame, gameTab = OpenGuild()
+    local ranges = {
+        All = AchievementFrame_GetCategoryNumAchievements_All,
+        Earned = AchievementFrame_GetCategoryNumAchievements_Complete,
+        Missing = AchievementFrame_GetCategoryNumAchievements_Incomplete
+    }
+    local got = WithGuildCategories(env, categoriesFrame, gameTab, function(id)
+        AchievementFrame_UpdateAndSelectCategory(id)
+        for filter, GetBlizzardsRange in next, ranges do
+            gameTab.SetFilter(filter)
+            WaitForList(env, gameTab)
+            local count, _, offset = GetBlizzardsRange(id)
+            local expected = {}
+            for index = offset + 1, offset + count do
+                tinsert(expected, (GetAchievementInfo(id, index)))
+            end
+            local contents = GuildContents(gameTab)
+            -- the filter Blizzard's own list has is the player's: only that one is held against the list itself
+            if contents ~= table.concat(expected, " ") or GetBlizzardsRange == ACHIEVEMENTUI_SELECTEDFILTER
+                and Contents(AchievementFrameAchievements.ScrollBox, function() end) ~= contents then
+                return "another list with " .. filter
+            end
+        end
+        local count, numEarned = AchievementFrame_GetCategoryTotalNumAchievements(id, true)
+        if id ~= 15093 and CategoryRow(categoriesFrame, id).Count:GetText() ~= numEarned .. "/" .. count then
+            return "another count"
+        end
+    end)
+    gameTab.SetFilter("All")
+    return got or "as in Blizzard's tab"
+end
+
+local function OpenGuildAt(categoryId)
+    OpenAchievements()
+    local categoriesFrame, gameTab = OpenGuild()
+    if gameTab.SelectedId ~= categoryId then
+        CategoryRow(categoriesFrame, categoryId):Click()
+    end
+    return gameTab
+end
+
+local function GetGuildIds(categoryId, isEarnedWanted)
+    local ids = {}
+    for index = 1, (GetCategoryNumAchievements(categoryId)) do
+        local id, _, _, isEarned = GetAchievementInfo(categoryId, index)
+        if isEarned == isEarnedWanted then
+            tinsert(ids, id)
+        end
+    end
+    return table.concat(ids, " ")
+end
+
+steps["guild-empty"] = function()
+    local gameTab, got = OpenGuildAt(952), {}
+    gameTab.SetFilter("Earned")
+    tinsert(got, gameTab.List.Text:IsShown() and gameTab.List.Text:GetText() == addon.L["This category has no achievements"] and "no achievements" or "another text")
+    gameTab.SetFilter("All")
+    OpenGuildAt(15093)
+    tinsert(got, gameTab.List.Text:IsShown() and gameTab.List.Text:GetText() == GUILD_FEAT_OF_STRENGTH_DESCRIPTION and "Feats of Strength" or "another text")
+    OpenGuildAt(951)
+    tinsert(got, gameTab.List.Text:IsShown() and "still a text" or "none beside a list")
+    return table.concat(got, ", ")
+end
+
+steps["guild-filter-button"] = function()
+    local gameTab = OpenGuildAt(951)
+    local own, addons, got = gameTab.FilterButton, Frame().FilterButton, {}
+    own:OpenMenu()
+    local radios = own._menu.Radios
+    tinsert(got, #radios .. " radios")
+    local first, last = GetGuildIds(951, true), GetGuildIds(951, false)
+    tinsert(got, radios[1].IsSelected(radios[1].Data) and not radios[2].IsSelected(radios[2].Data) and "All" or "another one")
+    local before = GuildContents(gameTab)
+    gameTab.List.ScrollBox:ScrollToElementData(gameTab.List.ScrollBox:GetDataProvider():GetCollection()[10])
+    radios[2].Select(radios[2].Data)
+    tinsert(got, gameTab.List.ScrollBox:GetScrollIndex() == 1 and "from the top" or "halfway")
+    local earned = GuildContents(gameTab)
+    radios[3].Select(radios[3].Data)
+    tinsert(got, earned == first and GuildContents(gameTab) == last and before == first .. " " .. last and radios[2].Text == ACHIEVEMENTFRAME_FILTER_COMPLETED
+        and radios[3].Text == ACHIEVEMENTFRAME_FILTER_INCOMPLETE and "picks" or "picks another")
+    radios[2].Select(radios[2].Data)
+    ButtonOf("Expansions"):Click()
+    tinsert(got, addons:IsVisible() and addons:IsEnabled() and not own:IsShown() and "addon's on Expansions" or "wrong button on Expansions")
+    ButtonOf("Guild"):Click()
+    Type("#1")
+    tinsert(got, addons:IsVisible() and addons:IsEnabled() and not own:IsShown() and "addon's over results" or "wrong button over results")
+    Type("")
+    tinsert(got, own:IsVisible() and not addons:IsShown() and GuildContents(gameTab) == earned and "kept" or "lost")
+    gameTab.SetFilter("All")
+    return table.concat(got, ", ")
+end
+
+local function GuildRow(gameTab, id)
+    for _, element in ipairs(gameTab.List.ScrollBox:GetDataProvider():GetCollection()) do
+        if element.Id == id then
+            gameTab.List.ScrollBox:ScrollToElementData(element)
+            return gameTab.List.ScrollBox:FindFrame(element)
+        end
+    end
+end
+
+steps["guild-members"] = function(env)
+    local gameTab, guild, id, got = OpenGuildAt(951), env.Guild, 95100001, {}
+    local button = GuildRow(gameTab, id)
+    button:OnEnter()
+    tinsert(got, #guild.AskedFor == 1 and guild.AskedFor[1] == id and "asked once" or "asked " .. #guild.AskedFor .. " times")
+    env.Fire("RECEIVED_ACHIEVEMENT_MEMBER_LIST", 95100003) -- another's
+    guild.Names[id] = {"One", "Two", "Three"}
+    env.Fire("RECEIVED_ACHIEVEMENT_MEMBER_LIST", id)
+    local text = table.concat(guild.Tooltip, " ")
+    tinsert(got, text:find("One|Two Three", 1, true) and "names" or "no names")
+    guild.Names[id] = nil
+    button:OnEnter()
+    env.Fire("RECEIVED_ACHIEVEMENT_MEMBER_LIST", id) -- nobody
+    env.Fire("RECEIVED_ACHIEVEMENT_MEMBER_LIST", id)
+    tinsert(got, #guild.AskedFor == 2 and "not asked again" or "asked again")
+    button:OnEnter()
+    button:OnLeave()
+    local isLetGo = not gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and #guild.Tooltip == 0
+    button:OnEnter()
+    ButtonOf("Expansions"):Click()
+    tinsert(got, isLetGo and not gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and "let go" or "still listens")
+    guild.AskedFor = {}
+    return table.concat(got, ", ")
+end
+
+steps["guild-secrets"] = function(env)
+    local gameTab, guild, hidden, got = OpenGuildAt(951), env.Guild, env.Statistics.Hidden, {}
+    local lines, membersId, criteriaId = guild.Tooltip, 95100001, 95100002 -- scrolled to anew each time: the rows are used again
+    guild.Names[membersId] = {"One", hidden}
+    GuildRow(gameTab, membersId):OnEnter()
+    tinsert(got, lines[#lines])
+    guild.Criteria = {true, hidden}
+    GuildRow(gameTab, criteriaId):OnEnter()
+    tinsert(got, lines[#lines - 1])
+    guild.Criteria = {hidden, hidden}
+    GuildRow(gameTab, criteriaId):OnEnter()
+    tinsert(got, lines[#lines - 1] == "Part 1" and "not done" or lines[#lines - 1])
+    guild.Criteria = {true, "Someone"}
+    guild.Names[membersId] = hidden
+    guild.AskedFor = {}
+    GuildRow(gameTab, membersId):OnEnter()
+    tinsert(got, tContains(lines, GUILD_ACHIEVEMENT_EARNED_BY) and "names" or "no names")
+    tinsert(got, #guild.AskedFor == 0 and "not asked" or "asked")
+    guild.Names[membersId] = nil
+    GuildRow(gameTab, membersId):OnLeave()
+    return table.concat(got, ", ")
+end
+
+steps["guild-tooltip"] = function(env)
+    local gameTab, guild, got = OpenGuildAt(951), env.Guild, {}
+    local lines = guild.Tooltip
+    GuildRow(gameTab, 95100004):OnEnter()
+    tinsert(got, lines[1] == "Guild achievement 95100004" and lines[2] == "Description 95100004" and "name and description" or "another text")
+    local text = table.concat(lines, " ")
+    tinsert(got, text:find("Part 1", 1, true) and text:find("Part 2", 1, true) and not text:find("Someone", 1, true) and "criteria without names" or "no criteria")
+    guild.AskedFor = {}
+    GuildRow(gameTab, 95100027):OnEnter() -- not earned
+    tinsert(got, #guild.AskedFor == 0 and "not asked while not earned" or "asked while not earned")
+    -- the list is drawn anew under the mouse: the row may be another achievement's or gone
+    local id = 95100001
+    GuildRow(gameTab, id):OnEnter()
+    guild.Earn(952)
+    env.Fire("ACHIEVEMENT_EARNED", 95200001)
+    guild.UndoEarn(952)
+    local isClosed = #lines == 0
+    guild.Names[id] = {"One"}
+    env.Fire("RECEIVED_ACHIEVEMENT_MEMBER_LIST", id)
+    tinsert(got, isClosed and #lines == 0 and "closes with a redraw" or "stays after a redraw")
+    guild.Names[id], guild.AskedFor = nil, {}
+    return table.concat(got, ", ")
+end
+
+steps["guild-fills"] = function(env)
+    local gameTab, guild, got = OpenGuildAt(951), env.Guild, {}
+    local whole = GuildContents(gameTab)
+    guild.Earn(951) -- what was read before no longer counts
+    env.WithSlowGame(function()
+        gameTab.SetFilter("All")
+        local before = GuildContents(gameTab)
+        env.Pause()
+        local after = GuildContents(gameTab)
+        tinsert(got, #before > 0 and #before < #after and #after < #whole and whole:sub(1, #after) == after and "bit by bit" or "in one go")
+        for _ = 1, 20 do -- until there are more than are in view
+            if #gameTab.List.ScrollBox:GetDataProvider():GetCollection() < 14 then
+                env.Pause()
+            end
+        end
+        gameTab.List.ScrollBox:ScrollToElementData(gameTab.List.ScrollBox:GetDataProvider():GetCollection()[2])
+        env.Pause()
+        tinsert(got, gameTab.List:GetScript("OnUpdate") and gameTab.List.ScrollBox:GetScrollIndex() == 2 and "place kept" or "jumps")
+        WaitForList(env, gameTab)
+        tinsert(got, GuildContents(gameTab) == whole and "whole" or "not whole")
+        gameTab.SetFilter("Earned")
+        tinsert(got, GuildContents(gameTab) == GetGuildIds(951, true) and not gameTab.List:GetScript("OnUpdate") and "at once when known" or "read again")
+        local earned = GuildContents(gameTab)
+        env.Fire("ACHIEVEMENT_EARNED", guild.Earn(951))
+        env.Pause()
+        local isKept = GuildContents(gameTab) == earned
+        local first = gameTab.List.ScrollBox:FindFrame(gameTab.List.ScrollBox:GetDataProvider():GetCollection()[1])
+        first:OnEnter()
+        local hasTooltip = #guild.Tooltip > 0
+        WaitForList(env, gameTab)
+        tinsert(got, hasTooltip and #guild.Tooltip == 0 and "tooltip closes" or "tooltip left behind")
+        tinsert(got, isKept and GuildContents(gameTab) == GetGuildIds(951, true) and GuildContents(gameTab) ~= earned and "changes once whole" or "empties")
+        gameTab.SetFilter("All")
+        guild.Earn(951)
+        gameTab.SetFilter("All")
+        env.Pause()
+        local count = #GuildContents(gameTab)
+        Frame():Hide()
+        modernWindow.Open()
+        env.Pause()
+        tinsert(got, #GuildContents(gameTab) > count and #GuildContents(gameTab) < #whole and "fills on when reopened" or "waits when reopened")
+        OpenGuildAt(952) -- in the middle of it
+        WaitForList(env, gameTab)
+        tinsert(got, GuildContents(gameTab) == GetGuildIds(952, false) and "another category" or "mixed")
+    end)
+    for _ = 1, 3 do
+        guild.UndoEarn(951)
+    end
+    gameTab.SetFilter("All")
+    return table.concat(got, ", ")
+end
+
+steps["statistics-known"] = function(env)
+    local categoriesFrame = OpenStatistics()
+    CategoryRow(categoriesFrame, 902):Click()
+    CategoryRow(categoriesFrame, 901):Click()
+    env.Statistics.Found = 0
+    CategoryRow(categoriesFrame, 902):Click()
+    Frame():Hide()
+    modernWindow.Open()
+    return env.Statistics.Found < 30 and "not looked for again" or "looked for again"
+end
+
+steps["statistics-hidden-places"] = function(env)
+    local categoriesFrame, gameTab = OpenStatistics()
+    CategoryRow(categoriesFrame, 901):Click()
+    local function EndsWithNewOne()
+        CategoryRow(categoriesFrame, 902):Click()
+        local isListed = StatisticsContents(gameTab):find("90200031", 1, true)
+        CategoryRow(categoriesFrame, 901):Click()
+        return isListed and "listed" or "left out"
+    end
+    env.Statistics.Counts[902], env.Statistics.IsPlaceHidden = 31, true
+    local hidden = EndsWithNewOne()
+    env.Statistics.IsPlaceHidden = nil
+    local shown = EndsWithNewOne()
+    env.Statistics.Counts[902] = 30
+    return hidden .. ", " .. shown
+end
+
+steps["guild-link"] = function(env)
+    local row, links = GuildRow(OpenGuildAt(951), 95100002), env.Guild.Links
+    local IsCustomDown = addon.IsCustomModifierKeyDown
+    addon.IsCustomModifierKeyDown = IsModifierKeyDown
+    local ok, problem = pcall(function()
+        row:Click()
+        env.Guild.IsKeyDown = true
+        row:Click()
+    end)
+    env.Guild.IsKeyDown, addon.IsCustomModifierKeyDown = false, IsCustomDown
+    if not ok then
+        error(problem, 0)
+    end
+    return #links == 1 and links[1] == GetAchievementLink(95100002) and "only with the key" or #links .. " links"
+end
+
+steps["guild-criteria"] = function(env)
+    local gameTab = OpenGuildAt(951)
+    GuildRow(gameTab, 95100002):OnEnter()
+    local lines = env.Guild.Tooltip
+    return lines[#lines - 1] .. ", " .. lines[#lines]
+end
+
+steps["guild-members-game"] = function(env)
+    if not IsInGuild() then
+        return nil, "not in a guild"
+    end
+    -- the mouse on them until one has names, each until the game's answer is in the tooltip or 3 seconds are over: it has names
+    -- for about one in five only
+    local categoriesFrame, gameTab = OpenGuild()
+    local asked, answered, withNames, withoutAsking = 0, 0, 0, 0
+    WithGuildCategories(env, categoriesFrame, gameTab, function(category)
+        for index = 1, (select(2, GetCategoryNumAchievements(category))) do
+            local id, _, _, _, _, _, _, _, flags = GetAchievementInfo(category, index)
+            if withNames == 0 and asked + withoutAsking < 80 and bit.band(flags, ACHIEVEMENT_FLAGS_SHOW_GUILD_MEMBERS) ~= 0 then
+                WaitForList(env, gameTab)
+                local button = GuildRow(gameTab, id)
+                button:OnEnter()
+                local isAsked, start = gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST"), GetTime()
+                while gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and GetTime() - start < 3 do
+                    env.Pause()
+                end
+                local hasNames = false
+                answered = answered + (isAsked and not gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and 1 or 0)
+                for i = 1, Krowi_Tooltip:NumLines() do
+                    hasNames = hasNames or _G["Krowi_TooltipTextLeft" .. i]:GetText() == GUILD_ACHIEVEMENT_EARNED_BY and Krowi_Tooltip:NumLines() > i
+                end
+                asked, withoutAsking = asked + (isAsked and 1 or 0), withoutAsking + (isAsked and 0 or 1)
+                withNames = withNames + (isAsked and hasNames and 1 or 0)
+                button:OnLeave()
+            end
+        end
+    end)
+    tinsert(env.Observations, ("guild-members-game: asked for %d, answered %d, names came for %d, %d known before"):format(asked, answered, withNames, withoutAsking))
+    if answered == 0 then
+        return nil, "no answers: the game asks its server once for each in a login"
+    end
+    return withNames > 0 and "names arrive" or "no names"
+end
+
+steps["guild-follow"] = function(env)
+    local gameTab, guild, got = OpenGuildAt(952), env.Guild, {}
+    gameTab.SetFilter("Earned")
+    local id = guild.Earn(952)
+    env.Fire("ACHIEVEMENT_EARNED", 6)
+    tinsert(got, GuildContents(gameTab) == "" and "own earn ignored" or "own earn listed")
+    env.Fire("ACHIEVEMENT_EARNED", id)
+    tinsert(got, GuildContents(gameTab) == tostring(id) and not gameTab.List.Text:IsShown() and "guild's listed" or "guild's not listed")
+    Type("#1")
+    local second = guild.Earn(952)
+    env.Fire("ACHIEVEMENT_EARNED", second)
+    local isHidden = not gameTab.List:IsShown() and AchievementList():IsVisible()
+    Type("")
+    tinsert(got, isHidden and GuildContents(gameTab) == id .. " " .. second and "during a search" or "not during a search")
+    ButtonOf("Statistics"):Click()
+    tinsert(got, not Window().GameCategoriesFrame:IsEventRegistered("ACHIEVEMENT_EARNED") and "deaf on Statistics" or "listens on Statistics")
+    ButtonOf("Guild"):Click()
+    Frame():Hide()
+    tinsert(got, not Window().GameCategoriesFrame:IsEventRegistered("ACHIEVEMENT_EARNED") and "deaf when closed" or "listens when closed")
+    guild.UndoEarn(952)
+    guild.UndoEarn(952)
+    modernWindow.Open()
+    gameTab.SetFilter("All")
+    return table.concat(got, ", ")
+end
+
+steps["guild-none"] = function(env)
+    local gameTab, guild, got = OpenGuildAt(951), env.Guild, {}
+    local function Shown()
+        local text = gameTab.List.Text
+        local isEmpty = #Listed(Window().GameCategoriesFrame) == 0 and GuildContents(gameTab) == ""
+        if text:IsShown() then
+            return isEmpty and text:GetText() == ERR_GUILD_PLAYER_NOT_IN_GUILD and "one line" or "another line"
+        end
+        return isEmpty and "nothing" or "lists"
+    end
+    guild.Member = false
+    Frame():Hide()
+    modernWindow.Open()
+    tinsert(got, Shown())
+    guild.Member = true
+    env.Fire("PLAYER_GUILD_UPDATE", "nameplate1")
+    local isIgnored = Shown() == "one line"
+    env.Fire("PLAYER_GUILD_UPDATE", "player")
+    tinsert(got, "joined: " .. (isIgnored and Shown() or "too early"))
+    guild.Member = false
+    env.Fire("PLAYER_GUILD_UPDATE", "player")
+    tinsert(got, "left: " .. Shown())
+    guild.Member = true
+    env.Fire("PLAYER_GUILD_UPDATE", "player")
+    return table.concat(got, ", ")
+end
+
+steps["guild-disabled"] = function(env)
+    OpenAchievements()
+    env.Guild.IsEnabled = false
+    Frame():Hide()
+    modernWindow.Open()
+    local got = ButtonOf("Guild") and "a button" or "no button"
+    env.Guild.IsEnabled = true
+    return got
 end
 
 local function RunScenario(env, scenario)
@@ -2218,7 +2740,15 @@ local function RunScenario(env, scenario)
     elseif scenario.Headless and not env.Headless then
         reason = "headless only"
     else
-        ok, got = pcall(steps[scenario.Name], env)
+        -- a coroutine instead of a pcall, so that a long one can go on in the next frame (env.Pause)
+        local step = coroutine.create(steps[scenario.Name])
+        repeat
+            ok, got, reason = coroutine.resume(step, env)
+            local isPaused = coroutine.status(step) ~= "dead"
+            if isPaused then
+                env.NextFrame()
+            end
+        until not isPaused
         if not ok then
             got = "error " .. tostring(got)
         end
@@ -2238,8 +2768,8 @@ local function RunScenario(env, scenario)
     }
 end
 
--- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
--- GetHeaderButton(), GetTodaysFilterButton(), OpenBlizzardsTab(name), GetBlizzardsTab(), Observations; headlessly also Headless, Statistics, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
+-- env: Pause() lets the game draw a frame in the middle of a step (not inside a pcall), NextFrame() between two; PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
+-- GetHeaderButton(), GetTodaysFilterButton(), OpenBlizzardsTab(name), GetBlizzardsTab(), Observations; headlessly also Headless, Statistics, Guild, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
     local results = {}
@@ -2249,6 +2779,7 @@ function modern.Run(env)
             if Frame() then
                 Frame():Hide()
             end
+            env.NextFrame()
         end
     end
     return results
@@ -2264,13 +2795,15 @@ addon.Tests.Ready.modern = function()
 end
 
 addon.Tests.Async.modern = true
-addon.Tests.Suites.modern = function(done)
+local function RunInGame(done)
     local wasLoaded = C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI")
     local wasShown = Frame() and Frame():IsShown()
     local position = (savedData.Get("RememberLastPosition") or {})[positionKey]
     local observations = {"Blizzard_AchievementUI was " .. (wasLoaded and "loaded" or "not loaded") .. " before the run"}
     local env = {
         Observations = observations,
+        Pause = coroutine.yield,
+        NextFrame = coroutine.yield, -- the suite is a coroutine of its own
         PressEscape = addon.Tests.Escape.PressEscape,
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
         OpenToday = function(tabName) KrowiAF_ToggleAchievementFrame(addonName, tabName or "Expansions", nil, true) end,
@@ -2278,7 +2811,11 @@ addon.Tests.Suites.modern = function(done)
         GetTodaysFilterButton = function() return KrowiAF_AchievementFrameFilterButton end,
         OpenBlizzardsTab = function(name) KrowiAF_ToggleAchievementFrame("Blizzard_AchievementUI", name or "Achievements", nil, true) end,
         GetBlizzardsTab = function()
-            return AchievementFrame:IsShown() and AchievementFrame.selectedTab == addon.Gui.Tabs.Blizzard_AchievementUI.Statistics:GetID() and "Statistics" or nil
+            for name, button in next, addon.Gui.Tabs.Blizzard_AchievementUI do
+                if AchievementFrame:IsShown() and AchievementFrame.selectedTab == button:GetID() then
+                    return name
+                end
+            end
         end
     }
     local results = modern.Run(env)
@@ -2311,4 +2848,18 @@ addon.Tests.Suites.modern = function(done)
             done(results, observations)
         end)
     end)
+end
+
+-- In one go it would pass the game's limit on how long a script may run
+addon.Tests.Suites.modern = function(done)
+    local run = coroutine.create(RunInGame)
+    local function Resume()
+        local ok, problem = coroutine.resume(run, done)
+        if not ok then
+            CallErrorHandler(problem)
+        elseif coroutine.status(run) ~= "dead" then
+            C_Timer.After(0, Resume)
+        end
+    end
+    Resume()
 end

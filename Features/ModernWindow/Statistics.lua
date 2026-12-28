@@ -64,25 +64,29 @@ local function DrawRow(button, element)
     button:Update()
 end
 
-local function AddStatistics(provider, categoryId)
-    for index = 1, (GetCategoryNumAchievements(categoryId)) do
-        local _, isSkipped, id = GetStatistic(categoryId, index)
-        if canaccessvalue(id) and canaccessvalue(isSkipped) and not isSkipped then
-            provider:Insert({Id = id})
-        end
+local ids = {} -- those of a category by their place in it, but for the few the game skips, which are asked for again
+
+local function GetPart(categoryId)
+    local count = GetCategoryNumAchievements(categoryId)
+    if not ids[categoryId] or ids[categoryId].Count ~= count then
+        ids[categoryId] = {Count = count}
     end
+    return {First = 1, Last = count, Ids = ids[categoryId], Read = function(index)
+        local _, isSkipped, id = GetStatistic(categoryId, index)
+        return canaccessvalue(id) and canaccessvalue(isSkipped) and not isSkipped and id or nil
+    end}
 end
 
 function list:ShowCategory(category)
-    local provider = CreateDataProvider()
+    local parts = {}
     if category then
-        AddStatistics(provider, category.Id)
+        tinsert(parts, GetPart(category.Id))
         for _, child in ipairs(category.Children) do
-            provider:Insert({Name = child.Name})
-            AddStatistics(provider, child.Id)
+            tinsert(parts, {Name = child.Name})
+            tinsert(parts, GetPart(child.Id))
         end
     end
-    self.ScrollBox:SetDataProvider(provider, category ~= nil and category.Id == self.ShownId)
+    modernWindow.FillList(self, parts, category ~= nil and category.Id == self.ShownId)
     self.ShownId = category and category.Id
 end
 
