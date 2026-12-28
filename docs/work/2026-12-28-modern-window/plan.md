@@ -47,6 +47,9 @@ Each step is one pull request. A step that ships files merges after its game tes
 Results:
 - 2026-12-28, the matrix on step 5's build: Retail 12.1.7 5795 passed, 0 failed; Mists 5.5.4 5063 passed, 0 failed; no error of the addon in BugGrabber on either.
 - 2026-12-28, the `window` and `earned` suites' times, `main` against step 5's build with the switch off, three runs each in turn, medians: at most 1.2 ms more on Retail (`earn-select-closed`, 33.1 to 34.3), at most 0.3 ms on Mists. Within the limit.
+- 2026-12-28, memory after login on Retail, two runs each, switch off: 66603 and 66632 KB on `main`, 66828 and 66840 KB on step 5's build. **A deviation from *Done when* 7:** about 0.2 MB more, where the runs differ by 50 KB at most. It is the size of the new code, which the client holds whether it runs or not: about 100 KB of scenarios, about 60 KB of the window, the rest small. It does not grow with the achievements or with time. With every feature on, the difference is the same.
+- 2026-12-28, today's window's times with the switch on and the modern window opened and closed first: no slower than with it off.
+- 2026-12-28, the combat test on Retail, on the look branch's build (step 5 with the look switches), with a training dummy toy. In combat, with nothing blocked, no error and `Blizzard_AchievementUI` not loaded: line 1 passed (the first opening after a fresh login 71 ms; 87 and 72 ms out of combat), line 3 passed. Line 2 and the first pass of line 6 worked out of combat only (the largest category 28 ms with the clicks around it, the menu 4 ms); the bags did not show in the picture, since the B key opens the group finder there. Lines 2, 4, 5 and 6 are still to be done in combat: the client lost its connection before them.
 
 ## Follow-ups
 None
