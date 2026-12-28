@@ -109,6 +109,7 @@ modern.Scenarios = {
     {Name = "search-none", Recorded = "one line, none", Target = "one line, none"}, -- and the line goes again
     {Name = "search-click", Recorded = "selected on its tab, box empty", Target = "selected on its tab, box empty"},
     {Name = "search-hidden-achievement", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
+    {Name = "search-no-category", Headless = true, Recorded = "nothing happens", Target = "nothing happens"}, -- an achievement the addon has in no category
     -- by the category that is selected already, another one, a tab; and a right click in the box
     {Name = "search-ends", Recorded = "same category, other category, tab, right click", Target = "same category, other category, tab, right click"},
     {Name = "search-switch", Both = true, Recorded = "ended, not in today's", Target = "ended, not in today's"},
@@ -116,7 +117,9 @@ modern.Scenarios = {
     {Name = "search-row", Recorded = "its menu, handled, still results", Target = "its menu, handled, still results"},
     {Name = "search-reopened", Recorded = "still there", Target = "still there"},
     -- Only Search Filtered on, then a filter changes; and another option of the search chosen in today's window
-    {Name = "search-follows", Headless = true, Recorded = "the filter, the option", Target = "the filter, the option"},
+    {Name = "search-follows", Headless = true, Recorded = "the filter, left alone, the option", Target = "the filter, left alone, the option"},
+    -- the game stops a script that runs too long in combat: the list is as it was, and the same text can be searched again
+    {Name = "search-stopped", Headless = true, Recorded = "as it was, then found", Target = "as it was, then found"},
     {Name = "search-not-loaded", Headless = true, Recorded = "not loaded, then found", Target = "not loaded, then found"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -1593,6 +1596,21 @@ steps["search-hidden-achievement"] = function()
     return got
 end
 
+steps["search-no-category"] = function()
+    OpenAchievements()
+    local achievement
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        local candidate = addon.Data.Achievements[id]
+        achievement = achievement or not candidate.Category and not candidate.IsTracking and GetAchievementInfo(id) and candidate
+    end
+    Type("#" .. assert(achievement, "every achievement has a category").Id)
+    local row = assert(AchievementRow(achievement), "not in the results")
+    local ok = pcall(row.Click, row)
+    local isStill = AchievementRow(achievement) == row
+    Type("")
+    return not ok and "error" or isStill and "nothing happens" or "the results are gone"
+end
+
 steps["search-ends"] = function()
     local before = OpenAchievements()
     local category = Window().Tab.SelectedCategory
@@ -1683,7 +1701,7 @@ steps["search-follows"] = function()
     OpenAchievements()
     local got = {}
     local search, filters = addon.Settings.GetObject("search"), addon.Tabs.Expansions.Filters
-    local only, completed, changed = addon.Settings.Get("searchBox.onlySearchFiltered"), filters.Completion.Completed, addon.SearchOptions.Changed
+    local only, completed = addon.Settings.Get("searchBox.onlySearchFiltered"), filters.Completion.Completed
     local options = {"SearchIds", "SearchNames", "SearchDescriptions", "SearchRewards", "SearchCriteria"}
     local before = {}
     for _, option in ipairs(options) do
@@ -1697,16 +1715,19 @@ steps["search-follows"] = function()
         addon.Changes.Fire("Filters")
         AchievementList():OnChanged()
         tinsert(got, count ~= #ListedAchievements() and IsSameList((ListedAchievements()), addon.Gui.AchievementSearch.GetResults(text)) and "the filter" or "not the filter")
+        local results = AchievementList().Results
+        Box():SetFocus()
+        tinsert(got, AchievementList().Results == results and "left alone" or "searched again")
+        Box():ClearFocus()
         for _, option in ipairs(options) do -- nothing left to search in
             search[option] = false
         end
-        addon.SearchOptions.Changed = true
         Box():SetFocus()
         tinsert(got, count > 0 and #ListedAchievements() == 0 and "the option" or "not the option")
         Box():ClearFocus()
     end)
     addon.Settings.Set("searchBox.onlySearchFiltered", only)
-    filters.Completion.Completed, addon.SearchOptions.Changed = completed, changed
+    filters.Completion.Completed = completed
     for option, value in next, before do
         search[option] = value
     end
@@ -1717,6 +1738,21 @@ steps["search-follows"] = function()
         error(err, 0)
     end
     return table.concat(got, ", ")
+end
+
+steps["search-stopped"] = function()
+    local before = OpenAchievements()
+    local search = addon.Gui.AchievementSearch
+    local GetResults = search.GetResults
+    search.GetResults = function() error("script ran too long", 0) end
+    pcall(Type, "#1")
+    search.GetResults = GetResults
+    local ok, err = pcall(addon.Changes.Fire, "Order")
+    local isAsBefore = ok and IsSameList((ListedAchievements()), before)
+    Box():GetScript("OnTextChanged")(Box())
+    local isFound = IsSameList((ListedAchievements()), GetResults("#1"))
+    Type("")
+    return ("%s, %s"):format(isAsBefore and "as it was" or err or "changed", isFound and "then found" or "then nothing")
 end
 
 steps["search-not-loaded"] = function()

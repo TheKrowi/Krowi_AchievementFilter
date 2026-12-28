@@ -41,3 +41,6 @@ None
 | Step 2, code review: the whole filter menu was built when the window was made, not at the first click | step 2, `filter-built-at-click` | read what Blizzard's template does at `SetupMenu` and at show; the model does the same now |
 | Step 2, code review: `filter-pick-reaches-both` passed without a filter button, `filter-opens` with an empty menu | step 2, each now fails when broken | a loop over a list that can be empty asserts what it walks |
 | Step 2, taint review: none | | |
+| Step 3, taint review: a search the game stops halfway in combat left a part of the criteria kept for the session (today's window too), and the list between two states | step 3, `search-stopped`; the criteria by reading | what a long script fills is kept only once it is whole |
+| Step 3, taint review: every focus searched again once an option of the search had changed, since nothing puts that mark back | step 3, `search-follows` | a mark two windows read cannot be put back by one: each remembers what it saw |
+| Step 3, taint review: a click on a result in no category (nine achievements) gave an error, in today's window too | step 3, `search-no-category` | |

@@ -5,17 +5,24 @@ local achievementSearch = addon.Gui.AchievementSearch
 -- The search box: what it finds takes the place of the achievements on the right while it holds enough text (the list's
 -- ShowResults), whatever tab is open. It finds what today's does and knows nothing of that one's text.
 
+-- What is searched in, which the menu in today's window and a change of profile set
+local function GetSearchedIn()
+    local search = addon.Settings.GetObject("search")
+    return strjoin(",", tostringall(search.SearchIds, search.SearchNames, search.SearchDescriptions, search.SearchCriteria, search.SearchRewards))
+end
+
+-- Not for a text that is the same, which the game also tells of. Marked as searched last, so one the game stopped is not
 local function Search(self)
     local text = self:GetText()
-    if text ~= self.SearchedText then -- the game also tells of a text that is the same
-        self.SearchedText = text
+    if text ~= self.SearchedText then
         self.Window.AchievementsFrame:ShowResults(achievementSearch.IsLongEnough(text) and text or nil)
+        self.SearchedText, self.SearchedIn = text, GetSearchedIn()
     end
 end
 
--- Another way of searching was chosen in today's window since
+-- The player comes back to a text after choosing another way of searching
 local function OnFocusGained(self)
-    if addon.SearchOptions.Changed then
+    if self.SearchedIn ~= GetSearchedIn() then
         self.SearchedText = nil
         Search(self)
     end

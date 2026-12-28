@@ -211,8 +211,8 @@ end
 
 -- Shown in place of the category's achievements while Query, the text searched for, is set
 
-local function FindResults(self)
-    self.Results = addon.LoadState.AreCategoriesLoaded() and addon.Gui.AchievementSearch.GetResults(self.Query) or {}
+local function FindResults(query)
+    return addon.LoadState.AreCategoriesLoaded() and addon.Gui.AchievementSearch.GetResults(query) or {}
 end
 
 local function DrawResults(self, retainScrollPosition)
@@ -228,11 +228,11 @@ end
 -- query: nil when there is none any more, and the list is back as it was
 function list:ShowResults(query)
     if query then
+        local results = FindResults(query) -- first: the game can stop it in combat, and then the list stays as it was
         if not self.Query then
             self.ScrolledTo = self.ScrollBox:GetScrollPercentage()
         end
-        self.Query = query
-        FindResults(self)
+        self.Query, self.Results = query, results
         DrawResults(self)
     elseif self.Query then
         self.Query, self.Results = nil, nil
@@ -262,7 +262,7 @@ function list:OnChanged()
     end
     -- what a search finds hangs on these: the option Only Search Filtered, an achievement excluded, the data
     if addon.Changes.HasMissed(self, "Filters") or addon.Changes.HasMissed(self, "Lists") or addon.Changes.HasMissed(self, "Loaded") then
-        FindResults(self)
+        self.Results = FindResults(self.Query)
     end
     DrawResults(self, true)
 end
