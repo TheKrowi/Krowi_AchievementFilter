@@ -5,10 +5,11 @@ local achievementSearch = addon.Gui.AchievementSearch
 -- The search box: what it finds takes the place of the achievements on the right while it holds enough text (the list's
 -- ShowResults), whatever tab is open. It finds what today's does and knows nothing of that one's text.
 
--- What is searched in, which the menu in today's window and a change of profile set
+-- What decides on a search beside the text: set in the menu in today's window, the options or by a change of profile
 local function GetSearchedIn()
     local search = addon.Settings.GetObject("search")
-    return strjoin(",", tostringall(search.SearchIds, search.SearchNames, search.SearchDescriptions, search.SearchCriteria, search.SearchRewards))
+    return strjoin(",", tostringall(search.SearchIds, search.SearchNames, search.SearchDescriptions, search.SearchCriteria, search.SearchRewards,
+        addon.Settings.Get("searchBox.onlySearchFiltered"), addon.Settings.Get("searchBox.excludeExcluded")))
 end
 
 -- Not for a text that is the same, which the game also tells of. Marked as searched last, so one the game stopped is not

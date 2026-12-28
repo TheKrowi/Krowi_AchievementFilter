@@ -110,10 +110,13 @@ modern.Scenarios = {
     {Name = "search-click", Recorded = "selected on its tab, box empty", Target = "selected on its tab, box empty"},
     {Name = "search-hidden-achievement", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
     {Name = "search-no-category", Headless = true, Recorded = "nothing happens", Target = "nothing happens"}, -- an achievement the addon has in no category
+    -- one the filters hide, selected by a click on its result: another search and the switch button in the middle of one leave it
+    {Name = "search-keeps-hidden", Both = true, Headless = true, Recorded = "still selected, selected in today's", Target = "still selected, selected in today's"},
+    {Name = "search-changes", Headless = true, Recorded = "place kept, excluded gone, results without the category, results at reopening", Target = "place kept, excluded gone, results without the category, results at reopening"},
     -- by the category that is selected already, another one, a tab; and a right click in the box
     {Name = "search-ends", Recorded = "same category, other category, tab, right click", Target = "same category, other category, tab, right click"},
     {Name = "search-switch", Both = true, Recorded = "ended, not in today's", Target = "ended, not in today's"},
-    {Name = "search-escape", Recorded = "emptied, let go, closed", Target = "emptied, let go, closed"},
+    {Name = "search-escape", Recorded = "emptied, let go, Enter lets go, closed", Target = "emptied, let go, Enter lets go, closed"},
     {Name = "search-row", Recorded = "its menu, handled, still results", Target = "its menu, handled, still results"},
     {Name = "search-reopened", Recorded = "still there", Target = "still there"},
     -- Only Search Filtered on, then a filter changes; and another option of the search chosen in today's window
@@ -1549,6 +1552,7 @@ steps["search-short"] = function()
     list.ScrollBox:SetScrollPercentage(0.5, ScrollBoxConstants.NoScrollInterpolation)
     local percentage = list.ScrollBox:GetScrollPercentage()
     local results = Type("#1")
+    Type("#12") -- a second text loses nothing of the place before the first
     local isFound = not IsSameList(results, before) and #results > 0 and list.ScrollBox:GetScrollPercentage() == 0
     local after = Type("1") -- fewer than the option asks
     return ("%s, %s"):format(isFound and "results" or "no results",
@@ -1567,6 +1571,7 @@ end
 steps["search-click"] = function()
     OpenAchievements()
     local achievement, tabName = FindElsewhere()
+    Box():SetFocus()
     Type("#" .. achievement.Id)
     assert(AchievementRow(achievement), "not in the results"):Click()
     local tab = Window().Tab
@@ -1594,6 +1599,75 @@ steps["search-hidden-achievement"] = function()
         error(got, 0)
     end
     return got
+end
+
+-- With both completion filters off the category lists nothing
+local function WithNothingShown(env, act)
+    local completion = addon.Tabs.Expansions.Filters.Completion
+    local completed, notCompleted = completion.Completed, completion.NotCompleted
+    local function Set(isCompleted, isNotCompleted)
+        completion.Completed, completion.NotCompleted = isCompleted, isNotCompleted
+        addon.Counts.AllChanged()
+        addon.Changes.Fire("Filters")
+        env.World.RunTimers() -- the redraw waits a moment
+    end
+    Set(false, false)
+    local ok, got = pcall(act)
+    Set(completed, notCompleted)
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["search-keeps-hidden"] = function(env)
+    env.OpenToday()
+    local achievement = OpenAchievements()[1]
+    return WithNothingShown(env, function()
+        Type("#" .. achievement.Id)
+        assert(AchievementRow(achievement), "not in the results"):Click()
+        Type("#1")
+        Type("")
+        local got = Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "still selected" or "lost"
+        Type("#1")
+        Frame().SwitchButton:Click()
+        return ("%s, %s"):format(got, addon.Windows.Today.Tab.SelectedAchievement == achievement and "selected in today's" or "lost in today's")
+    end)
+end
+
+steps["search-changes"] = function(env)
+    local inCategory = OpenAchievements()[1]
+    local list, got = AchievementList(), {}
+    local results = Type("#1")
+    list.ScrollBox:SetScrollPercentage(0.5, ScrollBoxConstants.NoScrollInterpolation)
+    addon.Changes.Fire("Order")
+    tinsert(got, math.abs(list.ScrollBox:GetScrollPercentage() - 0.5) < 0.02 and "place kept" or "place lost")
+    local excludeExcluded, achievement = addon.Settings.Get("searchBox.excludeExcluded"), results[1]
+    addon.Settings.Set("searchBox.excludeExcluded", true)
+    Type("#12")
+    results = Type("#1")
+    achievement.IsExcluded = true
+    addon.Changes.Fire("Lists")
+    tinsert(got, results[1] == achievement and not tContains((ListedAchievements()), achievement) and "excluded gone" or "excluded still there")
+    achievement.IsExcluded = nil
+    addon.Settings.Set("searchBox.excludeExcluded", excludeExcluded)
+    addon.Changes.Fire("Lists")
+    local only = addon.Settings.Get("searchBox.onlySearchFiltered")
+    addon.Settings.Set("searchBox.onlySearchFiltered", true)
+    local text = select(2, GetAchievementInfo(inCategory.Id)):sub(1, 4)
+    local count = #Type(text)
+    tinsert(got, WithNothingShown(env, function() -- which also takes the selected category away
+        local listed = ListedAchievements()
+        return #listed < count and IsSameList(listed, addon.Gui.AchievementSearch.GetResults(text)) and "results without the category" or ("old results: %d before, %d listed, %d found"):format(count, #listed, #addon.Gui.AchievementSearch.GetResults(text))
+    end))
+    addon.Settings.Set("searchBox.onlySearchFiltered", only)
+    results = Type("#1")
+    Frame():Hide()
+    addon.Changes.Fire("Order")
+    modernWindow.Open()
+    tinsert(got, IsSameList((ListedAchievements()), results) and "results at reopening" or "none at reopening")
+    Type("")
+    return table.concat(got, ", ")
 end
 
 steps["search-no-category"] = function()
@@ -1661,6 +1735,9 @@ steps["search-escape"] = function(env)
     tinsert(got, Box():GetText() == "" and Box():HasFocus() and not AchievementList().Query and "emptied" or "not emptied")
     Box():GetScript("OnEscapePressed")(Box())
     tinsert(got, not Box():HasFocus() and Frame():IsShown() and "let go" or "not let go")
+    Box():SetFocus()
+    Box():GetScript("OnEnterPressed")(Box())
+    tinsert(got, not Box():HasFocus() and "Enter lets go" or "Enter does nothing")
     env.PressEscape()
     tinsert(got, State())
     return table.concat(got, ", ")
@@ -1757,12 +1834,13 @@ end
 
 steps["search-not-loaded"] = function()
     OpenAchievements()
-    local areLoaded = addon.LoadState.AreCategoriesLoaded
-    addon.LoadState.AreCategoriesLoaded = function() return false end
+    local areLoaded, tab = addon.LoadState.AreCategoriesLoaded, Window().Tab
+    local GetCategories = rawget(tab, "GetCategories")
+    addon.LoadState.AreCategoriesLoaded, tab.GetCategories = function() return false end, function() end
     local ok, got = pcall(function()
-        return #Type("#1") == 0 and AchievementList().Text:IsShown() and AchievementList().Text:GetText() ~= addon.L["No achievements found"] and "not loaded" or "found"
+        return #Type("#1") == 0 and AchievementList().Text:IsShown() and AchievementList().Text:GetText() == addon.L["Categories not loaded"]:KAF_InjectAddonName() and "not loaded" or "found"
     end)
-    addon.LoadState.AreCategoriesLoaded = areLoaded
+    addon.LoadState.AreCategoriesLoaded, tab.GetCategories = areLoaded, GetCategories
     addon.Changes.Fire("Loaded")
     local count = #ListedAchievements()
     Type("")

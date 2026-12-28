@@ -230,14 +230,23 @@ function list:ShowResults(query)
     if query then
         local results = FindResults(query) -- first: the game can stop it in combat, and then the list stays as it was
         if not self.Query then
-            self.ScrolledTo = self.ScrollBox:GetScrollPercentage()
+            self.ScrolledTo, self.HasChanged = self.ScrollBox:GetScrollPercentage(), false
         end
         self.Query, self.Results = query, results
         DrawResults(self)
     elseif self.Query then
         self.Query, self.Results = nil, nil
-        local isSameCategory = self.ShownCategory == self.Window.Tab.SelectedCategory
+        local tab = self.Window.Tab
+        local isSameCategory = self.ShownCategory == tab.SelectedCategory
+        -- One the filters hide was let through when it was selected, and a search changes nothing about that
+        local selected = not self.HasChanged and tab.SelectedAchievement or nil
+        if selected then
+            selected.AlwaysVisible = true
+        end
         Redraw(self)
+        if selected then
+            selected.AlwaysVisible = nil
+        end
         if isSameCategory then
             self.ScrollBox:SetScrollPercentage(self.ScrolledTo, ScrollBoxConstants.NoScrollInterpolation)
         end
@@ -260,7 +269,9 @@ function list:OnChanged()
         Redraw(self)
         return
     end
-    -- what a search finds hangs on these: the option Only Search Filtered, an achievement excluded, the data
+    self.HasChanged = true
+    -- What a search finds hangs on these: the filters, an achievement excluded, the data. Not on an earn, though it does with
+    -- Only Search Filtered on: a search at every earn is too much for a fight, and today's does not follow it either
     if addon.Changes.HasMissed(self, "Filters") or addon.Changes.HasMissed(self, "Lists") or addon.Changes.HasMissed(self, "Loaded") then
         self.Results = FindResults(self.Query)
     end

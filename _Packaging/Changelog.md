@@ -19,7 +19,6 @@ All notable changes to this project will be documented in this file.
 - The tooltip of an achievement now shows whether it is account-wide and earned, also before it was shown in the list
 - The Summary's list of latest achievements now keeps its border after the calendar was opened
 - A sub category that is added to the Watch List, Excluded or Tracking Achievements while that category is open now shows at once
-- A click on a search result that is in none of the categories no longer gives an error
 - A search through the criteria finds all of them again after the game stopped the first one in combat
 
 ## 109.0 - 2026-12-26

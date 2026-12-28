@@ -13,6 +13,7 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 - decided: the window opens on the first tab with a button, so mostly Achievements, no longer on Expansions.
 - decided: when the names do not fit side by side, the widest are cut to one width and show the whole name in a tooltip; a second row of tabs would hang over the game.
 - decided: a tab's place and switch in the options are found through the addon that registered it, which a tab now keeps (`addon.Tabs[name].AddonName`).
+- decided: a search stays while the window is closed, where today's box empties: the window opens as it was left. An earn does not search again (Only Search Filtered on), as today; a search at every earn is too much for a fight.
 - decided: coming back to a tab shows its selected category and achievement in view, not the place it was scrolled to.
 
 ## Risks
@@ -43,4 +44,6 @@ None
 | Step 2, taint review: none | | |
 | Step 3, taint review: a search the game stops halfway in combat left a part of the criteria kept for the session (today's window too), and the list between two states | step 3, `search-stopped`; the criteria by reading | what a long script fills is kept only once it is whole |
 | Step 3, taint review: every focus searched again once an option of the search had changed, since nothing puts that mark back | step 3, `search-follows` | a mark two windows read cannot be put back by one: each remembers what it saw |
-| Step 3, taint review: a click on a result in no category (nine achievements) gave an error, in today's window too | step 3, `search-no-category` | |
+| Step 3, taint review: a click on a result in no category (nine achievements) gave an error in the data alone; in the game each has one from Blizzard's tree | step 3, `search-no-category` | |
+| Step 3, code review: the end of a search, or the switch button in the middle of one, let go of a selected achievement that the filters hide | step 3, `search-keeps-hidden` | what is let through at one moment is lost at the next redraw: try each new redraw with a hidden one selected |
+| Step 3, code review: seven faults put in went unseen (the place after a second text, a change during a search or while closed, focus, Enter), and `search-not-loaded` took any text | step 3, `search-changes` and the sharper ones, each fails when broken | a state that replaces another is tried with every change the first one listens to |
