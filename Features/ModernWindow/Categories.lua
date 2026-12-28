@@ -85,10 +85,8 @@ end
 function list:OnChanged()
     local window = self.Window
     local isNewData = addon.Changes.HasMissed(self, "Loaded")
-    if isNewData then -- the data loaded, or was loaded again: every tab starts over at its first category
-        for _, tab in next, window.Tabs do
-            tab.SelectedCategory, tab.SelectedAchievement = nil, nil
-        end
+    if isNewData then -- the data loaded, or the Watch List was loaded again: the open tab starts over, as in today's window
+        window.Tab.SelectedCategory, window.Tab.SelectedAchievement = nil, nil
     end
     local isSameTab = window.Tab == self.ShownTab and not isNewData
     self.ShownTab = window.Tab

@@ -18,7 +18,7 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 ## Risks
 - **Every tab counts at its first opening:** only the tab that is opened is counted (`tab-counts-itself-only`); its time is held against today's in the game.
 - **The core changes in steps 2 and 3** (the filter button's menu, the search): each move is a commit of its own, with every line of today's suites equal on both clients.
-- **New data while the window is open** leaves a tab that is not shown with categories that are gone: every tab made so far starts over (`tab-loaded-again`).
+- **New data while the window is open:** the open tab starts over at its first category, as in today's window; another tab keeps what it had, and goes to its first one when that is no longer listed (`tab-loaded-again`).
 
 ## Proof
 Per step: its scenarios, each proven by breaking the code; every headless suite; lint; `/code-review` and `krowi:taint-reviewer`; the suites `Get-AffectedSuites.ps1` prints in the game, on Mists too for steps 2 and 3; login time and memory with the switch off against the build before.
@@ -34,3 +34,7 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Step 1, code review: a Watch List option put every tab back to its first category, not only the open one | step 1, `tab-loaded-again` | "Loaded" also means one list loaded again (`Data/Changes.lua` says so); read who fires a kind before answering it |
+| Step 1, code review: from today's window with no category selected, the switch lost the tab | step 1, `switch-from-todays-nothing` | try each direction of a switch with nothing selected |
+| Step 1, code review: four scenarios passed with the behaviour broken (scrolling to the selected category, the first tab, no tab with a button, the counts in the rows) | step 1, each now fails when broken | a scenario starts where the wrong answer and the right one differ, so not on the first tab |
+| Step 1, taint review: none. For step 3: a click on a hit must not go through `SelectAchievementFromId` (`Gui/Windows.lua`), which loads Blizzard's window | step 3 | |
