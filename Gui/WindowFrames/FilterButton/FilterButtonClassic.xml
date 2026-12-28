@@ -2,6 +2,7 @@
 	<Script file="FilterButton.lua"/>
 	<Script file="FilterButtonRewardTypes.lua"/>
 	<Script file="FilterButtonBuildVersions.lua"/>
+	<Script file="FilterButtonMenu.lua"/>
 	<Script file="FilterButtonMixin.lua"/>
 
 	<DropDownToggleButton name="KrowiAF_AchievementFrameFilterButton_Template" mixin="KrowiAF_AchievementFrameFilterButtonMixin" inherits="UIMenuButtonStretchTemplate" text="FILTER" virtual="true" hidden="true">

@@ -95,6 +95,12 @@ modern.Scenarios = {
     {Name = "achievements-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
     -- an earn with both open: both show it, and it counts no more than with today's alone
     {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"},
+    -- [[ The filter button ]]
+    {Name = "filter-built-at-click", Headless = true, Recorded = "nothing before", Target = "nothing before"}, -- Blizzard's builds it at once for a button that shows
+    {Name = "filter-opens", Recorded = "open, closed", Target = "open, closed"},
+    {Name = "filter-menu-same", Both = true, Recorded = "every entry the same", Target = "every entry the same"},
+    -- a pick in either window's menu, one of each kind of change: both windows redraw, and show the same
+    {Name = "filter-pick-reaches-both", Both = true, Headless = true, Recorded = "every pick in both", Target = "every pick in both"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -1324,6 +1330,124 @@ steps["switch-from-todays-nothing"] = function(env)
     return Window().Tab.Name == "Events" and "same tab" or "another tab"
 end
 
+-- [[ The filter button ]] --
+
+-- What a menu is made with: keeps every entry with what it stands under, its text and what it does
+local function Record(button)
+    local entries = {}
+    local function Element(path)
+        local element = {}
+        local function Add(kind)
+            return function(_, text, isSelected, setSelected)
+                local entry = {Kind = kind, Path = path .. "/" .. tostring(text), IsSelected = setSelected and isSelected, Pick = setSelected or isSelected}
+                tinsert(entries, entry)
+                return Element(entry.Path)
+            end
+        end
+        element.CreateCheckbox, element.CreateRadio, element.CreateButton = Add("checkbox"), Add("radio"), Add("button")
+        element.CreateTitle, element.CreateDivider = Add("title"), Add("divider")
+        return setmetatable(element, {__index = function() return function() end end}) -- how it scrolls and what a pick does to it
+    end
+    button:CreateMenu(Element(""))
+    return entries
+end
+
+local function Pick(button, path)
+    for _, entry in ipairs(Record(button)) do
+        if entry.Path:gsub(" %(%*%)", "") == path then
+            entry.Pick()
+            return
+        end
+    end
+    error("no entry " .. path, 0)
+end
+
+steps["filter-built-at-click"] = function()
+    modernWindow.Open()
+    return Frame().FilterButton.BuiltEarly and "built with the window" or "nothing before"
+end
+
+steps["filter-opens"] = function()
+    modernWindow.Open()
+    local button = Frame().FilterButton
+    button:OpenMenu()
+    local isOpen = button:IsMenuOpen()
+    button:CloseMenu()
+    return (isOpen and "open" or "not open") .. ", " .. (button:IsMenuOpen() and "still open" or "closed")
+end
+
+steps["filter-menu-same"] = function(env)
+    env.OpenToday()
+    modernWindow.Open()
+    local todays, own = Record(env.GetTodaysFilterButton()), Record(Frame().FilterButton)
+    for i, entry in ipairs(todays) do
+        local other = own[i]
+        if not other or other.Kind ~= entry.Kind or other.Path ~= entry.Path then
+            return ("%s in place of %s"):format(other and other.Path or "nothing", entry.Path)
+        elseif entry.IsSelected and (entry.IsSelected() and true or false) ~= (other.IsSelected() and true or false) then
+            return entry.Path .. " is not the same"
+        end
+    end
+    tinsert(env.Observations, ("filter-menu-same: %d entries"):format(#own))
+    return #own ~= #todays and ("%d entries, today's %d"):format(#own, #todays) or #own > 100 and "every entry the same" or #own .. " entries"
+end
+
+steps["filter-pick-reaches-both"] = function(env)
+    env.OpenToday()
+    OpenAchievements()
+    ExpandInBoth(Window().Tab.SelectedCategory)
+    SelectInBoth(Window().Tab.SelectedCategory)
+    -- what the modern window lists; the comparison says today's lists the same
+    local function State()
+        local state = {}
+        for _, category in ipairs(Listed(Window().CategoriesFrame)) do
+            tinsert(state, ("%s %s/%s"):format(category.Name, tostring(category.NumOfCompAch), tostring(category.NumOfAch)))
+        end
+        for _, achievement in ipairs((ListedAchievements())) do
+            tinsert(state, achievement.Id)
+        end
+        return table.concat(state, " ")
+    end
+    local tab, sortBy = "/" .. addon.Tabs.Expansions.Text, "/" .. addon.L["Sort By"]
+    local buttons = {(assert(Frame().FilterButton, "no filter button")), (assert(env.GetTodaysFilterButton(), "no filter button in today's window"))}
+    local problem
+    -- there with the one button and back with the other, both ways round
+    local function Try(path, back)
+        for i, button in ipairs(buttons) do
+            local before = State()
+            Pick(button, path)
+            env.World.RunTimers()
+            local changed = State() ~= before
+            local apart = CompareLists() or CompareAchievements()
+            Pick(buttons[3 - i], back or path)
+            env.World.RunTimers()
+            problem = problem or not changed and path .. " changes nothing" or apart and path .. ": " .. apart
+                or State() ~= before and path .. " not undone" or CompareLists() or CompareAchievements()
+        end
+    end
+    Try("/" .. addon.L["Completed"])
+    Try(tab .. "/" .. addon.L["Not Completed"])
+    Try(tab .. "/" .. addon.L["Past Obtainable"])
+    Try(tab .. sortBy .. "/" .. addon.L["Name"], tab .. sortBy .. "/" .. addon.L["Default"])
+    Try(tab .. sortBy .. "/" .. addon.L["Reverse Sort"])
+    Try("/" .. addon.L["Earned By"] .. "/" .. addon.Filters.CharacterOnly, "/" .. addon.L["Earned By"] .. "/" .. addon.Filters.Account)
+    if not addon.Settings.GetObject("filters").MergeSmallCategories then
+        error("small categories are not merged", 0)
+    end
+    local function FindMerged(categories)
+        for _, category in ipairs(categories) do
+            local found = not category.IsSummary and (category.MergedCategories and #category.MergedCategories > 0 and category or FindMerged(category.Children or {}))
+            if found then
+                return found
+            end
+        end
+    end
+    ExpandInBoth((assert(FindMerged(addon.Tabs.Expansions.Categories), "no category has small ones merged into it")))
+    SelectInBoth(Window().Tab.SelectedCategory)
+    Try("/" .. addon.L["Merge Small Categories"])
+    return problem or "every pick in both"
+end
+
 local function RunScenario(env, scenario)
     local ok, got, reason = true, nil, nil
     if not (modernWindow and addon.Features.IsStarted("ModernWindow")) then
@@ -1352,7 +1476,7 @@ local function RunScenario(env, scenario)
 end
 
 -- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
--- GetHeaderButton(), Observations; headlessly also Headless, OpenBlizzardsTab(), MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
+-- GetHeaderButton(), GetTodaysFilterButton(), Observations; headlessly also Headless, OpenBlizzardsTab(), MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
     local results = {}
@@ -1387,7 +1511,8 @@ addon.Tests.Suites.modern = function(done)
         PressEscape = addon.Tests.Escape.PressEscape,
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
         OpenToday = function(tabName) KrowiAF_ToggleAchievementFrame(addonName, tabName or "Expansions", nil, true) end,
-        GetHeaderButton = function() return modernWindow.HeaderButton end -- today's window made it when it loaded
+        GetHeaderButton = function() return modernWindow.HeaderButton end, -- today's window made it when it loaded
+        GetTodaysFilterButton = function() return KrowiAF_AchievementFrameFilterButton end
     }
     local results = modern.Run(env)
     if not Frame() then

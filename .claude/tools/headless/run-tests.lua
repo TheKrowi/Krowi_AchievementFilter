@@ -2525,6 +2525,11 @@ suites.modern = function(c)
             GetHeaderButton = function() -- today's row of header buttons is not modelled
                 return addon.ModernWindow.HeaderButton or addon.ModernWindow.LoadHeaderButton(frames.UIParent)
             end,
+            GetTodaysFilterButton = function()
+                local button = setmetatable({ SetupMenu = function() end }, { __index = env.KrowiAF_AchievementFrameFilterButtonMixin })
+                button:MakeMenuBuilder()
+                return button
+            end,
             Earn = function(achievement)
                 world.Earned[achievement.Id] = true
                 addon.OnAchievementEarned(achievement.Id)

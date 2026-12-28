@@ -38,3 +38,6 @@ None
 | Step 1, code review: from today's window with no category selected, the switch lost the tab | step 1, `switch-from-todays-nothing` | try each direction of a switch with nothing selected |
 | Step 1, code review: four scenarios passed with the behaviour broken (scrolling to the selected category, the first tab, no tab with a button, the counts in the rows) | step 1, each now fails when broken | a scenario starts where the wrong answer and the right one differ, so not on the first tab |
 | Step 1, taint review: none. For step 3: a click on a hit must not go through `SelectAchievementFromId` (`Gui/Windows.lua`), which loads Blizzard's window | step 3 | |
+| Step 2, code review: the whole filter menu was built when the window was made, not at the first click | step 2, `filter-built-at-click` | read what Blizzard's template does at `SetupMenu` and at show; the model does the same now |
+| Step 2, code review: `filter-pick-reaches-both` passed without a filter button, `filter-opens` with an empty menu | step 2, each now fails when broken | a loop over a list that can be empty asserts what it walks |
+| Step 2, taint review: none | | |

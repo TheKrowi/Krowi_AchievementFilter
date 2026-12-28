@@ -100,6 +100,7 @@ local function Make()
     modernWindow.MakeAchievements(made, window)
     modernWindow.MakeTabs(made)
     modernWindow.MakeSwitchButton(made)
+    modernWindow.MakeFilterButton(made) -- next to the switch button
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)
