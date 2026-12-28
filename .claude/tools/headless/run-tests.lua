@@ -2513,7 +2513,10 @@ local windowsScenarios = {
     {Name = "achievement", Recorded = "changed", Target = "kept"},
     {Name = "open-tab", Recorded = "agree", Target = "agree"}, -- step 2: today's window and its tab button name the same tab, whatever the other does
     {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
-    {Name = "folds", Recorded = "changed", Target = "kept"}, -- step 3: the other folds a category open
+    {Name = "folds", Recorded = "kept", Target = "kept"}, -- step 3: the other folds a category open
+    {Name = "folds-let-go", Recorded = "none kept", Target = "none kept"}, -- step 3: a hundred categories made, folded open in a closed window and removed; what it still holds
+    {Name = "added-below-open", Recorded = "listed", Target = "listed"}, -- step 3: a sub category added below a category that is open, as Show Sub Categories does on the Watch List; before, hidden until the list was folded and opened
+    {Name = "shown-path", Recorded = "only while selecting", Target = "only while selecting"}, -- step 3: a category with nothing to show, listed for its own selection
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
     {Name = "row-under-mouse", Recorded = "kept", Target = "kept"}, -- step 1: the mouse was on a row of the other; the tooltip of the first's row
@@ -2522,11 +2525,9 @@ local windowsScenarios = {
     -- empty and has an achievement again, and whether its rows are still drawn anew after the calendar's list was made
     {Name = "list-border", Recorded = "summary shown, calendar hidden", Target = "summary shown, calendar hidden"},
     {Name = "list-redraw", Recorded = "kept", Target = "kept"},
-    -- steps 2 and 3: an achievement of each window's category is excluded, then both are drawn; the window clicked last is
-    -- named. Since step 2 the first is right in both; opening its category folds the other's away, so the other falls back
-    -- to its Summary until step 3
-    {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
-    {Name = "follow-other", Recorded = "first right, other wrong", Target = "first right, other right"},
+    -- steps 2 and 3: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
+    {Name = "follow-first", Recorded = "first right, other right", Target = "first right, other right"},
+    {Name = "follow-other", Recorded = "first right, other right", Target = "first right, other right"},
 }
 
 suites.windows = function(c)
@@ -2674,6 +2675,56 @@ suites.windows = function(c)
                 other.Tab(home)
                 other.CategoriesFrame:SelectCategory(y:GetTopLevel())
             end, "Categories")
+        end,
+        ["folds-let-go"] = function()
+            other.Tab(home)
+            local top = y:GetTopLevel()
+            for i = 1, 100 do
+                local category = top:AddCategory(addon.Objects.Category:New(-1000 - i, "Made " .. i))
+                other.State.Tab.Expanded[category] = true -- not Expand, which folds the one before
+                top:RemoveCategory(category)
+            end
+            collectgarbage()
+            collectgarbage()
+            local kept = 0
+            for category in next, other.State.Tab.Expanded do
+                if category.Id < -1000 then kept = kept + 1 end
+            end
+            return kept == 0 and "none kept" or kept .. " kept"
+        end,
+        ["added-below-open"] = function()
+            env.KrowiAF_SelectCategory(y)
+            local top = y:GetTopLevel()
+            local added = top:AddCategory(addon.Objects.Category:New(-3000, "Added"))
+            added:SetAlwaysVisible(nil)
+            added.Achievements = { y.Achievements[1] }
+            top:MarkCountsDirty()
+            first.CategoriesFrame:Update()
+            local listed = false
+            for _, element in ipairs(first.CategoriesFrame.ScrollBox:GetDataProvider().elements) do listed = listed or element == added end
+            top:RemoveCategory(added)
+            top:MarkCountsDirty()
+            return listed and "listed" or "hidden"
+        end,
+        ["shown-path"] = function()
+            local top = y:GetTopLevel()
+            local empty = top:AddCategory(addon.Objects.Category:New(-2000, "Empty"))
+            local function Listed()
+                for _, element in ipairs(first.CategoriesFrame.ScrollBox:GetDataProvider().elements) do
+                    if element == empty then return true end
+                end
+                return false
+            end
+            local listed
+            local ok, problem = pcall(function()
+                env.KrowiAF_SelectCategory(empty)
+                listed = Listed()
+                first.CategoriesFrame:Update()
+            end)
+            local after = Listed()
+            top:RemoveCategory(empty)
+            assert(ok, problem)
+            return listed and not after and "only while selecting" or ("selecting %s, after %s"):format(tostring(listed), tostring(after))
         end,
         parts = function()
             local before = first.AchievementsFrame.ScrollBox:GetDataProvider()
@@ -5928,7 +5979,7 @@ suites.loader = function(c)
                 local function Dump(category, path)
                     local parts = {}
                     for _, achievement in ipairs(category.Achievements or {}) do parts[#parts + 1] = achievement.Id end
-                    lines[#lines + 1] = table.concat({ path, category.Id, tostring(category.Name), category.Level, tostring(category.NotHidden), table.concat(parts, ",") }, "|")
+                    lines[#lines + 1] = table.concat({ path, category.Id, tostring(category.Name), category.Level, table.concat(parts, ",") }, "|")
                     for i, child in ipairs(category.Children or {}) do
                         assert(child.Parent == category, "a child without its parent")
                         Dump(child, path .. "/" .. i)

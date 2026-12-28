@@ -18,6 +18,7 @@ All notable changes to this project will be documented in this file.
 - The Summary's total now follows at once when an achievement is excluded from the Summary itself
 - The tooltip of an achievement now shows whether it is account-wide and earned, also before it was shown in the list
 - The Summary's list of latest achievements now keeps its border after the calendar was opened
+- A sub category that is added to the Watch List, Excluded or Tracking Achievements while that category is open now shows at once
 
 ## 109.0 - 2026-12-26
 ### Added

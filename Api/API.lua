@@ -113,24 +113,14 @@ function KrowiAF_SelectCategory(category, collapsed)
     if category.NumOfAch == nil then
         category:GetAchievementNumbers()
     end
-    local alwaysVisibleCache
-    if category.NumOfAch == 0 then
-        alwaysVisibleCache = {}
-        for i = 1, #categoriesTree do
-            alwaysVisibleCache[i] = categoriesTree[i].AlwaysVisible
-            categoriesTree[i].AlwaysVisible = true -- We set this here to show an empty category; SelectCategory redraws the list
-        end
-    end
+    -- Set anew by every selection, so one that stopped on an error leaves nothing shown for good
+    addon.Windows.Today:ShowPath(category.NumOfAch == 0 and categoriesTree or nil)
 
 	-- Select category
 	SelectCategory(category, collapsed, collapsed) -- Issue #23: Broken
 
 	-- Reset the forced show so when clicking away, the category will be hidden again
-    if alwaysVisibleCache then -- not NumOfAch again: the redraw in SelectCategory can have recounted it
-        for i = 1, #categoriesTree do
-            categoriesTree[i].AlwaysVisible = alwaysVisibleCache[i] -- Reset to the initial state
-        end
-    end
+    addon.Windows.Today:ShowPath(nil)
 
 	return category
 end
