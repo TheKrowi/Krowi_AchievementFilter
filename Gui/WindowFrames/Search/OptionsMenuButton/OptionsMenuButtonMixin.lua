@@ -2,9 +2,8 @@ local _, addon = ...
 
 KrowiAF_SearchOptionsMenuButtonMixin = {}
 
-local menuBuilder
-
 function KrowiAF_SearchOptionsMenuButtonMixin:OnLoad()
+	local menuBuilder
 	menuBuilder = addon.MenuBuilder:New{
 		uniqueTag = "KAF_SEARCH_OPTIONS",
 		modern = addon.Util.IsModern,
@@ -13,14 +12,15 @@ function KrowiAF_SearchOptionsMenuButtonMixin:OnLoad()
                 addon.Util.WriteNestedKeys(options, keys, not menuBuilder:KeyIsTrue(options, keys))
                 addon.SearchOptions.Changed = true
                 if addon.Util.IsClassicWithAchievements then
-                    KrowiAF_SearchBoxFrame:Focus()
+                    self:GetParent():Focus()
                 end
             end,
         }
     }
+	self.menuBuilder = menuBuilder
 end
 
-local function CreateMenu(menuObj)
+local function CreateMenu(menuBuilder, menuObj)
     menuBuilder:CreateTitle(menuObj, addon.L["Search options"])
 
     local profile = addon.Settings.GetObject("search")
@@ -36,8 +36,9 @@ function KrowiAF_SearchOptionsMenuButtonMixin:OnMouseDown()
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 	end
     UIMenuButtonStretchMixin.OnMouseDown(self)
+    local menuBuilder = self.menuBuilder
     menuBuilder:ShowPopup(function()
 		local menuObj = menuBuilder:GetMenu()
-		CreateMenu(menuObj)
+		CreateMenu(menuBuilder, menuObj)
 	end)
 end

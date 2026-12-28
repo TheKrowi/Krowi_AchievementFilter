@@ -38,6 +38,7 @@ end
 local function LoadResultsFrame(self)
     self.ResultsFrame = CreateFrame("Frame", "KrowiAF_SearchResultsFrame", AchievementFrame, "KrowiAF_SearchResultsFrame_Template")
 	local frame = self.ResultsFrame
+	frame.SearchBox = self
 	frame:SetPoint("TOP", 0, -112)
 	frame:SetPoint("BOTTOM", 0, 7)
 end

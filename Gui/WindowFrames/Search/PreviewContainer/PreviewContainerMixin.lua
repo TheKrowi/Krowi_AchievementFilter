@@ -2,7 +2,7 @@ local _, addon = ...
 
 KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin = CreateFromMixins(KrowiAF_SearchPreviewButtonMixin)
 
-local function ShowSearchResultsAsCategory(query, results)
+local function ShowSearchResultsAsCategory(window, query, results)
     for i = 1, #addon.SpecialCategories.SearchResults do
         local category = addon.SpecialCategories.SearchResults[i]
         category.Achievements = addon.Settings.GetEntry("categories.shownOnTab", "SearchResults", i) and results or nil
@@ -11,23 +11,25 @@ local function ShowSearchResultsAsCategory(query, results)
     end
     for i = 1, #addon.SpecialCategories.SearchResults do
         if addon.Settings.GetEntry("categories.shownOnTab", "SearchResults", i) then
-            KrowiAF_SelectCategory(addon.SpecialCategories.SearchResults[i])
+            window:SelectCategory(addon.SpecialCategories.SearchResults[i])
             return
         end
     end
 end
 
-local function ShowSearchResultsAsFrame(query, results)
-    KrowiAF_SearchResultsFrame:Update(query, results)
+local function ShowSearchResultsAsFrame(resultsFrame, query, results)
+    resultsFrame:Update(query, results)
     if #results == 0 then
-        KrowiAF_SearchResultsFrame:Hide()
+        resultsFrame:Hide()
         return
     end
-    KrowiAF_SearchResultsFrame:Show()
+    resultsFrame:Show()
 end
 
 function KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin:OnClick()
-    local results = KrowiAF_SearchBoxFrame.Results
+    local container = self:GetParent()
+    local searchBox = container:GetParent()
+    local results = searchBox.Results
 
     if addon.Settings.Get("searchBox.showAllResultsInCategory") then
         -- Search Results exists once the login load made the special categories (docs/work/2026-12-04-early-login-reads)
@@ -35,14 +37,14 @@ function KrowiAF_SearchPreviewContainerShowFullSearchResultsButtonMixin:OnClick(
             addon.LoadState.StillLoading(addon.L["Still loading try again"])
             return
         end
-        ShowSearchResultsAsCategory(KrowiAF_SearchBoxFrame:GetText(), results)
+        ShowSearchResultsAsCategory(addon.Windows.Of(searchBox), searchBox:GetText(), results)
     else
-        ShowSearchResultsAsFrame(KrowiAF_SearchBoxFrame:GetText(), results)
+        ShowSearchResultsAsFrame(searchBox.ResultsFrame, searchBox:GetText(), results)
     end
 
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
-    KrowiAF_SearchBoxFrame:ClearFocus()
-    self:GetParent():Hide()
+    searchBox:ClearFocus()
+    container:Hide()
 end
 
 KrowiAF_SearchPreviewContainerMixin = {}

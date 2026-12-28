@@ -20,6 +20,8 @@ end
 
 function filterButton:Load()
     addon.Filters:ResetFilters()
-	tinsert(addon.Gui.SubFrames, addon.Util.IsModern and CreateModern() or CreateClassic())
+    local button = addon.Util.IsModern and CreateModern() or CreateClassic()
+    addon.Windows.Today:AddPart("FilterButton", button)
+    tinsert(addon.Gui.SubFrames, button)
 	addon.Gui.FilterButton = nil
 end

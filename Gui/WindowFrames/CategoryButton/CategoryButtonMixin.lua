@@ -21,7 +21,7 @@ function KrowiAF_CategoryButtonMixin:OnLeave()
 end
 
 function KrowiAF_CategoryButtonMixin:OnClick()
-    KrowiAF_CategoriesFrame:SelectCategory(self.Category)
+    addon.Windows.Of(self).CategoriesFrame:SelectCategory(self.Category)
 end
 
 local function SetType(self, category)

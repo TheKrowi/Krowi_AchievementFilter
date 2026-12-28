@@ -205,7 +205,8 @@ function addon.HookFunctions()
         hooksecurefunc("AchievementFrame_SetRestrictedMode", function(frame, subFrame)
             addon.Gui:ShowHideTabs()
             -- AchievementFrame_SetRestrictedMode always shows AchievementFrame.SearchBox; re-hide it if our own search box is active
-            if KrowiAF_SearchBoxFrame and KrowiAF_SearchBoxFrame:IsShown() then
+            local searchBox = addon.Windows.Today.SearchBox
+            if searchBox and searchBox:IsShown() then
                 AchievementFrame.SearchBox:Hide()
             end
         end)
@@ -224,11 +225,11 @@ function addon.HookFunctions()
     end)
     AchievementFrameFilterDropdown:HookScript("OnHide", function()
         if addon.Util.IsClassicWithAchievements then
-            if AchievementFrame.Header.RightDDLInset and not KrowiAF_SearchBoxFrame:IsShown() then
+            if AchievementFrame.Header.RightDDLInset and not addon.Windows.Today.SearchBox:IsShown() then
                 AchievementFrame.Header.RightDDLInset:Hide()
             end
         else
-            if AchievementFrame.Header.LeftDDLInset and not KrowiAF_AchievementFrameFilterButton:IsShown() then
+            if AchievementFrame.Header.LeftDDLInset and not addon.Windows.Today.FilterButton:IsShown() then
                 AchievementFrame.Header.LeftDDLInset:Hide()
             end
         end

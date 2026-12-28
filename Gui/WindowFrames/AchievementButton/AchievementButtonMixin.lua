@@ -156,8 +156,9 @@ local function Select(self, ignoreModifiers)
 		return
 	end
 
-	KrowiAF_AchievementsFrame.SelectionBehavior:ToggleSelect(self)
-	KrowiAF_AchievementsFrame:ScrollToNearest(self.Achievement)
+	local achievementsFrame = addon.Windows.Of(self).AchievementsFrame
+	achievementsFrame.SelectionBehavior:ToggleSelect(self)
+	achievementsFrame:ScrollToNearest(self.Achievement)
 end
 
 local function Click(self, button, ignoreModifiers)
@@ -176,7 +177,7 @@ function KrowiAF_AchievementButtonLightMixin:OnClick(button, _, ignoreModifiers)
 	if achievementButton.ProcessModifiers(self, ignoreModifiers) then
 		return
 	end
-	KrowiAF_SelectAchievementFromID(self.Achievement.Id)
+	addon.Windows.Of(self):SelectAchievementFromId(self.Achievement.Id)
 end
 
 KrowiAF_AchievementButtonMixin = {}
@@ -242,15 +243,16 @@ function KrowiAF_AchievementButtonMixin:OnHide()
 end
 
 function KrowiAF_AchievementButtonMixin:OnEnter()
-	KrowiAF_AchievementsFrame:SetHighlightedButton(self)
+	addon.Windows.Of(self).AchievementsFrame:SetHighlightedButton(self)
 	self:ShowTooltip()
 	self.Highlight:Show()
 end
 
 function KrowiAF_AchievementButtonMixin:OnLeave()
-	KrowiAF_AchievementsFrame:ClearHighlightedButton()
+	local window = addon.Windows.Of(self)
+	window.AchievementsFrame:ClearHighlightedButton()
 	Krowi_Tooltip:Hide()
-	local tab = addon.Windows.Of(self).Tab
+	local tab = window.Tab
 	if tab and self.Achievement ~= tab.SelectedAchievement then
 		self.Highlight:Hide()
 	end
@@ -268,18 +270,18 @@ function KrowiAF_AchievementButtonMixin:OnSizeChanged(width)
 	if self.CachedWidthOnSizeChanged and self.CachedWidthOnSizeChanged ~= width then
 		-- Delay here to give the previous OnSizeChanged to finish
 		addon.Util.DelayFunction("KrowiAF_AchievementButton_OnSizeChanged", 0.01, function()
+			local achievementsFrame = addon.Windows.Of(self).AchievementsFrame
 			self.ForceDisplayObjectives = true
-			KrowiAF_AchievementsFrame.SelectionBehavior:TriggerEvent(SelectionBehaviorMixin.Event.OnSelectionChanged, self.Achievement, true)
-			KrowiAF_AchievementsFrame:ScrollToNearest(self.Achievement)
+			achievementsFrame.SelectionBehavior:TriggerEvent(SelectionBehaviorMixin.Event.OnSelectionChanged, self.Achievement, true)
+			achievementsFrame:ScrollToNearest(self.Achievement)
 			self.ForceDisplayObjectives = nil
 		end)
 	end
 	self.CachedWidthOnSizeChanged = width
 end
 
-local cachedWidthDisplayObjectives
 function KrowiAF_AchievementButtonMixin:DisplayObjectives(forced)
-	local objectives = self.Objectives or KrowiAF_AchievementsObjectives
+	local objectives = self.Objectives or addon.Windows.Of(self).Objectives
 	if objectives.IsDisplaying then
 		-- Reentrancy guard: GetWidth()/GetTop()/etc. below can synchronously flush a pending resize
 		-- and re-trigger DisplayObjectives (e.g. via the popout's OnSizeChanged) on this same frame.
@@ -294,7 +296,7 @@ function KrowiAF_AchievementButtonMixin:DisplayObjectives(forced)
 	objectives.FontHeight = self.FontHeight
 	local height = self.MinExpandedHeight -- Compact or not, we need this height
 	local id = self.Achievement.Id
-	if objectives.Id == id and cachedWidthDisplayObjectives == objectives:GetWidth() and not forced then
+	if objectives.Id == id and objectives.CriteriaWidth == objectives:GetWidth() and not forced then
 		-- Cached, nothing to do
 	elseif self.Completed and addon.GetPreviousAchievement(id) then
 		objectives:SetHeight(1)
@@ -304,7 +306,7 @@ function KrowiAF_AchievementButtonMixin:DisplayObjectives(forced)
 		objectives:SetHeight(1)
 		objectives:ResetAll()
 		objectives:DisplayCriteria(id)
-		cachedWidthDisplayObjectives = objectives:GetWidth()
+		objectives.CriteriaWidth = objectives:GetWidth()
 	end
 	objectives:Show()
 	height = height + objectives:GetHeight() - 1
@@ -543,8 +545,8 @@ function KrowiAF_AchievementButtonMixin:Update(achievement, refresh, notSelectab
 	local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
 	self:SetAchievement(achievement, refresh)
 
-	local tab = addon.Windows.Of(self).Tab
-	local objectives = KrowiAF_AchievementsObjectives
+	local window = addon.Windows.Of(self)
+	local tab, objectives = window.Tab, window.Objectives
 	local objectivesParent = objectives:GetParent()
 	if (objectivesParent and objectivesParent.Achievement and objectivesParent.Achievement.Id ~= objectives.Id) or (tab and tab.SelectedAchievement == nil) then
 		objectives:Hide()

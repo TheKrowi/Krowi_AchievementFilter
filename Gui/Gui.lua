@@ -132,8 +132,9 @@ function gui:LoadWithBlizzard_AchievementUI()
         media .. "kaf_pvp",
         media .. "kaf_special"
     }
+    local window = addon.Windows.Today
     for i, t in next, addon.TabsOrder do
-        local framesToShow = {KrowiAF_AchievementFrameFilterButton, KrowiAF_SearchBoxFrame, KrowiAF_CategoriesFrame}
+        local framesToShow = {window.FilterButton, window.SearchBox, window.CategoriesFrame}
         for _, frame in ipairs(tabFrames) do
             tinsert(framesToShow, frame)
         end
@@ -150,7 +151,7 @@ end
 
 function gui:SetAchievementFrameWidth()
     AchievementFrame:SetWidth(defaultAchievementFrameWidth + addon.Settings.Get("window.categoriesFrameWidthOffset") + addon.Settings.Get("window.achievementsFrameWidthOffset"))
-    KrowiAF_CategoriesFrame:SetRightPoint()
+    addon.Windows.Today.CategoriesFrame:SetRightPoint()
 end
 
 function gui:ResetAchievementFrameWidth()
@@ -193,8 +194,9 @@ local function ResetView()
         KrowiAF_SelectCategory(category, true)
     end
 
-    if KrowiAF_SearchBoxFrame then
-        KrowiAF_SearchBoxFrame:SetText("")
+    local searchBox = addon.Windows.Today.SearchBox
+    if searchBox then
+        searchBox:SetText("")
     end
 
     resetViewLock = nil

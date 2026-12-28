@@ -105,7 +105,7 @@ function KrowiAF_SummaryFrameMixin:OnShow()
     addon.Changes.SetSeen(self)
 end
 
-local function AddButton(statusBar)
+local function AddButton(self, statusBar)
     local button = CreateFrame("Button", statusBar:GetName() .. "Button", statusBar)
     button:SetPoint("TOPLEFT", 7, -6)
     button:SetPoint("BOTTOMRIGHT", -7, 6)
@@ -206,8 +206,8 @@ local function AddButton(statusBar)
         ShowTooltip(self)
     end)
 
-    button:SetScript("OnClick", function(self)
-        KrowiAF_SelectCategory(self.Category)
+    button:SetScript("OnClick", function()
+        addon.Windows.Of(self):SelectCategory(button.Category)
     end)
 end
 
@@ -216,7 +216,7 @@ function KrowiAF_SummaryFrameMixin:GetStatusBar(index) -- Public for skinning
         return self.StatusBars[index]
     end
     local statusBar = GetNewStatusBar(self)
-    AddButton(statusBar)
+    AddButton(self, statusBar)
     self.StatusBars[index] = statusBar
     return statusBar
 end

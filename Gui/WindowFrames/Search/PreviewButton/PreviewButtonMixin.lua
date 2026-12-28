@@ -1,3 +1,5 @@
+local _, addon = ...
+
 KrowiAF_SearchPreviewButtonMixin = {}
 
 function KrowiAF_SearchPreviewButtonMixin:OnShow()
@@ -10,9 +12,11 @@ end
 
 function KrowiAF_SearchPreviewButtonMixin:OnClick()
     if self.Achievement then
-        KrowiAF_SelectAchievement(self.Achievement)
-        self:GetParent():Hide()
-        KrowiAF_SearchBoxFrame:ClearFocus()
+        local container = self:GetParent()
+        local searchBox = container:GetParent()
+        addon.Windows.Of(searchBox):SelectAchievement(self.Achievement)
+        container:Hide()
+        searchBox:ClearFocus()
 	end
 end
 

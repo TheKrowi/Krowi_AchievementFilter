@@ -11,6 +11,7 @@ KrowiAF_SearchResultsFrameMixin = {}
 local function CreateScrollView(self)
 	self.ScrollView = CreateScrollBoxListLinearView()
 	self.ScrollView:SetElementInitializer("KrowiAF_SearchResultsButton_Template", function(button, achievement)
+		button.Window = self.SearchBox.Window
 		button:SetAchievement(achievement)
 	end)
 	ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, self.ScrollView)

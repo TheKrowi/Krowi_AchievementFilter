@@ -12,7 +12,7 @@ local sidePanels = {}
 function gui.GetOwnerWindow(button)
     local frame = button
     while frame do
-        if frame == KrowiAF_AchievementsFrame then
+        if frame.Window and frame == frame.Window.AchievementsFrame then
             return frame
         end
         if frame.AchievementId and frame.Button then -- looks like a KrowiAF_AchievementPopout instance
