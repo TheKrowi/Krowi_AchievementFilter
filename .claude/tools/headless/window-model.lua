@@ -13,6 +13,7 @@
 -- The window: a frame knows whether it is shown itself (IsShown) apart from whether the window is open, as in the game; OnShow
 -- and OnHide run when it becomes visible. What draws a row is left out. A timer runs when the caller says so (RunTimers).
 
+local loadSelection = assert(loadfile((debug.getinfo(1, "S").source:gsub("^@", ""):gsub("\\", "/"):match("^(.*)/") or ".") .. "/selection.lua"))()
 local model = {}
 -- [[ One boot ]] --
 
@@ -107,7 +108,8 @@ function model.Boot(root, client, options)
         if type(category.Name) ~= "string" then category.Name = "Category " .. tostring(id) end
     end
     rawset(env, "AchievementFrame", false) -- not loaded yet at the end of the login load
-    addon.Gui.SelectedTab = nil
+    world.Selection = loadSelection(root, env, addon)
+    world.Selection.SetOpen(nil)
     addon.Gui.SetAchievementFrameWidth = function() end -- the model has no pixels
 
     -- the zones: two maps of the data with a good number of achievements, the lowest ids that have them
@@ -248,7 +250,7 @@ function model.OpenWindow(world)
     achievementsFrame.Text = { shown = false, SetText = function(self, text) self.text = text end, Show = function(self) self.shown = true end,
         Hide = function(self) self.shown = false end }
     achievementsFrame.SelectionBehavior = {
-        SelectElementData = function(_, achievement) addon.Gui.SelectedTab.SelectedAchievement = achievement end,
+        SelectElementData = function(_, achievement) world.Selection.Tab().SelectedAchievement = achievement end,
         ClearSelections = Nothing,
     }
     rawset(env, "KrowiAF_AchievementsObjectives", Anything())
@@ -289,8 +291,8 @@ function model.OpenWindow(world)
         for key, value in next, env.KrowiAF_AchievementFrameTabMixin do button[key] = value end
         button.Index, button.Categories = name, tab.Categories
         button.FramesToShow = { categoriesFrame }
-        button.SelectedCategory = tab.Categories and tab.Categories[1]
         buttons[name], tab.Button = button, button
+        world.Selection.Tab(name).SelectedCategory = tab.Categories and tab.Categories[1]
     end
 
     function window.Open()
@@ -307,14 +309,16 @@ function model.OpenWindow(world)
         window.Open()
         local button = buttons[name]
         local categories = button:GetCategories()
-        if categories and not button.SelectedCategory then button.SelectedCategory = categories[1] end
-        addon.Gui.SelectedTab = button
+        local tab = world.Selection.Tab(name)
+        if categories and not tab.SelectedCategory then tab.SelectedCategory = categories[1] end
+        world.Selection.SetOpen(name)
         button:ShowSubFrames()
     end
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         window.Open()
         if self.SelectedTab ~= buttons[tabName] then window.Tab(tabName) end
     end
+    window.Selection = world.Selection
     window.Buttons, window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = buttons, categoriesFrame, achievementsFrame, summaryFrame
     world.Window = window
     return window
@@ -375,6 +379,8 @@ function model.AnotherWindow(world)
     local categories, achievements, summary = MakeFrame(window, env.KrowiAF_CategoriesFrameMixin), MakeFrame(window, env.KrowiAF_AchievementsFrameMixin),
         MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
     window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
+    window.State = addon.Windows.New(function() window.Draw() end)
+    categories.Window, achievements.Window, summary.Window = window.State, window.State, window.State
 
     categories.ScrollBox, categories.ScrollBar = NewScrollBox(), {}
     achievements.ScrollBox, achievements.ScrollBar = NewScrollBox(), {}
@@ -399,22 +405,13 @@ function model.AnotherWindow(world)
     achievements.DummyFrame = { CollapsedHeight = 0 }
     achievements.ScrollBox.FindFrame = Nothing -- the selected row is out of view
 
-    -- a tab button of its own per tab, which shows this window's frames
-    window.Buttons = {}
-    for _, name in ipairs(addon.TabsOrder) do
-        local button = { Index = name, GetCategories = env.KrowiAF_AchievementFrameTabMixin.GetCategories }
-        function button:ShowSubFrames() window.Draw() end
-        window.Buttons[name] = button
-    end
     function window.Draw()
         categories:Update()
         achievements:ForceUpdate()
     end
-    -- what a click on its tab does today: the button becomes the addon's selected tab
+    -- what a click on a tab of its own does; the window has no tab buttons
     function window.Tab(name)
-        local button = window.Buttons[name]
-        button.SelectedCategory = button.SelectedCategory or button:GetCategories()[1]
-        addon.Gui.SelectedTab = button
+        window.State:OpenTab(name)
         categories.shown, achievements.shown = true, true
         window.Draw()
     end

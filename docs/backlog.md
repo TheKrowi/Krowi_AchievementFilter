@@ -2,11 +2,15 @@
 
 Follow-ups that are not a work item yet. When one is taken up, it gets its own work folder under `docs/work/` (`docs/sdlc-playbook.md`) and leaves this list.
 
+## From the window's own state (2026-12-27, docs/work/2026-12-27-window-same-rules)
+
+- **`bench-playtime.lua` stops with "no character of the list has entries"** on a saved file of today and on one of 25 December. It looks up who earned what by GUID in `CharacterList`; the likely cause is that the records now go by the registry's character id. Until it is repaired no play-time comparison can be made offline.
+
 ## From the looks on the change signal (2026-12-26, docs/work/2026-12-26-change-signal-looks)
 
 - **The `pictures` step `tooltip-earned-by` fails on Mists**, on main `32d5b707` as well: "the tooltip has no Earned By part" (27 December, twice). Not looked into; the step before it takes whichever achievement the scene opens there.
 - **A row that was out of use can come back with its old look.** Read in the code, not seen in the game: open a category with six or more achievements, go to one with two, switch the Warband icon, a faction icon or the header colors, and go back: the lower rows keep the old look until another achievement uses them. `ForceUpdate` (`AchievementsFrameMixin.lua`) clears only the rows in use, and Blizzard's pool gives a row back for the same achievement, which `SetAchievement` then skips. A resetter on the scroll view that clears `Achievement` mends it, but draws rows anew more often: time it.
-- **The calendar's day list keeps an old look, and can turn off the Summary's fresh rows.** `refreshAchievements` in `AchievementsFrameLightMixin.lua` is one variable for both lists, and the calendar (`SideFrameMixin.lua`) passes nothing. Keep it on the frame, or pass `true` from the calendar.
+- **The calendar's day list keeps an old look.** The calendar (`SideFrameMixin.lua`) passes nothing for `refreshAchievements` to `AchievementsFrameLightMixin.lua`, so its rows are not drawn anew. Pass `true` from the calendar. (That it also turned off the Summary's fresh rows is fixed: each list keeps its own since step 1 of docs/work/2026-12-27-window-same-rules.)
 
 ## From the filters on the change signal (2026-12-26, docs/work/2026-12-26-change-signal-filters)
 

@@ -5,6 +5,7 @@ KrowiAF_CategoriesFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Lo
 local function CreateScrollView(self)
 	self.ScrollView = CreateScrollBoxListLinearView()
 	self.ScrollView:SetElementInitializer("KrowiAF_CategoryButton_Template", function(button, category)
+		button.Window = self.Window
 		button:SetCategory(category)
 	end)
 	self.ScrollView:SetElementIndentCalculator(function(category)
@@ -46,28 +47,18 @@ function KrowiAF_CategoriesFrameMixin:OnLoad()
 end
 
 -- After the data loaded, or was loaded again, the tab starts over at its first category
-local function StartOver()
-	local selectedTab = addon.Gui.SelectedTab
-	selectedTab.SelectedCategory = nil
-	selectedTab:ShowSubFrames() -- shows this frame again, which updates it
+local function StartOver(window)
+	window.Tab.SelectedCategory = nil
+	window:ShowSubFrames() -- shows this frame again, which updates it
 end
 
 function KrowiAF_CategoriesFrameMixin:OnChanged()
-	if addon.Changes.HasMissed(self, "Loaded") and addon.Gui.SelectedTab then
-		StartOver()
+	local window = addon.Windows.Of(self)
+	if addon.Changes.HasMissed(self, "Loaded") and window.Tab then
+		StartOver(window)
 		return
 	end
 	self:Update()
-end
-
-local function RestoreScrollPosition(frame)
-	local selectedTab = addon.Gui.SelectedTab
-	if selectedTab == nil then
-		return
-	end
-	if selectedTab.SelectedCategory and selectedTab.CategoryScrollPercentage then
-		frame.ScrollBox:SetScrollPercentage(selectedTab.CategoryScrollPercentage)
-	end
 end
 
 function KrowiAF_CategoriesFrameMixin:OnShow()
@@ -76,7 +67,6 @@ function KrowiAF_CategoriesFrameMixin:OnShow()
     AchievementFrameWaterMark:SetTexture(addon.Gui.SelectedTab and addon.Gui.SelectedTab.WaterMark or "Interface/AchievementFrame/UI-Achievement-AchievementWatermark")
     self:Update()
     addon.Changes.SetSeen(self)
-    RestoreScrollPosition(self)
 end
 
 function KrowiAF_CategoriesFrameMixin:OnHide()
@@ -116,13 +106,14 @@ end
 
 -- Counts what is not right any more (Data/Counts.lua); getAchNums: all of the tab, right or not
 function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
-	local selectedTab = addon.Gui.SelectedTab
-	if selectedTab == nil then
+	local window = addon.Windows.Of(self)
+	local tab = window.Tab
+	if tab == nil then
 		return
 	end
 
 	local displayCategories = {}
-	local categories = addon.Gui.SelectedTab:GetCategories()
+	local categories = tab:GetCategories()
     if not categories then -- not loaded yet, or failed to load: the list of the tab before goes (#337's look gate)
         self.ScrollBox:SetDataProvider(CreateDataProvider())
         return
@@ -133,9 +124,9 @@ function KrowiAF_CategoriesFrameMixin:Update(getAchNums, retainScrollPosition)
 	for _, category in next, categories do
 		GetDisplayCategories(displayCategories, category, getAchNums)
 	end
-	if not addon.Util.TableFindKeyByValue(displayCategories, selectedTab.SelectedCategory) then
-		selectedTab.SelectedCategory = displayCategories[1]
-		selectedTab:ShowSubFrames()
+	if not addon.Util.TableFindKeyByValue(displayCategories, tab.SelectedCategory) then
+		tab.SelectedCategory = displayCategories[1]
+		window:ShowSubFrames()
 	end
 	UpdateDataProvider(self, displayCategories, retainScrollPosition)
 end
@@ -203,15 +194,15 @@ local function CollapseCategory(categories, targetCategory)
 end
 
 function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
-    local selectedTab = addon.Gui.SelectedTab
-    if selectedTab == nil then
+    local tab = addon.Windows.Of(self).Tab
+    if tab == nil then
         return
     end
 
     category = category:GetMergedCategory()
     local categoriesTree = category:GetTree()
 
-    local categories = selectedTab:GetCategories()
+    local categories = tab:GetCategories()
     if not categories then
         return
     end
@@ -223,7 +214,7 @@ function KrowiAF_CategoriesFrameMixin:ExpandToCategory(category)
         ExpandPath(path, topLevel)
     end
     categoriesTree[1].NotCollapsed = true -- the tab root, which the walk does not visit
-    selectedTab.SelectedCategory = category
+    tab.SelectedCategory = category
 end
 
 function KrowiAF_CategoriesFrameMixin:ShowSubFrame(category)
@@ -239,29 +230,29 @@ function KrowiAF_CategoriesFrameMixin:ShowSubFrame(category)
 end
 
 function KrowiAF_CategoriesFrameMixin:SelectCategory(category)
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local tab = addon.Windows.Of(self).Tab
+	if not tab then
 		return
 	end
 
-	local prevCategory = selectedTab.SelectedCategory
+	local prevCategory = tab.SelectedCategory
 
-	local categories = selectedTab:GetCategories()
+	local categories = tab:GetCategories()
     if not categories then
         return
     end
-	if category == selectedTab.SelectedCategory and category.NotCollapsed then
+	if category == tab.SelectedCategory and category.NotCollapsed then
 		CollapseCategory(categories, category)
 	else
 		ExpandCategory(categories, category)
-		selectedTab.SelectedCategory = category
+		tab.SelectedCategory = category
 	end
     self:Update(nil, true)
 
-	if prevCategory == selectedTab.SelectedCategory and prevCategory.HasFlexibleData ~= true then
+	if prevCategory == tab.SelectedCategory and prevCategory.HasFlexibleData ~= true then
 		-- If this category was selected already, bail after changing collapsed states.
 		return
 	end
 
-	self:ShowSubFrame(selectedTab.SelectedCategory)
+	self:ShowSubFrame(tab.SelectedCategory)
 end

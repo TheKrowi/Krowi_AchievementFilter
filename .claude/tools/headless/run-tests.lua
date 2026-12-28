@@ -247,6 +247,7 @@ end
 -- One client: a sandboxed global environment plus the Blizzard model for that client
 -------------------------------------------------------------------------------------------------
 local headlessDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+local loadSelection = assert(loadfile(headlessDir .. "/selection.lua"))() -- after a suite made its addon.Tests
 
 local function BuildClient(client)
     local isRetail = client == "Retail"
@@ -939,7 +940,7 @@ suites.navigation = function(c)
             rawset(t, k, v)
         end
     end
-    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua",
+    for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua", "Gui/Windows.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
         "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
@@ -1053,7 +1054,7 @@ suites.navigation = function(c)
             c.loadAddonFile("Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua")
             local titanFactory = gui.AchievementFrameTabButtonFactory
             gui.AchievementFrameTabButtonFactory = factory
-            local tab = titanFactory:GetNew(#addon.TabsOrder + 1, "Titan", {}, { {} })
+            local tab = titanFactory:GetNew(addon.TabsOrder[1], "Titan", {}, { {} })
             if not rawget(tab, "Text") then rawset(tab, "Text", NewBlizzardFrame(nil, tab)) end -- the label the factory offsets
             titanFactory:AchievementFrame_UpdateTabs(tab:GetID())
             local selected = gui.SelectedTab
@@ -1671,6 +1672,7 @@ end
 -- Features/ObtainabilityReport/Report.lua is loaded for the report scenario; its menu entry is not.
 suites.menu = function(c)
     local env, addon = c.env, c.addon
+    loadSelection(root, c.env, c.addon)
     c.loadAddonFile("Tests/Menu.lua")
     local suite = addon.Tests.Menu
     local observations = {}
@@ -2411,6 +2413,7 @@ suites.filters = function(c)
     for _, achievement in next, addon.Data.Achievements do achievement.GetCustomCriteria = nil end
     env.KrowiAF_GetUtcOffsetSeconds = function() return 0 end -- Data/EventData.lua's reads the server time, a stub here
     addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Filters.lua"), "@Tests/Filters.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2453,6 +2456,7 @@ suites.merged = function(c)
         return provider
     end
     addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Merged.lua"), "@Tests/Merged.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2474,6 +2478,7 @@ suites.window = function(c)
     local env, addon = world.env, world.addon
     local window = model.OpenWindow(world)
     addon.Tests = { Suites = {}, Ready = {}, Async = {} } -- the suite runs here in one go through Run; in game one scenario a frame
+    loadSelection(root, env, addon)
     local chunk = assert(loadstring(readFile(root .. "/Tests/Window.lua"), "@Tests/Window.lua"))
     setfenv(chunk, env)
     chunk("Krowi_AchievementFilter", addon)
@@ -2501,9 +2506,13 @@ end
 --   changed  it shows something else, because the addon keeps that state once for every window
 -- The comment on each says which step of the brief closes it.
 local windowsScenarios = {
-    {Name = "tab", Recorded = "changed", Target = "kept"}, -- step 2: the other opens another tab
-    {Name = "category", Recorded = "changed", Target = "kept"}, -- step 2: the other selects a category of the same tab
-    {Name = "achievement", Recorded = "changed", Target = "kept"}, -- step 2: the other selects an achievement in the same category
+    {Name = "tab", Recorded = "kept", Target = "kept"}, -- step 2: the other opens another tab
+    {Name = "category", Recorded = "kept", Target = "kept"}, -- step 2: the other selects a category of the same tab
+    {Name = "row", Recorded = "kept", Target = "kept"}, -- step 2: the other has the same category open and selects another achievement in it
+    -- step 4 as well: the other opens the category with a click first, which clears the selection of the first by name
+    {Name = "achievement", Recorded = "changed", Target = "kept"},
+    {Name = "open-tab", Recorded = "agree", Target = "agree"}, -- step 2: today's window and its tab button name the same tab, whatever the other does
+    {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
     {Name = "folds", Recorded = "changed", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "parts", Recorded = "drawn by the other", Target = "left alone"}, -- step 4: the other selects a category; is the first's list drawn?
     {Name = "merged-names", Recorded = "kept", Target = "kept"}, -- step 1: the other makes a list; the merged category's name on a row of the first
@@ -2513,10 +2522,11 @@ local windowsScenarios = {
     -- empty and has an achievement again, and whether its rows are still drawn anew after the calendar's list was made
     {Name = "list-border", Recorded = "summary shown, calendar hidden", Target = "summary shown, calendar hidden"},
     {Name = "list-redraw", Recorded = "kept", Target = "kept"},
-    -- step 2: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
+    -- steps 2 and 3: an achievement of each window's category is excluded, then both are drawn; the window clicked last is
+    -- named. Since step 2 the first is right in both; opening its category folds the other's away, so the other falls back
+    -- to its Summary until step 3
     {Name = "follow-first", Recorded = "first right, other wrong", Target = "first right, other right"},
-    -- step 3 as well: opening the first's category folds the other's away, so the other falls back to its Summary
-    {Name = "follow-other", Recorded = "first wrong, other wrong", Target = "first right, other right"},
+    {Name = "follow-other", Recorded = "first right, other wrong", Target = "first right, other right"},
 }
 
 suites.windows = function(c)
@@ -2585,13 +2595,13 @@ suites.windows = function(c)
     end
     local function Fresh()
         for _, window in ipairs({ other, third }) do
-            for _, button in next, window.Buttons do button.SelectedCategory, button.SelectedAchievement = nil, nil end
+            window.State.Tab, window.State.Tabs = nil, {}
             window.Selected.Achievement = nil
             window.CategoriesFrame.shown, window.AchievementsFrame.shown = false, false
         end
         first.Tab(elsewhere)
         env.KrowiAF_SelectCategory(x)
-        first.Buttons[home].SelectedAchievement = nil
+        first.Selection.Tab(home).SelectedAchievement = nil
     end
     local function Achievements(window)
         local list = {}
@@ -2640,6 +2650,16 @@ suites.windows = function(c)
         end,
         category = function()
             return Compare(function() Select(other, y) end, "List")
+        end,
+        row = function()
+            first.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(first)[1])
+            return Compare(function()
+                other.Tab(home)
+                other.CategoriesFrame:ExpandToCategory(x)
+                other.Draw()
+                other.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(other)[2])
+                assert(other.State.Tab.SelectedAchievement == Achievements(other)[2], "the other window selected nothing")
+            end, "Achievement")
         end,
         achievement = function()
             first.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(first)[1])
@@ -2700,6 +2720,36 @@ suites.windows = function(c)
             local before = summary.DrawRow(achievement)
             calendar:Update({ achievement.Id })
             return before and summary.DrawRow(achievement) == before and "kept" or "changed"
+        end,
+        ["open-tab"] = function()
+            local agree = true
+            local function Look()
+                local tab = addon.Windows.Today.Tab
+                local button = addon.Gui.SelectedTab
+                agree = agree and (button and button.Index) == (tab and tab.Name)
+            end
+            for _, act in ipairs({ function() first.Tab(elsewhere) end, function() env.KrowiAF_SelectCategory(x) end, function() other.Tab(elsewhere) end }) do
+                act()
+                Look()
+            end
+            return agree and addon.Windows.Today.Tab.Name == home and other.State.Tab.Name == elsewhere and "agree" or "differ"
+        end,
+        watchers = function()
+            local told = {}
+            local entries = addon.Slots.SelectionWatchers.Entries
+            addon.Slots.SelectionWatchers.Entries = { { OnSelected = function(tab) told[#told + 1] = tab end } }
+            local ok, problem = pcall(function()
+                Select(other, x)
+                other.Draw()
+                other.AchievementsFrame.ScrollBox.FindFrame = function() return { Update = model.Nothing, GetHeight = function() return 0 end } end
+                rawset(env, "SetFocusedAchievement", model.Nothing)
+                other.AchievementsFrame.SelectionBehavior:SelectElementData(Achievements(other)[1])
+            end)
+            other.AchievementsFrame.ScrollBox.FindFrame = model.Nothing
+            addon.Slots.SelectionWatchers.Entries = entries
+            assert(ok, problem)
+            assert(other.State.Tab.SelectedAchievement, "the other window selected nothing")
+            return #told == 0 and "not told" or "told"
         end,
         ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
         ["follow-first"] = function() return Follow(first) end,
@@ -3011,13 +3061,15 @@ suites.earned = function(c)
     local window = { Shown = false }
     local buttons = {}
     for name, tab in pairs(addon.Tabs) do
-        local button = { Index = name, SelectedCategory = tab.Categories and tab.Categories[1] }
+        local button = { Index = name }
         function button:GetCategories() return addon.Tabs[self.Index].Categories end
         function button:ShowSubFrames() categoriesFrame:Hide() categoriesFrame:Show() end
-        buttons[name] = button
+        buttons[name], tab.Button = button, button
     end
     env.AchievementFrame = { Header = { Points = { SetText = function() end } } }
     addon.Gui = {}
+    local selection = loadSelection(root, env, addon)
+    for name, tab in pairs(addon.Tabs) do selection.Tab(name).SelectedCategory = tab.Categories and tab.Categories[1] end
     function addon.Gui:ToggleAchievementFrame(_, tabName)
         if not window.Shown then
             window.Shown = true
@@ -3025,7 +3077,7 @@ suites.earned = function(c)
         end
         local button = buttons[tabName]
         if self.SelectedTab ~= button then
-            self.SelectedTab = button
+            selection.SetOpen(tabName)
             button:ShowSubFrames()
         end
     end
@@ -4348,7 +4400,8 @@ suites.isolation = function(c)
         env.CreateFrame = Stub
         client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
         env.KrowiAF_AchievementsFrameMixin.OnLoad({ ScrollBox = { FindFrame = Stub }, ScrollBar = {} })
-        addon.Gui = { SelectedTab = { SelectedCategory = addon.Data.Categories[5] } }
+        addon.Gui = {}
+        loadSelection(root, env, addon).SetOpen({ SelectedCategory = addon.Data.Categories[5] })
         local function Pick(id)
             local achievement = addon.Data.Achievements[id]
             achievement.selected = true
@@ -6173,7 +6226,8 @@ suites.loader = function(c)
             client.loadAddonFile("Data/LoadState.lua")
             client.env.CreateDataProvider = function() return { Insert = function() end } end
             addon.Changes = { HasMissed = function() return false end }
-            addon.Gui = { SelectedTab = { GetCategories = function() return nil end } }
+            addon.Gui = {}
+            loadSelection(root, client.env, addon).SetOpen({ GetCategories = function() return nil end })
             client.loadAddonFile("Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua")
             local shown
             local function NoOp() end
@@ -6341,7 +6395,8 @@ suites.loader = function(c)
             addon.Data = { GetCurrentZoneAchievements = function() end }
             addon.L = setmetatable({}, { __index = function(_, k) return k end })
             local tab = { Filters = {}, GetCategories = function() return nil end }
-            addon.Gui = { SelectedTab = tab }
+            addon.Gui = {}
+            loadSelection(root, env, addon).SetOpen(tab)
             env.CreateDataProvider = function() return { Insert = function() end, Empty = true } end
             local inject = rawget(string, "KAF_InjectAddonName")
             string.KAF_InjectAddonName = inject or function(s) return s end

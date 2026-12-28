@@ -44,6 +44,8 @@
       window-refresh   [Error]   only the window's own code (Gui/, Api/API.lua) and Tests/ redraw its three frames
                                  (KrowiAF_CategoriesFrame, KrowiAF_AchievementsFrame, KrowiAF_SummaryFrame:
                                  Update, ForceUpdate, OnChanged, OnShow); others fire addon.Changes; comments left out
+      window-selection [Error]   SelectedCategory, SelectedAchievement and Extend are read from a window's own tab state
+                                 (Gui/Windows.lua), never from a tab button; not Gui/Collections/ and Tests/Selection.lua
       progress-writer  [Error]   no earned, account-wide or tracked field on an achievement; IsWatched and IsExcluded each
                                  written in one file
       feature-boundary [Error]   the core (every own file outside Features/ and Tests/) names nothing a feature
@@ -797,6 +799,34 @@ foreach ($rel in $ownLuaFiles) {
     }
 }
 Write-Timing 'window-refresh'
+
+# --- window-selection: what a tab has selected is its window's, not the tab button's ---------------------------------
+# docs/work/2026-12-27-window-same-rules, step 2: Gui/Windows.lua keeps it per window, and code reads it from a local tab
+# or state that a window gave it (Windows.Of(frame).Tab, window:GetTab(name)), a test through Tests/Selection.lua. That file
+# also reads builds from before it and is left out, as is Gui/Collections/, which never loads. Not seen: a button in a local
+# named tab that is not taken from SelectedTab, and tab["SelectedCategory"]; the review looks for those.
+$ownXmlFiles = @($allFiles | Where-Object { $_ -like '*.xml' -and $_ -notlike 'Libs/*' })
+$headlessFiles = @(Get-ChildItem -Path "$root\.claude\tools\headless\*" -File -Include *.lua | ForEach-Object { ConvertTo-RelativePath $_.FullName }) # not among the addon files above
+foreach ($rel in @($ownLuaFiles) + $ownXmlFiles + $headlessFiles) {
+    if ($rel -like 'Gui/Collections/*' -or $rel -eq 'Tests/Selection.lua') { continue }
+    $bytes = if ($fileBytes.ContainsKey($rel)) { $fileBytes[$rel] } else { [IO.File]::ReadAllBytes((Join-Path $root $rel)) }
+    $text = [Text.Encoding]::UTF8.GetString($bytes)
+    if ($text -cnotmatch '\.(?:SelectedCategory|SelectedAchievement|Extend|CategoryScrollPercentage)\b|SelectedTab\b') { continue }
+    $blank = { param($m) [regex]::Replace($m.Value, '[^\r\n]', ' ') }
+    $text = if ($rel -like '*.xml') { [regex]::Replace($text, '<!--.*?-->', $blank, 'Singleline') }
+        else { [regex]::Replace([regex]::Replace($text, '--\[(=*)\[.*?\]\1\]', $blank, 'Singleline'), '--[^\r\n]*', $blank) }
+    $lineNo = 0
+    foreach ($code in ($text -split "`r?`n")) {
+        $lineNo++
+        foreach ($m in [regex]::Matches($code, '(?<!(?:\btab|\bstate|\.Tab|\bTab\([^()]*\)))\.(SelectedCategory|SelectedAchievement|Extend)\b|\.(CategoryScrollPercentage)\b')) {
+            Add-Finding 'window-selection' 'Error' $rel $lineNo "'$($m.Value)' is kept per window: read it from addon.Windows.Of(frame).Tab (Gui/Windows.lua), in a test from addon.Tests.Selection"
+        }
+        if ($code -cmatch '\b(?:tab|state)\s*=[^=].*\bSelectedTab\b') {
+            Add-Finding 'window-selection' 'Error' $rel $lineNo "SelectedTab is the tab button of today's window and selects nothing: take addon.Windows.Of(frame).Tab (Gui/Windows.lua)"
+        }
+    }
+}
+Write-Timing 'window-selection'
 
 # --- progress-writer: drawing writes nothing on an achievement ------------------------------------------------------
 # docs/work/2026-12-27-progress-one-writer: a row once kept earned, account-wide and tracked on the achievement it drew, and

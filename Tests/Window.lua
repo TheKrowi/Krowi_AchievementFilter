@@ -597,7 +597,7 @@ function gameEnv.Setup()
         end
     end
     for _, tabName in ipairs({home, other}) do
-        snapshot.Selected[tabName] = tabs[tabName].SelectedCategory
+        snapshot.Selected[tabName] = addon.Tests.Selection.Tab(tabName).SelectedCategory
     end
     return true
 end

@@ -218,16 +218,16 @@ end
 -- KrowiAF_SelectCategory sets for a category the filters would hide (Api/API.lua), so the categories frame keeps it
 -- selected, and the tab's selected achievement, so ShowSubFrames scrolls the list to it. Returns the undo of the marks.
 local function Preset(tabName, picked)
-    local button = TabButton(tabName)
-    snapshot[tabName] = snapshot[tabName] or {Category = button.SelectedCategory, Achievement = button.SelectedAchievement}
+    local tab = addon.Tests.Selection.Tab(tabName)
+    snapshot[tabName] = snapshot[tabName] or {Category = tab.SelectedCategory, Achievement = tab.SelectedAchievement}
     local tree = picked.Category:GetTree()
     local marks = {}
     for i, pathCategory in ipairs(tree) do
         marks[i] = pathCategory.AlwaysVisible
         pathCategory.AlwaysVisible = true
     end
-    button.SelectedCategory = picked.Category
-    button.SelectedAchievement = picked.Achievement
+    tab.SelectedCategory = picked.Category
+    tab.SelectedAchievement = picked.Achievement
     return function()
         for i, pathCategory in ipairs(tree) do
             pathCategory.AlwaysVisible = marks[i]
@@ -360,9 +360,9 @@ end
 -- Each touched tab gets its selected category and achievement back, the window closes, then the Lua errors
 function gameEnv.Teardown(observations, results)
     for tabName, selected in next, snapshot do
-        local button = TabButton(tabName)
-        button.SelectedCategory = selected.Category
-        button.SelectedAchievement = selected.Achievement
+        local tab = addon.Tests.Selection.Tab(tabName)
+        tab.SelectedCategory = selected.Category
+        tab.SelectedAchievement = selected.Achievement
     end
     snapshot = nil
     gameEnv.CloseWindow()

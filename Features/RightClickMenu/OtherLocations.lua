@@ -8,7 +8,8 @@ end
 
 function section:Add(menu, achievement, menuBuilder)
 	menuBuilder:CreateTitle(menu, addon.L["Other locations"])
-	local selectedCategory = addon.Gui.SelectedTab and addon.Gui.SelectedTab.SelectedCategory or nil
+	local tab = addon.Windows.Today.Tab -- where the menu's lines go
+	local selectedCategory = tab and tab.SelectedCategory
 	if selectedCategory ~= achievement.Category then
 		addon.Gui.RightClickMenu.AchievementMenu:AddGoToAchievementWithCategoryLine(menu, achievement, achievement.Category)
 	end

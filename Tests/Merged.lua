@@ -180,7 +180,6 @@ local function ListElements(category, selectedTab, style)
         }
     }
     return WithValues({
-        {Object = addon.Gui, Field = "SelectedTab", Value = selectedTab or {SelectedCategory = category}},
         {Object = settings, Field = "Get", Value = function(key, ...)
             if key == "categories.mergedHeaderStyle" then
                 return style
@@ -188,8 +187,10 @@ local function ListElements(category, selectedTab, style)
             return get(key, ...)
         end}
     }, function()
-        KrowiAF_AchievementsFrameMixin.Update(frame)
-        return {Elements = elements, Text = shownText, MergedNames = frame.MergedNames}
+        return addon.Tests.Selection.With(selectedTab or {SelectedCategory = category}, function()
+            KrowiAF_AchievementsFrameMixin.Update(frame)
+            return {Elements = elements, Text = shownText, MergedNames = frame.MergedNames}
+        end)
     end)
 end
 
@@ -422,8 +423,7 @@ steps["real-tree"] = function(env, observations)
     local mergeBefore = filterSettings.MergeSmallCategories
     local tab = {Filters = filters}
     filterSettings.MergeSmallCategories = true
-    local ok, result = pcall(WithValues, {
-        {Object = addon.Gui, Field = "SelectedTab", Value = tab},
+    local ok, result = pcall(addon.Tests.Selection.With, tab, function() return WithValues({
         {Object = addon.Filters, Field = "Validate", Value = function() return 1, false end} -- every filter lets through
     }, function()
         for _, category in next, addon.Tabs.Expansions.Categories do
@@ -452,7 +452,7 @@ steps["real-tree"] = function(env, observations)
             return {nil, "no category of the Expansions tab has merged ones"}
         end
         return {("same achievements %s, headers %s"):format(same and "yes" or "no", fit and "yes" or "no")}
-    end)
+    end) end)
     filterSettings.MergeSmallCategories = mergeBefore
     for _, category in next, addon.Tabs.Expansions.Categories do
         category:MarkCountsDirty() -- recounted with the player's own setting at the next draw
@@ -837,7 +837,7 @@ windowSteps["window-wheel"] = {
 local function SelectedLabel()
     local selected = List().SelectionBehavior:GetSelectedElementData()
     local frame = List().ScrollBox:FindFrame(live.Achievement)
-    return #selected == 1 and selected[1] == live.Achievement and addon.Gui.SelectedTab.SelectedAchievement == live.Achievement,
+    return #selected == 1 and selected[1] == live.Achievement and addon.Tests.Selection.Tab().SelectedAchievement == live.Achievement,
         frame ~= nil and frame:IsVisible() and frame.Achievement == live.Achievement
 end
 
@@ -897,7 +897,7 @@ windowSteps["window-scroll"] = {
         end
         local last = frames[#frames]
         tinsert(observations, ("window-scroll: %s, %d rows and headers, moved %.0f of %.0f for a step of %.0f"):format(
-            addon.Gui.SelectedTab.SelectedCategory:GetPath(), #elements, moved, range, step))
+            addon.Tests.Selection.Tab().SelectedCategory:GetPath(), #elements, moved, range, step))
         if range < step then
             return "the list is too short to scroll a step"
         end
@@ -951,13 +951,12 @@ local function RestoreWindow()
     addon.Settings.GetObject("filters").MergeSmallCategories = live.Merge
     addon.Settings.Set(styleKey, live.Style)
     addon.Settings.Set(alignmentKey, live.Alignment)
-    local button = live.Button
     KrowiAF_CategoriesFrame:Update(true)
-    if live.SelectedCategory then
-        KrowiAF_SelectCategory(live.SelectedCategory)
+    if live.CategoryBefore then
+        KrowiAF_SelectCategory(live.CategoryBefore)
     end
     List():ClearFullSelection()
-    button.SelectedAchievement = live.SelectedAchievement
+    addon.Tests.Selection.Tab("Expansions").SelectedAchievement = live.AchievementBefore
     if not live.WasShown then
         AchievementFrame:Hide()
     elseif live.Tab then
@@ -987,12 +986,11 @@ local function SetupWindow()
     end
     live = {
         Tab = tab,
-        Button = button,
         Merge = filterSettings.MergeSmallCategories,
         Style = addon.Settings.Get(styleKey),
         Alignment = addon.Settings.Get(alignmentKey),
-        SelectedCategory = button.SelectedCategory,
-        SelectedAchievement = button.SelectedAchievement,
+        CategoryBefore = addon.Tests.Selection.Tab("Expansions").SelectedCategory,
+        AchievementBefore = addon.Tests.Selection.Tab("Expansions").SelectedAchievement,
         WasShown = AchievementFrame:IsShown()
     }
     filterSettings.MergeSmallCategories = true

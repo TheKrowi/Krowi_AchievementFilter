@@ -631,14 +631,13 @@ steps["saved-flags"] = function()
     local watchList = {IsWatchList = true}
     local values = {
         {Key = "categories.watchList.ignoreFilters", Value = true},
-        {Object = addon.Gui, Field = "SelectedTab", Value = {Filters = profile.Tabs[next(profile.Tabs)], SelectedCategory = watchList}},
         {Object = profile, Field = "Ignore", Value = profile.Ignore},
         {Object = profile, Field = "CollapseSeries", Value = profile.CollapseSeries}
     }
     for _, tab in next, addon.Tabs do
         tinsert(values, {Object = tab.Filters, Field = "CollapseSeries", Value = tab.Filters.CollapseSeries})
     end
-    return WithValues(values, function()
+    return addon.Tests.Selection.With({Filters = profile.Tabs[next(profile.Tabs)], SelectedCategory = watchList}, function() return WithValues(values, function()
         return WithFakes(function()
             local watchFilters = addon.Filters:GetFilters(watchList)
             local ignores = addon.Filters.Validate(watchFilters, plain) == 3
@@ -649,7 +648,7 @@ steps["saved-flags"] = function()
             return ("profile Ignore %s, Refresh on %s, watch list ignores %s"):format(YesNo(savedIgnore),
                 count == 0 and "no tab" or (TabsLabel(count, total) .. " tabs"), YesNo(ignores))
         end)
-    end)
+    end) end)
 end
 
 -- [[ Cost of the count and the sorts ]] --

@@ -300,12 +300,12 @@ local function AlignCategoriesHeader(self, lastShown, offset)
 end
 
 local function UpdateCategories(self)
-    local selectedTab = addon.Gui.SelectedTab
-    if not selectedTab then
+    local tab = addon.Windows.Of(self).Tab
+    if not tab then
         return
     end
 
-    local categories = selectedTab:GetCategories()
+    local categories = tab:GetCategories()
     if not categories then
         return
     end

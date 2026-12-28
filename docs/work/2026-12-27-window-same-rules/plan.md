@@ -24,6 +24,20 @@ Each step is one branch on the step before it and one pull request. A step's pul
 - To run in game, both clients: `merged`, `window`, `progress`, `earned`, and a look at the Summary's border: open the calendar, empty the latest list, fill it again.
 - decided: `features` as well, because no suite in game draws the small list on purpose and that one opens the calendar.
 
+**Step 2** (its pull request waits for the game test, on top of step 1's):
+- The tests first, in a commit of its own: `Tests/Selection.lua` is the only file that knows where a selection is kept. On the old code every suite line and `results-file.lua` stayed equal on both clients.
+- `Gui/Windows.lua` (`addon.Windows`): one object per window, with the open tab and, per tab name, category, achievement and the row's extra height. It is not under `addon.Gui`, because the headless setups replace that table.
+- One writer: only the tab buttons' factory sets today's open tab, together with `addon.Gui.SelectedTab`, which stays the button. The `open-tab` scenario holds that they agree.
+- A list, a row and a category button read their own window (`Windows.Of(frame)`). A row of no window, as in the Summary's and the calendar's list or a popped out achievement, asks today's; only that function falls back.
+- These mean today's window by definition: the public functions, the right-click menu's two sections (`Windows.Today`) and the browsing history, which is told of today's selections only (`watchers`).
+- `Filters:GetFilters` and `Filters:Sort` take the category; the list always passed the one that is open, so nothing it shows changes.
+- **A jump into a closed window right after a reload** stays as it is: the public functions open the window first, which makes the tabs, and only then select. No state is set before the window exists.
+- The dead read of `CategoryScrollPercentage` is gone.
+- Outside addons: the installed addons of every client folder and the other Krowi repos were searched; none reads these fields. Krowi_Reminders sets a text on `KrowiAF_AchievementsFrame`, which stays. AlbdExporter registers a tab button of its own, which never becomes the addon's open tab.
+- Lint rule `window-selection`, proven on five planted lines (addon, test, headless tool, XML script, alias) with a comment that must not count.
+- Closed: `tab`, `category`, and the new `row`, `open-tab` and `watchers`. Expected here but still open: `achievement` needs step 4 (a click in the other window clears the first's selection by its global name) and `follow-first` needs step 3, as `follow-other` does (folding). A control run without those two causes closes all three.
+- decided: every suite `Get-AffectedSuites.ps1` names (18, on both clients, since the two `Files*.xml` changed) plus `worldmap`, its matrix steps, and an open, click and right-click look on both clients, because every way to select passes here and `Get-AffectedSuites.ps1` leaves the category button's click and the right-click sections to the session. Then the `window` suite's times against the build before.
+
 ## Risks
 - **A scenario that is open because of the model.** The model puts one window on global names. The second window gets stand-ins of its own and never replaces a global, so what leaks is what the addon shares.
 - **109.1.** `Tests/` ships in the zip and the release gate counts only runs newer than a suite's file. Nothing of steps 1 and 2 merges while 109.1 waits.
@@ -31,6 +45,8 @@ Each step is one branch on the step before it and one pull request. A step's pul
 ## Proof
 - `results-file.lua -compare` between the build before and after each step, both clients: no difference.
 - Every headless suite; every existing scenario line equal, apart from the ones a step means to change.
+- Control runs, so that a scenario that compares can fail: in step 0 with the other window doing nothing, every comparing scenario read "kept"; in step 2 with every window on one shared state, `tab`, `category`, `row`, `open-tab` and `watchers` all failed.
+- `bench-playtime.lua` cannot say anything about step 2: it stops on every saved file here, with the build before as well (backlog), so its one changed line is untested and speed is measured in the game run.
 - Before-run in game: the full round of 109.1 on 27 December 2026 (Retail 12.1.7, Mists 5.5.4, 0 failed); `main` differs from that build only in the version and the changelog.
 - In game per step: what `Get-AffectedSuites.ps1` prints, plus `window`, `earned`, `navigation`, `merged` for step 2.
 
@@ -42,3 +58,6 @@ None
 |---|---|---|
 | Step 0, /code-review: `row-under-mouse` had no rows in its list and could never reach its target | PR 591; a control run with the other window doing nothing now reads "kept" | none: the control run is in the plan's proof for each new comparing scenario |
 | Step 1, /code-review and `krowi:taint-reviewer`: nothing found | | none: nothing to learn |
+| Step 2, /code-review: `headless/selection.lua` loaded `Gui/Windows.lua` under its absolute path, which `coverage.lua` leaves out, so `Get-AffectedSuites.ps1` did not see that `earned`, `menu`, `isolation` and `loader` run it | loaded under its path in the repo; coverage of all four lists the file | none: a comment at the loader says why |
+| Step 2, the `REVIEW.md` passes by hand, since `/code-review` did not read that file: the slot's comment, `Tests/README.md` and `docs/architecture.md` did not know the change | written | none: nothing a rule could see |
+| Step 2, `krowi:taint-reviewer`: nothing found | | none: nothing to learn |

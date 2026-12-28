@@ -10,6 +10,7 @@ local function CreateScrollView(self)
 	-- (GetListElements), which a hidden list keeps after the style changed
 	local headerTemplate = "KrowiAF_AchievementsFrameHeader_Template"
 	local function UpdateButton(button, achievement)
+		button.Window = self.Window
 		button.MergedCategory = self.MergedNames[achievement] -- before the row draws its achievement, which can show its tooltip
 		button:Update(achievement)
 		addon.Gui.AchievementsFrameHeader.UpdateRow(button)
@@ -29,10 +30,10 @@ local function CreateScrollView(self)
 		if achievement.HeaderText then
 			return achievement.Height
 		end
-		local selectedTab = addon.Gui.SelectedTab
+		local tab = addon.Windows.Of(self).Tab
 		local base = self.DummyFrame.CollapsedHeight
-		if selectedTab and SelectionBehaviorMixin.IsElementDataIntrusiveSelected(achievement) then
-			base = base + (selectedTab.Extend or 0)
+		if tab and SelectionBehaviorMixin.IsElementDataIntrusiveSelected(achievement) then
+			base = base + (tab.Extend or 0)
 		end
 		return base
 	end)
@@ -60,8 +61,9 @@ end
 
 local function ScrollBoxSelectionChanged(self, achievement, selected)
 	-- print("ScrollBoxSelectionChanged", achievement and achievement.Id, selected, achievement and achievement.selected)
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local window = addon.Windows.Of(self)
+	local tab = window.Tab
+	if not tab then
 		return
 	end
 
@@ -73,9 +75,9 @@ local function ScrollBoxSelectionChanged(self, achievement, selected)
 	end
 
 	if selected then
-		selectedTab.SelectedAchievement = achievement
-	elseif achievement == selectedTab.SelectedAchievement then
-		selectedTab.SelectedAchievement = nil
+		tab.SelectedAchievement = achievement
+	elseif achievement == tab.SelectedAchievement then
+		tab.SelectedAchievement = nil
 	end
 	local button = self.ScrollBox:FindFrame(achievement)
 	if not button then
@@ -84,10 +86,12 @@ local function ScrollBoxSelectionChanged(self, achievement, selected)
 
 	button:Update(achievement, nil, not achievement.selected)
 	SetFocusedAchievement(achievement.Id)
-	selectedTab.Extend = button:GetHeight() - self.DummyFrame.CollapsedHeight
+	tab.Extend = button:GetHeight() - self.DummyFrame.CollapsedHeight
 
-	-- print("Selecting", selectedTab.SelectedAchievement and selectedTab.SelectedAchievement.Id)
-	addon.Slots.SelectionWatchers.Selected(selectedTab)
+	-- print("Selecting", tab.SelectedAchievement and tab.SelectedAchievement.Id)
+	if window == addon.Windows.Today then -- the watchers' own buttons are on that one
+		addon.Slots.SelectionWatchers.Selected(tab)
+	end
 end
 
 local function AddSelectionBehavior(self)
@@ -117,9 +121,9 @@ end
 -- A tab with no category selected: its categories not loaded yet, failed to load (Data/LoadState.lua, docs/work/337-
 -- handynotes-categories), or none selected. From OnShow and Update, so a tab switch while the window is open shows it
 -- too, and the list of the tab before goes (docs/work/2026-12-04-early-login-reads, #337's look gate)
-local function ShowNoCategoryText(self, selectedTab)
+local function ShowNoCategoryText(self, tab)
 	local text
-	if not selectedTab:GetCategories() then
+	if not tab:GetCategories() then
 		text = addon.LoadState.AreCategoriesLoaded() and addon.L["Categories failed to load"] or addon.L["Categories not loaded"]
 		text = text:KAF_InjectAddonName()
 	else
@@ -137,30 +141,30 @@ function KrowiAF_AchievementsFrameMixin:OnShow()
 		addon.Changes.SetSeen(self)
 	end
 
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local tab = addon.Windows.Of(self).Tab
+	if not tab then
 		return
 	end
 
 	self.Text:Hide()
 
-	local selectedCategory = selectedTab.SelectedCategory
+	local selectedCategory = tab.SelectedCategory
 	if not selectedCategory then
-		ShowNoCategoryText(self, selectedTab)
+		ShowNoCategoryText(self, tab)
 		return
 	end
 
-	if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsCurrentZone then
+	if selectedCategory.IsCurrentZone then
 		self:ForceUpdate()
 	end
 end
 
-local function Validate(achievements, displayAchievements, defaultOrder, ignoreFilters)
+local function Validate(category, achievements, displayAchievements, defaultOrder)
 	if not achievements then
 		return
 	end
 	local filters = addon.Filters
-	local current = filters:GetFilters() -- the same for every row of the list
+	local current, ignoreFilters = filters:GetFilters(category), category.IgnoreFilters -- the same for every row of the list
 	for _, achievement in next, achievements do
 		if filters.Validate(current, achievement, ignoreFilters) > 0 then -- Greater than 0 means it can be shown
 			tinsert(displayAchievements, achievement)
@@ -169,17 +173,18 @@ local function Validate(achievements, displayAchievements, defaultOrder, ignoreF
 	end
 end
 
-local function GetFilteredAchievements(achievements, ignoreFilters)
+-- category: the one the list shows, whose filters the achievements meet, also those of a category merged into it
+local function GetFilteredAchievements(category, achievements)
 	local displayAchievements = {}
 	local defaultOrder = {}
 
-	Validate(achievements, displayAchievements, defaultOrder, ignoreFilters)
+	Validate(category, achievements, displayAchievements, defaultOrder)
 
 	if #displayAchievements == 0 then
 		return displayAchievements
 	end
 
-	return addon.Filters:Sort(displayAchievements, defaultOrder)
+	return addon.Filters:Sort(displayAchievements, defaultOrder, category)
 end
 
 -- The category's own achievements, then each category merged into it under a header with its name, all sorted within
@@ -187,9 +192,9 @@ end
 -- Second, the name of the merged category each achievement came from
 local function GetListElements(category)
 	local header, mergedNames = addon.Gui.AchievementsFrameHeader, {}
-	local elements = GetFilteredAchievements(category.Achievements, category.IgnoreFilters)
+	local elements = GetFilteredAchievements(category, category.Achievements)
 	for _, merged in next, category.MergedCategories or {} do
-		local achievements = GetFilteredAchievements(merged.Achievements, category.IgnoreFilters)
+		local achievements = GetFilteredAchievements(category, merged.Achievements)
 		if #achievements > 0 then
 			if header.IsShownAfter(#elements) then
 				tinsert(elements, {HeaderText = merged.Name, Height = header.GetHeight()})
@@ -212,14 +217,14 @@ local function UpdateDataProvider(self, elements, retainScrollPosition)
 end
 
 function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local tab = addon.Windows.Of(self).Tab
+	if not tab then
 		return
 	end
 
-	local selectedCategory = selectedTab.SelectedCategory
+	local selectedCategory = tab.SelectedCategory
 	if not selectedCategory then
-		ShowNoCategoryText(self, selectedTab)
+		ShowNoCategoryText(self, tab)
 		return
 	end
 
@@ -273,7 +278,7 @@ end
 
 function KrowiAF_AchievementsFrameMixin:ClearFullSelection()
 	KrowiAF_AchievementsObjectives:Hide()
-	addon.Gui.SelectedTab.SelectedAchievement = nil
+	addon.Windows.Of(self).Tab.SelectedAchievement = nil
 	self.SelectionBehavior:ClearSelections()
 end
 
@@ -282,12 +287,11 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 	self.ShownCategory, self.ShownElements = nil, nil
 
 	-- Clear all selected achievements if they can not be shown anymore
-	local tabButton
-	for _, tab in next, addon.Tabs do
-		tabButton = tab.Button
-		if tabButton.SelectedAchievement then
-			if addon.Filters.Validate(tab.Filters, tabButton.SelectedAchievement, tabButton.SelectedCategory.IgnoreFilters) < 0 then
-				tabButton.SelectedAchievement = nil
+	local window = addon.Windows.Of(self)
+	for name, tab in next, window.Tabs do
+		if tab.SelectedAchievement then
+			if addon.Filters.Validate(addon.Tabs[name].Filters, tab.SelectedAchievement, tab.SelectedCategory.IgnoreFilters) < 0 then
+				tab.SelectedAchievement = nil
 			end
 		end
 	end
@@ -296,11 +300,11 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 		return
 	end
 
-	local selectedTab = addon.Gui.SelectedTab
-	if not selectedTab then
+	local tab = window.Tab
+	if not tab then
 		return
 	end
-	if selectedTab.SelectedCategory and selectedTab.SelectedCategory.IsCurrentZone then
+	if tab.SelectedCategory and tab.SelectedCategory.IsCurrentZone then
 		addon.Data.GetCurrentZoneAchievements()
 	end
 
@@ -311,10 +315,10 @@ function KrowiAF_AchievementsFrameMixin:ForceUpdate()
 
 	self:Update()
 
-	if selectedTab.SelectedAchievement then
-		self.ScrollBox:ScrollToElementData(selectedTab.SelectedAchievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+	if tab.SelectedAchievement then
+		self.ScrollBox:ScrollToElementData(tab.SelectedAchievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
 		-- print("forceupdate select")
-		self.SelectionBehavior:SelectElementData(selectedTab.SelectedAchievement)
-		self:ScrollToNearest(selectedTab.SelectedAchievement)
+		self.SelectionBehavior:SelectElementData(tab.SelectedAchievement)
+		self:ScrollToNearest(tab.SelectedAchievement)
 	end
 end

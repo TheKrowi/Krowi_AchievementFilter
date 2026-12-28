@@ -3,7 +3,8 @@ local section = {}
 tinsert(addon.Gui.RightClickMenu.AchievementMenu:GetLastSection().Sections, section)
 
 function section:CheckAdd()
-    local selectedCategory = addon.Gui.SelectedTab and addon.Gui.SelectedTab.SelectedCategory or nil
+    local tab = addon.Windows.Today.Tab -- where the menu's lines go
+    local selectedCategory = tab and tab.SelectedCategory
     return selectedCategory and (selectedCategory.IsCurrentZone or selectedCategory.IsSelectedZone)
 end
 
