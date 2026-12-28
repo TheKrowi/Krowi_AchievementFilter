@@ -60,7 +60,7 @@
 --         feature that is off starts, keeps a frame, data or a slot entry, and whether a feature's files make anything
 --         while they load), store (Settings/Store.lua on its own through settings-store.lua,
 --         docs/work/2026-11-25-settings-store: declarations, kinds, the two profile systems, WithDefaults, the logout save),
---         filters (Filters.lua, Data/Counts.lua, Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua and
+--         filters (Filters.lua, Data/Counts.lua, Gui/AchievementSearch.lua and
 --         Gui/WindowFrames/FilterButton/FilterButtonMixin.lua on a whole-addon load, docs/work/2026-12-05-filters-suite: each
 --         filter rule, the sorts, the search's matches, Earned By in the counts and the leaks of filter state),
 --         merged (Objects/Category.lua's merge and the achievement list's rows,
@@ -943,7 +943,7 @@ suites.navigation = function(c)
     for _, rel in ipairs({ "Globals.lua", "Data/Counts.lua", "Api/API.lua", "Slots.lua", "Gui/Gui.lua", "Gui/Windows.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonMixin.lua",
         "Gui/WindowFrames/AchievementFrameTabButtonFactory/AchievementFrameTabButtonFactory.lua",
-        "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
+        "Gui/AchievementSearch.lua", "Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua", "Gui/WindowFrames/Search/Search.lua",
         "Features/BrowsingHistory/Records.lua", "Features/BrowsingHistory/Buttons.lua", "Gui/WindowFrames/AchievementsObjectives/AchievementsObjectives.lua",
         "Gui/BlizzardOverrides.lua" }) do
         c.loadAddonFile(rel)
@@ -6669,7 +6669,7 @@ suites.loader = function(c)
         end,
         ["search-arrows-without-results"] = function()
             local client = BuildClient(c.client)
-            client.loadAddonFile("Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua")
+            client.loadAddonFile("Gui/AchievementSearch.lua") client.loadAddonFile("Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua")
             local calls, shown = {}, false
             local preview = { IsShown = function() return shown end,
                 SelectPrevious = function(_, count) calls[#calls + 1] = "previous " .. count end,

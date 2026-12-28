@@ -101,6 +101,29 @@ modern.Scenarios = {
     {Name = "filter-menu-same", Both = true, Recorded = "every entry the same", Target = "every entry the same"},
     -- a pick in either window's menu, one of each kind of change: both windows redraw, and show the same
     {Name = "filter-pick-reaches-both", Both = true, Headless = true, Recorded = "every pick in both", Target = "every pick in both"},
+    -- [[ The search ]]
+    -- a name, a part of a description, a reward, an id, "#" and "@", with every option of the search and without each: what is shown is what
+    -- is found, in that order, and today's box and list stay as they are
+    {Name = "search-same", Both = true, Headless = true, Recorded = "every search the same, today's as it was", Target = "every search the same, today's as it was"},
+    {Name = "search-short", Recorded = "results, back where it was", Target = "results, back where it was"},
+    {Name = "search-none", Recorded = "one line, none", Target = "one line, none"}, -- and the line goes again
+    {Name = "search-click", Recorded = "selected on its tab, box empty", Target = "selected on its tab, box empty"},
+    {Name = "search-hidden-achievement", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
+    {Name = "search-no-category", Headless = true, Recorded = "nothing happens", Target = "nothing happens"}, -- an achievement the addon has in no category
+    -- one the filters hide, selected by a click on its result: another search and the switch button in the middle of one leave it
+    {Name = "search-keeps-hidden", Both = true, Headless = true, Recorded = "still selected, selected in today's", Target = "still selected, selected in today's"},
+    {Name = "search-changes", Headless = true, Recorded = "place kept, excluded gone, results without the category, results at reopening", Target = "place kept, excluded gone, results without the category, results at reopening"},
+    -- by the category that is selected already, another one, a tab; and a right click in the box
+    {Name = "search-ends", Recorded = "same category, other category, tab, right click", Target = "same category, other category, tab, right click"},
+    {Name = "search-switch", Both = true, Recorded = "ended, not in today's", Target = "ended, not in today's"},
+    {Name = "search-escape", Recorded = "emptied, let go, Enter lets go, closed", Target = "emptied, let go, Enter lets go, closed"},
+    {Name = "search-row", Recorded = "its menu, handled, still results", Target = "its menu, handled, still results"},
+    {Name = "search-reopened", Recorded = "still there", Target = "still there"},
+    -- Only Search Filtered on, then a filter changes; and another option of the search chosen in today's window
+    {Name = "search-follows", Headless = true, Recorded = "the filter, left alone, the option", Target = "the filter, left alone, the option"},
+    -- the game stops a script that runs too long in combat: the list is as it was, and the same text can be searched again
+    {Name = "search-stopped", Headless = true, Recorded = "as it was, then found", Target = "as it was, then found"},
+    {Name = "search-not-loaded", Headless = true, Recorded = "not loaded, then found", Target = "not loaded, then found"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -1446,6 +1469,385 @@ steps["filter-pick-reaches-both"] = function(env)
     SelectInBoth(Window().Tab.SelectedCategory)
     Try("/" .. addon.L["Merge Small Categories"])
     return problem or "every pick in both"
+end
+
+-- [[ The search ]] --
+
+local function Box()
+    return Window().SearchBox
+end
+
+-- The game can tell of the new text a frame later, so it is told here
+local function Type(text)
+    Box():SetText(text)
+    Box():GetScript("OnTextChanged")(Box())
+    return (ListedAchievements())
+end
+
+local function IsSameList(a, b)
+    if #a ~= #b then
+        return false
+    end
+    for i, achievement in ipairs(a) do
+        if achievement ~= b[i] then
+            return false
+        end
+    end
+    return true
+end
+
+-- An achievement of another tab than Expansions with a name no other has
+local function FindElsewhere()
+    for _, achievement in ipairs(addon.Gui.AchievementSearch.GetResults("#1")) do
+        local category = achievement.Category
+        local tabName = category and category:IsOnTab() and category:GetTree()[1].TabName
+        if tabName and tabName ~= "Expansions" and #addon.Gui.AchievementSearch.GetResults("#" .. achievement.Id) == 1 then
+            return achievement, tabName
+        end
+    end
+    error("no achievement on another tab", 0)
+end
+
+steps["search-same"] = function(env)
+    env.OpenToday()
+    OpenAchievements()
+    local today, search = addon.Windows.Today, addon.Settings.GetObject("search")
+    local category, count = today.Tab.SelectedCategory, #Listed(today.AchievementsFrame)
+    local sample, criteria
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        sample = sample or id > 999 and addon.Data.Achievements[id] -- an id is found from three characters on
+        local text = not criteria and addon.GetAchievementNumCriteria(id) > 0 and addon.GetAchievementCriteriaInfo(id, 1)
+        criteria = criteria or text and #text > 3 and text:sub(1, 4) or nil
+    end
+    local _, name, _, _, _, _, _, description = GetAchievementInfo(sample.Id)
+    local texts = {name, name:sub(1, 4), description:sub(1, 6), "title", tostring(sample.Id), "#" .. sample.Id, "#1", "@" .. assert(criteria, "no criteria"), "@no criteria is this"}
+    local problem, searches, found = nil, 0, 0
+    local function TryAll()
+        for _, text in ipairs(texts) do
+            Type("")
+            local shown, results = Type(text), addon.Gui.AchievementSearch.GetResults(text)
+            searches, found = searches + 1, found + (#results > 0 and 1 or 0)
+            problem = problem or not IsSameList(shown, results) and ("%s: %d shown, %d found"):format(text, #shown, #results)
+        end
+    end
+    TryAll()
+    for _, option in ipairs{"SearchIds", "SearchNames", "SearchDescriptions", "SearchRewards", "SearchCriteria"} do
+        local value = search[option]
+        search[option] = not value
+        local ok, err = pcall(TryAll)
+        search[option] = value
+        if not ok then
+            error(err, 0)
+        end
+    end
+    Type("")
+    tinsert(env.Observations, ("search-same: %d searches, %d with results"):format(searches, found))
+    local isTodaysSame = today.Tab.SelectedCategory == category and #Listed(today.AchievementsFrame) == count
+    return ("%s, %s"):format(problem or found > 20 and "every search the same" or found .. " found something", isTodaysSame and "today's as it was" or "today's moved")
+end
+
+steps["search-short"] = function()
+    local before = OpenAchievements()
+    local list = AchievementList()
+    list.ScrollBox:SetScrollPercentage(0.5, ScrollBoxConstants.NoScrollInterpolation)
+    local percentage = list.ScrollBox:GetScrollPercentage()
+    local results = Type("#1")
+    Type("#12") -- a second text loses nothing of the place before the first
+    local isFound = not IsSameList(results, before) and #results > 0 and list.ScrollBox:GetScrollPercentage() == 0
+    local after = Type("1") -- fewer than the option asks
+    return ("%s, %s"):format(isFound and "results" or "no results",
+        IsSameList(after, before) and math.abs(list.ScrollBox:GetScrollPercentage() - percentage) < 0.02 and "back where it was" or "somewhere else")
+end
+
+steps["search-none"] = function()
+    OpenAchievements()
+    local results = Type("no achievement is called this")
+    local text = AchievementList().Text
+    local line = #results == 0 and text:IsShown() and text:GetText() == addon.L["No achievements found"] and "one line" or "no line"
+    Type("")
+    return line .. ", " .. (text:IsShown() and text:GetText() or "none")
+end
+
+steps["search-click"] = function()
+    OpenAchievements()
+    local achievement, tabName = FindElsewhere()
+    Box():SetFocus()
+    Type("#" .. achievement.Id)
+    assert(AchievementRow(achievement), "not in the results"):Click()
+    local tab = Window().Tab
+    return ("%s, %s"):format(tab.Name == tabName and tab.SelectedAchievement == achievement and AchievementRow(achievement) and AchievementRow(achievement).Selected:IsShown()
+        and "selected on its tab" or "not selected", Box():GetText() == "" and not Box():HasFocus() and "box empty" or "box not empty")
+end
+
+steps["search-hidden-achievement"] = function()
+    local achievements = OpenAchievements()
+    local category, achievement = Window().Tab.SelectedCategory, achievements[1]
+    local filters = addon.Tabs.Expansions.Filters
+    local completed, notCompleted = filters.Completion.Completed, filters.Completion.NotCompleted
+    filters.Completion.Completed, filters.Completion.NotCompleted = false, false
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Filters")
+    local ok, got = pcall(function()
+        Type("#" .. achievement.Id)
+        assert(AchievementRow(achievement), "not in the results"):Click()
+        return Window().Tab.SelectedCategory == category and Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "listed and selected" or "not there"
+    end)
+    filters.Completion.Completed, filters.Completion.NotCompleted = completed, notCompleted
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Filters")
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+-- With both completion filters off the category lists nothing
+local function WithNothingShown(env, act)
+    local completion = addon.Tabs.Expansions.Filters.Completion
+    local completed, notCompleted = completion.Completed, completion.NotCompleted
+    local function Set(isCompleted, isNotCompleted)
+        completion.Completed, completion.NotCompleted = isCompleted, isNotCompleted
+        addon.Counts.AllChanged()
+        addon.Changes.Fire("Filters")
+        env.World.RunTimers() -- the redraw waits a moment
+    end
+    Set(false, false)
+    local ok, got = pcall(act)
+    Set(completed, notCompleted)
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["search-keeps-hidden"] = function(env)
+    env.OpenToday()
+    local achievement = OpenAchievements()[1]
+    return WithNothingShown(env, function()
+        Type("#" .. achievement.Id)
+        assert(AchievementRow(achievement), "not in the results"):Click()
+        Type("#1")
+        Type("")
+        local got = Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "still selected" or "lost"
+        Type("#1")
+        Frame().SwitchButton:Click()
+        return ("%s, %s"):format(got, addon.Windows.Today.Tab.SelectedAchievement == achievement and "selected in today's" or "lost in today's")
+    end)
+end
+
+steps["search-changes"] = function(env)
+    local inCategory = OpenAchievements()[1]
+    local list, got = AchievementList(), {}
+    local results = Type("#1")
+    list.ScrollBox:SetScrollPercentage(0.5, ScrollBoxConstants.NoScrollInterpolation)
+    addon.Changes.Fire("Order")
+    tinsert(got, math.abs(list.ScrollBox:GetScrollPercentage() - 0.5) < 0.02 and "place kept" or "place lost")
+    local excludeExcluded, achievement = addon.Settings.Get("searchBox.excludeExcluded"), results[1]
+    addon.Settings.Set("searchBox.excludeExcluded", true)
+    Type("#12")
+    results = Type("#1")
+    achievement.IsExcluded = true
+    addon.Changes.Fire("Lists")
+    tinsert(got, results[1] == achievement and not tContains((ListedAchievements()), achievement) and "excluded gone" or "excluded still there")
+    achievement.IsExcluded = nil
+    addon.Settings.Set("searchBox.excludeExcluded", excludeExcluded)
+    addon.Changes.Fire("Lists")
+    local only = addon.Settings.Get("searchBox.onlySearchFiltered")
+    addon.Settings.Set("searchBox.onlySearchFiltered", true)
+    local text = select(2, GetAchievementInfo(inCategory.Id)):sub(1, 4)
+    local count = #Type(text)
+    tinsert(got, WithNothingShown(env, function() -- which also takes the selected category away
+        local listed = ListedAchievements()
+        return #listed < count and IsSameList(listed, addon.Gui.AchievementSearch.GetResults(text)) and "results without the category" or ("old results: %d before, %d listed, %d found"):format(count, #listed, #addon.Gui.AchievementSearch.GetResults(text))
+    end))
+    addon.Settings.Set("searchBox.onlySearchFiltered", only)
+    results = Type("#1")
+    Frame():Hide()
+    addon.Changes.Fire("Order")
+    modernWindow.Open()
+    tinsert(got, IsSameList((ListedAchievements()), results) and "results at reopening" or "none at reopening")
+    Type("")
+    return table.concat(got, ", ")
+end
+
+steps["search-no-category"] = function()
+    OpenAchievements()
+    local achievement
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        local candidate = addon.Data.Achievements[id]
+        achievement = achievement or not candidate.Category and not candidate.IsTracking and GetAchievementInfo(id) and candidate
+    end
+    Type("#" .. assert(achievement, "every achievement has a category").Id)
+    local row = assert(AchievementRow(achievement), "not in the results")
+    local ok = pcall(row.Click, row)
+    local isStill = AchievementRow(achievement) == row
+    Type("")
+    return not ok and "error" or isStill and "nothing happens" or "the results are gone"
+end
+
+steps["search-ends"] = function()
+    local before = OpenAchievements()
+    local category = Window().Tab.SelectedCategory
+    local ended = {}
+    local function Try(name, act, isBefore)
+        Window():SelectCategory(category)
+        local results = Type("#1")
+        act()
+        local listed = ListedAchievements()
+        if Box():GetText() == "" and not AchievementList().Query and not IsSameList(listed, results) and IsSameList(listed, before) == isBefore then
+            tinsert(ended, name)
+        end
+    end
+    Try("same category", function() Row(category):Click() end, true)
+    Try("other category", function()
+        local listed = Listed(Window().CategoriesFrame)
+        for i, other in ipairs(listed) do
+            if other == category then
+                Window().CategoriesFrame.ScrollBox:ScrollToElementData(listed[i - 1])
+                Row(listed[i - 1]):Click()
+                return
+            end
+        end
+    end, false)
+    Try("tab", function() ButtonOf("Events"):Click() end, false)
+    ButtonOf("Expansions"):Click()
+    if addon.Settings.Get("searchBox.clearOnRightClick") then
+        Try("right click", function() Box():GetScript("OnMouseDown")(Box(), "RightButton") end, true)
+    end
+    return table.concat(ended, ", ")
+end
+
+steps["search-switch"] = function(env)
+    env.OpenToday()
+    OpenAchievements()
+    Type("#1")
+    local todaysText = addon.Windows.Today.SearchBox and addon.Windows.Today.SearchBox:GetText() or ""
+    Frame().SwitchButton:Click()
+    return ("%s, %s"):format(Box():GetText() == "" and not AchievementList().Query and "ended" or "still there", todaysText == "" and "not in today's" or "in today's")
+end
+
+steps["search-escape"] = function(env)
+    OpenAchievements()
+    Box():SetFocus()
+    Type("#1")
+    local got = {}
+    Box():GetScript("OnEscapePressed")(Box())
+    tinsert(got, Box():GetText() == "" and Box():HasFocus() and not AchievementList().Query and "emptied" or "not emptied")
+    Box():GetScript("OnEscapePressed")(Box())
+    tinsert(got, not Box():HasFocus() and Frame():IsShown() and "let go" or "not let go")
+    Box():SetFocus()
+    Box():GetScript("OnEnterPressed")(Box())
+    tinsert(got, not Box():HasFocus() and "Enter lets go" or "Enter does nothing")
+    env.PressEscape()
+    tinsert(got, State())
+    return table.concat(got, ", ")
+end
+
+steps["search-row"] = function()
+    OpenAchievements()
+    local results = Type("#1")
+    local row = AchievementRow(results[1])
+    local menu, opened = addon.Slots.AchievementMenu.Open, nil
+    local modifiers, handled = addon.Gui.AchievementButton.ProcessModifiers, nil
+    addon.Slots.AchievementMenu.Open = function(_, achievement) opened = achievement end
+    addon.Gui.AchievementButton.ProcessModifiers = function(self) handled = self.Achievement return true end
+    local ok, err = pcall(function()
+        row:Click("RightButton")
+        row:Click("LeftButton")
+    end)
+    addon.Slots.AchievementMenu.Open, addon.Gui.AchievementButton.ProcessModifiers = menu, modifiers
+    if not ok then
+        error(err, 0)
+    end
+    local isStill = AchievementList().Query == "#1"
+    Type("")
+    return ("%s, %s, %s"):format(opened == results[1] and "its menu" or "no menu", handled == results[1] and "handled" or "not handled", isStill and "still results" or "ended")
+end
+
+steps["search-reopened"] = function()
+    OpenAchievements()
+    local results = Type("#1")
+    Frame():Hide()
+    modernWindow.Open()
+    local isStill = Box():GetText() == "#1" and IsSameList((ListedAchievements()), results)
+    Type("")
+    return isStill and "still there" or "gone"
+end
+
+steps["search-follows"] = function()
+    OpenAchievements()
+    local got = {}
+    local search, filters = addon.Settings.GetObject("search"), addon.Tabs.Expansions.Filters
+    local only, completed = addon.Settings.Get("searchBox.onlySearchFiltered"), filters.Completion.Completed
+    local options = {"SearchIds", "SearchNames", "SearchDescriptions", "SearchRewards", "SearchCriteria"}
+    local before = {}
+    for _, option in ipairs(options) do
+        before[option] = search[option]
+    end
+    local ok, err = pcall(function()
+        addon.Settings.Set("searchBox.onlySearchFiltered", true)
+        local text = select(2, GetAchievementInfo(6)):sub(1, 4)
+        local count = #Type(text)
+        filters.Completion.Completed = not completed
+        addon.Changes.Fire("Filters")
+        AchievementList():OnChanged()
+        tinsert(got, count ~= #ListedAchievements() and IsSameList((ListedAchievements()), addon.Gui.AchievementSearch.GetResults(text)) and "the filter" or "not the filter")
+        local results = AchievementList().Results
+        Box():SetFocus()
+        tinsert(got, AchievementList().Results == results and "left alone" or "searched again")
+        Box():ClearFocus()
+        for _, option in ipairs(options) do -- nothing left to search in
+            search[option] = false
+        end
+        Box():SetFocus()
+        tinsert(got, count > 0 and #ListedAchievements() == 0 and "the option" or "not the option")
+        Box():ClearFocus()
+    end)
+    addon.Settings.Set("searchBox.onlySearchFiltered", only)
+    filters.Completion.Completed = completed
+    for option, value in next, before do
+        search[option] = value
+    end
+    addon.Counts.AllChanged()
+    Type("")
+    addon.Changes.Fire("Filters")
+    if not ok then
+        error(err, 0)
+    end
+    return table.concat(got, ", ")
+end
+
+steps["search-stopped"] = function()
+    local before = OpenAchievements()
+    local search = addon.Gui.AchievementSearch
+    local GetResults = search.GetResults
+    search.GetResults = function() error("script ran too long", 0) end
+    pcall(Type, "#1")
+    search.GetResults = GetResults
+    local ok, err = pcall(addon.Changes.Fire, "Order")
+    local isAsBefore = ok and IsSameList((ListedAchievements()), before)
+    Box():GetScript("OnTextChanged")(Box())
+    local isFound = IsSameList((ListedAchievements()), GetResults("#1"))
+    Type("")
+    return ("%s, %s"):format(isAsBefore and "as it was" or err or "changed", isFound and "then found" or "then nothing")
+end
+
+steps["search-not-loaded"] = function()
+    OpenAchievements()
+    local areLoaded, tab = addon.LoadState.AreCategoriesLoaded, Window().Tab
+    local GetCategories = rawget(tab, "GetCategories")
+    addon.LoadState.AreCategoriesLoaded, tab.GetCategories = function() return false end, function() end
+    local ok, got = pcall(function()
+        return #Type("#1") == 0 and AchievementList().Text:IsShown() and AchievementList().Text:GetText() == addon.L["Categories not loaded"]:KAF_InjectAddonName() and "not loaded" or "found"
+    end)
+    addon.LoadState.AreCategoriesLoaded, tab.GetCategories = areLoaded, GetCategories
+    addon.Changes.Fire("Loaded")
+    local count = #ListedAchievements()
+    Type("")
+    if not ok then
+        error(got, 0)
+    end
+    return ("%s, %s"):format(got, count > 0 and not AchievementList().Text:IsShown() and "then found" or "then nothing")
 end
 
 local function RunScenario(env, scenario)

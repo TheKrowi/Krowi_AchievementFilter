@@ -905,6 +905,7 @@ L["Nightfall"] = "Noctechute"
 L["Nightmare"] = "Cauchemar"
 L["Nitun"] = true
 L["No achievements are available with the current set of filters"] = "Aucune Haut fait n'est disponible avec l'ensemble de filtres actuel"
+L["No achievements found"] = "Aucun Haut fait trouvé"
 L["Noblegarden"] = "Jardin des nobles"
 L["No category selected"] = "Aucune catégorie sélectionnée"
 L["No characters found"] = "Aucun personnage trouvé•e"

@@ -182,7 +182,7 @@ function windowMethods:SelectAchievement(achievement)
         end
     end
 
-    if not category and achievement.IsTracking then
+    if not category then -- a tracking achievement while those are not loaded, or one the addon has in no category
         return
     end
 

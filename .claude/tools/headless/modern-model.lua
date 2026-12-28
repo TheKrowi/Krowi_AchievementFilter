@@ -188,6 +188,12 @@ function model.New(env)
                 Draw()
             end
         end
+        local function Range() return math.max(#box._provider.elements - rowsInView, 0) end
+        function box:GetScrollPercentage() return Range() == 0 and 0 or (self._offset - 1) / Range() end
+        function box:SetScrollPercentage(percentage)
+            self._offset = 1 + math.floor(percentage * Range() + 0.5)
+            Draw()
+        end
         function box:GetScrollIndex() return self._offset end -- the tests' own: the first element in view
     end
     env.CreateDataProvider = function()
@@ -242,6 +248,13 @@ function model.New(env)
             function frame:SetText(text) self.Text:SetText(text) end
         elseif template == "WowScrollBoxList" then
             NewScrollBox(frame)
+        elseif template == "SearchBoxTemplate" then
+            frame._text = ""
+            frame.SetMaxLetters = Noop
+            function frame:SetText(text) self._text = text Run(self, "OnTextChanged") end
+            function frame:HasFocus() return self._focus == true end
+            function frame:SetFocus() if not self._focus then self._focus = true Run(self, "OnEditFocusGained") end end
+            function frame:ClearFocus() if self._focus then self._focus = false Run(self, "OnEditFocusLost") end end
         elseif template == "WowStyle1FilterDropdownTemplate" then -- opened, it asks for its menu anew, as in the game
             local function Build(self)
                 local menu, entries = Menu()

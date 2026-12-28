@@ -7,6 +7,7 @@
     <Script file="Tabs.lua" />
     <Script file="Switching.lua" />
     <Script file="FilterButton.lua" />
+    <Script file="Search.lua" />
     <Script file="Frame.lua" />
     <Script file="Options.lua" />
 </Ui>

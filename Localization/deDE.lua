@@ -888,6 +888,7 @@ L["Nightfall"] = "Nachtsturz"
 L["Nightmare"] = "Albtraum"
 L["Nitun"] = true
 L["No achievements are available with the current set of filters"] = "Es können keine Erfolge mit den von dir gesetzten Filtern angezeigt werden."
+L["No achievements found"] = "Keine Erfolge gefunden"
 L["Noblegarden"] = "Nobelgarten"
 L["No category selected"] = "Keine Kategorie ausgewählt"
 L["No characters found"] = "Keine Charaktere gefunden"

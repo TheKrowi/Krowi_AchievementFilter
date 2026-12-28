@@ -916,6 +916,7 @@ L["Nightfall"] = true
 L["Nightmare"] = true
 L["Nitun"] = true
 L["No achievements are available with the current set of filters"] = true
+L["No achievements found"] = true
 L["Noblegarden"] = true
 L["No category selected"] = true
 L["No characters found"] = true

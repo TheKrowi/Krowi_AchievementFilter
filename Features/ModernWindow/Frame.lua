@@ -101,6 +101,7 @@ local function Make()
     modernWindow.MakeTabs(made)
     modernWindow.MakeSwitchButton(made)
     modernWindow.MakeFilterButton(made) -- next to the switch button
+    modernWindow.MakeSearch(made, window) -- next to the filter button
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)
@@ -114,11 +115,15 @@ function modernWindow.IsShown()
     return frame ~= nil and frame:IsShown()
 end
 
--- tabName: nil for the tab it last had, or the first one with a button. Only the tab it opens on is counted and drawn
+-- tabName: nil for the tab it last had, or the first one with a button; one that is named ends a search. Only the tab it
+-- opens on is counted and drawn
 function modernWindow.Open(tabName)
     frame = frame or Make()
     local window = modernWindow.Window
     local tab = window.Tab
+    if tab and tabName then
+        modernWindow.EndSearch()
+    end
     window:OpenTab(tabName or tab and tab.Name or modernWindow.GetShownTabs()[1] or "Expansions")
     frame:SetMovable(addon.Settings.Get("window.movable"))
     if frame:IsShown() then
