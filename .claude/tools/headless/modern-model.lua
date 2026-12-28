@@ -214,6 +214,11 @@ function model.New(env)
     }
     env.ScrollBoxConstants = { AlignCenter = 0.5, NoScrollInterpolation = true }
 
+    -- a menu that takes every entry and shows none
+    local function Menu()
+        return setmetatable({}, { __index = function() return Menu end })
+    end
+
     ui = New("Frame", "UIParent")
     ui._w, ui._h = screen.Width, screen.Height
     env.UIParent = ui
@@ -229,6 +234,11 @@ function model.New(env)
             function frame:SetText(text) self.Text:SetText(text) end
         elseif template == "WowScrollBoxList" then
             NewScrollBox(frame)
+        elseif template == "WowStyle1FilterDropdownTemplate" then -- opened, it asks for its menu anew, as in the game
+            function frame:SetupMenu(generator) self._generator = generator end
+            function frame:OpenMenu() self._menu = Menu() self._generator(self, self._menu) end
+            function frame:CloseMenu() self._menu = nil end
+            function frame:IsMenuOpen() return self._menu ~= nil end
         end
         if type(name) == "string" then rawset(env, name, frame) end
         return frame
