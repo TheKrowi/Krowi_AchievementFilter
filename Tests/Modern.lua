@@ -2644,7 +2644,7 @@ steps["guild-members-game"] = function(env)
     -- the mouse on them until one has names, each until the game's answer is in the tooltip or 3 seconds are over: it has names
     -- for about one in five only
     local categoriesFrame, gameTab = OpenGuild()
-    local asked, withNames, withoutAsking = 0, 0, 0
+    local asked, answered, withNames, withoutAsking = 0, 0, 0, 0
     WithGuildCategories(env, categoriesFrame, gameTab, function(category)
         for index = 1, (select(2, GetCategoryNumAchievements(category))) do
             local id, _, _, _, _, _, _, _, flags = GetAchievementInfo(category, index)
@@ -2657,6 +2657,7 @@ steps["guild-members-game"] = function(env)
                     env.Pause()
                 end
                 local hasNames = false
+                answered = answered + (isAsked and not gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and 1 or 0)
                 for i = 1, Krowi_Tooltip:NumLines() do
                     hasNames = hasNames or _G["Krowi_TooltipTextLeft" .. i]:GetText() == GUILD_ACHIEVEMENT_EARNED_BY and Krowi_Tooltip:NumLines() > i
                 end
@@ -2666,9 +2667,9 @@ steps["guild-members-game"] = function(env)
             end
         end
     end)
-    tinsert(env.Observations, ("guild-members-game: asked for %d, names came for %d, %d known before"):format(asked, withNames, withoutAsking))
-    if asked == 0 then
-        return nil, "none to ask for"
+    tinsert(env.Observations, ("guild-members-game: asked for %d, answered %d, names came for %d, %d known before"):format(asked, answered, withNames, withoutAsking))
+    if answered == 0 then
+        return nil, "no answers: the game asks its server once for each in a login"
     end
     return withNames > 0 and "names arrive" or "no names"
 end
