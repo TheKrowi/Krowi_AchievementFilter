@@ -62,8 +62,16 @@ end
 
 local function DrawTab()
     frame.TabStrip:Update()
-    modernWindow.Window.CategoriesFrame:OnOpen()
-    modernWindow.Window.AchievementsFrame:OnOpen()
+    local window = modernWindow.Window
+    if modernWindow.GameTab then
+        modernWindow.DrawGameTab()
+    else
+        modernWindow.ShowLists()
+        window.CategoriesFrame:OnOpen()
+    end
+    if window.AchievementsFrame:IsShown() then -- on a tab of the game's only while a search shows its results
+        window.AchievementsFrame:OnOpen()
+    end
 end
 
 local function OnShow()
@@ -115,19 +123,30 @@ function modernWindow.IsShown()
     return frame ~= nil and frame:IsShown()
 end
 
+-- Nil before the first opening
+function modernWindow.GetOpenTabName()
+    local gameTab, window = modernWindow.GameTab, modernWindow.Window
+    return gameTab and gameTab.Name or window and window.Tab and window.Tab.Name
+end
+
 -- tabName: nil for the tab it last had, or the first one with a button; one that is named ends a search. Only the tab it
 -- opens on is counted and drawn
 function modernWindow.Open(tabName)
     frame = frame or Make()
-    local window = modernWindow.Window
-    local tab = window.Tab
-    if tab and tabName then
+    local window, openName = modernWindow.Window, modernWindow.GetOpenTabName()
+    if openName and tabName then
         modernWindow.EndSearch()
     end
-    window:OpenTab(tabName or tab and tab.Name or modernWindow.GetShownTabs()[1] or "Expansions")
+    local name = tabName or openName or modernWindow.GetShownTabs()[1] or "Expansions"
+    modernWindow.GameTab = modernWindow.GameTabs[name]
+    if not modernWindow.GameTab then
+        window:OpenTab(name)
+    elseif not window.Tab then
+        window:OpenTab("Expansions") -- beneath it: the shared code asks for one
+    end
     frame:SetMovable(addon.Settings.Get("window.movable"))
     if frame:IsShown() then
-        if window.Tab ~= tab then
+        if name ~= openName then
             DrawTab()
         end
     else

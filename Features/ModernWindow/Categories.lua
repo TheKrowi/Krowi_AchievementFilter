@@ -16,12 +16,8 @@ row.OnLeave = KrowiAF_CategoryButtonMixin.OnLeave
 row.OnClick = KrowiAF_CategoryButtonMixin.OnClick
 row.SetTooltipData = KrowiAF_CategoryButtonMixin.SetTooltipData
 
-local function MakeRow(self)
-    Mixin(self, row)
-    self:SetScript("OnEnter", self.OnEnter)
-    self:SetScript("OnLeave", self.OnLeave)
-    self:SetScript("OnClick", self.OnClick)
-
+-- The look of a row, shared with the categories of the game (GameTabs.lua)
+function modernWindow.MakeCategoryRow(self)
     self.Selected = self:CreateTexture(nil, "BACKGROUND")
     self.Selected:SetAllPoints()
     self.Selected:SetAtlas("Options_List_Active")
@@ -39,12 +35,9 @@ local function MakeRow(self)
     self.Label:SetWordWrap(false)
 end
 
-local function SetArrow(self, category, x)
-    local children = category.Children
-    local canFold = category.ShowCollapseIcon and children and #children > 0
-    self.Arrow:SetShown(canFold)
-    if canFold then
-        local isExpanded = self.Window.Tab:IsExpanded(category)
+local function SetArrow(self, isExpanded, x)
+    self.Arrow:SetShown(isExpanded ~= nil)
+    if isExpanded ~= nil then
         self.Arrow:SetAtlas(isExpanded and "friendslist-categorybutton-arrow-down" or "friendslist-categorybutton-arrow-right")
         self.Arrow:SetSize(isExpanded and 10 or 7, isExpanded and 7 or 10)
         self.Arrow:ClearAllPoints()
@@ -52,19 +45,36 @@ local function SetArrow(self, category, x)
     end
 end
 
+-- isExpanded: nil for one that does not fold open
+function modernWindow.DrawCategoryRow(self, name, level, count, isExpanded, isSelected)
+    local x = 6 + (level - 1) * indentation
+    SetArrow(self, isExpanded, x)
+    self.Label:ClearAllPoints()
+    self.Label:SetPoint("LEFT", x + 16, 0)
+    self.Label:SetPoint("RIGHT", self.Count, "LEFT", -6, 0)
+    self.Label:SetFontObject(level == 1 and "GameFontNormal" or "GameFontHighlight")
+    self.Label:SetText(name)
+    self.Count:SetText(count)
+    self.Selected:SetShown(isSelected)
+end
+
+local function MakeRow(self)
+    Mixin(self, row)
+    self:SetScript("OnEnter", self.OnEnter)
+    self:SetScript("OnLeave", self.OnLeave)
+    self:SetScript("OnClick", self.OnClick)
+    modernWindow.MakeCategoryRow(self)
+end
+
 function row:SetCategory(category)
     self.Category = category
     self:SetTooltipData(category)
 
-    local x = 6 + (category.Level - 1) * indentation
-    SetArrow(self, category, x)
-    self.Label:ClearAllPoints()
-    self.Label:SetPoint("LEFT", x + 16, 0)
-    self.Label:SetPoint("RIGHT", self.Count, "LEFT", -6, 0)
-    self.Label:SetFontObject(category.Parent.TabName ~= nil and "GameFontNormal" or "GameFontHighlight")
-    self.Label:SetText(category.Name)
-    self.Count:SetText(category.NumOfCompAch .. "/" .. category.NumOfAch)
-    self.Selected:SetShown(category == self.Window.Tab.SelectedCategory)
+    local tab, children, isExpanded = self.Window.Tab, category.Children, nil
+    if category.ShowCollapseIcon and children and #children > 0 then
+        isExpanded = tab:IsExpanded(category)
+    end
+    modernWindow.DrawCategoryRow(self, category.Name, category.Level, category.NumOfCompAch .. "/" .. category.NumOfAch, isExpanded, category == tab.SelectedCategory)
 end
 
 -- [[ The list ]] --
@@ -102,29 +112,33 @@ function list:OnChanged()
     end
 end
 
+-- A list of rows of one height over the whole of an inset; initialize(button, element) draws one
+function modernWindow.MakeCategoryList(inset, mixin, initialize)
+    local made = CreateFrame("Frame", nil, inset)
+    made:SetPoint("TOPLEFT", 3, -4)
+    made:SetPoint("BOTTOMRIGHT", -4, 4)
+    Mixin(made, mixin)
+    local view = CreateScrollBoxListLinearView()
+    view:SetElementExtent(rowHeight)
+    view:SetElementInitializer("Button", initialize)
+    modernWindow.AddScrollList(made, view)
+    return made
+end
+
 function modernWindow.MakeCategories(frame, window)
     local inset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
     inset:SetPoint("TOPLEFT", 4, -60)
     inset:SetPoint("BOTTOMLEFT", 4, 5)
     inset:SetWidth(250)
 
-    local made = CreateFrame("Frame", nil, inset)
-    made:SetPoint("TOPLEFT", 3, -4)
-    made:SetPoint("BOTTOMRIGHT", -4, 4)
-    Mixin(made, list)
-    window:AddPart("CategoriesFrame", made)
-
-    local view = CreateScrollBoxListLinearView()
-    view:SetElementExtent(rowHeight)
-    view:SetElementInitializer("Button", function(button, category)
+    local made = modernWindow.MakeCategoryList(inset, list, function(button, category)
         if not button.Label then
             MakeRow(button)
         end
         button.Window = window
         button:SetCategory(category)
     end)
-    modernWindow.AddScrollList(made, view)
-
+    window:AddPart("CategoriesFrame", made)
     addon.Changes.Listen(made)
     frame.LeftInset = inset
 end

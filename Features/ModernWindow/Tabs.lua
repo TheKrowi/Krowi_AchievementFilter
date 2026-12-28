@@ -1,7 +1,7 @@
 local _, addon = ...
 local modernWindow = addon.ModernWindow
 
--- The tabs along the bottom edge: the addon's own and those plugins register (Api/TabDataApi.lua), in the order and with
+-- The tabs along the bottom edge: the addon's own, those plugins register (Api/TabDataApi.lua) and the game's (GameTabs.lua), in the order and with
 -- the switch the player gave each in the options. Nothing announces a change of those, so the buttons are set anew at each
 -- opening and each click on a tab. A hidden tab loses its button only: what is open stays open.
 
@@ -9,16 +9,27 @@ local spacing = 3 -- Blizzard's between two tabs
 local overhang = 30 -- how far the buttons reach below the window
 local strip = {}
 
+local function GetTabData(name)
+    return modernWindow.GameTabs[name] or addon.Tabs[name]
+end
+
 -- The names of the tabs with a button, in the player's order
 function modernWindow.GetShownTabs()
-    local names, places = {}, {}
-    for index, name in ipairs(addon.TabsOrder) do
-        local addonName = addon.Tabs[name].AddonName
+    local names, places, count = {}, {}, 0
+    local function Add(name)
+        count = count + 1
+        local addonName = GetTabData(name).AddonName
         if addon.Settings.GetEntry("tabs.show", addonName, name) then
             tinsert(names, name)
             -- two in one place keep the order they were registered in
-            places[name] = (addon.Settings.GetEntry("tabs.order", addonName, name) or #addon.TabsOrder) + index / 1000
+            places[name] = (addon.Settings.GetEntry("tabs.order", addonName, name) or #addon.TabsOrder) + count / 1000
         end
+    end
+    for _, name in ipairs(addon.TabsOrder) do
+        Add(name)
+    end
+    for _, name in ipairs(modernWindow.GameTabsOrder) do
+        Add(name)
     end
     sort(names, function(a, b) return places[a] < places[b] end)
     return names
@@ -87,13 +98,13 @@ local function Fit(self, count)
 end
 
 function strip:Update()
-    local names = modernWindow.GetShownTabs()
+    local names, openName = modernWindow.GetShownTabs(), modernWindow.GetOpenTabName()
     for index, name in ipairs(names) do
         local button = GetButton(self, index)
         button.Name = name
-        button:SetText(addon.Tabs[name].Text)
+        button:SetText(GetTabData(name).Text)
         button:Show()
-        if name == modernWindow.Window.Tab.Name then
+        if name == openName then
             PanelTemplates_SelectTab(button)
         else
             PanelTemplates_DeselectTab(button)
