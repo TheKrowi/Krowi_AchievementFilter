@@ -54,6 +54,9 @@ modern.Scenarios = {
     {Name = "categories-changed-closed", Both = true, Headless = true, Recorded = "the same after opening", Target = "the same after opening"},
     -- [[ The achievements ]]
     {Name = "achievement-row", Recorded = "every row right", Target = "every row right"},
+    -- a description of one line, of two and of many: under the name and inside the row, the first two whole.
+    -- GameOnly: only the game measures a text
+    {Name = "achievement-row-fits", GameOnly = true, Recorded = "every text fits", Target = "every text fits"},
     {Name = "achievement-click", Recorded = "selected, moved, let go", Target = "selected, moved, let go"},
     {Name = "achievement-other-category", Recorded = "let go, at the top", Target = "let go, at the top"},
     {Name = "achievement-right-click", Recorded = "its menu, not selected", Target = "its menu, not selected"},
@@ -555,6 +558,24 @@ steps["achievement-row"] = function()
     return problem or rows > 3 and "every row right" or rows .. " rows"
 end
 
+steps["achievement-row-fits"] = function()
+    local row = AchievementRow(OpenAchievements()[1])
+    local text, word = row.Description:GetText(), "Complete the quest line "
+    local problem
+    for _, words in ipairs({1, 4, 20}) do
+        row.Description:SetText(word:rep(words))
+        if row.Description:GetTop() > row.Label:GetBottom() + 0.5 then
+            problem = problem or words .. ": over the name"
+        elseif row.Description:GetBottom() < row:GetBottom() then
+            problem = problem or ("%d: %.1f below the row"):format(words, row:GetBottom() - row.Description:GetBottom())
+        elseif row.Description:IsTruncated() ~= (words == 20) then
+            problem = problem or words .. (words == 20 and ": not cut" or ": cut")
+        end
+    end
+    row.Description:SetText(text)
+    return problem or "every text fits"
+end
+
 steps["achievement-click"] = function()
     local achievements, tab = OpenAchievements()
     local first, second = achievements[1], achievements[2]
@@ -998,6 +1019,7 @@ local function RunScenario(env, scenario)
         Name = scenario.Name,
         Status = status,
         TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
         Line = ("modern/%s: %s recorded=[%s] %s"):format(scenario.Name, status, scenario.Recorded, reason)
     }
 end
@@ -1008,7 +1030,7 @@ end
 function modern.Run(env)
     local results = {}
     for _, scenario in ipairs(modern.Scenarios) do
-        if (scenario.Both or false) == (env.Both or false) then
+        if (scenario.Both or false) == (env.Both or false) and not (scenario.GameOnly and env.Headless) then
             tinsert(results, RunScenario(env, scenario))
             if Frame() then
                 Frame():Hide()
