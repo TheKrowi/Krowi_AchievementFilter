@@ -15,16 +15,8 @@ local row = {}
 
 -- [[ A row ]] --
 
-local function MakeRow(self)
-    Mixin(self, row)
-    self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    self:SetScript("OnEnter", self.OnEnter)
-    self:SetScript("OnLeave", self.OnLeave)
-    self:SetScript("OnClick", self.OnClick)
-
-    self.Selected = self:CreateTexture(nil, "BACKGROUND")
-    self.Selected:SetAllPoints()
-    self.Selected:SetColorTexture(1, 0.82, 0, 0.12)
+-- The look of a row, shared with the achievements of the guild (Guild.lua)
+function modernWindow.MakeAchievementRow(self)
     local highlight = self:CreateTexture(nil, "HIGHLIGHT")
     highlight:SetAllPoints()
     highlight:SetColorTexture(1, 1, 1, 0.06)
@@ -38,19 +30,11 @@ local function MakeRow(self)
     self.Icon:SetPoint("LEFT", 8, 0)
     self.Icon:SetSize(iconSize, iconSize)
     self.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-    self.Check = self:CreateTexture(nil, "OVERLAY")
-    self.Check:SetPoint("BOTTOMRIGHT", self.Icon, "BOTTOMRIGHT", 4, -4)
-    self.Check:SetSize(16, 16)
-    self.Check:SetAtlas("common-icon-checkmark-yellow")
 
     self.Points = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.Points:SetPoint("TOPRIGHT", -10, -6)
     self.Date = self:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     self.Date:SetPoint("TOPRIGHT", -10, -24)
-    self.NotObtainable = self:CreateTexture(nil, "ARTWORK")
-    self.NotObtainable:SetPoint("TOPRIGHT", -10, -24)
-    self.NotObtainable:SetSize(12, 12)
-    self.NotObtainable:SetAtlas("common-icon-redx")
 
     self.Label = self:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     self.Label:SetPoint("TOPLEFT", 50, -5)
@@ -63,6 +47,27 @@ local function MakeRow(self)
     self.Description:SetJustifyH("LEFT")
     self.Description:SetJustifyV("TOP")
     self.Description:SetMaxLines(2)
+end
+
+local function MakeRow(self)
+    Mixin(self, row)
+    self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    self:SetScript("OnEnter", self.OnEnter)
+    self:SetScript("OnLeave", self.OnLeave)
+    self:SetScript("OnClick", self.OnClick)
+    modernWindow.MakeAchievementRow(self)
+
+    self.Selected = self:CreateTexture(nil, "BACKGROUND")
+    self.Selected:SetAllPoints()
+    self.Selected:SetColorTexture(1, 0.82, 0, 0.12)
+    self.Check = self:CreateTexture(nil, "OVERLAY")
+    self.Check:SetPoint("BOTTOMRIGHT", self.Icon, "BOTTOMRIGHT", 4, -4)
+    self.Check:SetSize(16, 16)
+    self.Check:SetAtlas("common-icon-checkmark-yellow")
+    self.NotObtainable = self:CreateTexture(nil, "ARTWORK")
+    self.NotObtainable:SetPoint("TOPRIGHT", -10, -24)
+    self.NotObtainable:SetSize(12, 12)
+    self.NotObtainable:SetAtlas("common-icon-redx")
 end
 
 function row:OnEnter()
@@ -115,6 +120,15 @@ local function SetEarned(self, isEarned, isHalf)
     end
 end
 
+function modernWindow.DrawAchievementRow(self, icon, name, description, points, isEarned, isHalf, day, month, year)
+    self.Icon:SetTexture(icon)
+    self.Label:SetText(name)
+    self.Description:SetText(description)
+    self.Points:SetText(points and points > 0 and points or "")
+    SetEarned(self, isEarned, isHalf)
+    self.Date:SetText(isEarned and day and not addon.Settings.Get("achievements.hideDateCompleted") and FormatShortDate(day, month, year) or "")
+end
+
 function row:SetAchievement(achievement)
     self.Achievement = achievement
     local id = achievement.Id
@@ -122,14 +136,8 @@ function row:SetAchievement(achievement)
     if points and points > 0 then
         points = addon.GetSeriesPoints(id)
     end
-    self.Icon:SetTexture(icon)
-    self.Label:SetText(name)
-    self.Description:SetText(description)
-    self.Points:SetText(points and points > 0 and points or "")
-
     local isEarned, isHalf = addon.Filters.IsShownAsEarned(completed, wasEarnedByMe)
-    SetEarned(self, isEarned, isHalf)
-    self.Date:SetText(isEarned and day and not addon.Settings.Get("achievements.hideDateCompleted") and FormatShortDate(day, month, year) or "")
+    modernWindow.DrawAchievementRow(self, icon, name, description, points, isEarned, isHalf, day, month, year)
     self.NotObtainable:SetShown(not isEarned and achievement:GetObtainableState() == "Past")
     self:UpdateTracked()
     self:UpdateSelected()
