@@ -20,8 +20,9 @@ local function IsOffered(unit)
 end
 
 -- On the tab the window has or last had; Guild has nothing to compare
-local function Compare(unit)
-    if not modernWindow.CanCompare(unit) then -- out of reach since the menu opened
+local function Compare(unit, guid)
+    -- Since the menu opened the player can be out of reach, or another one the target
+    if not modernWindow.CanCompare(unit) or UnitGUID(unit) ~= guid then
         return
     end
     if not modernWindow.IsShown() then
@@ -36,11 +37,13 @@ local function AddEntry(_, rootDescription, contextData)
     if not IsOffered(unit) then
         return
     end
-    rootDescription:CreateDivider()
+    local canCompare = modernWindow.CanCompare(unit)
+    local guid = canCompare and UnitGUID(unit)
+    -- No divider or title above it: made by an addon in combat, those give "Interface action failed because of an AddOn"
     local entry = rootDescription:CreateButton(addon.L["Compare in the Modern Window"], function()
-        Compare(unit)
+        Compare(unit, guid)
     end)
-    entry:SetEnabled(modernWindow.CanCompare(unit))
+    entry:SetEnabled(canCompare)
 end
 
 function modernWindow.LoadPlayerMenu()

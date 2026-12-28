@@ -26,7 +26,7 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 - decided: hiding the whole interface does not end a comparison, closing the window does.
 - decided: while a search's results show, no category is marked; the mark is back when the search is cleared.
 
-- decided: the entry goes in the four menus that hold Blizzard's own (player, party, raid player, enemy player), below a divider at the end; the unit is asked again at the click, as the menu can stay open while the player walks off.
+- decided: the entry goes in the four menus that hold Blizzard's own (player, party, raid player, enemy player), at the end, without a divider: one made by an addon in combat gives the game's "Interface action failed because of an AddOn". At the click the unit is asked again and must still be the same player, as the menu stays open when the player walks off or the target changes.
 
 ## Risks
 - **Every tab counts at its first opening:** only the tab that is opened is counted (`tab-counts-itself-only`); its time is held against today's in the game.
@@ -53,10 +53,10 @@ Results:
 
 - 2026-12-28, step 6 outside the game: the modern window's suite 118 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
 
-- 2026-12-29, step 7 outside the game: the modern window's suite 120 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
+- 2026-12-29, step 7 outside the game: the modern window's suite 121 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
 
 ## Follow-ups
-- Step 7, in the game, before its merge: the entry on a friendly player, a party member and yourself; in combat, and then Blizzard's own entries of the same menu (target marker, focus, whisper, inspect), nothing blocked.
+- Step 7, in the game, before its merge: the entry on a friendly player, a party member and yourself; in combat, and then Blizzard's own entries of the same menu (target marker, focus, whisper, inspect), nothing blocked and no such line in the chat; whether it and Blizzard's own entry are greyed for the same players.
 - Step 6, in the game, before its merge, with another player as the target and other inspect addons off: `compare-game` (every date, statistic and the points against the game's own; a second question about the same player; how many statistics change between two answers, which is to explain the check sum that differed at each reading in step 0); the first comparison after a `/reload` in combat; whether the answer can come inside the question itself; the time against Blizzard's own list.
 
 ## Review findings
@@ -90,3 +90,6 @@ Results:
 | Step 6, both reviews: the walk over the game's ids could run in one script at the answer, in combat | step 6, `compare-first` | work spread over the frames is never finished in one go at the end: what needs it waits |
 | Step 6, taint review: no taint. Whether an id is a statistic was used before it was checked for a secret | step 6, by reading | |
 | Step 6, code review: thirteen faults put in went unseen (secrets, the walk, a copy stopped halfway, the greyed button, places and widths) | step 6, each fails when broken | a stand-in that turns a secret into a plain "no" hides the missing check |
+| Step 7, taint review: no taint. The divider gives a blocked action's message in combat | step 7, `player-menu` | Blizzard's divider, title and spacer mark themselves for the gamepad, which an addon may not do in combat |
+| Step 7, both reviews: with another target since the menu opened, the entry compared with that one | step 7, `player-menu-opens` | a unit names a place, not a player: keep who it was |
+| Step 7, code review: six wrong versions went unseen (the first opening by the entry, Guild as the first tab, more menus than Blizzard's, who counts as a player, who attacks, the tab of an open window) | step 7, `player-menu-first` and the sharper ones, each fails when broken | a stand-in checks its arguments, and gives two questions two answers |
