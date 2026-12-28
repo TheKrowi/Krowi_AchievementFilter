@@ -13,12 +13,18 @@ local row = {}
 -- [[ The tooltip ]] --
 
 local function Readable(value)
-    return canaccessvalue(value) and value or "?"
+    if not canaccessvalue(value) then
+        return "?"
+    end
+    return value or ""
 end
 
 -- Who earned it; true when the game first has to ask the server for them
 local function AddMembers(id)
     local count = GetGuildAchievementNumMembers(id)
+    if not canaccessvalue(count) then
+        return
+    end
     if count == 0 then
         return true
     end
@@ -47,8 +53,8 @@ local function AddCriteria(id, isWithNames)
     end
     for i = 1, count do
         local text, _, isDone, _, _, member = GetAchievementCriteriaInfo(id, i)
-        if isDone then
-            Krowi_Tooltip:AddDoubleLine(text, member and Readable(member) or "", 0, 1, 0)
+        if canaccessvalue(isDone) and isDone then
+            Krowi_Tooltip:AddDoubleLine(text, Readable(member), 0, 1, 0)
         else
             Krowi_Tooltip:AddLine(text, 0.5, 0.5, 0.5)
         end

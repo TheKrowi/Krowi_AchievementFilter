@@ -147,6 +147,8 @@ modern.Scenarios = {
     {Name = "guild-filter-button", Headless = true, Recorded = "3 radios, All, from the top, picks, addon's on Expansions, addon's over results, kept", Target = "3 radios, All, from the top, picks, addon's on Expansions, addon's over results, kept"},
     {Name = "guild-members", Headless = true, Recorded = "asked once, names, not asked again, let go", Target = "asked once, names, not asked again, let go"},
     {Name = "guild-criteria", Headless = true, Recorded = "Part 1|Someone, Part 2", Target = "Part 1|Someone, Part 2"},
+    -- where the game hides them: a name, whether one is done, how many earned it
+    {Name = "guild-secrets", Headless = true, Recorded = "One|?, Part 1|?, not done, no names, not asked", Target = "One|?, Part 1|?, not done, no names, not asked"},
     {Name = "guild-members-game", GameOnly = true, Recorded = "names arrive", Target = "names arrive"},
     {Name = "guild-follow", Headless = true, Recorded = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed", Target = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed"},
     {Name = "guild-none", Headless = true, Recorded = "one line, joined: lists, left: one line", Target = "one line, joined: lists, left: one line"},
@@ -2384,6 +2386,29 @@ steps["guild-members"] = function(env)
     ButtonOf("Expansions"):Click()
     tinsert(got, isLetGo and not gameTab.List:IsEventRegistered("RECEIVED_ACHIEVEMENT_MEMBER_LIST") and "let go" or "still listens")
     guild.AskedFor = {}
+    return table.concat(got, ", ")
+end
+
+steps["guild-secrets"] = function(env)
+    local gameTab, guild, hidden, got = OpenGuildAt(951), env.Guild, env.Statistics.Hidden, {}
+    local lines, membersId, criteriaId = guild.Tooltip, 95100001, 95100002 -- scrolled to anew each time: the rows are used again
+    guild.Names[membersId] = {"One", hidden}
+    GuildRow(gameTab, membersId):OnEnter()
+    tinsert(got, lines[#lines])
+    guild.Criteria = {true, hidden}
+    GuildRow(gameTab, criteriaId):OnEnter()
+    tinsert(got, lines[#lines - 1])
+    guild.Criteria = {hidden, hidden}
+    GuildRow(gameTab, criteriaId):OnEnter()
+    tinsert(got, lines[#lines - 1] == "Part 1" and "not done" or lines[#lines - 1])
+    guild.Criteria = {true, "Someone"}
+    guild.Names[membersId] = hidden
+    guild.AskedFor = {}
+    GuildRow(gameTab, membersId):OnEnter()
+    tinsert(got, tContains(lines, GUILD_ACHIEVEMENT_EARNED_BY) and "names" or "no names")
+    tinsert(got, #guild.AskedFor == 0 and "not asked" or "asked")
+    guild.Names[membersId] = nil
+    GuildRow(gameTab, membersId):OnLeave()
     return table.concat(got, ", ")
 end
 

@@ -327,9 +327,10 @@ function model.Statistics(env)
 end
 
 -- The game's guild: three categories, one more below the first, the earned ones first in each. Member: whether the player is in one;
--- Names: who earned an achievement, once the server answered; AskedFor: the ids it was asked for; Earn(categoryId): one more
+-- Names: who earned an achievement, once the server answered, or something else than a list as their number; Criteria: whether the
+-- first one is done and by whom; AskedFor: the ids it was asked for; Earn(categoryId): one more
 function model.Guild(env)
-    local guild = { Member = true, Names = {}, AskedFor = {}, IsEnabled = true, Tooltip = {} }
+    local guild = { Member = true, Names = {}, Criteria = { true, "Someone" }, AskedFor = {}, IsEnabled = true, Tooltip = {} }
     local categories = { [951] = { -1, 40, 25 }, [952] = { -1, 3, 0 }, [953] = { 951, 2, 1 }, [15093] = { -1, 0, 0 } } -- parent, all, earned
     local GetCategoryInfo, GetCategoryNumAchievements, GetAchievementInfo = env.GetCategoryInfo, env.GetCategoryNumAchievements, env.GetAchievementInfo
     local GetAchievementNumCriteria, GetAchievementCriteriaInfo = env.GetAchievementNumCriteria, env.GetAchievementCriteriaInfo
@@ -363,10 +364,14 @@ function model.Guild(env)
         return GetAchievementNumCriteria(id)
     end)
     rawset(env, "GetAchievementCriteriaInfo", function(id, index)
-        if IsGuilds(id) then return "Part " .. index, 0, index == 1, 0, 1, index == 1 and "Someone" or nil end
+        if IsGuilds(id) then return "Part " .. index, 0, index == 1 and guild.Criteria[1], 0, 1, index == 1 and guild.Criteria[2] or nil end
         return GetAchievementCriteriaInfo(id, index)
     end)
-    rawset(env, "GetGuildAchievementNumMembers", function(id) return guild.Names[id] and #guild.Names[id] or 0 end)
+    rawset(env, "GetGuildAchievementNumMembers", function(id)
+        local names = guild.Names[id]
+        if not env.canaccessvalue(names) then return names end
+        return names and #names or 0
+    end)
     rawset(env, "GetGuildAchievementMemberInfo", function(id, index) return guild.Names[id][index] end)
     rawset(env, "GetGuildAchievementMembers", function(id) table.insert(guild.AskedFor, id) end)
     function guild.Earn(id) categories[id][3] = categories[id][3] + 1 return id * 100000 + categories[id][3] end
