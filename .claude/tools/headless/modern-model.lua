@@ -27,7 +27,7 @@ function model.New(env)
 
     for _, method in ipairs({ "SetFrameStrata", "SetToplevel", "EnableMouse", "RegisterForDrag", "RegisterForClicks", "SetJustifyH", "SetJustifyV",
         "SetWordWrap", "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
-        "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode" }) do
+        "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture" }) do
         Frame[method] = Noop
     end
 
@@ -136,6 +136,7 @@ function model.New(env)
     function Frame:SetTextColor(r, g, b) self._color = { r, g, b } end
     function Frame:CreateFontString() return New("FontString", nil, self) end
     function Frame:CreateTexture() return New("Texture", nil, self) end
+    function Frame:CreateMaskTexture() return New("MaskTexture", nil, self) end
 
     -- [[ Scroll lists ]] --
 

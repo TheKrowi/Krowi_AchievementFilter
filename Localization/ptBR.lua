@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "para abrir ou fechar a janela moderna."
 L["Modern Window"] = "Janela moderna"
+L["Switch To Achievement Window Desc"] = "Abre a janela de conquistas na categoria e na conquista selecionadas aqui."
+L["Switch To Modern Window Desc"] = "Abre a janela moderna na categoria e na conquista selecionadas aqui."
 L["Merged Category Header Style"] = "Estilo das Categorias Mescladas"
 L["Merged Category Header Style Desc"] = [=[Define como a lista de conquistas mostra o nome de uma categoria mesclada.
 

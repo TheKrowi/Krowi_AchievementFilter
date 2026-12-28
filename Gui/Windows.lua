@@ -147,6 +147,17 @@ function windowMethods:SelectAchievementWithCategory(achievement, category)
     achievement.AlwaysVisible = nil
 end
 
+-- In that category; shown although the filters hide it
+function windowMethods:SelectAchievementIn(achievement, category)
+    local filters, tabFilters = addon.Filters, addon.Tabs[category:GetTree()[1].TabName].Filters
+    achievement = filters.GetHighestAchievementWhenCollapseSeries(tabFilters, achievement)
+    if filters.Validate(tabFilters, achievement, category.IgnoreFilters) < 0 then
+        achievement.AlwaysVisible = true
+    end
+
+    self:SelectAchievementWithCategory(achievement, category)
+end
+
 -- In the achievement's own category, or the one the player's tab priority gives
 function windowMethods:SelectAchievement(achievement)
     if not achievement then
@@ -186,13 +197,7 @@ function windowMethods:SelectAchievement(achievement)
         return
     end
 
-    local tabFilters = addon.Tabs[category:GetTree()[1].TabName].Filters
-    achievement = filters.GetHighestAchievementWhenCollapseSeries(tabFilters, achievement)
-    if filters.Validate(tabFilters, achievement, category.IgnoreFilters) < 0 then
-        achievement.AlwaysVisible = true
-    end
-
-    self:SelectAchievementWithCategory(achievement, category)
+    self:SelectAchievementIn(achievement, category)
 end
 
 -- Also before the achievement window was opened once: loading Blizzard's part of it sets the faction filters read below

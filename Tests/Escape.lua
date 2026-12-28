@@ -41,18 +41,18 @@ local escape = addon.Tests.Escape
 -- what justifies the emulation.
 
 -- Order of the keys is the order frames are listed in the results
-escape.FrameKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Achievements", "GameMenu"}
+escape.FrameKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Modern", "Achievements", "GameMenu"}
 
 -- Frames whose OnLoad calls addon.Gui:RegisterFrameForClosing (Gui/FramesForClosing.lua; Achievements
 -- is registered in Gui.lua, LoadWithBlizzard_AchievementUI, the side panels such as the reward
 -- preview in Gui/SidePanels.lua, RegisterSidePanel, and the options window and its enlarged picture in
--- Options/Window/Window.lua, OnCreated, before its first Show). The headless runner does not load the
+-- Options/Window/Window.lua, OnCreated, before its first Show; the modern window where its frame is made, at its first opening). The headless runner does not load the
 -- mixins, so it registers these itself; keep this in step with the code.
-escape.RegisteredKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Achievements"}
+escape.RegisteredKeys = {"Tooltip", "OptionsPicture", "Options", "Text", "MapVerifier", "CalendarSide", "Calendar", "RewardPreview", "Modern", "Achievements"}
 
 -- Shown: frames to show, in that order. Branch: popup | menu | dropdown. Presses: Escape presses.
 -- CloseFirst: frames hidden through their own Hide (the close button) before Escape is pressed.
--- RetailOnly: the scenario is left out on Classic (none at the moment).
+-- RetailOnly: the scenario is left out on Classic.
 -- Recorded: frames still shown afterwards with the current code. Target: what should be shown, one
 -- frame per press, topmost first, the achievement window included (decided 2026-09-19).
 -- RecordedClassic / TargetClassic: Classic values where they differ (none at the moment).
@@ -99,7 +99,15 @@ escape.Scenarios = {
     {Name = "options-closed-with-button", Shown = {"Options"}, CloseFirst = {"Options"}, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
     -- A help picture enlarged over the window (the window's lightbox) closes first
     {Name = "picture-over-options", Shown = {"Options", "OptionsPicture"}, Recorded = {"Options"}, Target = {"Options"}},
-    {Name = "picture-over-options-twice", Shown = {"Options", "OptionsPicture"}, Presses = 2, Recorded = {}, Target = {}}
+    {Name = "picture-over-options-twice", Shown = {"Options", "OptionsPicture"}, Presses = 2, Recorded = {}, Target = {}},
+    -- The modern window (Features/ModernWindow), off by default: next to today's in both orders. The first of these makes
+    -- its frame when nothing opened it before in the session
+    {Name = "modern-alone", RetailOnly = true, Shown = {"Modern"}, Recorded = {}, Target = {}},
+    {Name = "modern-over-achievements", RetailOnly = true, Shown = {"Achievements", "Modern"}, Recorded = {"Achievements"}, Target = {"Achievements"}},
+    {Name = "achievements-over-modern", RetailOnly = true, Shown = {"Modern", "Achievements"}, Recorded = {"Modern"}, Target = {"Modern"}},
+    {Name = "modern-and-achievements-twice", RetailOnly = true, Shown = {"Achievements", "Modern"}, Presses = 2, Recorded = {}, Target = {}},
+    {Name = "modern-and-achievements-thrice", RetailOnly = true, Shown = {"Achievements", "Modern"}, Presses = 3, Recorded = {"GameMenu"}, Target = {"GameMenu"}},
+    {Name = "modern-closed-with-button", RetailOnly = true, Shown = {"Modern"}, CloseFirst = {"Modern"}, Recorded = {"GameMenu"}, Target = {"GameMenu"}}
 }
 
 -- The game menu is never shown by the suite; the emulated chain records that a press would have shown
@@ -267,6 +275,7 @@ local getters = {
     CalendarSide = function() return KrowiAF_AchievementCalendarFrame and KrowiAF_AchievementCalendarFrame.SideFrame end,
     Calendar = function() return KrowiAF_AchievementCalendarFrame end,
     Achievements = function() return AchievementFrame end,
+    Modern = function() return KrowiAF_ModernWindow end,
     RewardPreview = function() return KrowiAF_RewardPreview end
 }
 
@@ -337,8 +346,13 @@ function gameEnv.Show(key)
     if (key == "Calendar" or key == "CalendarSide") and not addon.Features.IsStarted("AchievementCalendar") then
         return false, "the achievement calendar is off" -- its frames are not made; the features suite checks the off state
     end
+    if key == "Modern" and not addon.Features.IsStarted("ModernWindow") then
+        return false, "the modern window is off"
+    end
     shownByScenario[key] = true
-    if key == "Achievements" then
+    if key == "Modern" then
+        addon.ModernWindow.Open()
+    elseif key == "Achievements" then
         if not AchievementFrame then
             AchievementFrame_LoadUI()
         end

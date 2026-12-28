@@ -8,6 +8,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
 L["Icon Ctrl Left click"] = "開啟或關閉新版視窗"
 L["Modern Window"] = "新版視窗"
+L["Switch To Achievement Window Desc"] = "開啟成就視窗，並顯示此處選擇的類別和成就。"
+L["Switch To Modern Window Desc"] = "開啟新版視窗，並顯示此處選擇的類別和成就。"
 L["Merged Category Header Style"] = "合併類別標題樣式"
 L["Merged Category Header Style Desc"] = [=[設定成就清單如何顯示合併類別的名稱。
 

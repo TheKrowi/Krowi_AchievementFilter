@@ -563,7 +563,7 @@ suites.escape = function(c)
     rawset(env, "KROWI_LIBMAN", libMan)
     local frames = {}
     for key, name in pairs({ Tooltip = "KrowiAF_FloatingAchievementTooltip", Options = optionsWindowName, Text = "KrowiAF_TextFrame", MapVerifier = "KrowiAF_MapVerifierFrame",
-        Calendar = "KrowiAF_AchievementCalendarFrame", Achievements = "AchievementFrame", GameMenu = "GameMenuFrame" }) do
+        Calendar = "KrowiAF_AchievementCalendarFrame", Achievements = "AchievementFrame", Modern = "KrowiAF_ModernWindow", GameMenu = "GameMenuFrame" }) do
         frames[key] = env.CreateFrame("Frame", name, env.UIParent)
     end
     frames.CalendarSide = env.CreateFrame("Frame", nil, frames.Calendar)
@@ -2516,6 +2516,9 @@ suites.modern = function(c)
             Today = today,
             World = world,
             Fire = frames.Fire,
+            GetHeaderButton = function() -- today's row of header buttons is not modelled
+                return addon.ModernWindow.HeaderButton or addon.ModernWindow.LoadHeaderButton(frames.UIParent)
+            end,
             Earn = function(achievement)
                 world.Earned[achievement.Id] = true
                 addon.OnAchievementEarned(achievement.Id)

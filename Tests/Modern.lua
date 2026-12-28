@@ -74,7 +74,18 @@ modern.Scenarios = {
     {Name = "achievements-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
     {Name = "achievements-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
     -- an earn with both open: both show it, and it counts no more than with today's alone
-    {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"}
+    {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"},
+    -- [[ Switching: a click on the button in one window shows the same in the other ]]
+    {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
+    {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
+    -- none selected here, one selected there before
+    {Name = "switch-without-achievement", Both = true, Recorded = "none selected, none selected", Target = "none selected, none selected"},
+    -- today's window on another tab, and on a Summary: the modern one where it last was
+    {Name = "switch-from-other-tab", Both = true, Recorded = "where it last was", Target = "where it last was"},
+    {Name = "switch-from-summary", Both = true, Recorded = "where it last was", Target = "where it last was"},
+    {Name = "switch-hidden-achievement", Both = true, Headless = true, Recorded = "shown in the modern one", Target = "shown in the modern one"},
+    -- the modern window with no category to show: today's on Expansions, where it last was there
+    {Name = "switch-from-nothing", Both = true, Headless = true, Recorded = "Expansions, where it last was", Target = "Expansions, where it last was"}
 }
 
 local steps = {}
@@ -850,6 +861,106 @@ steps["achievements-earn"] = function(env)
     return problem
 end
 
+-- [[ Switching ]] --
+
+-- One category in today's window and another in the modern one, with an achievement of its own selected in each; returns
+-- the categories and the achievements, today's first
+local function OpenBothApart(env)
+    env.OpenToday()
+    local achievements = OpenAchievements()
+    local today, category = addon.Windows.Today, Window().Tab.SelectedCategory
+    today:SelectAchievementWithCategory(achievements[2], category)
+    local other
+    for _, candidate in ipairs(Listed(Window().CategoriesFrame)) do
+        if candidate ~= category and not other then
+            Window():SelectCategory(candidate)
+            other = ListedAchievements()[1] and candidate
+        end
+    end
+    assert(other, "no second category with achievements")
+    local own = ListedAchievements()[1]
+    AchievementRow(own):Click()
+    return category, achievements[2], other, own
+end
+
+local function Shows(window, category, achievement)
+    return window.Tab ~= nil and window.Tab.SelectedCategory == category and window.Tab.SelectedAchievement == achievement
+end
+
+local function AreBothOpen()
+    return Frame():IsShown() and AchievementFrame:IsShown()
+end
+
+steps["switch-to-modern"] = function(env)
+    local category, achievement = OpenBothApart(env)
+    env.GetHeaderButton():Click()
+    return ("%s, %s"):format(Shows(Window(), category, achievement) and Shows(addon.Windows.Today, category, achievement) and AchievementRow(achievement)
+        and "same category and achievement" or "something else", AreBothOpen() and "both open" or "one closed")
+end
+
+steps["switch-to-todays"] = function(env)
+    local _, _, category, achievement = OpenBothApart(env)
+    Frame().SwitchButton:Click()
+    return ("%s, %s"):format(Shows(addon.Windows.Today, category, achievement) and Shows(Window(), category, achievement) and "same category and achievement" or "something else",
+        AreBothOpen() and "both open" or "one closed")
+end
+
+steps["switch-without-achievement"] = function(env)
+    local category = OpenBothApart(env)
+    local today = addon.Windows.Today
+    today.AchievementsFrame:ClearFullSelection()
+    env.GetHeaderButton():Click()
+    local toModern = Shows(Window(), category, nil)
+    today:SelectAchievementWithCategory(ListedAchievements()[1], category)
+    Frame().SwitchButton:Click()
+    return ("%s, %s"):format(toModern and "none selected" or "one selected", Shows(today, category, nil) and "none selected" or "one selected")
+end
+
+steps["switch-from-other-tab"] = function(env)
+    local _, _, category, achievement = OpenBothApart(env)
+    KrowiAF_ToggleAchievementFrame(addonName, "Events", nil, true)
+    Frame():Hide()
+    env.GetHeaderButton():Click()
+    local got = Frame():IsShown() and Shows(Window(), category, achievement)
+    env.OpenToday()
+    return got and "where it last was" or "somewhere else"
+end
+
+steps["switch-from-summary"] = function(env)
+    local category, achievement, own, ownAchievement = OpenBothApart(env)
+    local tab, summary = addon.Windows.Today.Tab, nil
+    for _, candidate in ipairs(addon.Tabs.Expansions.Categories) do
+        summary = summary or candidate.IsSummary and candidate
+    end
+    assert(summary, "the tab has no Summary")
+    tab.SelectedCategory, tab.SelectedAchievement = summary, nil
+    env.GetHeaderButton():Click()
+    local got = Shows(Window(), own, ownAchievement)
+    addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
+    return got and "where it last was" or "somewhere else"
+end
+
+steps["switch-hidden-achievement"] = function(env)
+    local category, achievement = OpenBothApart(env)
+    achievement.IsExcluded = true -- not told to the windows, so today's still shows it
+    env.GetHeaderButton():Click()
+    local got = Shows(Window(), category, achievement) and AchievementRow(achievement)
+    achievement.IsExcluded = nil
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Lists")
+    env.World.RunTimers()
+    return got and "shown in the modern one" or "not shown"
+end
+
+steps["switch-from-nothing"] = function(env)
+    local category, achievement = OpenBothApart(env)
+    KrowiAF_ToggleAchievementFrame(addonName, "Events", nil, true)
+    Window().Tab.SelectedCategory = nil
+    Frame().SwitchButton:Click()
+    local tab = addon.Windows.Today.Tab
+    return ("%s, %s"):format(tab and tab.Name or "no tab", Shows(addon.Windows.Today, category, achievement) and "where it last was" or "somewhere else")
+end
+
 local function RunScenario(env, scenario)
     local ok, got, reason = true, nil, nil
     if not (modernWindow and addon.Features.IsStarted("ModernWindow")) then
@@ -876,7 +987,8 @@ local function RunScenario(env, scenario)
     }
 end
 
--- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(), Observations; headlessly also Headless, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
+-- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(), GetHeaderButton(),
+-- Observations; headlessly also Headless, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
     local results = {}
@@ -910,7 +1022,8 @@ addon.Tests.Suites.modern = function(done)
         Observations = observations,
         PressEscape = addon.Tests.Escape.PressEscape,
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
-        OpenToday = function() KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true) end
+        OpenToday = function() KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true) end,
+        GetHeaderButton = function() return modernWindow.HeaderButton end -- today's window made it when it loaded
     }
     local results = modern.Run(env)
     if not Frame() then

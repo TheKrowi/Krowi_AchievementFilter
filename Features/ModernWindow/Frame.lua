@@ -93,6 +93,7 @@ local function Make()
     local window = modernWindow.NewWindow()
     modernWindow.MakeCategories(made, window) -- first: it is redrawn first, and its counts merge the small categories
     modernWindow.MakeAchievements(made, window)
+    modernWindow.MakeSwitchButton(made)
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)

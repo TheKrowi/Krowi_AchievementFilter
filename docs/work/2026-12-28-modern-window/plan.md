@@ -25,6 +25,8 @@ Each step is one pull request. A step that ships files merges after its game tes
 - decided: a change redraws the category list where it was scrolled to, where today's goes back to its top.
 - decided: the achievement list keeps its selection itself, without Blizzard's selection behaviour: rows have one height, so nothing has to grow. An achievement that is no longer listed is let go, whatever took it out.
 - decided: the mark for *no longer obtainable* stands on rows not shown as earned only, at the place of the date.
+- decided: the round button of the event timeline is a function of the header row now (`HeaderButtons.NewRound`), since a feature may not name another and both windows need one.
+- decided: the button in today's window never closes the modern one, it goes to what is selected here; the icon's click opens and closes.
 - decided: the reviews of steps 3 to 5 run once over the three together, since each is of little use without the next.
 - decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
 
