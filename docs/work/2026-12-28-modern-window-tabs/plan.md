@@ -5,6 +5,7 @@ Brief: [brief.md](brief.md). Status: accepted
 - Step 1, the tabs: `Features/ModernWindow/` (new `Tabs.lua`; `Window.lua`, `Frame.lua`, both lists, `Switching.lua`), `Api/TabDataApi.lua` (a tab knows the addon that registered it), `Tests/Modern.lua`, `.claude/tools/headless/modern-model.lua` and the suite's setup.
 - Step 2, the filter button: what the menu holds out of `Gui/WindowFrames/FilterButton/FilterButtonMixin.lua` into a file of the core, listed for both clients; `Features/ModernWindow/FilterButton.lua`.
 - Step 6, Compare: `Features/ModernWindow/Compare.lua` (the copy, the button); a second text in the rows of `Achievements.lua` and `Statistics.lua`; `Categories.lua` and `GameTabs.lua` for the category marked during a search; seven texts in every language.
+- Step 7, the player menu: `Features/ModernWindow/PlayerMenu.lua`; one text in every language.
 - Step 3, the search: finding out of `Gui/WindowFrames/Search/BoxFrame/BoxFrameMixin.lua` into a file of the core without frames; `Features/ModernWindow/Search.lua`.
 
 ## Order of work
@@ -24,6 +25,8 @@ Steps 1 to 3 are built first, each a branch on the one before, because the game 
 - decided: no comparison is ever cleared for the game, also not before a second question; whether the game answers that one is for the game round.
 - decided: hiding the whole interface does not end a comparison, closing the window does.
 - decided: while a search's results show, no category is marked; the mark is back when the search is cleared.
+
+- decided: the entry goes in the four menus that hold Blizzard's own (player, party, raid player, enemy player), below a divider at the end; the unit is asked again at the click, as the menu can stay open while the player walks off.
 
 ## Risks
 - **Every tab counts at its first opening:** only the tab that is opened is counted (`tab-counts-itself-only`); its time is held against today's in the game.
@@ -50,7 +53,10 @@ Results:
 
 - 2026-12-28, step 6 outside the game: the modern window's suite 118 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
 
+- 2026-12-29, step 7 outside the game: the modern window's suite 120 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
+
 ## Follow-ups
+- Step 7, in the game, before its merge: the entry on a friendly player, a party member and yourself; in combat, and then Blizzard's own entries of the same menu (target marker, focus, whisper, inspect), nothing blocked.
 - Step 6, in the game, before its merge, with another player as the target and other inspect addons off: `compare-game` (every date, statistic and the points against the game's own; a second question about the same player; how many statistics change between two answers, which is to explain the check sum that differed at each reading in step 0); the first comparison after a `/reload` in combat; whether the answer can come inside the question itself; the time against Blizzard's own list.
 
 ## Review findings

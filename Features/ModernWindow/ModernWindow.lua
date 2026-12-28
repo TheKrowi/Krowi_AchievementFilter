@@ -8,11 +8,12 @@ local modernWindow = addon.ModernWindow
 -- only: players get it once it has Guild, Statistics and Compare. Its files, in load order (Files.xml): this
 -- registration, what it has open (Window.lua), its two lists (Categories.lua, Achievements.lua), the tabs
 -- that list what the game does (GameTabs.lua, Guild.lua, Statistics.lua), all its tabs (Tabs.lua), the buttons between the two windows
--- (Switching.lua), the filter button and the search box, comparing with a player (Compare.lua), the frame (Frame.lua) and the switch (Options.lua).
+-- (Switching.lua), the filter button and the search box, comparing with a player (Compare.lua, PlayerMenu.lua), the frame (Frame.lua) and the switch (Options.lua).
 
 local function Start()
     addon.Slots.IconClicks.Add({Order = 20, Modifier = "Ctrl", Label = addon.L["Icon Ctrl Left click"], Run = modernWindow.Toggle})
     addon.Slots.HeaderButtons.Add({Order = 30, Make = modernWindow.LoadHeaderButton})
+    modernWindow.LoadPlayerMenu()
 end
 
 addon.Features.Register({

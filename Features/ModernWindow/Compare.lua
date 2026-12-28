@@ -118,6 +118,10 @@ local function GetProblem(unit)
     end
 end
 
+function modernWindow.CanCompare(unit)
+    return GetProblem(unit) == nil
+end
+
 local function UpdateRow(row)
     if row.UpdateOther then
         row:UpdateOther()

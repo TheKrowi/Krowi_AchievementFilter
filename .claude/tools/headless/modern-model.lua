@@ -425,6 +425,8 @@ function model.Compare(env, fire)
     rawset(env, "BreakUpLargeNumbers", function(n) return (tostring(n):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) end)
     rawset(env, "COMPARE_ACHIEVEMENTS", "Compare Achievements")
     rawset(env, "UnitIsPlayer", function(unit) return unit == "player" or Of(unit).IsPlayer or false end)
+    rawset(env, "UnitIsHumanPlayer", function(unit) return Of(unit).IsPlayer or false end)
+    rawset(env, "UnitCanAttack", function(_, unit) assert(unit ~= compare.Hidden, "a secret unit was used") return Of(unit).IsEnemy or false end)
     rawset(env, "UnitIsUnit", function(unit, other) return unit == other or Of(unit).IsSelf or false end)
     rawset(env, "CanInspect", function(unit) return Of(unit).CanInspect or false end)
     local UnitGUID, UnitName = env.UnitGUID, env.UnitName
@@ -455,6 +457,29 @@ function model.Compare(env, fire)
         return value ~= compare.Hidden and canaccessvalue(value)
     end)
     return compare
+end
+
+-- Blizzard's menus as an addon can add to them (Menu.ModifyMenu), from before the addon loads. Open returns what the addon
+-- adds to the menu of that tag: {Text, Click, IsEnabled}, a divider as {IsDivider}
+function model.Menus(env)
+    local added = {}
+    rawset(env, "Menu", setmetatable({ ModifyMenu = function(tag, callback)
+        added[tag] = added[tag] or {}
+        table.insert(added[tag], callback)
+    end }, { __index = env.Menu }))
+    return { Open = function(tag, contextData)
+        local entries = {}
+        local root = {
+            CreateDivider = function() entries[#entries + 1] = { IsDivider = true } end,
+            CreateButton = function(_, text, click)
+                local entry = { Text = text, Click = click, IsEnabled = true }
+                entries[#entries + 1] = entry
+                return { SetEnabled = function(_, isEnabled) entry.IsEnabled = isEnabled end }
+            end
+        }
+        for _, callback in ipairs(added[tag] or {}) do callback({}, root, contextData) end
+        return entries
+    end }
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

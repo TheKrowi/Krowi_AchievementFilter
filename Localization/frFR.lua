@@ -913,6 +913,7 @@ L["Compare Not Possible"] = "Vous ne pouvez pas vous comparer à ce joueur, ou i
 L["Compare Points"] = "{points} points de haut fait"
 L["Compare Start Desc"] = "Affiche les hauts faits de votre cible à côté des vôtres."
 L["Compare Waiting"] = "En attente d'une réponse..."
+L["Compare in the Modern Window"] = "Comparer dans la fenêtre moderne"
 L["Noblegarden"] = "Jardin des nobles"
 L["No category selected"] = "Aucune catégorie sélectionnée"
 L["No characters found"] = "Aucun personnage trouvé•e"
