@@ -165,8 +165,12 @@ local function GetNoCategoryText(tab)
     return text:KAF_InjectAddonName()
 end
 
--- Lists the selected category anew, where it was scrolled to while it is the same one. A selected achievement that is not
--- listed any more is let go
+local function ScrollToAchievement(self, achievement)
+    self.ScrollBox:ScrollToElementData(GetElement(self, achievement), ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+end
+
+-- Lists the selected category anew: where it was scrolled to while it is the same one, else at the achievement selected
+-- in it, as on coming back to a tab. A selected achievement that is not listed any more is let go
 local function Redraw(self)
     local tab = self.Window.Tab
     local category = tab.SelectedCategory
@@ -191,6 +195,9 @@ local function Redraw(self)
         tab.SelectedAchievement = nil
     end
     self.ScrollBox:SetDataProvider(provider, retainScrollPosition)
+    if isSelectedListed and not retainScrollPosition then
+        ScrollToAchievement(self, tab.SelectedAchievement)
+    end
     ShowText(self, not category and GetNoCategoryText(tab) or isEmpty and addon.L["This category has no achievements"] or nil)
     addon.Changes.SetSeen(self)
 end
@@ -238,7 +245,7 @@ end
 function list:ShowAchievement(achievement)
     Redraw(self)
     SetSelected(self, achievement)
-    self.ScrollBox:ScrollToElementData(GetElement(self, achievement), ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+    ScrollToAchievement(self, achievement)
 end
 
 local function OnEvent(self, event, ...)

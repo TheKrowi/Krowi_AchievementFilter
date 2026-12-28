@@ -16,6 +16,8 @@ local positionKey = "ModernWindow"
 modern.Scenarios = {
     -- after the login, before anything opened it
     {Name = "not-made-at-login", Headless = true, Recorded = "no frame", Target = "no frame"},
+    -- the first opening of the session, before any other scenario draws a tab
+    {Name = "tab-counts-itself-only", Headless = true, Recorded = "the first with a button, the open tab only", Target = "the first with a button, the open tab only"},
     {Name = "icon-opens", Recorded = "opened", Target = "opened"},
     {Name = "icon-closes", Recorded = "closed", Target = "closed"},
     {Name = "x-closes", Recorded = "closed", Target = "closed"},
@@ -33,6 +35,21 @@ modern.Scenarios = {
     {Name = "drag-saves", Headless = true, Recorded = "moved, saved", Target = "moved, saved"},
     -- Make windows movable off; headless, since the setting also rebuilds how today's window moves
     {Name = "not-movable", Headless = true, Recorded = "stays", Target = "stays"},
+    -- [[ The tabs ]]
+    {Name = "tab-click", Recorded = "every tab opens", Target = "every tab opens"},
+    -- a category and an achievement selected, another tab, and back
+    {Name = "tab-remembers", Recorded = "same category and achievement, in view", Target = "same category and achievement, in view"},
+    {Name = "tab-remembers-far-down", Recorded = "out of view, in view", Target = "out of view, in view"},
+    -- the place and the switch each tab has in the options
+    {Name = "tabs-order", Headless = true, Recorded = "the other way round", Target = "the other way round"},
+    {Name = "tab-hidden", Headless = true, Recorded = "no button, stays open, opens", Target = "no button, stays open, opens"},
+    {Name = "tabs-all-hidden", Headless = true, Recorded = "no buttons, where it last was", Target = "no buttons, where it last was"},
+    {Name = "tabs-all-hidden-first", Headless = true, Recorded = "Expansions", Target = "Expansions"},
+    -- the Watch List was loaded again, by one of its options
+    {Name = "tab-loaded-again", Headless = true, Recorded = "the open one at its first, the other where it was", Target = "the open one at its first, the other where it was"},
+    -- one another addon registers, under that addon's name in the options
+    {Name = "tab-plugin", Headless = true, Recorded = "its button, its own categories", Target = "its button, its own categories"},
+    {Name = "tabs-fit", GameOnly = true, Recorded = "fit, cut, fit again", Target = "fit, cut, fit again"},
     -- [[ The categories ]]
     {Name = "category-first", Recorded = "the first one, no Summary", Target = "the first one, no Summary"},
     {Name = "category-row", Recorded = "name and counts, highlighted, next not", Target = "name and counts, highlighted, next not"},
@@ -46,7 +63,7 @@ modern.Scenarios = {
     -- the data is not loaded yet at the first opening, then it is; and loaded again later
     {Name = "category-not-loaded", Headless = true, Recorded = "empty, then the first one", Target = "empty, then the first one"},
     {Name = "category-loaded-again", Headless = true, Recorded = "the first one, at the top", Target = "the first one, at the top"},
-    -- every category folded open in turn, with Merge Small Categories on and off: the list and the counts of today's window
+    -- on every tab, every category folded open in turn, with Merge Small Categories on and off: the list and the counts of today's window
     -- without its Summaries
     {Name = "categories-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
     {Name = "categories-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
@@ -72,7 +89,7 @@ modern.Scenarios = {
     {Name = "achievement-hidden-shown", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
     {Name = "achievement-into-view", Recorded = "in view, selected", Target = "in view, selected"}, -- the last of the list, selected by the shared code
     {Name = "achievement-texts", Headless = true, Recorded = "not loaded, failed, none selected, empty, no text", Target = "not loaded, failed, none selected, empty, no text"},
-    -- for every category of the tab: the achievements of today's window in the same order under the same merged categories,
+    -- for every category of every tab: the achievements of today's window in the same order under the same merged categories,
     -- with Merge Small Categories on and off, and with each way of sorting
     {Name = "achievements-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
     {Name = "achievements-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
@@ -83,14 +100,18 @@ modern.Scenarios = {
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     -- none selected here, one selected there before
     {Name = "switch-without-achievement", Both = true, Recorded = "none selected, none selected", Target = "none selected, none selected"},
-    -- today's window on another tab, and on a Summary: the modern one where it last was
-    {Name = "switch-from-other-tab", Both = true, Recorded = "where it last was", Target = "where it last was"},
+    -- one of the addon's other tabs, and back from it
+    {Name = "switch-from-other-tab", Both = true, Recorded = "same tab and category", Target = "same tab and category"},
+    {Name = "switch-to-other-tab", Both = true, Recorded = "same tab and category", Target = "same tab and category"},
+    -- today's window on a tab of Blizzard's, and on a Summary: the modern one where it last was
+    {Name = "switch-from-blizzards-tab", Both = true, Headless = true, Recorded = "where it last was", Target = "where it last was"},
     {Name = "switch-from-summary", Both = true, Recorded = "where it last was", Target = "where it last was"},
     {Name = "switch-hidden-achievement", Both = true, Headless = true, Recorded = "shown in the modern one", Target = "shown in the modern one"},
     -- an earlier step of a series, where the filters collapse series but this category lists them all
     {Name = "switch-series-step", Both = true, Headless = true, Recorded = "the same step", Target = "the same step"},
     -- the modern window with no category to show: today's on Expansions, where it last was there
-    {Name = "switch-from-nothing", Both = true, Headless = true, Recorded = "Expansions, where it last was", Target = "Expansions, where it last was"}
+    {Name = "switch-from-nothing", Both = true, Headless = true, Recorded = "same tab, where it last was", Target = "same tab, where it last was"},
+    {Name = "switch-from-todays-nothing", Both = true, Headless = true, Recorded = "same tab", Target = "same tab"}
 }
 
 local steps = {}
@@ -259,9 +280,9 @@ local function Row(category)
     return Window().CategoriesFrame.ScrollBox:FindFrame(category)
 end
 
--- Opens it with nothing folded open, the first category selected
+-- Opens it on Expansions with nothing folded open, the first category selected
 local function StartOver()
-    modernWindow.Open()
+    modernWindow.Open("Expansions")
     local tab = Window().Tab
     tab:Collapse({Level = 1})
     tab.SelectedCategory = nil
@@ -282,6 +303,218 @@ local function Foldable(listed)
         end
     end
     error("no category folds open with the filters in use", 0)
+end
+
+-- [[ The tabs ]] --
+
+local function Buttons()
+    local buttons = {}
+    for _, button in ipairs(Frame().TabStrip.Buttons) do
+        if button:IsShown() then
+            tinsert(buttons, button)
+        end
+    end
+    return buttons
+end
+
+local function ButtonOf(name)
+    for _, button in ipairs(Buttons()) do
+        if button.Name == name then
+            return button
+        end
+    end
+end
+
+local function ButtonNames()
+    local names = {}
+    for i, button in ipairs(Buttons()) do
+        names[i] = button.Name
+    end
+    return table.concat(names, " ")
+end
+
+-- Runs it with entries of the tabs' options changed (func gets a setter) and puts them back
+local function WithTabOptions(func)
+    local before = {}
+    local function Set(key, name, value)
+        local addonNameOfTab = addon.Tabs[name].AddonName
+        tinsert(before, 1, {key, addonNameOfTab, name, addon.Settings.GetEntry(key, addonNameOfTab, name)})
+        addon.Settings.SetEntry(key, addonNameOfTab, name, value)
+    end
+    local ok, got = pcall(func, Set)
+    for _, entry in ipairs(before) do
+        addon.Settings.SetEntry(unpack(entry, 1, 4))
+    end
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["tab-counts-itself-only"] = function()
+    if Frame() then
+        return "opened before"
+    end
+    local function IsCounted(name)
+        for _, category in ipairs(addon.Tabs[name].Categories or {}) do
+            if category.NumOfAch ~= nil and not category.IsSummary then
+                return true
+            end
+        end
+        return false
+    end
+    local before = {}
+    for _, name in ipairs(addon.TabsOrder) do
+        before[name] = IsCounted(name)
+    end
+    return WithTabOptions(function(Set)
+        Set("tabs.show", "Expansions", false) -- else a window that always opens on Expansions would pass
+        local first = modernWindow.GetShownTabs()[1]
+        modernWindow.Open()
+        local open = Window().Tab.Name
+        for _, name in ipairs(addon.TabsOrder) do
+            if name ~= open and IsCounted(name) and not before[name] then
+                return name .. " too"
+            end
+        end
+        return (open == first and open ~= "Expansions" and "the first with a button" or open) .. ", "
+            .. (not before[open] and IsCounted(open) and "the open tab only" or "not the open tab")
+    end)
+end
+
+steps["tab-click"] = function()
+    StartOver()
+    local count = #Buttons()
+    for i = count, 1, -1 do
+        local button = Buttons()[i]
+        local name = button.Name
+        button:Click()
+        if Window().Tab.Name ~= name then
+            return name .. " does not open"
+        end
+        for _, other in ipairs(Buttons()) do
+            if other:IsEnabled() == (other.Name == name) then
+                return other.Name .. " looks wrong on " .. name
+            end
+        end
+        local selected = Window().Tab.SelectedCategory
+        local first = Listed(Window().CategoriesFrame)[1]
+        if not selected or selected:GetTree()[1].TabName ~= name or first:GetTree()[1].TabName ~= name then
+            return name .. " lists another tab"
+        end
+    end
+    return count > 1 and "every tab opens" or count .. " tabs"
+end
+
+steps["tabs-order"] = function()
+    StartOver()
+    return WithTabOptions(function(Set)
+        local names, turned = {}, {}
+        for i, button in ipairs(Buttons()) do
+            names[i] = button.Name
+        end
+        for i, name in ipairs(names) do
+            turned[i] = names[#names + 1 - i]
+            Set("tabs.order", name, #names + 1 - i)
+        end
+        ButtonOf(Window().Tab.Name == names[1] and names[2] or names[1]):Click()
+        return #names > 1 and ButtonNames() == table.concat(turned, " ") and "the other way round" or ButtonNames()
+    end)
+end
+
+steps["tab-hidden"] = function()
+    StartOver()
+    local category = Window().Tab.SelectedCategory
+    return WithTabOptions(function(Set)
+        Set("tabs.show", "Expansions", false)
+        Frame():Hide()
+        modernWindow.Open()
+        local hasButton, staysOpen = ButtonOf("Expansions"), Window().Tab.Name == "Expansions"
+        Buttons()[1]:Click()
+        local left = Window().Tab.Name ~= "Expansions"
+        Window():SelectCategory(category)
+        return ("%s, %s, %s"):format(hasButton and "a button" or "no button", staysOpen and "stays open" or "closed",
+            left and Window().Tab.Name == "Expansions" and "opens" or "does not open")
+    end)
+end
+
+steps["tabs-all-hidden"] = function()
+    StartOver()
+    return WithTabOptions(function(Set)
+        for _, name in ipairs(addon.TabsOrder) do
+            Set("tabs.show", name, false)
+        end
+        Frame():Hide()
+        modernWindow.Open()
+        return ("%s, %s"):format(#Buttons() == 0 and "no buttons" or "buttons", Window().Tab.Name == "Expansions" and "where it last was" or "another tab")
+    end)
+end
+
+-- The first opening of a session with every button hidden: no tab was open before
+steps["tabs-all-hidden-first"] = function()
+    StartOver()
+    return WithTabOptions(function(Set)
+        for _, name in ipairs(addon.TabsOrder) do
+            Set("tabs.show", name, false)
+        end
+        Frame():Hide()
+        Window().Tab = nil
+        modernWindow.Open()
+        return Window().Tab.Name
+    end)
+end
+
+steps["tab-loaded-again"] = function()
+    local listed, tab = StartOver()
+    Row(listed[3]):Click()
+    ButtonOf("Events"):Click()
+    local events = Listed(Window().CategoriesFrame)
+    Row(events[2]):Click()
+    addon.Changes.Fire("Loaded")
+    local isFirst = IsFirst(Window().Tab.SelectedCategory) and Window().CategoriesFrame.ScrollBox:GetScrollIndex() == 1
+    ButtonOf("Expansions"):Click()
+    return ("%s, %s"):format(isFirst and "the open one at its first" or "the open one where it was", tab.SelectedCategory == listed[3] and "the other where it was" or "the other at its first")
+end
+
+steps["tab-plugin"] = function()
+    StartOver()
+    local button = assert(ButtonOf("TestPlugin"), "no button")
+    button:Click()
+    local names = {}
+    for _, category in ipairs(Listed(Window().CategoriesFrame)) do
+        names[category.Name] = true
+    end
+    return ("%s, %s"):format(button.Text:GetText() == "Test plugin" and "its button" or "another text", names.First and names.Second and not names.Below and "its own categories" or "others")
+end
+
+-- As many tabs as fit nowhere, made up for the strip only
+steps["tabs-fit"] = function()
+    StartOver()
+    local strip = Frame().TabStrip
+    local function Fits()
+        local buttons = Buttons()
+        return buttons[#buttons]:GetRight() <= strip:GetRight() + 0.5
+    end
+    local fit, made = Fits(), {}
+    for i = 1, 6 do
+        local name = "KrowiAF_Test" .. i
+        addon.Tabs[name] = {Name = name, Text = "A tab with a long name " .. i, AddonName = addonName}
+        tinsert(addon.TabsOrder, name)
+        addon.Settings.SetEntry("tabs.show", addonName, name, true)
+        tinsert(made, name)
+    end
+    local ok, problem = pcall(strip.Update, strip)
+    local cut = ok and Fits() and ButtonOf("KrowiAF_Test1").Text:IsTruncated()
+    for _, name in ipairs(made) do
+        addon.Tabs[name] = nil
+        tremove(addon.TabsOrder)
+        addon.Settings.SetEntry("tabs.show", addonName, name, nil)
+    end
+    strip:Update()
+    if not ok then
+        error(problem, 0)
+    end
+    return ("%s, %s, %s"):format(fit and "fit" or "too wide", cut and "cut" or "not cut", Fits() and not Buttons()[1].Text:IsTruncated() and "fit again" or "still cut")
 end
 
 steps["category-first"] = function()
@@ -400,6 +633,10 @@ local function CompareLists()
         if category ~= todays[i] then
             return category.Name .. " in place of " .. todays[i].Name
         end
+        local row = Row(category) -- the ones in view
+        if row and (row.Label:GetText() ~= category.Name or row.Count:GetText() ~= category.NumOfCompAch .. "/" .. category.NumOfAch) then
+            return category.Name .. " shows " .. tostring(row.Count:GetText())
+        end
     end
     return #own == 0 and "both empty" or nil
 end
@@ -413,9 +650,23 @@ local function ExpandInBoth(category)
     end
 end
 
+-- Runs it with both windows on each tab that has categories in turn; count() says how much it did so far. Returns the
+-- first tab where it did nothing
+local function OnEveryTab(env, count, func)
+    local idle
+    for _, name in ipairs(addon.TabsOrder) do
+        if addon.Tabs[name].Categories then
+            env.OpenToday(name)
+            modernWindow.Open(name)
+            local before = count()
+            func(addon.Tabs[name].Categories)
+            idle = idle or count() == before and "nothing on " .. name or nil
+        end
+    end
+    return idle
+end
+
 steps["categories-same"] = function(env)
-    env.OpenToday()
-    modernWindow.Open()
     local filters = addon.Settings.GetObject("filters")
     local merge = filters.MergeSmallCategories
     local lists, problem = 0, nil
@@ -432,7 +683,7 @@ steps["categories-same"] = function(env)
         for _, merged in ipairs{true, false} do
             filters.MergeSmallCategories = merged
             addon.Counts.AllChanged()
-            Walk(addon.Tabs.Expansions.Categories)
+            problem = OnEveryTab(env, function() return lists end, Walk) or problem
         end
     end)
     filters.MergeSmallCategories = merge
@@ -786,11 +1037,16 @@ local function SelectInBoth(category)
 end
 
 steps["achievements-same"] = function(env)
-    env.OpenToday()
-    modernWindow.Open()
     local filters = addon.Settings.GetObject("filters")
-    local merge, sort = filters.MergeSmallCategories, addon.Tabs.Expansions.Filters.SortBy
-    local criteria, reverse = sort.Criteria, sort.ReverseSort
+    local merge, before = filters.MergeSmallCategories, {}
+    for name, tab in next, addon.Tabs do
+        before[name] = {tab.Filters.SortBy.Criteria, tab.Filters.SortBy.ReverseSort}
+    end
+    local function Sort(by, reverse)
+        for _, tab in next, addon.Tabs do
+            tab.Filters.SortBy.Criteria, tab.Filters.SortBy.ReverseSort = by, reverse
+        end
+    end
     local lists, merged, problem = 0, 0, nil
     local function Walk(categories)
         for _, category in ipairs(categories) do
@@ -808,20 +1064,23 @@ steps["achievements-same"] = function(env)
         addon.Counts.AllChanged()
         addon.Changes.Fire("Order")
         env.World.RunTimers()
-        Walk(addon.Tabs.Expansions.Categories)
+        problem = OnEveryTab(env, function() return lists end, Walk) or problem
     end
     local ok, err = pcall(function()
         for _, isMerged in ipairs{true, false} do
             filters.MergeSmallCategories = isMerged
             for _, by in ipairs{"Default", "Name", "Completion", "ID", "Points"} do
-                sort.Criteria, sort.ReverseSort = by, false
+                Sort(by, false)
                 WalkAll()
             end
-            sort.ReverseSort = true
+            Sort("Points", true)
             WalkAll()
         end
     end)
-    filters.MergeSmallCategories, sort.Criteria, sort.ReverseSort = merge, criteria, reverse
+    filters.MergeSmallCategories = merge
+    for name, sort in next, before do
+        addon.Tabs[name].Filters.SortBy.Criteria, addon.Tabs[name].Filters.SortBy.ReverseSort = sort[1], sort[2]
+    end
     addon.Counts.AllChanged()
     addon.Changes.Fire("Order")
     env.World.RunTimers()
@@ -884,6 +1143,35 @@ steps["achievements-earn"] = function(env)
     return problem
 end
 
+-- The last one of a list longer than the window, with the list of another tab drawn in between
+steps["tab-remembers-far-down"] = function()
+    local listed = StartOver()
+    Row(Foldable(listed)):Click()
+    listed = Listed(Window().CategoriesFrame)
+    local last = listed[#listed]
+    local wasInView = Row(last)
+    Window():SelectCategory(last)
+    ButtonOf("Events"):Click()
+    ButtonOf("Expansions"):Click()
+    return ("%s, %s"):format(wasInView and "in view" or "out of view", Window().Tab.SelectedCategory == last and Row(last) and "in view" or "out of view")
+end
+
+steps["tab-remembers"] = function()
+    local achievements = OpenAchievements()
+    local category, last = Window().Tab.SelectedCategory, achievements[#achievements]
+    Window():SelectAchievementWithCategory(last, category)
+    local other
+    for _, button in ipairs(Buttons()) do
+        other = other or button.Name ~= "Expansions" and button
+    end
+    assert(other, "no other tab"):Click()
+    local left = Window().Tab.Name ~= "Expansions" and not AchievementRow(last)
+    ButtonOf("Expansions"):Click()
+    local tab, row = Window().Tab, AchievementRow(last)
+    return ("%s, %s"):format(left and tab.SelectedCategory == category and tab.SelectedAchievement == last and "same category and achievement" or "something else",
+        row and row.Selected:IsShown() and Row(category) and "in view" or "out of view")
+end
+
 -- [[ Switching ]] --
 
 -- One category in today's window and another in the modern one, with an achievement of its own selected in each; returns
@@ -939,12 +1227,39 @@ steps["switch-without-achievement"] = function(env)
     return ("%s, %s"):format(toModern and "none selected" or "one selected", Shows(today, category, nil) and "none selected" or "one selected")
 end
 
+-- A category of Events that is no Summary, selected in the window
+local function SelectOnEvents(window)
+    for _, category in ipairs(addon.Tabs.Events.Categories) do
+        if not category.IsSummary and #(category.Children or {}) > 0 then
+            return window:SelectCategory(category)
+        end
+    end
+end
+
 steps["switch-from-other-tab"] = function(env)
-    local _, _, category, achievement = OpenBothApart(env)
-    KrowiAF_ToggleAchievementFrame(addonName, "Events", nil, true)
+    OpenBothApart(env)
+    local category = SelectOnEvents(addon.Windows.Today)
     Frame():Hide()
     env.GetHeaderButton():Click()
-    local got = Frame():IsShown() and Shows(Window(), category, achievement)
+    local got = Frame():IsShown() and Window().Tab.Name == "Events" and Shows(Window(), category, nil)
+    env.OpenToday()
+    return got and "same tab and category" or "somewhere else"
+end
+
+steps["switch-to-other-tab"] = function(env)
+    OpenBothApart(env)
+    local category = SelectOnEvents(Window())
+    Frame().SwitchButton:Click()
+    local got = addon.Windows.Today.Tab.Name == "Events" and Shows(addon.Windows.Today, category, nil)
+    env.OpenToday()
+    return got and "same tab and category" or "somewhere else"
+end
+
+steps["switch-from-blizzards-tab"] = function(env)
+    local _, _, category, achievement = OpenBothApart(env)
+    env.OpenBlizzardsTab()
+    env.GetHeaderButton():Click()
+    local got = Shows(Window(), category, achievement)
     env.OpenToday()
     return got and "where it last was" or "somewhere else"
 end
@@ -989,12 +1304,24 @@ steps["switch-series-step"] = function(env)
 end
 
 steps["switch-from-nothing"] = function(env)
-    local category, achievement = OpenBothApart(env)
-    KrowiAF_ToggleAchievementFrame(addonName, "Events", nil, true)
+    env.OpenToday("Events") -- a tab that is not the first, so a window that always went there would show
+    local today = addon.Windows.Today
+    today:SelectCategory(Listed(today.CategoriesFrame)[2])
+    local category = today.Tab.SelectedCategory
+    KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true)
+    modernWindow.Open("Events")
     Window().Tab.SelectedCategory = nil
     Frame().SwitchButton:Click()
-    local tab = addon.Windows.Today.Tab
-    return ("%s, %s"):format(tab and tab.Name or "no tab", Shows(addon.Windows.Today, category, achievement) and "where it last was" or "somewhere else")
+    return ("%s, %s"):format(today.Tab.Name == "Events" and "same tab" or "another tab", category ~= nil and today.Tab.SelectedCategory == category and "where it last was" or "somewhere else")
+end
+
+-- The data not loaded yet, or the filters hiding all of a tab without a Summary
+steps["switch-from-todays-nothing"] = function(env)
+    modernWindow.Open("Expansions")
+    env.OpenToday("Events")
+    addon.Windows.Today.Tab.SelectedCategory = nil
+    env.GetHeaderButton():Click()
+    return Window().Tab.Name == "Events" and "same tab" or "another tab"
 end
 
 local function RunScenario(env, scenario)
@@ -1024,8 +1351,8 @@ local function RunScenario(env, scenario)
     }
 end
 
--- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(), GetHeaderButton(),
--- Observations; headlessly also Headless, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
+-- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
+-- GetHeaderButton(), Observations; headlessly also Headless, OpenBlizzardsTab(), MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
     local results = {}
@@ -1059,7 +1386,7 @@ addon.Tests.Suites.modern = function(done)
         Observations = observations,
         PressEscape = addon.Tests.Escape.PressEscape,
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
-        OpenToday = function() KrowiAF_ToggleAchievementFrame(addonName, "Expansions", nil, true) end,
+        OpenToday = function(tabName) KrowiAF_ToggleAchievementFrame(addonName, tabName or "Expansions", nil, true) end,
         GetHeaderButton = function() return modernWindow.HeaderButton end -- today's window made it when it loaded
     }
     local results = modern.Run(env)

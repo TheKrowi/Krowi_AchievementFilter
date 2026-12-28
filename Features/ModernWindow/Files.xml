@@ -4,6 +4,7 @@
     <Script file="Window.lua" />
     <Script file="Categories.lua" />
     <Script file="Achievements.lua" />
+    <Script file="Tabs.lua" />
     <Script file="Switching.lua" />
     <Script file="Frame.lua" />
     <Script file="Options.lua" />

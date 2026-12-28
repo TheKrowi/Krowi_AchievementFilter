@@ -1,10 +1,8 @@
 local _, addon = ...
 local modernWindow = addon.ModernWindow
 
--- What the window has open (Gui/Windows.lua), and how the shared code reaches its two lists. One tab so far. It lists no
--- Summary and nothing below one.
-
-local tabName = "Expansions"
+-- What the window has open (Gui/Windows.lua), and how the shared code reaches its two lists. It lists no Summary
+-- and nothing below one.
 
 -- What belongs to the selected category
 local function ShowSubFrames(window)
@@ -19,6 +17,11 @@ local function GetFirstCategory(_, categories)
     end
 end
 
+-- The shared code asks for a tab with its window first
+local function GoToTab(_, tabName)
+    modernWindow.Open(tabName)
+end
+
 -- A scroll box over the whole of a list, with a bar that is there only when there is something to scroll
 function modernWindow.AddScrollList(list, view)
     list.ScrollBar = CreateFrame("EventFrame", nil, list, "MinimalScrollBar")
@@ -31,13 +34,12 @@ function modernWindow.AddScrollList(list, view)
         {CreateAnchor("TOPLEFT", list, "TOPLEFT", 0, 0), CreateAnchor("BOTTOMRIGHT", list, "BOTTOMRIGHT", 0, 0)})
 end
 
--- Made with the frame, so the tab's filters are the character's before its first count
+-- Made with the frame, so the tabs' filters are the character's before its first count
 function modernWindow.NewWindow()
-    local window = addon.Windows.New(ShowSubFrames, modernWindow.Open)
+    local window = addon.Windows.New(ShowSubFrames, GoToTab)
     window.HidesSummary = true
     window.GetFirstCategory = GetFirstCategory
     addon.Filters:ResetForWindow()
-    window:OpenTab(tabName)
     modernWindow.Window = window
     return window
 end

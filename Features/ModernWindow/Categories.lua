@@ -81,12 +81,19 @@ function list:OnOpen()
     addon.Changes.SetSeen(self)
 end
 
+-- Where it was scrolled to while it lists the same tab, else at the selected category
 function list:OnChanged()
+    local window = self.Window
     local isNewData = addon.Changes.HasMissed(self, "Loaded")
-    if isNewData then -- the data loaded, or was loaded again: the window starts over at its first category
-        self.Window.Tab.SelectedCategory, self.Window.Tab.SelectedAchievement = nil, nil
+    if isNewData then -- the data loaded, or the Watch List was loaded again: the open tab starts over, as in today's window
+        window.Tab.SelectedCategory, window.Tab.SelectedAchievement = nil, nil
     end
-    self:Update(nil, not isNewData)
+    local isSameTab = window.Tab == self.ShownTab and not isNewData
+    self.ShownTab = window.Tab
+    self:Update(nil, isSameTab)
+    if not isSameTab and window.Tab.SelectedCategory then
+        self.ScrollBox:ScrollToElementData(window.Tab.SelectedCategory, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+    end
 end
 
 function modernWindow.MakeCategories(frame, window)

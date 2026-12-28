@@ -227,9 +227,9 @@ function KrowiAF.AddTabData(tab)
         return
     end
 
-    local _, _, tabName, tabDisplayName, _, _ = unpack(tab)
+    local addonName, _, tabName, tabDisplayName = unpack(tab)
 
-    addon.Tabs[tabName] = {Name = tabName, Text = tabDisplayName}
+    addon.Tabs[tabName] = {Name = tabName, Text = tabDisplayName, AddonName = addonName}
     tinsert(addon.TabsOrder, tabName)
 
     tab.IsLoaded = true

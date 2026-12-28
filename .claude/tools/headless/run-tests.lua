@@ -2490,12 +2490,18 @@ suites.modern = function(c)
     local observations = {}
     local function RunWorld(both)
         local world = windowModel.Boot(root, c.client, {
-            Env = { BeforeLoad = function(_, bootAddon)
+            Env = { BeforeLoad = function(bootEnv, bootAddon)
                 local load = bootAddon.Settings.Load
                 bootAddon.Settings.Load = function(...)
                     load(...)
                     bootAddon.Settings.Set("modernWindow.enabled", true)
                 end
+                -- a tab of another addon, as one that injects into this one registers it
+                local KrowiAF, isLoaded = bootEnv.KrowiAF, bootEnv.C_AddOns.IsAddOnLoaded
+                rawset(bootEnv.C_AddOns, "IsAddOnLoaded", function(name) return name == "Krowi_TestPlugin" or isLoaded(name) end)
+                KrowiAF.TabData.TestPlugin = { { "Krowi_TestPlugin", "Test plugin", "TestPlugin", "Test plugin", nil, true } }
+                KrowiAF.CategoryData.TestPlugin = { 990001, "Test plugin", { TabName = "TestPlugin" },
+                    { 990002, "First", { 6, 7, 8, 9, 10 } }, { 990003, "Second", { 11, 12, 13, 14, 15, 16 }, { 990004, "Below", { 17, 18, 19 } } } }
             end },
             Problem = function(text) results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "modern/load: FAIL " .. text } end
         })
@@ -2532,7 +2538,8 @@ suites.modern = function(c)
             end,
             MadeAtLogin = madeAtLogin,
             Observations = observations,
-            OpenToday = function() today.Tab("Expansions") end,
+            OpenToday = function(tabName) today.Tab(tabName or "Expansions") end,
+            OpenBlizzardsTab = function() world.Selection.SetOpen(nil) end,
             PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
             HasLoadedBlizzards = function() return #loads > 0 end,
             WithScreen = function(width, func)
