@@ -14,6 +14,16 @@ Each step is one branch on the step before it and one pull request. A step's pul
 3. **Step 2.** The helper of the tests as a commit of its own, with every suite line unchanged. Then the table per window, then its readers, then the lint rule for the selection fields.
 4. Steps 3 and 4 after these.
 
+## Built
+**Step 0** ([PR 591](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/591), merged): the `windows` suite, ten scenarios, all open. One recorded value differs from what was expected: with the other window clicked last, both show wrong rows, since opening the first's category folds the other's away. That one needs step 3 as well.
+
+**Step 1** (its pull request waits for the game test):
+- Two scenarios more, both red before the fix: `list-border`, the known fault, and `list-redraw`, a second fault of the same kind. Once the calendar's list was made, a row of the Summary's list that comes into view was no longer drawn anew.
+- What the list, the Summary, the small list and the objectives keep is on their frame. The search results frame needed no state at all: its one caller always gives the query and the results.
+- Proof: five scenarios closed; every line of the other suites and `results-file.lua` on both clients equal to `main`'s.
+- To run in game, both clients: `merged`, `window`, `progress`, `earned`, and a look at the Summary's border: open the calendar, empty the latest list, fill it again.
+- decided: `features` as well, because no suite in game draws the small list on purpose and that one opens the calendar.
+
 ## Risks
 - **A scenario that is open because of the model.** The model puts one window on global names. The second window gets stand-ins of its own and never replaces a global, so what leaks is what the addon shares.
 - **109.1.** `Tests/` ships in the zip and the release gate counts only runs newer than a suite's file. Nothing of steps 1 and 2 merges while 109.1 waits.
@@ -30,3 +40,5 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Step 0, /code-review: `row-under-mouse` had no rows in its list and could never reach its target | PR 591; a control run with the other window doing nothing now reads "kept" | none: the control run is in the plan's proof for each new comparing scenario |
+| Step 1, /code-review and `krowi:taint-reviewer`: nothing found | | none: nothing to learn |

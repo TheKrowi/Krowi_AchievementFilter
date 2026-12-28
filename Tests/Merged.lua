@@ -161,7 +161,7 @@ end
 
 -- [[ The list ]] --
 
--- The elements the real list gets for the category, and the text it shows instead of rows. selectedTab: the tab the
+-- The elements the real list gets for the category, the text it shows instead of rows and the names of the merged categories by achievement. selectedTab: the tab the
 -- list takes the category from, by default a bare one. style: the header style, by default one with headers, whatever
 -- the player chose
 local function ListElements(category, selectedTab, style)
@@ -189,7 +189,7 @@ local function ListElements(category, selectedTab, style)
         end}
     }, function()
         KrowiAF_AchievementsFrameMixin.Update(frame)
-        return {Elements = elements, Text = shownText}
+        return {Elements = elements, Text = shownText, MergedNames = frame.MergedNames}
     end)
 end
 
@@ -272,10 +272,8 @@ steps["style-tooltip"] = function()
     return WithFakes(nil, function()
         local header, settings, get = addon.Gui.AchievementsFrameHeader, addon.Settings, addon.Settings.Get
         local parent, style = Tree("ab"), nil
-        ListElements(parent)
-        local merged, own, elsewhere = {}, {}, {}
-        header.SetRowName(merged, fakes.c)
-        header.SetRowName(own, fakes.a)
+        local names = ListElements(parent).MergedNames
+        local merged, own, elsewhere = {MergedCategory = names[fakes.c]}, {MergedCategory = names[fakes.a]}, {}
         return WithValues({{Object = settings, Field = "Get", Value = function(key, ...)
             if key == "categories.mergedHeaderStyle" then
                 return style

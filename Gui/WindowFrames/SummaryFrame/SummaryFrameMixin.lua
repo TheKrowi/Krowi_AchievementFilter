@@ -88,6 +88,7 @@ local function LoadTotalStatusBar(self)
 end
 
 function KrowiAF_SummaryFrameMixin:OnLoad()
+    self.StatusBars = {}
     LoadTotalStatusBar(self)
     self.AchievementsFrame.ScrollBox.wheelPanScalar = addon.Settings.Get("summary.mouseWheelPanScalar")
 	self.AchievementsFrame.ScrollBar.wheelPanScalar = addon.Settings.Get("summary.mouseWheelPanScalar")
@@ -210,14 +211,13 @@ local function AddButton(statusBar)
     end)
 end
 
-local statusBars = {}
 function KrowiAF_SummaryFrameMixin:GetStatusBar(index) -- Public for skinning
-    if statusBars[index] then
-        return statusBars[index]
+    if self.StatusBars[index] then
+        return self.StatusBars[index]
     end
     local statusBar = GetNewStatusBar(self)
     AddButton(statusBar)
-    statusBars[index] = statusBar
+    self.StatusBars[index] = statusBar
     return statusBar
 end
 
@@ -238,19 +238,14 @@ function KrowiAF_SummaryFrameMixin:GetAndAlignStatusBar(index) -- Public for ski
     return statusBar
 end
 
-local categoryIndex
-local function StartFromFirstCategory()
-    categoryIndex = 0
-end
-
-local function ResetStatusBars()
-    for _, statusBar in next, statusBars do
+local function ResetStatusBars(self)
+    for _, statusBar in next, self.StatusBars do
 		statusBar:Hide()
 	end
 end
 
-local categories
-local function GetNextCategory()
+-- The first category after the given place that gets a bar, and its place
+local function GetNextCategory(categories, categoryIndex)
     local category
     repeat
         categoryIndex = categoryIndex + 1
@@ -259,7 +254,7 @@ local function GetNextCategory()
             addon.Counts.Refresh(category)
         end
     until not category or (category and not category.IsSummary and not category.HasFlexibleData and category.NumOfAch and category.NumOfAch > 0)
-    return category
+    return category, categoryIndex
 end
 
 local function AddStatusBar(self, index, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
@@ -304,25 +299,23 @@ local function AlignCategoriesHeader(self, lastShown, offset)
     header:SetPoint("TOP", self, "BOTTOM", 0, offset)
 end
 
-local lastShown
 local function UpdateCategories(self)
     local selectedTab = addon.Gui.SelectedTab
     if not selectedTab then
         return
     end
 
-    categories = selectedTab:GetCategories()
+    local categories = selectedTab:GetCategories()
     if not categories then
         return
     end
 
-    StartFromFirstCategory()
-    ResetStatusBars()
-    local numStatusBars = 0
-    lastShown = self.TotalStatusBar
+    ResetStatusBars(self)
+    local numStatusBars, categoryIndex, category = 0, 0, nil
+    local lastShown = self.TotalStatusBar
     local totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = 0, 0, 0, 0
     repeat
-        local category = GetNextCategory()
+        category, categoryIndex = GetNextCategory(categories, categoryIndex)
         if category then
             numStatusBars = numStatusBars + 1
             lastShown, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = AddStatusBar(self, numStatusBars, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
@@ -330,6 +323,7 @@ local function UpdateCategories(self)
 	until not category
     UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
     AlignCategoriesHeader(self, lastShown)
+    self.LastShown = lastShown
 end
 
 local buildAtLeastOnce
@@ -354,7 +348,7 @@ function KrowiAF_SummaryFrameMixin:Update(isEarned)
     UpdateCategories(self)
     local emptyAchievementsSpace = UpdateAchievements(self, isEarned)
 
-    if lastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
-        AlignCategoriesHeader(self, lastShown, emptyAchievementsSpace)
+    if self.LastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
+        AlignCategoriesHeader(self, self.LastShown, emptyAchievementsSpace)
     end
 end

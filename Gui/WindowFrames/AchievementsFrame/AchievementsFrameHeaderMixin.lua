@@ -54,25 +54,10 @@ function achievementsFrameHeader.IsShownAfter(numElements)
     return look.Height ~= nil and not (look.NoText and numElements == 0)
 end
 
--- The merged category each achievement of the shown list came from
-local namesByAchievement = {}
-function achievementsFrameHeader.ClearNames()
-    wipe(namesByAchievement)
-end
-
-function achievementsFrameHeader.SetName(achievement, name)
-    namesByAchievement[achievement] = name
-end
-
--- The name for the tooltip of a row of the list, or nil: only the list's own rows carry it (SetRowName), so the same
+-- The name for the tooltip of a row of the list, or nil: only the list's own rows carry it (AchievementsFrameMixin.lua), so the same
 -- achievement elsewhere, such as in the summary, has none
 function achievementsFrameHeader.GetTooltipName(row)
     return row.MergedCategory and GetLook().InTooltip and row.MergedCategory or nil
-end
-
--- Before the row draws its achievement, which can show its tooltip
-function achievementsFrameHeader.SetRowName(row, achievement)
-    row.MergedCategory = namesByAchievement[achievement]
 end
 
 -- Where the title's line ends for a name on it: at the first of the row's parts on that line, or at the row's edge

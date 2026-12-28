@@ -255,7 +255,7 @@ function model.OpenWindow(world)
     local summaryFrame = NewFrame("KrowiAF_SummaryFrame", env.KrowiAF_SummaryFrameMixin)
     summaryFrame.Categories = Anything()
     summaryFrame.TotalStatusBar = Anything()
-    summaryFrame.bars = {}
+    summaryFrame.bars, summaryFrame.StatusBars = {}, {}
     function summaryFrame:GetAndAlignStatusBar(index)
         local bar = Anything()
         rawset(bar, "Button", {})
@@ -322,17 +322,8 @@ end
 
 -- [[ Another window ]] --
 
--- One more window next to the first, open, for the windows suite of run-tests.lua (docs/work/2026-12-27-window-same-rules):
--- the same mixins with their own OnLoad, on stand-ins of its own, and no global name, so nothing of the first is replaced
--- and what one does to the other goes through the addon. Its rows are drawn by the list's own initializer (DrawRow).
-function model.AnotherWindow(world)
-    local env, addon = world.env, world.addon
-    local window = { Shown = true, Selected = {} }
-    local categories, achievements, summary = MakeFrame(window, env.KrowiAF_CategoriesFrameMixin), MakeFrame(window, env.KrowiAF_AchievementsFrameMixin),
-        MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
-    window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
-
-    -- what Blizzard's templates and the game answer while the frames are made
+-- What Blizzard's templates and the game answer while a window's frames are made, there only for load()
+local function WithTemplates(env, window, load)
     local game = {
         CreateFrame = function() return Anything() end,
         CreateAnchor = Nothing,
@@ -343,6 +334,7 @@ function model.AnotherWindow(world)
         CreateScrollBoxListLinearView = function()
             local view = Anything()
             rawset(view, "SetElementFactory", function(self, factory) rawset(self, "factory", factory) end)
+            rawset(view, "SetElementInitializer", function(self, _, initialize) rawset(self, "initialize", initialize) end)
             rawset(view, "GetFrames", function() return {} end)
             return view
         end,
@@ -370,6 +362,20 @@ function model.AnotherWindow(world)
     }
     local before = {}
     for name, value in next, game do before[name] = rawget(env, name) rawset(env, name, value) end
+    local ok, problem = pcall(load)
+    for name in next, game do rawset(env, name, before[name]) end
+    assert(ok, problem)
+end
+-- One more window next to the first, open, for the windows suite of run-tests.lua (docs/work/2026-12-27-window-same-rules):
+-- the same mixins with their own OnLoad, on stand-ins of its own, and no global name, so nothing of the first is replaced
+-- and what one does to the other goes through the addon. Its rows are drawn by the list's own initializer (DrawRow).
+function model.AnotherWindow(world)
+    local env, addon = world.env, world.addon
+    local window = { Shown = true, Selected = {} }
+    local categories, achievements, summary = MakeFrame(window, env.KrowiAF_CategoriesFrameMixin), MakeFrame(window, env.KrowiAF_AchievementsFrameMixin),
+        MakeFrame(window, env.KrowiAF_SummaryFrameMixin)
+    window.CategoriesFrame, window.AchievementsFrame, window.SummaryFrame = categories, achievements, summary
+
     categories.ScrollBox, categories.ScrollBar = NewScrollBox(), {}
     achievements.ScrollBox, achievements.ScrollBar = NewScrollBox(), {}
     achievements.Text = { SetText = Nothing, Show = Nothing, Hide = Nothing }
@@ -383,15 +389,13 @@ function model.AnotherWindow(world)
         rawset(bar, "Fill", {})
         return bar
     end
-    local ok, problem = pcall(function()
+    WithTemplates(env, window, function()
         categories:OnLoad()
         achievements:OnLoad()
         summary:OnLoad()
         window.Bar = summary:GetStatusBar(1)
     end)
     lib.GetNew = getNew
-    for name in next, game do rawset(env, name, before[name]) end
-    assert(ok, problem)
     achievements.DummyFrame = { CollapsedHeight = 0 }
     achievements.ScrollBox.FindFrame = Nothing -- the selected row is out of view
 
@@ -421,6 +425,23 @@ function model.AnotherWindow(world)
         return row
     end
     return window
+end
+
+-- A small list as the Summary and the calendar have one: the real light list on a border and a text that know whether
+-- they are shown. DrawRow says what the list asks of a row it draws
+function model.SmallList(world)
+    local list = MakeFrame({ Shown = true }, world.env.KrowiAF_AchievementsFrameLightMixin)
+    list.Border, list.EmptyText = MakeFrame({ Shown = true }), MakeFrame({ Shown = true })
+    list.ScrollBox, list.ScrollBar = NewScrollBox(), {}
+    list.GetHeight = function() return 100 end
+    WithTemplates(world.env, {}, function() list:OnLoad() end)
+    list.DummyFrame = { CollapsedHeight = 50 }
+    function list.DrawRow(achievement)
+        local refreshed
+        list.ScrollView.initialize({ Update = function(_, _, refresh) refreshed = refresh or false end }, achievement)
+        return refreshed
+    end
+    return list
 end
 
 model.Nothing, model.Anything = Nothing, Anything

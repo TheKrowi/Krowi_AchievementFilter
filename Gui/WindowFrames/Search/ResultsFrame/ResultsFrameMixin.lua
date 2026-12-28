@@ -55,17 +55,14 @@ local function UpdateDataProvider(self, results)
 	self.ScrollBox:SetDataProvider(newDataProvider)
 end
 
-local savedQuery, savedResults
 function KrowiAF_SearchResultsFrameMixin:Update(query, results)
 	self:SetPoint("TOP", 0, -112) -- Need to reset the frame before we can adjust again
 
-	savedQuery = query or savedQuery
-	savedResults = results or savedResults
-	UpdateDataProvider(self, savedResults)
+	UpdateDataProvider(self, results)
 
 	local numScrollBoxButtons = self.ScrollBox:GetHeight() / 49
 	local numFullScrollBoxButtons = floor(numScrollBoxButtons + 0.5)
 	local offset = (numScrollBoxButtons - min(numFullScrollBoxButtons, #results)) * 49
 	self:SetPoint("TOP", 0, -112 - offset)
-	self.TitleText:SetText(string.format(ENCOUNTER_JOURNAL_SEARCH_RESULTS, savedQuery, #savedResults))
+	self.TitleText:SetText(string.format(ENCOUNTER_JOURNAL_SEARCH_RESULTS, query, #results))
 end
