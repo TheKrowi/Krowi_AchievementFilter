@@ -51,7 +51,30 @@ modern.Scenarios = {
     {Name = "categories-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
     {Name = "categories-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
     -- closed during the change, it shows it at its next opening
-    {Name = "categories-changed-closed", Both = true, Headless = true, Recorded = "the same after opening", Target = "the same after opening"}
+    {Name = "categories-changed-closed", Both = true, Headless = true, Recorded = "the same after opening", Target = "the same after opening"},
+    -- [[ The achievements ]]
+    {Name = "achievement-row", Recorded = "every row right", Target = "every row right"},
+    {Name = "achievement-click", Recorded = "selected, moved, let go", Target = "selected, moved, let go"},
+    {Name = "achievement-other-category", Recorded = "let go, at the top", Target = "let go, at the top"},
+    {Name = "achievement-right-click", Recorded = "its menu, not selected", Target = "its menu, not selected"},
+    {Name = "achievement-modifier", Recorded = "handled, not selected", Target = "handled, not selected"},
+    {Name = "achievement-tooltip", Recorded = "its own", Target = "its own"},
+    -- the game says it is tracked, then no longer, and once while the window is closed
+    {Name = "achievement-tracked", Headless = true, Recorded = "mark, none, mark at the opening", Target = "mark, none, mark at the opening"},
+    -- a change redraws it where it was scrolled to, with the same one selected
+    {Name = "achievement-scroll-kept", Headless = true, Recorded = "same place, same one selected", Target = "same place, same one selected"},
+    -- gone from the list while it is selected
+    {Name = "achievement-rejected", Headless = true, Recorded = "let go", Target = "let go"},
+    -- selected by the shared code though the filters hide it, as a chat link does in today's window
+    {Name = "achievement-hidden-shown", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
+    {Name = "achievement-into-view", Recorded = "in view, selected", Target = "in view, selected"}, -- the last of the list, selected by the shared code
+    {Name = "achievement-texts", Headless = true, Recorded = "not loaded, failed, none selected, empty, no text", Target = "not loaded, failed, none selected, empty, no text"},
+    -- for every category of the tab: the achievements of today's window in the same order under the same merged categories,
+    -- with Merge Small Categories on and off, and with each way of sorting
+    {Name = "achievements-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
+    {Name = "achievements-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
+    -- an earn with both open: both show it, and it counts no more than with today's alone
+    {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"}
 }
 
 local steps = {}
@@ -439,6 +462,392 @@ steps["categories-changed-closed"] = function(env)
     addon.Changes.Fire("Filters")
     env.World.RunTimers()
     return problem or CompareLists() or "the same after opening"
+end
+
+-- [[ The achievements ]] --
+
+local function AchievementList()
+    return Window().AchievementsFrame
+end
+
+-- The achievements listed, and the name of the merged category each stands under
+local function ListedAchievements()
+    local achievements, mergedNames, name = {}, {}, nil
+    for _, element in ipairs(Listed(AchievementList())) do
+        if element.Achievement then
+            tinsert(achievements, element.Achievement)
+            mergedNames[element.Achievement] = name
+        else
+            name = element.Name
+        end
+    end
+    return achievements, mergedNames
+end
+
+local function AchievementRow(achievement)
+    local found
+    AchievementList().ScrollBox:ForEachFrame(function(frame)
+        if frame.Achievement == achievement and frame:IsShown() then
+            found = frame
+        end
+    end)
+    return found
+end
+
+-- Opens it on a category with enough achievements to scroll, none selected
+local function OpenAchievements()
+    StartOver()
+    local function Find(categories)
+        for _, category in ipairs(categories) do
+            if not category.IsSummary and not category.HasFlexibleData and not category.Merged then
+                if (category.NumOfAch or 0) > 0 and #(category.Achievements or {}) > 15 then
+                    Window():SelectCategory(category)
+                    local achievements = ListedAchievements()
+                    if #achievements > 15 then
+                        return achievements
+                    end
+                end
+                local found = Find(category.Children or {})
+                if found then
+                    return found
+                end
+            end
+        end
+    end
+    return assert(Find(addon.Tabs.Expansions.Categories), "no category lists more than 15 achievements with the filters in use"), Window().Tab
+end
+
+steps["achievement-row"] = function()
+    local rows, problem = 0, nil
+    OpenAchievements()
+    AchievementList().ScrollBox:ForEachFrame(function(row)
+        local achievement = row.Achievement
+        if not achievement or not row:IsShown() then
+            return
+        end
+        local id, name, points, completed, _, day, _, description, _, _, _, _, wasEarnedByMe = addon.GetAchievementInfo(achievement.Id)
+        local isEarned = addon.Filters.IsShownAsEarned(completed, wasEarnedByMe)
+        local showsDate = isEarned and day and not addon.Settings.Get("achievements.hideDateCompleted")
+        rows = rows + 1
+        if row.Label:GetText() ~= name or row.Description:GetText() ~= description then
+            problem = problem or id .. " has other texts"
+        elseif tostring(row.Points:GetText() or "") ~= (points > 0 and tostring(addon.GetSeriesPoints(id)) or "") then
+            problem = problem or id .. " has other points"
+        elseif ((row.Date:GetText() or "") ~= "") ~= (showsDate and true or false) then
+            problem = problem or id .. " has the wrong date"
+        elseif row.NotObtainable:IsShown() ~= (not isEarned and achievement:GetObtainableState() == "Past") then
+            problem = problem or id .. " has the wrong mark"
+        end
+    end)
+    return problem or rows > 3 and "every row right" or rows .. " rows"
+end
+
+steps["achievement-click"] = function()
+    local achievements, tab = OpenAchievements()
+    local first, second = achievements[1], achievements[2]
+    AchievementRow(first):Click()
+    local selected = tab.SelectedAchievement == first and AchievementRow(first).Selected:IsShown() and not AchievementRow(second).Selected:IsShown()
+    AchievementRow(second):Click()
+    local moved = tab.SelectedAchievement == second and AchievementRow(second).Selected:IsShown() and not AchievementRow(first).Selected:IsShown()
+    AchievementRow(second):Click()
+    local letGo = tab.SelectedAchievement == nil and not AchievementRow(second).Selected:IsShown()
+    return ("%s, %s, %s"):format(selected and "selected" or "not selected", moved and "moved" or "not moved", letGo and "let go" or "kept")
+end
+
+steps["achievement-other-category"] = function()
+    local achievements = OpenAchievements()
+    local tab = Window().Tab
+    AchievementRow(achievements[1]):Click()
+    AchievementList().ScrollBox:ScrollToElementData(Listed(AchievementList())[12])
+    local other
+    for _, category in ipairs(Listed(Window().CategoriesFrame)) do
+        if category ~= tab.SelectedCategory then
+            other = category
+            break
+        end
+    end
+    Window().CategoriesFrame:SelectCategory(other)
+    local listed = ListedAchievements()
+    return ("%s, %s"):format(tab.SelectedAchievement == nil and "let go" or "kept",
+        (#listed == 0 or AchievementRow(listed[1])) and "at the top" or "scrolled")
+end
+
+steps["achievement-right-click"] = function()
+    local achievement = OpenAchievements()[1]
+    local menu, got = addon.Slots.AchievementMenu, nil
+    local open = menu.Open
+    menu.Open = function(row, which) got = row.Achievement == achievement and which == achievement and row.Window == Window() end
+    local ok, problem = pcall(function() AchievementRow(achievement):Click("RightButton") end)
+    menu.Open = open
+    if not ok then
+        error(problem, 0)
+    end
+    return ("%s, %s"):format(got and "its menu" or "no menu", Window().Tab.SelectedAchievement and "selected" or "not selected")
+end
+
+steps["achievement-modifier"] = function()
+    local achievement = OpenAchievements()[1]
+    local button, got = addon.Gui.AchievementButton, nil
+    local process = button.ProcessModifiers
+    button.ProcessModifiers = function(row) got = row.Achievement == achievement and row.ToggleTracking ~= nil return true end
+    local ok, problem = pcall(function() AchievementRow(achievement):Click() end)
+    button.ProcessModifiers = process
+    if not ok then
+        error(problem, 0)
+    end
+    return ("%s, %s"):format(got and "handled" or "not asked", Window().Tab.SelectedAchievement and "selected" or "not selected")
+end
+
+steps["achievement-tooltip"] = function()
+    local achievement = OpenAchievements()[1]
+    local row, tooltip, got = AchievementRow(achievement), addon.Gui.AchievementTooltip, nil
+    local show = tooltip.ShowTooltip
+    tooltip.ShowTooltip = function(_, anchor, which) got = anchor == row and which == achievement end
+    local ok, problem = pcall(row:GetScript("OnEnter"), row)
+    tooltip.ShowTooltip = show
+    if not ok then
+        error(problem, 0)
+    end
+    return got and "its own" or "another"
+end
+
+steps["achievement-tracked"] = function(env)
+    local achievement = OpenAchievements()[1]
+    local slots, tracked = addon.Gui.TrackingSlots, false
+    local isTracked = slots.IsAchievementTracked
+    slots.IsAchievementTracked = function(id) return tracked and id == achievement.Id end
+    local function Mark()
+        return AchievementRow(achievement).Check:IsShown() and "mark" or "none"
+    end
+    local ok, got = pcall(function()
+        local marks = {}
+        for _, now in ipairs{true, false} do
+            tracked = now
+            env.Fire("CONTENT_TRACKING_UPDATE", Enum.ContentTrackingType.Achievement, achievement.Id, now)
+            tinsert(marks, Mark())
+        end
+        Frame():Hide()
+        tracked = true
+        env.Fire("CONTENT_TRACKING_UPDATE", Enum.ContentTrackingType.Achievement, achievement.Id, true)
+        modernWindow.Open()
+        tinsert(marks, Mark() .. " at the opening")
+        return table.concat(marks, ", ")
+    end)
+    slots.IsAchievementTracked = isTracked
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["achievement-scroll-kept"] = function(env)
+    local achievements = OpenAchievements()
+    local box = AchievementList().ScrollBox
+    AchievementRow(achievements[3]):Click()
+    box:ScrollToElementData(Listed(AchievementList())[4])
+    local at = box:GetScrollIndex()
+    addon.Changes.Fire("Lists")
+    env.World.RunTimers()
+    return ("%s, %s"):format(at > 1 and box:GetScrollIndex() == at and "same place" or "moved",
+        Window().Tab.SelectedAchievement == achievements[3] and "same one selected" or "let go")
+end
+
+steps["achievement-rejected"] = function(env)
+    local achievement = OpenAchievements()[1]
+    AchievementRow(achievement):Click()
+    addon.ExcludeAchievement(achievement)
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Lists")
+    env.World.RunTimers()
+    local got = Window().Tab.SelectedAchievement
+    addon.IncludeAchievement(achievement)
+    env.World.RunTimers()
+    return got == achievement and "still selected" or got == nil and "let go" or "another one"
+end
+
+steps["achievement-hidden-shown"] = function(env)
+    local achievement = OpenAchievements()[2]
+    local category = Window().Tab.SelectedCategory
+    addon.ExcludeAchievement(achievement)
+    env.World.RunTimers()
+    local before = tContains(ListedAchievements(), achievement)
+    achievement.AlwaysVisible = true -- as SelectAchievement does for one the filters hide
+    Window():SelectAchievementWithCategory(achievement, category)
+    local listed, selected = tContains(ListedAchievements(), achievement), Window().Tab.SelectedAchievement == achievement
+    addon.IncludeAchievement(achievement)
+    env.World.RunTimers()
+    return before and "listed before" or listed and selected and "listed and selected" or "not shown"
+end
+
+steps["achievement-into-view"] = function()
+    local achievements = OpenAchievements()
+    local last = achievements[#achievements]
+    local before = AchievementRow(last)
+    Window():SelectAchievementWithCategory(last, Window().Tab.SelectedCategory)
+    local row = AchievementRow(last)
+    return before and "in view before" or ("%s, %s"):format(row and "in view" or "out of view", row and row.Selected:IsShown() and "selected" or "not selected")
+end
+
+steps["achievement-texts"] = function()
+    OpenAchievements()
+    local tab, list, loadState = Window().Tab, AchievementList(), addon.LoadState
+    local expansions, areLoaded = addon.Tabs.Expansions, loadState.AreCategoriesLoaded
+    local categories, texts = expansions.Categories, {}
+    local known = {
+        [addon.L["Categories not loaded"]:KAF_InjectAddonName()] = "not loaded",
+        [addon.L["Categories failed to load"]:KAF_InjectAddonName()] = "failed",
+        [addon.L["No category selected"]] = "none selected",
+        [addon.L["This category has no achievements"]] = "empty"
+    }
+    local function Add(category)
+        tab.SelectedCategory = category
+        list:Update()
+        tinsert(texts, list.Text:IsShown() and (known[list.Text:GetText()] or "another text") or "no text")
+    end
+    local selected = tab.SelectedCategory
+    local ok, problem = pcall(function()
+        expansions.Categories = nil
+        loadState.AreCategoriesLoaded = function() return false end
+        Add(nil)
+        loadState.AreCategoriesLoaded = function() return true end
+        Add(nil)
+        expansions.Categories = categories
+        Add(nil)
+        local empty = setmetatable({Achievements = {}}, {__index = selected})
+        empty.MergedCategories = {}
+        Add(empty)
+        Add(selected)
+    end)
+    expansions.Categories, loadState.AreCategoriesLoaded = categories, areLoaded
+    if not ok then
+        error(problem, 0)
+    end
+    return table.concat(texts, ", ")
+end
+
+-- How the lists of the selected category differ, nil when they do not
+local function CompareAchievements()
+    local today = addon.Windows.Today.AchievementsFrame
+    local own, ownNames = ListedAchievements()
+    local index = 0
+    for _, element in ipairs(Listed(today)) do
+        if not element.HeaderText then -- today's look can go without a header, so the names are compared
+            index = index + 1
+            if own[index] ~= element then
+                return ("%s in place of %s"):format(own[index] and own[index].Id or "none", element.Id)
+            elseif ownNames[element] ~= today.MergedNames[element] then
+                return element.Id .. " under another category"
+            end
+        end
+    end
+    return #own ~= index and ("%d achievements, today's %d"):format(#own, index) or nil
+end
+
+local function SelectInBoth(category)
+    for _, window in ipairs{addon.Windows.Today, Window()} do
+        window.Tab:ExpandPath(category)
+        window.Tab.SelectedCategory = category
+        window.AchievementsFrame:Update()
+    end
+end
+
+steps["achievements-same"] = function(env)
+    env.OpenToday()
+    modernWindow.Open()
+    local filters = addon.Settings.GetObject("filters")
+    local merge, sort = filters.MergeSmallCategories, addon.Tabs.Expansions.Filters.SortBy
+    local criteria, reverse = sort.Criteria, sort.ReverseSort
+    local lists, merged, problem = 0, 0, nil
+    local function Walk(categories)
+        for _, category in ipairs(categories) do
+            if not category.IsSummary then
+                if category.Achievements then
+                    SelectInBoth(category)
+                    lists, problem = lists + 1, problem or CompareAchievements()
+                    merged = merged + (next(select(2, ListedAchievements())) and 1 or 0)
+                end
+                Walk(category.Children or {})
+            end
+        end
+    end
+    local function WalkAll()
+        addon.Counts.AllChanged()
+        addon.Changes.Fire("Order")
+        env.World.RunTimers()
+        Walk(addon.Tabs.Expansions.Categories)
+    end
+    local ok, err = pcall(function()
+        for _, isMerged in ipairs{true, false} do
+            filters.MergeSmallCategories = isMerged
+            for _, by in ipairs{"Default", "Name", "Completion", "ID", "Points"} do
+                sort.Criteria, sort.ReverseSort = by, false
+                WalkAll()
+            end
+            sort.ReverseSort = true
+            WalkAll()
+        end
+    end)
+    filters.MergeSmallCategories, sort.Criteria, sort.ReverseSort = merge, criteria, reverse
+    addon.Counts.AllChanged()
+    addon.Changes.Fire("Order")
+    env.World.RunTimers()
+    if not ok then
+        error(err, 0)
+    end
+    tinsert(env.Observations, ("achievements-same: %d lists, %d with a merged category"):format(lists, merged))
+    return problem or lists > 1000 and merged > 20 and "every list the same" or lists .. " lists"
+end
+
+steps["achievements-apart"] = function(env)
+    env.OpenToday()
+    local achievements = OpenAchievements()
+    local today, tab = addon.Windows.Today, Window().Tab
+    today:SelectCategory(tab.SelectedCategory)
+    local own, other = achievements[1], achievements[2]
+    today.AchievementsFrame.SelectionBehavior:SelectElementData(other)
+    AchievementRow(own):Click()
+    local todayMoved = today.Tab.SelectedAchievement ~= other
+    local marked = AchievementRow(other).Selected:IsShown() or own.selected
+    AchievementRow(own):Click()
+    todayMoved = todayMoved or today.Tab.SelectedAchievement ~= other
+    AchievementRow(own):Click()
+    today.AchievementsFrame:ClearFullSelection()
+    return todayMoved and "today's moved" or marked and "marked in both" or tab.SelectedAchievement ~= own and "the modern one moved" or "neither moved the other"
+end
+
+steps["achievements-earn"] = function(env)
+    env.OpenToday()
+    local achievements = OpenAchievements()
+    local category, achievement = Window().Tab.SelectedCategory, nil
+    for _, candidate in ipairs(achievements) do
+        if not select(4, addon.GetAchievementInfo(candidate.Id)) and AchievementRow(candidate) then
+            achievement = achievement or candidate
+        end
+    end
+    assert(achievement, "no open achievement in view")
+    addon.Windows.Today:SelectCategory(category)
+    local count, rows = addon.GetAchievementNumbers, 0
+    addon.GetAchievementNumbers = function(...) rows = rows + 1 return count(...) end
+    local ok, problem = pcall(function()
+        Frame():Hide()
+        env.Earn(achievement)
+        local alone = rows
+        env.UndoEarn(achievement)
+        modernWindow.Open()
+        rows = 0
+        env.Earn(achievement)
+        local both = rows
+        local row = AchievementRow(achievement)
+        local shown = row and row.Date:GetText() ~= "" or row == nil and not tContains(ListedAchievements(), achievement)
+        local same = CompareAchievements() or CompareLists()
+        return ("%s, %s"):format(same or shown and "shown in both" or "not shown", alone > 0 and both == alone and "counted once" or ("%d rows, alone %d"):format(both, alone))
+    end)
+    addon.GetAchievementNumbers = count
+    env.UndoEarn(achievement)
+    if not ok then
+        error(problem, 0)
+    end
+    return problem
 end
 
 local function RunScenario(env, scenario)

@@ -63,6 +63,7 @@ end
 local function OnShow()
     PlaySound(SOUNDKIT.ACHIEVEMENT_MENU_OPEN)
     modernWindow.Window.CategoriesFrame:OnOpen()
+    modernWindow.Window.AchievementsFrame:OnOpen()
 end
 
 local function OnHide(self)
@@ -89,7 +90,9 @@ local function Make()
     made:SetPortraitToAsset("Interface\\Icons\\Achievement_Dungeon_Heroic_GloryoftheRaider")
     made.onCloseCallback = OnClose
     made.ResetPosition = PlaceFirstTime -- for the shared call below, when no place is saved
-    modernWindow.MakeCategories(made, modernWindow.NewWindow())
+    local window = modernWindow.NewWindow()
+    modernWindow.MakeCategories(made, window) -- first: it is redrawn first, and its counts merge the small categories
+    modernWindow.MakeAchievements(made, window)
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)

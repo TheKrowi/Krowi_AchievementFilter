@@ -6,8 +6,8 @@ local modernWindow = addon.ModernWindow
 -- the one in Blizzard's achievement frame. It never loads Blizzard_AchievementUI, replaces no Blizzard function and
 -- writes on no Blizzard frame. Retail only (its line in the .toc), off by default, and its switch shows in debug mode
 -- only: players get it once it has Guild, Statistics and Compare. Its files, in load order (Files.xml): this
--- registration, what it has open (Window.lua), its category list (Categories.lua), the frame (Frame.lua) and the switch
--- (Options.lua).
+-- registration, what it has open (Window.lua), its two lists (Categories.lua, Achievements.lua), the frame (Frame.lua)
+-- and the switch (Options.lua).
 
 local function Start()
     addon.Slots.IconClicks.Add({Order = 20, Modifier = "Ctrl", Label = addon.L["Icon Ctrl Left click"], Run = modernWindow.Toggle})
