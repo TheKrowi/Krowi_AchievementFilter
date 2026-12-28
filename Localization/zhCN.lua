@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "打开或关闭新版窗口"
+L["Modern Window"] = "新版窗口"
 L["Merged Category Header Style"] = "合并类别标题样式"
 L["Merged Category Header Style Desc"] = [=[设置成就列表如何显示合并类别的名称。
 

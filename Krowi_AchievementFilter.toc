@@ -67,6 +67,7 @@ SearchOptions.lua
 Gui\FilesModern.xml [AllowLoadGameType mainline]
 Gui\FilesClassic.xml [AllowLoadGameType wrath, cata, mists]
 Features\Files.xml
+Features\ModernWindow\Files.xml [AllowLoadGameType mainline]
 
 Data\Files.xml
 

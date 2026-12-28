@@ -6,8 +6,8 @@ local features = addon.Features
 -- while its files load; loading them makes nothing (no frame, hook, script, event, timer or slash command). At
 -- ADDON_LOADED, right after the options' AceDB is made, StartAll starts every feature whose switch is on in the current
 -- profile; one that is off never starts that session, and turning a switch on or off takes effect after a reload.
--- - Register{Name, Title, Switch, Start, OnNotStarted}: Switch is the switch's key in the settings store ("popOut.enabled",
---   or a setting the feature had before it was one), declared here and on by default; Start makes the feature's frames and adds its entries to
+-- - Register{Name, Title, Switch, Default, Start, OnNotStarted}: Switch is the switch's key in the settings store ("popOut.enabled",
+--   or a setting the feature had before it was one), declared here and on unless Default is false (docs/work/2026-12-28-modern-window); Start makes the feature's frames and adds its entries to
 --   the core's slots (Slots.lua); OnNotStarted lets a feature that stays off drop what its public API queued while the
 --   files loaded; AfterDataLoad runs once the login data load filled addon.Data.Achievements, only for a started feature
 --   (DataLoaded); HasLongDataLoad, a function, answers whether its AfterDataLoad has long work to do this time, and the
@@ -31,7 +31,10 @@ local features = addon.Features
 --   and the switch goes on top of the first one's first group. Into() returns { {Path, Key, Order, Row, FollowsSwitch,
 --   With} }: rows the feature puts into a group of the core (Path, the group's path in the options table) at Key and
 --   Order (after the group's rows when left out); with FollowsSwitch the row greys out while the switch is off;
---   With = {Key, Row}, a button drawn after the row, which does not follow the switch (docs/work/2026-11-09-pop-out).
+--   With = {Key, Row}, a button drawn after the row, which does not follow the switch (docs/work/2026-11-09-pop-out);
+--   MapEntry = {ShowIf}, for a core group the window draws row by row: the row's entry there, after the group's last one.
+--   A feature without Section and Sections has no group of its own and puts its switch in through Into
+--   (docs/work/2026-12-28-modern-window).
 -- - AddHelp(name, {Id, Title, Blocks, Scene, Attach}): a help page, whether it is on or off, one call per page; Scene is
 --   its Show me, wired only while it is started; Attach(page) instead puts a Show me of its own kind on the page
 --   (ShowMeSecure, ShowMeNote; Options/Window/Help/Help.lua), called once and only while it is started. A feature that is off gets a line on top of each page saying so, and no
@@ -77,9 +80,14 @@ local function Read(tbl, path)
     return tbl
 end
 
--- The switch as saved in the current profile; on before the settings load, and always for a feature without a switch
+-- The switch as saved in the current profile; its default before the settings load, and always on for a feature without one
 local function IsOn(record)
-    return record.Switch == nil or not addon.Settings.IsLoaded() or addon.Settings.Get(record.Switch) ~= false
+    if record.Switch == nil then
+        return true
+    elseif not addon.Settings.IsLoaded() then
+        return record.Default ~= false
+    end
+    return addon.Settings.Get(record.Switch) ~= false
 end
 
 function features.Register(def)
@@ -93,7 +101,7 @@ function features.Register(def)
     record.Registered = true
     tinsert(order, record)
     if record.Switch then
-        addon.Settings.Declare(record.Switch, {Type = "boolean", Default = true})
+        addon.Settings.Declare(record.Switch, {Type = "boolean", Default = record.Default ~= false})
     end
     return record
 end
@@ -167,6 +175,26 @@ local function Declare(defaults)
     end
 end
 
+-- The options window's entry for a row put into a core group that is drawn row by row, after that group's last entry
+local function AddMapEntry(into)
+    for _, section in ipairs(addon.Options.Window.Map.Sections) do
+        for _, group in ipairs(section.Groups or {}) do
+            local last
+            for i, entry in ipairs(group.Entries or {}) do
+                if entry.Path and entry.Path:find(into.Path .. ".args.", 1, true) == 1 then
+                    last = i
+                end
+            end
+            if last then
+                into.MapEntry.Path = into.Path .. ".args." .. into.Key
+                tinsert(group.Entries, last + 1, into.MapEntry)
+                return
+            end
+        end
+    end
+    error("no section of the options window draws the rows of " .. into.Path)
+end
+
 local function BuildFeatureOptions(record)
     local name, def = record.Name, record.Options
     if def.Defaults then
@@ -193,7 +221,9 @@ local function BuildFeatureOptions(record)
         assert(not args[key], "feature " .. name .. " puts a row beside its switch at " .. key .. ", which is taken")
         args[key] = row
     end
-    options.OptionsTable.args.Features.args[name] = {type = "group", name = record.Title, args = args}
+    if def.Section or def.Sections then
+        options.OptionsTable.args.Features.args[name] = {type = "group", name = record.Title, args = args}
+    end
     -- Rows made from data, put into the defaults and the group built above (Event reminders' per-event toggles)
     if def.Late then
         def.Late()
@@ -216,6 +246,9 @@ local function BuildFeatureOptions(record)
             row.disabled = function() return not IsOn(record) end
         end
         group.args[into.Key] = row
+        if into.MapEntry then
+            AddMapEntry(into)
+        end
         -- A button drawn after the row (Krowi_Options 2.1: a dropdown's button): put in the group too, and paired with the
         -- row on the window's map entry that draws the group
         if into.With then
@@ -249,6 +282,9 @@ local function BuildFeatureOptions(record)
         return
     end
     local section = def.Section
+    if not section then
+        return
+    end
     local entries = {{Group = path .. ".args.Settings", Pairs = section.Pairs}}
     if record.Switch then
         tinsert(entries, 1, {Path = path .. ".args.Enabled"})

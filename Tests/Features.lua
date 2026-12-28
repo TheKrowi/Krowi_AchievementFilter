@@ -37,6 +37,8 @@ local features = addon.Tests.Features
 -- MenuLinks: the links its menu entry shows, by achievement id: {Link, Criteria}
 -- Binding: its key binding (Features.lua, AddBinding), Command and the table whose Toggle the binding calls, or whose
 -- function of the name in Method; Binding2: a second one
+-- DefaultOff: its switch is off by default; RetailOnly: the .toc loads its files on Retail alone, so other clients have no
+-- lines of it; NoHelp: it has no help page
 -- HeaderButton: it puts a button on the achievement window's header (Slots.lua, HeaderButtons), at this Order; Movable: it
 -- has a window that moves with Make windows movable (Slots.lua, MovableFrames); TabFrame: it makes something on the
 -- achievement window outside the header row (Slots.lua, TabFrames); Watcher: it hears of a selected achievement (Slots.lua,
@@ -113,14 +115,18 @@ features.Known = {
     -- the achievement window has loaded (the navigation suite selects tabs and presses them)
     {Name = "BrowsingHistory", Switch = "window.trackBrowsingHistory", Help = "browsinghistory", TabFrame = true, Watcher = true,
         Binding = {Command = "KrowiAF_BROWSER_HISTORY_PREV", Target = function() return addon.BrowsingHistory end, Method = "PressPrev"},
-        Binding2 = {Command = "KrowiAF_BROWSER_HISTORY_NEXT", Target = function() return addon.BrowsingHistory end, Method = "PressNext"}}
+        Binding2 = {Command = "KrowiAF_BROWSER_HISTORY_NEXT", Target = function() return addon.BrowsingHistory end, Method = "PressNext"}},
+    -- docs/work/2026-12-28-modern-window: off for every player until it has Guild, Statistics and Compare, its switch in
+    -- debug mode only and no help page; Retail alone loads its files
+    {Name = "ModernWindow", Switch = "modernWindow.enabled", DefaultOff = true, RetailOnly = true, NoHelp = true}
 }
 
 -- Check: what is observed; Recorded and Target per boot state; When: the field of Known a feature needs for the check,
 -- which makes no line for a feature without it, and Unless the one that makes none for a feature with it (Switch: the checks of a switch, its default, its slot entries and its
 -- help's off line, none for a feature that is always on); ReadsData: not for a feature with DataRetailOnly on Classic
 features.Scenarios = {
-    {Check = "default", When = "Switch", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
+    {Check = "default", When = "Switch", Unless = "DefaultOff", Recorded = {off = "default on", on = "default on"}, Target = {off = "default on", on = "default on"}},
+    {Check = "defaultoff", When = "DefaultOff", Recorded = {off = "default off", on = "default off"}, Target = {off = "default off", on = "default off"}},
     {Check = "started", Recorded = {off = "not started", on = "started"}, Target = {off = "not started", on = "started"}},
     {Check = "frame", When = "Frame", Recorded = {off = "none", on = "frame"}, Target = {off = "none", on = "frame"}},
     {Check = "data", When = "Data", Recorded = {off = "none", on = "data"}, Target = {off = "none", on = "data"}},
@@ -128,7 +134,7 @@ features.Scenarios = {
     -- its switch turned over and back in the session (Known, Follows)
     {Check = "followswitch", When = "Follows", Recorded = {off = "nothing made", on = "hidden, shown"}, Target = {off = "nothing made", on = "hidden, shown"}},
     -- its help page in the options window: Show me while started; while off no Show me and the off line on top
-    {Check = "help", When = "Switch", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
+    {Check = "help", When = "Switch", Unless = "NoHelp", Recorded = {off = "off line", on = "show me"}, Target = {off = "off line", on = "show me"}},
     -- the core opens the achievement menu through the slot only while its host is started
     {Check = "opener", When = "Opener", Recorded = {off = "no opener", on = "opener"}, Target = {off = "no opener", on = "opener"}},
     -- the row's parts, such as the menu button, are made only while their feature is started
@@ -181,6 +187,11 @@ local observe = {}
 function observe.default(feature)
     local declaration = addon.Settings.Declaration(feature.Switch)
     return declaration and declaration.Default == true and "default on" or "no default"
+end
+
+function observe.defaultoff(feature)
+    local declaration = addon.Settings.Declaration(feature.Switch)
+    return declaration and declaration.Default == false and "default off" or "not off by default"
 end
 
 function observe.started(feature)
@@ -686,8 +697,9 @@ end
 function features.Run(env, observations)
     local results = {}
     for _, feature in ipairs(features.Known) do
-        local state = features.State(feature)
-        if env.State then state = env.State(feature) end
+        local isHere = not feature.RetailOnly or addon.Util.IsMainline
+        local state = isHere and features.State(feature)
+        if isHere and env.State then state = env.State(feature) end
         if state then
             tinsert(observations, ("%s is %s"):format(feature.Name, state))
             for _, scenario in ipairs(features.Scenarios) do

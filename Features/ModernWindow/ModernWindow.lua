@@ -1,0 +1,21 @@
+local _, addon = ...
+addon.ModernWindow = {}
+local modernWindow = addon.ModernWindow
+
+-- The modern window (docs/work/2026-12-28-modern-window): an achievement window in a frame of the addon's own, next to
+-- the one in Blizzard's achievement frame. It never loads Blizzard_AchievementUI, replaces no Blizzard function and
+-- writes on no Blizzard frame. Retail only (its line in the .toc), off by default, and its switch shows in debug mode
+-- only: players get it once it has Guild, Statistics and Compare. Its files, in load order (Files.xml): this
+-- registration, the frame (Frame.lua) and the switch (Options.lua).
+
+local function Start()
+    addon.Slots.IconClicks.Add({Order = 20, Modifier = "Ctrl", Label = addon.L["Icon Ctrl Left click"], Run = modernWindow.Toggle})
+end
+
+addon.Features.Register({
+    Name = "ModernWindow",
+    Title = addon.L["Modern Window"],
+    Switch = "modernWindow.enabled",
+    Default = false,
+    Start = Start
+})

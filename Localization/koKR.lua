@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "새로운 창을 열거나 닫습니다."
+L["Modern Window"] = "새로운 창"
 L["Merged Category Header Style"] = "합친 카테고리 제목 모양"
 L["Merged Category Header Style Desc"] = [=[업적 목록에서 합친 카테고리의 이름을 표시하는 방식을 정합니다.
 

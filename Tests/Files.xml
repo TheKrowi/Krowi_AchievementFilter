@@ -29,4 +29,5 @@
     <Script file="Timeline.lua" />
     <Script file="Merged.lua" />
     <Script file="Window.lua" />
+    <Script file="Modern.lua" />
 </Ui>

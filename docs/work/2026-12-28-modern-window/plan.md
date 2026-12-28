@@ -11,13 +11,17 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Order of work
 Each step is one pull request. A step that ships files merges after its game test; steps close together share one game round.
 1. **1a** the old attempt out. **1b** the shared list: the recording of what today's window lists comes from the build before; then the scenarios for the points, the menu's row and the Pop Out, red first where they are a fault; then the move.
-   Done on 2026-12-28 but for their game round: `results-file.lua -compare` equal in all 113 sections on both clients, every headless suite line equal but for the added scenarios., 4. the achievement list, 5. opening and switching.
+   Done on 2026-12-28 but for their game round: `results-file.lua -compare` equal in all 113 sections on both clients, every headless suite line equal but for the added scenarios.
+2. In this order, each a pull request of its own: 2. the empty window, 3. its categories, 4. the achievement list, 5. opening and switching.
 3. The look, on a branch that does not merge, with its page of screenshots. The combat test on the same build.
 4. After Krowi's choice: the chosen look, the full suites and matrix.
 
 - decided: the feature's files load on Retail alone through the `.toc`, not through a client field in the registry, because then nothing of it exists on Mists and the registry's parts need no new case.
 - decided: 1a before 1b and on its own, because it touches no file that loads.
-- decided: the export of the new texts to CurseForge waits until the window is for players, because nobody can see them before.
+- decided: the new texts go to CurseForge before the next release's import, not at the merge: an English text CurseForge lacks holds back every import of its namespace.
+- decided: the minimap icon's Ctrl click comes with step 2, not 5, because without it nobody can open the empty window to test it.
+- decided: the frame does not join the `MovableFrames` slot: that acts only once Blizzard's achievement window has loaded, which this window must not need. It reads *Make windows movable* at each opening.
+- decided: the `modern` suite is no part of the release gate's own list while the feature is off by default; the matrix runs it with every feature on.
 
 ## Risks
 - **The registry changes,** so `Get-AffectedSuites.ps1` asks for the whole matrix in step 2. Step 2's change to it is kept to two fields.
@@ -37,3 +41,7 @@ None
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| 2, a second reader before the tests: the list of names only Blizzard's window has missed every `$parent` name and held four the game has before the load, so a wrong read could pass | step 2, `modern-model.lua` | `modern` counts every way to load it and refuses every `AchievementFrame*` read; broken on purpose three ways, each seen to fail |
+| 2, `/code-review`: the first place took the width today's window has at that moment, which is 50 less until one of the addon's tabs is open, so the two could overlap | step 2, `Frame.lua` | `first-place-narrow-today`, red before the fix |
+| 2, taint review: `not-movable` in the game would have rebuilt how today's window moves | step 2, `Tests/Modern.lua` | none: headless only now, and nothing in the shipped code was found |
+| 2, the same: a drag's end calls `SetUserPlaced`, which the game refuses on a frame that does not move | step 2, `Frame.lua` | `not-movable`; the model refuses it too |

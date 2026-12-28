@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "to open or close the modern window."
+L["Modern Window"] = true
 L["Merged Category Header Style"] = true
 L["Merged Category Header Style Desc"] = [=[Sets how the achievement list shows the name of a merged category.
 

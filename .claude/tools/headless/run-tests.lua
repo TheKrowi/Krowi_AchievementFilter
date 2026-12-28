@@ -2478,6 +2478,61 @@ suites.merged = function(c)
     return results, "Tests/Merged.lua", observations
 end
 
+-- The modern window (Tests/Modern.lua, docs/work/2026-12-28-modern-window) on a whole-addon boot with its switch on, its
+-- frames and the game without Blizzard's achievement window from modern-model.lua; Classic loads none of its files
+suites.modern = function(c)
+    local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
+    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local model = assert(loadfile(scriptDir .. "/modern-model.lua"))()
+    if not c.isRetail then return {}, "Tests/Modern.lua", { "Retail only" } end
+    local results = {}
+    local ctx = optionsEnv.New(root, c.client, { BeforeLoad = function(_, bootAddon)
+        local load = bootAddon.Settings.Load
+        bootAddon.Settings.Load = function(...)
+            load(...)
+            bootAddon.Settings.Set("modernWindow.enabled", true)
+        end
+    end })
+    for _, err in ipairs(ctx.Errors) do
+        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "modern/load: FAIL " .. err }
+    end
+    local env, addon = ctx.env, ctx.addon
+    local madeAtLogin = rawget(env, "KrowiAF_ModernWindow") ~= nil
+    local frames = model.New(env)
+    local loads = model.WithoutBlizzardsAchievementUI(env, root)
+    addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+    local chunk = assert(loadstring(readFile(root .. "/Tests/Modern.lua"), "@Tests/Modern.lua"))
+    setfenv(chunk, env)
+    chunk("Krowi_AchievementFilter", addon)
+    for _, result in ipairs(addon.Tests.Modern.Run({
+        Headless = true,
+        MadeAtLogin = madeAtLogin,
+        PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
+        HasLoadedBlizzards = function() return #loads > 0 end,
+        WithScreen = function(width, func)
+            frames.Resize(width, 1200)
+            local ok, got = pcall(func)
+            frames.Resize(1600, 1200)
+            if not ok then error(got, 0) end
+            return got
+        end,
+        Drag = function(frame, x, y) frame:Drag(x, y) end,
+        WithTodaysFrame = function(left, width, func)
+            local today = frames.New("Frame", "AchievementFrame", frames.UIParent)
+            today:SetSize(width, 500)
+            today:SetPoint("TOPLEFT", left, -50)
+            rawset(env, "AchievementFrame", today)
+            local ok, got = pcall(func)
+            rawset(env, "AchievementFrame", nil)
+            if not ok then error(got, 0) end
+            return got
+        end
+    })) do
+        results[#results + 1] = result
+    end
+    return results, "Tests/Modern.lua", {}
+end
+
 -- What the achievement window shows after a change, with the window open, closed or on another tab
 -- (docs/work/2026-12-25-facts-progress-results): the whole addon with the window modelled by window-model.lua, which
 -- results-file.lua shares; an earn really completes the achievement here.
@@ -4903,7 +4958,8 @@ suites.features = function(c)
         local profile = {}
         local newSwitches = {} -- [key] = value: the switches newer than the settings store, which no old path names
         for _, feature in ipairs(known) do
-            if feature.Switch and not oldPathOf[feature.Switch] then
+            if feature.RetailOnly and not c.isRetail then -- no switch there
+            elseif feature.Switch and not oldPathOf[feature.Switch] then
                 newSwitches[feature.Switch] = IsOn(feature)
             elseif feature.Switch then -- a feature without one is always on
                 local segments = {}
@@ -6723,9 +6779,10 @@ local settingsScenarios = {
     -- the event timeline's six settings are new, its window's place, size and two toggles, which the old code never had
     -- (docs/work/2026-12-05-event-timeline); Open Collections Journal is new too (docs/work/2026-12-06-transmog-sets-taint), and
     -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links),
-    -- and the merged categories' header style and alignment (docs/work/2026-12-25-category-header-styles)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+    -- and the merged categories' header style and alignment (docs/work/2026-12-25-category-header-styles); on Retail the modern
+    -- window's switch (docs/work/2026-12-28-modern-window)
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=15 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=15 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
         RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
         TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
@@ -6735,8 +6792,9 @@ local settingsScenarios = {
     -- lead-up toggles went (docs/work/2026-12-05-event-timeline), one more for Open Collections Journal
     -- (docs/work/2026-12-06-transmog-sets-taint), one for Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and
     -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links), two for the merged categories' headers
-    -- (docs/work/2026-12-25-category-header-styles)
-    {Name = "rows-round-trip", Recorded = "options=359 back=359 differ=0", Target = "options=359 back=359 differ=0",
+    -- (docs/work/2026-12-25-category-header-styles), one more on Retail for the modern window's switch
+    -- (docs/work/2026-12-28-modern-window)
+    {Name = "rows-round-trip", Recorded = "options=360 back=360 differ=0", Target = "options=360 back=360 differ=0",
         RecordedClassic = "options=261 back=261 differ=0", TargetClassic = "options=261 back=261 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.
