@@ -2560,6 +2560,7 @@ suites.modern = function(c)
                 env.AchievementFrame.selectedTab = name and 3 or 1
             end,
             GetBlizzardsTab = function() return env.AchievementFrame.selectedTab == 3 and "Statistics" or nil end,
+            Pause = function() end, NextFrame = function() end,
             PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
             HasLoadedBlizzards = function() return #loads > 0 end,
             WithScreen = function(width, func)

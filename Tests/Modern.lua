@@ -566,14 +566,16 @@ steps["tabs-fit"] = function()
         return buttons[#buttons]:GetRight() <= strip:GetRight() + 0.5
     end
     local fit, made = Fits(), {}
-    for i = 1, 6 do
-        local name = "KrowiAF_Test" .. i
-        addon.Tabs[name] = {Name = name, Text = "A tab with a long name " .. i, AddonName = addonName}
-        tinsert(addon.TabsOrder, name)
-        addon.Settings.SetEntry("tabs.show", addonName, name, true)
-        tinsert(made, name)
-    end
-    local ok, problem = pcall(strip.Update, strip)
+    local ok, problem = pcall(function()
+        repeat -- until they no longer fit; many more would not fit at Blizzard's smallest width either
+            local name = "KrowiAF_Test" .. #made + 1
+            addon.Tabs[name] = {Name = name, Text = "A tab with a long name " .. #made + 1, AddonName = addonName}
+            tinsert(addon.TabsOrder, name)
+            addon.Settings.SetEntry("tabs.show", addonName, name, true)
+            tinsert(made, name)
+            strip:Update()
+        until strip.maxTabWidth or #made == 10
+    end)
     local cut = ok and Fits() and ButtonOf("KrowiAF_Test1").Text:IsTruncated()
     for _, name in ipairs(made) do
         addon.Tabs[name] = nil
@@ -1942,14 +1944,17 @@ end
 steps["statistics-lists"] = function(env)
     local categoriesFrame, gameTab = OpenStatistics()
     local categories, byId = ReadStatisticsCategories()
-    local count, rows = 0, 0
+    local count, rows, slowest = 0, 0, 0
     for _, category in ipairs(categories) do
+        env.Pause()
         if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
             CategoryRow(categoriesFrame, category.Parent):Click()
         end
         local button = assert(CategoryRow(categoriesFrame, category.Id), "category " .. category.Id .. " is not listed")
         if gameTab.SelectedId ~= category.Id then
+            local start = debugprofilestop()
             button:Click()
+            slowest = max(slowest, debugprofilestop() - start)
         end
         local expected = {}
         local function Add(id)
@@ -1981,7 +1986,7 @@ steps["statistics-lists"] = function(env)
             return "another value or name for " .. wrong
         end
     end
-    tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view"):format(#categories, count, rows))
+    tinsert(env.Observations, ("statistics-lists: %d categories, %d statistics, %d rows in view, slowest click %.1f ms"):format(#categories, count, rows, slowest))
     return count > 0 and "every category as the game has it" or "no statistics"
 end
 
@@ -1990,6 +1995,7 @@ steps["statistics-blizzards"] = function(env)
     local categoriesFrame, gameTab = OpenStatistics()
     local categories, byId = ReadStatisticsCategories()
     for _, category in ipairs(categories) do
+        env.Pause()
         if byId[category.Parent] and not CategoryRow(categoriesFrame, category.Id) then
             CategoryRow(categoriesFrame, category.Parent):Click()
         end
@@ -2512,7 +2518,15 @@ local function RunScenario(env, scenario)
     elseif scenario.Headless and not env.Headless then
         reason = "headless only"
     else
-        ok, got, reason = pcall(steps[scenario.Name], env)
+        -- a coroutine instead of a pcall, so that a long one can go on in the next frame (env.Pause)
+        local step = coroutine.create(steps[scenario.Name])
+        repeat
+            ok, got, reason = coroutine.resume(step, env)
+            local isPaused = coroutine.status(step) ~= "dead"
+            if isPaused then
+                env.NextFrame()
+            end
+        until not isPaused
         if not ok then
             got = "error " .. tostring(got)
         end
@@ -2532,7 +2546,7 @@ local function RunScenario(env, scenario)
     }
 end
 
--- env: PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
+-- env: Pause() lets the game draw a frame in the middle of a step (not inside a pcall), NextFrame() between two; PressEscape(), HasLoadedBlizzards(), Both (the scenarios of that kind, else the others), OpenToday(tabName),
 -- GetHeaderButton(), GetTodaysFilterButton(), OpenBlizzardsTab(name), GetBlizzardsTab(), Observations; headlessly also Headless, Statistics, Guild, MadeAtLogin, WithScreen(width, func), Drag(frame, x, y),
 -- WithTodaysFrame(left, width, func)
 function modern.Run(env)
@@ -2543,6 +2557,7 @@ function modern.Run(env)
             if Frame() then
                 Frame():Hide()
             end
+            env.NextFrame()
         end
     end
     return results
@@ -2558,13 +2573,15 @@ addon.Tests.Ready.modern = function()
 end
 
 addon.Tests.Async.modern = true
-addon.Tests.Suites.modern = function(done)
+local function RunInGame(done)
     local wasLoaded = C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI")
     local wasShown = Frame() and Frame():IsShown()
     local position = (savedData.Get("RememberLastPosition") or {})[positionKey]
     local observations = {"Blizzard_AchievementUI was " .. (wasLoaded and "loaded" or "not loaded") .. " before the run"}
     local env = {
         Observations = observations,
+        Pause = coroutine.yield,
+        NextFrame = coroutine.yield, -- the suite is a coroutine of its own
         PressEscape = addon.Tests.Escape.PressEscape,
         HasLoadedBlizzards = function() return not wasLoaded and C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") end,
         OpenToday = function(tabName) KrowiAF_ToggleAchievementFrame(addonName, tabName or "Expansions", nil, true) end,
@@ -2605,4 +2622,18 @@ addon.Tests.Suites.modern = function(done)
             done(results, observations)
         end)
     end)
+end
+
+-- In one go it would pass the game's limit on how long a script may run
+addon.Tests.Suites.modern = function(done)
+    local run = coroutine.create(RunInGame)
+    local function Resume()
+        local ok, problem = coroutine.resume(run, done)
+        if not ok then
+            CallErrorHandler(problem)
+        elseif coroutine.status(run) ~= "dead" then
+            C_Timer.After(0, Resume)
+        end
+    end
+    Resume()
 end
