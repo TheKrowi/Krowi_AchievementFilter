@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "чтобы открыть или закрыть современное окно."
+L["Modern Window"] = "Современное окно"
 L["Merged Category Header Style"] = "Стиль объединенных категорий"
 L["Merged Category Header Style Desc"] = [=[Задает, как список достижений показывает название объединенной категории.
 

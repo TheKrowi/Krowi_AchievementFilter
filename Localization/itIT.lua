@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "per aprire o chiudere la finestra moderna."
+L["Modern Window"] = "Finestra moderna"
 L["Merged Category Header Style"] = "Stile delle categorie unite"
 L["Merged Category Header Style Desc"] = [=[Imposta come l'elenco delle imprese mostra il nome di una categoria unita.
 

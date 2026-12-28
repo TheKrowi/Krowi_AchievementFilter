@@ -475,9 +475,10 @@ options.Scenarios = {
         -- Calendar and Window (413 / e14a2dbe and 315 / d00de798 before; docs/work/2026-12-25-calendar-feature). Track
         -- achievement browsing history became the browsing history's switch (414 / 18c2ac6d and 316 / 97696795 before;
         -- docs/work/2026-12-25-browsing-history-feature). The merged categories' header style and its alignment (414 / 49268640
-        -- and 316 / 6991dba8 before; docs/work/2026-12-25-category-header-styles)
-        Recorded = "options=416 hash=6e2acb54",
-        Target = "options=416 hash=6e2acb54",
+        -- and 316 / 6991dba8 before; docs/work/2026-12-25-category-header-styles). The modern window's switch among the debug
+        -- options, on Retail alone (416 / 6e2acb54 before; docs/work/2026-12-28-modern-window)
+        Recorded = "options=417 hash=462d4639",
+        Target = "options=417 hash=462d4639",
         RecordedClassic = "options=318 hash=53e094fc",
         TargetClassic = "options=318 hash=53e094fc"},
     {Name = "defaults-restore-acedb",

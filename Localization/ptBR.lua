@@ -6,6 +6,8 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Icon Ctrl Left click"] = "para abrir ou fechar a janela moderna."
+L["Modern Window"] = "Janela moderna"
 L["Merged Category Header Style"] = "Estilo das Categorias Mescladas"
 L["Merged Category Header Style Desc"] = [=[Define como a lista de conquistas mostra o nome de uma categoria mesclada.
 
