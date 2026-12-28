@@ -53,7 +53,7 @@ local function SetLabel(self, category)
 	self.Label:SetText(name)
 end
 
-local function SetTooltipData(self, category)
+function KrowiAF_CategoryButtonMixin:SetTooltipData(category)
 	self.Text = category.Name
 	self.NumOfAch, self.NumOfCompAch, self.NumOfNotObtAch, self.NumOfFutureAch = category.NumOfAch, category.NumOfCompAch, category.NumOfNotObtAch, category.NumOfFutureAch
 	if category.IsSummary then
@@ -72,7 +72,7 @@ function KrowiAF_CategoryButtonMixin:SetCategory(category)
 	self.Category = category
 	SetType(self, category)
 	SetLabel(self, category)
-	SetTooltipData(self, category)
+	self:SetTooltipData(category)
 
 	local tab = addon.Windows.Of(self).Tab
 	if not tab then

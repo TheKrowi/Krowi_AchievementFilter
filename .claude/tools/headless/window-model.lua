@@ -20,11 +20,11 @@ local model = {}
 local words = { "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India" }
 
 -- The end of the login load as Data/Data.lua registers it, the game's answers modelled, the special categories on every tab
--- options: Filters(world) sets filters and settings before the special categories are filled; Problem(text) hears of an error
+-- options: Env goes to options-env.lua's New; Filters(world) sets filters and settings before the special categories are filled; Problem(text) hears of an error
 function model.Boot(root, client, options)
     local optionsEnv = assert(loadfile(root .. "/.claude/tools/headless/options-env.lua"))()
     local Problem = options.Problem
-    local ctx = optionsEnv.New(root, client)
+    local ctx = optionsEnv.New(root, client, options.Env)
     local env, addon = ctx.env, ctx.addon
     -- the test write log a headless boot starts swaps the owners' writes for logging ones: stopped, as in play
     if ctx.CheckWrites then ctx.CheckWrites() end

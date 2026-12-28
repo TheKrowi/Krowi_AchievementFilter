@@ -2478,59 +2478,73 @@ suites.merged = function(c)
     return results, "Tests/Merged.lua", observations
 end
 
--- The modern window (Tests/Modern.lua, docs/work/2026-12-28-modern-window) on a whole-addon boot with its switch on, its
--- frames and the game without Blizzard's achievement window from modern-model.lua; Classic loads none of its files
+-- The modern window (Tests/Modern.lua, docs/work/2026-12-28-modern-window) on two whole-addon boots of window-model.lua
+-- with its switch on and its frames from modern-model.lua: one without Blizzard's achievement window, and one with today's
+-- window next to it, for the scenarios marked Both. Classic loads none of its files
 suites.modern = function(c)
     local scriptDir = ((arg and arg[0]) or ""):gsub("\\", "/"):match("^(.*)/") or "."
-    local optionsEnv = assert(loadfile(scriptDir .. "/options-env.lua"))()
+    local windowModel = assert(loadfile(scriptDir .. "/window-model.lua"))()
     local model = assert(loadfile(scriptDir .. "/modern-model.lua"))()
     if not c.isRetail then return {}, "Tests/Modern.lua", { "Retail only" } end
     local results = {}
-    local ctx = optionsEnv.New(root, c.client, { BeforeLoad = function(_, bootAddon)
-        local load = bootAddon.Settings.Load
-        bootAddon.Settings.Load = function(...)
-            load(...)
-            bootAddon.Settings.Set("modernWindow.enabled", true)
+    local observations = {}
+    local function RunWorld(both)
+        local world = windowModel.Boot(root, c.client, {
+            Env = { BeforeLoad = function(_, bootAddon)
+                local load = bootAddon.Settings.Load
+                bootAddon.Settings.Load = function(...)
+                    load(...)
+                    bootAddon.Settings.Set("modernWindow.enabled", true)
+                end
+            end },
+            Problem = function(text) results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "modern/load: FAIL " .. text } end
+        })
+        local env, addon = world.env, world.addon
+        local madeAtLogin = rawget(env, "KrowiAF_ModernWindow") ~= nil
+        local today = both and windowModel.OpenWindow(world)
+        local frames = model.New(env)
+        if not both then rawset(env, "AchievementFrame", nil) end
+        local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
+        addon.Tests = { Suites = {}, Ready = {}, Async = {} }
+        loadSelection(root, env, addon)
+        local chunk = assert(loadstring(readFile(root .. "/Tests/Modern.lua"), "@Tests/Modern.lua"))
+        setfenv(chunk, env)
+        chunk("Krowi_AchievementFilter", addon)
+        for _, result in ipairs(addon.Tests.Modern.Run({
+            Headless = true,
+            Both = both,
+            Today = today,
+            World = world,
+            MadeAtLogin = madeAtLogin,
+            Observations = observations,
+            OpenToday = function() today.Tab("Expansions") end,
+            PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
+            HasLoadedBlizzards = function() return #loads > 0 end,
+            WithScreen = function(width, func)
+                frames.Resize(width, 1200)
+                local ok, got = pcall(func)
+                frames.Resize(1600, 1200)
+                if not ok then error(got, 0) end
+                return got
+            end,
+            Drag = function(frame, x, y) frame:Drag(x, y) end,
+            WithTodaysFrame = function(left, width, func)
+                local today = frames.New("Frame", "AchievementFrame", frames.UIParent)
+                today:SetSize(width, 500)
+                today:SetPoint("TOPLEFT", left, -50)
+                rawset(env, "AchievementFrame", today)
+                local ok, got = pcall(func)
+                rawset(env, "AchievementFrame", nil)
+                if not ok then error(got, 0) end
+                return got
+            end
+        })) do
+            results[#results + 1] = result
         end
-    end })
-    for _, err in ipairs(ctx.Errors) do
-        results[#results + 1] = { Name = "load", Status = "FAIL", TargetMet = false, Line = "modern/load: FAIL " .. err }
     end
-    local env, addon = ctx.env, ctx.addon
-    local madeAtLogin = rawget(env, "KrowiAF_ModernWindow") ~= nil
-    local frames = model.New(env)
-    local loads = model.WithoutBlizzardsAchievementUI(env, root)
-    addon.Tests = { Suites = {}, Ready = {}, Async = {} }
-    local chunk = assert(loadstring(readFile(root .. "/Tests/Modern.lua"), "@Tests/Modern.lua"))
-    setfenv(chunk, env)
-    chunk("Krowi_AchievementFilter", addon)
-    for _, result in ipairs(addon.Tests.Modern.Run({
-        Headless = true,
-        MadeAtLogin = madeAtLogin,
-        PressEscape = addon.OnEscapePressed, -- the addon's own part of the press; the escape suite has the whole chain
-        HasLoadedBlizzards = function() return #loads > 0 end,
-        WithScreen = function(width, func)
-            frames.Resize(width, 1200)
-            local ok, got = pcall(func)
-            frames.Resize(1600, 1200)
-            if not ok then error(got, 0) end
-            return got
-        end,
-        Drag = function(frame, x, y) frame:Drag(x, y) end,
-        WithTodaysFrame = function(left, width, func)
-            local today = frames.New("Frame", "AchievementFrame", frames.UIParent)
-            today:SetSize(width, 500)
-            today:SetPoint("TOPLEFT", left, -50)
-            rawset(env, "AchievementFrame", today)
-            local ok, got = pcall(func)
-            rawset(env, "AchievementFrame", nil)
-            if not ok then error(got, 0) end
-            return got
-        end
-    })) do
-        results[#results + 1] = result
-    end
-    return results, "Tests/Modern.lua", {}
+    RunWorld(false)
+    RunWorld(true)
+    return results, "Tests/Modern.lua", observations
 end
 
 -- What the achievement window shows after a change, with the window open, closed or on another tab
