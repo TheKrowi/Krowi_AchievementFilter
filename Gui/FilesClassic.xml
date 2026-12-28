@@ -1,6 +1,7 @@
 <Ui>
     <Script file="Gui.lua"/>
     <Script file="Windows.lua"/>
+    <Script file="ListContents.lua"/>
     <Script file="FramesForClosing.lua"/>
     <Script file="SidePanels.lua"/>
     <Script file="Waypoint.lua"/>

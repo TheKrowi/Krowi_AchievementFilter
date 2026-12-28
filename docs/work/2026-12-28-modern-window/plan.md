@@ -11,7 +11,7 @@ Brief: [brief.md](brief.md). Status: accepted
 ## Order of work
 Each step is one pull request. A step that ships files merges after its game test; steps close together share one game round.
 1. **1a** the old attempt out. **1b** the shared list: the recording of what today's window lists comes from the build before; then the scenarios for the points, the menu's row and the Pop Out, red first where they are a fault; then the move.
-2. The empty window, 3. the categories, 4. the achievement list, 5. opening and switching.
+   Done on 2026-12-28 but for their game round: `results-file.lua -compare` equal in all 113 sections on both clients, every headless suite line equal but for the added scenarios., 4. the achievement list, 5. opening and switching.
 3. The look, on a branch that does not merge, with its page of screenshots. The combat test on the same build.
 4. After Krowi's choice: the chosen look, the full suites and matrix.
 

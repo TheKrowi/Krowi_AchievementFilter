@@ -159,50 +159,17 @@ function KrowiAF_AchievementsFrameMixin:OnShow()
 	end
 end
 
-local function Validate(category, achievements, displayAchievements, defaultOrder)
-	if not achievements then
-		return
-	end
-	local filters = addon.Filters
-	local current, ignoreFilters = filters:GetFilters(category), category.IgnoreFilters -- the same for every row of the list
-	for _, achievement in next, achievements do
-		if filters.Validate(current, achievement, ignoreFilters) > 0 then -- Greater than 0 means it can be shown
-			tinsert(displayAchievements, achievement)
-		end
-		defaultOrder[achievement] = #displayAchievements
-	end
-end
-
--- category: the one the list shows, whose filters the achievements meet, also those of a category merged into it
-local function GetFilteredAchievements(category, achievements)
-	local displayAchievements = {}
-	local defaultOrder = {}
-
-	Validate(category, achievements, displayAchievements, defaultOrder)
-
-	if #displayAchievements == 0 then
-		return displayAchievements
-	end
-
-	return addon.Filters:Sort(displayAchievements, defaultOrder, category)
-end
-
--- The category's own achievements, then each category merged into it under a header with its name, all sorted within
--- their group. The merged ones meet the filters as the category's own do, as its counts take them (Data/Counts.lua).
+-- The rows of the category's list: its groups (Gui/ListContents.lua), each merged category's under a header with its name.
 -- Second, the name of the merged category each achievement came from
 local function GetListElements(category)
-	local header, mergedNames = addon.Gui.AchievementsFrameHeader, {}
-	local elements = GetFilteredAchievements(category, category.Achievements)
-	for _, merged in next, category.MergedCategories or {} do
-		local achievements = GetFilteredAchievements(category, merged.Achievements)
-		if #achievements > 0 then
-			if header.IsShownAfter(#elements) then
-				tinsert(elements, {HeaderText = merged.Name, Height = header.GetHeight()})
-			end
-			for _, achievement in ipairs(achievements) do
-				tinsert(elements, achievement)
-				mergedNames[achievement] = merged.Name
-			end
+	local header, mergedNames, elements = addon.Gui.AchievementsFrameHeader, {}, {}
+	for _, group in ipairs(addon.Gui.ListContents.GetGroups(category)) do
+		if group.Name and header.IsShownAfter(#elements) then
+			tinsert(elements, {HeaderText = group.Name, Height = header.GetHeight()})
+		end
+		for _, achievement in ipairs(group.Achievements) do
+			tinsert(elements, achievement)
+			mergedNames[achievement] = group.Name
 		end
 	end
 	return elements, mergedNames
@@ -232,7 +199,6 @@ function KrowiAF_AchievementsFrameMixin:Update(retainScrollPosition)
 	local updateAchievements = self.ShownCategory ~= selectedCategory or selectedCategory.HasFlexibleData
 	self.ShownCategory = selectedCategory
 	if updateAchievements then
-		addon.Counts.Refresh(selectedCategory:GetTopLevel()) -- the count merges the small categories into this one
 		self.ShownElements, self.MergedNames = GetListElements(selectedCategory)
 	end
 	UpdateDataProvider(self, self.ShownElements, retainScrollPosition)
@@ -274,6 +240,18 @@ function KrowiAF_AchievementsFrameMixin:ScrollToNearest(achievement)
 	elseif achievementButtonTop < scrollOffset then
 		scrollBox:ScrollToElementDataIndex(dataIndex, ScrollBoxConstants.AlignBegin)
 	end
+end
+
+-- Selects the achievement in the list as it is now and brings its row into view
+function KrowiAF_AchievementsFrameMixin:ShowAchievement(achievement)
+	if not self.ScrollBox:GetDataProvider() then
+		return
+	end
+
+	self:ForceUpdate()
+	self.ScrollBox:ScrollToElementData(achievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+	self.SelectionBehavior:SelectElementData(achievement)
+	self:ScrollToNearest(achievement)
 end
 
 function KrowiAF_AchievementsFrameMixin:ClearFullSelection()

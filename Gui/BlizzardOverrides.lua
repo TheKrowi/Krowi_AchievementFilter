@@ -145,35 +145,26 @@ function addon.OverwriteFunctions()
 end
 
 function addon.LoadBlizzardApiChanges()
-    -- Bunch of API changes in 10.1.5
+    -- Bunch of API changes in 10.1.5; for whoever still calls the old names, the addon itself calls trackingSlots
+    local trackingSlots = addon.Gui.TrackingSlots
     if not IsTrackedAchievement then
-        IsTrackedAchievement = function(achievementId)
-            return C_ContentTracking.IsTracking(Enum.ContentTrackingType.Achievement, achievementId)
-        end
+        IsTrackedAchievement = trackingSlots.IsAchievementTracked
     end
 
     if not RemoveTrackedAchievement then
-        RemoveTrackedAchievement = function(achievementId)
-            -- securecall only keeps the tracker refresh from tainting our own continuation; it cannot make the refresh itself run secure (Issue #300)
-            securecall(C_ContentTracking.StopTracking, Enum.ContentTrackingType.Achievement, achievementId, Enum.ContentTrackingStopType.Manual)
-        end
+        RemoveTrackedAchievement = trackingSlots.Untrack
     end
 
     if not GetNumTrackedAchievements then
-        GetNumTrackedAchievements = function()
-            return #C_ContentTracking.GetTrackedIDs(Enum.ContentTrackingType.Achievement)
-        end
+        GetNumTrackedAchievements = trackingSlots.GetNumTracked
     end
 
     if not MAX_TRACKED_ACHIEVEMENTS then
-        MAX_TRACKED_ACHIEVEMENTS = Constants.ContentTrackingConsts.MaxTrackedAchievements
+        MAX_TRACKED_ACHIEVEMENTS = trackingSlots.GetMaxTracked()
     end
 
     if not AddTrackedAchievement then
-        AddTrackedAchievement = function(achievementId)
-            -- securecall only keeps the tracker refresh from tainting our own continuation; it cannot make the refresh itself run secure (Issue #300)
-            return securecall(C_ContentTracking.StartTracking, Enum.ContentTrackingType.Achievement, achievementId)
-        end
+        AddTrackedAchievement = trackingSlots.Track
     end
 
     if not WatchFrame_Update then

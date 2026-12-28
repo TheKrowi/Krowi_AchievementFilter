@@ -67,13 +67,18 @@ end
 local windowMethods = {}
 windowMethods.__index = windowMethods
 
--- A tab starts at its first category; one asked for before the categories are loaded has none selected yet
+-- Where a tab starts; a window that does not list every category has its own
+function windowMethods:GetFirstCategory(categories)
+    return categories[1]
+end
+
+-- One asked for before the categories are loaded has none selected yet
 function windowMethods:GetTab(name)
     local tab = self.Tabs[name]
     if not tab then
         tab = setmetatable({Name = name, Expanded = NewExpanded()}, tabMethods)
         local categories = tab:GetCategories()
-        tab.SelectedCategory = categories and categories[1]
+        tab.SelectedCategory = categories and self:GetFirstCategory(categories)
         self.Tabs[name] = tab
     end
     return tab
@@ -107,28 +112,12 @@ end
 
 -- [[ Showing something in the window ]] --
 
-local function ShowCategory(self, category)
-    local categoriesFrame = self.CategoriesFrame
-    categoriesFrame:ExpandToCategory(category)
-    categoriesFrame:Update()
-
-    local scrollBox = categoriesFrame.ScrollBox
-    local dataProvider = scrollBox:GetDataProvider()
-    if not dataProvider then
-        return
-    end
-
-    scrollBox:ScrollToElementData(category, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
-
-    categoriesFrame:ShowSubFrame(category)
-end
-
 -- Opens the window on the category and returns the one it shows, which is the parent when the category is merged into it
 function windowMethods:SelectCategory(category)
     self:GoToTab(category:GetTree()[1].TabName) -- draws both the category list and the achievement list
 
     -- Something the open window has not redrawn yet, such as an earn, can have changed the counts: made right before they and
-    -- the merges are read, or the redraw in ShowCategory changes them under us
+    -- the merges are read, or the redraw in the list's ShowCategory changes them under us
     addon.Counts.Refresh(category:GetTopLevel())
 
     -- Get the merged category now we're sure it's loaded
@@ -141,7 +130,7 @@ function windowMethods:SelectCategory(category)
     -- Set anew by every selection, so one that stopped on an error leaves nothing shown for good
     self:ShowPath(category.NumOfAch == 0 and category:GetTree() or nil)
 
-    ShowCategory(self, category)
+    self.CategoriesFrame:ShowCategory(category)
 
     -- Reset the forced show so when clicking away, the category will be hidden again
     self:ShowPath(nil)
@@ -149,24 +138,10 @@ function windowMethods:SelectCategory(category)
     return category
 end
 
-local function ShowAchievement(self, achievement)
-    local achievementsFrame = self.AchievementsFrame
-    local scrollBox = achievementsFrame.ScrollBox
-    local dataProvider = scrollBox:GetDataProvider()
-    if not dataProvider then
-        return
-    end
-
-    achievementsFrame:ForceUpdate()
-    scrollBox:ScrollToElementData(achievement, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
-    achievementsFrame.SelectionBehavior:SelectElementData(achievement)
-    achievementsFrame:ScrollToNearest(achievement)
-end
-
 function windowMethods:SelectAchievementWithCategory(achievement, category)
     self:SelectCategory(category)
 
-    ShowAchievement(self, achievement)
+    self.AchievementsFrame:ShowAchievement(achievement)
 
     achievement.AlwaysVisible = nil
 end
@@ -245,5 +220,5 @@ end)
 -- The window a frame or a row belongs to. One that belongs to none, such as a row of the calendar's list or of a popped
 -- out achievement, asks today's
 function windows.Of(frame)
-    return frame.Window or windows.Today
+    return frame and frame.Window or windows.Today
 end

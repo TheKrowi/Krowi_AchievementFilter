@@ -29,6 +29,9 @@ filtersSuite.Scenarios = {
     {Name = "sorts",
         Recorded = "Default 1 2 3, Default reversed 3 2 1, Name 2 3 1, ID 1 2 3, Completion 1 3 2, Points 2 1 3",
         Target = "Default 1 2 3, Default reversed 3 2 1, Name 2 3 1, ID 1 2 3, Completion 1 3 2, Points 2 1 3"},
+    -- the points Sort By Points and a row's shield give a series, against Blizzard's own function, over every achievement
+    -- (docs/work/2026-12-28-modern-window: the addon's copy works before Blizzard's achievement window has loaded)
+    {Name = "series-points", GameOnly = true, Recorded = "as Blizzard's yes", Target = "as Blizzard's yes"},
     -- the real achievement found by its name, by "#" and its id, and by "@" and its first criterion's text
     {Name = "search-matches", Recorded = "name yes, id yes, criteria yes", Target = "name yes, id yes, criteria yes"},
     -- row 36: the same three searches with the achievement excluded and Exclude Excluded achievements on
@@ -748,6 +751,22 @@ local function SortCost(rows, criteria)
     return cost[1] / #rows, cost[2] / #rows
 end
 
+steps["series-points"] = function()
+    local compared, inSeries, wrong = 0, 0, {}
+    for _, id in ipairs(addon.Data.AchievementIds) do
+        if GetAchievementInfo(id) then
+            compared = compared + 1
+            inSeries = inSeries + (GetPreviousAchievement(id) and 1 or 0)
+            local theirs = AchievementButton_GetProgressivePoints(id)
+            if addon.GetSeriesPoints(id) ~= theirs then
+                tinsert(wrong, id)
+            end
+        end
+    end
+    tinsert(observations, ("series points: %d achievements compared, %d with one before them, wrong: %s"):format(compared, inSeries, table.concat(wrong, ",")))
+    return "as Blizzard's " .. YesNo(inSeries > 0 and #wrong == 0)
+end
+
 steps["sort-garbage"] = function(env)
     local rows = RealRows()
     local labels = {}
@@ -788,6 +807,7 @@ local function RunScenario(env, scenario, isRetail, ready, reason)
         Name = scenario.Name,
         Status = status,
         TargetMet = targetMet,
+        GameOnly = scenario.GameOnly,
         Line = ("filters/%s: %s recorded=[%s] %s"):format(scenario.Name, status, recorded, tail)
     }
 end
@@ -798,7 +818,9 @@ function filtersSuite.Run(env)
     local isRetail = env.IsRetail()
     local ready, reason = env.Setup()
     for _, scenario in ipairs(filtersSuite.Scenarios) do
-        tinsert(results, RunScenario(env, scenario, isRetail, ready, reason))
+        if env.InGame or not scenario.GameOnly then -- the headless run has no function of Blizzard's
+            tinsert(results, RunScenario(env, scenario, isRetail, ready, reason))
+        end
     end
     if ready then
         env.Teardown()

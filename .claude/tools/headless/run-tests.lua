@@ -1914,10 +1914,22 @@ local function RunToggle(c)
     end })
     local env, addon = world.env, world.addon
     local tracked, calls
-    rawset(env, "IsTrackedAchievement", function() return tracked end)
-    rawset(env, "AddTrackedAchievement", function() tracked = true calls[#calls + 1] = "track" end)
-    rawset(env, "RemoveTrackedAchievement", function() tracked = false calls[#calls + 1] = "untrack" end)
-    rawset(env, "GetNumTrackedAchievements", function() return tracked and 1 or 0 end)
+    local function IsTracked() return tracked end
+    local function Track() tracked = true calls[#calls + 1] = "track" end
+    local function Untrack() tracked = false calls[#calls + 1] = "untrack" end
+    if c.isRetail then -- its old names exist only once Blizzard's window has loaded, so the row may not need them
+        rawset(env, "C_ContentTracking", { IsTracking = IsTracked, StartTracking = Track, StopTracking = Untrack,
+            GetTrackedIDs = function() return tracked and { 1 } or {} end })
+        rawset(env, "securecall", function(func, ...) return func(...) end)
+        for _, name in ipairs({ "IsTrackedAchievement", "AddTrackedAchievement", "RemoveTrackedAchievement", "GetNumTrackedAchievements" }) do
+            rawset(env, name, function() error(name .. " needs Blizzard's achievement window") end)
+        end
+    else
+        rawset(env, "IsTrackedAchievement", IsTracked)
+        rawset(env, "AddTrackedAchievement", Track)
+        rawset(env, "RemoveTrackedAchievement", Untrack)
+        rawset(env, "GetNumTrackedAchievements", function() return tracked and 1 or 0 end)
+    end
     rawset(env, "WatchFrame_Update", function() end)
     env.MAX_TRACKED_ACHIEVEMENTS = 10
     local id
@@ -2541,6 +2553,11 @@ local windowsScenarios = {
     {Name = "list-border", Recorded = "summary shown, calendar hidden", Target = "summary shown, calendar hidden"},
     {Name = "list-redraw", Recorded = "kept", Target = "kept"},
     -- steps 2 and 3: an achievement of each window's category is excluded, then both are drawn; the window clicked last is named
+    -- docs/work/2026-12-28-modern-window: the first has Current Zone open, the other a usual category. Go to's lines in the
+    -- right-click menu of a row of the first, of the other, and of a frame of no window
+    {Name = "menu-of-a-row", Recorded = "first: own category, other: none, no window: own category", Target = "first: own category, other: none, no window: own category"},
+    -- a Pop Out asked for before Blizzard's achievement window has loaded: its templates need it
+    {Name = "popout-loads-blizzards", Recorded = "loaded first", Target = "loaded first"},
     {Name = "follow-first", Recorded = "first right, other right", Target = "first right, other right"},
     {Name = "follow-other", Recorded = "first right, other right", Target = "first right, other right"},
 }
@@ -2818,6 +2835,39 @@ suites.windows = function(c)
             return #told == 0 and "not told" or "told"
         end,
         ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
+        ["menu-of-a-row"] = function()
+            local goTo
+            for _, section in ipairs(addon.Gui.RightClickMenu.AchievementMenu.Sections) do goTo = goTo or section.Sections and section end
+            Select(other, y)
+            local achievement -- one Go to has nothing else to say about
+            for _, candidate in ipairs(x.Achievements) do
+                if candidate.Category == x and not goTo:CheckAdd(candidate, { Window = other.State }) then achievement = candidate break end
+            end
+            assert(achievement, "every achievement of the category has another line in Go to")
+            local function Lines(caller)
+                if not goTo:CheckAdd(achievement, caller) then return "none" end
+                local titles = {}
+                local builder = setmetatable({ CreateTitle = function(_, _, text) titles[#titles + 1] = text end }, { __index = function() return model.Nothing end })
+                goTo:Add({}, achievement, builder, caller)
+                return #titles == 1 and titles[1] == x:GetPath() and "own category" or table.concat(titles, ", ")
+            end
+            local add = addon.Gui.RightClickMenu.AchievementMenu.AddGoToAchievementLine
+            addon.Gui.RightClickMenu.AchievementMenu.AddGoToAchievementLine = model.Nothing
+            x.IsCurrentZone = true
+            local ok, got = pcall(function()
+                return ("first: %s, other: %s, no window: %s"):format(Lines({ Window = addon.Windows.Today }), Lines({ Window = other.State }), Lines({}))
+            end)
+            x.IsCurrentZone = nil
+            addon.Gui.RightClickMenu.AchievementMenu.AddGoToAchievementLine = add
+            return ok and got or error(got, 0)
+        end,
+        ["popout-loads-blizzards"] = function()
+            local load = rawget(env.C_AddOns, "LoadAddOn")
+            rawset(env.C_AddOns, "LoadAddOn", function(name) error("loads " .. name, 0) end) -- stops there: no popout to make in the model
+            local _, got = pcall(addon.Gui.AchievementPopout.Open, addon.Gui.AchievementPopout, x.Achievements[1])
+            rawset(env.C_AddOns, "LoadAddOn", load)
+            return got == "loads Blizzard_AchievementUI" and "loaded first" or tostring(got)
+        end,
         ["follow-first"] = function() return Follow(first) end,
         ["follow-other"] = function() return Follow(other) end,
     }
@@ -3188,8 +3238,8 @@ suites.earned = function(c)
     AddFrame("AchievementFrameWaterMark")
     AddFrame("KrowiAF_SummaryFrame")
     local achievementsFrame = AddFrame("KrowiAF_AchievementsFrame")
-    for _, method in ipairs({ "ClearFullSelection", "Update", "ForceUpdate", "ScrollToNearest" }) do achievementsFrame[method] = function() end end
-    achievementsFrame.ScrollBox = { GetDataProvider = function() return nil end } -- Api/API.lua's SelectAchievement stops there
+    for _, method in ipairs({ "ClearFullSelection", "Update", "ForceUpdate", "ShowAchievement" }) do achievementsFrame[method] = function() end end
+    -- no rows here: the window's SelectAchievement ends at the list's ShowAchievement
     local categoriesFrame = AddFrame("KrowiAF_CategoriesFrame")
     for k, v in pairs(env.KrowiAF_CategoriesFrameMixin) do categoriesFrame[k] = v end
     categoriesFrame:SetScript("OnShow", categoriesFrame.OnShow)

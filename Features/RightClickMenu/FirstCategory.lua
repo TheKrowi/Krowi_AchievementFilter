@@ -2,8 +2,8 @@ local _, addon = ...
 local section = {}
 tinsert(addon.Gui.RightClickMenu.AchievementMenu:GetLastSection().Sections, section)
 
-function section:CheckAdd()
-    local tab = addon.Windows.Today.Tab -- where the menu's lines go
+function section:CheckAdd(_, caller)
+    local tab = addon.Windows.Of(caller).Tab -- what the player looks at
     local selectedCategory = tab and tab.SelectedCategory
     return selectedCategory and (selectedCategory.IsCurrentZone or selectedCategory.IsSelectedZone)
 end

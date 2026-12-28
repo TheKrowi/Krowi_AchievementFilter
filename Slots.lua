@@ -278,7 +278,7 @@ function slots.TooltipSections.AddLines(achievement, begin)
 end
 
 -- The achievement's right-click menu. Its host, the feature that draws it, sets the opener from its Start and merges
--- Entries by Order with its own sections when it opens; an entry is a section, CheckAdd(achievement) and
+-- Entries by Order with its own sections when it opens; an entry is a section, CheckAdd(achievement, caller) and
 -- Add(menu, achievement, menuBuilder, caller), and closes the menu through menuBuilder:Close(). The core opens the menu
 -- through Open, which does nothing while no host started, or for an achievement the addon does not register: the openers
 -- pass addon.Data.Achievements[id], nil for a guild achievement or a statistic linked in chat

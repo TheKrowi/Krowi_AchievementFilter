@@ -13,6 +13,18 @@ function addon.GetPreviousAchievement(achievementId)
     return GetPreviousAchievement(achievementId)
 end
 
+-- The points of an achievement and of all before it in its series, as Blizzard's AchievementButton_GetProgressivePoints,
+-- which exists only once Blizzard's achievement window has loaded: the game's own series, without the links above
+function addon.GetSeriesPoints(id)
+    local points = select(3, GetAchievementInfo(id)) or 0
+    id = GetPreviousAchievement(id)
+    while id do
+        points = points + (select(3, GetAchievementInfo(id)) or 0)
+        id = GetPreviousAchievement(id)
+    end
+    return points
+end
+
 function addon.GetFirstAchievementId(id)
     local firstId
 	while id do
