@@ -2,7 +2,8 @@
 -- Frames for the modern window (docs/work/2026-12-28-modern-window), for the modern suite of run-tests.lua on a whole-addon
 -- load: they keep what is set on them, run OnShow and OnHide for everything that becomes visible or hidden with them and
 -- know where they stand against a 1600 by 1200 screen. A method the model lacks raises, so a new call is modelled or
--- questioned. A scroll list draws the rows in view through its own factory. Not modelled: pixels.
+-- questioned. A scroll list draws the rows in view through its own factory. A text has six points a letter and twelve a line;
+-- no other pixels are modelled.
 -- WithoutBlizzardsAchievementUI leaves the game as the window finds it while Blizzard_AchievementUI is not loaded: a read
 -- of any global it defines raises (fixtures/achievementui-globals.txt and every name that starts with AchievementFrame),
 -- and every way to load it is counted.
@@ -26,9 +27,9 @@ function model.New(env)
     end
 
     for _, method in ipairs({ "SetFrameStrata", "SetToplevel", "EnableMouse", "RegisterForDrag", "RegisterForClicks", "SetJustifyH", "SetJustifyV",
-        "SetWordWrap", "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
+        "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
         "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture",
-        "SetClampRectInsets", "SetDisabledFontObject", "SetPropagateMouseClicks" }) do
+        "SetStatusBarTexture", "SetStatusBarColor", "SetClampRectInsets", "SetDisabledFontObject", "SetPropagateMouseClicks" }) do
         Frame[method] = Noop
     end
 
@@ -64,6 +65,11 @@ function model.New(env)
     function Frame:IsShown() return self._shown end
     function Frame:IsVisible() return Visible(self) end
     function Frame:GetParent() return self._parent end
+    function Frame:SetParent(parent)
+        for i, child in ipairs(self._parent._children) do if child == self then table.remove(self._parent._children, i) break end end
+        self._parent = parent
+        parent._children[#parent._children + 1] = self
+    end
     function Frame:GetName() return self._name end
     function Frame:SetScript(kind, script) self._scripts[kind] = script end
     function Frame:GetScript(kind) return self._scripts[kind] end
@@ -84,7 +90,8 @@ function model.New(env)
     function Frame:SetSize(w, h) self._w, self._h = w, h end
     function Frame:SetWidth(w) self._w = w end
     function Frame:SetHeight(h) self._h = h end
-    function Frame:GetWidth() return self._w end
+    -- one anchored on both sides and given no width is as wide as the window's list
+    function Frame:GetWidth() return self._w == 0 and #self._points == 2 and 430 or self._w end
     function Frame:GetHeight() return self._h end
     function Frame:GetEffectiveScale() return self._scale or 1 end
     function Frame:SetFrameLevel(level) self._level = level end
@@ -95,6 +102,7 @@ function model.New(env)
         elseif type(relativeTo) == "number" then relativeTo, relativePoint, x, y = self._parent, point, relativeTo, relativePoint end
         self._points[#self._points + 1] = { point, relativeTo, relativePoint or point, x or 0, y or 0 }
     end
+    function Frame:GetNumPoints() return #self._points end
     function Frame:GetPoint(index) return unpack(self._points[index or 1] or {}) end
     -- its place against the screen, clamped to it as the game does for a frame told so
     local function Place(frame)
@@ -132,6 +140,16 @@ function model.New(env)
 
     function Frame:SetText(text) self._text = text end
     function Frame:GetText() return self._text end
+    function Frame:GetUnboundedStringWidth() return #tostring(self._text or "") * 6 end
+    function Frame:GetStringHeight()
+        if (self._text or "") == "" then return 0 end
+        return 12 * (self._w > 0 and self._wrap ~= false and math.ceil(self:GetUnboundedStringWidth() / self._w) or 1)
+    end
+    function Frame:SetWordWrap(wrap) self._wrap = wrap end
+    function Frame:SetMinMaxValues(low, high) self._range = { low, high } end
+    function Frame:GetMinMaxValues() return unpack(self._range) end
+    function Frame:SetValue(value) self._value = value end
+    function Frame:GetValue() return self._value end
     function Frame:SetTitle(text) self._title = text end
     function Frame:SetPortraitToAsset(asset) self._portrait = asset end
     function Frame:SetTexture(texture) self._texture = texture end
@@ -148,21 +166,53 @@ function model.New(env)
 
     -- [[ Scroll lists ]] --
 
-    -- Keeps its elements and draws the rows in view through the view's own factory, twelve of them, from the one it was last
-    -- scrolled to; a row goes back to its pool at every redraw, as in the game
+    -- Keeps its elements and draws the rows in view through the view's own factory; a row goes back to its pool at every
+    -- redraw, as in the game. Twelve rows are in view: by their heights in a list that says how high a row usually is
+    -- (SetPanExtent), else each counts the same
     local rowsInView = 12
     local function NewScrollBox(box)
-        box._offset, box._pool, box._drawn = 1, {}, {}
-        local function Draw()
+        box._at, box._pool, box._drawn = 0, {}, {}
+        local function Extent(index)
+            return box._view.pan and box._view.extent(index, box._provider.elements[index]) or 1
+        end
+        local function Visible() return rowsInView * (box._view.pan or 1) end
+        local function Until(index)
+            local at = 0
+            for i = 1, index - 1 do at = at + Extent(i) end
+            return at
+        end
+        local function Range() return math.max(Until(#box._provider.elements + 1) - Visible(), 0) end
+        -- isUpdate: the rows still in view stay as they are, and so must have their height already (ScrollBoxListView.lua: a
+        -- frame is sized and filled only when it is acquired)
+        local function Draw(isUpdate)
             local elements = box._provider.elements
-            box._offset = math.max(1, math.min(box._offset, #elements - rowsInView + 1))
+            box._at = math.max(0, math.min(box._at, Range()))
+            local kept = {}
+            if isUpdate then
+                for _, row in ipairs(box._drawn) do kept[row:GetElementData()] = row end
+            end
             for _, rows in pairs(box._pool) do
                 for _, row in ipairs(rows) do row._shown, row._used = false, false end
             end
             box._drawn = {}
-            for index = box._offset, math.min(#elements, box._offset + rowsInView - 1) do
+            local first, last, at = nil, 0, 0
+            for index = 1, #elements do
+                local extent = Extent(index)
+                if at < box._at + Visible() and at + extent > box._at then
+                    first, last = first or index, index
+                    if kept[elements[index]] then kept[elements[index]]._used = true end
+                end
+                at = at + extent
+            end
+            for index = first or 1, last do
                 local element = elements[index]
-                box._view.factory(function(kind, initialize)
+                local row = kept[element]
+                if row then
+                    assert(row._h == box._view.extent(index, element), "a row in view does not have the height the list reckons with")
+                    row._shown = true
+                    box._drawn[#box._drawn + 1] = row
+                end
+                if not row then box._view.factory(function(kind, initialize)
                     local pool, row = box._pool[kind] or {}, nil
                     box._pool[kind] = pool
                     for _, candidate in ipairs(pool) do if not candidate._used then row = candidate break end end
@@ -174,33 +224,50 @@ function model.New(env)
                     row._h = box._view.extent(index, element)
                     box._drawn[#box._drawn + 1] = row
                     initialize(row, element)
-                end, element)
+                end, element) end
             end
         end
         function box:GetDataProvider() return self._provider end
         function box:SetDataProvider(provider, retainScrollPosition)
             self._provider, provider._draw = provider, Draw
-            if not retainScrollPosition then self._offset = 1 end
+            if not retainScrollPosition then self._at = 0 end
             Draw()
         end
         function box:FindFrame(element)
             for _, row in ipairs(self._drawn) do if row:GetElementData() == element then return row end end
         end
         function box:ForEachFrame(func) for _, row in ipairs(self._drawn) do func(row) end end
-        function box:ScrollToElementData(element)
+        -- to its top, or no further than needed (AlignNearest)
+        function box:ScrollToElementData(element, alignment)
             local index = self._provider:FindIndex(element)
             if index then
-                self._offset = index
+                local top = Until(index)
+                if alignment ~= env.ScrollBoxConstants.AlignNearest or top < self._at then
+                    self._at = top
+                else
+                    self._at = math.max(self._at, top + Extent(index) - Visible())
+                end
                 Draw()
             end
         end
-        local function Range() return math.max(#box._provider.elements - rowsInView, 0) end
-        function box:GetScrollPercentage() return Range() == 0 and 0 or (self._offset - 1) / Range() end
+        function box:GetScrollPercentage() return Range() == 0 and 0 or self._at / Range() end
         function box:SetScrollPercentage(percentage)
-            self._offset = 1 + math.floor(percentage * Range() + 0.5)
+            self._at = math.floor(percentage * Range() + 0.5)
             Draw()
         end
-        function box:GetScrollIndex() return self._offset end -- the tests' own: the first element in view
+        function box:GetVisibleExtent() return Visible() end
+        function box:GetExtentUntil(index) return Until(index) end
+        function box:GetDerivedScrollOffset() return self._at end
+        function box:GetDerivedScrollRange() return Range() end
+        function box:FullUpdate(immediately)
+            assert(immediately, "only at once is modelled")
+            if self._provider then Draw(true) end
+        end
+        function box:GetScrollIndex() -- the tests' own: the first element in view
+            local index = 1
+            while index < #self._provider.elements and Until(index + 1) <= self._at do index = index + 1 end
+            return index
+        end -- the tests' own: the first element in view
     end
     rawset(env, "tAppendAll", function(tbl, added) for _, element in ipairs(added) do tbl[#tbl + 1] = element end end)
     env.CreateDataProvider = function(elements)
@@ -220,7 +287,7 @@ function model.New(env)
         function view:SetElementInitializer(kind, initialize) self.factory = function(make) make(kind, initialize) end end
         function view:SetElementFactory(factory) self.factory = factory end
         function view:SetElementExtentCalculator(calculate) self.extent = calculate end
-        view.SetPanExtent = Noop
+        function view:SetPanExtent(extent) self.pan = extent end
         function view:SetElementExtent(extent) self.extent = function() return extent end end
         return view
     end
@@ -230,7 +297,15 @@ function model.New(env)
         InitScrollBoxListWithScrollBar = function(box, _, view) box._view = view end,
         AddManagedScrollBarVisibilityBehavior = Noop
     }
-    env.ScrollBoxConstants = { AlignCenter = 0.5, NoScrollInterpolation = true }
+    env.ScrollBoxConstants = { AlignBegin = 0, AlignCenter = 0.5, AlignNearest = -1, NoScrollInterpolation = true, UpdateImmediately = true }
+    rawset(env, "canaccessallvalues", function(...)
+        for i = 1, select("#", ...) do if not env.canaccessvalue((select(i, ...))) then return false end end
+        return true
+    end)
+    -- the achievement the game is told is open; it sends the progress of that one
+    rawset(env, "CRITERIA_TYPE_ACHIEVEMENT", 8) -- Blizzard_FrameXMLBase's, there before any window
+    rawset(env, "EVALUATION_TREE_FLAG_PROGRESS_BAR", 1)
+    rawset(env, "SetFocusedAchievement", function(id) model.Focused = id end)
 
     -- a menu that counts its entries and shows none
     local function Menu()

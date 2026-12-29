@@ -97,6 +97,32 @@ modern.Scenarios = {
     {Name = "achievements-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
     -- an earn with both open: both show it, and it counts no more than with today's alone
     {Name = "achievements-earn", Both = true, Headless = true, Recorded = "shown in both, counted once", Target = "shown in both, counted once"},
+    -- [[ The open achievement ]]
+    -- two texts, a bar and another achievement, with the game's functions stood in for: all of it in its row, which is as high as the
+    -- list reckons with, and nothing of it on another
+    {Name = "open-shows", Recorded = "description, reward, 1 done of 2, 3 / 10, One done, higher row", Target = "description, reward, 1 done of 2, 3 / 10, One done, higher row"},
+    {Name = "open-series", Recorded = "3 steps in order", Target = "3 steps in order"},
+    {Name = "open-nameless", Recorded = "3 / 10, others left out", Target = "3 / 10, others left out"}, -- today's has an empty line for each
+    {Name = "open-nothing-more", Headless = true, Recorded = "selected, as high as before, a long description opens", Target = "selected, as high as before, a long description opens"},
+    {Name = "open-columns", Headless = true, Recorded = "as fit 3, one 1, forced 2, cut, runs over, own line", Target = "as fit 3, one 1, forced 2, cut, runs over, own line"},
+    -- the one selected next stands below it, above it, or partly out of the list; and one higher than the list
+    {Name = "open-stays-in-place", Headless = true, Recorded = "below, above, whole in view, from its top, also by a click, in view when closed, stays when it changes in view, a redraw and the game's news above the view move nothing",
+        Target = "below, above, whole in view, from its top, also by a click, in view when closed, stays when it changes in view, a redraw and the game's news above the view move nothing"},
+    -- the game hides one: when it is opened, and later
+    {Name = "open-secrets", Headless = true, Recorded = "stays closed, stays as it was", Target = "stays closed, stays as it was"},
+    -- Compare: the other's date hangs from the top of the row, whatever its height
+    {Name = "open-compare-date", Recorded = "from the top", Target = "from the top"},
+    {Name = "open-one-at-a-time", Recorded = "moved, closed, gone with its row, back", Target = "moved, closed, gone with its row, back"},
+    {Name = "open-comes-back", Recorded = "after another tab, after closing, after a redraw", Target = "after another tab, after closing, after a redraw"},
+    {Name = "open-search", Recorded = "none among results, open again", Target = "none among results, open again"},
+    {Name = "open-link", Headless = true, Recorded = "goes to it, its menu, its tooltip, unknown: nothing", Target = "goes to it, its menu, its tooltip, unknown: nothing"},
+    -- the game's event a hundred times: asked again once, a second later, drawn only when it differs, and only while one is open and shown
+    {Name = "open-follows", Headless = true, Recorded = "told to the game, nothing yet, new value, not drawn when the same, one wait after reopening, seen at the opening, deaf when none is open, deaf when closed",
+        Target = "told to the game, nothing yet, new value, not drawn when the same, one wait after reopening, seen at the opening, deaf when none is open, deaf when closed"},
+    -- GameOnly: only the game measures a text. Every achievement of a category
+    {Name = "open-fits", GameOnly = true, Recorded = "every part in its row", Target = "every part in its row"},
+    {Name = "open-as-todays", Both = true, GameOnly = true, Recorded = "every achievement the same", Target = "every achievement the same"},
+    {Name = "open-most-objectives", Both = true, GameOnly = true, Recorded = "no slower than today's", Target = "no slower than today's"},
     -- [[ The filter button ]]
     {Name = "filter-built-at-click", Headless = true, Recorded = "nothing before", Target = "nothing before"}, -- Blizzard's builds it at once for a button that shows
     {Name = "filter-opens", Recorded = "open, closed", Target = "open, closed"},
@@ -1076,6 +1102,569 @@ steps["achievement-into-view"] = function()
     Window():SelectAchievementWithCategory(last, Window().Tab.SelectedCategory)
     local row = AchievementRow(last)
     return before and "in view before" or ("%s, %s"):format(row and "in view" or "out of view", row and row.Selected:IsShown() and "selected" or "not selected")
+end
+
+-- [[ The open achievement ]] --
+
+local function Block()
+    return AchievementList().Block
+end
+
+-- The game's answers stood in for: criteria by id, each {text, type, isDone, quantity, reqQuantity, flags, assetId, quantityString},
+-- none for the others; previous by id; and the description and reward of one, infos[id] = {description, reward, completed}
+local function WithGame(answers, func)
+    local GetCount, GetCriterion, GetPrevious, GetInfo = addon.GetAchievementNumCriteria, addon.GetAchievementCriteriaInfo, addon.GetPreviousAchievement, addon.GetAchievementInfo
+    addon.GetAchievementNumCriteria = function(id) return #(answers.Criteria and answers.Criteria[id] or {}) end
+    addon.GetAchievementCriteriaInfo = function(id, i)
+        answers.Asked = (answers.Asked or 0) + 1
+        local criterion = answers.Criteria[id][i]
+        return criterion[1], criterion[2], criterion[3], criterion[4], criterion[5], nil, criterion[6], criterion[7], criterion[8]
+    end
+    addon.GetPreviousAchievement = function(id) return answers.Previous and answers.Previous[id] end
+    addon.GetAchievementInfo = function(id)
+        local values = {GetInfo(id)}
+        local info = answers.Infos and answers.Infos[id]
+        if info then
+            values[8], values[11] = info[1], info[2]
+            values[4], values[13] = info[3], info[3]
+            values[5], values[6], values[7] = 1, 2, 24
+        end
+        return unpack(values, 1, 16)
+    end
+    local ok, got = pcall(func)
+    addon.GetAchievementNumCriteria, addon.GetAchievementCriteriaInfo, addon.GetPreviousAchievement, addon.GetAchievementInfo = GetCount, GetCriterion, GetPrevious, GetInfo
+    if Window().Tab then
+        AchievementList():ClearFullSelection()
+    end
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+local function Text(text, isDone)
+    return {text, 0, isDone or false, isDone and 1 or 0, 1, 0, 0, ""}
+end
+
+local function ShownTexts()
+    local shown = {}
+    for _, part in ipairs(Block().Parts.Texts) do
+        if part.Label:IsShown() then
+            tinsert(shown, part)
+        end
+    end
+    return shown
+end
+
+local function Shown(kind)
+    local shown = {}
+    for _, part in ipairs(Block().Parts[kind]) do
+        if part:IsShown() then
+            tinsert(shown, part)
+        end
+    end
+    return shown
+end
+
+-- Whether it is open: the block on its row, the row as high as the list reckons with, and its short description gone
+local function IsOpen(achievement)
+    local row, block = AchievementRow(achievement), Block()
+    if not (row and block and block:IsVisible() and block:GetParent() == row) then
+        return false
+    end
+    return row:GetHeight() == AchievementList().OpenedHeight and row:GetHeight() > 52 and not row.Description:IsShown()
+end
+
+local function IsClosed(achievement)
+    local row = AchievementRow(achievement)
+    return row:GetHeight() == 52 and row.Description:IsShown() and not (Block() and Block():IsShown() and Block():GetParent() == row)
+end
+
+steps["open-shows"] = function()
+    local achievements = OpenAchievements()
+    local achievement, other = achievements[2], achievements[3]
+    return WithGame({
+        Infos = {[achievement.Id] = {"All of it", "Title: One", false}},
+        Criteria = {[achievement.Id] = {Text("First", true), {"", 8, true, 1, 1, 0, other.Id, ""}, Text("Second"), {"Bar", 0, false, 3, 10, 1, 0, "3 / 10"}}}
+    }, function()
+        AchievementRow(achievement):Click()
+        local texts, bars, links = ShownTexts(), Shown("Bars"), Shown("Links")
+        local _, high = bars[1]:GetMinMaxValues()
+        local isRight = #texts == 2 and texts[1].Label:GetText() == "First" and texts[2].Label:GetText() == "Second" and #bars == 1 and #links == 1
+            and links[1].Id == other.Id and links[1].Check:IsShown() and links[1].Label:GetText() == (select(2, addon.GetAchievementInfo(other.Id)))
+            and bars[1]:GetValue() == 3 and high == 10 and IsClosed(other)
+        return ("%s, %s, %d done of %d, %s, %s, %s"):format(Block().Description:GetText() == "All of it" and "description" or "another description",
+            Block().Reward:IsShown() and Block().Reward:GetText() == "Title: One" and "reward" or "no reward",
+            select("#", (function() if texts[1].Label:GetTextColor() > 0.9 then return 1 end end)()), #texts, bars[1].Text:GetText(), isRight and "One done" or "other parts",
+            IsOpen(achievement) and "higher row" or "not open")
+    end)
+end
+
+steps["open-series"] = function()
+    local achievements = OpenAchievements()
+    local first, second, third = achievements[4].Id, achievements[3].Id, achievements[2].Id
+    return WithGame({
+        Infos = {[third] = {"Last", "", true}},
+        Previous = {[third] = second, [second] = first},
+        Criteria = {[third] = {Text("Not shown", true)}}
+    }, function()
+        AchievementRow(achievements[2]):Click()
+        local links, isInOrder = Shown("Links"), true
+        for i, id in ipairs({first, second, third}) do
+            isInOrder = isInOrder and links[i] ~= nil and links[i].Id == id and links[i].Check:IsShown()
+        end
+        return ("%d steps %s"):format(#links, isInOrder and #ShownTexts() == 0 and not Block():HasChanged() and "in order" or "not in order")
+    end)
+end
+
+steps["open-nameless"] = function()
+    local achievement = OpenAchievements()[2]
+    return WithGame({Criteria = {[achievement.Id] = {{"", 0, false, 3, 10, 0, 0, ""}, {"", 0, false, 0, 1, 0, 0, ""}, {nil, 0, true, 1, nil, 0, 0, ""}}}}, function()
+        AchievementRow(achievement):Click()
+        local texts = ShownTexts()
+        return ("%s, %s"):format(texts[1] and texts[1].Label:GetText() or "nothing", #texts == 1 and "others left out" or #texts .. " lines")
+    end)
+end
+
+steps["open-nothing-more"] = function()
+    local achievements = OpenAchievements()
+    local achievement, long = achievements[2], achievements[3]
+    return WithGame({Infos = {[achievement.Id] = {"Short", "", false}, [long.Id] = {("Long "):rep(60), "", false}}}, function()
+        AchievementRow(achievement):Click()
+        local isSelected, isClosed = AchievementRow(achievement).Selected:IsShown(), IsClosed(achievement)
+        AchievementRow(long):Click()
+        return ("%s, %s, %s"):format(isSelected and "selected" or "not selected", isClosed and "as high as before" or "changed",
+            IsOpen(long) and #ShownTexts() == 0 and "a long description opens" or "a long description does not")
+    end)
+end
+
+-- Where the texts stand: how many on the first line
+local function CountColumns()
+    local texts, count = ShownTexts(), 0
+    local _, _, _, _, firstY = texts[1].Label:GetPoint()
+    for _, part in ipairs(texts) do
+        local _, _, _, _, y = part.Label:GetPoint()
+        if y == firstY then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+steps["open-columns"] = function()
+    local achievement = OpenAchievements()[2]
+    local forced, threshold, behaviour = "achievements.objectives.forceTwoColumns", "achievements.objectives.forceTwoColumnsThreshold", "achievements.objectives.criteriaBehaviour"
+    local keys = {forced, threshold, behaviour}
+    local before = {}
+    for _, key in ipairs(keys) do
+        before[key] = addon.Settings.Get(key)
+    end
+    local Set = addon.Settings.Set
+    local function Open(...)
+        AchievementList():ClearFullSelection()
+        local criteria = {}
+        for _, text in ipairs({...}) do
+            tinsert(criteria, Text(text))
+        end
+        return criteria
+    end
+    local answers = {Criteria = {}}
+    local long, behaviours = ("x"):rep(40), addon.Enum.CriteriaBehaviour -- 240 wide, of 352
+    local ok, got = pcall(WithGame, answers, function()
+        local seen = {}
+        local function Try(name, ...)
+            answers.Criteria[achievement.Id] = Open(...)
+            AchievementRow(achievement):Click()
+            tinsert(seen, name .. CountColumns())
+        end
+        Set(forced, false)
+        Try("as fit ", "a", "b", "c")
+        Try("one ", long, "b", "c", "d")
+        Set(forced, true)
+        Set(threshold, 4)
+        Set(behaviour, behaviours.Truncate)
+        Try("forced ", "a", long, "c", "d")
+        local columnWidth = ShownTexts()[1].Label:GetWidth()
+        tinsert(seen, ShownTexts()[2].Label:GetWidth() == columnWidth and "cut" or "not cut")
+        Set(behaviour, behaviours.Overflow)
+        Try("", "a", long, "c", "d")
+        seen[#seen] = CountColumns() == 2 and ShownTexts()[2].Label:GetWidth() == 0 and "runs over" or "does not run over"
+        Set(behaviour, behaviours.Flexible)
+        Try("", "a", long, "c", "d")
+        local texts, ys = ShownTexts(), {}
+        for i, part in ipairs(texts) do
+            ys[i] = select(5, part.Label:GetPoint())
+        end
+        seen[#seen] = ys[1] > ys[2] and ys[2] > ys[3] and ys[3] == ys[4] and texts[2].Label:GetWidth() > columnWidth and "own line" or "no own line"
+        return table.concat(seen, ", ")
+    end)
+    for _, key in ipairs(keys) do
+        Set(key, before[key])
+    end
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+local function ManyTexts(count)
+    local criteria = {}
+    for i = 1, count do
+        criteria[i] = Text(("Objective %d "):format(i):rep(5)) -- each on a line of its own
+    end
+    return criteria
+end
+
+-- How far below the list's top a row stands
+local function PlaceOf(achievement)
+    local box, provider = AchievementList().ScrollBox, AchievementList().ScrollBox:GetDataProvider()
+    local at = 0
+    for _, element in ipairs(provider:GetCollection()) do
+        if element.Achievement == achievement then
+            return at - box:GetDerivedScrollOffset()
+        end
+        at = at + (element.Achievement and (element.Achievement == AchievementList().Opened and AchievementList().OpenedHeight or 52) or 26)
+    end
+end
+
+steps["open-stays-in-place"] = function(env)
+    local achievements = OpenAchievements()
+    local criteria = {}
+    for _, i in ipairs({8, 11}) do
+        criteria[achievements[i].Id] = ManyTexts(6)
+    end
+    criteria[achievements[5].Id] = ManyTexts(80)
+    local upper, lower = achievements[8], achievements[11]
+    return WithGame({Criteria = criteria}, function()
+        local seen = {}
+        local box = AchievementList().ScrollBox
+        box:ScrollToElementData(Listed(AchievementList())[7])
+        AchievementRow(upper):Click()
+        local before = PlaceOf(lower)
+        AchievementRow(lower):Click() -- the one above it closes
+        tinsert(seen, PlaceOf(lower) == before and IsOpen(lower) and "below" or ("from %s to %s"):format(before, PlaceOf(lower)))
+        before = PlaceOf(upper)
+        AchievementRow(upper):Click()
+        tinsert(seen, before > 0 and PlaceOf(upper) == before and IsOpen(upper) and "above" or ("from %s to %s"):format(before, PlaceOf(upper)))
+        AchievementList():ClearFullSelection()
+        box:ScrollToElementData(Listed(AchievementList())[1])
+        local last
+        AchievementList().ScrollBox:ForEachFrame(function(row) last = row.Achievement end)
+        criteria[last.Id] = ManyTexts(6)
+        AchievementRow(last):Click()
+        local place = PlaceOf(last)
+        tinsert(seen, place > 0 and place + AchievementList().OpenedHeight == box:GetVisibleExtent() and "whole in view" or "partly out of view")
+        AchievementList():ShowAchievement(achievements[5])
+        tinsert(seen, PlaceOf(achievements[5]) == 0 and AchievementList().OpenedHeight > box:GetVisibleExtent() and "from its top" or "not from its top")
+        AchievementList():ClearFullSelection()
+        box:ScrollToElementData(Listed(AchievementList())[4])
+        AchievementRow(achievements[5]):Click()
+        tinsert(seen, PlaceOf(achievements[5]) == 0 and "also by a click" or "not by a click")
+        box:SetScrollPercentage((box:GetDerivedScrollOffset() + 300) / box:GetDerivedScrollRange())
+        AchievementRow(achievements[5]):Click()
+        tinsert(seen, AchievementRow(achievements[5]) and IsClosed(achievements[5]) and "in view when closed" or "out of view when closed")
+
+        AchievementList():ShowAchievement(achievements[5])
+        box:SetScrollPercentage((box:GetDerivedScrollOffset() + 100) / box:GetDerivedScrollRange())
+        before = PlaceOf(achievements[5])
+        criteria[achievements[5].Id] = ManyTexts(60)
+        env.Fire("CRITERIA_UPDATE")
+        env.World.RunTimers()
+        tinsert(seen, PlaceOf(achievements[5]) == before and "stays when it changes in view" or "moves when it changes in view")
+        criteria[achievements[5].Id] = ManyTexts(80)
+        local function FarBelow()
+            box:ScrollToElementData(Listed(AchievementList())[20])
+            return PlaceOf(achievements[20])
+        end
+        local isKept = FarBelow() == 0
+        criteria[achievements[5].Id] = ManyTexts(10)
+        AchievementList():OnChanged()
+        isKept = isKept and PlaceOf(achievements[20]) == 0
+        criteria[achievements[5].Id] = ManyTexts(30)
+        env.Fire("CRITERIA_UPDATE")
+        env.World.RunTimers()
+        isKept = isKept and PlaceOf(achievements[20]) == 0
+        criteria[achievements[5].Id] = nil
+        AchievementList():OnChanged()
+        tinsert(seen, isKept and PlaceOf(achievements[20]) == 0 and AchievementList().Opened == nil and "a redraw and the game's news above the view move nothing" or "moved below it")
+        return table.concat(seen, ", ")
+    end)
+end
+
+steps["open-secrets"] = function(env)
+    local achievement = OpenAchievements()[1]
+    local hidden = env.Compare.Hidden
+    local criterion = Text("One")
+    return WithGame({Criteria = {[achievement.Id] = {Text("Zero"), criterion}}}, function()
+        criterion[4] = hidden
+        AchievementRow(achievement):Click()
+        local isClosed = IsClosed(achievement) and AchievementRow(achievement).Selected:IsShown()
+        AchievementRow(achievement):Click()
+        criterion[4] = 0
+        AchievementRow(achievement):Click()
+        criterion[4] = hidden
+        return ("%s, %s"):format(isClosed and "stays closed" or "opened", IsOpen(achievement) and not Block():HasChanged() and "stays as it was" or "changes")
+    end)
+end
+
+steps["open-compare-date"] = function()
+    local other = AchievementRow(OpenAchievements()[1]).Other
+    for i = 1, other:GetNumPoints() do
+        if not other:GetPoint(i):find("^TOP") then
+            return "hangs on " .. other:GetPoint(i)
+        end
+    end
+    return "from the top"
+end
+
+steps["open-one-at-a-time"] = function()
+    local achievements = OpenAchievements()
+    local first, second = achievements[1], achievements[2]
+    return WithGame({Criteria = {[first.Id] = ManyTexts(3), [second.Id] = ManyTexts(2)}}, function()
+        AchievementRow(first):Click()
+        AchievementRow(second):Click()
+        local moved = IsClosed(first) and IsOpen(second) and #ShownTexts() == 2
+        AchievementRow(second):Click()
+        local closed = IsClosed(second) and not Block():IsVisible()
+        AchievementRow(first):Click()
+        local box, listed = AchievementList().ScrollBox, Listed(AchievementList())
+        box:ScrollToElementData(listed[#listed], ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+        local gone = not AchievementRow(first) and not Block():IsVisible()
+        box:ScrollToElementData(listed[1], ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+        return ("%s, %s, %s, %s"):format(moved and "moved" or "not moved", closed and "closed" or "still open", gone and "gone with its row" or "still there", IsOpen(first) and "back" or "not back")
+    end)
+end
+
+steps["open-comes-back"] = function()
+    local achievement = OpenAchievements()[1]
+    return WithGame({Criteria = {[achievement.Id] = ManyTexts(3)}}, function()
+        local seen = {}
+        AchievementRow(achievement):Click()
+        modernWindow.Open("Events")
+        local isGone = not Block():IsVisible()
+        modernWindow.Open("Expansions")
+        tinsert(seen, isGone and IsOpen(achievement) and "after another tab" or "not after another tab")
+        Frame():Hide()
+        modernWindow.Open()
+        tinsert(seen, IsOpen(achievement) and "after closing" or "not after closing")
+        AchievementList():OnChanged()
+        tinsert(seen, IsOpen(achievement) and "after a redraw" or "not after a redraw")
+        return table.concat(seen, ", ")
+    end)
+end
+
+steps["open-search"] = function()
+    local achievement = OpenAchievements()[1]
+    return WithGame({Criteria = {[achievement.Id] = ManyTexts(3)}}, function()
+        AchievementRow(achievement):Click()
+        AchievementList():ShowResults("#" .. achievement.Id)
+        local row = AchievementRow(achievement)
+        local isClosed = (not row or IsClosed(achievement)) and not Block():IsVisible()
+        AchievementList():ShowResults(nil)
+        return ("%s, %s"):format(isClosed and "none among results" or "open among results", IsOpen(achievement) and "open again" or "not open again")
+    end)
+end
+
+steps["open-link"] = function()
+    local achievements = OpenAchievements()
+    local achievement, other = achievements[1], achievements[9]
+    local menu, tooltip = addon.Slots.AchievementMenu, addon.Gui.AchievementTooltip
+    local open, show = menu.Open, tooltip.ShowTooltip
+    local opened, shown = {}, {}
+    menu.Open = function(_, which) tinsert(opened, which or false) end
+    tooltip.ShowTooltip = function(_, _, which) tinsert(shown, which or false) end
+    local ok, got = pcall(WithGame, {Criteria = {[achievement.Id] = {{"", 8, false, 0, 1, 0, other.Id, ""}, {"", 8, false, 0, 1, 0, 987654321, ""}}}}, function()
+        AchievementRow(achievement):Click()
+        local links = Shown("Links")
+        links[2]:Click()
+        links[2]:Click("RightButton")
+        links[2]:GetScript("OnEnter")(links[2])
+        local isQuiet = #opened == 0 and #shown == 0 and Window().Tab.SelectedAchievement == achievement
+        links[1]:Click("RightButton")
+        links[1]:GetScript("OnEnter")(links[1])
+        links[1]:Click()
+        return ("%s, %s, %s, %s"):format(Window().Tab.SelectedAchievement == other and AchievementRow(other) and "goes to it" or "stays",
+            opened[1] == other and "its menu" or "no menu", shown[1] == other and "its tooltip" or "no tooltip", isQuiet and "unknown: nothing" or "unknown: something")
+    end)
+    menu.Open, tooltip.ShowTooltip = open, show
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["open-follows"] = function(env)
+    local achievements = OpenAchievements()
+    local achievement, other = achievements[1], achievements[2]
+    local criterion = {"Bar", 0, false, 3, 10, 1, 0, "3 / 10"}
+    local answers = {Criteria = {[achievement.Id] = {criterion}, [other.Id] = {Text("Only")}}}
+    return WithGame(answers, function()
+        local seen, draws = {}, 0
+        local function Tell(times)
+            for _ = 1, times or 1 do
+                env.Fire("CRITERIA_UPDATE")
+            end
+        end
+        local function Is(name, isRight, otherwise)
+            tinsert(seen, isRight and name or otherwise or "not " .. name)
+        end
+        local function Value(value)
+            criterion[4], criterion[8] = value, value .. " / 10"
+        end
+        local function Drawn()
+            return Shown("Bars")[1].Text:GetText()
+        end
+        AchievementRow(achievement):Click()
+        Is("told to the game", env.GetFocused() == achievement.Id)
+        local block = Block()
+        local draw = block.Draw
+        block.Draw = function(...) draws = draws + 1 return draw(...) end
+        Value(4)
+        answers.Asked = 0
+        Tell(100)
+        Is("nothing yet", Drawn() == "3 / 10" and answers.Asked == 0, "at once")
+        env.World.RunTimers()
+        Is("new value", Drawn() == "4 / 10" and draws == 1 and IsOpen(achievement))
+        Tell(100)
+        answers.Asked = 0
+        env.World.RunTimers()
+        Is("not drawn when the same", draws == 1 and answers.Asked == 1, "drawn")
+        Tell()
+        Frame():Hide()
+        modernWindow.Open()
+        answers.Asked = 0
+        Tell()
+        env.World.RunTimers()
+        Is("one wait after reopening", answers.Asked == 1, answers.Asked .. " waits after reopening")
+        Frame():Hide()
+        Value(5)
+        modernWindow.Open()
+        Is("seen at the opening", Drawn() == "5 / 10")
+        AchievementRow(achievement):Click()
+        Is("deaf when none is open", not AchievementList():IsEventRegistered("CRITERIA_UPDATE"), "listens when none is open")
+        AchievementRow(achievement):Click()
+        local isListening = AchievementList():IsEventRegistered("CRITERIA_UPDATE")
+        Frame():Hide()
+        Is("deaf when closed", isListening and not AchievementList():IsEventRegistered("CRITERIA_UPDATE"), "listens when closed")
+        block.Draw = draw
+        modernWindow.Open()
+        return table.concat(seen, ", ")
+    end)
+end
+
+steps["open-fits"] = function(env)
+    local problem
+    for _, achievement in ipairs(OpenAchievements()) do
+        Window():SelectAchievementWithCategory(achievement, Window().Tab.SelectedCategory)
+        env.Pause() -- the list has laid its rows out
+        local row, block = AchievementRow(achievement), Block()
+        if AchievementList().Opened then
+            local lowest, right = block.Description:GetBottom(), block.Description:GetRight()
+            local function Take(part)
+                lowest, right = min(lowest, part:GetBottom()), max(right, part:GetRight())
+            end
+            for _, part in ipairs(ShownTexts()) do
+                Take(part.Label)
+            end
+            for _, kind in ipairs({"Bars", "Links"}) do
+                for _, part in ipairs(Shown(kind)) do
+                    Take(part)
+                end
+            end
+            if not IsOpen(achievement) then
+                problem = problem or achievement.Id .. " is not open"
+            elseif lowest < row:GetBottom() + 1 then
+                problem = problem or ("%d: %.1f below its row"):format(achievement.Id, row:GetBottom() - lowest)
+            elseif right > row:GetRight() + 0.5 then
+                problem = problem or ("%d: %.1f beside its row"):format(achievement.Id, right - row:GetRight())
+            end
+        elseif not IsClosed(achievement) then
+            problem = problem or achievement.Id .. " is neither open nor closed"
+        end
+    end
+    return problem or "every part in its row"
+end
+
+-- Today's objectives of the selected achievement as text; both lists are read from what stands on the screen
+local function DescribeToday(objectives)
+    local lines = {}
+    local function Add(parts, describe)
+        for _, part in ipairs(parts) do
+            if part:IsShown() then
+                tinsert(lines, describe(part))
+            end
+        end
+    end
+    Add(objectives.progressBarTable, function(bar) return "bar " .. (bar.Text:GetText() or "") end)
+    Add(objectives.criteriaTable, function(line)
+        local text = line.Label:GetText()
+        return text and text ~= "" and "text " .. text .. (line.Check:IsShown() and " done" or "") or nil
+    end)
+    Add(objectives.metaCriteriaTable, function(meta) return "link " .. meta.Id .. (meta.Check:IsShown() and " done" or "") end)
+    Add(objectives.miniTable, function(step) return "link " .. step.Id .. " done" end)
+    return table.concat(lines, "|")
+end
+
+local function DescribeModern(names)
+    if not AchievementList().Opened then
+        return ""
+    end
+    local lines = {}
+    for _, bar in ipairs(Shown("Bars")) do
+        tinsert(lines, "bar " .. (bar.Text:GetText() or ""))
+    end
+    for i, part in ipairs(ShownTexts()) do
+        if names[part.Label:GetText()] then -- the count of a nameless one is the modern window's own
+            tinsert(lines, "text " .. part.Label:GetText() .. (Block().Contents.Texts[i].IsDone and " done" or ""))
+        end
+    end
+    for _, link in ipairs(Shown("Links")) do
+        tinsert(lines, "link " .. link.Id .. (link.Check:IsShown() and " done" or ""))
+    end
+    return table.concat(lines, "|")
+end
+
+steps["open-as-todays"] = function(env)
+    env.OpenToday()
+    local achievements, problem = OpenAchievements(), nil
+    local category = Window().Tab.SelectedCategory
+    for _, achievement in ipairs(achievements) do
+        addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
+        Window():SelectAchievementWithCategory(achievement, category)
+        env.Pause()
+        local names = {}
+        for i = 1, addon.GetAchievementNumCriteria(achievement.Id) do
+            names[addon.GetAchievementCriteriaInfo(achievement.Id, i) or ""] = true
+        end
+        local today, here = DescribeToday(addon.Windows.Today.Objectives), DescribeModern(names)
+        if today ~= here then
+            problem = problem or ("%d: today's [%s], here [%s]"):format(achievement.Id, today, here)
+        end
+    end
+    return problem or "every achievement the same"
+end
+
+steps["open-most-objectives"] = function(env)
+    env.OpenToday()
+    OpenAchievements()
+    local most, count = assert(addon.Data.Achievements[6]), 0
+    for id, achievement in next, addon.Data.Achievements do
+        local criteria = achievement.Category and achievement.Category:IsOnTab() and addon.GetAchievementNumCriteria(id) or 0
+        if criteria > count then
+            most, count = achievement, criteria
+        end
+    end
+    local function Time(window)
+        window:SelectAchievement(most)
+        window.AchievementsFrame:ClearFullSelection()
+        env.Pause()
+        local start = debugprofilestop()
+        window.AchievementsFrame:ShowAchievement(most)
+        return debugprofilestop() - start
+    end
+    local today, here = Time(addon.Windows.Today), Time(Window())
+    tinsert(env.Observations, ("%d with %d objectives: today's %.1f ms, the modern one %.1f ms"):format(most.Id, count, today, here))
+    return here <= max(today + 2, today * 1.1) and "no slower than today's" or ("%.1f ms, today's %.1f ms"):format(here, today)
 end
 
 steps["achievement-texts"] = function()

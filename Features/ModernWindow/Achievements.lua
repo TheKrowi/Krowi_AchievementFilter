@@ -8,8 +8,12 @@ local trackingSlots = addon.Gui.TrackingSlots
 -- An element is a small table of this list's own, {Achievement} or {Name} for a merged category's header: Blizzard's list
 -- behaviours write on the element, and today's window has the achievement itself as its element. The one of an achievement
 -- is kept from redraw to redraw.
+--
+-- The selected achievement is open when it has more to show than its row holds (Objectives.lua): the list's Opened, whose row
+-- is OpenedHeight high. Not among the results of a search, where a click goes to the achievement.
 
 local rowHeight, headerHeight, iconSize = 52, 26, 36
+local besideBlock = 78 -- left of what an open one shows its icon, right of it a margin and the scroll bar, there or not
 local list = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
 local row = {}
 
@@ -27,7 +31,7 @@ function modernWindow.MakeAchievementRow(self)
     line:SetColorTexture(1, 1, 1, 0.08)
 
     self.Icon = self:CreateTexture(nil, "ARTWORK")
-    self.Icon:SetPoint("LEFT", 8, 0)
+    self.Icon:SetPoint("TOPLEFT", 8, (iconSize - rowHeight) / 2)
     self.Icon:SetSize(iconSize, iconSize)
     self.Icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 
@@ -70,7 +74,7 @@ local function MakeRow(self)
     self.NotObtainable:SetAtlas("common-icon-redx")
     self.Other = modernWindow.MakeOthersText(self, "GameFontDisableSmall")
     self.Other:SetPoint("TOPRIGHT", -10, -38) -- under the player's own date
-    self.Other:SetPoint("LEFT", self, "RIGHT", -78, 0)
+    self.Other:SetPoint("TOPLEFT", self, "TOPRIGHT", -78, -38)
 end
 
 function row:OnEnter()
@@ -110,6 +114,15 @@ end
 
 function row:UpdateSelected()
     self.Selected:SetShown(self.Achievement == self.Window.Tab.SelectedAchievement)
+    local shownList = self.Window.AchievementsFrame
+    local block, isOpened = shownList.Block, self.Achievement == shownList.Opened
+    self.Description:SetShown(not isOpened) -- the block has the whole one
+    self:SetHeight(isOpened and shownList.OpenedHeight or rowHeight) -- the list sets it only when it takes the row
+    if isOpened then
+        block:PutOn(self)
+    elseif block and block:GetParent() == self then -- the row showed the open one before
+        block:Hide()
+    end
 end
 
 -- Earned in full colour with its date, the rest dimmed; one that only another character earned has its icon in colour
@@ -187,8 +200,77 @@ local function GetNoCategoryText(tab)
     return text:KAF_InjectAddonName()
 end
 
-local function ScrollToAchievement(self, achievement)
-    self.ScrollBox:ScrollToElementData(GetElement(self, achievement), ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+-- alignment: where it stands then, unless it is open and higher than the list, which shows its top
+local function ScrollToAchievement(self, achievement, alignment)
+    if achievement == self.Opened and self.OpenedHeight > self.ScrollBox:GetVisibleExtent() then
+        alignment = ScrollBoxConstants.AlignBegin
+    end
+    self.ScrollBox:ScrollToElementData(GetElement(self, achievement), alignment or ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
+end
+
+-- [[ The open achievement ]] --
+
+-- What the game says many times a second in a fight is heard only while there is something open to follow
+local function UpdateListening(self)
+    if self.Opened and self:IsVisible() then
+        self:RegisterEvent("CRITERIA_UPDATE")
+    else
+        self:UnregisterEvent("CRITERIA_UPDATE")
+    end
+end
+
+-- Draws the selected achievement open; the rows and the list still have to follow
+local function Open(self)
+    local achievement = not self.Query and self.Window.Tab.SelectedAchievement or nil
+    self.Opened, self.OpenedHeight = nil, nil
+    if achievement then
+        self.Block = self.Block or modernWindow.MakeObjectives(self)
+        local height = self.Block:Draw(achievement, self:GetWidth() - besideBlock, rowHeight)
+        self.Opened, self.OpenedHeight = height and achievement, height
+        SetFocusedAchievement(achievement.Id) -- the game then sends its progress, as for a row of today's and of Blizzard's
+    end
+    UpdateListening(self)
+end
+
+local function UpdateSelected(frame)
+    if frame.Achievement then
+        frame:UpdateSelected()
+    end
+end
+
+-- offset: where the list was scrolled to; moved: how much higher what is above that has become
+local function KeepInPlace(self, offset, moved)
+    local range = self.ScrollBox:GetDerivedScrollRange()
+    if moved ~= 0 and range > 0 then
+        self.ScrollBox:SetScrollPercentage(max(0, min(1, (offset + moved) / range)), ScrollBoxConstants.NoScrollInterpolation)
+    end
+end
+
+-- The rows in view, then the list around them
+local function LayOut(self, moved)
+    local box = self.ScrollBox
+    box:ForEachFrame(UpdateSelected)
+    local offset = box:GetDerivedScrollOffset()
+    box:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+    KeepInPlace(self, offset, moved)
+end
+
+-- How high the open one is when all of it stands above what is in view, else nil: what is in view then moves with its height
+local function GetHeightAboveView(self)
+    if not self.Opened then
+        return
+    end
+    local box = self.ScrollBox
+    local index = box:GetDataProvider():FindIndex(GetElement(self, self.Opened))
+    return index and box:GetExtentUntil(index) + self.OpenedHeight <= box:GetDerivedScrollOffset() and self.OpenedHeight or nil
+end
+
+local function FollowGame(self)
+    if self.Opened and self:IsVisible() and self.Block:HasChanged() then
+        local heightAbove = GetHeightAboveView(self)
+        Open(self)
+        LayOut(self, heightAbove and (self.OpenedHeight or rowHeight) - heightAbove or 0)
+    end
 end
 
 -- Lists the selected category anew: where it was scrolled to while it is the same one, else at the achievement selected
@@ -216,7 +298,13 @@ local function Redraw(self)
     if not isSelectedListed then
         tab.SelectedAchievement = nil
     end
+    local heightAbove = retainScrollPosition and GetHeightAboveView(self)
+    local offset = heightAbove and self.ScrollBox:GetDerivedScrollOffset()
+    Open(self) -- first: the list asks how high its row is
     self.ScrollBox:SetDataProvider(provider, retainScrollPosition)
+    if heightAbove then
+        KeepInPlace(self, offset, (self.OpenedHeight or rowHeight) - heightAbove)
+    end
     if isSelectedListed and not retainScrollPosition then
         ScrollToAchievement(self, tab.SelectedAchievement)
     end
@@ -233,6 +321,7 @@ local function FindResults(query)
 end
 
 local function DrawResults(self, retainScrollPosition)
+    Open(self) -- none is, among results
     local provider = CreateDataProvider()
     for _, achievement in ipairs(self.Results) do
         provider:Insert(GetElement(self, achievement))
@@ -306,13 +395,20 @@ function list:OnOpen()
     end
 end
 
+local function IsBefore(self, achievement, other)
+    local provider = self.ScrollBox:GetDataProvider()
+    local index, otherIndex = provider:FindIndex(GetElement(self, achievement)), provider:FindIndex(GetElement(self, other))
+    return index ~= nil and otherIndex ~= nil and index < otherIndex
+end
+
 local function SetSelected(self, achievement)
+    local moved = 0
+    if self.Opened and achievement and IsBefore(self, self.Opened, achievement) then
+        moved = rowHeight - self.OpenedHeight -- it closes above this one
+    end
     self.Window.Tab.SelectedAchievement = achievement
-    self.ScrollBox:ForEachFrame(function(frame)
-        if frame.Achievement then
-            frame:UpdateSelected()
-        end
-    end)
+    Open(self)
+    LayOut(self, moved)
 end
 
 function list:ClearFullSelection()
@@ -321,6 +417,7 @@ end
 
 function list:ToggleSelected(achievement)
     SetSelected(self, achievement ~= self.Window.Tab.SelectedAchievement and achievement or nil)
+    ScrollToAchievement(self, achievement, ScrollBoxConstants.AlignNearest) -- also one that closed around a list scrolled far into it
 end
 
 -- Selects the achievement and brings its row into view (Gui/Windows.lua). Listed anew, since one the filters hide is only
@@ -332,6 +429,13 @@ function list:ShowAchievement(achievement)
 end
 
 local function OnEvent(self, event, ...)
+    if event == "CRITERIA_UPDATE" then
+        if not self.IsWaiting then
+            self.IsWaiting = true
+            C_Timer.After(1, self.OnWaited)
+        end
+        return
+    end
     local id = addon.Gui.AchievementButton.TrackingEventAchievementId(event, ...)
     if not id then
         return
@@ -350,13 +454,16 @@ local function OnShow(self)
             frame:UpdateTracked()
         end
     end)
+    UpdateListening(self)
+    FollowGame(self) -- what was done while it was closed
 end
 
 local function OnHide(self)
     self:UnregisterEvent("CONTENT_TRACKING_UPDATE")
+    self:UnregisterEvent("CRITERIA_UPDATE")
 end
 
-local function CreateView(window)
+local function CreateView(window, shownList)
     local view = CreateScrollBoxListLinearView()
     local function DrawRow(button, element)
         if not button.Label then
@@ -373,7 +480,10 @@ local function CreateView(window)
         end
     end)
     view:SetElementExtentCalculator(function(_, element)
-        return element.Achievement and rowHeight or headerHeight
+        if not element.Achievement then
+            return headerHeight
+        end
+        return element.Achievement == shownList.Opened and shownList.OpenedHeight or rowHeight
     end)
     view:SetPanExtent(rowHeight)
     return view
@@ -394,8 +504,12 @@ function modernWindow.MakeAchievements(frame, window)
     made.Text = made:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     made.Text:SetPoint("LEFT", 30, 0)
     made.Text:SetPoint("RIGHT", -30, 0)
-    modernWindow.AddScrollList(made, CreateView(window))
+    modernWindow.AddScrollList(made, CreateView(window, made))
 
+    made.OnWaited = function() -- made once, not at every event
+        made.IsWaiting = nil
+        FollowGame(made)
+    end
     made:SetScript("OnEvent", OnEvent)
     made:SetScript("OnShow", OnShow)
     made:SetScript("OnHide", OnHide)
