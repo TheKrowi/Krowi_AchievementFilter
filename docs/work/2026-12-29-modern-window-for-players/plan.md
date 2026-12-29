@@ -7,6 +7,11 @@ Step 1 (the opened achievement):
 - `Features/ModernWindow/Achievements.lua`: which achievement is open, the height of its row, the place of the list, and what is heard while one is open.
 - `Tests/Modern.lua`: the `open-*` scenarios. `.claude/tools/headless/modern-model.lua`: lists that know the heights of their rows, and the size of a text. `.claude/tools/Check-Repo.jobs`.
 
+Step 2 (the row):
+- `Features/ModernWindow/Achievements.lua`: the marks, and the tick as a button. `Features/ModernWindow/Objectives.lua`: the features' blocks (`Slots.RowBlocks`).
+- `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua`: a row may place its icons itself (`PlaceExtraIcon`). `TrackingSlots.lua`: `CanTrack`, the check `MakeRoom` already made. `Slots.lua`: comments.
+- `Tests/Modern.lua`: the `row-*` scenarios. `modern-model.lua`: the tracker, keys held down, the mouse on a frame.
+
 The files of the later steps are listed when each starts.
 
 ## Order of work
@@ -27,6 +32,7 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
+- In the game, step 2: `row-marks-as-todays`, `row-check-click`, `row-guide`; the guide's and the reward's side panels from a mark; a picture of a row with many marks. Clicks with a key held down are proven headlessly only: the kit's input has no such click.
 - In the game, step 1: `open-fits`, `open-as-todays` and `open-most-objectives` have never run; opening one in a fight, with the game's news while it is open; whether criteria are ever hidden in a real encounter, Mythic+ or PvP match; the date of the other player beside an open row; memory with the switch off.
 
 ## Review findings

@@ -87,10 +87,10 @@ function slots.AchievementData.Handle(field, achievementId, value)
     end
 end
 
--- Row icons: after the icons the row draws itself, each provider by Order:
+-- Row icons, on the achievement rows of every window: after the icons the row draws itself, each provider by Order:
 -- Set(row, achievement, getIcon), where getIcon(row) hands out a pooled extra icon
 -- (Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua); a provider keeps what its callbacks need in
--- icon.Data, which the row clears with the icon
+-- icon.Data, which the row clears with the icon. Of the row it may use only its Achievement and the frame itself
 slots.RowIcons = {Entries = {}}
 
 function slots.RowIcons.Add(entry)
@@ -117,10 +117,11 @@ function slots.RowParts.Load(row)
     end
 end
 
--- Row blocks: what a feature shows under the objectives of the selected achievement's row, each by Order:
--- Display(objectives, achievement, forced), from the row's DisplayObjectives
--- (Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua), places it under the objectives frame, or hides it, and
--- returns the height the row grows by. One feature has one so far; a second must place itself under the first
+-- Row blocks: what a feature shows under the objectives of the selected achievement's row, in every window, each by Order:
+-- Display(objectives, achievement, forced), from today's row (DisplayObjectives in
+-- Gui/WindowFrames/AchievementButton/AchievementButtonMixin.lua) and the modern window's (block:Draw in
+-- Features/ModernWindow/Objectives.lua). objectives is each window's own frame: the feature may use its width, makes its
+-- block a child of it, places that under it, or hides it, and returns the height the row grows by. One feature has one so far; a second must place itself under the first
 slots.RowBlocks = {Entries = {}}
 
 function slots.RowBlocks.Add(entry)

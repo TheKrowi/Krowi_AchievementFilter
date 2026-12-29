@@ -123,6 +123,22 @@ modern.Scenarios = {
     {Name = "open-fits", GameOnly = true, Recorded = "every part in its row", Target = "every part in its row"},
     {Name = "open-as-todays", Both = true, GameOnly = true, Recorded = "every achievement the same", Target = "every achievement the same"},
     {Name = "open-most-objectives", Both = true, GameOnly = true, Recorded = "no slower than today's", Target = "no slower than today's"},
+    -- [[ What a row says and does ]]
+    -- every mark an achievement of the addon's can have, with its tooltip, in a line under the points; none of them later on
+    {Name = "row-marks", Headless = true, Recorded = "warband, watched, guide, Alliance, with their tooltips, side by side, gone, none by their settings",
+        Target = "warband, watched, guide, Alliance, with their tooltips, side by side, gone, none by their settings"},
+    -- GameOnly: headlessly today's rows are not drawn. Every achievement of a category
+    {Name = "row-marks-as-todays", Both = true, GameOnly = true, Recorded = "every row the same", Target = "every row the same"},
+    -- the tick can be clicked: under the mouse, also on its way over a mark, and on the selected row, not on an earned one
+    {Name = "row-check-mouse", Headless = true, Recorded = "none, dimmed under the mouse, still there over a mark, none after it, none on an earned one",
+        Target = "none, dimmed under the mouse, still there over a mark, none after it, none on an earned one"},
+    {Name = "row-check-click", Recorded = "dimmed on the selected, tracked, no longer tracked", Target = "dimmed on the selected, tracked, no longer tracked"},
+    -- the click itself, with the key held down, and what is saved or told to the game after it; on both windows' rows
+    {Name = "row-modifiers", Headless = true, Recorded = "tracked, not tracked, watched, not watched, excluded, included, link, not selected",
+        Target = "tracked, not tracked, watched, not watched, excluded, included, link, not selected"},
+    {Name = "row-modifiers-todays", Both = true, Headless = true, Recorded = "watched, not watched, excluded, included, link", Target = "watched, not watched, excluded, included, link"},
+    -- the guide's steps under what an open one shows, by their setting
+    {Name = "row-guide", Recorded = "steps below it, row higher by them, nothing without the setting, nothing on another", Target = "steps below it, row higher by them, nothing without the setting, nothing on another"},
     -- [[ The filter button ]]
     {Name = "filter-built-at-click", Headless = true, Recorded = "nothing before", Target = "nothing before"}, -- Blizzard's builds it at once for a button that shows
     {Name = "filter-opens", Recorded = "open, closed", Target = "open, closed"},
@@ -195,6 +211,7 @@ modern.Scenarios = {
     -- the first one of a session: the game's ids first, bit by bit from the mouse on the button on, and only then the question
     {Name = "compare-first", Headless = true, Recorded = "starts at the mouse, not asked yet, another target by then: No answer, not asked, asked at once from then on", Target = "starts at the mouse, not asked yet, another target by then: No answer, not asked, asked at once from then on"},
     {Name = "compare-dates", Headless = true, Recorded = "waiting, another's ignored, date, Incomplete, ?, 12,345 achievement points, stays, under your own", Target = "waiting, another's ignored, date, Incomplete, ?, 12,345 achievement points, stays, under your own"},
+    {Name = "row-marks-compare", Headless = true, Recorded = "marks, the other's date instead, marks", Target = "marks, the other's date instead, marks"},
     -- where the game hides them: part of a date, the points, the name, whether it is a player, yourself or can be inspected
     {Name = "compare-secrets", Headless = true, Recorded = "?, ?, ?, not possible, no player, not yourself", Target = "?, ?, ?, not possible, no player, not yourself"},
     -- the copy is whole or not there; before the addon's own data is loaded it is as whole
@@ -1665,6 +1682,275 @@ steps["open-most-objectives"] = function(env)
     local today, here = Time(addon.Windows.Today), Time(Window())
     tinsert(env.Observations, ("%d with %d objectives: today's %.1f ms, the modern one %.1f ms"):format(most.Id, count, today, here))
     return here <= max(today + 2, today * 1.1) and "no slower than today's" or ("%.1f ms, today's %.1f ms"):format(here, today)
+end
+
+-- [[ What a row says and does ]] --
+
+-- The marks in view, in their order
+local function Marks(row)
+    local marks = {}
+    for _, icon in ipairs(row.ExtraIcons or {}) do
+        if icon:IsShown() then
+            tinsert(marks, icon)
+        end
+    end
+    return marks
+end
+
+-- With these settings, which are put back
+local function WithSettings(values, func)
+    local before = {}
+    for key, value in next, values do
+        before[key] = addon.Settings.Get(key)
+        addon.Settings.Set(key, value)
+    end
+    local ok, got = pcall(func)
+    for key, value in next, before do
+        addon.Settings.Set(key, value)
+    end
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+-- An open achievement this character still has to earn; isWarband: also one for the whole warband
+local function FindUnearned(achievements, isWarband)
+    for _, achievement in ipairs(achievements) do
+        local _, _, _, completed, _, _, _, _, flags = addon.GetAchievementInfo(achievement.Id)
+        if not completed and AchievementRow(achievement) and (not isWarband or bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) > 0) then
+            return achievement
+        end
+    end
+    error("no such achievement in view", 0)
+end
+
+local function FindEarned(achievements)
+    for _, achievement in ipairs(achievements) do
+        if select(13, addon.GetAchievementInfo(achievement.Id)) and AchievementRow(achievement) then
+            return achievement
+        end
+    end
+    error("no earned achievement in view", 0)
+end
+
+local markSettings = {["achievements.showWarbandIcon"] = true, ["achievements.showAllianceFactionIcon"] = true, ["guides.icon"] = true}
+
+steps["row-marks"] = function(env)
+    local achievement = FindUnearned(OpenAchievements(), true)
+    local guide, faction = achievement.Guide, achievement.Faction
+    return WithSettings(markSettings, function()
+        achievement.Guide, achievement.Faction = {}, KrowiAF.Enum.Faction.Alliance
+        addon.WatchAchievement(achievement)
+        env.World.RunTimers()
+        local names = {[addon.L["Warband Achievement"]] = "warband", [addon.L["Achievement is watched"]:K_ReplaceVars(addon.L["Watch List"])] = "watched",
+            [addon.L["Guide"]] = "guide", [addon.L["Alliance"]] = "Alliance"}
+        local got, lastX, areBeside, haveTooltip = {}, nil, true, true
+        for _, icon in ipairs(Marks(AchievementRow(achievement))) do
+            local text = icon.Lines and icon.Lines[1] or icon.Text
+            tinsert(got, names[text] or tostring(text))
+            local _, _, _, x, y = icon:GetPoint()
+            areBeside = areBeside and icon:GetNumPoints() == 1 and y == -37 and (not lastX or x == lastX - icon:GetWidth())
+            lastX = x
+            icon:GetScript("OnEnter")(icon)
+            haveTooltip = haveTooltip and env.Guild.Tooltip[1] == text
+        end
+        tinsert(got, haveTooltip and "with their tooltips" or "without a tooltip")
+        tinsert(got, areBeside and "side by side" or "over each other")
+        addon.Settings.Set("achievements.showWarbandIcon", false)
+        addon.Settings.Set("achievements.showAllianceFactionIcon", false)
+        addon.Settings.Set("guides.icon", false)
+        env.World.RunTimers()
+        local left = #Marks(AchievementRow(achievement))
+        addon.ClearWatchAchievement(achievement)
+        env.World.RunTimers()
+        tinsert(got, #Marks(AchievementRow(achievement)) == 0 and "gone" or "not gone")
+        tinsert(got, left == 1 and "none by their settings" or left .. " by their settings")
+        achievement.Guide, achievement.Faction = guide, faction
+        return table.concat(got, ", ")
+    end)
+end
+
+steps["row-marks-as-todays"] = function(env)
+    env.OpenToday()
+    local achievements = OpenAchievements()
+    local category, problem = Window().Tab.SelectedCategory, nil
+    local function Describe(row, skipped)
+        local atlases = {}
+        for _, icon in ipairs(row and Marks(row) or {}) do
+            local atlas = icon.Texture:GetAtlas() or tostring(icon.Texture:GetTexture())
+            if not skipped[atlas] then
+                tinsert(atlases, atlas)
+            end
+        end
+        return table.concat(atlases, " ")
+    end
+    local factions = {["worldquest-icon-alliance"] = true, ["worldquest-icon-horde"] = true} -- today's has them as an emblem
+    for _, achievement in ipairs(achievements) do
+        addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
+        Window():SelectAchievementWithCategory(achievement, category)
+        env.Pause()
+        local today
+        addon.Windows.Today.AchievementsFrame.ScrollBox:ForEachFrame(function(frame)
+            today = frame.Achievement == achievement and frame or today
+        end)
+        local there, here = Describe(today, {}), Describe(AchievementRow(achievement), factions)
+        if not today or there ~= here then
+            problem = problem or ("%d: today's [%s], here [%s]"):format(achievement.Id, there, here)
+        end
+    end
+    return problem or "every row the same"
+end
+
+steps["row-check-mouse"] = function(env)
+    local achievements = OpenAchievements()
+    local achievement, earned = FindUnearned(achievements), FindEarned(achievements)
+    addon.WatchAchievement(achievement) -- for a mark
+    env.World.RunTimers()
+    local row, got = AchievementRow(achievement), {}
+    local function Add(text)
+        tinsert(got, row.Check:IsShown() and (row.Check.Icon:IsDesaturated() and "dimmed" or "full") .. text or "none" .. text)
+    end
+    Add("")
+    row._hovered = true
+    row:GetScript("OnEnter")(row)
+    Add(" under the mouse")
+    local mark = Marks(row)[1]
+    row:GetScript("OnLeave")(row)
+    got[#got + 1] = row.Check:IsShown() and "still there over a mark" or "gone over a mark"
+    row._hovered = false -- from the mark straight out of the row
+    mark:GetScript("OnLeave")(mark)
+    Add(" after it")
+    row = AchievementRow(earned)
+    row._hovered = true
+    row:GetScript("OnEnter")(row)
+    Add(" on an earned one")
+    row._hovered = false
+    row:GetScript("OnLeave")(row)
+    addon.ClearWatchAchievement(achievement)
+    env.World.RunTimers()
+    return table.concat(got, ", ")
+end
+
+steps["row-check-click"] = function(env)
+    local slots = addon.Gui.TrackingSlots
+    local achievement = FindUnearned(OpenAchievements())
+    if slots.GetNumTracked() >= slots.GetMaxTracked() or slots.IsAchievementTracked(achievement.Id) then
+        return nil, "the tracker is full or has it already"
+    end
+    AchievementRow(achievement):Click()
+    local got = {}
+    local function Add(isWanted, text)
+        local check = AchievementRow(achievement).Check
+        tinsert(got, check:IsShown() and isWanted == slots.IsAchievementTracked(achievement.Id) and check.Icon:IsDesaturated() == not isWanted and text or "not " .. text)
+    end
+    Add(false, "dimmed on the selected")
+    AchievementRow(achievement).Check:Click()
+    env.Pause()
+    Add(true, "tracked")
+    AchievementRow(achievement).Check:Click()
+    env.Pause()
+    Add(false, "no longer tracked")
+    return table.concat(got, ", ")
+end
+
+local function IsWatchSaved(achievement)
+    return addon.SavedVariables.Achievements.IsWatchedBy(achievement.Id, UnitGUID("player")) and achievement.IsWatched and true or false
+end
+
+local function IsExclusionSaved(achievement)
+    local excluded = addon.SavedVariables.SavedData.Get("ExcludedAchievements")
+    return excluded ~= nil and excluded[achievement.Id] == true
+end
+
+-- Clicks for the lists and the link: click(key) clicks the achievement's row with the key held down
+local function ClickLists(env, achievement, got, click)
+    click("Alt")
+    tinsert(got, IsWatchSaved(achievement) and "watched" or "click does not watch")
+    click("Alt")
+    tinsert(got, not IsWatchSaved(achievement) and "not watched" or "still watched")
+    click("Ctrl")
+    tinsert(got, IsExclusionSaved(achievement) and "excluded" or "click does not exclude")
+    click("Ctrl")
+    tinsert(got, not IsExclusionSaved(achievement) and "included" or "still excluded")
+    local modifiers, count = addon.Enum.Modifier, #env.Links
+    addon.Settings.Set("keys.modifiers.toggleTracking", modifiers.None)
+    addon.Settings.Set("keys.modifiers.pasteToChat", modifiers.Shift)
+    click("Shift")
+    tinsert(got, #env.Links == count + 1 and tremove(env.Links) == GetAchievementLink(achievement.Id) and "link" or "no link")
+end
+
+local function GetModifierSettings()
+    local modifiers = addon.Enum.Modifier
+    return {["keys.modifiers.toggleTracking"] = modifiers.Shift, ["keys.modifiers.pasteToChat"] = modifiers.None,
+        ["keys.modifiers.toggleWatchList"] = modifiers.Alt, ["keys.modifiers.toggleExcluded"] = modifiers.Ctrl, ["popOut.modifier"] = modifiers.None}
+end
+
+steps["row-modifiers"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    return WithSettings(GetModifierSettings(), function()
+        local got, slots = {}, addon.Gui.TrackingSlots
+        local function Click(key)
+            achievement.AlwaysVisible = true -- an excluded one leaves the list, and is clicked again here
+            AchievementList():OnChanged()
+            env.WithKey(key, function() AchievementRow(achievement):Click() end)
+            env.World.RunTimers()
+        end
+        Click("Shift")
+        tinsert(got, slots.IsAchievementTracked(achievement.Id) and AchievementRow(achievement).Check:IsShown() and "tracked" or "click does not track")
+        Click("Shift")
+        tinsert(got, not slots.IsAchievementTracked(achievement.Id) and "not tracked" or "still tracked")
+        ClickLists(env, achievement, got, Click)
+        achievement.AlwaysVisible = nil
+        tinsert(got, not Window().Tab.SelectedAchievement and "not selected" or "selected")
+        return table.concat(got, ", ")
+    end)
+end
+
+-- Today's own click handler on a stand-in row, as headlessly today's rows are not drawn
+steps["row-modifiers-todays"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    return WithSettings(GetModifierSettings(), function()
+        local got, row = {}, setmetatable({Achievement = achievement}, {__index = KrowiAF_AchievementButtonMixin})
+        ClickLists(env, achievement, got, function(key)
+            env.WithKey(key, function() row:OnClick("LeftButton") end)
+            env.World.RunTimers()
+        end)
+        return table.concat(got, ", ")
+    end)
+end
+
+steps["row-guide"] = function()
+    local achievements = OpenAchievements()
+    local achievement, other = achievements[2], achievements[3]
+    local guide = achievement.Guide
+    achievement.Guide = {{Type = "Tip", Text = "First"}, {Type = "Tip", Text = "Second"}}
+    -- the guide is all it has to show below its row
+    local ok, got = pcall(WithGame, {Infos = {[achievement.Id] = {"Short", "", false}}}, function() return WithSettings({["guides.expandedRow"] = true}, function()
+        local seen = {}
+        AchievementRow(achievement):Click()
+        local steps = Block().GuideBlock
+        local _, under, side = steps:GetPoint()
+        local isUnderMarks = 6 + Block().OneLine:GetStringHeight() + Block():GetHeight() >= 51
+        tinsert(seen, isUnderMarks and steps:IsVisible() and steps.NumGuideLines == 2 and under == Block() and side == "BOTTOMLEFT" and IsOpen(achievement) and "steps below it" or "no steps")
+        local with = AchievementList().OpenedHeight
+        AchievementList():ClearFullSelection()
+        addon.Settings.Set("guides.expandedRow", false)
+        AchievementRow(achievement):Click()
+        local without = AchievementList().OpenedHeight or 52
+        tinsert(seen, with >= without + 8 and with >= steps:GetHeight() + 52 and "row higher by them" or "row not higher")
+        tinsert(seen, not steps:IsShown() and "nothing without the setting" or "steps without the setting")
+        addon.Settings.Set("guides.expandedRow", true)
+        AchievementRow(other):Click()
+        tinsert(seen, not (Block().GuideBlock:IsVisible()) and "nothing on another" or "steps on another")
+        AchievementList():ClearFullSelection()
+        return table.concat(seen, ", ")
+    end) end)
+    achievement.Guide = guide
+    if not ok then
+        error(got, 0)
+    end
+    return got
 end
 
 steps["achievement-texts"] = function()
@@ -3389,6 +3675,27 @@ steps["compare-dates"] = function(env)
     local row = AchievementRow(achievements[1])
     tinsert(got, select(5, row.Other:GetPoint()) <= select(5, row.Date:GetPoint()) - 12 and "under your own" or "over your own")
     modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+steps["row-marks-compare"] = function(env)
+    local other, achievements = MeetOther(env)
+    local achievement = achievements[1]
+    addon.WatchAchievement(achievement)
+    env.World.RunTimers()
+    local got = {}
+    local function Add()
+        local date = AchievementRow(achievement).Other:GetText()
+        tinsert(got, #Marks(AchievementRow(achievement)) > 0 and not date and "marks" or date and #Marks(AchievementRow(achievement)) == 0 and "the other's date instead" or "both or none")
+    end
+    Add()
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    Add()
+    modernWindow.EndCompare()
+    Add()
+    addon.ClearWatchAchievement(achievement)
+    env.World.RunTimers()
     return table.concat(got, ", ")
 end
 

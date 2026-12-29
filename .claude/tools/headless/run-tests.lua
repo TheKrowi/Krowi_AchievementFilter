@@ -2512,6 +2512,7 @@ suites.modern = function(c)
         local today = both and windowModel.OpenWindow(world)
         local frames, statistics, guild = model.New(env), model.Statistics(env), model.Guild(env)
         local compare = model.Compare(env, frames.Fire)
+        local withKey = model.Tracking(env, frames.Fire)
         if not both then rawset(env, "AchievementFrame", nil) end
         local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
         local blizzardsTabs = { Guild = 2, Statistics = 3 }
@@ -2533,6 +2534,8 @@ suites.modern = function(c)
             Today = today,
             World = world,
             Fire = frames.Fire,
+            WithKey = withKey, -- a key held down
+            Links = guild.Links, -- put in the chat
             GetFocused = function() return model.Focused end, -- the achievement the game was told is open
             GetHeaderButton = function() -- today's row of header buttons is not modelled
                 return addon.ModernWindow.HeaderButton or addon.ModernWindow.LoadHeaderButton(frames.UIParent)

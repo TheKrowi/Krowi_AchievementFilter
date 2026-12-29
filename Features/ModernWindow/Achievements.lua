@@ -1,5 +1,6 @@
 local _, addon = ...
 local modernWindow = addon.ModernWindow
+local extraIconFactory = addon.Gui.AchievementButtonExtraIconFactory
 local trackingSlots = addon.Gui.TrackingSlots
 
 -- The achievement list on the right. What it lists comes from Gui/ListContents.lua; the tooltip, the modifier clicks, the
@@ -13,6 +14,7 @@ local trackingSlots = addon.Gui.TrackingSlots
 -- is OpenedHeight high. Not among the results of a search, where a click goes to the achievement.
 
 local rowHeight, headerHeight, iconSize = 52, 26, 36
+local markSize, marksInLine = 14, 5
 local besideBlock = 78 -- left of what an open one shows its icon, right of it a margin and the scroll bar, there or not
 local list = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
 local row = {}
@@ -53,6 +55,27 @@ function modernWindow.MakeAchievementRow(self)
     self.Description:SetMaxLines(2)
 end
 
+-- The tick on the icon of one that is tracked. A click tracks it or stops that; to start with, on the row under the mouse and
+-- the selected one, it is there dimmed
+local function MakeCheck(self)
+    local check = CreateFrame("Button", nil, self)
+    check:SetPoint("BOTTOMRIGHT", self.Icon, "BOTTOMRIGHT", 4, -4)
+    check:SetSize(16, 16)
+    check.Icon = check:CreateTexture(nil, "OVERLAY")
+    check.Icon:SetAllPoints()
+    check.Icon:SetAtlas("common-icon-checkmark-yellow")
+    check:SetScript("OnClick", function()
+        PlaySound(trackingSlots.IsAchievementTracked(self.Achievement.Id) and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+        self:ToggleTracking()
+    end)
+    check:SetScript("OnEnter", function()
+        Krowi_Tooltip:SetOwner(check, "ANCHOR_RIGHT")
+        Krowi_Tooltip:SetText(trackingSlots.IsAchievementTracked(self.Achievement.Id) and UNTRACK_ACHIEVEMENT_TOOLTIP or TRACK_ACHIEVEMENT_TOOLTIP, nil, nil, nil, nil, true)
+    end)
+    check:SetScript("OnLeave", self.OnLeave)
+    self.Check = check
+end
+
 local function MakeRow(self)
     Mixin(self, row)
     self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -64,10 +87,7 @@ local function MakeRow(self)
     self.Selected = self:CreateTexture(nil, "BACKGROUND")
     self.Selected:SetAllPoints()
     self.Selected:SetColorTexture(1, 0.82, 0, 0.12)
-    self.Check = self:CreateTexture(nil, "OVERLAY")
-    self.Check:SetPoint("BOTTOMRIGHT", self.Icon, "BOTTOMRIGHT", 4, -4)
-    self.Check:SetSize(16, 16)
-    self.Check:SetAtlas("common-icon-checkmark-yellow")
+    MakeCheck(self)
     self.NotObtainable = self:CreateTexture(nil, "ARTWORK")
     self.NotObtainable:SetPoint("TOPRIGHT", -10, -24)
     self.NotObtainable:SetSize(12, 12)
@@ -78,11 +98,15 @@ local function MakeRow(self)
 end
 
 function row:OnEnter()
+    self:UpdateTracked()
     addon.Gui.AchievementTooltip:ShowTooltip(self, self.Achievement)
 end
 
-function row:OnLeave()
+-- Also when the mouse leaves a part of the row that it stops at: then it may still be on the row, or not
+function row.OnLeave(frame)
     Krowi_Tooltip:Hide()
+    local self = frame.Achievement and frame or frame:GetParent()
+    self:UpdateTracked()
 end
 
 function row:OnClick(button)
@@ -104,16 +128,57 @@ function row:ToggleTracking()
 end
 
 function row:UpdateTracked()
-    self.Check:SetShown(trackingSlots.IsAchievementTracked(self.Achievement.Id))
+    local id = self.Achievement.Id
+    local isTracked = trackingSlots.IsAchievementTracked(id)
+    local isOffered = isTracked or (self:IsMouseOver() or self.Achievement == self.Window.Tab.SelectedAchievement) and trackingSlots.CanTrack(id)
+    self.Check:SetShown(isOffered)
+    self.Check.Icon:SetDesaturated(not isTracked)
+    self.Check.Icon:SetAlpha(isTracked and 1 or 0.6)
 end
 
--- The date of the player compared with (Compare.lua)
+-- [[ The marks ]] --
+
+-- Today's icons with their tooltips and clicks, from the same place (AchievementButtonExtraIconFactory.lua), in a line under
+-- the points; those that do not fit there go on before the points
+function row:PlaceExtraIcon(icon, index)
+    icon:SetSize(markSize, markSize)
+    if index <= marksInLine then
+        icon:SetPoint("TOPRIGHT", -9 - (index - 1) * markSize, -37)
+    else
+        icon:SetPoint("TOPRIGHT", -36 - (index - marksInLine - 1) * markSize, -5)
+    end
+    icon:HookScript("OnLeave", self.OnLeave)
+end
+
+local factions = {
+    [KrowiAF.Enum.Faction.Alliance] = {Setting = "achievements.showAllianceFactionIcon", Atlas = "worldquest-icon-alliance", Text = addon.L["Alliance"]},
+    [KrowiAF.Enum.Faction.Horde] = {Setting = "achievements.showHordeFactionIcon", Atlas = "worldquest-icon-horde", Text = addon.L["Horde"]},
+}
+
+local function SetFactionMark(self)
+    local faction = factions[self.Achievement.Faction]
+    if faction and addon.Settings.Get(faction.Setting) then
+        local icon = extraIconFactory.Get(self)
+        icon.Texture:SetAtlas(faction.Atlas)
+        icon.Text = faction.Text
+    end
+end
+
+-- The date of the player compared with (Compare.lua), or else the marks, whose place it takes
 function row:UpdateOther()
-    self.Other:SetText(modernWindow.GetOthersDate(self.Achievement.Id))
+    local date = modernWindow.GetOthersDate(self.Achievement.Id)
+    self.Other:SetText(date)
+    if date then
+        extraIconFactory.ResetExtraIcons(self)
+    else
+        extraIconFactory.SetExtraIcons(self, self.Achievement)
+        SetFactionMark(self)
+    end
 end
 
 function row:UpdateSelected()
     self.Selected:SetShown(self.Achievement == self.Window.Tab.SelectedAchievement)
+    self:UpdateTracked()
     local shownList = self.Window.AchievementsFrame
     local block, isOpened = shownList.Block, self.Achievement == shownList.Opened
     self.Description:SetShown(not isOpened) -- the block has the whole one
@@ -153,14 +218,14 @@ end
 function row:SetAchievement(achievement)
     self.Achievement = achievement
     local id = achievement.Id
-    local _, name, points, completed, month, day, year, description, _, icon, _, _, wasEarnedByMe = addon.GetAchievementInfo(id)
+    local _, name, points, completed, month, day, year, description, flags, icon, _, _, wasEarnedByMe = addon.GetAchievementInfo(id)
+    self.accountWide = bit.band(flags, ACHIEVEMENT_FLAGS_ACCOUNT) == ACHIEVEMENT_FLAGS_ACCOUNT
     if points and points > 0 then
         points = addon.GetSeriesPoints(id)
     end
     local isEarned, isHalf = addon.Filters.IsShownAsEarned(completed, wasEarnedByMe)
     modernWindow.DrawAchievementRow(self, icon, name, description, points, isEarned, isHalf, day, month, year)
     self.NotObtainable:SetShown(not isEarned and achievement:GetObtainableState() == "Past")
-    self:UpdateTracked()
     self:UpdateSelected()
     self:UpdateOther()
 end

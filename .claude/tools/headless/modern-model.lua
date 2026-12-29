@@ -85,6 +85,7 @@ function model.New(env)
     function Frame:IsEventRegistered(event) return self._events[event] == true end
     function Frame:SetEnabled(enabled) self._disabled = not enabled end
     function Frame:IsEnabled() return not self._disabled end
+    function Frame:IsMouseOver() return self._hovered == true end
     function Frame:IsMouseMotionFocus() return self._hovered == true end
 
     function Frame:SetSize(w, h) self._w, self._h = w, h end
@@ -331,6 +332,10 @@ function model.New(env)
             frame.CloseButton._scripts.OnClick = function(button) -- UIPanelCloseButton_OnClick (SharedUIPanelTemplates.lua)
                 if not frame.onCloseCallback or frame.onCloseCallback(button) then error("HideUIPanel was called") end
             end
+        elseif template == "KrowiAF_AchievementButtonExtraIcon_Template" then
+            frame._shown, frame.Texture = false, New("Texture", nil, frame)
+            for key, method in pairs(env.KrowiAF_AchievementButtonExtraIconMixin) do frame[key] = method end
+            for _, kind in ipairs({ "OnEnter", "OnLeave", "OnMouseUp" }) do frame._scripts[kind] = frame[kind] end
         elseif template == "PanelTabButtonTemplate" then
             frame.Text = New("FontString", nil, frame)
             function frame:SetText(text) self.Text:SetText(text) end
@@ -488,6 +493,34 @@ function model.Guild(env)
     function tooltip:NumLines() return #lines end
     rawset(env, "Krowi_Tooltip", tooltip)
     return guild
+end
+
+-- The game's tracker, which tells every frame of a change, and the keys held down while one clicks: With("Shift", func)
+function model.Tracking(env, fire)
+    local tracked, held = {}, nil
+    local kind = env.Enum.ContentTrackingType.Achievement
+    rawset(env, "C_ContentTracking", {
+        IsTracking = function(_, id) return tracked[id] == true end,
+        StartTracking = function(_, id) tracked[id] = true fire("CONTENT_TRACKING_UPDATE", kind, id, true) end,
+        StopTracking = function(_, id) tracked[id] = nil fire("CONTENT_TRACKING_UPDATE", kind, id, false) end,
+        GetTrackedIDs = function() local ids = {} for id in pairs(tracked) do ids[#ids + 1] = id end return ids end
+    })
+    rawset(env, "SOUNDKIT", { IG_MAINMENU_OPTION_CHECKBOX_ON = 1, IG_MAINMENU_OPTION_CHECKBOX_OFF = 2 })
+    rawset(env, "PlaySound", Noop)
+    rawset(env, "MAX_TRACKED_ACHIEVEMENTS", 10)
+    rawset(env, "TRACK_ACHIEVEMENT_TOOLTIP", "Track")
+    rawset(env, "UNTRACK_ACHIEVEMENT_TOOLTIP", "Untrack")
+    for key, func in pairs({ Shift = "IsShiftKeyDown", Alt = "IsAltKeyDown", Ctrl = "IsControlKeyDown" }) do
+        rawset(env, func, function() return held == key end)
+    end
+    local isAnyDown = env.IsModifierKeyDown
+    rawset(env, "IsModifierKeyDown", function() return held ~= nil or isAnyDown() end)
+    return function(key, func)
+        held = key
+        local ok, problem = pcall(func)
+        held = nil
+        if not ok then error(problem, 0) end
+    end
 end
 
 -- Another player to compare with. Units is who stands behind a unit: {Guid, Name, IsPlayer, IsHuman, IsEnemy, CanInspect, Earned = {[id] = {month, day, year}},
