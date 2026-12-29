@@ -743,7 +743,7 @@ steps["category-row"] = function()
     local counts = ("%d/%d"):format(category.NumOfCompAch, category.NumOfAch)
     return ("%s, %s, next %s, Summary: %s"):format(first.Label:GetText() == category.Name and first.Count:GetText() == counts and "name and counts" or "other texts",
         first.Selected:IsShown() and "highlighted" or "not highlighted", second.Selected:IsShown() and "too" or "not",
-        summary.Label:GetText() == listed[1].Name and summary.Count:GetText() == "" and "its name" .. (hasArrow and ", arrow" or "") or "more")
+        summary.Label:GetText() == listed[1].Name and (summary.Count:GetText() or "") == "" and "its name" .. (hasArrow and ", arrow" or "") or "more")
 end
 
 steps["category-click"] = function()
@@ -1238,18 +1238,32 @@ local function Shown(kind)
     return shown
 end
 
+-- The game gives a height back a hair off what was set
+local function IsHigh(row, height)
+    return math.abs(row:GetHeight() - height) < 0.01
+end
+
+-- In the game the other features can be off
+local function MissesFeature(...)
+    for _, name in ipairs({...}) do
+        if not addon.Features.IsStarted(name) then
+            return name .. " is off"
+        end
+    end
+end
+
 -- Whether it is open: the block on its row, the row as high as the list reckons with, and its short description gone
 local function IsOpen(achievement)
     local row, block = AchievementRow(achievement), Block()
     if not (row and block and block:IsVisible() and block:GetParent() == row) then
         return false
     end
-    return row:GetHeight() == AchievementList().OpenedHeight and row:GetHeight() > 52 and not row.Description:IsShown()
+    return IsHigh(row, AchievementList().OpenedHeight) and row:GetHeight() > 53 and not row.Description:IsShown()
 end
 
 local function IsClosed(achievement)
     local row = AchievementRow(achievement)
-    return row:GetHeight() == 52 and row.Description:IsShown() and not (Block() and Block():IsShown() and Block():GetParent() == row)
+    return IsHigh(row, 52) and row.Description:IsShown() and not (Block() and Block():IsShown() and Block():GetParent() == row)
 end
 
 steps["open-shows"] = function()
@@ -1753,13 +1767,25 @@ local function Marks(row)
 end
 
 -- With these settings, which are put back
+-- A pcall that a step can pause in: a coroutine cannot yield across the real one
+local function CallProtected(func)
+    local inner = coroutine.create(func)
+    while true do
+        local ok, got = coroutine.resume(inner)
+        if not ok or coroutine.status(inner) == "dead" then
+            return ok, got
+        end
+        coroutine.yield()
+    end
+end
+
 local function WithSettings(values, func)
     local before = {}
     for key, value in next, values do
         before[key] = addon.Settings.Get(key)
         addon.Settings.Set(key, value)
     end
-    local ok, got = pcall(func)
+    local ok, got = CallProtected(func)
     for key, value in next, before do
         addon.Settings.Set(key, value)
     end
@@ -1900,11 +1926,18 @@ end
 
 steps["row-check-click"] = function(env)
     local slots = addon.Gui.TrackingSlots
-    local achievement = FindUnearned(OpenAchievements())
-    if slots.GetNumTracked() >= slots.GetMaxTracked() or slots.IsAchievementTracked(achievement.Id) then
-        return nil, "the tracker is full or has it already"
+    if slots.GetNumTracked() >= slots.GetMaxTracked() then
+        return nil, "the tracker is full"
     end
-    AchievementRow(achievement):Click()
+    OpenAchievements()
+    local achievement
+    for id, one in next, addon.Data.Achievements do
+        if (not achievement or id < achievement.Id) and one.Category and one.Category:IsOnTab() and not one.Category.IsSummary
+            and not select(4, addon.GetAchievementInfo(id)) and slots.CanTrack(id) and not slots.IsAchievementTracked(id) then
+            achievement = one
+        end
+    end
+    Window():SelectAchievement(assert(achievement, "every achievement is earned"))
     local got = {}
     local function Add(isWanted, text)
         local check = AchievementRow(achievement).Check
@@ -2037,6 +2070,10 @@ steps["row-modifiers-todays"] = function(env)
 end
 
 steps["row-guide"] = function(env)
+    local missing = MissesFeature("AchievementGuides")
+    if missing then
+        return nil, missing
+    end
     local achievements = OpenAchievements()
     local achievement, other = achievements[2], achievements[3]
     local guide = achievement.Guide
@@ -2047,14 +2084,14 @@ steps["row-guide"] = function(env)
         AchievementRow(achievement):Click()
         local steps = Block().GuideBlock
         local _, under, side = steps:GetPoint()
-        local isUnderMarks = 6 + Block().OneLine:GetStringHeight() + Block():GetHeight() >= 51
+        local isUnderMarks = 6 + Block().OneLine:GetStringHeight() + Block():GetHeight() >= 50.9
         tinsert(seen, isUnderMarks and steps:IsVisible() and steps.NumGuideLines == 2 and under == Block() and side == "BOTTOMLEFT" and IsOpen(achievement) and "steps below it" or "no steps")
         local with = AchievementList().OpenedHeight
         AchievementList():ClearFullSelection()
         addon.Settings.Set("guides.expandedRow", false)
         AchievementRow(achievement):Click()
         local without = AchievementList().OpenedHeight or 52
-        tinsert(seen, with >= without + 8 and with >= steps:GetHeight() + 52 and "row higher by them" or "row not higher")
+        tinsert(seen, with >= without + 8 and with >= steps:GetHeight() + 51.9 and "row higher by them" or "row not higher")
         tinsert(seen, not steps:IsShown() and "nothing without the setting" or "steps without the setting")
         addon.Settings.Set("guides.expandedRow", true)
         AchievementRow(other):Click()
@@ -2254,8 +2291,14 @@ end
 
 -- The last one of a list longer than the window, with the list of another tab drawn in between
 steps["tab-remembers-far-down"] = function()
-    local listed = StartOver()
-    Row(Foldable(listed)):Click()
+    local listed, longest = StartOver(), nil
+    for _, category in ipairs(listed) do
+        if category.ShowCollapseIcon and not category.IsSummary and #(category.Children or {}) > (longest and #longest.Children or 0) then
+            longest = category
+        end
+    end
+    Window().CategoriesFrame.ScrollBox:ScrollToElementData(assert(longest, "no category folds open with the filters in use"))
+    Row(longest):Click()
     listed = Listed(Window().CategoriesFrame)
     local last = listed[#listed]
     local wasInView = Row(last)
@@ -4598,14 +4641,6 @@ local function Arrows()
     return history.PrevButton, history.NextButton, history
 end
 
--- In the game the other features can be off
-local function MissesFeature(...)
-    for _, name in ipairs({...}) do
-        if not addon.Features.IsStarted(name) then
-            return name .. " is off"
-        end
-    end
-end
 
 -- What the open window has selected, once it is recorded
 local function Pick(env, category, achievement)
@@ -4965,7 +5000,7 @@ steps["start-row"] = function()
     Window():SelectCategory(summary)
     local row = FirstLatest(page)
     local isPlain = row.Achievement == achievement and Window().Tab.SelectedAchievement == achievement and not row.Selected:IsShown()
-        and row:GetHeight() == modernWindow.AchievementRowHeight and row.Description:IsShown()
+        and IsHigh(row, modernWindow.AchievementRowHeight) and row.Description:IsShown()
     row:Click()
     return ("%s, %s"):format(isPlain and "none open or selected" or "open or selected",
         Window().Tab.SelectedCategory == category and Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "goes to it" or "goes elsewhere")
