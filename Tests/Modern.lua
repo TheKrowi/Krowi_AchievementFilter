@@ -107,6 +107,7 @@ modern.Scenarios = {
     {Name = "search-same", Both = true, Headless = true, Recorded = "every search the same, today's as it was", Target = "every search the same, today's as it was"},
     {Name = "search-short", Recorded = "results, back where it was", Target = "results, back where it was"},
     {Name = "search-none", Recorded = "one line, none", Target = "one line, none"}, -- and the line goes again
+    {Name = "search-mark", Recorded = "marked, not marked, marked, not when drawn anew; the same", Target = "marked, not marked, marked, not when drawn anew; the same"},
     {Name = "search-click", Recorded = "selected on its tab, box empty", Target = "selected on its tab, box empty"},
     {Name = "search-hidden-achievement", Headless = true, Recorded = "listed and selected", Target = "listed and selected"},
     {Name = "search-no-category", Headless = true, Recorded = "nothing happens", Target = "nothing happens"}, -- an achievement the addon has in no category
@@ -161,6 +162,25 @@ modern.Scenarios = {
     {Name = "guild-follow", Headless = true, Recorded = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed", Target = "own earn ignored, guild's listed, during a search, deaf on Statistics, deaf when closed"},
     {Name = "guild-none", Headless = true, Recorded = "one line, joined: lists, left: one line", Target = "one line, joined: lists, left: one line"},
     {Name = "guild-disabled", Headless = true, Recorded = "no button", Target = "no button"},
+    -- [[ Compare ]] --
+    -- another addon's answer is not ours, and what the game forgets right after ours stays
+    -- the first one of a session: the game's ids first, bit by bit from the mouse on the button on, and only then the question
+    {Name = "compare-first", Headless = true, Recorded = "starts at the mouse, not asked yet, another target by then: No answer, not asked, asked at once from then on", Target = "starts at the mouse, not asked yet, another target by then: No answer, not asked, asked at once from then on"},
+    {Name = "compare-dates", Headless = true, Recorded = "waiting, another's ignored, date, Incomplete, ?, 12,345 achievement points, stays, under your own", Target = "waiting, another's ignored, date, Incomplete, ?, 12,345 achievement points, stays, under your own"},
+    -- where the game hides them: part of a date, the points, the name, whether it is a player, yourself or can be inspected
+    {Name = "compare-secrets", Headless = true, Recorded = "?, ?, ?, not possible, no player, not yourself", Target = "?, ?, ?, not possible, no player, not yourself"},
+    -- the copy is whole or not there; before the addon's own data is loaded it is as whole
+    {Name = "compare-whole", Headless = true, Recorded = "nothing when stopped, whole before the load", Target = "nothing when stopped, whole before the load"},
+    {Name = "compare-interface-hidden", Headless = true, Recorded = "still there", Target = "still there"},
+    {Name = "compare-statistics", Headless = true, Recorded = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end", Target = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end"},
+    {Name = "compare-button", Headless = true, Recorded = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened", Target = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened"},
+    {Name = "compare-ends", Headless = true, Recorded = "click, closing, answer after the end ignored, never cleared", Target = "click, closing, answer after the end ignored, never cleared"},
+    {Name = "compare-late", Headless = true, Recorded = "waiting, No answer, 1 achievement points, an old wait changes nothing", Target = "waiting, No answer, 1 achievement points, an old wait changes nothing"},
+    {Name = "compare-stays", Headless = true, Recorded = "another target, another tab, not on Guild, in results over Guild, back", Target = "another target, another tab, not on Guild, in results over Guild, back"},
+    {Name = "compare-goes-over", Headless = true, Recorded = "asked for both, empty until the new answer, the first's ignored", Target = "asked for both, empty until the new answer, the first's ignored"},
+    -- a player as the target, else skipped: what the window shows against what the game answers at that moment
+    {Name = "compare-game", GameOnly = true, Recorded = "answered, every date, every statistic, the points, stays after a second question", Target = "answered, every date, every statistic, the points, stays after a second question"},
+    {Name = "compare-listens", Headless = true, Recorded = "only while waiting, target only while shown", Target = "only while waiting, target only while shown"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
     {Name = "switch-to-todays", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -1619,6 +1639,40 @@ steps["search-none"] = function()
     return line .. ", " .. (text:IsShown() and text:GetText() or "none")
 end
 
+-- The list shows no category while it shows results, so none looks selected on the left
+steps["search-mark"] = function()
+    local function Try(categoriesFrame, isSelected)
+        local got = {}
+        local function Look(text)
+            if text then
+                Type(text)
+            end
+            local isMarked = false
+            categoriesFrame.ScrollBox:ForEachFrame(function(button)
+                isMarked = isMarked or button.Selected:IsShown() and isSelected(button.Category)
+            end)
+            tinsert(got, isMarked and "marked" or "not marked")
+        end
+        Look()
+        Look("#1")
+        Look("")
+        Type("#1")
+        if categoriesFrame.Draw then
+            categoriesFrame:Draw()
+        else
+            categoriesFrame:Update(nil, true)
+        end
+        Look()
+        Type("")
+        return ("%s, %s, %s, %s"):format(got[1], got[2], got[3], got[4] == "marked" and "marked when drawn anew" or "not when drawn anew")
+    end
+    OpenAchievements()
+    local own = Try(Window().CategoriesFrame, function(category) return category == Window().Tab.SelectedCategory end)
+    modernWindow.Open("Statistics")
+    local games = Try(Window().GameCategoriesFrame, function(category) return category.Id == modernWindow.GameTab.SelectedId end)
+    return ("%s; %s"):format(own, games == own and "the same" or games)
+end
+
 steps["search-click"] = function()
     OpenAchievements()
     local achievement, tabName = FindElsewhere()
@@ -2045,7 +2099,7 @@ end
 steps["statistics-values"] = function(env)
     OpenAchievements()
     local values = env.Statistics.Values
-    values[90100002], values[90100003] = env.Statistics.Hidden, "12"
+    values[90102], values[90103] = env.Statistics.Hidden, "12"
     local _, gameTab = OpenStatistics()
     CategoryRow(Window().GameCategoriesFrame, 902):Click()
     CategoryRow(Window().GameCategoriesFrame, 901):Click()
@@ -2055,8 +2109,8 @@ steps["statistics-values"] = function(env)
             shown[frame.Id] = frame.Value:GetText()
         end
     end)
-    values[90100002], values[90100003] = nil, nil
-    return ("nothing %s, hidden %s, %s"):format(shown[90100001], shown[90100002], shown[90100003])
+    values[90102], values[90103] = nil, nil
+    return ("nothing %s, hidden %s, %s"):format(shown[90101], shown[90102], shown[90103])
 end
 
 steps["statistics-folds"] = function()
@@ -2109,13 +2163,13 @@ steps["statistics-follow"] = function(env)
             env.Fire("CRITERIA_UPDATE")
         end
     end
-    statistics.Values[90200001] = "7"
+    statistics.Values[90201] = "7"
     Fire()
     tinsert(got, statistics.Asked == 0 and "nothing yet" or "at once")
     env.World.RunTimers()
     tinsert(got, statistics.Asked > 0 and statistics.Asked <= 12 and "once" or statistics.Asked .. " times")
     local value
-    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90200001 and frame.Value:GetText() end)
+    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90201 and frame.Value:GetText() end)
     tinsert(got, value == "7" and "new value" or "old value")
     Fire()
     local delay = env.World.Timers[#env.World.Timers].Delay
@@ -2134,10 +2188,10 @@ steps["statistics-follow"] = function(env)
     tinsert(got, waits == 1 and "one wait after quick searches" or waits .. " waits after quick searches")
     env.World.RunTimers()
     Type("#1")
-    statistics.Values[90200001] = "8"
+    statistics.Values[90201] = "8"
     Type("")
     value = nil
-    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90200001 and frame.Value:GetText() end)
+    gameTab.List.ScrollBox:ForEachFrame(function(frame) value = value or frame.Id == 90201 and frame.Value:GetText() end)
     tinsert(got, value == "8" and "right after a search" or "old after a search")
     ButtonOf("Expansions"):Click()
     Fire()
@@ -2149,7 +2203,7 @@ steps["statistics-follow"] = function(env)
     Fire()
     env.World.RunTimers()
     tinsert(got, statistics.Asked == 0 and not gameTab.List:IsEventRegistered("CRITERIA_UPDATE") and "deaf when closed" or "listens when closed")
-    statistics.Values[90200001] = nil
+    statistics.Values[90201] = nil
     return table.concat(got, ", ")
 end
 
@@ -2598,7 +2652,7 @@ steps["statistics-hidden-places"] = function(env)
     CategoryRow(categoriesFrame, 901):Click()
     local function EndsWithNewOne()
         CategoryRow(categoriesFrame, 902):Click()
-        local isListed = StatisticsContents(gameTab):find("90200031", 1, true)
+        local isListed = StatisticsContents(gameTab):find("90231", 1, true)
         CategoryRow(categoriesFrame, 901):Click()
         return isListed and "listed" or "left out"
     end
@@ -2610,8 +2664,382 @@ steps["statistics-hidden-places"] = function(env)
     return hidden .. ", " .. shown
 end
 
-steps["guild-link"] = function(env)
-    local row, links = GuildRow(OpenGuildAt(951), 95100002), env.Guild.Links
+-- [[ Compare ]] --
+
+local function CompareButton()
+    return Frame().CompareButton
+end
+
+-- Someone the game knows, with the first achievements of the open list: one earned, one not, one hidden
+local function NewOther(env, achievements)
+    return {Guid = "Player-1-A", Name = "Someone", IsPlayer = true, CanInspect = true, Points = 12345,
+        Earned = {[achievements[1].Id] = {3, 14, 20}, [achievements[3].Id] = env.Compare.Hidden},
+        Statistics = {[90101] = "42", [90103] = env.Compare.Hidden}}
+end
+
+-- The window on Expansions, with the other as the target
+local function MeetOther(env)
+    local achievements = OpenAchievements()
+    modernWindow.EndCompare()
+    local other = NewOther(env, achievements)
+    env.Compare.Units.target = other
+    return other, achievements
+end
+
+local function OtherText(achievement)
+    return AchievementRow(achievement).Other:GetText() or "nothing"
+end
+
+local function StatisticRow(id)
+    local found
+    modernWindow.GameTabs.Statistics.List.ScrollBox:ForEachFrame(function(frame) found = found or frame.Id == id and frame end)
+    return found
+end
+
+steps["compare-first"] = function(env)
+    MeetOther(env)
+    local button, got, asked = CompareButton(), {}, #env.Compare.Asked
+    env.WithSlowGame(function()
+        button:GetScript("OnEnter")(button)
+        tinsert(got, button:GetScript("OnUpdate") and "starts at the mouse" or "does not start at the mouse")
+        env.Pause()
+        button:Click()
+        env.Pause()
+        tinsert(got, button:GetScript("OnUpdate") and #env.Compare.Asked == asked and "not asked yet" or "asked too early")
+        env.Compare.Units.target = {Guid = "Player-1-B", Name = "Another", IsPlayer = true, CanInspect = true}
+        for _ = 1, 3000 do
+            if button:GetScript("OnUpdate") then
+                env.Pause()
+            end
+        end
+    end)
+    tinsert(got, "another target by then: " .. button.State:GetText())
+    tinsert(got, #env.Compare.Asked == asked and "not asked" or "asked")
+    button:Click()
+    button:Click()
+    tinsert(got, not button:GetScript("OnUpdate") and #env.Compare.Asked == asked + 1 and "asked at once from then on" or "not asked at once")
+    modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+steps["compare-secrets"] = function(env)
+    local other, achievements = MeetOther(env)
+    local hidden, L, got = env.Compare.Hidden, addon.L, {}
+    other.Earned[achievements[1].Id], other.Earned[achievements[2].Id], other.Earned[achievements[3].Id] = {hidden, 14, 20}, {3, hidden, 20}, {3, 14, hidden}
+    other.Points, other.Name = hidden, hidden
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    local isEach = OtherText(achievements[1]) == "?" and OtherText(achievements[2]) == "?" and OtherText(achievements[3]) == "?"
+    tinsert(got, isEach and "?" or "part of a date")
+    tinsert(got, CompareButton().State:GetText() == L["Compare Points"]:K_ReplaceVars("?") and "?" or "the points")
+    tinsert(got, CompareButton().Name:GetText() == "?" and "?" or "the name")
+    modernWindow.EndCompare()
+    local function Reason(field)
+        local before = other[field]
+        other[field] = hidden
+        CompareButton():GetScript("OnEnter")(CompareButton())
+        other[field] = before
+        return env.Guild.Tooltip[2]
+    end
+    tinsert(got, Reason("CanInspect") == L["Compare Not Possible"] and "not possible" or "inspected")
+    tinsert(got, Reason("IsPlayer") == L["Compare No Target"] and "no player" or "a player")
+    tinsert(got, Reason("IsSelf") == L["Compare Start Desc"] and "not yourself" or "yourself")
+    return table.concat(got, ", ")
+end
+
+steps["compare-whole"] = function(env)
+    local other, achievements = MeetOther(env)
+    CompareButton():Click()
+    env.Compare.IsStopped = true
+    local isStopped = not pcall(env.Compare.Answer, other)
+    env.Compare.IsStopped = nil
+    AchievementList():OnChanged()
+    local got = isStopped and OtherText(achievements[1]) == "nothing" and "nothing when stopped" or "a part when stopped"
+    local data = addon.Data.Achievements
+    addon.Data.Achievements = {}
+    env.Compare.Answer(other)
+    addon.Data.Achievements = data
+    AchievementList():OnChanged()
+    local isWhole = OtherText(achievements[1]) == FormatShortDate(14, 3, 20)
+    modernWindow.EndCompare()
+    return ("%s, %s"):format(got, isWhole and "whole before the load" or "not whole before the load")
+end
+
+steps["compare-interface-hidden"] = function(env)
+    local other, achievements = MeetOther(env)
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    UIParent:Hide()
+    UIParent:Show()
+    local isThere = OtherText(achievements[2]) == INCOMPLETE and CompareButton():IsEventRegistered("PLAYER_TARGET_CHANGED")
+    modernWindow.EndCompare()
+    return isThere and "still there" or "ended"
+end
+
+steps["compare-dates"] = function(env)
+    local other, achievements = MeetOther(env)
+    local got, compare = {}, env.Compare
+    CompareButton():Click()
+    tinsert(got, OtherText(achievements[1]) == "nothing" and CompareButton().State:GetText() == addon.L["Compare Waiting"] and CompareButton().Name:GetText() == "Someone" and "waiting" or "not waiting")
+    compare.Answer(other, "Player-1-B")
+    compare.Answer(other, compare.Hidden)
+    tinsert(got, OtherText(achievements[1]) == "nothing" and "another's ignored" or "another's taken")
+    compare.Answer(other)
+    tinsert(got, OtherText(achievements[1]) == FormatShortDate(14, 3, 20) and "date" or OtherText(achievements[1]))
+    tinsert(got, OtherText(achievements[2]))
+    tinsert(got, OtherText(achievements[3]))
+    tinsert(got, CompareButton().State:GetText())
+    compare.Cleared()
+    AchievementList():OnChanged()
+    tinsert(got, OtherText(achievements[1]) == FormatShortDate(14, 3, 20) and "stays" or "gone")
+    local row = AchievementRow(achievements[1])
+    tinsert(got, select(5, row.Other:GetPoint()) <= select(5, row.Date:GetPoint()) - 12 and "under your own" or "over your own")
+    modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+steps["compare-statistics"] = function(env)
+    local other = MeetOther(env)
+    env.Statistics.Values[90101] = "7"
+    local categoriesFrame = OpenStatistics()
+    CategoryRow(categoriesFrame, 902):Click()
+    CategoryRow(categoriesFrame, 901):Click()
+    local got = {StatisticRow(90101).Other:GetText() or "none"}
+    local x = select(4, StatisticRow(90101).Value:GetPoint())
+    modernWindow.StartCompare("target")
+    env.Compare.Answer(other)
+    CategoryRow(categoriesFrame, 902):Click()
+    assert(StatisticRow(90201).Other:GetText() == "--", "a row drawn since shows another one's value")
+    CategoryRow(categoriesFrame, 901):Click()
+    for _, id in ipairs({90101, 90102, 90103}) do
+        tinsert(got, StatisticRow(id).Other:GetText() or "nothing")
+    end
+    local comparedX = select(4, StatisticRow(90101).Value:GetPoint())
+    tinsert(got, StatisticRow(90101).Value:GetText() == "7" and comparedX < x - StatisticRow(90101).Other:GetWidth() and StatisticRow(90101).Value:GetWidth() == StatisticRow(90101).Other:GetWidth() and "own beside it" or "one over the other")
+    local row = StatisticRow(90101)
+    row.Other._truncated = true
+    row:OnEnter()
+    row.Other._truncated = nil
+    tinsert(got, table.concat(env.Guild.Tooltip, " ") == "Statistic 90101 7 42" and "cut ones in the tooltip" or "not in the tooltip")
+    modernWindow.EndCompare()
+    tinsert(got, select(4, StatisticRow(90101).Value:GetPoint()) == x and not StatisticRow(90101).Other:GetText() and "back at the end" or "not back")
+    env.Statistics.Values[90101] = nil
+    return table.concat(got, ", ")
+end
+
+steps["compare-button"] = function(env)
+    local other = MeetOther(env)
+    local button, units, L = CompareButton(), env.Compare.Units, addon.L
+    local got, asked = {}, #env.Compare.Asked
+    local function Try(name, target, line, isGreyed)
+        units.target = target
+        env.Fire("PLAYER_TARGET_CHANGED")
+        local isRight = button.IsGreyed == isGreyed and button.Icon:IsDesaturated() == isGreyed
+        button:GetScript("OnEnter")(button)
+        if isGreyed then
+            button:Click()
+        end
+        tinsert(got, isRight and env.Guild.Tooltip[2] == line and #env.Compare.Asked == asked and name or name .. " wrong")
+    end
+    Try("no target", nil, L["Compare No Target"], true)
+    Try("a creature", {Guid = "Creature-1", Name = "A bear", CanInspect = false}, L["Compare No Target"], true)
+    Try("yourself", {Guid = "Player-1-S", IsPlayer = true, CanInspect = true, IsSelf = true}, L["Compare No Target"], true)
+    Try("out of reach", {Guid = "Player-1-A", IsPlayer = true}, L["Compare Not Possible"], true)
+    Try("hidden", {Guid = env.Compare.Hidden, IsPlayer = true, CanInspect = true}, L["Compare Not Possible"], true)
+    Try("a player", other, L["Compare Start Desc"], false)
+    button:Click()
+    asked = asked + 1
+    Try("comparing", nil, L["Compare End Desc"], false)
+    modernWindow.EndCompare()
+    units.target = other -- no event tells of it
+    button:GetScript("OnEnter")(button)
+    tinsert(got, not button.IsGreyed and "within reach since" or "still greyed")
+    Frame():Hide()
+    units.target = nil
+    modernWindow.Open()
+    tinsert(got, button.IsGreyed and "right when opened" or "as it was when opened")
+    return table.concat(got, ", ")
+end
+
+steps["compare-ends"] = function(env)
+    local other, achievements = MeetOther(env)
+    local got = {}
+    local function Compare()
+        env.Compare.Units.target = other
+        CompareButton():Click()
+        env.Compare.Answer(other)
+        assert(OtherText(achievements[2]) == INCOMPLETE, "not compared")
+    end
+    Compare()
+    env.Compare.Units.target = nil
+    CompareButton():Click()
+    tinsert(got, OtherText(achievements[2]) == "nothing" and not CompareButton().Name:GetText() and "click" or "a click does not end it")
+    Compare()
+    Frame():Hide()
+    modernWindow.Open()
+    tinsert(got, OtherText(achievements[2]) == "nothing" and not modernWindow.IsComparing() and "closing" or "closing does not end it")
+    CompareButton():Click()
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    tinsert(got, OtherText(achievements[2]) == "nothing" and "answer after the end ignored" or "answer after the end taken")
+    tinsert(got, env.Compare.Clears == 0 and "never cleared" or "cleared the game's")
+    return table.concat(got, ", ")
+end
+
+steps["compare-late"] = function(env)
+    local other = MeetOther(env)
+    local got, timers = {}, env.World.Timers
+    env.World.RunTimers()
+    CompareButton():Click()
+    tinsert(got, #timers == 1 and timers[1].Delay == 10 and CompareButton().State:GetText() == addon.L["Compare Waiting"] and "waiting" or "not waiting")
+    env.World.RunTimers()
+    tinsert(got, CompareButton().State:GetText())
+    other.Points = 1
+    env.Compare.Answer(other)
+    tinsert(got, CompareButton().State:GetText())
+    CompareButton():Click()
+    CompareButton():Click()
+    CompareButton():Click()
+    CompareButton():Click()
+    tremove(env.World.Timers) -- the newest one's own
+    env.World.RunTimers()
+    tinsert(got, CompareButton().State:GetText() == addon.L["Compare Waiting"] and "an old wait changes nothing" or "an old wait ends the new one")
+    modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+steps["compare-stays"] = function(env)
+    local other, achievements = MeetOther(env)
+    local got = {}
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    env.Compare.Units.target = {Guid = "Player-1-B", Name = "Another", IsPlayer = true, CanInspect = true}
+    env.Fire("PLAYER_TARGET_CHANGED")
+    tinsert(got, CompareButton().Name:GetText() == "Someone" and OtherText(achievements[2]) == INCOMPLETE and "another target" or "gone with another target")
+    ButtonOf("Events"):Click()
+    local row
+    AchievementList().ScrollBox:ForEachFrame(function(frame) row = row or frame.Achievement and frame end)
+    tinsert(got, assert(row, "no row on Events").Other:GetText() == INCOMPLETE and "another tab" or "not on another tab")
+    local gameTab, hasOther = OpenGuildAt(951), false
+    gameTab.List.ScrollBox:ForEachFrame(function(frame) hasOther = hasOther or frame.Other ~= nil end)
+    tinsert(got, not hasOther and modernWindow.IsComparing() and "not on Guild" or "wrong on Guild")
+    local results = Type("#" .. achievements[2].Id)
+    tinsert(got, results[1] and OtherText(results[1]) ~= "nothing" and "in results over Guild" or "not in results")
+    Type("")
+    ButtonOf("Expansions"):Click()
+    tinsert(got, OtherText(achievements[2]) == INCOMPLETE and "back" or "gone")
+    modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+steps["compare-goes-over"] = function(env)
+    local other, achievements = MeetOther(env)
+    local second = NewOther(env, achievements)
+    second.Guid, second.Name, second.Earned = "Player-1-B", "Another", {}
+    env.Compare.Units.focus = second
+    local got, asked = {}, #env.Compare.Asked
+    CompareButton():Click()
+    env.Compare.Answer(other)
+    modernWindow.StartCompare("focus")
+    tinsert(got, env.Compare.Asked[asked + 1] == other.Guid and env.Compare.Asked[asked + 2] == second.Guid and "asked for both" or "not asked for both")
+    tinsert(got, OtherText(achievements[1]) == "nothing" and CompareButton().Name:GetText() == "Another" and "empty until the new answer" or "the first's still shown")
+    env.Compare.Answer(other)
+    local isIgnored = OtherText(achievements[1]) == "nothing"
+    env.Compare.Answer(second)
+    tinsert(got, isIgnored and OtherText(achievements[1]) == INCOMPLETE and "the first's ignored" or "the first's taken")
+    modernWindow.EndCompare()
+    env.Compare.Units.focus = nil
+    return table.concat(got, ", ")
+end
+
+steps["compare-game"] = function(env)
+    if not UnitIsPlayer("target") or UnitIsUnit("target", "player") or not CanInspect("target") then
+        return nil, "no other player as the target"
+    end
+    OpenAchievements()
+    modernWindow.EndCompare()
+    local ids = {}
+    for _, categoryId in ipairs(GetStatisticsCategoryList()) do
+        for index = 1, (GetCategoryNumAchievements(categoryId)) do
+            local _, isSkipped, id = GetStatistic(categoryId, index)
+            if id and not isSkipped then
+                tinsert(ids, id)
+            end
+            if index % 10 == 0 then
+                env.Pause()
+            end
+        end
+    end
+    local dates, statistics, points, duration = {}, {}, nil, 0
+    local listener = CreateFrame("Frame")
+    listener:RegisterEvent("INSPECT_ACHIEVEMENT_READY")
+    listener:SetScript("OnEvent", function()
+        local start = debugprofilestop()
+        for id in next, addon.Data.Achievements do
+            local isEarned, month, day, year = GetAchievementComparisonInfo(id)
+            dates[id] = isEarned and FormatShortDate(day, month, year) or INCOMPLETE
+        end
+        for _, id in ipairs(ids) do
+            statistics[id] = GetComparisonStatistic(id) or "--"
+        end
+        points = BreakUpLargeNumbers(GetComparisonAchievementPoints())
+        duration = debugprofilestop() - start
+    end)
+    local function Ask()
+        points = nil
+        CompareButton():Click()
+        local start = GetTime()
+        while not modernWindow.GetOthersDate(6) and GetTime() - start < 10 do
+            env.Pause()
+        end
+        return modernWindow.GetOthersDate(6) ~= nil
+    end
+    local function Count(expected, Get)
+        local wrong = 0
+        for id, value in next, expected do
+            wrong = wrong + (Get(id) ~= value and 1 or 0)
+        end
+        return wrong
+    end
+    local start = debugprofilestop()
+    local isAnswered = Ask()
+    tinsert(env.Observations, ("compare-game: answer after %.0f ms, %d statistics listed, all read in %.0f ms"):format(debugprofilestop() - start, #ids, duration))
+    local got = {isAnswered and "answered" or "no answer"}
+    if isAnswered then
+        local wrong = Count(dates, modernWindow.GetOthersDate)
+        tinsert(got, wrong == 0 and "every date" or wrong .. " dates differ")
+        wrong = Count(statistics, modernWindow.GetOthersStatistic)
+        tinsert(got, wrong == 0 and "every statistic" or wrong .. " statistics differ")
+        tinsert(got, points and CompareButton().State:GetText() == addon.L["Compare Points"]:K_ReplaceVars(points) and "the points" or "other points")
+        CompareButton():Click()
+        local before = CopyTable(statistics)
+        local isAgain = Ask()
+        tinsert(env.Observations, ("compare-game: %d statistics of the other changed between two answers"):format(isAgain and Count(before, modernWindow.GetOthersStatistic) or -1))
+        tinsert(got, isAgain and Count(statistics, modernWindow.GetOthersStatistic) == 0 and Count(dates, modernWindow.GetOthersDate) == 0 and "stays after a second question" or "no second answer")
+    end
+    modernWindow.EndCompare()
+    listener:UnregisterAllEvents()
+    return table.concat(got, ", ")
+end
+
+steps["compare-listens"] = function(env)
+    local other = MeetOther(env)
+    local button = CompareButton()
+    local before = button:IsEventRegistered("INSPECT_ACHIEVEMENT_READY")
+    button:Click()
+    local waiting = button:IsEventRegistered("INSPECT_ACHIEVEMENT_READY")
+    env.Compare.Answer(other)
+    local after = button:IsEventRegistered("INSPECT_ACHIEVEMENT_READY") or button:GetScript("OnUpdate") ~= nil
+    button:Click()
+    button:Click()
+    local shown = button:IsEventRegistered("PLAYER_TARGET_CHANGED")
+    Frame():Hide()
+    local closed = button:IsEventRegistered("PLAYER_TARGET_CHANGED") or button:IsEventRegistered("INSPECT_ACHIEVEMENT_READY") or button:GetScript("OnUpdate") ~= nil
+    modernWindow.Open()
+    return ("%s, %s"):format(not before and waiting and not after and "only while waiting" or "not only while waiting", shown and not closed and "target only while shown" or "still listening when closed")
+end
+
+steps["guild-link"] = function(env)    local row, links = GuildRow(OpenGuildAt(951), 95100002), env.Guild.Links
     local IsCustomDown = addon.IsCustomModifierKeyDown
     addon.IsCustomModifierKeyDown = IsModifierKeyDown
     local ok, problem = pcall(function()

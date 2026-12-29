@@ -12,6 +12,7 @@
     <Script file="Switching.lua" />
     <Script file="FilterButton.lua" />
     <Script file="Search.lua" />
+    <Script file="Compare.lua" />
     <Script file="Frame.lua" />
     <Script file="Options.lua" />
 </Ui>

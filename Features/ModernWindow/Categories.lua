@@ -45,6 +45,15 @@ local function SetArrow(self, isExpanded, x)
     end
 end
 
+-- No category is marked while the list beside it shows the results of a search
+local function UpdateSelected(self)
+    self.Selected:SetShown(self.IsSelected and modernWindow.Window.AchievementsFrame.Query == nil)
+end
+
+function modernWindow.UpdateSelectedCategory(categoriesFrame)
+    categoriesFrame.ScrollBox:ForEachFrame(UpdateSelected)
+end
+
 -- isExpanded: nil for one that does not fold open
 function modernWindow.DrawCategoryRow(self, name, level, count, isExpanded, isSelected)
     local x = 6 + (level - 1) * indentation
@@ -55,7 +64,8 @@ function modernWindow.DrawCategoryRow(self, name, level, count, isExpanded, isSe
     self.Label:SetFontObject(level == 1 and "GameFontNormal" or "GameFontHighlight")
     self.Label:SetText(name)
     self.Count:SetText(count)
-    self.Selected:SetShown(isSelected)
+    self.IsSelected = isSelected
+    UpdateSelected(self)
 end
 
 local function MakeRow(self)

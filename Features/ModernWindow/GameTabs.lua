@@ -154,9 +154,11 @@ function modernWindow.ShowLists()
     local window, gameTab = modernWindow.Window, modernWindow.GameTab
     local isSearching = window.AchievementsFrame.Query ~= nil
     window.CategoriesFrame:SetShown(not gameTab)
+    modernWindow.UpdateSelectedCategory(window.CategoriesFrame)
     window.AchievementsFrame:SetShown(not gameTab or isSearching)
     if window.GameCategoriesFrame then
         window.GameCategoriesFrame:SetShown(gameTab ~= nil)
+        modernWindow.UpdateSelectedCategory(window.GameCategoriesFrame)
     end
     for name, other in next, modernWindow.GameTabs do
         if other.List then

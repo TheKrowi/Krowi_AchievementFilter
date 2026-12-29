@@ -29,6 +29,9 @@ Features/EventReminders/Timeline/Timeline.lua RegisterEvent:PLAYER_ENTERING_WORL
 Features/ModernWindow/Achievements.lua RegisterEvent:CONTENT_TRACKING_UPDATE -           # only while the modern window is shown; OnHide lets go
 Features/ModernWindow/Statistics.lua RegisterEvent:CRITERIA_UPDATE -                    # only while the modern window shows its Statistics tab; OnHide lets go; reads the values in view at most once a second
 Features/ModernWindow/GameTabs.lua RegisterEvent:* -                    # only while the modern window shows a tab of the game's with events of its own (Guild: an achievement earned, joining or leaving a guild); OnHide lets go
+Features/ModernWindow/Compare.lua RegisterEvent:PLAYER_TARGET_CHANGED - # only while the modern window is shown; OnHide lets go
+Features/ModernWindow/Compare.lua RegisterEvent:INSPECT_ACHIEVEMENT_READY - # only while the modern window waits for the player it compares with; let go at the answer, the end or OnHide
+Features/ModernWindow/Compare.lua OnUpdate - # once a session, from the mouse on the compare button on, and only while the modern window is shown: walks the game's ids, then lets go
 Features/ModernWindow/FillList.lua OnUpdate -                          # only while the modern window shows a list of the game's that is not whole yet; lets go at the last row
 Features/ModernWindow/Guild.lua RegisterEvent:RECEIVED_ACHIEVEMENT_MEMBER_LIST - # only while a tooltip in the modern window waits for the names of guild members
 Features/AchievementCalendar/Frame/Frame.xml OnUpdate -                                # only while the achievement calendar is shown
