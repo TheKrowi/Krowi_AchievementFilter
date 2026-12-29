@@ -2489,8 +2489,10 @@ suites.modern = function(c)
     local results = {}
     local observations = {}
     local function RunWorld(both)
+        local menus
         local world = windowModel.Boot(root, c.client, {
             Env = { BeforeLoad = function(bootEnv, bootAddon)
+                menus = model.Menus(bootEnv)
                 local load = bootAddon.Settings.Load
                 bootAddon.Settings.Load = function(...)
                     load(...)
@@ -2556,6 +2558,7 @@ suites.modern = function(c)
             Statistics = statistics,
             Guild = guild,
             Compare = compare,
+            Menus = menus,
             -- without a name the one the modern window does not have
             OpenBlizzardsTab = function(name)
                 world.Selection.SetOpen(nil)

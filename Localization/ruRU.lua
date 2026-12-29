@@ -843,6 +843,7 @@ L["Compare Not Possible"] = "С этим игроком нельзя сравн�
 L["Compare Points"] = "Очки достижений: {points}"
 L["Compare Start Desc"] = "Показывает достижения вашей цели рядом с вашими."
 L["Compare Waiting"] = "Ожидание ответа..."
+L["Compare in the Modern Window"] = "Сравнить в современном окне"
 L["Noblegarden"] = "Сад чудес"
 L["No category selected"] = "Не выделена категория"
 L["No characters found"] = "Персонаж не найден"

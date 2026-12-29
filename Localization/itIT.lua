@@ -884,6 +884,7 @@ L["Compare Not Possible"] = "Non puoi confrontarti con questo giocatore, oppure 
 L["Compare Points"] = "{points} punti impresa"
 L["Compare Start Desc"] = "Mostra le imprese del tuo bersaglio accanto alle tue."
 L["Compare Waiting"] = "In attesa di una risposta..."
+L["Compare in the Modern Window"] = "Confronta nella finestra moderna"
 L["Noblegarden"] = "Festa di Nobiluova"
 L["No category selected"] = "Nessuna categoria selezionata"
 L["No characters found"] = "Nessun personaggio trovato"

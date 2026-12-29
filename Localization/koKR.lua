@@ -900,6 +900,7 @@ L["Compare Not Possible"] = "이 플레이어와는 비교할 수 없거나 거�
 L["Compare Points"] = "업적 점수 {points}점"
 L["Compare Start Desc"] = "대상의 업적을 내 업적 옆에 표시합니다."
 L["Compare Waiting"] = "응답을 기다리는 중..."
+L["Compare in the Modern Window"] = "새로운 창에서 비교"
 L["Noblegarden"] = "귀족의 정원"
 L["No category selected"] = "선택한 카테고리 없음"
 L["No characters found"] = "캐릭터를 찾을 수 없음"

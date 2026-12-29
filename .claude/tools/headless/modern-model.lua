@@ -415,7 +415,7 @@ function model.Guild(env)
     return guild
 end
 
--- Another player to compare with. Units is who stands behind a unit: {Guid, Name, IsPlayer, CanInspect, Earned = {[id] = {month, day, year}},
+-- Another player to compare with. Units is who stands behind a unit: {Guid, Name, IsPlayer, IsHuman, IsEnemy, CanInspect, Earned = {[id] = {month, day, year}},
 -- Statistics, Points}; any of these can be Hidden, a secret. Asked is who the game was asked for last; Answer lets
 -- the game answer about a player, for as long as Cleared is not called
 function model.Compare(env, fire)
@@ -425,6 +425,11 @@ function model.Compare(env, fire)
     rawset(env, "BreakUpLargeNumbers", function(n) return (tostring(n):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")) end)
     rawset(env, "COMPARE_ACHIEVEMENTS", "Compare Achievements")
     rawset(env, "UnitIsPlayer", function(unit) return unit == "player" or Of(unit).IsPlayer or false end)
+    rawset(env, "UnitIsHumanPlayer", function(unit) return Of(unit).IsHuman or false end)
+    rawset(env, "UnitCanAttack", function(attacker, unit)
+        assert(attacker == "player" and unit ~= compare.Hidden, "asked for another, or a secret unit was used")
+        return Of(unit).IsEnemy or false
+    end)
     rawset(env, "UnitIsUnit", function(unit, other) return unit == other or Of(unit).IsSelf or false end)
     rawset(env, "CanInspect", function(unit) return Of(unit).CanInspect or false end)
     local UnitGUID, UnitName = env.UnitGUID, env.UnitName
@@ -455,6 +460,29 @@ function model.Compare(env, fire)
         return value ~= compare.Hidden and canaccessvalue(value)
     end)
     return compare
+end
+
+-- Blizzard's menus as an addon can add to them (Menu.ModifyMenu), from before the addon loads. Open returns what the addon
+-- adds to the menu of that tag, {Text, Click, IsEnabled}; Added has the tags. No divider and no title: in combat those give a
+-- blocked action's message
+function model.Menus(env)
+    local added = {}
+    rawset(env, "Menu", setmetatable({ ModifyMenu = function(tag, callback)
+        added[tag] = added[tag] or {}
+        table.insert(added[tag], callback)
+    end }, { __index = env.Menu }))
+    return { Added = added, Open = function(tag, contextData)
+        local entries = {}
+        local root = {
+            CreateButton = function(_, text, click)
+                local entry = { Text = text, Click = click, IsEnabled = true }
+                entries[#entries + 1] = entry
+                return { SetEnabled = function(_, isEnabled) entry.IsEnabled = isEnabled end }
+            end
+        }
+        for _, callback in ipairs(added[tag] or {}) do callback({}, root, contextData) end
+        return entries
+    end }
 end
 
 -- Returns {Loads}, the names of the calls that would have loaded Blizzard's part

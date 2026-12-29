@@ -16,6 +16,8 @@ local positionKey = "ModernWindow"
 modern.Scenarios = {
     -- after the login, before anything opened it
     {Name = "not-made-at-login", Headless = true, Recorded = "no frame", Target = "no frame"},
+    -- the same in the other login: the entry in a player's menu opens it, with Guild as the first tab
+    {Name = "player-menu-first", Both = true, Headless = true, Recorded = "opened on Expansions, asked", Target = "opened on Expansions, asked"},
     -- the first opening of the session, before any other scenario draws a tab
     {Name = "tab-counts-itself-only", Headless = true, Recorded = "the first with a button, the open tab only", Target = "the first with a button, the open tab only"},
     {Name = "icon-opens", Recorded = "opened", Target = "opened"},
@@ -180,6 +182,9 @@ modern.Scenarios = {
     {Name = "compare-goes-over", Headless = true, Recorded = "asked for both, empty until the new answer, the first's ignored", Target = "asked for both, empty until the new answer, the first's ignored"},
     -- a player as the target, else skipped: what the window shows against what the game answers at that moment
     {Name = "compare-game", GameOnly = true, Recorded = "answered, every date, every statistic, the points, stays after a second question", Target = "answered, every date, every statistic, the points, stays after a second question"},
+    -- [[ The entry in the menu of a right-click on a player ]]
+    {Name = "player-menu", Headless = true, Recorded = "only in Blizzard's four, greyed when not inspectable, not for yourself, no player, an enemy, no unit or a secret", Target = "only in Blizzard's four, greyed when not inspectable, not for yourself, no player, an enemy, no unit or a secret"},
+    {Name = "player-menu-opens", Headless = true, Recorded = "on the last tab, Expansions for Guild, over to the next on the same tab, nothing when out of reach, nothing with another target", Target = "on the last tab, Expansions for Guild, over to the next on the same tab, nothing when out of reach, nothing with another target"},
     {Name = "compare-listens", Headless = true, Recorded = "only while waiting, target only while shown", Target = "only while waiting, target only while shown"},
     -- [[ Switching: a click on the button in one window shows the same in the other ]]
     {Name = "switch-to-modern", Both = true, Recorded = "same category and achievement, both open", Target = "same category and achievement, both open"},
@@ -2672,7 +2677,7 @@ end
 
 -- Someone the game knows, with the first achievements of the open list: one earned, one not, one hidden
 local function NewOther(env, achievements)
-    return {Guid = "Player-1-A", Name = "Someone", IsPlayer = true, CanInspect = true, Points = 12345,
+    return {Guid = "Player-1-A", Name = "Someone", IsPlayer = true, IsHuman = true, CanInspect = true, Points = 12345,
         Earned = {[achievements[1].Id] = {3, 14, 20}, [achievements[3].Id] = env.Compare.Hidden},
         Statistics = {[90101] = "42", [90103] = env.Compare.Hidden}}
 end
@@ -2929,6 +2934,96 @@ steps["compare-stays"] = function(env)
     ButtonOf("Expansions"):Click()
     tinsert(got, OtherText(achievements[2]) == INCOMPLETE and "back" or "gone")
     modernWindow.EndCompare()
+    return table.concat(got, ", ")
+end
+
+-- The addon's entry in the menu on the unit; nil without one
+local function PlayerMenuEntry(env, unit, tag)
+    local entries = env.Menus.Open(tag or "MENU_UNIT_PLAYER", {unit = unit})
+    assert(#entries == 0 or #entries == 1 and entries[1].Text == addon.L["Compare in the Modern Window"], "other entries")
+    return entries[1]
+end
+
+steps["player-menu-first"] = function(env)
+    assert(not Frame(), "it was opened before")
+    env.Compare.Units.target = {Guid = "Player-1-A", Name = "Someone", IsPlayer = true, IsHuman = true, CanInspect = true}
+    local GetShownTabs = modernWindow.GetShownTabs
+    modernWindow.GetShownTabs = function() return {"Guild", "Expansions"} end
+    local isClicked, err = pcall(PlayerMenuEntry(env, "target").Click)
+    modernWindow.GetShownTabs = GetShownTabs
+    assert(isClicked, err)
+    for _ = 1, 3000 do
+        if CompareButton():GetScript("OnUpdate") then
+            env.Pause()
+        end
+    end
+    local isAsked = #env.Compare.Asked == 1
+    env.Compare.Units.target = nil
+    return ("opened on %s, %s"):format(Frame():IsShown() and modernWindow.GetOpenTabName() or "nothing", isAsked and "asked" or "not asked")
+end
+
+steps["player-menu"] = function(env)
+    local other = MeetOther(env)
+    local hidden, got, isInAll = env.Compare.Hidden, {}, true
+    for _, tag in ipairs({"PLAYER", "PARTY", "RAID_PLAYER", "ENEMY_PLAYER"}) do
+        local entry = PlayerMenuEntry(env, "target", "MENU_UNIT_" .. tag)
+        isInAll = isInAll and entry and entry.IsEnabled
+    end
+    local count = 0
+    for _ in next, env.Menus.Added do
+        count = count + 1
+    end
+    tinsert(got, isInAll and count == 4 and "only in Blizzard's four" or "in others")
+    local function With(field, value)
+        local before = other[field]
+        other[field] = value
+        local entry = PlayerMenuEntry(env, "target")
+        other[field] = before
+        return entry
+    end
+    local unable, unknown = With("CanInspect", false), With("CanInspect", hidden)
+    tinsert(got, unable and not unable.IsEnabled and unknown and not unknown.IsEnabled and "greyed when not inspectable" or "not greyed")
+    local shown = {}
+    for name, entry in next, {yourself = With("IsSelf", true), ["no player"] = With("IsHuman", false), enemy = With("IsEnemy", true),
+        ["secret player"] = With("IsHuman", hidden), ["secret enemy"] = With("IsEnemy", hidden), ["no unit"] = PlayerMenuEntry(env, nil),
+        ["secret unit"] = PlayerMenuEntry(env, hidden)} do
+        tinsert(shown, entry and name)
+    end
+    tinsert(got, #shown == 0 and "not for yourself, no player, an enemy, no unit or a secret" or "for " .. table.concat(shown, " and "))
+    return table.concat(got, ", ")
+end
+
+steps["player-menu-opens"] = function(env)
+    local other, achievements = MeetOther(env)
+    local got, asked = {}, env.Compare.Asked
+    local function ClickFrom(tabName)
+        modernWindow.Open(tabName)
+        Frame():Hide()
+        local count = #asked
+        PlayerMenuEntry(env, "target").Click()
+        return Frame():IsShown() and #asked == count + 1 and modernWindow.GetOpenTabName()
+    end
+    tinsert(got, ClickFrom("Statistics") == "Statistics" and ClickFrom("Events") == "Events" and "on the last tab" or "on another tab")
+    tinsert(got, ClickFrom("Guild") == "Expansions" and "Expansions for Guild" or "another for Guild")
+    env.Compare.Answer(other)
+    local second = NewOther(env, achievements)
+    second.Guid, second.Name = "Player-1-B", "Another"
+    env.Compare.Units.focus = second
+    modernWindow.Open("Events")
+    PlayerMenuEntry(env, "focus").Click()
+    local isOver = asked[#asked] == second.Guid and CompareButton().Name:GetText() == "Another"
+    tinsert(got, isOver and modernWindow.GetOpenTabName() == "Events" and "over to the next on the same tab" or "not over")
+    Frame():Hide()
+    local entry, count = PlayerMenuEntry(env, "target"), #asked
+    other.CanInspect = false
+    entry.Click()
+    tinsert(got, not Frame():IsShown() and #asked == count and "nothing when out of reach" or "opens all the same")
+    other.CanInspect = true
+    entry = PlayerMenuEntry(env, "target")
+    env.Compare.Units.target = second
+    entry.Click()
+    tinsert(got, not Frame():IsShown() and #asked == count and "nothing with another target" or "compares with another target")
+    modernWindow.Open("Expansions")
     return table.concat(got, ", ")
 end
 

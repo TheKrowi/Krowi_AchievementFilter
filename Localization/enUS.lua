@@ -924,6 +924,7 @@ L["Compare Not Possible"] = "This player cannot be compared with, or is too far 
 L["Compare Points"] = "{points} achievement points"
 L["Compare Start Desc"] = "Shows what your target earned beside your own."
 L["Compare Waiting"] = "Waiting for an answer..."
+L["Compare in the Modern Window"] = true
 L["Noblegarden"] = true
 L["No category selected"] = true
 L["No characters found"] = true
