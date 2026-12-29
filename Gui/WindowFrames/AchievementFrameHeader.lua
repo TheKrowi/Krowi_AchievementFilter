@@ -250,8 +250,9 @@ function header:HookSetPointsText()
         if not isGuild and addon.Settings.Get("window.pointsFormat") == addon.Enum.PointsFormat.Account then
             return -- Blizzard's own text
         end
+        local text = header.GetPointsText(isGuild) -- first: an error in it would leave the hook off
         processHook = false
-        AchievementFrame.Header.Points:SetText(header.GetPointsText(isGuild))
+        AchievementFrame.Header.Points:SetText(text)
         processHook = true
     end)
 

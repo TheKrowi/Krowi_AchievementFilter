@@ -80,6 +80,8 @@ The whole list, one line per setting, slot, way to open and feature: [inventory.
 
 Brief check: 2026-12-29, Sonnet, 137 cases, 8 conflicts, 18 gaps; again on the changed text, 153, 5 and 12: all settled in the text. What a panel under the list does (H, second variant) is decided if Krowi picks it; the largest were a key and a setting that players would have seen before Krowi's yes
 
+**Decided while building:** a click on the calendar's button loads `Blizzard_AchievementUI` when nothing did yet, as the button to today's window does: the calendar's list is built on its templates (step 4, 2026-12-29).
+
 ## Rollout
 Steps 1 to 4 need no answer about the look: each is a branch on the one before, first on the branch of the player menu ([PR 611](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/611)), with its tests and reviews, and merges after its round in the game. Step 5 is built the same way in the first variant. Step 6 stays off `main` until everything else is there, since it shows players the switch. Step 7 waits for the look. Steps 2, 3 and 4 change shared code and run on Mists too. No release is part of this.
 

@@ -47,7 +47,7 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
-- In the game, step 4: `header-buttons`, `header-tabs`; the title bar's look with long points and a long name while comparing; the arrows and keys with both windows open, after a click on each (which one is in front is read from the frame levels, which the model does not know); the calendar's button before today's window was ever open; the search options menu; the same in today's window on Retail and Mists, whose history, calendar and points code moved.
+- In the game, step 4: `header-buttons`, `header-tabs`; the title bar's look with long points and a long name while comparing; the arrows and keys with both windows open, after a click on each (which one is in front is read from the frame levels, which the model does not know); the calendar's button before today's window was ever open, also in a fight; the search options menu; the same in today's window on Retail and Mists, whose history, calendar and points code moved.
 - Step 7: the skins dress today's arrows and buttons by name, so the modern window's own need theirs.
 - In the game, step 3: `opens-ways`, `opens-toggles`; by hand of the kit with Modern chosen: a toast, the tracker, `/achievements`, a guild achievement, the pet journal's button (then today's window again: is the addon's tab right?), the micro button (not left pressed), one of each in a fight. The micro button stays unlit while the modern window is open: Blizzard's code looks at its own frame.
 - The suites of today's window open it through the public functions, so `/kaftest` needs Classic chosen; before step 6 the runner sets it for the run.
@@ -84,4 +84,8 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 4, code review: a click on the points did nothing, the Data Manager knew today's button only | a slot, `PointsClicks`, `header-points` | look for who sets a script on a frame of today's window when the modern one gets its like |
 | Step 4, code review: the calendar's button raised when making the calendar had failed | `Button.lua` checks | none |
 | Step 4, code review: two scenarios failed in the game with the other features off, as the matrix step has them | they skip then | a scenario that runs in the game names the features it needs |
+| Step 4, taint review: the timeline's button took over Blizzard's tooltip | the addon's own, in both windows (`Timeline/Button.lua`) | the same finding as in the first version: a button that moves to a new place gets its tooltip looked at |
+| Step 4, taint review: an error in the text of the points would have left the hook off | the text is read first | none |
+| Step 4, taint review: the calendar's click loads Blizzard's part | said so in the brief's *Decisions* | none: the calendar needs it |
+| Step 4, taint review: the title of the search options menu can print the game's "action failed" once in a fight | nothing: the same in today's window and in the right-click menu, which works | none: known |
 | Step 3, taint review: a parent the game keeps secret would raise in `FindWindow` | nothing: only the addon's own frames are passed | none: no caller can |
