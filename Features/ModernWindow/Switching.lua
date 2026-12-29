@@ -11,7 +11,7 @@ local icon = "Interface\\Icons\\Achievement_Dungeon_Heroic_GloryoftheRaider"
 local function ShowSame(window, tab)
     local achievement = tab.SelectedAchievement
     if achievement then
-        achievement.AlwaysVisible = true -- this very one, also when the filters hide it or show a later one of its series
+        modernWindow.LetThrough(achievement, tab.SelectedCategory) -- this very one, also when the filters hide it or show a later one of its series
         window:SelectAchievementWithCategory(achievement, tab.SelectedCategory)
     else
         window:SelectCategory(tab.SelectedCategory)

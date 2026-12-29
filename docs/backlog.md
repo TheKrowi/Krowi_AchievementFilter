@@ -319,3 +319,7 @@ Code review findings, deferred because Krowi found the cards right in game (2026
 
 - **An error in a delayed refresh blocks the later ones until a reload.** Krowi_Util's `DelayFunction` clears its entry only after the function returned, so a redraw that stops ("script ran too long" in combat) leaves every later filter click without one. The fix belongs in Krowi_Util: clear the entry before the call.
 - **Include All before the window was ever opened** empties the saved list but leaves `IsExcluded` on the achievements until a reload, since no tab is selected yet to find them in.
+
+## From the modern window for players (2026-12-29, docs/work/2026-12-29-modern-window-for-players)
+
+- A pinned reward preview (`Features/RewardPreview/Window.lua`) stays beside its row when the list scrolls that row away or gives it another achievement; the guide panel closes then (`Features/AchievementGuides/Panel.lua`, `OnUpdate`). In both windows.

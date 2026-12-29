@@ -91,12 +91,22 @@ local function FreeDone()
     end
 end
 
+-- Whether it counts as completed for the player's Earned By filter, and so cannot be tracked
+local function IsCompleted(id)
+    local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = source.GetAchievementInfo(id)
+    local earnedByFilter = source.GetEarnedByFilter()
+    return (earnedByFilter == 'Account' and completed or wasEarnedByMe) or (earnedByFilter == 'CharacterAccount' and completed and wasEarnedByMe)
+end
+
+-- Whether a row offers to track it. The tracker may still be full
+function trackingSlots.CanTrack(id)
+    return not IsCompleted(id)
+end
+
 -- nil when the achievement may be tracked; otherwise why not, "completed" or "full", after the error is shown. The
 -- completed check comes first, so a click that is refused anyway frees nothing.
 function trackingSlots.MakeRoom(id)
-    local _, _, _, completed, _, _, _, _, _, _, _, _, wasEarnedByMe = source.GetAchievementInfo(id)
-    local earnedByFilter = source.GetEarnedByFilter()
-    if (earnedByFilter == 'Account' and completed or wasEarnedByMe) or (earnedByFilter == 'CharacterAccount' and completed and wasEarnedByMe) then
+    if IsCompleted(id) then
         source.ShowError(ERR_ACHIEVEMENT_WATCH_COMPLETED)
         return "completed"
     end

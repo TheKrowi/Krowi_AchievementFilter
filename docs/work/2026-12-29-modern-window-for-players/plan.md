@@ -7,6 +7,11 @@ Step 1 (the opened achievement):
 - `Features/ModernWindow/Achievements.lua`: which achievement is open, the height of its row, the place of the list, and what is heard while one is open.
 - `Tests/Modern.lua`: the `open-*` scenarios. `.claude/tools/headless/modern-model.lua`: lists that know the heights of their rows, and the size of a text. `.claude/tools/Check-Repo.jobs`.
 
+Step 2 (the row):
+- `Features/ModernWindow/Achievements.lua`: the marks, and the tick as a button. `Features/ModernWindow/Objectives.lua`: the features' blocks (`Slots.RowBlocks`).
+- `Gui/WindowFrames/AchievementButton/AchievementButtonExtraIconFactory.lua`: a row may place its icons itself (`PlaceExtraIcon`). `TrackingSlots.lua`: `CanTrack`, the check `MakeRoom` already made. `Slots.lua`: comments.
+- `Tests/Modern.lua`: the `row-*` scenarios. `modern-model.lua`: the tracker, keys held down, the mouse on a frame.
+
 The files of the later steps are listed when each starts.
 
 ## Order of work
@@ -27,6 +32,9 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
+- In the game, with a mount or appearance tracked that has a source on the zone's map: open and close the map, and click the tick in a fight. A blocked action there is today's window's too, and gets a work item of its own.
+- In the game with GW2_UI: the marks on a row.
+- In the game, step 2: `row-marks-as-todays`, `row-check-click`, `row-guide`; the guide's and the reward's side panels from a mark; a picture of a row with many marks. Clicks with a key held down are proven headlessly only: the kit's input has no such click.
 - In the game, step 1: `open-fits`, `open-as-todays` and `open-most-objectives` have never run; opening one in a fight, with the game's news while it is open; whether criteria are ever hidden in a real encounter, Mythic+ or PvP match; the date of the other player beside an open row; memory with the switch off.
 
 ## Review findings
@@ -37,3 +45,11 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 1, code review: a redraw or the game's news about an open one above the view moved what was being read | `KeepInPlace`, `open-stays-in-place` | none: covered by the scenario now |
 | Step 1, taint review: nothing says whether the game ever hides criteria, and they were compared unprobed | `Objectives.lua` stays closed or as it was, `open-secrets`; the addon's own criteria (`Achievement:SetCustomCriteria`) reckon unprobed, as in today's window | none: no case seen |
 | Step 1, taint review: the once-a-second check makes a table for the addon's own criteria | said so in the code and in `Check-Repo.jobs` | none |
+| Step 2, code review: GW2_UI's skin gave each mark a second anchor | the skin leaves a row that places its own (`Plugins/GW2_UI/GW2_UI.lua`) | a shared function used by a new caller may be hooked by a skin: search `Plugins/` for it |
+| Step 2, code review: a selected one was marked as shown for now after a search or a switch, though the filters show it | `modernWindow.LetThrough`, `row-shown-for-now` | none: the flag got its second reader here |
+| Step 2, code review: the tick stayed after a menu took the mouse, since the row's edges were asked instead of where the mouse is | `IsHovered`, `row-check-mouse` | none: covered by the scenario now |
+| Step 2, code review: the tick and the marks kept right clicks and held keys from the row | `row-parts-clicks` | none: covered by the scenario now |
+| Step 2, both reviews: the guide's steps kept the map pin button of before a fight | drawn again at its start and end and at the opening, `row-guide` | none: covered by the scenario now |
+| Step 2, code review: a panel opened from a mark stayed when Compare took the marks away | `row:UpdateOther`, `row-marks-compare` | none: covered by the scenario now |
+| Step 2, taint review: tracking in a fight reaches the closed world map, whose pins may be refused there when a mount or appearance with a source on that map is tracked too | nothing: today's row does the same; tried in the game round | none until it is seen |
+| Step 2, taint review: a pinned reward preview does not follow its row, in both windows | `docs/backlog.md` | none: older |

@@ -1026,6 +1026,9 @@ function gw2.Load()
     end)
 
     hooksecurefunc(addon.Gui.AchievementButtonExtraIconFactory, "GetNew", function(button)
+        if button.PlaceExtraIcon then -- a row that places them itself
+            return
+        end
         local extraIconId = #button.ExtraIcons
         local extraIcon = button.ExtraIcons[extraIconId]
         if extraIconId == 1 then

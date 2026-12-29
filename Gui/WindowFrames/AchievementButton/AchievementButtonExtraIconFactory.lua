@@ -27,7 +27,9 @@ function factory.GetNew(self)
     local extraIcon = CreateFrame("Frame", "ExtraIcon" .. extraIconId, self, "KrowiAF_AchievementButtonExtraIcon_Template")
     self.ExtraIcons[extraIconId] = extraIcon
 
-    if extraIconId == 1 then
+    if self.PlaceExtraIcon then -- a row with a place of its own for them
+        self:PlaceExtraIcon(extraIcon, extraIconId)
+    elseif extraIconId == 1 then
         extraIcon:SetPoint("TOP", self.PlusMinus, "BOTTOM", 0, -5)
     elseif self.Compact then
         extraIcon:SetPoint("LEFT", self.ExtraIcons[extraIconId - 1], "RIGHT", 0, 0)
@@ -171,6 +173,7 @@ local function SetExtraIconWarband(self)
 	extraIcon.Text = addon.L["Warband Achievement"]
 end
 
+-- The icons of an achievement on the row of any window. self.accountWide says whether it is a warband one
 function factory.SetExtraIcons(self, achievement)
     factory.ResetExtraIcons(self)
 	SetExtraIconWarband(self)

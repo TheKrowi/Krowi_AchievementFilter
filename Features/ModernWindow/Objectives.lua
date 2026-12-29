@@ -11,7 +11,7 @@ local modernWindow = addon.ModernWindow
 local linkHeight, linkColumns, barHeight, barWidth, markWidth = 22, 2, 14, 300, 15
 local gap = 6
 local besideDate = 80 -- the description leaves room for the points and the date
-local belowDate = 50 -- and nothing else starts above this height of the row
+local belowDate = 54 -- and nothing else starts above this height of the row, where the marks end
 local bottom = 7
 local block = {}
 
@@ -99,6 +99,12 @@ function block:HasChanged()
         end
     end
     return false
+end
+
+-- Has the features draw what they show below it again, which they do when it differs, such as a map pin that cannot be set in a
+-- fight. Whether it is higher or lower by that
+function block:HasAddedChanged()
+    return addon.Slots.RowBlocks.Display(self, self.Achievement, false) ~= self.Added
 end
 
 -- [[ Its parts ]] --
@@ -300,7 +306,7 @@ local function DrawLinks(self, links, width, y)
     return y + ceil(#links / linkColumns) * linkHeight
 end
 
--- Returns how high the row becomes, or nil when it has nothing to show that a closed one, closedHeight high, does not
+-- With what the features add below it (Slots.lua, RowBlocks). Returns how high the row becomes, or nil when it has nothing to show that a closed one, closedHeight high, does not
 function block:Draw(achievement, width, closedHeight)
     local contents = Read(achievement)
     if not contents then
@@ -309,11 +315,15 @@ function block:Draw(achievement, width, closedHeight)
     self.Achievement, self.Contents = achievement, contents
     local top = 6 + self.OneLine:GetStringHeight() -- of the block in its row: under the name
 
+    self:SetWidth(width) -- the features' blocks go by it
+    local added = addon.Slots.RowBlocks.Display(self, achievement, false)
+    self.Added = added
+
     self.Description:SetWidth(width - besideDate + 10)
     self.Description:SetText(contents.Description)
     local y = self.Description:GetStringHeight()
     local hasObjectives = #contents.Texts + #contents.Bars + #contents.Links > 0
-    if not hasObjectives and not contents.Reward and top + y <= closedHeight - 3 then
+    if not hasObjectives and added == 0 and not contents.Reward and top + y <= closedHeight - 3 then
         return
     end
 
@@ -325,7 +335,7 @@ function block:Draw(achievement, width, closedHeight)
         self.Reward:SetPoint("TOPLEFT", 0, -y - 4)
         y = y + 4 + self.Reward:GetStringHeight()
     end
-    if hasObjectives then
+    if hasObjectives or added > 0 then
         y = max(y + gap, belowDate - top)
     end
     y = DrawBars(self, contents.Bars, width, y)
@@ -335,7 +345,7 @@ function block:Draw(achievement, width, closedHeight)
     end
     y = DrawLinks(self, contents.Links, width, y)
     self:SetSize(width, y)
-    return max(closedHeight, ceil(top + y + bottom))
+    return max(closedHeight, ceil(top + y + added + bottom))
 end
 
 function block:PutOn(row)
