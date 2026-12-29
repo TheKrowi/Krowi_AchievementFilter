@@ -10,8 +10,8 @@ The scenario suites in `Tests/` ship with the addon and load in every player's g
 | | Now | Without the tests |
 |---|---|---|
 | memory after login | about 50 MB | about 0.24 MB less (241 KB, `Tests/` compiled by Lua 5.1 on 2026-12-29) |
-| download | 9.2 MB (the zip of 109.1) | about 0.24 MB less |
-| files on disk | | about 1.3 MB less |
+| download | 9.2 MB (a dry run's zip in December 2026) | about 0.24 MB less |
+| files on disk | | about 1298 KB less |
 
 It is a tidy-up of half a percent, not a speed-up. The memory grows with every suite, though: the modern window alone brought the largest one.
 
@@ -32,7 +32,7 @@ Advice: A, but not in a hurry. It is best done in a quiet moment, never in the s
 
 ### If A: how it works (decided by the session)
 - **The line in the `.toc`** stands between `#@debug@` and `#@end-debug@`, which is how the common addon packagers mark lines for test builds. For the game these are comments, so a test build loads the tests as now. The `.toc` still starts with `## Interface`, as Mists needs.
-- **The folder** is named in `_Packaging/.pkgmeta` under a new key of our own, `ignore-in-release:`, with the same rules as `ignore:`. Only the packing reads it; `Deploy.ps1` reads it only for the new switch below.
+- **The folder** is named in `_Packaging/.pkgmeta` under a new key of our own, `ignore-in-release:`, with the same rules as `ignore:`. Only the packing reads it. `Deploy.ps1`, and whatever decides which build was tested, never do: a changed test still asks for a new run.
 - **The two must agree.** A folder left out while the `.toc` still loads a file from it, or the other way round, stops the packing.
 - **It is general:** any Krowi addon can use it, and one without the key or the marks is packed exactly as today.
 
@@ -46,13 +46,15 @@ What remains: a fault that shows only without the tests loaded and that neither 
 
 ## Done when
 1. A zip of the addon has no file under `Tests/`, and its `.toc` does not name it. Evidence: the dry run's zip.
-2. A test build by `Deploy.ps1` is the same as before, file by file. Evidence: a deploy before and after.
+2. A test build by `Deploy.ps1` holds the same files as before; only the `.toc` differs, by the two comment lines. On Retail and on Mists the game still shows its title and version, keeps its saved variables and has `/kaftest`. Evidence: a deploy before and after, and one start per client.
 3. The zips of two other Krowi repos are the same as before. Evidence: a comparison of their dry runs.
 4. The new comparison fails on purpose-made faults: an extra file, a missing one, a changed one, a marked line without its folder and the reverse. Evidence: the kit's tests.
 5. The packed addon starts without errors on Retail and Mists, and the memory after login is lower by about the size of the tests. Evidence: a run in the game on the same saved file.
 6. The release check still fails when a suite has no green run. Evidence: the gate run with one run missing.
 
 ## Rollout
+Steps 1 and 2 are work items of their own in those two repos, each with its brief.
+
 1. The addon manager: the two marks and the key in `zipper.py`, with its tests.
 2. The kit: `ignore-in-release:` in the shared cases of both readers, the comparison of zip and checkout in the release preflight after the dry run, a deploy of a packed zip for the start in the game, and the release skill's text.
 3. This repo: the marks in the `.toc`, the key in `_Packaging/.pkgmeta` (new here), the lint rule, `Tests/README.md` and `.claude/rules/release.md`.
