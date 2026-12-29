@@ -5,7 +5,7 @@ local achievementSearch = addon.Gui.AchievementSearch
 -- The search box: what it finds takes the place of the achievements on the right while it holds enough text (the list's
 -- ShowResults), whatever tab is open. It finds what today's does and knows nothing of that one's text.
 
--- What decides on a search beside the text: set in the menu in today's window, the options or by a change of profile
+-- What decides on a search beside the text: set in the menu of either window, the options or by a change of profile
 local function GetSearchedIn()
     local search = addon.Settings.GetObject("search")
     return strjoin(",", tostringall(search.SearchIds, search.SearchNames, search.SearchDescriptions, search.SearchCriteria, search.SearchRewards,
@@ -21,8 +21,8 @@ local function Search(self)
     end
 end
 
--- The player comes back to a text after choosing another way of searching
-local function OnFocusGained(self)
+-- After the player chose another way of searching, here or while the text stood here
+local function SearchAgain(self)
     if self.SearchedIn ~= GetSearchedIn() then
         self.SearchedText = nil
         Search(self)
@@ -54,16 +54,26 @@ function modernWindow.EndSearch()
     Search(box)
 end
 
+-- In place of the magnifying glass, as in today's window, with the same menu
+local function MakeOptionsButton(box)
+    local button = CreateFrame("DropDownToggleButton", nil, box, "KrowiAF_SearchOptionsMenuButton_Template")
+    button:SetPoint("LEFT", -6, 0)
+    button.OnPicked = function() SearchAgain(box) end
+    button:Show()
+    box.OptionsButton = button
+end
+
 function modernWindow.MakeSearch(frame, window)
     local box = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate")
-    box:SetSize(180, 20)
+    box:SetSize(160, 20)
     box:SetPoint("RIGHT", frame.FilterButton, "LEFT", -10, 0)
     box:SetMaxLetters(40)
     box.SearchedText = ""
     box:HookScript("OnTextChanged", Search)
-    box:HookScript("OnEditFocusGained", OnFocusGained)
+    box:HookScript("OnEditFocusGained", SearchAgain)
     box:SetScript("OnEscapePressed", OnEscapePressed)
     box:SetScript("OnEnterPressed", box.ClearFocus)
     box:HookScript("OnMouseDown", OnMouseDown)
+    MakeOptionsButton(box)
     window:AddPart("SearchBox", box)
 end

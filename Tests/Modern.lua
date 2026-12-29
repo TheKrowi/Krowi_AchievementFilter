@@ -266,7 +266,18 @@ modern.Scenarios = {
     {Name = "opens-blizzards-ways", Both = true, Headless = true, Recorded = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once", Target = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once"},
     -- with Tab Priority on, one that is also below that tab's Summary, which the modern one does not list
     {Name = "opens-tab-priority", Recorded = "its own category", Target = "its own category"},
-    {Name = "opens-other-by-icon", Both = true, Headless = true, Recorded = "says modern, says classic, opens today's", Target = "says modern, says classic, opens today's"}
+    {Name = "opens-other-by-icon", Both = true, Headless = true, Recorded = "says modern, says classic, opens today's", Target = "says modern, says classic, opens today's"},
+    -- Step 4: the history, the points and the features' buttons in the title bar
+    -- back and forward with the arrows, each achievement in its category, with one filtered out in between; the arrows off at the ends
+    {Name = "history-walk", Headless = true, Recorded = "none yet, back, back, at the first, forward, a filtered one: its category only, a new one ends what was ahead", Target = "none yet, back, back, at the first, forward, a filtered one: its category only, a new one ends what was ahead"},
+    -- each window its own, and the keys act on the one in front, on the open one, or with none open on the chosen one
+    {Name = "history-windows", Both = true, Headless = true, Recorded = "apart, in front: modern, in front: today's, only modern open, chosen one", Target = "apart, in front: modern, in front: today's, only modern open, chosen one"},
+    {Name = "header-tabs", Recorded = "arrows, not on Statistics, back", Target = "arrows, not on Statistics, back"},
+    -- its own switch button is no feature's button there; the calendar's button loads what the calendar needs only at the click
+    {Name = "header-buttons", Recorded = "calendar, timeline, a row, not today's", Target = "calendar, timeline, a row, not today's"},
+    {Name = "header-calendar", Both = true, Headless = true, Recorded = "asked for Blizzard's part first, opened", Target = "asked for Blizzard's part first, opened"},
+    {Name = "header-points", Headless = true, Recorded = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing", Target = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing"},
+    {Name = "search-options", Headless = true, Recorded = "searched again at once", Target = "searched again at once"}
 }
 
 local steps = {}
@@ -4550,6 +4561,230 @@ steps["opens-other-by-icon"] = function(env)
         ClickIcon()
         return ("%s, %s, %s"):format(first, second, addon.Windows.Today.Tab.Name == "PvP" and State() == "closed" and "opens today's" or "opens something else")
     end, {["window.microButtonTab"] = GetTabIndex("PvP")})
+end
+
+-- [[ The title bar ]] --
+
+local function Arrows()
+    local history = addon.BrowsingHistory.Of(Window())
+    return history.PrevButton, history.NextButton, history
+end
+
+-- In the game the other features can be off
+local function MissesFeature(...)
+    for _, name in ipairs({...}) do
+        if not addon.Features.IsStarted(name) then
+            return name .. " is off"
+        end
+    end
+end
+
+-- What the open window has selected, once it is recorded
+local function Pick(env, category, achievement)
+    Window():SelectAchievementWithCategory(achievement, category)
+    env.World.RunTimers()
+end
+
+steps["history-walk"] = function(env)
+    local first = OpenAchievements()[2]
+    local category, other = Window().Tab.SelectedCategory, nil
+    for _, candidate in ipairs(Listed(Window().CategoriesFrame)) do
+        if candidate ~= category and not other and not candidate.IsSummary and not candidate.HasFlexibleData then -- those are recorded as the achievement's own
+            Window():SelectCategory(candidate)
+            other = ListedAchievements()[2] and candidate
+        end
+    end
+    assert(other, "no second category with achievements")
+    local second = ListedAchievements()[1]
+    env.World.RunTimers()
+    addon.BrowsingHistory.Histories[Window()].Records = {}
+    local prev, next, history = Arrows()
+    history.Index, history.LastAdded, history.IsLocked = 0, nil, nil
+    history:Update()
+    local got = {not prev:IsEnabled() and not next:IsEnabled() and "none yet" or "something already"}
+    local third = ListedAchievements()[2]
+    Pick(env, category, first)
+    Pick(env, other, second)
+    Pick(env, other, third)
+    local function Go(button, toCategory, achievement, name)
+        button:Click()
+        env.World.RunTimers()
+        local tab = Window().Tab
+        tinsert(got, tab.SelectedCategory == toCategory and tab.SelectedAchievement == achievement and AchievementRow(achievement) and name or "not " .. name)
+    end
+    Go(prev, other, second, "back")
+    Go(prev, category, first, "back")
+    tinsert(got, not prev:IsEnabled() and next:IsEnabled() and "at the first" or "not at the first")
+    Go(next, other, second, "forward")
+    addon.ExcludeAchievement(third)
+    next:Click()
+    env.World.RunTimers()
+    local tab = Window().Tab
+    tinsert(got, tab.SelectedCategory == other and not tab.SelectedAchievement and not next:IsEnabled() and "a filtered one: its category only" or "a filtered one: something else")
+    addon.IncludeAchievement(third)
+    Go(prev, other, second, "back")
+    tremove(got)
+    Pick(env, category, first)
+    tinsert(got, not next:IsEnabled() and history:GetMaxIndex() == 3 and "a new one ends what was ahead" or "still something ahead")
+    return table.concat(got, ", ")
+end
+
+steps["history-windows"] = function(env)
+    local feature, today, got = addon.BrowsingHistory, addon.Windows.Today, {}
+    OpenBothApart(env)
+    local own, todays = feature.Of(Window()), feature.Of(today)
+    local before = todays:GetMaxIndex()
+    AchievementRow(ListedAchievements()[2]):Click()
+    env.World.RunTimers()
+    tinsert(got, own ~= todays and own:GetMaxIndex() > 0 and todays:GetMaxIndex() == before and "apart" or "shared")
+
+    local pressed
+    local function Button(name)
+        return {IsEnabled = function() return true end, SetEnabled = function() end, SetShown = function() end, Click = function() pressed = name end}
+    end
+    local prev, todaysPrev = own.PrevButton, todays.PrevButton
+    own.PrevButton, todays.PrevButton = Button("modern"), Button("today's")
+    local todaysFrame, level = today.GetFrame, Frame():GetFrameLevel()
+    local isShown = true
+    today.GetFrame = function() return {IsShown = function() return isShown end, GetFrameLevel = function() return 50 end} end
+    local function Press()
+        pressed = "none"
+        feature.PressPrev()
+        return pressed
+    end
+    local ok, problem = pcall(function()
+        Frame():SetFrameLevel(60)
+        tinsert(got, "in front: " .. Press())
+        Frame():SetFrameLevel(40)
+        tinsert(got, "in front: " .. Press())
+        isShown = false
+        tinsert(got, "only " .. Press() .. " open")
+        Frame():Hide()
+        local isRight = WithChosen("Classic", Press) == "today's" and WithChosen("Modern", Press) == "modern"
+        tinsert(got, isRight and "chosen one" or "another one")
+    end)
+    Frame():SetFrameLevel(level)
+    today.GetFrame, own.PrevButton, todays.PrevButton = todaysFrame, prev, todaysPrev
+    if not ok then
+        error(problem, 0)
+    end
+    return table.concat(got, ", ")
+end
+
+steps["header-tabs"] = function()
+    local missing = MissesFeature("BrowsingHistory")
+    if missing then
+        return nil, missing
+    end
+    modernWindow.Open("Expansions")
+    local prev = Arrows()
+    local got = {prev:IsVisible() and "arrows" or "no arrows"}
+    modernWindow.Open("Statistics")
+    tinsert(got, prev:IsVisible() and "on Statistics too" or "not on Statistics")
+    modernWindow.Open("Events")
+    tinsert(got, prev:IsVisible() and "back" or "gone")
+    return table.concat(got, ", ")
+end
+
+steps["header-buttons"] = function()
+    local missing = MissesFeature("AchievementCalendar", "EventReminders")
+    if missing then
+        return nil, missing
+    end
+    modernWindow.Open("Expansions")
+    local got, previous, isRow = {}, Frame().SwitchButton, true
+    for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
+        if entry.MakeIn then
+            tinsert(got, entry.Owner == "AchievementCalendar" and "calendar" or entry.Owner == "EventReminders" and "timeline" or entry.Owner)
+        end
+    end
+    local button = Frame().LastHeaderButton
+    local count = 0
+    while button ~= previous do
+        count = count + 1
+        isRow = isRow and button:IsVisible() and button ~= KrowiAF_AchievementFrameCalendarButton and button ~= addon.EventReminders.Timeline.Button
+        button = select(2, button:GetPoint(1))
+    end
+    tinsert(got, count == #got and "a row" or "not all there")
+    tinsert(got, isRow and "not today's" or "today's")
+    return table.concat(got, ", ")
+end
+
+steps["header-calendar"] = function(env)
+    modernWindow.Open("Expansions")
+    local got, globals = {}, env.World.env
+    local prepare, before = addon.Windows.Today.Prepare, rawget(globals, "KrowiAF_AchievementCalendarFrame")
+    addon.Windows.Today.Prepare = function()
+        tinsert(got, "asked for Blizzard's part first")
+        rawset(globals, "KrowiAF_AchievementCalendarFrame", {Show = function() tinsert(got, "opened") end})
+    end
+    local button = select(2, Frame().LastHeaderButton:GetPoint(1)) -- the timeline's stands left of it
+    local ok, problem = pcall(button.Click, button)
+    addon.Windows.Today.Prepare = prepare
+    rawset(globals, "KrowiAF_AchievementCalendarFrame", before)
+    if not ok then
+        error(problem, 0)
+    end
+    return table.concat(got, ", ")
+end
+
+steps["header-points"] = function(env)
+    local formats, got = addon.Enum.PointsFormat, {}
+    local points = {Own = 222, Account = 11111, Guild = 3333}
+    return env.WithPoints(points, function()
+        modernWindow.Open("Expansions")
+        local function Text()
+            return Frame().Points.Text:GetText()
+        end
+        WithSettings({["window.pointsFormat"] = formats.Account}, function()
+            tinsert(got, Text())
+            addon.Settings.Set("window.pointsFormat", formats.CharacterAndAccount)
+            tinsert(got, Text())
+            addon.Settings.Set("window.pointsFormat", formats.Character)
+            tinsert(got, Text())
+            points.Own = 232
+            addon.Changes.Fire("Earned")
+            env.World.RunTimers()
+            tinsert(got, Text() == "232" and "after an earn" or "not after an earn")
+        end)
+        modernWindow.Open("Guild")
+        tinsert(got, Text() .. " of the guild")
+        modernWindow.Open("Expansions")
+        tinsert(got, Frame().Points:GetScript("OnEnter") and "its tooltip" or "no tooltip")
+        local open, section = addon.Options.Open, nil
+        addon.Options.Open = function(_, id) section = id end
+        Frame().Points:Click()
+        addon.Options.Open = open
+        tinsert(got, section == addon.DataManager.SectionId and "the Data Manager" or "no Data Manager")
+        env.Compare.Units.target = env.Compare.Units.target or {Guid = "Player-1-other", Name = "Someone", IsPlayer = true, CanInspect = true}
+        local isStarted = modernWindow.StartCompare("target")
+        local isAway = not Frame().Points:IsShown()
+        modernWindow.EndCompare()
+        tinsert(got, isStarted and isAway and Frame().Points:IsShown() and "away while comparing" or "there while comparing")
+        return table.concat(got, ", ")
+    end)
+end
+
+steps["search-options"] = function()
+    modernWindow.Open("Expansions")
+    local box, shown = Window().SearchBox, 0
+    box:SetText("the")
+    local showResults = AchievementList().ShowResults
+    AchievementList().ShowResults = function(...)
+        shown = shown + 1
+        showResults(...)
+    end
+    local search = addon.Settings.GetObject("search")
+    local before = search.SearchDescriptions
+    local ok, problem = pcall(box.OptionsButton.menuBuilder.callbacks.OnCheckboxSelect, search, {"SearchDescriptions"})
+    local isChanged = search.SearchDescriptions ~= before
+    search.SearchDescriptions = before
+    AchievementList().ShowResults = showResults
+    modernWindow.EndSearch()
+    if not ok then
+        error(problem, 0)
+    end
+    return isChanged and shown == 1 and "searched again at once" or "not searched again"
 end
 
 local function RunScenario(env, scenario)

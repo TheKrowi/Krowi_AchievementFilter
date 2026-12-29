@@ -89,9 +89,7 @@ local function ScrollBoxSelectionChanged(self, achievement, selected)
 	tab.Extend = button:GetHeight() - self.DummyFrame.CollapsedHeight
 
 	-- print("Selecting", tab.SelectedAchievement and tab.SelectedAchievement.Id)
-	if window == addon.Windows.Today then -- the watchers' own buttons are on that one
-		addon.Slots.SelectionWatchers.Selected(tab)
-	end
+	addon.Slots.SelectionWatchers.Selected(tab, window)
 end
 
 local function AddSelectionBehavior(self)

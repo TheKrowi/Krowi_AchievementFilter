@@ -108,13 +108,17 @@ local function Make()
     modernWindow.MakeAchievements(made, window)
     modernWindow.MakeTabs(made)
     modernWindow.MakeSwitchButton(made)
-    modernWindow.MakeFilterButton(made) -- next to the switch button
+    modernWindow.MakeFeatureButtons(made) -- next to the switch button
+    modernWindow.MakeFilterButton(made) -- next to those
     modernWindow.MakeSearch(made, window) -- next to the filter button
-    modernWindow.MakeCompareButton(made) -- from the left up to the search box
+    modernWindow.MakeTabFrames(made, window) -- next to the search box
+    modernWindow.MakeCompareButton(made) -- from the left up to those
+    modernWindow.MakePoints(made) -- where a comparison shows the other's
     made:SetScript("OnDragStart", OnDragStart)
     made:SetScript("OnDragStop", OnDragStop)
     made:SetScript("OnShow", OnShow)
     made:SetScript("OnHide", OnHide)
+    window.Frame = made
     addon.Gui:SetFrameToLastPosition(made, positionKey)
     addon.Gui:RegisterFrameForClosing(made)
     return made

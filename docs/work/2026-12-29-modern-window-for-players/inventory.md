@@ -26,7 +26,7 @@ For [brief.md](brief.md). Made on 2026-12-29 from the lists in the code, not fro
 | `window.rememberPosition.achievementWindow` | always remembered | no |
 | `window.microButtonTab`, `resetViewOnOpen`, `toggleWindow` | works, with step 3 | 3 |
 | `window.tabPriority.*` | works, in the shared selection | |
-| `window.pointsFormat`, `tooltips.points.*` | no points in the header | 4 |
+| `window.pointsFormat`, `tooltips.points.*` | works | step 4 |
 | every other `tooltips.*` | works, the same tooltip | |
 
 ## Slots a feature uses on the window
@@ -36,8 +36,8 @@ For [brief.md](brief.md). Made on 2026-12-29 from the lists in the code, not fro
 | `RowIcons` | Guides, Reward preview | missing | 2 |
 | `RowBlocks` | Guides | missing | 2 |
 | `RowParts` | Right-click menu's button | missing | no |
-| `HeaderButtons` | Calendar, Event reminders' timeline | missing | 4 |
-| `TabFrames`, `SelectionWatchers` | Browsing history | missing | 4 |
+| `HeaderButtons` | Calendar, Event reminders' timeline | works | step 4 |
+| `TabFrames`, `SelectionWatchers` | Browsing history | works | step 4 |
 | `MovableFrames` | Calendar | not about this window | |
 
 ## Ways to open or to go somewhere
@@ -75,7 +75,7 @@ Today every one of these means today's window. All are step 3.
 | row: guild achievement opens | tooltip | no |
 | row: box to track with | check only | 2 |
 | Summary: latest achievements, total and bars per category, click to the category | missing | 5 |
-| the character's and account's points, with the list of characters | missing | 4 |
+| the character's and account's points, with the list of characters | works | step 4 |
 | moving, remembering the place, Escape, X | works | |
 | size by the options | fixed | 6 |
 | Screenshot help pages, *Show me* | today's only | 6 |

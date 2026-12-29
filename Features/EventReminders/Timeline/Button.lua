@@ -7,26 +7,29 @@ local L = addon.L
 -- buttons (Slots.lua, HeaderButtons), which places it (Gui/HeaderButtons.lua; docs/work/2026-12-25-calendar-feature). The
 -- skins dress it in their Event Reminders parts (Plugins/<Plugin>/EventReminders.lua), which hook LoadButton.
 
-local function OnEnter(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:SetText(L["Event Timeline"], 1, 0.82, 0)
-    GameTooltip:AddLine(L["Open Event Timeline Desc"], 1, 1, 1, true)
-    GameTooltip:Show()
-end
-
--- Hidden only while it is this button's: hiding a Blizzard tooltip with a widget set from addon code clears the set
+-- The addon's own tooltip: taking over or hiding a Blizzard tooltip with a widget set from addon code clears the set
 -- tainted (WoWUIBugs #811)
-local function OnLeave(self)
-    if GameTooltip:IsOwned(self) then
-        GameTooltip:Hide()
-    end
+local function OnEnter(self)
+    Krowi_Tooltip:SetOwner(self, "ANCHOR_RIGHT")
+    Krowi_Tooltip:SetText(L["Event Timeline"], 1, 0.82, 0)
+    Krowi_Tooltip:AddLine(L["Open Event Timeline Desc"], 1, 1, 1, true)
+    Krowi_Tooltip:Show()
 end
 
-function timeline.LoadButton(header)
-    local button = addon.Gui.HeaderButtons.NewRound(header, "Interface\\Icons\\INV_Misc_PocketWatch_01")
+local function OnLeave()
+    Krowi_Tooltip:Hide()
+end
+
+-- For any achievement window; Timeline.Button is today's window's, which the skins dress
+function timeline.NewButton(parent)
+    local button = addon.Gui.HeaderButtons.NewRound(parent, "Interface\\Icons\\INV_Misc_PocketWatch_01")
     button:SetScript("OnClick", timeline.Toggle)
     button:SetScript("OnEnter", OnEnter)
     button:SetScript("OnLeave", OnLeave)
-    timeline.Button = button
     return button
+end
+
+function timeline.LoadButton(header)
+    timeline.Button = timeline.NewButton(header)
+    return timeline.Button
 end

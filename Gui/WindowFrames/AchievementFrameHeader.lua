@@ -109,7 +109,7 @@ local function AddFactionIcon(name, faction)
     return name
 end
 
-local function OnEnter(frame)
+local function ShowPointsTooltip(frame)
     Krowi_Tooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
     Krowi_Tooltip:SetText(addon.L["Achievement points earned by"])
     local characters = GetSortedCharacters()
@@ -126,14 +126,22 @@ local function OnEnter(frame)
     Krowi_Tooltip:Show()
 end
 
-local function CreateTooltip()
-    local frame = CreateFrame("Button", "KrowiAF_AchievementFrameHeaderButton", AchievementFrame.Header)
-    frame:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder, 11, -10)
-    frame:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder, -10, 8)
-    frame:SetScript("OnEnter", OnEnter)
-    frame:SetScript("OnLeave", function()
+-- The button over the points in every achievement window: the points earned by each character in its tooltip, and what a
+-- click does (Slots.lua, PointsClicks)
+function header.NewPointsButton(name, parent)
+    local button = CreateFrame("Button", name, parent)
+    button:SetScript("OnEnter", ShowPointsTooltip)
+    button:SetScript("OnLeave", function()
         Krowi_Tooltip:Hide()
     end)
+    button:SetScript("OnClick", addon.Slots.PointsClicks.Clicked)
+    return button
+end
+
+local function CreatePointsButton()
+    local frame = header.NewPointsButton("KrowiAF_AchievementFrameHeaderButton", AchievementFrame.Header)
+    frame:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder, 11, -10)
+    frame:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder, -10, 8)
 end
 
 function header:AnchorHeader()
@@ -152,7 +160,7 @@ end
 
 function header:Load()
     LoadIfIsClassicWithAchievements()
-    CreateTooltip()
+    CreatePointsButton()
     self:AnchorHeader()
 end
 
@@ -213,6 +221,21 @@ function header:InjectDynamicOptions()
     end
 end
 
+-- The points as the player wants to see them; isGuild: the guild's, which have one format
+function header.GetPointsText(isGuild)
+    if isGuild then
+        return BreakUpLargeNumbers(GetTotalAchievementPoints(true) or -1)
+    end
+    local format, formats = addon.Settings.Get("window.pointsFormat"), addon.Enum.PointsFormat
+    local account = BreakUpLargeNumbers(GetTotalAchievementPoints() or -1)
+    if format == formats.Account then
+        return account
+    end
+    local character = savedData.Get("CharacterList")[UnitGUID("player")]
+    local own = BreakUpLargeNumbers(character and character.Points or -1)
+    return format == formats.CharacterAndAccount and own .. " / " .. account or own
+end
+
 local processHook = true
 function header:HookSetPointsText()
     AchievementFrame.Header.Points:SetPoint("TOP", AchievementFrame.Header.PointBorder, "TOP", -10, -13)
@@ -223,22 +246,13 @@ function header:HookSetPointsText()
             return
         end
 
-        if addon.InGuildView() then
-            processHook = false
-            AchievementFrame.Header.Points:SetText(BreakUpLargeNumbers(GetTotalAchievementPoints(true) or -1))
-            processHook = true
-            return
+        local isGuild = addon.InGuildView()
+        if not isGuild and addon.Settings.Get("window.pointsFormat") == addon.Enum.PointsFormat.Account then
+            return -- Blizzard's own text
         end
-
+        local text = header.GetPointsText(isGuild) -- first: an error in it would leave the hook off
         processHook = false
-        local points = savedData.Get("CharacterList")[UnitGUID("player")].Points
-        local pointsFormat = addon.Enum.PointsFormat
-        if addon.Settings.Get("window.pointsFormat") == pointsFormat.Account then
-        elseif addon.Settings.Get("window.pointsFormat") == pointsFormat.CharacterAndAccount then
-            AchievementFrame.Header.Points:SetText(BreakUpLargeNumbers(points or -1) .. " / " .. BreakUpLargeNumbers(GetTotalAchievementPoints() or -1))
-        elseif addon.Settings.Get("window.pointsFormat") == pointsFormat.Character then
-            AchievementFrame.Header.Points:SetText(BreakUpLargeNumbers(points or -1))
-        end
+        AchievementFrame.Header.Points:SetText(text)
         processHook = true
     end)
 

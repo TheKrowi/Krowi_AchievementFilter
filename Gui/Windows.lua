@@ -115,6 +115,11 @@ function windowMethods:Lists(_)
     return true
 end
 
+-- The frame the player sees, nil until it is made
+function windowMethods:GetFrame()
+    return self.Frame
+end
+
 function windowMethods:AddPart(name, frame)
     self[name] = frame
     frame.Window = self
@@ -212,8 +217,11 @@ end
 
 -- showSubFrames(window) shows the frames that belong to what the open tab has selected
 -- goToTab(window, tabName) opens the window on that tab, or leaves it there
+local all = {}
 function windows.New(showSubFrames, goToTab)
-    return setmetatable({Tabs = {}, ShowSubFrames = showSubFrames, GoToTab = goToTab}, windowMethods)
+    local window = setmetatable({Tabs = {}, ShowSubFrames = showSubFrames, GoToTab = goToTab}, windowMethods)
+    tinsert(all, window)
+    return window
 end
 
 -- The window in Blizzard's achievement frame. Its open tab and addon.Gui.SelectedTab,
@@ -228,6 +236,10 @@ function windows.Today:Prepare()
     if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
         C_AddOns.LoadAddOn("Blizzard_AchievementUI")
     end
+end
+
+function windows.Today:GetFrame()
+    return AchievementFrame
 end
 
 -- The window a frame or a row belongs to. One that belongs to none, such as a row of the calendar's list or of a popped
@@ -259,4 +271,19 @@ function windows.For(category, frame)
         return windows.Today
     end
     return window
+end
+
+-- The window a key acts on: the open one, the one in front when more are, and with none open the one the player chose
+function windows.GetFront()
+    local front, frontLevel
+    for _, window in ipairs(all) do
+        local frame = window:GetFrame()
+        if frame and frame:IsShown() then
+            local level = frame:GetFrameLevel() -- both are toplevel frames of one strata: a click or an opening raises it
+            if not front or level > frontLevel then
+                front, frontLevel = window, level
+            end
+        end
+    end
+    return front or windows.For()
 end

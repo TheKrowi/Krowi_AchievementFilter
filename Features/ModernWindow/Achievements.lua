@@ -521,6 +521,7 @@ local function SetSelected(self, achievement)
     self.Window.Tab.SelectedAchievement = achievement
     Open(self)
     LayOut(self, moved)
+    addon.Slots.SelectionWatchers.Selected(self.Window.Tab, self.Window)
 end
 
 function list:ClearFullSelection()
@@ -533,11 +534,14 @@ function list:ToggleSelected(achievement)
 end
 
 -- Selects the achievement and brings its row into view (Gui/Windows.lua). Listed anew, since one the filters hide is only
--- let through now
+-- let through now; one that is not, such as out of the browsing history, only gets its category shown, as in today's
 function list:ShowAchievement(achievement)
     Redraw(self)
-    SetSelected(self, achievement)
-    ScrollToAchievement(self, achievement)
+    local isListed = self.ScrollBox:GetDataProvider():FindIndex(GetElement(self, achievement)) ~= nil
+    SetSelected(self, isListed and achievement or nil)
+    if isListed then
+        ScrollToAchievement(self, achievement)
+    end
 end
 
 local function OnEvent(self, event, ...)

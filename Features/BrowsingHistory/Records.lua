@@ -1,15 +1,26 @@
 local _, addon = ...
 local browsingHistory = addon.BrowsingHistory
 
--- The history lives for one session only: category ids are generated at load time and shift between
--- releases, so a record from an earlier session would resolve to the wrong category
-local records = {}
-browsingHistory.Index = 0
+-- Each achievement window has a history of its own. It lives for one session only: category ids are generated at load time
+-- and shift between releases, so a record from an earlier session would resolve to the wrong category
+local history = {}
+history.__index = history
+browsingHistory.History = history -- its arrows: Buttons.lua
 
-local lastAddedRecord, lock
-function browsingHistory:Add(category, achievement)
-    if lock then
-        lock = nil
+browsingHistory.Histories = {} -- by window (Gui/Windows.lua)
+
+-- The history of the window, made at the first call
+function browsingHistory.Of(window)
+    local histories = browsingHistory.Histories
+    if not histories[window] then
+        histories[window] = setmetatable({Window = window, Records = {}, Index = 0}, history)
+    end
+    return histories[window]
+end
+
+function history:Add(category, achievement)
+    if self.IsLocked then
+        self:Unlock()
         return
     end
 
@@ -17,7 +28,8 @@ function browsingHistory:Add(category, achievement)
         return
     end
 
-    if lastAddedRecord and lastAddedRecord.CategoryId == category.Id and lastAddedRecord.AchievementId == achievement.Id then
+    local last = self.LastAdded
+    if last and last.CategoryId == category.Id and last.AchievementId == achievement.Id then
         return
     end
 
@@ -25,47 +37,46 @@ function browsingHistory:Add(category, achievement)
         category = achievement.Category
     end
 
-    lastAddedRecord = {
+    self.LastAdded = {
         CategoryId = category.Id,
         AchievementId = achievement.Id
     }
 
-    if self.Index ~= #records then
-        for i = self.Index + 1, #records do
-            records[i] = nil
-        end
+    local records = self.Records
+    for i = #records, self.Index + 1, -1 do
+        records[i] = nil
     end
 
-    tinsert(records, lastAddedRecord)
+    tinsert(records, self.LastAdded)
 
     self.Index = #records
 end
 
-function browsingHistory:GetMinIndex()
-    return min(#records, 1)
+function history:GetMinIndex()
+    return min(#self.Records, 1)
 end
 
-function browsingHistory:GetMaxIndex()
-    return #records
+function history:GetMaxIndex()
+    return #self.Records
 end
 
-function browsingHistory:GetCurrentIndex()
+function history:GetCurrentIndex()
     return self.Index
 end
 
-function browsingHistory:SetIndexOffset(historyOffset)
+function history:SetIndexOffset(historyOffset)
     self.Index = self.Index + historyOffset
 end
 
-function browsingHistory:GetCurrentRecord()
-    lock = true
-    return records[self.Index]
+function history:GetCurrentRecord()
+    self.IsLocked = true
+    return self.Records[self.Index]
 end
 
-function browsingHistory:Unlock()
-    lock = nil
+function history:Unlock()
+    self.IsLocked = nil
 end
 
-function browsingHistory:GetAllRecords()
-    return records
+function history:GetAllRecords()
+    return self.Records
 end

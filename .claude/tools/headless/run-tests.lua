@@ -1082,7 +1082,7 @@ suites.navigation = function(c)
     addon.Data.Categories[historyCategoryId] = { Id = historyCategoryId, Name = "Achievements", GetTree = function(self) return { self } end }
     function headless.HistoryTooltipLine() -- gameEnv.HistoryTooltipLine on the model, with a fake id and category
         observations[#observations + 1] = "history-tooltip-unknown-achievement lists " .. unknownId .. ", a fake id the model's game does not know"
-        local history = addon.BrowsingHistory
+        local history = addon.BrowsingHistory.Of(addon.Windows.Today)
         local records, index = history:GetAllRecords(), history:GetCurrentIndex()
         records[#records + 1] = { CategoryId = historyCategoryId, AchievementId = unknownId }
         history.Index = #records
@@ -2611,6 +2611,25 @@ suites.modern = function(c)
             end,
             GetBlizzardsTab = function() return ({ [2] = "Guild", [3] = "Statistics" })[env.AchievementFrame.selectedTab] end,
             Pause = frames.Update, NextFrame = function() end,
+            WithPoints = function(points, func) -- {Own, Account, Guild}: the character's, as the login load added them up, and what the game says
+                local names = { "GetTotalAchievementPoints", "BreakUpLargeNumbers" }
+                local before = {}
+                for _, name in ipairs(names) do before[name] = rawget(env, name) end
+                rawset(env, "GetTotalAchievementPoints", function(isGuild) return isGuild and points.Guild or points.Account end)
+                rawset(env, "BreakUpLargeNumbers", function(number)
+                    local text = tostring(number):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
+                    return text
+                end)
+                local characters = addon.SavedVariables.SavedData.Table("CharacterList")
+                local guid = env.UnitGUID("player")
+                local character = characters[guid]
+                characters[guid] = setmetatable({}, { __index = function(_, key) if key == "Points" then return points.Own end return character and character[key] end })
+                local ok, got = pcall(func)
+                characters[guid] = character
+                for _, name in ipairs(names) do rawset(env, name, before[name]) end
+                if not ok then error(got, 0) end
+                return got
+            end,
             WithSlowGame = function(func) -- each look at the clock takes 3 ms more
                 local clock, stop = 0, env.debugprofilestop
                 rawset(env, "debugprofilestop", function() clock = clock + 3 return clock end)
@@ -2695,7 +2714,7 @@ local windowsScenarios = {
     -- step 4 as well: the other opens the category with a click first, which clears the selection of the first by name
     {Name = "achievement", Recorded = "kept", Target = "kept"},
     {Name = "open-tab", Recorded = "agree", Target = "agree"}, -- step 2: today's window and its tab button name the same tab, whatever the other does
-    {Name = "watchers", Recorded = "not told", Target = "not told"}, -- step 2: the other selects an achievement; the browsing history is on the first
+    {Name = "watchers", Recorded = "told, with the other window", Target = "told, with the other window"}, -- the other selects an achievement; the browsing history has one for each window (docs/work/2026-12-29-modern-window-for-players)
     {Name = "folds", Recorded = "kept", Target = "kept"}, -- step 3: the other folds a category open
     {Name = "folds-let-go", Recorded = "none kept", Target = "none kept"}, -- step 3: a hundred categories made, folded open in a closed window and removed; what it still holds
     {Name = "added-below-open", Recorded = "listed", Target = "listed"}, -- step 3: a sub category added below a category that is open, as Show Sub Categories does on the Watch List; before, hidden until the list was folded and opened
@@ -2990,7 +3009,7 @@ suites.windows = function(c)
         watchers = function()
             local told = {}
             local entries = addon.Slots.SelectionWatchers.Entries
-            addon.Slots.SelectionWatchers.Entries = { { OnSelected = function(tab) told[#told + 1] = tab end } }
+            addon.Slots.SelectionWatchers.Entries = { { OnSelected = function(_, window) told[#told + 1] = window end } }
             local ok, problem = pcall(function()
                 Select(other, x)
                 other.Draw()
@@ -3002,7 +3021,7 @@ suites.windows = function(c)
             addon.Slots.SelectionWatchers.Entries = entries
             assert(ok, problem)
             assert(other.State.Tab.SelectedAchievement, "the other window selected nothing")
-            return #told == 0 and "not told" or "told"
+            return #told == 0 and "not told" or told[#told] == other.State and "told, with the other window" or "told of another window"
         end,
         ["summary-bars"] = function() return other.Bar ~= third.Bar and "kept" or "changed" end,
         ["menu-of-a-row"] = function()
@@ -4739,7 +4758,7 @@ suites.isolation = function(c)
         end)
     end
     -- The browsing history's records and arrows over the real slots, fed by the achievement list's own selection handler;
-    -- act(history, pick, set, client) drives them
+    -- act(feature, pick, set, client) drives them; also returns today's window's history
     local function History(act)
         local client = BuildClient(c.client)
         local env, addon = client.env, client.addon
@@ -4758,9 +4777,9 @@ suites.isolation = function(c)
         client.loadAddonFile("Slots.lua")
         client.loadAddonFile("Features/BrowsingHistory/Records.lua")
         client.loadAddonFile("Features/BrowsingHistory/Buttons.lua")
-        local history, slots = addon.BrowsingHistory, addon.Slots
-        history.FollowSwitch()
-        slots.SelectionWatchers.Add({ OnSelected = history.OnSelected })
+        local feature, slots = addon.BrowsingHistory, addon.Slots
+        feature.FollowSwitch()
+        slots.SelectionWatchers.Add({ OnSelected = feature.OnSelected })
         -- the real list, for the handler it gives its selection behavior
         local function Stub() return setmetatable({ CollapsedHeight = 1 }, { __index = function() return function() return 1 end end }) end
         local select
@@ -4783,7 +4802,7 @@ suites.isolation = function(c)
             selected[#selected + 1] = achievement.Id
             Pick(achievement.Id)
         end
-        env.AchievementFrame = { Header = { PointBorder = {} } }
+        env.AchievementFrame = { Header = { PointBorder = {} }, IsShown = function() return true end, GetFrameLevel = function() return 1 end }
         env.CreateFrame = function(_, name)
             local button = { shown = true, enabled = true }
             for k, v in pairs(env[name .. "Mixin"]) do button[k] = v end
@@ -4794,7 +4813,8 @@ suites.isolation = function(c)
             function button:IsEnabled() return self.enabled end
             return button
         end
-        act(history, Pick, function(value) on = value listener() end, client)
+        act(feature, Pick, function(value) on = value listener() end, client)
+        local history = feature.Of(addon.Windows.Today)
         return ("selected=%s at=%d/%d"):format(table.concat(selected, ","), history:GetCurrentIndex(), history:GetMaxIndex()), history
     end
     reads["history-walk"] = function()
@@ -4851,11 +4871,11 @@ suites.isolation = function(c)
                 addon.Options = { Window = { HelpBlocks = { Blocks = Stub, Text = Stub, Term = Stub }, ShowMeKit = {
                     LoadAchievementUI = function()
                         Did("load")
-                        if made then h.LoadButtons() h.PrevButton.OnEnter = function() Did("tooltip") end end
+                        if made then h.LoadButtons() h.Of(addon.Windows.Today).PrevButton.OnEnter = function() Did("tooltip") end end
                     end,
                     PickAchievement = function() return 1 end,
                     ShowAchievement = function(_, fn) Did("select") fn() end,
-                    Ready = function(ready, shown) Did(shown.Button == h.PrevButton and "ready" or "ready without the arrow") end,
+                    Ready = function(ready, shown) Did(shown.Button == h.Of(addon.Windows.Today).PrevButton and "ready" or "ready without the arrow") end,
                 } } }
                 client.env.C_Timer = { After = function(_, fn) fn() end }
                 client.loadAddonFile("Features/BrowsingHistory/Help.lua")
@@ -7300,13 +7320,15 @@ suites.settings = function(c)
             rawset(env, "KrowiAF_SummaryFrame", { AchievementsFrame = Scroll("wheel-summary"), Update = Noop })
             rawset(env, "KrowiAF_CategoriesFrame", Scroll("wheel-categories", { ScrollView = { Layout = Counter("indentation") } }))
             rawset(env, "KrowiAF_AchievementsFrame", Scroll("wheel-achievements"))
-            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = { SetShown = Counter("history") }, { SetShown = Noop }
+            local history = addon.BrowsingHistory.Of(addon.Windows.Today)
+            history.PrevButton, history.NextButton = { SetShown = Counter("history") }, { SetShown = Noop }
             addon.Gui.SelectedTab = { SelectedCategory = {} }
         end
         function rig.Unload()
             loaded = false
             for _, name in ipairs(frameNames) do rawset(env, name, false) end
-            addon.BrowsingHistory.PrevButton, addon.BrowsingHistory.NextButton = nil, nil
+            local history = addon.BrowsingHistory.Of(addon.Windows.Today)
+            history.PrevButton, history.NextButton = nil, nil
             addon.Gui.SelectedTab = nil
         end
         -- Blizzard_Calendar, whose localization gives the game's first weekday: loaded or not as a scenario says
