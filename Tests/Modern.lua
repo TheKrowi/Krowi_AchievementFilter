@@ -2297,7 +2297,8 @@ steps["tab-remembers-far-down"] = function()
             longest = category
         end
     end
-    Window().CategoriesFrame.ScrollBox:ScrollToElementData(assert(longest, "no category folds open with the filters in use"))
+    assert(longest, "no category folds open with the filters in use")
+    Window().CategoriesFrame.ScrollBox:ScrollToElementData(longest)
     Row(longest):Click()
     listed = Listed(Window().CategoriesFrame)
     local last = listed[#listed]
@@ -4992,17 +4993,17 @@ local function FirstLatest(page)
 end
 
 steps["start-row"] = function()
-    local page, summary = OpenStartPage()
+    local page = OpenStartPage()
     local _, achievement = FirstLatest(page)
     Window():SelectAchievement(achievement) -- the tab keeps it, and it is among the latest
     local category = Window().Tab.SelectedCategory
     assert(Window().Tab.SelectedAchievement == achievement, "not selected in its category")
-    Window():SelectCategory(summary)
+    OpenStartPage(Window().Tab.Name) -- the latest can stand on another tab than the one it started on
     local row = FirstLatest(page)
-    local isPlain = row.Achievement == achievement and Window().Tab.SelectedAchievement == achievement and not row.Selected:IsShown()
-        and IsHigh(row, modernWindow.AchievementRowHeight) and row.Description:IsShown()
+    local problem = row.Achievement ~= achievement and "another one first" or Window().Tab.SelectedAchievement ~= achievement and "the tab let go of it"
+        or row.Selected:IsShown() and "selected" or not IsHigh(row, modernWindow.AchievementRowHeight) and "high" or not row.Description:IsShown() and "without its description"
     row:Click()
-    return ("%s, %s"):format(isPlain and "none open or selected" or "open or selected",
+    return ("%s, %s"):format(problem or "none open or selected",
         Window().Tab.SelectedCategory == category and Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "goes to it" or "goes elsewhere")
 end
 
