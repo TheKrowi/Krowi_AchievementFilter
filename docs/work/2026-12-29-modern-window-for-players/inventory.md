@@ -18,7 +18,7 @@ For [brief.md](brief.md). Made on 2026-12-29 from the lists in the code, not fro
 | `searchBox.clearOnRightClick`, `excludeExcluded`, `minimumCharactersToSearch`, `onlySearchFiltered` | works | |
 | `searchBox.numberOfSearchPreviews` | no preview list (choice F) | with F |
 | `searchBox.showAllResultsInCategory` | about today's *Search Results* | no |
-| `summary.numAchievements`, `autoNumAchievements` | no start page | 5 |
+| `summary.numAchievements`, `autoNumAchievements` | works | step 5 |
 | `tabs.order`, `tabs.show` | works | |
 | `tabs.spacing`, `window.centerHeader` | own layout | no |
 | `window.movable` | works | |
@@ -74,7 +74,7 @@ Today every one of these means today's window. All are step 3.
 | row: the plus or minus that says there is more | missing | 1, with choice H |
 | row: guild achievement opens | tooltip | no |
 | row: box to track with | check only | 2 |
-| Summary: latest achievements, total and bars per category, click to the category | missing | 5 |
+| Summary: latest achievements, total and bars per category, click to the category | works | step 5 |
 | the character's and account's points, with the list of characters | works | step 4 |
 | moving, remembering the place, Escape, X | works | |
 | size by the options | fixed | 6 |
@@ -84,7 +84,7 @@ Today every one of these means today's window. All are step 3.
 Each of the three has functions for: tabs, category rows, achievement rows, objectives and their bars, the light rows of the Summary, its bars, headers, the filter button, the search box with its options and results, the points header and static frames, and, as parts, the calendar, the browsing history, the reminders, Pop Out and the map button. The modern window needs the first group once, for its own frames: step 7. ElvUI: `Plugins/ElvUI.lua`; EllesmereUI: `Plugins/EllesmereUI.lua`; GW2_UI: `Plugins/GW2_UI/GW2_UI.lua`.
 
 ## Scenarios of today's window with no counterpart yet
-- `earn-summary` and the other `-summary` and `-onsummary` ones (`window`), `summary-total`, `summary-tooltip` (`progress`): step 5.
+- `earn-summary` and the other `-summary` and `-onsummary` ones (`window`), `summary-total`, `summary-tooltip` (`progress`): step 5 (`start-*`).
 - `objectives-apart` (`window`), `meta-row-height` (`navigation`): step 1.
 - `row-60962`, `row-option-off`, `row-npc-name-arrives` (`guide`): step 2.
 - `current-zone-key-during-data-load`, `earn-select-closed`, `earn-select-open-hidden` (`earned`): step 3.

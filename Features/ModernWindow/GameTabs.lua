@@ -155,7 +155,7 @@ function modernWindow.ShowLists()
     local isSearching = window.AchievementsFrame.Query ~= nil
     window.CategoriesFrame:SetShown(not gameTab)
     modernWindow.UpdateSelectedCategory(window.CategoriesFrame)
-    window.AchievementsFrame:SetShown(not gameTab or isSearching)
+    modernWindow.ShowRightSide()
     if window.GameCategoriesFrame then
         window.GameCategoriesFrame:SetShown(gameTab ~= nil)
         modernWindow.UpdateSelectedCategory(window.GameCategoriesFrame)

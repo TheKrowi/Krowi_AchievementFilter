@@ -14,6 +14,7 @@ local trackingSlots = addon.Gui.TrackingSlots
 -- is OpenedHeight high. Not among the results of a search, where a click goes to the achievement.
 
 local rowHeight, headerHeight, iconSize = 52, 26, 36
+modernWindow.AchievementRowHeight = rowHeight -- of a closed one, for who has to know how many fit (StartPage.lua)
 local markSize, marksInLine = 14, 5
 local besideBlock = 78 -- left of what an open one shows its icon, right of it a margin and the scroll bar, there or not
 local list = {ChangeKinds = {"Earned", "Filters", "Order", "Lists", "Loaded", "Looks"}} -- Data/Changes.lua
@@ -136,13 +137,18 @@ function row:OnClick(button)
     if button == "RightButton" then
         addon.Slots.AchievementMenu.Open(self, self.Achievement)
     elseif not addon.Gui.AchievementButton.ProcessModifiers(self) then
-        local shownList = self.Window.AchievementsFrame
-        if shownList.Query then -- a result: to where it stands, which ends the search
+        local shownList = self.List
+        if shownList.Query or shownList.IsStartPage then -- to where it stands, which ends a search
             self.Window:SelectAchievement(self.Achievement)
         else
             shownList:ToggleSelected(self.Achievement)
         end
     end
+end
+
+-- The start page marks none: the tab still has the one of the category before it
+local function IsSelected(self)
+    return self.Achievement == self.Window.Tab.SelectedAchievement and not self.List.IsStartPage
 end
 
 -- For the modifier clicks. The mark follows from the game's event
@@ -154,7 +160,7 @@ end
 function row:UpdateTracked(isEntered)
     local id = self.Achievement.Id
     local isTracked = trackingSlots.IsAchievementTracked(id)
-    local isOffered = isTracked or (isEntered or IsHovered(self) or self.Achievement == self.Window.Tab.SelectedAchievement) and trackingSlots.CanTrack(id)
+    local isOffered = isTracked or (isEntered or IsHovered(self) or IsSelected(self)) and trackingSlots.CanTrack(id)
     self.Check:SetShown(isOffered)
     self.Check.Icon:SetDesaturated(not isTracked)
     self.Check.Icon:SetAlpha(isTracked and 1 or 0.6)
@@ -196,7 +202,7 @@ end
 
 -- The date of the player compared with (Compare.lua), or else the marks, whose place it takes
 function row:UpdateOther()
-    local date = modernWindow.GetOthersDate(self.Achievement.Id)
+    local date = not self.List.IsStartPage and modernWindow.GetOthersDate(self.Achievement.Id) or nil
     self.Other:SetText(date)
     if date then
         for _, icon in ipairs(self.ExtraIcons or {}) do
@@ -212,9 +218,9 @@ function row:UpdateOther()
 end
 
 function row:UpdateSelected()
-    self.Selected:SetShown(self.Achievement == self.Window.Tab.SelectedAchievement)
+    self.Selected:SetShown(IsSelected(self))
     self:UpdateTracked()
-    local shownList = self.Window.AchievementsFrame
+    local shownList = self.List
     local block, isOpened = shownList.Block, self.Achievement == shownList.Opened
     self.Description:SetShown(not isOpened) -- the block has the whole one
     self:SetHeight(isOpened and shownList.OpenedHeight or rowHeight) -- the list sets it only when it takes the row
@@ -457,6 +463,10 @@ function list:ShowResults(query)
         self.Query, self.Results = nil, nil
         modernWindow.ShowLists()
         local tab = self.Window.Tab
+        if tab.SelectedCategory and tab.SelectedCategory.IsSummary then -- back on the start page, while the results still stand here
+            modernWindow.DrawRightSide()
+            return
+        end
         local isSameCategory = self.ShownCategory == tab.SelectedCategory
         -- One the filters hide was let through when it was selected, and a search changes nothing about that
         local selected = not self.HasChanged and tab.SelectedAchievement or nil
@@ -585,13 +595,15 @@ local function OnHide(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 end
 
-local function CreateView(window, shownList)
+-- shownList: what holds the rows, with a ScrollBox and its Window; Opened and OpenedHeight as this file's list has them, Query
+-- while it shows results, IsStartPage for the latest achievements (StartPage.lua)
+function modernWindow.CreateAchievementView(window, shownList)
     local view = CreateScrollBoxListLinearView()
     local function DrawRow(button, element)
         if not button.Label then
             MakeRow(button)
         end
-        button.Window = window
+        button.Window, button.List = window, shownList
         button:SetAchievement(element.Achievement)
     end
     view:SetElementFactory(function(factory, element)
@@ -626,7 +638,8 @@ function modernWindow.MakeAchievements(frame, window)
     made.Text = made:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     made.Text:SetPoint("LEFT", 30, 0)
     made.Text:SetPoint("RIGHT", -30, 0)
-    modernWindow.AddScrollList(made, CreateView(window, made))
+    modernWindow.AddScrollList(made, modernWindow.CreateAchievementView(window, made))
+    made.ScrollBox:SetDataProvider(CreateDataProvider()) -- the window can open on the start page and select a category from there
 
     made.OnWaited = function() -- made once, not at every event
         made.IsWaiting = nil

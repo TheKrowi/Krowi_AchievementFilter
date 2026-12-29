@@ -25,7 +25,7 @@ function addon.EventReminders.ShowCategory(category, name)
         return
     end
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-    local window = addon.Windows.For(category)
+    local window = addon.Windows.For()
     window:Prepare()
     local shown = window:SelectCategory(category)
     if shown.NumOfAch == 0 then

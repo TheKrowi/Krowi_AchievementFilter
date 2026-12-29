@@ -7,7 +7,7 @@ local modernWindow = addon.ModernWindow
 -- window or the calendar does), replaces no Blizzard function and
 -- writes on no Blizzard frame. Retail only (its line in the .toc), off by default, and its switch shows in debug mode
 -- only: players get it once it has Guild, Statistics and Compare. Its files, in load order (Files.xml): this
--- registration, what it has open (Window.lua), its two lists (Categories.lua, Achievements.lua), the tabs
+-- registration, what it has open (Window.lua), its two lists (Categories.lua, Achievements.lua), its start page (StartPage.lua), the tabs
 -- that list what the game does (GameTabs.lua, Guild.lua, Statistics.lua), all its tabs (Tabs.lua), the buttons between the two windows
 -- (Switching.lua), the filter button and the search box, comparing with a player (Compare.lua, PlayerMenu.lua), the frame (Frame.lua),
 -- which window opens (Choice.lua) and the switch (Options.lua).

@@ -27,6 +27,13 @@ Step 4 (the history, the points and the title bar):
 - `Features/ModernWindow/Header.lua` (new), and its calls in `Frame.lua`, `GameTabs.lua`, `Compare.lua`, `Achievements.lua`, `Search.lua`.
 - `Tests/Modern.lua`: `history-*`, `header-*`, `search-options`. `watchers` in the `windows` suite now expects the other window to be told.
 
+Step 5 (the start page):
+- `Gui/SummaryContents.lua` (new, both `Gui/Files*.xml`): which categories have a bar, their total and the latest achievements, asked by both windows; `SummaryFrameMixin.lua` draws today's from it.
+- `Features/ModernWindow/StartPage.lua` (new): the page. `PlaceParts` alone decides how its two parts stand, for look choice J.
+- `Features/ModernWindow/Window.lua`: what stands on the right, the page or the achievements. Its calls in `Frame.lua`, `GameTabs.lua`, `Categories.lua`, `Achievements.lua`, `Switching.lua`.
+- `Gui/Windows.lua`: the modern window lists every category now, so `Lists`, `GetFirstCategory` and `HidesSummary` go, and `For` asks for the frame only; its callers.
+- `Tests/Modern.lua`: the `start-*` scenarios; the others start on the Summary. `modern-model.lua`: a height that follows from two points. `window-model.lua`: today's bars show and hide.
+
 The files of the later steps are listed when each starts.
 
 ## Order of work
@@ -47,6 +54,8 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
+- In the game, step 5: every `start-*` scenario that runs there; the first opening of a session on the start page with Blizzard's part never loaded, and how long it takes; the page on the tab with the most bars, with the most latest achievements the setting allows; today's Summary on Retail and Mists, whose numbers moved to a file of their own.
+- Step 5 waits for look choice J as well as for its round in the game.
 - In the game, step 4: `header-buttons`, `header-tabs`; the title bar's look with long points and a long name while comparing; the arrows and keys with both windows open, after a click on each (which one is in front is read from the frame levels, which the model does not know); the calendar's button before today's window was ever open, also in a fight; the search options menu; the same in today's window on Retail and Mists, whose history, calendar and points code moved.
 - Step 7: the skins dress today's arrows and buttons by name, so the modern window's own need theirs.
 - In the game, step 3: `opens-ways`, `opens-toggles`; by hand of the kit with Modern chosen: a toast, the tracker, `/achievements`, a guild achievement, the pet journal's button (then today's window again: is the addon's tab right?), the micro button (not left pressed), one of each in a fight. The micro button stays unlit while the modern window is open: Blizzard's code looks at its own frame.

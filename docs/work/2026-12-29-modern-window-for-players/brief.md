@@ -83,7 +83,7 @@ Brief check: 2026-12-29, Sonnet, 137 cases, 8 conflicts, 18 gaps; again on the c
 **Decided while building:** a click on the calendar's button loads `Blizzard_AchievementUI` when nothing did yet, as the button to today's window does: the calendar's list is built on its templates (step 4, 2026-12-29).
 
 ## Rollout
-Steps 1 to 4 need no answer about the look: each is a branch on the one before, first on the branch of the player menu ([PR 611](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/611)), with its tests and reviews, and merges after its round in the game. Step 5 is built the same way in the first variant. Step 6 stays off `main` until everything else is there, since it shows players the switch. Step 7 waits for the look. Steps 2, 3 and 4 change shared code and run on Mists too. No release is part of this.
+Steps 1 to 4 need no answer about the look: each is a branch on the one before, first on the branch of the player menu ([PR 611](https://github.com/TheKrowi/Krowi_AchievementFilter/pull/611)), with its tests and reviews, and merges after its round in the game. Step 5 is built the same way in the first variant. Step 6 stays off `main` until everything else is there, since it shows players the switch. Step 7 waits for the look. Steps 2, 3, 4 and 5 change shared code and run on Mists too. No release is part of this.
 
 ## Undo
 Revert the merge commits, newest first. With the switch off nothing of it is there. The new setting and the window's size are left behind unread; no saved data changes shape.

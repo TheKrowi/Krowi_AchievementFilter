@@ -286,7 +286,10 @@ function model.OpenWindow(world)
     function summaryFrame:GetAndAlignStatusBar(index)
         local bar = Anything()
         rawset(bar, "Button", {})
-        self.bars[index], self.numBars = bar, index
+        rawset(bar, "Hide", function() rawset(bar, "shown", false) end)
+        rawset(bar, "Show", function() rawset(bar, "shown", true) end)
+        rawset(bar, "IsShown", function() return rawget(bar, "shown") == true end)
+        self.bars[index], self.StatusBars[index], self.numBars = bar, bar, index
         return bar
     end
     summaryFrame.AchievementsFrame = { ScrollBox = NewScrollBox(), Update = function(self, list)

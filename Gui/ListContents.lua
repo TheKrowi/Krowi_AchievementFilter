@@ -6,9 +6,6 @@ addon.Gui.ListContents = {}
 local listContents = addon.Gui.ListContents
 
 local function AddCategories(window, listed, category, getAchNums)
-    if window.HidesSummary and category.IsSummary then -- nor anything below it
-        return
-    end
     local alwaysVisible = window:IsAlwaysVisible(category)
     if window.Tab:IsShown(category) or alwaysVisible or category.HasFlexibleData then -- If already visible, keep visible
         if category.Parent.TabName ~= nil then -- a top-level category, counted with everything below it
