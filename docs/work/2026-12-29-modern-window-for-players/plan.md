@@ -23,6 +23,7 @@ Step 4 (the history, the points and the title bar):
 - `Slots.lua`: `HeaderButtons` and `TabFrames` make one more for another window (`MakeIn`); `SelectionWatchers` hears which window it was. `Gui/Windows.lua`: `GetFrame` per window, and `GetFront` for the keys.
 - `Features/BrowsingHistory/`: a history and a pair of arrows for each window; today's arrows keep their names, which the skins read. `Features/AchievementCalendar/Button.lua`, `Features/EventReminders/Timeline/Button.lua`: one more button; the calendar itself is still made with today's window, whose Blizzard part its list needs.
 - `Gui/WindowFrames/AchievementFrameHeader.lua`: the text and the tooltip of the points, asked by both windows. `OptionsMenuButtonMixin.lua`: tells its box of a pick.
+- `Features/DataManager/DataManager.lua`: the click on the points through a slot (`PointsClicks`), for both windows.
 - `Features/ModernWindow/Header.lua` (new), and its calls in `Frame.lua`, `GameTabs.lua`, `Compare.lua`, `Achievements.lua`, `Search.lua`.
 - `Tests/Modern.lua`: `history-*`, `header-*`, `search-options`. `watchers` in the `windows` suite now expects the other window to be told.
 
@@ -80,4 +81,7 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 3, taint review: the pet journal's button selects a category instead of an achievement, in the hidden window | a hook after it opens today's, `opens-blizzards-ways` | look for what each Blizzard caller does after the call, not only the usual one |
 | Step 3, taint review: the micro button stayed pressed | `Globals.lua` lets it go, `opens-blizzards-ways` | none: covered by the scenario now |
 | Step 3, taint review: a click on a toast closes the other windows first, so the modern one closes and opens again and a comparison ends | nothing: Blizzard asks only its own window, and its function is not replaced | none: accepted |
+| Step 4, code review: a click on the points did nothing, the Data Manager knew today's button only | a slot, `PointsClicks`, `header-points` | look for who sets a script on a frame of today's window when the modern one gets its like |
+| Step 4, code review: the calendar's button raised when making the calendar had failed | `Button.lua` checks | none |
+| Step 4, code review: two scenarios failed in the game with the other features off, as the matrix step has them | they skip then | a scenario that runs in the game names the features it needs |
 | Step 3, taint review: a parent the game keeps secret would raise in `FindWindow` | nothing: only the addon's own frames are passed | none: no caller can |

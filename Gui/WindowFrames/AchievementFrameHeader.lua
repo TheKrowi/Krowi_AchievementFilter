@@ -109,8 +109,7 @@ local function AddFactionIcon(name, faction)
     return name
 end
 
--- The points earned by each character, in every achievement window
-function header.ShowPointsTooltip(frame)
+local function ShowPointsTooltip(frame)
     Krowi_Tooltip:SetOwner(frame, "ANCHOR_TOPLEFT")
     Krowi_Tooltip:SetText(addon.L["Achievement points earned by"])
     local characters = GetSortedCharacters()
@@ -127,14 +126,22 @@ function header.ShowPointsTooltip(frame)
     Krowi_Tooltip:Show()
 end
 
-local function CreateTooltip()
-    local frame = CreateFrame("Button", "KrowiAF_AchievementFrameHeaderButton", AchievementFrame.Header)
-    frame:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder, 11, -10)
-    frame:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder, -10, 8)
-    frame:SetScript("OnEnter", header.ShowPointsTooltip)
-    frame:SetScript("OnLeave", function()
+-- The button over the points in every achievement window: the points earned by each character in its tooltip, and what a
+-- click does (Slots.lua, PointsClicks)
+function header.NewPointsButton(name, parent)
+    local button = CreateFrame("Button", name, parent)
+    button:SetScript("OnEnter", ShowPointsTooltip)
+    button:SetScript("OnLeave", function()
         Krowi_Tooltip:Hide()
     end)
+    button:SetScript("OnClick", addon.Slots.PointsClicks.Clicked)
+    return button
+end
+
+local function CreatePointsButton()
+    local frame = header.NewPointsButton("KrowiAF_AchievementFrameHeaderButton", AchievementFrame.Header)
+    frame:SetPoint("TOPLEFT", AchievementFrame.Header.PointBorder, 11, -10)
+    frame:SetPoint("BOTTOMRIGHT", AchievementFrame.Header.PointBorder, -10, 8)
 end
 
 function header:AnchorHeader()
@@ -153,7 +160,7 @@ end
 
 function header:Load()
     LoadIfIsClassicWithAchievements()
-    CreateTooltip()
+    CreatePointsButton()
     self:AnchorHeader()
 end
 

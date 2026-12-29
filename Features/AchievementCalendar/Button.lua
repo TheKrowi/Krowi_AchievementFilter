@@ -36,7 +36,9 @@ local function NewButton(name, parent)
 
     button:SetScript("OnClick", function()
 		addon.Windows.Today:Prepare() -- the calendar is made with that window, whose Blizzard part it needs
-		KrowiAF_AchievementCalendarFrame:Show()
+		if KrowiAF_AchievementCalendarFrame then -- nil when making it raised
+			KrowiAF_AchievementCalendarFrame:Show()
+		end
 	end)
     return button
 end

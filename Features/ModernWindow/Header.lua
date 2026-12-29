@@ -44,7 +44,7 @@ end
 
 -- After the compare button
 function modernWindow.MakePoints(frame)
-    local made = Mixin(CreateFrame("Button", nil, frame), points)
+    local made = Mixin(pointsHeader.NewPointsButton(nil, frame), points)
     made:SetHeight(20)
     made:SetPoint("LEFT", frame.CompareButton, "RIGHT", 2, 0)
     made:SetPoint("RIGHT", frame.LeftOfSearch, "LEFT", -12, 0)
@@ -56,8 +56,6 @@ function modernWindow.MakePoints(frame)
     shield:SetTexCoord(0, 0.625, 0, 0.625)
     shield:SetSize(20, 20)
     shield:SetPoint("LEFT", made.Text, "RIGHT", 3, -1)
-    made:SetScript("OnEnter", pointsHeader.ShowPointsTooltip)
-    made:SetScript("OnLeave", function() Krowi_Tooltip:Hide() end)
     addon.Changes.Listen(made)
     local function Refresh() made:OnChanged() end
     addon.Settings.OnChange("window.pointsFormat", Refresh)

@@ -276,7 +276,7 @@ modern.Scenarios = {
     -- its own switch button is no feature's button there; the calendar's button loads what the calendar needs only at the click
     {Name = "header-buttons", Recorded = "calendar, timeline, a row, not today's", Target = "calendar, timeline, a row, not today's"},
     {Name = "header-calendar", Both = true, Headless = true, Recorded = "asked for Blizzard's part first, opened", Target = "asked for Blizzard's part first, opened"},
-    {Name = "header-points", Headless = true, Recorded = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, away while comparing", Target = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, away while comparing"},
+    {Name = "header-points", Headless = true, Recorded = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing", Target = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing"},
     {Name = "search-options", Headless = true, Recorded = "searched again at once", Target = "searched again at once"}
 }
 
@@ -4570,6 +4570,15 @@ local function Arrows()
     return history.PrevButton, history.NextButton, history
 end
 
+-- In the game the other features can be off
+local function MissesFeature(...)
+    for _, name in ipairs({...}) do
+        if not addon.Features.IsStarted(name) then
+            return name .. " is off"
+        end
+    end
+end
+
 -- What the open window has selected, once it is recorded
 local function Pick(env, category, achievement)
     Window():SelectAchievementWithCategory(achievement, category)
@@ -4663,6 +4672,10 @@ steps["history-windows"] = function(env)
 end
 
 steps["header-tabs"] = function()
+    local missing = MissesFeature("BrowsingHistory")
+    if missing then
+        return nil, missing
+    end
     modernWindow.Open("Expansions")
     local prev = Arrows()
     local got = {prev:IsVisible() and "arrows" or "no arrows"}
@@ -4674,6 +4687,10 @@ steps["header-tabs"] = function()
 end
 
 steps["header-buttons"] = function()
+    local missing = MissesFeature("AchievementCalendar", "EventReminders")
+    if missing then
+        return nil, missing
+    end
     modernWindow.Open("Expansions")
     local got, previous, isRow = {}, Frame().SwitchButton, true
     for _, entry in ipairs(addon.Slots.HeaderButtons.Entries) do
@@ -4733,8 +4750,12 @@ steps["header-points"] = function(env)
         modernWindow.Open("Guild")
         tinsert(got, Text() .. " of the guild")
         modernWindow.Open("Expansions")
-        local show = Frame().Points:GetScript("OnEnter")
-        tinsert(got, show and show == addon.Gui.AchievementFrameHeader.ShowPointsTooltip and "its tooltip" or "no tooltip")
+        tinsert(got, Frame().Points:GetScript("OnEnter") and "its tooltip" or "no tooltip")
+        local open, section = addon.Options.Open, nil
+        addon.Options.Open = function(_, id) section = id end
+        Frame().Points:Click()
+        addon.Options.Open = open
+        tinsert(got, section == addon.DataManager.SectionId and "the Data Manager" or "no Data Manager")
         env.Compare.Units.target = env.Compare.Units.target or {Guid = "Player-1-other", Name = "Someone", IsPlayer = true, CanInspect = true}
         local isStarted = modernWindow.StartCompare("target")
         local isAway = not Frame().Points:IsShown()

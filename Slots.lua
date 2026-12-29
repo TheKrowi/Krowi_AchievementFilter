@@ -208,6 +208,20 @@ function slots.HeaderButtons.MakeIn(entry, parent)
     return entry.MakeIn and ProtectedCall(entry.MakeIn, parent)
 end
 
+-- The player's achievement points at the top of each achievement window, a button with a tooltip and no click of its own
+-- (Gui/WindowFrames/AchievementFrameHeader.lua): OnClick() is what a click on it does, the entries by Order
+slots.PointsClicks = {Entries = {}}
+
+function slots.PointsClicks.Add(entry)
+    return Add(slots.PointsClicks.Entries, entry)
+end
+
+function slots.PointsClicks.Clicked()
+    for _, entry in ipairs(slots.PointsClicks.Entries) do
+        ProtectedCall(entry.OnClick)
+    end
+end
+
 -- What a feature makes on the achievement window outside the row (docs/work/2026-12-25-browsing-history-feature), each
 -- entry by Order: Make() makes it when the window loads, after the row of header buttons, and may return a frame, hidden,
 -- that the window shows on the addon's own tabs and hides on Blizzard's (Gui/Gui.lua). MakeIn(parent, window) makes and

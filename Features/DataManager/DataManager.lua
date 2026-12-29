@@ -9,19 +9,15 @@ local dataManager = addon.DataManager
 -- The section the header's points open
 dataManager.SectionId = "datamanager"
 
--- A click on the achievement points in the window's header opens the section; the button is the core's
--- (Gui/WindowFrames/AchievementFrameHeader.lua) and exists once Blizzard's achievement window has loaded
-local function AfterAchievementUI()
-    local button = KrowiAF_AchievementFrameHeaderButton
-    if button then
-        button:SetScript("OnClick", function()
-            addon.Options.Open(nil, dataManager.SectionId)
-        end)
-    end
+-- A click on the achievement points at the top of an achievement window opens the section
+local function Start()
+    addon.Slots.PointsClicks.Add({OnClick = function()
+        addon.Options.Open(nil, dataManager.SectionId)
+    end})
 end
 
 addon.Features.Register({
     Name = "DataManager",
     Title = addon.L["Data Manager"],
-    AfterAchievementUI = AfterAchievementUI,
+    Start = Start
 })

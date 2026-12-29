@@ -41,7 +41,8 @@ local features = addon.Tests.Features
 -- lines of it; NoHelp: it has no help page
 -- HeaderButton: it puts a button on the achievement window's header (Slots.lua, HeaderButtons), at this Order; Movable: it
 -- has a window that moves with Make windows movable (Slots.lua, MovableFrames); TabFrame: it makes something on the
--- achievement window outside the header row (Slots.lua, TabFrames); Watcher: it hears of a selected achievement (Slots.lua,
+-- achievement window outside the header row (Slots.lua, TabFrames); PointsClick: a click on the points does something of
+-- it (Slots.lua, PointsClicks); Watcher: it hears of a selected achievement (Slots.lua,
 -- SelectionWatchers)
 features.Known = {
     {Name = "RewardPreview", Switch = "rewardPreview.enabled", Frame = "KrowiAF_RewardPreview", Help = "rewards",
@@ -60,7 +61,7 @@ features.Known = {
         Binding = {Command = "KrowiAF_TOGGLE_EVENT_TIMELINE", Target = function() return addon.EventReminders.Timeline end}},
     -- docs/work/2026-12-05-data-manager: no switch (Krowi, 2026-11-13); it sets the header's points click once the
     -- achievement window loaded, and its help page has no Show me (the section is what it would show)
-    {Name = "DataManager", AfterAchievementUI = true},
+    {Name = "DataManager", PointsClick = true},
     -- docs/work/2026-12-12-obtainability-report: its entry opens the report window; a switch new in 108, with no old path
     {Name = "ObtainabilityReport", Switch = "obtainabilityReport.enabled", Help = "obtainability", MenuEntry = true,
         Opens = function() return addon.Gui.ObtainabilityReport end},
@@ -164,6 +165,7 @@ features.Scenarios = {
     {Check = "headerbutton", When = "HeaderButton", Recorded = {off = "no button", on = "button in place"}, Target = {off = "no button", on = "button in place"}},
     {Check = "movable", When = "Movable", Recorded = {off = "no window", on = "window"}, Target = {off = "no window", on = "window"}},
     -- what it makes on the window outside that row, and its ear for a selected achievement, only while started
+    {Check = "pointsclick", When = "PointsClick", Recorded = {off = "no click", on = "one click"}, Target = {off = "no click", on = "one click"}},
     {Check = "tabframe", When = "TabFrame", Recorded = {off = "none", on = "makes one"}, Target = {off = "none", on = "makes one"}},
     {Check = "watcher", When = "Watcher", Recorded = {off = "not told", on = "told"}, Target = {off = "not told", on = "told"}},
     -- its key binding: named whether on or off, since Bindings.xml lists it either way; a press runs it only while started
@@ -546,6 +548,10 @@ end
 
 function observe.movable(feature)
     return Owns(addon.Slots.MovableFrames.Entries, feature) and "window" or "no window"
+end
+
+function observe.pointsclick(feature)
+    return Owns(addon.Slots.PointsClicks.Entries, feature) and "one click" or "no click"
 end
 
 function observe.tabframe(feature)
