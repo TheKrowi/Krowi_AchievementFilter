@@ -2517,11 +2517,11 @@ suites.modern = function(c)
         local loads = both and {} or model.WithoutBlizzardsAchievementUI(env, root)
         local blizzardsTabs = { Guild = 2, Statistics = 3 }
         if both then -- going to one of Blizzard's tabs, which the model has no frames for
-            local toggle = env.KrowiAF_ToggleAchievementFrame
-            rawset(env, "KrowiAF_ToggleAchievementFrame", function(tabAddonName, name, ...)
-                if tabAddonName ~= "Blizzard_AchievementUI" then return toggle(tabAddonName, name, ...) end
+            local toggle = addon.Gui.ToggleAchievementFrame
+            function addon.Gui:ToggleAchievementFrame(tabAddonName, name, ...)
+                if tabAddonName ~= "Blizzard_AchievementUI" then return toggle(self, tabAddonName, name, ...) end
                 env.AchievementFrame.selectedTab = blizzardsTabs[name] or 1
-            end)
+            end
         end
         addon.Tests = { Suites = {}, Ready = {}, Async = {} }
         loadSelection(root, env, addon)
@@ -2564,6 +2564,30 @@ suites.modern = function(c)
             Guild = guild,
             Compare = compare,
             Menus = menus,
+            -- Blizzard's own functions as the addon replaces them, on a frame that only knows whether it is shown.
+            -- blizzards: Toggle, Select, Frame, and Original, the ids that reached Blizzard's own select
+            WithBlizzards = function(func)
+                local names = { "AchievementFrame", "AchievementFrame_SetTabs", "AchievementFrame_SelectAchievement", "AchievementFrame_ToggleAchievementFrame",
+                    "AchievementFrame_DisplayComparison", "AchievementFrameTab_OnClick", "AchievementFrameBaseTab_OnClick", "AchievementFrameComparison", "AchievementFrameCategory_StatusBarTooltip" }
+                local before = {}
+                for _, name in ipairs(names) do before[name] = rawget(env, name) end
+                local blizzards = { Original = {}, Frame = { shown = false } }
+                local frame = blizzards.Frame
+                function frame:IsShown() return self.shown end
+                function frame:Show() self.shown = true end
+                function frame:Hide() self.shown = false end
+                rawset(env, "AchievementFrame", frame)
+                rawset(env, "AchievementFrameComparison", { Hide = function() end })
+                rawset(env, "AchievementFrameBaseTab_OnClick", function(id) frame.selectedTab = id end)
+                rawset(env, "AchievementFrame_SelectAchievement", function(id) if frame.shown then table.insert(blizzards.Original, id) end end)
+                pcall(addon.OverwriteFunctions) -- the hooks after the functions it replaces need Blizzard's window
+                rawset(env, "AchievementFrame_SetTabs", function() end)
+                blizzards.Toggle, blizzards.Select = env.AchievementFrame_ToggleAchievementFrame, env.AchievementFrame_SelectAchievement
+                local ok, got = pcall(func, blizzards)
+                for _, name in ipairs(names) do rawset(env, name, before[name]) end
+                if not ok then error(got, 0) end
+                return got
+            end,
             -- without a name the one the modern window does not have
             OpenBlizzardsTab = function(name)
                 world.Selection.SetOpen(nil)
@@ -4743,7 +4767,7 @@ suites.isolation = function(c)
             achievement.selected = true
             select(achievement)
         end
-        env.KrowiAF_SelectAchievementWithCategory = function(achievement) -- selects it in the window, which tells the watchers
+        function addon.Windows.Today:SelectAchievementWithCategory(achievement) -- selects it in the window, which tells the watchers
             selected[#selected + 1] = achievement.Id
             Pick(achievement.Id)
         end
@@ -6140,7 +6164,7 @@ suites.loader = function(c)
             local cleared = "search kept"
             b.addon.Windows.Today:AddPart("SearchBox", { SetText = function(_, text) cleared = text == "" and "search cleared" or "search kept" end })
             local selected = "nothing"
-            rawset(env, "KrowiAF_SelectCategory", function(category) selected = category end)
+            function b.addon.Windows.Today:SelectCategory(category) selected = category end
             local button = { GetCategories = function() return { "first", "second" } end }
             button.Select = function() gui.SelectedTab = button end
             gui.Tabs = { Test = { Tab = button } }
@@ -6860,8 +6884,8 @@ local settingsScenarios = {
     -- Transmog Sets' switch (docs/work/2026-12-25-transmog-feature) and Pet Battle Links' (docs/work/2026-12-25-pet-battle-links),
     -- and the merged categories' header style and alignment (docs/work/2026-12-25-category-header-styles); on Retail the modern
     -- window's switch (docs/work/2026-12-28-modern-window)
-    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=15 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
-        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=15 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+    {Name = "defaults-unchanged", Recorded = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=16 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
+        Target = "values=181 map-entries=220 object-fields=11 differ=9 (EventReminders.WidgetEvents.4729, EventReminders.WidgetEvents.4992, EventReminders.WidgetEvents.5157) missing=0 retired=2 new=16 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
         RecordedClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same",
         TargetClassic = "values=181 map-entries=69 object-fields=11 differ=3 (MicroButtonTab, Tabs.Blizzard_AchievementUI.Achievements.Order, Tabs.Krowi_AchievementFilter.Achievements.Order) missing=0 retired=2 new=14 (calendar.enabled, categories.mergedHeaderAlignment, categories.mergedHeaderStyle) filters=same search=same"},
     -- every option that stores a value, set to another value through its own set, reads that value back through its
@@ -6873,7 +6897,7 @@ local settingsScenarios = {
     -- one for Pet Battle Links' (docs/work/2026-12-25-pet-battle-links), two for the merged categories' headers
     -- (docs/work/2026-12-25-category-header-styles), one more on Retail for the modern window's switch
     -- (docs/work/2026-12-28-modern-window)
-    {Name = "rows-round-trip", Recorded = "options=360 back=360 differ=0", Target = "options=360 back=360 differ=0",
+    {Name = "rows-round-trip", Recorded = "options=361 back=361 differ=0", Target = "options=361 back=361 differ=0",
         RecordedClassic = "options=261 back=261 differ=0", TargetClassic = "options=261 back=261 differ=0"},
     -- Migration 1 (Settings/Migrations.lua and Check.lua, run alone on plain tables; requirements 11-15). Clearing is on
     -- in these scenarios unless one says otherwise; the build itself keeps it off until plan step 11.

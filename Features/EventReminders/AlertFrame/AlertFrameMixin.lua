@@ -25,14 +25,12 @@ function addon.EventReminders.ShowCategory(category, name)
         return
     end
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-    end
-
-    local shown = KrowiAF_SelectCategory(category)
+    local window = addon.Windows.For(category)
+    window:Prepare()
+    local shown = window:SelectCategory(category)
     if shown.NumOfAch == 0 then
-        KrowiAF_AchievementsFrame.Text:Show()
-        KrowiAF_AchievementsFrame.Text:SetText(addon.L["Category shown temporarily"]:K_ReplaceVars(name or ""))
+        window.AchievementsFrame.Text:Show()
+        window.AchievementsFrame.Text:SetText(addon.L["Category shown temporarily"]:K_ReplaceVars(name or ""))
     end
 end
 

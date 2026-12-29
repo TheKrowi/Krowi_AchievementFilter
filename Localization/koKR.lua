@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Classic Window"] = "기존 창"
+L["Icon Ctrl Left click Classic"] = "기존 창을 열거나 닫습니다."
+L["Opened Achievement Window Desc"] = "단축키, 미니맵 아이콘, 메뉴 버튼을 사용하거나 게임의 다른 곳에서 업적을 클릭할 때 어떤 창을 열지 설정합니다. 다른 창은 각 창에 있는 버튼으로 열 수 있습니다."
 L["Icon Ctrl Left click"] = "새로운 창을 열거나 닫습니다."
 L["Modern Window"] = "새로운 창"
 L["Switch To Achievement Window Desc"] = "여기에서 선택한 분류와 업적으로 업적 창을 엽니다."

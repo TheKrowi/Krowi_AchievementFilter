@@ -3,7 +3,7 @@ local section = {}
 tinsert(addon.Gui.RightClickMenu.AchievementMenu:GetLastSection().Sections, section)
 
 function section:CheckAdd(_, caller)
-    local tab = addon.Windows.Of(caller).Tab -- what the player looks at
+    local tab = addon.Windows.For(nil, caller).Tab -- what the player looks at
     local selectedCategory = tab and tab.SelectedCategory
     return selectedCategory and (selectedCategory.IsCurrentZone or selectedCategory.IsSelectedZone)
 end

@@ -177,7 +177,7 @@ function KrowiAF_AchievementButtonLightMixin:OnClick(button, _, ignoreModifiers)
 	if achievementButton.ProcessModifiers(self, ignoreModifiers) then
 		return
 	end
-	addon.Windows.Of(self):SelectAchievementFromId(self.Achievement.Id)
+	addon.Windows.For(nil, self):SelectAchievementFromId(self.Achievement.Id)
 end
 
 KrowiAF_AchievementButtonMixin = {}

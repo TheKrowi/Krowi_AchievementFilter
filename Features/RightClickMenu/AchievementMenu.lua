@@ -4,6 +4,7 @@ addon.Gui.RightClickMenu.AchievementMenu = {
 }
 local achievementMenu = addon.Gui.RightClickMenu.AchievementMenu
 local menuBuilder
+local openedFrom -- the frame the menu being built opens from: its lines go to that one's window
 
 -- From the feature's Start (RightClickMenu.lua): loading the file makes nothing
 function achievementMenu.Create()
@@ -18,11 +19,12 @@ function achievementMenu:AddGoToAchievementLine(menu, id, nameSuffix)
 		name = name .. " (" .. addon.L["Missing"] .. ")"
 		isEnabled = false
 	end
+	local caller = openedFrom
 	menuBuilder:CreateButtonAndAdd(
 		menu,
 		name .. nameSuffix,
 		function()
-			KrowiAF_SelectAchievementFromID(id)
+			addon.Windows.For(nil, caller):SelectAchievementFromId(id)
 			menuBuilder:Close()
 		end,
 		isEnabled
@@ -30,11 +32,12 @@ function achievementMenu:AddGoToAchievementLine(menu, id, nameSuffix)
 end
 
 function achievementMenu:AddGoToAchievementWithCategoryLine(menu, achievement, category)
+	local caller = openedFrom
 	menuBuilder:CreateButtonAndAdd(
 		menu,
 		category:GetPath(),
 		function()
-			KrowiAF_SelectAchievementWithCategory(achievement, category)
+			addon.Windows.For(category, caller):SelectAchievementWithCategory(achievement, category)
 			menuBuilder:Close()
 		end
 	)
@@ -42,6 +45,7 @@ end
 
 -- Builds the menu into menuObj without showing it, so the menu suite (Tests/Menu.lua) can build one into a root of its own
 function achievementMenu:CreateMenu(menuObj, achievement, caller)
+	openedFrom = caller
 	local _, name = addon.GetAchievementInfo(achievement.Id)
 	menuBuilder:CreateTitle(menuObj, name)
 

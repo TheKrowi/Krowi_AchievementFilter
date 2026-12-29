@@ -24,7 +24,7 @@ For [brief.md](brief.md). Made on 2026-12-29 from the lists in the code, not fro
 | `window.movable` | works | |
 | `window.achievementFrameHeightOffset`, `achievementsFrameWidthOffset`, `categoriesFrameWidthOffset` | own fixed size (choice D) | 6 |
 | `window.rememberPosition.achievementWindow` | always remembered | no |
-| `window.microButtonTab`, `resetViewOnOpen`, `toggleWindow` | not asked | 3 |
+| `window.microButtonTab`, `resetViewOnOpen`, `toggleWindow` | works, with step 3 | 3 |
 | `window.tabPriority.*` | works, in the shared selection | |
 | `window.pointsFormat`, `tooltips.points.*` | no points in the header | 4 |
 | every other `tooltips.*` | works, the same tooltip | |

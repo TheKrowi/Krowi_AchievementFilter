@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Classic Window"] = true
+L["Icon Ctrl Left click Classic"] = "to open or close the classic window."
+L["Opened Achievement Window Desc"] = "Sets which window opens when you use a key binding, the minimap icon or the micro button, or click an achievement elsewhere in the game. The other one stays available from the button in each window."
 L["Icon Ctrl Left click"] = "to open or close the modern window."
 L["Modern Window"] = true
 L["Switch To Achievement Window Desc"] = "Opens the achievement window on the category and achievement selected here."

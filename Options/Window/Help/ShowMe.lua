@@ -7,7 +7,7 @@ local help = window.Help
 -- points the key bindings, the minimap icon and the menus already use; none calls ShowUIPanel or draws on GameTooltip.
 -- The window's pane checks CanShowMe (the data loaded, out of combat), hides the window, then calls ShowMe, and shows
 -- the window again when ShowMe returns false: the scene had nothing to open. The scenes are shared with /kaftest pictures through
--- HelpScenes: a scene takes an optional ready(scene) callback that gets the frames it opened once they are drawn.
+-- HelpScenes, and always show today's window: a scene takes an optional ready(scene) callback that gets the frames it opened once they are drawn.
 
 local L = addon.L
 window.HelpScenes = {}
@@ -40,7 +40,7 @@ end
 local function OpenTab(preferred)
     local tab = ShownTab(preferred)
     if tab then
-        KrowiAF_ToggleAchievementFrame(addonName, tab, nil, true)
+        addon.Gui:ToggleAchievementFrame(addonName, tab, nil, true)
     end
     return tab
 end
@@ -70,7 +70,7 @@ end
 
 -- One the window shows as itself: with Collapse Chain on it selects a chain's next step instead when that one is
 -- completed (Filters.lua GetHighestAchievementWhenCollapseSeries), and only one with a category can be selected at all
--- (KrowiAF_SelectAchievement errors without one)
+-- (the window's SelectAchievement does nothing without one)
 local function Selectable(achievement)
     return achievement.Category and not select(2, addon.GetNextAchievement(achievement))
 end
@@ -134,7 +134,7 @@ local function ShowAchievement(achievement, func)
         return false
     end
     LoadAchievementUI()
-    KrowiAF_SelectAchievement(achievement)
+    addon.Windows.Today:SelectAchievement(achievement)
     WhenRowShown(func)
 end
 
@@ -173,7 +173,7 @@ end
 
 function scenes.window(ready)
     local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
-    KrowiAF_ToggleAchievementFrame(tab.AddonName, tab.Name, nil, true)
+    addon.Gui:ToggleAchievementFrame(tab.AddonName, tab.Name, nil, true)
     Ready(ready, {Tab = tab.Name})
 end
 
@@ -185,7 +185,7 @@ function scenes.categories(ready, name)
     if not category then
         return false
     end
-    KrowiAF_SelectCategory(category)
+    addon.Windows.Today:SelectCategory(category)
     Ready(ready, {Tab = tab, Category = category})
 end
 
@@ -195,7 +195,7 @@ function scenes.summary(ready)
     if not category then
         return false
     end
-    KrowiAF_SelectCategory(category)
+    addon.Windows.Today:SelectCategory(category)
     Ready(ready, {Tab = tab, Category = category})
 end
 

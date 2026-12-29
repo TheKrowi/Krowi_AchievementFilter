@@ -166,7 +166,8 @@ end
 
 -- The minimap icon's modifier clicks (Icon.lua, which the addon compartment's button shares; docs/work/2026-12-05-event-
 -- timeline), each entry by Order: {Modifier, Label, Run}. A left click with Modifier held ("Shift", "Ctrl" or "Alt") runs
--- Run instead of opening the achievement window, and the icon's tooltip names it: the modifier, the click, then Label.
+-- Run instead of opening the achievement window, and the icon's tooltip names it: the modifier, the click, then Label, or
+-- what GetLabel() returns for a text that changes.
 slots.IconClicks = {Entries = {}}
 
 function slots.IconClicks.Add(entry)
@@ -227,6 +228,26 @@ end
 function slots.SelectionWatchers.Selected(tab)
     for _, entry in ipairs(slots.SelectionWatchers.Entries) do
         ProtectedCall(entry.OnSelected, tab)
+    end
+end
+
+-- An achievement window a feature has beside today's (Gui/Windows.lua, For; docs/work/2026-12-29-modern-window-for-players),
+-- each by Order. IsChosen() says whether what opens the achievement window means this one: the first that says so. Then
+--   GetWindow()                             its table of Gui/Windows.lua, made when it is not yet
+--   HasTab(addonName, tabName)              whether it can show that tab; without names, where it was last
+--   Toggle(tabName, resetView, forceOpen)   as gui:ToggleAchievementFrame does for today's; tabName nil: where it was last
+slots.AchievementWindows = {Entries = {}}
+
+function slots.AchievementWindows.Add(entry)
+    return Add(slots.AchievementWindows.Entries, entry)
+end
+
+-- Nil while it is today's
+function slots.AchievementWindows.FindChosen()
+    for _, entry in ipairs(slots.AchievementWindows.Entries) do
+        if ProtectedCall(entry.IsChosen) then
+            return entry
+        end
     end
 end
 
