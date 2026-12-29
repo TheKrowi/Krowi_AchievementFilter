@@ -106,6 +106,15 @@ function windowMethods:IsAlwaysVisible(category)
     return category.AlwaysVisible or self.ShownPath ~= nil and self.ShownPath[category]
 end
 
+-- What it needs before anything is read for it; nothing for most
+function windowMethods:Prepare()
+end
+
+-- Whether it can show the category; today's shows every one
+function windowMethods:Lists(_)
+    return true
+end
+
 function windowMethods:AddPart(name, frame)
     self[name] = frame
     frame.Window = self
@@ -176,7 +185,7 @@ function windowMethods:SelectAchievement(achievement)
 
     if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
         for _, moreCategory in next, achievement.MoreCategories do
-            if moreCategory:IsOnTab() and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
+            if moreCategory:IsOnTab() and self:Lists(moreCategory) and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
                 category = moreCategory
             end
         end
@@ -195,12 +204,9 @@ function windowMethods:SelectAchievement(achievement)
     self:SelectAchievementWithCategory(achievement, category)
 end
 
--- Also before the achievement window was opened once: loading Blizzard's part of it sets the faction filters read below
+-- Also before the window was opened once: making it sets the faction filters read below
 function windowMethods:SelectAchievementFromId(id)
-    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-    end
-
+    self:Prepare()
     self:SelectAchievement(addon.Data.Achievements[id])
 end
 
@@ -210,16 +216,47 @@ function windows.New(showSubFrames, goToTab)
     return setmetatable({Tabs = {}, ShowSubFrames = showSubFrames, GoToTab = goToTab}, windowMethods)
 end
 
--- The window in Blizzard's achievement frame: the one the public functions mean. Its open tab and addon.Gui.SelectedTab,
+-- The window in Blizzard's achievement frame. Its open tab and addon.Gui.SelectedTab,
 -- the button of that tab, are set together by the tab buttons' factory only
 windows.Today = windows.New(function()
     addon.Gui.SelectedTab:ShowSubFrames()
 end, function(_, tabName)
-    KrowiAF_ToggleAchievementFrame(addonName, tabName, nil, true)
+    addon.Gui:ToggleAchievementFrame(addonName, tabName, nil, true)
 end)
+
+function windows.Today:Prepare()
+    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
+        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
+    end
+end
 
 -- The window a frame or a row belongs to. One that belongs to none, such as a row of the calendar's list or of a popped
 -- out achievement, asks today's
 function windows.Of(frame)
     return frame and frame.Window or windows.Today
+end
+
+-- The window of the frame, or of what it stands on
+local function FindWindow(frame)
+    while frame do
+        local window = frame.Window
+        if type(window) == "table" and getmetatable(window) == windowMethods then
+            return window
+        end
+        frame = frame.GetParent and frame:GetParent()
+    end
+end
+
+-- The window to show something in: a click inside a window stays in it, everything else goes to the one the player chose
+-- (Slots.lua, AchievementWindows). Today's for a category the other can't show. Both are optional
+function windows.For(category, frame)
+    local window = FindWindow(frame)
+    if not window then
+        local chosen = addon.Slots.AchievementWindows.FindChosen()
+        window = chosen and chosen.GetWindow() or windows.Today
+    end
+    if category and not window:Lists(category) then
+        return windows.Today
+    end
+    return window
 end

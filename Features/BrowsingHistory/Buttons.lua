@@ -25,7 +25,7 @@ function KrowiAF_AchievementFrameBrowsingHistoryPrevNextAchievementButtonMixin:C
     end
     local category = addon.Data.Categories[record.CategoryId]
     local achievement = addon.Data.Achievements[record.AchievementId]
-    KrowiAF_SelectAchievementWithCategory(achievement, category)
+    addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
 
     if Krowi_Tooltip:GetOwner() == self then
         self:OnEnter()

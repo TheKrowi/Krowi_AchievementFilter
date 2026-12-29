@@ -130,6 +130,12 @@ function modernWindow.GetOpenTabName()
     return gameTab and gameTab.Name or window and window.Tab and window.Tab.Name
 end
 
+-- Also for who only needs to know what it has open: made, but not shown
+function modernWindow.GetWindow()
+    frame = frame or Make()
+    return modernWindow.Window
+end
+
 -- tabName: nil for the tab it last had, or the first one with a button; one that is named ends a search. Only the tab it
 -- opens on is counted and drawn
 function modernWindow.Open(tabName)
@@ -156,9 +162,13 @@ function modernWindow.Open(tabName)
     frame:Raise()
 end
 
+function modernWindow.Close()
+    frame:Hide()
+end
+
 function modernWindow.Toggle()
     if modernWindow.IsShown() then
-        frame:Hide()
+        modernWindow.Close()
     else
         modernWindow.Open()
     end

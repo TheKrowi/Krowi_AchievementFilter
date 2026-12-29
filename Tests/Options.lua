@@ -477,8 +477,8 @@ options.Scenarios = {
         -- docs/work/2026-12-25-browsing-history-feature). The merged categories' header style and its alignment (414 / 49268640
         -- and 316 / 6991dba8 before; docs/work/2026-12-25-category-header-styles). The modern window's switch among the debug
         -- options, on Retail alone (416 / 6e2acb54 before; docs/work/2026-12-28-modern-window)
-        Recorded = "options=417 hash=462d4639",
-        Target = "options=417 hash=462d4639",
+        Recorded = "options=418 hash=dc6493a7",
+        Target = "options=418 hash=dc6493a7",
         RecordedClassic = "options=318 hash=53e094fc",
         TargetClassic = "options=318 hash=53e094fc"},
     {Name = "defaults-restore-acedb",

@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Classic Window"] = "经典窗口"
+L["Icon Ctrl Left click Classic"] = "打开或关闭经典窗口"
+L["Opened Achievement Window Desc"] = "设置使用快捷键、小地图图标或微型菜单按钮，或在游戏其他位置点击成就时打开哪个窗口。另一个窗口仍可通过每个窗口中的按钮打开。"
 L["Icon Ctrl Left click"] = "打开或关闭新版窗口"
 L["Modern Window"] = "新版窗口"
 L["Switch To Achievement Window Desc"] = "打开成就窗口，并显示此处选择的类别和成就。"

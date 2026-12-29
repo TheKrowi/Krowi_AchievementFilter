@@ -17,6 +17,16 @@ local function GetFirstCategory(_, categories)
     end
 end
 
+-- Not a Summary, nor anything below one
+function modernWindow.Lists(_, category)
+    for _, pathCategory in ipairs(category:GetTree()) do
+        if pathCategory.IsSummary then
+            return false
+        end
+    end
+    return true
+end
+
 -- The shared code asks for a tab with its window first
 local function GoToTab(_, tabName)
     modernWindow.Open(tabName)
@@ -39,6 +49,7 @@ function modernWindow.NewWindow()
     local window = addon.Windows.New(ShowSubFrames, GoToTab)
     window.HidesSummary = true
     window.GetFirstCategory = GetFirstCategory
+    window.Lists = modernWindow.Lists
     addon.Filters:ResetForWindow()
     modernWindow.Window = window
     return window

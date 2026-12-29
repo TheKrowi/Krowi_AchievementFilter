@@ -16,5 +16,6 @@
     <Script file="Compare.lua" />
     <Script file="PlayerMenu.lua" />
     <Script file="Frame.lua" />
+    <Script file="Choice.lua" />
     <Script file="Options.lua" />
 </Ui>

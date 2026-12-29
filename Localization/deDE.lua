@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Classic Window"] = "Klassisches Fenster"
+L["Icon Ctrl Left click Classic"] = "um das klassische Fenster zu öffnen oder zu schließen."
+L["Opened Achievement Window Desc"] = "Legt fest, welches Fenster sich öffnet, wenn du eine Tastenbelegung, das Minikartensymbol oder die Mikromenü-Schaltfläche benutzt oder anderswo im Spiel auf einen Erfolg klickst. Das andere bleibt über die Schaltfläche in jedem Fenster erreichbar."
 L["Icon Ctrl Left click"] = "um das moderne Fenster zu öffnen oder zu schließen."
 L["Modern Window"] = "Modernes Fenster"
 L["Switch To Achievement Window Desc"] = "Öffnet das Erfolgsfenster mit der hier ausgewählten Kategorie und dem hier ausgewählten Erfolg."

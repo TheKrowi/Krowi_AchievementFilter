@@ -1,31 +1,34 @@
 local _, addon = ...
 KrowiAF = {}
 
--- The functions that show something mean today's window, also when another one is open (Gui/Windows.lua)
+-- The functions that show something do so in the window the player chose (Gui/Windows.lua, For)
 function KrowiAF_SelectAchievementWithCategory(achievement, category)
-	addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
+	addon.Windows.For(category):SelectAchievementWithCategory(achievement, category)
 end
 
 function KrowiAF_SelectAchievement(achievement)
-	addon.Windows.Today:SelectAchievement(achievement)
+	addon.Windows.For():SelectAchievement(achievement)
 end
 
 function KrowiAF_SelectAchievementFromID(id)
-	addon.Windows.Today:SelectAchievementFromId(id)
+	addon.Windows.For():SelectAchievementFromId(id)
 end
 
 function KrowiAF_SelectCategory(category)
-	return addon.Windows.Today:SelectCategory(category)
+	return addon.Windows.For(category):SelectCategory(category)
 end
 
 function KrowiAF_ToggleAchievementFrame(_addonName, tabName, resetView, forceOpen)
+    local chosen = addon.Slots.AchievementWindows.FindChosen()
+    if chosen and chosen.HasTab(_addonName, tabName) then
+        chosen.Toggle(tabName, resetView, forceOpen)
+        return
+    end
     addon.Gui:ToggleAchievementFrame(_addonName, tabName, resetView, forceOpen)
 end
 
 function KrowiAF_OpenCurrentZone(collapsed)
-    if not C_AddOns.IsAddOnLoaded("Blizzard_AchievementUI") then
-        C_AddOns.LoadAddOn("Blizzard_AchievementUI")
-    end
+    addon.Windows.For():Prepare()
 
     if not addon.LoadState.AreSpecialCategoriesLoaded() then -- the login load's first seconds (docs/work/2026-12-06-early-categories)
         addon.LoadState.StillLoading(addon.L["Still loading try again"])

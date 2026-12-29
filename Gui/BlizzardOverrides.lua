@@ -29,8 +29,27 @@ function blizzardCategoryTooltip.Show(button) -- the button's showTooltipFunc; B
     end
 end
 
+-- Blizzard's ways to open its window while the player has another one chosen (Slots.lua, AchievementWindows). Blizzard often
+-- toggles the window and selects an achievement in it right after, so the toggle waits for the next frame, and a selection
+-- before that takes its place
+local waiting -- the toggle asked for in this frame
+
+local function RunWaiting()
+    local toggle = waiting
+    waiting = nil
+    if toggle then
+        -- to the tab that was asked for whatever the player's settings, as Blizzard's own
+        toggle.Chosen.Toggle(toggle.TabName, nil, toggle.TabName ~= nil and not toggle.Chosen.IsOpen(toggle.TabName))
+    end
+end
+
+local function ToggleChosen(chosen, tabName)
+    waiting = {Chosen = chosen, TabName = tabName}
+    C_Timer.After(0, RunWaiting)
+end
+
 function addon.OverwriteFunctions()
-    AchievementFrame_ToggleAchievementFrame = function(toggleStatFrame, toggleGuildView)
+    local function ToggleTodays(toggleStatFrame, toggleGuildView)
         AchievementFrameComparison:Hide()
         AchievementFrameTab_OnClick = AchievementFrameBaseTab_OnClick
 
@@ -55,6 +74,33 @@ function addon.OverwriteFunctions()
             AchievementFrame_SetTabs()
             AchievementFrameTab_OnClick(addon.Util.IsWrathClassic and 2 or 3)
         end
+    end
+
+    AchievementFrame_ToggleAchievementFrame = function(toggleStatFrame, toggleGuildView)
+        local chosen = addon.Slots.AchievementWindows.FindChosen()
+        local tabName = toggleStatFrame and "Statistics" or toggleGuildView and "Guild" or nil
+        if chosen and chosen.HasTab(tabName and "Blizzard_AchievementUI", tabName) then
+            ToggleChosen(chosen, tabName)
+            return
+        end
+        ToggleTodays(toggleStatFrame, toggleGuildView)
+    end
+
+    -- The pet journal's button toggles the window and then goes to a category of Blizzard's own, which only today's window
+    -- shows. Blizzard's code selected it in the hidden window by now; the tab it is on has to be opened with it
+    if addon.Util.IsModern then
+        hooksecurefunc("AchievementFrame_UpdateAndSelectCategory", function(category)
+            if not waiting then
+                return
+            end
+            waiting = nil
+            if AchievementFrame:IsShown() then
+                AchievementFrameTab_OnClick(1)
+            else
+                ToggleTodays()
+            end
+            AchievementFrame_UpdateAndSelectCategory(category) -- returns at once while it is still selected
+        end)
     end
 
     AchievementFrame_DisplayComparison = function(unit)
@@ -88,10 +134,24 @@ function addon.OverwriteFunctions()
 
     local origAchievementFrame_SelectAchievement = AchievementFrame_SelectAchievement
     AchievementFrame_SelectAchievement = function(id)
+        waiting = nil
+        local chosen = addon.Slots.AchievementWindows.FindChosen()
         local category = addon.Data.Achievements[id] and addon.Data.Achievements[id].Category
         if category and (category:IsOnTab() or not addon.LoadState.AreSpecialCategoriesLoaded()) then
-            KrowiAF_SelectAchievementFromID(id)
+            -- One of Blizzard's tabs is open: a click there stays in this window
+            if chosen and AchievementFrame:IsShown() and not addon.Windows.Today.Tab then
+                addon.Windows.Today:SelectAchievementFromId(id)
+            else
+                KrowiAF_SelectAchievementFromID(id)
+            end
             return
+        end
+        if chosen and not AchievementFrame:IsShown() then
+            if not category and not addon.LoadState.AreSpecialCategoriesLoaded() then -- it may be one the addon knows
+                addon.LoadState.StillLoading(addon.L["Still loading try again"])
+                return
+            end
+            ToggleTodays(false, C_AchievementInfo.IsGuildAchievement(id)) -- Blizzard's own selects only in a window that is open
         end
         origAchievementFrame_SelectAchievement(id)
     end

@@ -6,6 +6,9 @@ KrowiAF.PluginsApi:LoadPluginLocalization(L)
 -- [[ Everything after this line is automatically generated from CurseForge and is not meant for manual edit - SOURCETOKEN - AUTOGENTOKEN ]] --
 
 -- [[ Exported at 2026-12-04 14-32-57 ]] --
+L["Classic Window"] = "Janela clássica"
+L["Icon Ctrl Left click Classic"] = "para abrir ou fechar a janela clássica."
+L["Opened Achievement Window Desc"] = "Define qual janela se abre quando você usa um atalho, o ícone do minimapa ou o botão do micromenu, ou clica em uma conquista em outro lugar do jogo. A outra continua disponível pelo botão em cada janela."
 L["Icon Ctrl Left click"] = "para abrir ou fechar a janela moderna."
 L["Modern Window"] = "Janela moderna"
 L["Switch To Achievement Window Desc"] = "Abre a janela de conquistas na categoria e na conquista selecionadas aqui."
