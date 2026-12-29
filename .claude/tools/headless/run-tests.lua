@@ -2533,6 +2533,7 @@ suites.modern = function(c)
             Today = today,
             World = world,
             Fire = frames.Fire,
+            GetFocused = function() return model.Focused end, -- the achievement the game was told is open
             GetHeaderButton = function() -- today's row of header buttons is not modelled
                 return addon.ModernWindow.HeaderButton or addon.ModernWindow.LoadHeaderButton(frames.UIParent)
             end,
