@@ -1,4 +1,5 @@
 local _, addon = ...
+local summaryContents = addon.Gui.SummaryContents
 
 KrowiAF_SummaryFrameMixin = {ChangeKinds = {"Earned", "Filters", "Lists", "Loaded", "Looks", "Summary"}} -- Data/Changes.lua
 
@@ -244,31 +245,11 @@ local function ResetStatusBars(self)
 	end
 end
 
--- The first category after the given place that gets a bar, and its place
-local function GetNextCategory(categories, categoryIndex)
-    local category
-    repeat
-        categoryIndex = categoryIndex + 1
-        category = categories[categoryIndex]
-        if category and category.NumOfAch then -- one the category list never showed stays out
-            addon.Counts.Refresh(category)
-        end
-    until not category or (category and not category.IsSummary and not category.HasFlexibleData and category.NumOfAch and category.NumOfAch > 0)
-    return category, categoryIndex
-end
-
-local function AddStatusBar(self, index, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
+local function AddStatusBar(self, index, category)
     local statusBar = self:GetAndAlignStatusBar(index)
     statusBar.TextLeft:SetText(category.Name)
     statusBar.Button.Category = category
-    if category.NumOfAch == nil or category.NumOfCompAch == nil or category.NumOfNotObtAch == nil or category.NumOfFutureAch == nil then
-        category:GetAchievementNumbers()
-    end
     local numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch = category.NumOfAch, category.NumOfCompAch, category.NumOfFutureAch, category.NumOfNotObtAch
-    totalNumOfAch = totalNumOfAch + numOfAch
-    totalNumOfCompAch = totalNumOfCompAch + numOfCompAch
-    totalNumOfFutureAch = totalNumOfFutureAch + numOfFutureAch
-    totalNumOfNotObtAch = totalNumOfNotObtAch + numOfNotObtAch
     local text, futurePart, notObtPart = addon.Gui.GetProgressBarParts(numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
     statusBar.TextRight:SetText(text)
     SetTooltipData(statusBar.Button, category.Name, numOfAch, numOfCompAch, numOfFutureAch, numOfNotObtAch)
@@ -277,7 +258,7 @@ local function AddStatusBar(self, index, category, totalNumOfAch, totalNumOfComp
     statusBar.TextLeft:SetWidth(statusBar.BorderMiddleMiddle:GetWidth() - statusBar.TextRight:GetWidth() - 10)
     statusBar:UpdateTextures()
     statusBar:Show()
-    return statusBar, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch
+    return statusBar
 end
 
 local function UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
@@ -305,42 +286,24 @@ local function UpdateCategories(self)
         return
     end
 
-    local categories = tab:GetCategories()
+    local categories, total = summaryContents.GetBars(tab)
     if not categories then
         return
     end
 
     ResetStatusBars(self)
-    local numStatusBars, categoryIndex, category = 0, 0, nil
     local lastShown = self.TotalStatusBar
-    local totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = 0, 0, 0, 0
-    repeat
-        category, categoryIndex = GetNextCategory(categories, categoryIndex)
-        if category then
-            numStatusBars = numStatusBars + 1
-            lastShown, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch = AddStatusBar(self, numStatusBars, category, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
-        end
-	until not category
-    UpdateTotalStatusBar(self, totalNumOfAch, totalNumOfCompAch, totalNumOfFutureAch, totalNumOfNotObtAch)
+    for index, category in ipairs(categories) do
+        lastShown = AddStatusBar(self, index, category)
+    end
+    UpdateTotalStatusBar(self, total.NumOfAch, total.NumOfCompAch, total.NumOfFutureAch, total.NumOfNotObtAch)
     AlignCategoriesHeader(self, lastShown)
     self.LastShown = lastShown
 end
 
-local buildAtLeastOnce
-local function BuildLastCompleted(isEarned)
-    local numLastCompleted = addon.Settings.Get("summary.numAchievements") or 25
-    local lastCompleted = addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player"))
-    if type(lastCompleted) == "table" and #lastCompleted == numLastCompleted and not isEarned and buildAtLeastOnce then
-        return -- Doesn't require an update
-    end
-    addon.SavedVariables.Achievements.RefreshLastCompleted(UnitGUID("player"))
-    buildAtLeastOnce = true
-end
-
 local function UpdateAchievements(self, isEarned)
-    BuildLastCompleted(isEarned)
     -- true: every row in view anew, also one that shows the same achievement as before with an old look or star
-    return self.AchievementsFrame:Update(addon.SavedVariables.Achievements.GetLastCompleted(UnitGUID("player")), true, addon.Settings.Get("summary.autoNumAchievements"))
+    return self.AchievementsFrame:Update(summaryContents.GetLatest(isEarned), true, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
 -- isEarned: an achievement was earned since, so the latest ones are read again
