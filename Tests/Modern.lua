@@ -297,6 +297,10 @@ modern.Scenarios = {
     {Name = "start-without-summary", Headless = true, Recorded = "the first category, its achievements", Target = "the first category, its achievements"},
     {Name = "start-data", Headless = true, Recorded = "why it is empty, page, page when the category is gone", Target = "why it is empty, page, page when the category is gone"},
     {Name = "start-earn", Headless = true, Recorded = "first of the latest, counted", Target = "first of the latest, counted"},
+    -- the other window read the latest before the earn, and this one is made after it
+    {Name = "start-earn-between", Both = true, Headless = true, Recorded = "the modern one has it, today's has it", Target = "the modern one has it, today's has it"},
+    -- one another character earned can be tracked with Earned By on Character
+    {Name = "start-tracking", Headless = true, Recorded = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed", Target = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed"},
     {Name = "start-nothing-earned", Headless = true, Recorded = "says so, bars", Target = "says so, bars"}
 }
 
@@ -5087,6 +5091,79 @@ steps["start-earn"] = function(env)
     local first, count = LatestIds(page.Latest)[1], page.Total.NumOfCompAch
     env.UndoEarn(achievement)
     return ("%s, %s"):format(first == achievement.Id and "first of the latest" or "not the first", count == before + 1 and "counted" or "not counted")
+end
+
+steps["start-earn-between"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    local page, summary = OpenStartPage()
+    env.OpenToday()
+    local today = addon.Windows.Today
+    today:SelectCategory(summary)
+    local function OpenToday() env.OpenToday() end
+    local function CloseToday() env.Today.Close() end
+    local function OpenModern() modernWindow.Open("Expansions") end
+    local function CloseModern() Frame():Hide() end
+    CloseToday()
+    CloseModern()
+    -- 3: as many as there are, so that the number is no reason to read them again
+    return WithSettings({["summary.numAchievements"] = 3}, function()
+        local got = {}
+        local function Try(openOther, closeOther, open, close, frame, shownList, name)
+            openOther() -- reads them
+            closeOther()
+            env.Earn(achievement)
+            addon.Changes.SetSeen(frame) -- as one made only now
+            open()
+            tinsert(got, name .. (LatestIds(shownList)[1] == achievement.Id and " has it" or " misses it"))
+            close()
+            env.UndoEarn(achievement)
+        end
+        Try(OpenToday, CloseToday, OpenModern, CloseModern, page, page.Latest, "the modern one")
+        Try(OpenModern, CloseModern, OpenToday, CloseToday, today.SummaryFrame, today.SummaryFrame.AchievementsFrame, "today's")
+        env.OpenToday()
+        return table.concat(got, ", ")
+    end)
+end
+
+steps["start-tracking"] = function(env)
+    local page = OpenStartPage()
+    local _, achievement = FirstLatest(page)
+    local slots = addon.Gui.TrackingSlots
+    local canTrack = slots.CanTrack
+    slots.CanTrack = function(id) return id == achievement.Id or canTrack(id) end
+    local got = {}
+    local ok, problem = pcall(function()
+        local function Says(isTracked)
+            local check = FirstLatest(page).Check
+            return check:IsShown() and check.Icon:IsDesaturated() == not isTracked
+        end
+        local function Track(isTracked)
+            slots[isTracked and "Track" or "Untrack"](achievement.Id)
+            env.World.RunTimers()
+        end
+        FirstLatest(page):UpdateTracked(true)
+        tinsert(got, Says(false) and "dimmed under the mouse" or "nothing under the mouse")
+        Track(true)
+        tinsert(got, Says(true) and "tracked" or "not tracked")
+        Track(false)
+        tinsert(got, not FirstLatest(page).Check:IsShown() and "no longer tracked" or "still tracked")
+        Frame():Hide()
+        local row = FirstLatest(page)
+        local update, count = row.UpdateTracked, 0
+        row.UpdateTracked = function(...) count = count + 1 update(...) end
+        Track(true)
+        local isDeaf = count == 0
+        row.UpdateTracked = update
+        modernWindow.Open()
+        tinsert(got, Says(true) and "tracked while closed" or "not after closing")
+        tinsert(got, isDeaf and "deaf when closed" or "heard when closed")
+        Track(false)
+    end)
+    slots.CanTrack = canTrack
+    if not ok then
+        error(problem, 0)
+    end
+    return table.concat(got, ", ")
 end
 
 steps["start-nothing-earned"] = function()

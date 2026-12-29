@@ -115,9 +115,8 @@ local function DrawBars(self)
     return titleHeight + (1 + ceil(#categories / columns)) * cellHeight
 end
 
-local function DrawLatest(self, isEarned, count)
+local function DrawLatest(self, ids, count)
     local provider = CreateDataProvider()
-    local ids = summaryContents.GetLatest(isEarned)
     for index = 1, min(#ids, count) do
         local achievement = addon.Data.Achievements[ids[index]]
         if achievement then -- the game has some the addon does not know
@@ -143,9 +142,9 @@ end
 
 -- After the category list, whose counts merge the small categories
 function page:OnChanged()
-    local isEarned = addon.Changes.HasMissed(self, "Earned")
-    local fitting = PlaceParts(self, #summaryContents.GetLatest(isEarned), DrawBars(self))
-    DrawLatest(self, false, addon.Settings.Get("summary.autoNumAchievements") and fitting or math.huge)
+    local barsHeight, ids = DrawBars(self), summaryContents.GetLatest()
+    local fitting = PlaceParts(self, #ids, barsHeight)
+    DrawLatest(self, ids, addon.Settings.Get("summary.autoNumAchievements") and fitting or math.huge)
     addon.Changes.SetSeen(self)
 end
 
@@ -168,6 +167,7 @@ function modernWindow.MakeStartPage(_, window)
     latest:SetPoint("TOPRIGHT", 0, -titleHeight)
     latest.IsStartPage = true
     modernWindow.AddScrollList(latest, modernWindow.CreateAchievementView(window, latest))
+    modernWindow.FollowTracking(latest)
     made.Latest = latest
     made.Text = latest:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     made.Text:SetPoint("CENTER")

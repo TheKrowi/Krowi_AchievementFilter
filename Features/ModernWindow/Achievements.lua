@@ -554,6 +554,39 @@ function list:ShowAchievement(achievement)
     end
 end
 
+-- The ticks of the rows follow what the game tracks while their list is shown
+local function OnTracking(self, event, ...)
+    local id = addon.Gui.AchievementButton.TrackingEventAchievementId(event, ...)
+    if not id then
+        return
+    end
+    self.ScrollBox:ForEachFrame(function(frame)
+        if frame.Achievement and frame.Achievement.Id == id then
+            frame:UpdateTracked()
+        end
+    end)
+end
+
+local function StartTracking(self)
+    self:RegisterEvent("CONTENT_TRACKING_UPDATE")
+    self.ScrollBox:ForEachFrame(function(frame) -- tracked or no longer while the window was closed
+        if frame.Achievement then
+            frame:UpdateTracked()
+        end
+    end)
+end
+
+local function StopTracking(self)
+    self:UnregisterEvent("CONTENT_TRACKING_UPDATE")
+end
+
+-- For a list of rows that hears nothing else (StartPage.lua)
+function modernWindow.FollowTracking(shownList)
+    shownList:SetScript("OnEvent", OnTracking)
+    shownList:SetScript("OnShow", StartTracking)
+    shownList:SetScript("OnHide", StopTracking)
+end
+
 local function OnEvent(self, event, ...)
     if event == "CRITERIA_UPDATE" then
         if not self.IsWaiting then
@@ -566,30 +599,17 @@ local function OnEvent(self, event, ...)
         C_Timer.After(0, self.OnCombat) -- the lockdown starts only after the event
         return
     end
-    local id = addon.Gui.AchievementButton.TrackingEventAchievementId(event, ...)
-    if not id then
-        return
-    end
-    self.ScrollBox:ForEachFrame(function(frame)
-        if frame.Achievement and frame.Achievement.Id == id then
-            frame:UpdateTracked()
-        end
-    end)
+    OnTracking(self, event, ...)
 end
 
 local function OnShow(self)
-    self:RegisterEvent("CONTENT_TRACKING_UPDATE")
-    self.ScrollBox:ForEachFrame(function(frame) -- tracked or no longer while the window was closed
-        if frame.Achievement then
-            frame:UpdateTracked()
-        end
-    end)
+    StartTracking(self)
     UpdateListening(self)
     FollowGame(self, true) -- what was done while it was closed
 end
 
 local function OnHide(self)
-    self:UnregisterEvent("CONTENT_TRACKING_UPDATE")
+    StopTracking(self)
     self:UnregisterEvent("CRITERIA_UPDATE")
     self:UnregisterEvent("PLAYER_REGEN_DISABLED")
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")

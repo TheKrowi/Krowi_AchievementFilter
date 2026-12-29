@@ -98,7 +98,7 @@ function KrowiAF_SummaryFrameMixin:OnLoad()
 end
 
 function KrowiAF_SummaryFrameMixin:OnChanged()
-    self:Update(addon.Changes.HasMissed(self, "Earned"))
+    self:Update()
 end
 
 function KrowiAF_SummaryFrameMixin:OnShow()
@@ -301,15 +301,14 @@ local function UpdateCategories(self)
     self.LastShown = lastShown
 end
 
-local function UpdateAchievements(self, isEarned)
+local function UpdateAchievements(self)
     -- true: every row in view anew, also one that shows the same achievement as before with an old look or star
-    return self.AchievementsFrame:Update(summaryContents.GetLatest(isEarned), true, addon.Settings.Get("summary.autoNumAchievements"))
+    return self.AchievementsFrame:Update(summaryContents.GetLatest(), true, addon.Settings.Get("summary.autoNumAchievements"))
 end
 
--- isEarned: an achievement was earned since, so the latest ones are read again
-function KrowiAF_SummaryFrameMixin:Update(isEarned)
+function KrowiAF_SummaryFrameMixin:Update()
     UpdateCategories(self)
-    local emptyAchievementsSpace = UpdateAchievements(self, isEarned)
+    local emptyAchievementsSpace = UpdateAchievements(self)
 
     if self.LastShown and addon.Settings.Get("summary.autoNumAchievements") then -- no bar before the categories are loaded
         AlignCategoriesHeader(self, self.LastShown, emptyAchievementsSpace)

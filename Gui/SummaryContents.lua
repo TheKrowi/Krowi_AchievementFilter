@@ -36,15 +36,21 @@ function summaryContents.GetBars(tab)
     return withBar, total
 end
 
-local isRead
--- The ids of the character's latest achievements, newest first. isEarned: one was earned since the caller asked last, so
--- they are read again
-function summaryContents.GetLatest(isEarned)
+-- No frame, never drawn: it only remembers which earn the latest achievements were read after, for every window
+local reader = {ChangeKinds = {"Earned"}, IsVisible = function() return false end}
+local isListening
+
+-- The ids of the character's latest achievements, newest first
+function summaryContents.GetLatest()
     local achievements, guid = addon.SavedVariables.Achievements, UnitGUID("player")
-    local latest = achievements.GetLastCompleted(guid)
-    if isEarned or not isRead or type(latest) ~= "table" or #latest ~= addon.Settings.Get("summary.numAchievements") then
+    local latest, isFirst = achievements.GetLastCompleted(guid), not isListening
+    if isFirst then -- Data/Changes.lua loads after this file
+        addon.Changes.Listen(reader)
+        isListening = true
+    end
+    if isFirst or addon.Changes.HasMissed(reader) or type(latest) ~= "table" or #latest ~= addon.Settings.Get("summary.numAchievements") then
         achievements.RefreshLastCompleted(guid)
-        isRead = true
+        addon.Changes.SetSeen(reader)
     end
     return achievements.GetLastCompleted(guid)
 end

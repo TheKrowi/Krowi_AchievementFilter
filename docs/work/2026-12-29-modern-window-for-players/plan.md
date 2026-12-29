@@ -56,6 +56,7 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 ## Follow-ups
 - In the game, step 5: every `start-*` scenario that runs there; the first opening of a session on the start page with Blizzard's part never loaded, and how long it takes; the page on the tab with the most bars, with the most latest achievements the setting allows; today's Summary on Retail and Mists, whose numbers moved to a file of their own.
 - Step 5 waits for look choice J as well as for its round in the game.
+- In the game, step 5, in a fight: the first opening of a session on the start page, which counts the tab and reads the latest achievements in one go. A "script ran too long" there is what docs/work/2026-10-25-toast-script-too-long was about.
 - In the game, step 4: `header-buttons`, `header-tabs`; the title bar's look with long points and a long name while comparing; the arrows and keys with both windows open, after a click on each (which one is in front is read from the frame levels, which the model does not know); the calendar's button before today's window was ever open, also in a fight; the search options menu; the same in today's window on Retail and Mists, whose history, calendar and points code moved.
 - Step 7: the skins dress today's arrows and buttons by name, so the modern window's own need theirs.
 - In the game, step 3: `opens-ways`, `opens-toggles`; by hand of the kit with Modern chosen: a toast, the tracker, `/achievements`, a guild achievement, the pet journal's button (then today's window again: is the addon's tab right?), the micro button (not left pressed), one of each in a fight. The micro button stays unlit while the modern window is open: Blizzard's code looks at its own frame.
@@ -97,4 +98,8 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 4, taint review: an error in the text of the points would have left the hook off | the text is read first | none |
 | Step 4, taint review: the calendar's click loads Blizzard's part | said so in the brief's *Decisions* | none: the calendar needs it |
 | Step 4, taint review: the title of the search options menu can print the game's "action failed" once in a fight | nothing: the same in today's window and in the right-click menu, which works | none: known |
+| Step 5, both reviews: the latest achievements could miss one earned between the two windows' first openings | `SummaryContents.lua` keeps itself after which earn it read them, `start-earn-between` | what a frame remembered for itself is no longer its own once another shares it: move the memory along with the list |
+| Step 5, both reviews: the tick on the start page did not follow the game's tracking | `modernWindow.FollowTracking`, `start-tracking` | a new list of the same rows needs what the first list hears for them |
+| Step 5, taint review: the latest achievements were read twice for one draw when there are fewer than the setting asks | read once (`StartPage.lua`) | none |
+| Step 5, taint review: nothing says whether the ids of the game's latest achievements can be secret | nothing: today's Summary reads them the same way | none: no case seen |
 | Step 3, taint review: a parent the game keeps secret would raise in `FindWindow` | nothing: only the addon's own frames are passed | none: no caller can |
