@@ -1,30 +1,33 @@
 local _, addon = ...
 local modernWindow = addon.ModernWindow
 
--- What the window has open (Gui/Windows.lua), and how the shared code reaches its two lists. It lists no Summary
--- and nothing below one.
+-- What the window has open (Gui/Windows.lua), and how the shared code reaches its two lists and its start page.
+
+-- What stands on the right on the addon's tabs: the start page for a Summary, else the achievements. The results of a search
+-- take that place whatever is open
+function modernWindow.ShowRightSide()
+    local window = modernWindow.Window
+    local category, isSearching = window.Tab.SelectedCategory, window.AchievementsFrame.Query ~= nil
+    local isOnStartPage = not isSearching and not modernWindow.GameTab and category ~= nil and category.IsSummary == true
+    window.AchievementsFrame:SetShown(isSearching or not modernWindow.GameTab and not isOnStartPage)
+    window.SummaryFrame:SetShown(isOnStartPage)
+end
+
+-- Neither on a tab of the game's
+function modernWindow.DrawRightSide()
+    local window = modernWindow.Window
+    if window.AchievementsFrame:IsShown() then
+        window.AchievementsFrame:OnOpen()
+    elseif window.SummaryFrame:IsShown() then
+        window.SummaryFrame:OnChanged()
+        window.AchievementsFrame.ShownCategory = nil -- so what it lists next starts at the top, as after any other category
+    end
+end
 
 -- What belongs to the selected category
-local function ShowSubFrames(window)
-    window.AchievementsFrame:Update()
-end
-
-local function GetFirstCategory(_, categories)
-    for _, category in ipairs(categories) do
-        if not category.IsSummary then
-            return category
-        end
-    end
-end
-
--- Not a Summary, nor anything below one
-function modernWindow.Lists(_, category)
-    for _, pathCategory in ipairs(category:GetTree()) do
-        if pathCategory.IsSummary then
-            return false
-        end
-    end
-    return true
+local function ShowSubFrames()
+    modernWindow.ShowRightSide()
+    modernWindow.DrawRightSide()
 end
 
 -- The shared code asks for a tab with its window first
@@ -47,9 +50,6 @@ end
 -- Made with the frame, so the tabs' filters are the character's before its first count
 function modernWindow.NewWindow()
     local window = addon.Windows.New(ShowSubFrames, GoToTab)
-    window.HidesSummary = true
-    window.GetFirstCategory = GetFirstCategory
-    window.Lists = modernWindow.Lists
     addon.Filters:ResetForWindow()
     modernWindow.Window = window
     return window

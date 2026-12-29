@@ -81,10 +81,11 @@ function row:SetCategory(category)
     self:SetTooltipData(category)
 
     local tab, children, isExpanded = self.Window.Tab, category.Children, nil
-    if category.ShowCollapseIcon and children and #children > 0 then
+    if (category.ShowCollapseIcon or category.IsSummary) and children and #children > 0 then
         isExpanded = tab:IsExpanded(category)
     end
-    modernWindow.DrawCategoryRow(self, category.Name, category.Level, category.NumOfCompAch .. "/" .. category.NumOfAch, isExpanded, category == tab.SelectedCategory)
+    local count = category.IsSummary and "" or category.NumOfCompAch .. "/" .. category.NumOfAch
+    modernWindow.DrawCategoryRow(self, category.Name, category.Level, count, isExpanded, category == tab.SelectedCategory)
 end
 
 -- [[ The list ]] --
@@ -95,9 +96,12 @@ function list:SelectCategory(category)
     KrowiAF_CategoriesFrameMixin.SelectCategory(self, category)
 end
 
--- Another category was selected: its achievements in the list beside it, none selected
-function list:ShowSubFrame()
-    self.Window.AchievementsFrame:ClearFullSelection()
+-- Another category was selected: its achievements in the list beside it, none selected. The start page lists no category's, so
+-- the tab keeps the one it has
+function list:ShowSubFrame(category)
+    if not category.IsSummary then
+        self.Window.AchievementsFrame:ClearFullSelection()
+    end
     self.Window:ShowSubFrames()
 end
 
@@ -117,6 +121,9 @@ function list:OnChanged()
     local isSameTab = window.Tab == self.ShownTab and not isNewData
     self.ShownTab = window.Tab
     self:Update(nil, isSameTab)
+    if not window.Tab.SelectedCategory then -- not loaded: the start page goes, and the list beside it says why it is empty
+        window:ShowSubFrames()
+    end
     if not isSameTab and window.Tab.SelectedCategory then
         self.ScrollBox:ScrollToElementData(window.Tab.SelectedCategory, ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
     end

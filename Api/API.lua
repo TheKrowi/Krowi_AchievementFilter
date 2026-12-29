@@ -3,7 +3,7 @@ KrowiAF = {}
 
 -- The functions that show something do so in the window the player chose (Gui/Windows.lua, For)
 function KrowiAF_SelectAchievementWithCategory(achievement, category)
-	addon.Windows.For(category):SelectAchievementWithCategory(achievement, category)
+	addon.Windows.For():SelectAchievementWithCategory(achievement, category)
 end
 
 function KrowiAF_SelectAchievement(achievement)
@@ -15,7 +15,7 @@ function KrowiAF_SelectAchievementFromID(id)
 end
 
 function KrowiAF_SelectCategory(category)
-	return addon.Windows.For(category):SelectCategory(category)
+	return addon.Windows.For():SelectCategory(category)
 end
 
 function KrowiAF_ToggleAchievementFrame(_addonName, tabName, resetView, forceOpen)

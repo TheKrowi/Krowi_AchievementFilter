@@ -55,6 +55,8 @@ Results:
 
 - 2026-12-29, step 7 outside the game: the modern window's suite 121 passed, 0 failed; every other suite and the whole-tree lint clean. Not yet run in the game.
 
+- 2026-12-29, steps 6 and 7 in the game, with the steps after them: [the round](../2026-12-29-modern-window-for-players/plan.md), *The round in the game*. What of the *Follow-ups* below was not tried stands there.
+
 ## Follow-ups
 - Step 7, in the game, before its merge: the entry on a friendly player, a party member and yourself; in combat, and then Blizzard's own entries of the same menu (target marker, focus, whisper, inspect), nothing blocked and no such line in the chat; whether it and Blizzard's own entry are greyed for the same players.
 - Step 6, in the game, before its merge, with another player as the target and other inspect addons off: `compare-game` (every date, statistic and the points against the game's own; a second question about the same player; how many statistics change between two answers, which is to explain the check sum that differed at each reading in step 0); the first comparison after a `/reload` in combat; whether the answer can come inside the question itself; the time against Blizzard's own list.

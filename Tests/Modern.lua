@@ -53,11 +53,11 @@ modern.Scenarios = {
     {Name = "tab-plugin", Headless = true, Recorded = "its button, its own categories", Target = "its button, its own categories"},
     {Name = "tabs-fit", GameOnly = true, Recorded = "fit, cut, fit again", Target = "fit, cut, fit again"},
     -- [[ The categories ]]
-    {Name = "category-first", Recorded = "the first one, no Summary", Target = "the first one, no Summary"},
-    {Name = "category-row", Recorded = "name and counts, highlighted, next not", Target = "name and counts, highlighted, next not"},
+    {Name = "category-first", Recorded = "the Summary, its page", Target = "the Summary, its page"},
+    {Name = "category-row", Recorded = "name and counts, highlighted, next not, Summary: its name, arrow", Target = "name and counts, highlighted, next not, Summary: its name, arrow"},
     -- a click folds one open and selects it, one below it is indented, and a second click folds it again
     {Name = "category-click", Recorded = "open and selected, indented, folded and selected", Target = "open and selected, indented, folded and selected"},
-    {Name = "category-tooltip", Recorded = "its name and counts", Target = "its name and counts"},
+    {Name = "category-tooltip", Recorded = "its name and counts, Summary: none", Target = "its name and counts, Summary: none"},
     -- a change redraws it where it was scrolled to
     {Name = "category-scroll-kept", Headless = true, Recorded = "at the same category", Target = "at the same category"},
     -- the selected one is no longer listed, here because the filters hide everything in it
@@ -66,7 +66,6 @@ modern.Scenarios = {
     {Name = "category-not-loaded", Headless = true, Recorded = "empty, then the first one", Target = "empty, then the first one"},
     {Name = "category-loaded-again", Headless = true, Recorded = "the first one, at the top", Target = "the first one, at the top"},
     -- on every tab, every category folded open in turn, with Merge Small Categories on and off: the list and the counts of today's window
-    -- without its Summaries
     {Name = "categories-same", Both = true, Headless = true, Recorded = "every list the same", Target = "every list the same"},
     {Name = "categories-apart", Both = true, Recorded = "neither moved the other", Target = "neither moved the other"},
     -- closed during the change, it shows it at its next opening
@@ -221,7 +220,7 @@ modern.Scenarios = {
     -- the copy is whole or not there; before the addon's own data is loaded it is as whole
     {Name = "compare-whole", Headless = true, Recorded = "nothing when stopped, whole before the load", Target = "nothing when stopped, whole before the load"},
     {Name = "compare-interface-hidden", Headless = true, Recorded = "still there", Target = "still there"},
-    {Name = "compare-statistics", Headless = true, Recorded = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end", Target = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end"},
+    {Name = "compare-statistics", Headless = true, Recorded = "none, 42, --, ?, own beside it, cut ones in the tooltip, money in gold, whole in the tooltip, whole after it, both in gold again, back at the end", Target = "none, 42, --, ?, own beside it, cut ones in the tooltip, money in gold, whole in the tooltip, whole after it, both in gold again, back at the end"},
     {Name = "compare-button", Headless = true, Recorded = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened", Target = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened"},
     {Name = "compare-ends", Headless = true, Recorded = "click, closing, answer after the end ignored, never cleared", Target = "click, closing, answer after the end ignored, never cleared"},
     {Name = "compare-late", Headless = true, Recorded = "waiting, No answer, 1 achievement points, an old wait changes nothing", Target = "waiting, No answer, 1 achievement points, an old wait changes nothing"},
@@ -241,9 +240,10 @@ modern.Scenarios = {
     -- one of the addon's other tabs, and back from it
     {Name = "switch-from-other-tab", Both = true, Recorded = "same tab and category", Target = "same tab and category"},
     {Name = "switch-to-other-tab", Both = true, Recorded = "same tab and category", Target = "same tab and category"},
-    -- today's window on a tab of Blizzard's, and on a Summary: the modern one where it last was
+    -- today's window on a tab of Blizzard's: the modern one where it last was
     {Name = "switch-from-blizzards-tab", Both = true, Headless = true, Recorded = "where it last was", Target = "where it last was"},
-    {Name = "switch-from-summary", Both = true, Recorded = "where it last was", Target = "where it last was"},
+    -- a Summary, whose tab still has an achievement of the category before it
+    {Name = "switch-from-summary", Both = true, Recorded = "the start page, back to the Summary", Target = "the start page, back to the Summary"},
     {Name = "switch-hidden-achievement", Both = true, Headless = true, Recorded = "shown in the modern one", Target = "shown in the modern one"},
     -- an earlier step of a series, where the filters collapse series but this category lists them all
     {Name = "switch-series-step", Both = true, Headless = true, Recorded = "the same step", Target = "the same step"},
@@ -257,15 +257,15 @@ modern.Scenarios = {
     {Name = "opens-toggles", Recorded = "closed, closed, where it was, the other tab, closed by the same key, its first category, by the icon too", Target = "closed, closed, where it was, the other tab, closed by the same key, its first category, by the icon too"},
     -- the same ways with Classic chosen
     {Name = "opens-classic", Both = true, Headless = true, Recorded = "today's 6, modern closed", Target = "today's 6, modern closed"},
-    -- one of Blizzard's tabs the modern one has not, and a Summary
-    {Name = "opens-what-it-lacks", Both = true, Headless = true, Recorded = "today's, today's", Target = "today's, today's"},
+    -- one of Blizzard's tabs the modern one has not; a Summary it has
+    {Name = "opens-what-it-lacks", Both = true, Headless = true, Recorded = "today's, modern", Target = "today's, modern"},
     -- Go to in the menu of a row, of something on a row, and of something outside, each with the other one chosen
     {Name = "opens-inside", Both = true, Headless = true, Recorded = "from modern: modern, from today's: today's, part of a row: today's, outside: modern", Target = "from modern: modern, from today's: today's, part of a row: today's, outside: modern"},
     -- Blizzard's functions: its key; a toggle and a selection right after; the same with the window open; statistics; an
     -- achievement the addon has not; one selected on Blizzard's tab in today's window; Classic
     {Name = "opens-blizzards-ways", Both = true, Headless = true, Recorded = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once", Target = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once"},
-    -- with Tab Priority on, one that is also below that tab's Summary, which the modern one does not list
-    {Name = "opens-tab-priority", Recorded = "its own category", Target = "its own category"},
+    -- with Tab Priority on, one that is also below that tab's Summary
+    {Name = "opens-tab-priority", Recorded = "below the Summary", Target = "below the Summary"},
     {Name = "opens-other-by-icon", Both = true, Headless = true, Recorded = "says modern, says classic, opens today's", Target = "says modern, says classic, opens today's"},
     -- Step 4: the history, the points and the features' buttons in the title bar
     -- back and forward with the arrows, each achievement in its category, with one filtered out in between; the arrows off at the ends
@@ -277,7 +277,33 @@ modern.Scenarios = {
     {Name = "header-buttons", Recorded = "calendar, timeline, a row, not today's", Target = "calendar, timeline, a row, not today's"},
     {Name = "header-calendar", Both = true, Headless = true, Recorded = "asked for Blizzard's part first, opened", Target = "asked for Blizzard's part first, opened"},
     {Name = "header-points", Headless = true, Recorded = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing", Target = "11,111, 222 / 11,111, 222, after an earn, 3,333 of the guild, its tooltip, the Data Manager, away while comparing"},
-    {Name = "search-options", Headless = true, Recorded = "searched again at once", Target = "searched again at once"}
+    {Name = "search-options", Headless = true, Recorded = "searched again at once", Target = "searched again at once"},
+    -- [[ The start page ]]
+    -- on every tab: what each of the two windows drew, with Merge Small Categories and Show Not Obtainable on and off
+    {Name = "start-same", Both = true, Headless = true, Recorded = "every bar, total and latest the same", Target = "every bar, total and latest the same"},
+    -- not one whose achievements follow the place the player is in
+    {Name = "start-which-bars", Headless = true, Recorded = "one fewer, back", Target = "one fewer, back"},
+    {Name = "start-same-number", Both = true, Headless = true, Recorded = "3 in both", Target = "3 in both"},
+    -- the rows' own height decides how many
+    {Name = "start-number-by-itself", Headless = true, Recorded = "as many as fit, bars right below", Target = "as many as fit, bars right below"},
+    {Name = "start-row", Recorded = "none open or selected, goes to it", Target = "none open or selected, goes to it"},
+    {Name = "start-compare", Headless = true, Recorded = "own only, the other's in its category", Target = "own only, the other's in its category"},
+    {Name = "start-bar", Recorded = "tooltip, total stays, goes there", Target = "tooltip, total stays, goes there"},
+    -- away and back: a click on a category, a tab of the game's, closing, a search
+    {Name = "start-comes-and-goes", Recorded = "achievements, page, not on Statistics, page, after closing, not over results, after a search", Target = "achievements, page, not on Statistics, page, after closing, not over results, after a search"},
+    -- the results stood in the list meanwhile
+    {Name = "start-after-search", Headless = true, Recorded = "the category's own", Target = "the category's own"},
+    -- the first opening of a session with nothing drawn on the right before
+    {Name = "start-without-summary", Headless = true, Recorded = "the first category, its achievements", Target = "the first category, its achievements"},
+    {Name = "start-data", Headless = true, Recorded = "why it is empty, page, page when the category is gone", Target = "why it is empty, page, page when the category is gone"},
+    {Name = "start-earn", Headless = true, Recorded = "first of the latest, counted", Target = "first of the latest, counted"},
+    -- the other window read the latest before the earn, and this one is made after it
+    {Name = "start-earn-between", Both = true, Headless = true, Recorded = "the modern one has it, today's has it", Target = "the modern one has it, today's has it"},
+    -- the whole list of what the character earned is walked and sorted for it
+    {Name = "start-reads-once", Both = true, Headless = true, Recorded = "once for both windows, not again", Target = "once for both windows, not again"},
+    -- one another character earned can be tracked with Earned By on Character
+    {Name = "start-tracking", Headless = true, Recorded = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed", Target = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed"},
+    {Name = "start-nothing-earned", Headless = true, Recorded = "says so, bars", Target = "says so, bars"}
 }
 
 local steps = {}
@@ -564,7 +590,8 @@ steps["tab-click"] = function()
             end
         end
         local isGameTab = modernWindow.GameTabs[name] ~= nil
-        if Window().CategoriesFrame:IsShown() == isGameTab or Window().AchievementsFrame:IsShown() == isGameTab
+        local isOnStartPage = not isGameTab and Window().Tab.SelectedCategory.IsSummary == true
+        if Window().CategoriesFrame:IsShown() == isGameTab or Window().AchievementsFrame:IsShown() ~= (not isGameTab and not isOnStartPage) or Window().SummaryFrame:IsShown() ~= isOnStartPage
                 or isGameTab ~= (Window().GameCategoriesFrame ~= nil and Window().GameCategoriesFrame:IsShown()) then
             return name .. " shows the wrong lists"
         end
@@ -699,20 +726,24 @@ end
 
 steps["category-first"] = function()
     local listed, tab = StartOver()
-    for _, category in ipairs(listed) do
-        if category.IsSummary then
-            return "a Summary is listed"
-        end
-    end
-    return listed[1] and tab.SelectedCategory == listed[1] and "the first one, no Summary" or "another one"
+    return ("%s, %s"):format(listed[1].IsSummary and tab.SelectedCategory == listed[1] and "the Summary" or "another one",
+        Window().SummaryFrame:IsShown() and not Window().AchievementsFrame:IsShown() and "its page" or "achievements")
 end
 
 steps["category-row"] = function()
     local listed = StartOver()
-    local first, second = Row(listed[1]), Row(listed[2])
-    local counts = ("%d/%d"):format(listed[1].NumOfCompAch, listed[1].NumOfAch)
-    return ("%s, %s, next %s"):format(first.Label:GetText() == listed[1].Name and first.Count:GetText() == counts and "name and counts" or "other texts",
-        first.Selected:IsShown() and "highlighted" or "not highlighted", second.Selected:IsShown() and "too" or "not")
+    local category, summary = listed[2], Row(listed[1])
+    local isFoldable = listed[1].ShowCollapseIcon
+    listed[1].ShowCollapseIcon = false -- as when nothing below it has achievements
+    summary:SetCategory(listed[1])
+    listed[1].ShowCollapseIcon = isFoldable
+    local hasArrow = summary.Arrow:IsShown()
+    Row(category):Click()
+    local first, second = Row(category), Row(listed[3]) or Row(Listed(Window().CategoriesFrame)[3])
+    local counts = ("%d/%d"):format(category.NumOfCompAch, category.NumOfAch)
+    return ("%s, %s, next %s, Summary: %s"):format(first.Label:GetText() == category.Name and first.Count:GetText() == counts and "name and counts" or "other texts",
+        first.Selected:IsShown() and "highlighted" or "not highlighted", second.Selected:IsShown() and "too" or "not",
+        summary.Label:GetText() == listed[1].Name and (summary.Count:GetText() or "") == "" and "its name" .. (hasArrow and ", arrow" or "") or "more")
 end
 
 steps["category-click"] = function()
@@ -732,7 +763,7 @@ steps["category-click"] = function()
 end
 
 steps["category-tooltip"] = function()
-    local category = StartOver()[1]
+    local summary, category = unpack((StartOver()))
     local row, show, got = Row(category), addon.Gui.ShowStatusBarTooltip, nil
     addon.Gui.ShowStatusBarTooltip = function(frame) got = frame end
     local ok, problem = pcall(function()
@@ -744,7 +775,8 @@ steps["category-tooltip"] = function()
     if not ok then
         error(problem, 0)
     end
-    return got == row and row.Text == category.Name and row.NumOfAch == category.NumOfAch and row.NumOfCompAch == category.NumOfCompAch and "its name and counts" or "something else"
+    return ("%s, Summary: %s"):format(got == row and row.Text == category.Name and row.NumOfAch == category.NumOfAch and row.NumOfCompAch == category.NumOfCompAch and "its name and counts" or "something else",
+        Row(summary).showTooltipFunc and "one" or "none")
 end
 
 steps["category-scroll-kept"] = function(env)
@@ -794,18 +826,9 @@ steps["category-loaded-again"] = function()
         Window().CategoriesFrame.ScrollBox:GetScrollIndex() == 1 and "at the top" or "scrolled")
 end
 
--- How the two lists differ, nil when they do not: today's without its Summaries and what is below them
+-- How the two lists differ, nil when they do not
 local function CompareLists()
-    local todays, own = {}, Listed(Window().CategoriesFrame)
-    for _, category in ipairs(Listed(addon.Windows.Today.CategoriesFrame)) do
-        local above = category
-        while above and not above.TabName and not above.IsSummary do
-            above = above.Parent
-        end
-        if not (above and above.IsSummary) then
-            tinsert(todays, category)
-        end
-    end
+    local todays, own = Listed(addon.Windows.Today.CategoriesFrame), Listed(Window().CategoriesFrame)
     if #todays ~= #own then
         return ("%d categories, today's %d"):format(#own, #todays)
     end
@@ -814,7 +837,7 @@ local function CompareLists()
             return category.Name .. " in place of " .. todays[i].Name
         end
         local row = Row(category) -- the ones in view
-        if row and (row.Label:GetText() ~= category.Name or row.Count:GetText() ~= category.NumOfCompAch .. "/" .. category.NumOfAch) then
+        if row and (row.Label:GetText() ~= category.Name or row.Count:GetText() ~= (category.IsSummary and "" or category.NumOfCompAch .. "/" .. category.NumOfAch)) then
             return category.Name .. " shows " .. tostring(row.Count:GetText())
         end
     end
@@ -852,7 +875,7 @@ steps["categories-same"] = function(env)
     local lists, problem = 0, nil
     local function Walk(categories)
         for _, category in ipairs(categories) do
-            if not category.IsSummary and category.Children and #category.Children > 0 then
+            if category.Children and #category.Children > 0 then
                 ExpandInBoth(category)
                 lists, problem = lists + 1, problem or CompareLists()
                 Walk(category.Children)
@@ -934,7 +957,7 @@ end
 local function AchievementRow(achievement)
     local found
     AchievementList().ScrollBox:ForEachFrame(function(frame)
-        if frame.Achievement == achievement and frame:IsShown() then
+        if frame.Achievement == achievement and frame:IsShown() and AchievementList():IsShown() then -- not behind the start page
             found = frame
         end
     end)
@@ -1026,7 +1049,7 @@ steps["achievement-other-category"] = function()
     AchievementList().ScrollBox:ScrollToElementData(Listed(AchievementList())[12])
     local other
     for _, category in ipairs(Listed(Window().CategoriesFrame)) do
-        if category ~= tab.SelectedCategory then
+        if category ~= tab.SelectedCategory and not category.IsSummary then
             other = category
             break
         end
@@ -1215,18 +1238,32 @@ local function Shown(kind)
     return shown
 end
 
+-- The game gives a height back a hair off what was set
+local function IsHigh(row, height)
+    return math.abs(row:GetHeight() - height) < 0.01
+end
+
+-- In the game the other features can be off
+local function MissesFeature(...)
+    for _, name in ipairs({...}) do
+        if not addon.Features.IsStarted(name) then
+            return name .. " is off"
+        end
+    end
+end
+
 -- Whether it is open: the block on its row, the row as high as the list reckons with, and its short description gone
 local function IsOpen(achievement)
     local row, block = AchievementRow(achievement), Block()
     if not (row and block and block:IsVisible() and block:GetParent() == row) then
         return false
     end
-    return row:GetHeight() == AchievementList().OpenedHeight and row:GetHeight() > 52 and not row.Description:IsShown()
+    return IsHigh(row, AchievementList().OpenedHeight) and row:GetHeight() > 53 and not row.Description:IsShown()
 end
 
 local function IsClosed(achievement)
     local row = AchievementRow(achievement)
-    return row:GetHeight() == 52 and row.Description:IsShown() and not (Block() and Block():IsShown() and Block():GetParent() == row)
+    return IsHigh(row, 52) and row.Description:IsShown() and not (Block() and Block():IsShown() and Block():GetParent() == row)
 end
 
 steps["open-shows"] = function()
@@ -1729,6 +1766,18 @@ local function Marks(row)
     return marks
 end
 
+-- A pcall that a step can pause in: a coroutine cannot yield across the real one
+local function CallProtected(func)
+    local inner = coroutine.create(func)
+    while true do
+        local ok, got = coroutine.resume(inner)
+        if not ok or coroutine.status(inner) == "dead" then
+            return ok, got
+        end
+        coroutine.yield()
+    end
+end
+
 -- With these settings, which are put back
 local function WithSettings(values, func)
     local before = {}
@@ -1736,7 +1785,7 @@ local function WithSettings(values, func)
         before[key] = addon.Settings.Get(key)
         addon.Settings.Set(key, value)
     end
-    local ok, got = pcall(func)
+    local ok, got = CallProtected(func)
     for key, value in next, before do
         addon.Settings.Set(key, value)
     end
@@ -1877,11 +1926,18 @@ end
 
 steps["row-check-click"] = function(env)
     local slots = addon.Gui.TrackingSlots
-    local achievement = FindUnearned(OpenAchievements())
-    if slots.GetNumTracked() >= slots.GetMaxTracked() or slots.IsAchievementTracked(achievement.Id) then
-        return nil, "the tracker is full or has it already"
+    if slots.GetNumTracked() >= slots.GetMaxTracked() then
+        return nil, "the tracker is full"
     end
-    AchievementRow(achievement):Click()
+    OpenAchievements()
+    local achievement
+    for id, one in next, addon.Data.Achievements do
+        if (not achievement or id < achievement.Id) and one.Category and one.Category:IsOnTab() and not one.Category.IsSummary
+            and not select(4, addon.GetAchievementInfo(id)) and slots.CanTrack(id) and not slots.IsAchievementTracked(id) then
+            achievement = one
+        end
+    end
+    Window():SelectAchievement(assert(achievement, "every achievement is earned"))
     local got = {}
     local function Add(isWanted, text)
         local check = AchievementRow(achievement).Check
@@ -2014,6 +2070,10 @@ steps["row-modifiers-todays"] = function(env)
 end
 
 steps["row-guide"] = function(env)
+    local missing = MissesFeature("AchievementGuides")
+    if missing then
+        return nil, missing
+    end
     local achievements = OpenAchievements()
     local achievement, other = achievements[2], achievements[3]
     local guide = achievement.Guide
@@ -2024,14 +2084,14 @@ steps["row-guide"] = function(env)
         AchievementRow(achievement):Click()
         local steps = Block().GuideBlock
         local _, under, side = steps:GetPoint()
-        local isUnderMarks = 6 + Block().OneLine:GetStringHeight() + Block():GetHeight() >= 51
+        local isUnderMarks = 6 + Block().OneLine:GetStringHeight() + Block():GetHeight() >= 50.9
         tinsert(seen, isUnderMarks and steps:IsVisible() and steps.NumGuideLines == 2 and under == Block() and side == "BOTTOMLEFT" and IsOpen(achievement) and "steps below it" or "no steps")
         local with = AchievementList().OpenedHeight
         AchievementList():ClearFullSelection()
         addon.Settings.Set("guides.expandedRow", false)
         AchievementRow(achievement):Click()
         local without = AchievementList().OpenedHeight or 52
-        tinsert(seen, with >= without + 8 and with >= steps:GetHeight() + 52 and "row higher by them" or "row not higher")
+        tinsert(seen, with >= without + 8 and with >= steps:GetHeight() + 51.9 and "row higher by them" or "row not higher")
         tinsert(seen, not steps:IsShown() and "nothing without the setting" or "steps without the setting")
         addon.Settings.Set("guides.expandedRow", true)
         AchievementRow(other):Click()
@@ -2231,8 +2291,15 @@ end
 
 -- The last one of a list longer than the window, with the list of another tab drawn in between
 steps["tab-remembers-far-down"] = function()
-    local listed = StartOver()
-    Row(Foldable(listed)):Click()
+    local listed, longest = StartOver(), nil
+    for _, category in ipairs(listed) do
+        if category.ShowCollapseIcon and not category.IsSummary and #(category.Children or {}) > (longest and #longest.Children or 0) then
+            longest = category
+        end
+    end
+    assert(longest, "no category folds open with the filters in use")
+    Window().CategoriesFrame.ScrollBox:ScrollToElementData(longest)
+    Row(longest):Click()
     listed = Listed(Window().CategoriesFrame)
     local last = listed[#listed]
     local wasInView = Row(last)
@@ -2269,7 +2336,7 @@ local function OpenBothApart(env)
     today:SelectAchievementWithCategory(achievements[2], category)
     local other
     for _, candidate in ipairs(Listed(Window().CategoriesFrame)) do
-        if candidate ~= category and not other then
+        if candidate ~= category and not other and not candidate.IsSummary then
             Window():SelectCategory(candidate)
             other = ListedAchievements()[1] and candidate
         end
@@ -2351,17 +2418,21 @@ steps["switch-from-blizzards-tab"] = function(env)
 end
 
 steps["switch-from-summary"] = function(env)
-    local category, achievement, own, ownAchievement = OpenBothApart(env)
-    local tab, summary = addon.Windows.Today.Tab, nil
+    local category, achievement, _, ownAchievement = OpenBothApart(env)
+    local today, tab, summary = addon.Windows.Today, addon.Windows.Today.Tab, nil
     for _, candidate in ipairs(addon.Tabs.Expansions.Categories) do
         summary = summary or candidate.IsSummary and candidate
     end
     assert(summary, "the tab has no Summary")
-    tab.SelectedCategory, tab.SelectedAchievement = summary, nil
+    tab.SelectedCategory = summary -- as a click there does
     env.GetHeaderButton():Click()
-    local got = Shows(Window(), own, ownAchievement)
-    addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
-    return got and "where it last was" or "somewhere else"
+    local got = Window().Tab.SelectedCategory == summary and Window().SummaryFrame:IsShown() and Window().Tab.SelectedAchievement == ownAchievement
+    today:SelectAchievementWithCategory(achievement, category)
+    Window().Tab.SelectedAchievement = achievement
+    Frame().SwitchButton:Click()
+    local back = today.Tab.SelectedCategory == summary and today.SummaryFrame:IsShown()
+    today:SelectAchievementWithCategory(achievement, category)
+    return ("%s, %s"):format(got and "the start page" or "somewhere else", back and "back to the Summary" or "not back")
 end
 
 steps["switch-hidden-achievement"] = function(env)
@@ -3846,6 +3917,21 @@ steps["compare-statistics"] = function(env)
     row:OnEnter()
     row.Other._truncated = nil
     tinsert(got, table.concat(env.Guild.Tooltip, " ") == "Statistic 90101 7 42" and "cut ones in the tooltip" or "not in the tooltip")
+    local gold = "28339|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
+    local money = gold .. " 94|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
+    env.Statistics.Values[90101] = money
+    row:Update()
+    tinsert(got, row.Value:GetText() == gold and "money in gold" or row.Value:GetText())
+    row:OnEnter()
+    tinsert(got, env.Guild.Tooltip[2] == money and "whole in the tooltip" or "not whole in the tooltip")
+    modernWindow.EndCompare()
+    tinsert(got, row.Value:GetText() == money and "whole after it" or "short after it")
+    other.Statistics[90101] = money
+    modernWindow.StartCompare("target")
+    env.Compare.Answer(other)
+    tinsert(got, row.Value:GetText() == gold and row.Other:GetText() == gold and "both in gold again" or "not both in gold again")
+    env.Statistics.Values[90101] = "7"
+    row:Update()
     modernWindow.EndCompare()
     tinsert(got, select(4, StatisticRow(90101).Value:GetPoint()) == x and not StatisticRow(90101).Other:GetText() and "back at the end" or "not back")
     env.Statistics.Values[90101] = nil
@@ -4322,7 +4408,7 @@ end
 
 -- Closed, on another tab and category, with nothing selected
 local function StartElsewhere(window)
-    window:SelectCategory(window:GetFirstCategory(addon.Tabs.Specials.Categories))
+    window:SelectCategory(addon.Tabs.Specials.Categories[1])
     window.AchievementsFrame:ClearFullSelection()
     Frame():Hide()
 end
@@ -4414,7 +4500,7 @@ steps["opens-what-it-lacks"] = function(env)
             summary = summary or category.IsSummary and category
         end
         KrowiAF_SelectCategory(assert(summary, "no Summary"))
-        local second = addon.Windows.Today.Tab.SelectedCategory == summary and not Frame():IsShown()
+        local second = not Frame():IsShown() or Window().Tab.SelectedCategory ~= summary
         return ("%s, %s"):format(first and "today's" or "modern", second and "today's" or "modern")
     end)
 end
@@ -4527,17 +4613,18 @@ steps["opens-blizzards-ways"] = function(env)
 end
 
 steps["opens-tab-priority"] = function()
-    local achievement, category = FindKnown()
+    local achievement = FindKnown()
     local summary
     for _, candidate in ipairs(addon.Tabs.Expansions.Categories) do
         summary = summary or candidate.IsSummary and candidate
     end
     assert(summary, "no Summary")
     local more = achievement.MoreCategories
-    achievement.MoreCategories = {summary}
+    local below = summary.Children[1]
+    achievement.MoreCategories = {below}
     local ok, got = pcall(WithChosen, "Modern", function()
         KrowiAF_SelectAchievementFromID(achievement.Id)
-        return Window().Tab.SelectedCategory == category and AchievementRow(achievement) and "its own category" or "elsewhere"
+        return Window().Tab.SelectedCategory == below and AchievementList():IsShown() and "below the Summary" or "elsewhere"
     end, {["window.tabPriority.enabled"] = true, ["window.tabPriority.tab"] = GetTabIndex("Expansions")})
     achievement.MoreCategories = more
     if not ok then
@@ -4570,14 +4657,6 @@ local function Arrows()
     return history.PrevButton, history.NextButton, history
 end
 
--- In the game the other features can be off
-local function MissesFeature(...)
-    for _, name in ipairs({...}) do
-        if not addon.Features.IsStarted(name) then
-            return name .. " is off"
-        end
-    end
-end
 
 -- What the open window has selected, once it is recorded
 local function Pick(env, category, achievement)
@@ -4785,6 +4864,396 @@ steps["search-options"] = function()
         error(problem, 0)
     end
     return isChanged and shown == 1 and "searched again at once" or "not searched again"
+end
+
+-- [[ The start page ]] --
+
+-- Opens it on the start page of the tab, Expansions without a name
+local function OpenStartPage(tabName)
+    modernWindow.Open(tabName or "Expansions")
+    local summary
+    for _, category in ipairs(addon.Tabs[tabName or "Expansions"].Categories) do
+        summary = summary or category.IsSummary and category
+    end
+    Window():SelectCategory(assert(summary, "no Summary"))
+    return Window().SummaryFrame, summary
+end
+
+local function IsOnStartPage()
+    return Window().SummaryFrame:IsVisible() and not AchievementList():IsShown()
+end
+
+local function ShownBars(page)
+    local shown = {}
+    for _, cell in ipairs(page.Cells) do
+        if cell:IsShown() then
+            tinsert(shown, cell)
+        end
+    end
+    return shown
+end
+
+local function LatestIds(list)
+    local ids = {}
+    for _, element in ipairs(Listed(list)) do
+        tinsert(ids, (element.Achievement or element).Id)
+    end
+    return ids
+end
+
+-- What a bar says, wherever the window keeps it
+local function DescribeBar(bar, counts)
+    return ("%s %s/%s/%s/%s"):format(tostring(counts.Text), tostring(counts.NumOfAch), tostring(counts.NumOfCompAch), tostring(counts.NumOfFutureAch), tostring(counts.NumOfNotObtAch))
+        .. (bar.Category and " " .. tostring(bar.Category.Id) or "")
+end
+
+local function DescribeStartPages()
+    local page, summary = Window().SummaryFrame, addon.Windows.Today.SummaryFrame
+    local own, todays = {DescribeBar({}, page.Total)}, {DescribeBar({}, summary.TotalStatusBar)}
+    for _, cell in ipairs(ShownBars(page)) do
+        tinsert(own, DescribeBar(cell, cell))
+    end
+    for _, bar in ipairs(summary.StatusBars) do
+        if bar:IsShown() then
+            tinsert(todays, DescribeBar(bar.Button, bar.Button))
+        end
+    end
+    return table.concat(own, "\n") .. "\n" .. table.concat(LatestIds(page.Latest), " "),
+        table.concat(todays, "\n") .. "\n" .. table.concat(LatestIds(summary.AchievementsFrame), " "), #own - 1
+end
+
+steps["start-same"] = function(env)
+    local filters = addon.Settings.GetObject("filters")
+    local merge = filters.MergeSmallCategories
+    local bars, problem = 0, nil
+    local ok, err = pcall(function()
+        for _, isOn in ipairs{true, false} do
+            filters.MergeSmallCategories = isOn
+            addon.Counts.AllChanged()
+            WithSettings({["categories.tooltip.showNotObtainable"] = isOn}, function()
+                problem = OnEveryTab(env, function() return bars end, function(categories)
+                    for _, category in ipairs(categories) do
+                        if category.IsSummary then
+                            Window():SelectCategory(category)
+                            addon.Windows.Today:SelectCategory(category)
+                            local own, todays, count = DescribeStartPages()
+                            bars = bars + count
+                            problem = problem or own ~= todays and ("%s:\n%s\ntoday's:\n%s"):format(category:GetTree()[1].TabName, own, todays)
+                        end
+                    end
+                end) or problem
+            end)
+        end
+    end)
+    filters.MergeSmallCategories = merge
+    addon.Counts.AllChanged()
+    if not ok then
+        error(err, 0)
+    end
+    tinsert(env.Observations, ("start-same: %d bars, %d latest"):format(bars, #LatestIds(Window().SummaryFrame.Latest)))
+    return problem or bars > 20 and #LatestIds(Window().SummaryFrame.Latest) >= 5 and "every bar, total and latest the same" or bars .. " bars"
+end
+
+steps["start-which-bars"] = function()
+    local page = OpenStartPage()
+    local count, category = #ShownBars(page), ShownBars(page)[1].Category
+    local isFlexible = category.HasFlexibleData
+    category.HasFlexibleData = true
+    page:OnChanged()
+    category.HasFlexibleData = isFlexible
+    local isGone = #ShownBars(page) == count - 1 and ShownBars(page)[1].Category ~= category
+    page:OnChanged()
+    return ("%s, %s"):format(isGone and "one fewer" or "still there", #ShownBars(page) == count and "back" or "not back")
+end
+
+steps["start-same-number"] = function(env)
+    env.OpenToday()
+    local page, summary = OpenStartPage()
+    addon.Windows.Today:SelectCategory(summary)
+    return WithSettings({["summary.numAchievements"] = 3}, function()
+        env.World.RunTimers()
+        local own, todays = #LatestIds(page.Latest), #LatestIds(addon.Windows.Today.SummaryFrame.AchievementsFrame)
+        return own == todays and own .. " in both" or own .. " and " .. todays
+    end)
+end
+
+steps["start-number-by-itself"] = function()
+    local latest, ids, all = addon.Gui.SummaryContents.GetLatest, {}, 20
+    for i, achievement in ipairs(OpenAchievements()) do
+        ids[i] = achievement.Id
+    end
+    for i = #ids + 1, all do
+        ids[i] = ids[1]
+    end
+    return WithSettings({["summary.autoNumAchievements"] = true}, function()
+        addon.Gui.SummaryContents.GetLatest = function() return ids end
+        local isOpened, page = pcall(OpenStartPage)
+        addon.Gui.SummaryContents.GetLatest = latest
+        assert(isOpened, page)
+        local count, height = #LatestIds(page.Latest), modernWindow.AchievementRowHeight
+        local left = page:GetHeight() - page.Bars:GetHeight() - page.Latest:GetHeight()
+        return ("%s, %s"):format(count > 0 and count < all and page.Latest:GetHeight() == count * height and left < 2 * height and left >= 0 and "as many as fit" or count .. " of " .. all,
+            select(2, page.Bars:GetPoint(1)) == page.Latest and "bars right below" or "bars elsewhere")
+    end)
+end
+
+-- The first row on the start page, and its achievement
+local function FirstLatest(page)
+    local first
+    page.Latest.ScrollBox:ForEachFrame(function(frame)
+        first = first or frame
+    end)
+    assert(first, "no latest achievement")
+    return first, first.Achievement
+end
+
+steps["start-row"] = function()
+    local page = OpenStartPage()
+    local _, achievement = FirstLatest(page)
+    Window():SelectAchievement(achievement) -- the tab keeps it, and it is among the latest
+    local category = Window().Tab.SelectedCategory
+    assert(Window().Tab.SelectedAchievement == achievement, "not selected in its category")
+    OpenStartPage(Window().Tab.Name) -- the latest can stand on another tab than the one it started on
+    local row = FirstLatest(page)
+    local problem = row.Achievement ~= achievement and "another one first" or Window().Tab.SelectedAchievement ~= achievement and "the tab let go of it"
+        or row.Selected:IsShown() and "selected" or not IsHigh(row, modernWindow.AchievementRowHeight) and "high" or not row.Description:IsShown() and "without its description"
+    row:Click()
+    return ("%s, %s"):format(problem or "none open or selected",
+        Window().Tab.SelectedCategory == category and Window().Tab.SelectedAchievement == achievement and AchievementRow(achievement) and "goes to it" or "goes elsewhere")
+end
+
+steps["start-compare"] = function(env)
+    local other = MeetOther(env)
+    local page = OpenStartPage()
+    local _, achievement = FirstLatest(page)
+    other.Earned[achievement.Id] = {3, 14, 20}
+    modernWindow.StartCompare("target")
+    env.Compare.Answer(other)
+    OpenStartPage()
+    local row = FirstLatest(page)
+    local isOwn = row.Achievement == achievement and not row.Other:GetText()
+    row:Click()
+    local date = OtherText(achievement)
+    modernWindow.EndCompare()
+    return ("%s, %s"):format(isOwn and "own only" or "the other's too", date ~= "nothing" and "the other's in its category" or "nowhere")
+end
+
+steps["start-bar"] = function()
+    local page = OpenStartPage()
+    local cell, show, shown = ShownBars(page)[2], addon.Gui.ShowStatusBarTooltip, {}
+    addon.Gui.ShowStatusBarTooltip = function(frame) shown[frame] = true end
+    local ok, problem = pcall(function()
+        cell:GetScript("OnEnter")(cell)
+        page.Total:GetScript("OnEnter")(page.Total)
+    end)
+    addon.Gui.ShowStatusBarTooltip = show
+    if not ok then
+        error(problem, 0)
+    end
+    cell:GetScript("OnLeave")(cell)
+    page.Total:Click()
+    local stays, category = IsOnStartPage(), cell.Category
+    cell:Click()
+    return ("%s, %s, %s"):format(shown[cell] and shown[page.Total] and "tooltip" or "no tooltip", stays and "total stays" or "total goes",
+        Window().Tab.SelectedCategory == category and AchievementList():IsShown() and not page:IsShown() and "goes there" or "goes nowhere")
+end
+
+steps["start-comes-and-goes"] = function()
+    local page, summary = OpenStartPage()
+    local got = {}
+    local function Check(isExpected, name)
+        tinsert(got, isExpected and name or "not " .. name)
+    end
+    Row(ShownBars(page)[1].Category):Click()
+    Check(AchievementList():IsShown() and not page:IsShown(), "achievements")
+    Row(summary):Click()
+    Check(IsOnStartPage(), "page")
+    modernWindow.Open("Statistics")
+    Check(not page:IsShown() and not AchievementList():IsShown(), "not on Statistics")
+    modernWindow.Open("Expansions")
+    Check(IsOnStartPage(), "page")
+    Frame():Hide()
+    modernWindow.Open()
+    Check(IsOnStartPage(), "after closing")
+    Type("#1")
+    Check(AchievementList():IsShown() and not page:IsShown(), "not over results")
+    Type("")
+    Check(IsOnStartPage(), "after a search")
+    return table.concat(got, ", ")
+end
+
+steps["start-after-search"] = function()
+    OpenAchievements()
+    local category = Window().Tab.SelectedCategory
+    local before = ListedAchievements()
+    OpenStartPage()
+    Type("#1")
+    Type("")
+    Window():SelectCategory(category)
+    return AchievementList():IsShown() and IsSameList(ListedAchievements(), before) and "the category's own" or "something else"
+end
+
+steps["start-without-summary"] = function()
+    OpenStartPage()
+    local expansions, without = addon.Tabs.Expansions, {}
+    local categories = expansions.Categories
+    for _, category in ipairs(categories) do
+        if not category.IsSummary then
+            tinsert(without, category)
+        end
+    end
+    expansions.Categories = without
+    local ok, got = pcall(function()
+        local listed, tab = StartOver()
+        return ("%s, %s"):format(not listed[1].IsSummary and tab.SelectedCategory == listed[1] and "the first category" or "the Summary",
+            AchievementList():IsShown() and not Window().SummaryFrame:IsShown() and "its achievements" or "its page")
+    end)
+    expansions.Categories = categories
+    if not ok then
+        error(got, 0)
+    end
+    return got
+end
+
+steps["start-data"] = function(env)
+    OpenStartPage()
+    local expansions = addon.Tabs.Expansions
+    local categories = expansions.Categories
+    expansions.Categories = nil
+    local ok, problem = pcall(addon.Changes.Fire, "Loaded")
+    local got = {AchievementList():IsShown() and AchievementList().Text:IsShown() and not Window().SummaryFrame:IsShown() and "why it is empty" or "an old page"}
+    expansions.Categories = categories
+    if not ok then
+        error(problem, 0)
+    end
+    addon.Changes.Fire("Loaded")
+    tinsert(got, IsOnStartPage() and "page" or "no page")
+    OpenAchievements()
+    Window().Tab.SelectedCategory = {Level = 1}
+    addon.Changes.Fire("Filters")
+    env.World.RunTimers()
+    tinsert(got, IsOnStartPage() and "page when the category is gone" or "achievements when the category is gone")
+    return table.concat(got, ", ")
+end
+
+steps["start-earn"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    local page = OpenStartPage()
+    local before = page.Total.NumOfCompAch
+    env.Earn(achievement)
+    local first, count = LatestIds(page.Latest)[1], page.Total.NumOfCompAch
+    env.UndoEarn(achievement)
+    return ("%s, %s"):format(first == achievement.Id and "first of the latest" or "not the first", count == before + 1 and "counted" or "not counted")
+end
+
+steps["start-earn-between"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    local page, summary = OpenStartPage()
+    env.OpenToday()
+    local today = addon.Windows.Today
+    today:SelectCategory(summary)
+    local function OpenToday() env.OpenToday() end
+    local function CloseToday() env.Today.Close() end
+    local function OpenModern() modernWindow.Open("Expansions") end
+    local function CloseModern() Frame():Hide() end
+    CloseToday()
+    CloseModern()
+    -- 3: as many as there are, so that the number is no reason to read them again
+    return WithSettings({["summary.numAchievements"] = 3}, function()
+        local got = {}
+        local function Try(openOther, closeOther, open, close, frame, shownList, name)
+            openOther() -- reads them
+            closeOther()
+            env.Earn(achievement)
+            addon.Changes.SetSeen(frame) -- as one made only now
+            open()
+            tinsert(got, name .. (LatestIds(shownList)[1] == achievement.Id and " has it" or " misses it"))
+            close()
+            env.UndoEarn(achievement)
+        end
+        Try(OpenToday, CloseToday, OpenModern, CloseModern, page, page.Latest, "the modern one")
+        Try(OpenModern, CloseModern, OpenToday, CloseToday, today.SummaryFrame, today.SummaryFrame.AchievementsFrame, "today's")
+        env.OpenToday()
+        return table.concat(got, ", ")
+    end)
+end
+
+steps["start-reads-once"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    local page, summary = OpenStartPage()
+    env.OpenToday()
+    addon.Windows.Today:SelectCategory(summary)
+    local achievements, reads = addon.SavedVariables.Achievements, 0
+    local refresh = achievements.RefreshLastCompleted
+    -- 3: as many as there are, so that the number is no reason to read them again
+    return WithSettings({["summary.numAchievements"] = 3}, function()
+        env.World.RunTimers()
+        achievements.RefreshLastCompleted = function(...) reads = reads + 1 refresh(...) end
+        local ok, problem = pcall(env.Earn, achievement)
+        local first = reads
+        page:OnChanged()
+        addon.Windows.Today.SummaryFrame:OnChanged()
+        achievements.RefreshLastCompleted = refresh
+        env.UndoEarn(achievement)
+        if not ok then
+            error(problem, 0)
+        end
+        return ("%s, %s"):format(first == 1 and "once for both windows" or first .. " times", reads == first and "not again" or "again")
+    end)
+end
+
+steps["start-tracking"] = function(env)
+    local page = OpenStartPage()
+    local _, achievement = FirstLatest(page)
+    local slots = addon.Gui.TrackingSlots
+    local canTrack = slots.CanTrack
+    slots.CanTrack = function(id) return id == achievement.Id or canTrack(id) end
+    local got = {}
+    local ok, problem = pcall(function()
+        local function Says(isTracked)
+            local check = FirstLatest(page).Check
+            return check:IsShown() and check.Icon:IsDesaturated() == not isTracked
+        end
+        local function Track(isTracked)
+            slots[isTracked and "Track" or "Untrack"](achievement.Id)
+            env.World.RunTimers()
+        end
+        FirstLatest(page):UpdateTracked(true)
+        tinsert(got, Says(false) and "dimmed under the mouse" or "nothing under the mouse")
+        Track(true)
+        tinsert(got, Says(true) and "tracked" or "not tracked")
+        Track(false)
+        tinsert(got, not FirstLatest(page).Check:IsShown() and "no longer tracked" or "still tracked")
+        Frame():Hide()
+        local row = FirstLatest(page)
+        local update, count = row.UpdateTracked, 0
+        row.UpdateTracked = function(...) count = count + 1 update(...) end
+        Track(true)
+        local isDeaf = count == 0
+        row.UpdateTracked = update
+        modernWindow.Open()
+        tinsert(got, Says(true) and "tracked while closed" or "not after closing")
+        tinsert(got, isDeaf and "deaf when closed" or "heard when closed")
+        Track(false)
+    end)
+    slots.CanTrack = canTrack
+    if not ok then
+        error(problem, 0)
+    end
+    return table.concat(got, ", ")
+end
+
+steps["start-nothing-earned"] = function()
+    local latest = addon.Gui.SummaryContents.GetLatest
+    addon.Gui.SummaryContents.GetLatest = function() return {} end
+    local ok, page = pcall(OpenStartPage)
+    addon.Gui.SummaryContents.GetLatest = latest
+    if not ok then
+        error(page, 0)
+    end
+    local got = ("%s, %s"):format(page.Text:IsShown() and "says so" or "says nothing", #ShownBars(page) > 0 and page.Latest:GetHeight() > 0 and "bars" or "no bars")
+    OpenStartPage()
+    return got .. (page.Text:IsShown() and ", still" or "")
 end
 
 local function RunScenario(env, scenario)

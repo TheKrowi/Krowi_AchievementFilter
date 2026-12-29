@@ -9,7 +9,7 @@ local icon = "Interface\\Icons\\Achievement_Dungeon_Heroic_GloryoftheRaider"
 
 -- Shows in the window what the tab has selected; with no achievement selected there, none is here
 local function ShowSame(window, tab)
-    local achievement = tab.SelectedAchievement
+    local achievement = not tab.SelectedCategory.IsSummary and tab.SelectedAchievement -- a tab on its Summary keeps the one of before
     if achievement then
         modernWindow.LetThrough(achievement, tab.SelectedCategory) -- this very one, also when the filters hide it or show a later one of its series
         window:SelectAchievementWithCategory(achievement, tab.SelectedCategory)
@@ -36,7 +36,7 @@ local function GoToModern()
         modernWindow.Open(gameTab)
         return
     end
-    if tab and tab.SelectedCategory and modernWindow.Lists(nil, tab.SelectedCategory) then
+    if tab and tab.SelectedCategory then
         modernWindow.Open(tab.Name) -- first: it makes the window
         ShowSame(modernWindow.Window, tab)
     else

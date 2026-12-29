@@ -24,7 +24,7 @@ function achievementMenu:AddGoToAchievementLine(menu, id, nameSuffix)
 		menu,
 		name .. nameSuffix,
 		function()
-			addon.Windows.For(nil, caller):SelectAchievementFromId(id)
+			addon.Windows.For(caller):SelectAchievementFromId(id)
 			menuBuilder:Close()
 		end,
 		isEnabled
@@ -37,7 +37,7 @@ function achievementMenu:AddGoToAchievementWithCategoryLine(menu, achievement, c
 		menu,
 		category:GetPath(),
 		function()
-			addon.Windows.For(category, caller):SelectAchievementWithCategory(achievement, category)
+			addon.Windows.For(caller):SelectAchievementWithCategory(achievement, category)
 			menuBuilder:Close()
 		end
 	)

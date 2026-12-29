@@ -698,6 +698,7 @@ local paths = {
     { Name = "summary-refresh", Reps = 20, Ops = 20, Writes = true, Run = function(out)
         local putBack = selection.SetOpen(nil)
         summaryCaptured = out and {} or nil
+        addon.Changes.Fire("Earned") -- so that it is read again; a version before 29 December 2026 goes by the argument
         local ok, err = pcall(env.KrowiAF_SummaryFrameMixin.Update, summarySelf, true)
         putBack()
         if not ok then error(err, 0) end

@@ -93,7 +93,7 @@ function model.New(env)
     function Frame:SetHeight(h) self._h = h end
     -- one anchored on both sides and given no width is as wide as the window's list
     function Frame:GetWidth() return self._w == 0 and #self._points == 2 and 430 or self._w end
-    function Frame:GetHeight() return self._h end
+    function Frame:GetHeight() return self._h == 0 and #self._points == 2 and 533 or self._h end -- likewise
     function Frame:SetScale(scale) self._ownScale = scale end
     function Frame:GetScale() return self._ownScale or 1 end
     function Frame:GetEffectiveScale() return self._scale or 1 end

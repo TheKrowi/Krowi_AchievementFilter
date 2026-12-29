@@ -2,6 +2,7 @@
     <Script file="Gui.lua"/>
     <Script file="Windows.lua"/>
     <Script file="ListContents.lua"/>
+    <Script file="SummaryContents.lua"/>
     <Script file="AchievementSearch.lua"/>
     <Script file="FramesForClosing.lua"/>
     <Script file="SidePanels.lua"/>

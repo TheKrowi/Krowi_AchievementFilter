@@ -69,9 +69,7 @@ local function DrawTab()
         modernWindow.ShowLists()
         window.CategoriesFrame:OnOpen()
     end
-    if window.AchievementsFrame:IsShown() then -- on a tab of the game's only while a search shows its results
-        window.AchievementsFrame:OnOpen()
-    end
+    modernWindow.DrawRightSide() -- on a tab of the game's only while a search shows its results
 end
 
 local function OnShow()
@@ -106,6 +104,7 @@ local function Make()
     local window = modernWindow.NewWindow()
     modernWindow.MakeCategories(made, window) -- first: it is redrawn first, and its counts merge the small categories
     modernWindow.MakeAchievements(made, window)
+    modernWindow.MakeStartPage(made, window)
     modernWindow.MakeTabs(made)
     modernWindow.MakeSwitchButton(made)
     modernWindow.MakeFeatureButtons(made) -- next to the switch button

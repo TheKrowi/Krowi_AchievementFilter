@@ -10,7 +10,6 @@ local addonName, addon = ...
 -- collapsed one; and Expanded, the categories folded open in it (a set).
 -- A frame of a window, and each row drawn in it, has its window as Window, and the window has its parts by name:
 --   CategoriesFrame, AchievementsFrame, SummaryFrame, Objectives (the frame under the selected row), SearchBox, FilterButton
--- A window without a Summary says so with HidesSummary, and its lists leave out the categories that are one.
 -- A part reaches another through their window, never by its global name (window-parts lint rule).
 addon.Windows = {}
 local windows = addon.Windows
@@ -68,18 +67,13 @@ end
 local windowMethods = {}
 windowMethods.__index = windowMethods
 
--- Where a tab starts; a window that does not list every category has its own
-function windowMethods:GetFirstCategory(categories)
-    return categories[1]
-end
-
 -- One asked for before the categories are loaded has none selected yet
 function windowMethods:GetTab(name)
     local tab = self.Tabs[name]
     if not tab then
         tab = setmetatable({Name = name, Expanded = NewExpanded()}, tabMethods)
         local categories = tab:GetCategories()
-        tab.SelectedCategory = categories and self:GetFirstCategory(categories)
+        tab.SelectedCategory = categories and categories[1]
         self.Tabs[name] = tab
     end
     return tab
@@ -108,11 +102,6 @@ end
 
 -- What it needs before anything is read for it; nothing for most
 function windowMethods:Prepare()
-end
-
--- Whether it can show the category; today's shows every one
-function windowMethods:Lists(_)
-    return true
 end
 
 -- The frame the player sees, nil until it is made
@@ -190,7 +179,7 @@ function windowMethods:SelectAchievement(achievement)
 
     if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
         for _, moreCategory in next, achievement.MoreCategories do
-            if moreCategory:IsOnTab() and self:Lists(moreCategory) and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
+            if moreCategory:IsOnTab() and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
                 category = moreCategory
             end
         end
@@ -260,17 +249,14 @@ local function FindWindow(frame)
 end
 
 -- The window to show something in: a click inside a window stays in it, everything else goes to the one the player chose
--- (Slots.lua, AchievementWindows). Today's for a category the other can't show. Both are optional
-function windows.For(category, frame)
+-- (Slots.lua, AchievementWindows). The frame is optional
+function windows.For(frame)
     local window = FindWindow(frame)
-    if not window then
-        local chosen = addon.Slots.AchievementWindows.FindChosen()
-        window = chosen and chosen.GetWindow() or windows.Today
+    if window then
+        return window
     end
-    if category and not window:Lists(category) then
-        return windows.Today
-    end
-    return window
+    local chosen = addon.Slots.AchievementWindows.FindChosen()
+    return chosen and chosen.GetWindow() or windows.Today
 end
 
 -- The window a key acts on: the open one, the one in front when more are, and with none open the one the player chose
