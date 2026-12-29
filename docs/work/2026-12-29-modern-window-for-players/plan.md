@@ -53,6 +53,14 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - Headless: `run-tests.lua "$PWD" modern -client Retail`, every suite with `-check`, the whole-tree lint.
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
+## The round in the game (2026-12-29)
+- **Suites, build A:** the whole matrix on Retail 5886 passed, 0 failed, none of the addon's errors; the whole matrix on Mists passed. The first runs of `modern` gave 11 failures, all faults of the scenarios. With another player as the target: 73 passed, `compare-game` among them (the answer after 106 ms, 2036 statistics in 8 ms).
+- **By the kit's hand:** the calendar's button before today's window was ever open, the arrows in both windows, the search options menu, Escape, the tracker, `/achievements`, the micro button, a toast, the pet journal's button, the player menu (own menu, another player), a comparison with real players, GW2_UI. One fault: an amount of money was cut through its icon while comparing.
+- **In a fight, build B, five fights:** no action of the addon blocked. First opening of a session 99 ms, the start page included; tabs 3 to 36 ms; the largest achievement opened in 11 ms; ticking, comparing, the guide (its map pin gone for the fight), the toast, the tracker, both windows at once, the calendar and the timeline all work. Blizzard's menu code still prints "Interface action failed because of an AddOn" in a fight for a title or divider an addon made: the filter menu, today's too, and in a player's menu once, for the divider of another addon (I Remember You), since this addon's entry has none. *Set Focus* from that menu worked in the fight.
+- **Memory after login on Retail, the same saved file:** `main` 49,712 KB, build A with the switch off 50,163 KB, so 0.45 MB more. Compiled by Lua 5.1 the tests are 241 KB of it and the addon's code 142 KB. Switch on against off: 10 KB. A first reading of 1.6 MB more came from the test runs of the matrix in the saved file: measure two builds on the same saved file.
+- **Not tried:** a guild achievement's toast, a party member's menu, the arrows' keys and mouse buttons by hand, the map with a tracked mount or appearance that has a source there, inspecting or marking from the player menu in a fight, criteria hidden in a real encounter, Mythic+ or PvP match.
+- The look choices G, H, I and J have their pictures; the calm one of each is what the branch holds.
+
 ## Follow-ups
 - **The round in the game, for steps 1 to 5 and Compare at once: [round.md](round.md)**, its order and commands. `Get-AffectedSuites.ps1` on step 5's branch names every suite it can select and every matrix step, on Retail and on Mists: the whole `Run-GameTests.ps1 -Matrix` on both. Decided for what it leaves to the session: `Api/API.lua` by `opens-ways` and by the kit's hand (below); no other suites, since the rest is the shared load, which each of them runs. Then the memory after login with the switch off and on.
 - `Get-AffectedSuites.ps1` prints two lines that cannot run: one longer than the 255 characters the game takes, and `ModernWindow-alone` for Mists, which has no such feature and refuses the whole line.
@@ -105,4 +113,6 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 5, both reviews: the tick on the start page did not follow the game's tracking | `modernWindow.FollowTracking`, `start-tracking` | a new list of the same rows needs what the first list hears for them |
 | Step 5, taint review: the latest achievements were read twice for one draw when there are fewer than the setting asks | read once (`StartPage.lua`) | none |
 | Step 5, taint review: nothing says whether the ids of the game's latest achievements can be secret | nothing: today's Summary reads them the same way | none: no case seen |
+| The amounts of money, code review: their short form at the start and the end of a comparison, and the other's, was not covered | `compare-statistics` | none: covered by the scenario now |
+| The amounts of money, taint review: none | | |
 | Step 3, taint review: a parent the game keeps secret would raise in `FindWindow` | nothing: only the addon's own frames are passed | none: no caller can |
