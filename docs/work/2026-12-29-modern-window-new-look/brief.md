@@ -14,16 +14,16 @@ The mix in four steps, as a player goes through it:
 3. A click on one opens **the wide window** for that expansion: its categories on the left, the achievements in the middle.
 4. A click on an achievement shows it large on the right. The path at the top (*Expansions > Wrath of the Lich King > Raids > Ulduar*) goes back to any step.
 
-It is one window of one size; only what is in it changes.
+It is one window of one size; only what is in it changes. **The pictures do not show that yet:** the wall and Home were made 1130 wide with four tiles in a row, the wide window 1480. In the mix the wall and Home are 1480 wide too, with five tiles.
 
 ## The facts it rests on
-Counted on 2026-12-29 from the category snapshot (`.claude/tools/headless/snapshots/CategoryTree.Retail.txt`) and the game's tables on Retail.
+Counted on 2026-12-29 from the category snapshot (`.claude/tools/headless/snapshots/CategoryTree.Retail.txt`) and the game's tables on Retail (`.claude/skills/add-category-data/_lookup_rows.ps1`).
 
 | What | Number |
 |---|---|
 | categories | 1551; Expansions 1254, Events 124, Specials 107, PvP 61 |
-| levels below a tab | up to 5; 117 categories stand on the fifth (*Classic > Zones > Kalimdor > a zone > Exploration*) |
-| children of one category | up to 25 (the zones of Kalimdor) |
+| levels below a tab | up to 5; 117 categories stand on the fifth (*Classic > Zones > Eastern Kingdoms > Stormwind City > Exploration*) |
+| children of one category | up to 25 (the zones of the Eastern Kingdoms) |
 | categories with achievements of their own and children too | 212, Ulduar among them: 73 of its own, and two old difficulties of 70 each |
 | achievements in one category | 86 at most (The War Within's Delves). With small categories merged into their parent also 86; 22 of 845 pages have more than 50 |
 | lists that get longer | the ones not in that tree: search results, Excluded, Uncategorized, the Watch List, the game's own categories on the Achievements tab, Guild, and Statistics with 2059 in all |
@@ -58,7 +58,7 @@ Everything here is the session's proposal until the brief is signed.
 | Cross-Expansion, the 13th | **none of its own, and the rough picture left it out.** First to try: the old world map of Azeroth. Else it stands as a wide row under the wall | no |
 | 200 raids and dungeons used as categories | all 200 have one in the Adventure Guide | some |
 | 18 of these, from The Burning Crusade | **they share 5 paintings**, one per place (Auchindoun, Hellfire Citadel, Coilfang Reservoir, Tempest Keep, Caverns of Time). They are the wings of one place, so the page shows that place's painting once, with its wings as rows below | no |
-| 154 zones and continents | no painting; all have map art. A cut of the zone's own map is always the right one, but it is a map, not a painting. To try in the game; if it does not look good, zones are rows | no |
+| 154 zones and continents | no painting; 153 have map art. A cut of the zone's own map is always the right one, but it is a map, not a painting. To try in the game; if it does not look good, zones are rows | no |
 | professions, pet battles, reputation, delves and the like | none: rows with the icon of the achievement or profession | the rows, yes |
 | holidays | four have the art of their boss in the group finder (Midsummer, Hallow's End, Love is in the Air, Brewfest); for the others none was found, so a card with the holiday's icon | no |
 | battlegrounds | the older ones have a loading picture of their own. The newest are stored in another form, so whether an addon can show them is open | no |
@@ -66,7 +66,7 @@ Everything here is the session's proposal until the brief is signed.
 The Adventure Guide's paintings are small (about 307 by 228 usable points), so a tile is at most 300 wide. A larger one looks blocky, which the rough design showed. The large painting on the right is therefore faded out towards the text and never wider than about one and a half times that.
 
 ### Deep categories
-- **The list on the left holds one expansion only,** with its painting and name on top. That takes one level away, leaving four: *Raids > Ulduar > a difficulty*, or *Zones > Kalimdor > a zone > Exploration*.
+- **The list on the left holds one expansion only,** with its painting and name on top. That takes one level away, leaving four: *Raids > Ulduar > a difficulty*, or *Zones > Eastern Kingdoms > a zone > Exploration*.
 - Each level is 18 further in, with the same height and a smaller width. One path is open at a time, as merged. The list scrolls by itself to the open one.
 - **The selected row is the page you look at.** In the rough picture *Raids* is lit while the page shows Ulduar: a mistake. Ulduar must be lit below *Raids*, and *Raids* only drawn as open.
 - **A category with achievements and children** shows its achievements in the middle; its children stand on the left. One with children only shows them in the middle as tiles or rows, so no page is ever empty.
@@ -98,13 +98,14 @@ The right part, from top to bottom: painting and icon, name, description, reward
 - The filter button has the same menu as now, on every page. The percentages of the wall and the list follow the filters, as today's counts do. When filters hide everything on a page, it says so in one line, with a button that shows all.
 
 ### Screens and UI scale
-The wide window of the rough design is 1480 by 850 units; on a screen of 1440 high that came to about 1780 by 1020 points. Blizzard's Transmogrify is larger, 1618 by 883 (`Blizzard_Transmog.xml`), and is shrunk when the screen is too small (`checkFit` with 200 and 140 of room, `FrameUtil.UpdateScaleForFitSpecific`). Shrinking alone is not good enough for long texts, so ours first gets smaller and only then shrinks:
+The wide window of the rough design is 1480 by 850 units; on a screen of 1440 high that came to about 1780 by 1020 points, so 1.2 a unit. That is the only measured screen; the others below are calculated, and step 1 of the rollout reads the size in the game at three UI scales. Blizzard's Transmogrify is larger, 1618 by 883 (`Blizzard_Transmog.xml`), and is shrunk when the screen is too small (`checkFit` with 200 and 140 of room, `FrameUtil.UpdateScaleForFitSpecific`). Shrinking alone is not good enough for long texts, so ours first gets smaller and only then shrinks:
 
 | Room on the screen, in units | What the player gets |
 |---|---|
-| 1680 by 990 or more (a usual 1920 by 1080 screen has 1920 by 1080 at its own scale) | all three parts, 1480 by 850 |
+| 1680 by 990 or more (calculated: a screen of 1920 by 1080 at the scale the game picks for it) | all three parts, 1480 by 850 |
 | less wide | **the narrow form:** the right part is gone and an achievement opens in the list, as the merged window does. From 1300 wide down to 985 |
-| less high (UI scale 1 on a wide screen: 1365 by 768) | fewer rows, down to 640 high; everything scrolls |
+| less high | fewer rows, down to 640 high; everything scrolls |
+| both, such as UI scale 1 on a wide screen (calculated: 1365 by 768) | the narrow form with fewer rows, not shrunk or hardly |
 | less than 985 by 640 with the same room around it | the narrow form, shrunk to fit |
 
 - The wall has five tiles in a row at full width and three in the narrow form; 13 expansions are then three or five rows, the last of which scroll.
@@ -146,7 +147,7 @@ The options page and help page (step 6 of [the earlier brief](../2026-12-29-mode
 ## Rollout
 Each step is a branch of its own with tests and review, for Retail, with the switch in debug mode only. No release is part of this.
 
-1. A look in the game at what the paintings table marks "no": zone maps, Cross-Expansion, battlegrounds, the holidays. An hour at most; it can change the table.
+1. A look in the game at what the paintings table marks "no": zone maps, Cross-Expansion, battlegrounds, the holidays, and the size of the screen in units. An hour at most; it can change the table.
 2. The frame: size, scale, the two forms, the icons at the side.
 3. The list on the left and the cards.
 4. The opened achievement on the right.

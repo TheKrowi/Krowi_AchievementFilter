@@ -282,4 +282,5 @@ No script types a build. The kit's `Get-WowBuilds.ps1` picks the newest `wow` an
 & ".claude\skills\add-achievement-data\_lookup_housingdecor_id.ps1" -Names "Amani Forge"
 & ".claude\skills\add-achievement-data\_lookup_holidays.ps1" -Terms "Brewfest"
 & ".claude\skills\add-category-data\_lookup_name.ps1" -Table uimap -Name "Stormwind City"
+& ".claude\skills\add-category-data\_lookup_rows.ps1" -Table uimapxmapart -Ids 118 -Column 3   # whole rows by an exact id in one column
 ```
