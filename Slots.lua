@@ -235,6 +235,7 @@ end
 -- each by Order. IsChosen() says whether what opens the achievement window means this one: the first that says so. Then
 --   GetWindow()                             its table of Gui/Windows.lua, made when it is not yet
 --   HasTab(addonName, tabName)              whether it can show that tab; without names, where it was last
+--   IsOpen(tabName)                         whether it is shown on that tab
 --   Toggle(tabName, resetView, forceOpen)   as gui:ToggleAchievementFrame does for today's; tabName nil: where it was last
 slots.AchievementWindows = {Entries = {}}
 

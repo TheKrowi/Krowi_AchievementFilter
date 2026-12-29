@@ -39,7 +39,7 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
-- In the game, step 3: `opens-ways`, `opens-toggles`; by hand of the kit with Modern chosen: a toast, the tracker, `/achievements`, a guild achievement, the micro button, one of each in a fight. The micro button stays unlit while the modern window is open: Blizzard's code looks at its own frame.
+- In the game, step 3: `opens-ways`, `opens-toggles`; by hand of the kit with Modern chosen: a toast, the tracker, `/achievements`, a guild achievement, the pet journal's button (then today's window again: is the addon's tab right?), the micro button (not left pressed), one of each in a fight. The micro button stays unlit while the modern window is open: Blizzard's code looks at its own frame.
 - The suites of today's window open it through the public functions, so `/kaftest` needs Classic chosen; before step 6 the runner sets it for the run.
 - Step 6: `L["Achievements"]` in Korean reads as a section of the options, and is this window's title: give the title a text of its own.
 - In the game, with a mount or appearance tracked that has a source on the zone's map: open and close the map, and click the tick in a fight. A blocked action there is today's window's too, and gets a work item of its own.
@@ -63,3 +63,12 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 | Step 2, code review: a panel opened from a mark stayed when Compare took the marks away | `row:UpdateOther`, `row-marks-compare` | none: covered by the scenario now |
 | Step 2, taint review: tracking in a fight reaches the closed world map, whose pins may be refused there when a mount or appearance with a source on that map is tracked too | nothing: today's row does the same; tried in the game round | none until it is seen |
 | Step 2, taint review: a pinned reward preview does not follow its row, in both windows | `docs/backlog.md` | none: older |
+| Step 3, code review: an objective clicked in a Pop Out still opened today's | `AchievementsObjectivesMixin.lua`, `opens-ways` | search for `Windows.Of(` as well as the public functions when a way to open changes |
+| Step 3, code review: Blizzard's statistics key and guild points went by *Toggle Window* and missed their tab | `RunWaiting`, `IsOpen`, `opens-blizzards-ways` | the scenario had switched the setting off: test with the defaults first |
+| Step 3, code review: Reset View opened on an empty Watch List | the list picks its first itself (`ResetView`), `opens-toggles` | the scenario compared with the list the fault had changed: check what the player sees too |
+| Step 3, code review: with Tab Priority a link went to a category below a Summary, which the modern one does not list | `SelectAchievement` asks `Lists`, `opens-tab-priority` | none: covered by the scenario now |
+| Step 3, code review: the click with Ctrl did not reset the view | `ToggleOther`, `opens-toggles` | none: covered by the scenario now |
+| Step 3, taint review: the pet journal's button selects a category instead of an achievement, in the hidden window | a hook after it opens today's, `opens-blizzards-ways` | look for what each Blizzard caller does after the call, not only the usual one |
+| Step 3, taint review: the micro button stayed pressed | `Globals.lua` lets it go, `opens-blizzards-ways` | none: covered by the scenario now |
+| Step 3, taint review: a click on a toast closes the other windows first, so the modern one closes and opens again and a comparison ends | nothing: Blizzard asks only its own window, and its function is not replaced | none: accepted |
+| Step 3, taint review: a parent the game keeps secret would raise in `FindWindow` | nothing: only the addon's own frames are passed | none: no caller can |

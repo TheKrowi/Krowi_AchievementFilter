@@ -185,7 +185,7 @@ function windowMethods:SelectAchievement(achievement)
 
     if addon.Settings.Get("window.tabPriority.enabled") and achievement.MoreCategories then
         for _, moreCategory in next, achievement.MoreCategories do
-            if moreCategory:IsOnTab() and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
+            if moreCategory:IsOnTab() and self:Lists(moreCategory) and moreCategory:GetTree()[1].TabName == addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.tabPriority.tab")].Name then
                 category = moreCategory
             end
         end

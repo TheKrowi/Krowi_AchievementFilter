@@ -28,12 +28,19 @@ end
 -- The open tab's first category without a search; of a tab of the game's only the search
 local function ResetView()
     modernWindow.EndSearch()
-    local window = modernWindow.Window
-    local categories = not modernWindow.GameTab and window.Tab:GetCategories()
-    local category = categories and window:GetFirstCategory(categories)
-    if category then
-        window:SelectCategory(category)
+    if modernWindow.GameTab then
+        return
     end
+    local window = modernWindow.Window
+    window.Tab.SelectedCategory = nil
+    window.CategoriesFrame:Update() -- selects the first it lists, which the filters and the player's options decide
+    if window.Tab.SelectedCategory then
+        window:SelectCategory(window.Tab.SelectedCategory)
+    end
+end
+
+local function IsOpen(tabName)
+    return modernWindow.IsShown() and modernWindow.GetOpenTabName() == tabName
 end
 
 -- The player's two settings about opening do here what they do for today's window (gui:ToggleAchievementFrame)
@@ -59,7 +66,7 @@ local function ToggleOther()
         local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
         addon.Gui:ToggleAchievementFrame(tab.AddonName, tab.Name)
     else
-        modernWindow.Toggle()
+        Toggle()
     end
 end
 
@@ -68,6 +75,6 @@ local function GetOtherLabel()
 end
 
 function modernWindow.LoadChoice()
-    addon.Slots.AchievementWindows.Add({Order = 10, IsChosen = IsChosen, GetWindow = modernWindow.GetWindow, HasTab = HasTab, Toggle = Toggle})
+    addon.Slots.AchievementWindows.Add({Order = 10, IsChosen = IsChosen, GetWindow = modernWindow.GetWindow, HasTab = HasTab, IsOpen = IsOpen, Toggle = Toggle})
     addon.Slots.IconClicks.Add({Order = 20, Modifier = "Ctrl", GetLabel = GetOtherLabel, Run = ToggleOther})
 end

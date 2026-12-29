@@ -52,6 +52,7 @@ Features/EventReminders/Data/EventData.lua hook CalendarFrame:Hide  # the event 
 Features/EventReminders/Data/EventData.lua hook CalendarFrame:Show  # the same
 Gui/BlizzardOverrides.lua hook AchievementFrame_SetComparisonTabs  # shows or hides the addon's tabs
 Gui/BlizzardOverrides.lua hook AchievementFrame_SetRestrictedMode  # the same
+Gui/BlizzardOverrides.lua hook AchievementFrame_UpdateAndSelectCategory  # the pet journal's button opens today's window while another is chosen (docs/work/2026-12-29-modern-window-for-players, step 3)
 Gui/BlizzardOverrides.lua hook PanelTemplates_SetTab  # the same, for the achievement window only (docs/work/2026-12-06-client-fixes)
 Gui/FloatingAchievementTooltip/FloatingAchievementTooltip.lua hook SetItemRef  # a clicked achievement link shows the addon's floating tooltip
 Gui/Gui.lua hook AchievementFrame_ShowSubFrame  # the addon's frames follow Blizzard's sub frames

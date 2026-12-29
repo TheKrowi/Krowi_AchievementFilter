@@ -2568,7 +2568,8 @@ suites.modern = function(c)
             -- blizzards: Toggle, Select, Frame, and Original, the ids that reached Blizzard's own select
             WithBlizzards = function(func)
                 local names = { "AchievementFrame", "AchievementFrame_SetTabs", "AchievementFrame_SelectAchievement", "AchievementFrame_ToggleAchievementFrame",
-                    "AchievementFrame_DisplayComparison", "AchievementFrameTab_OnClick", "AchievementFrameBaseTab_OnClick", "AchievementFrameComparison", "AchievementFrameCategory_StatusBarTooltip" }
+                    "AchievementFrame_DisplayComparison", "AchievementFrameTab_OnClick", "AchievementFrameBaseTab_OnClick", "AchievementFrameComparison", "AchievementFrameCategory_StatusBarTooltip",
+                    "AchievementFrame_UpdateAndSelectCategory", "hooksecurefunc", "AchievementMicroButton" }
                 local before = {}
                 for _, name in ipairs(names) do before[name] = rawget(env, name) end
                 local blizzards = { Original = {}, Frame = { shown = false } }
@@ -2580,6 +2581,17 @@ suites.modern = function(c)
                 rawset(env, "AchievementFrameComparison", { Hide = function() end })
                 rawset(env, "AchievementFrameBaseTab_OnClick", function(id) frame.selectedTab = id end)
                 rawset(env, "AchievementFrame_SelectAchievement", function(id) if frame.shown then table.insert(blizzards.Original, id) end end)
+                rawset(env, "AchievementFrame_UpdateAndSelectCategory", function(id) blizzards.Category = id end)
+                rawset(env, "hooksecurefunc", function(name, hook) -- as the game: the original first
+                    local original = rawget(env, name)
+                    rawset(env, name, function(...) original(...) hook(...) end)
+                end)
+                local micro = { IsPressed = true }
+                function micro:SetScript(_, script) self.Click = script end
+                function micro:SetNormal() self.IsPressed = false end
+                rawset(env, "AchievementMicroButton", micro)
+                addon.ChangeAchievementMicroButtonOnClick()
+                blizzards.MicroButton = micro
                 pcall(addon.OverwriteFunctions) -- the hooks after the functions it replaces need Blizzard's window
                 rawset(env, "AchievementFrame_SetTabs", function() end)
                 blizzards.Toggle, blizzards.Select = env.AchievementFrame_ToggleAchievementFrame, env.AchievementFrame_SelectAchievement

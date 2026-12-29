@@ -252,18 +252,20 @@ modern.Scenarios = {
     {Name = "switch-from-todays-nothing", Both = true, Headless = true, Recorded = "same tab", Target = "same tab"},
     -- [[ Which window opens ]]
     -- every way with Modern chosen, without Blizzard's part loaded; closed again before each
-    {Name = "opens-ways", Recorded = "key, guild key, icon, link, category, reminder, calendar row, current zone", Target = "key, guild key, icon, link, category, reminder, calendar row, current zone"},
+    {Name = "opens-ways", Recorded = "key, guild key, icon, link, category, reminder, objective, calendar row, current zone", Target = "key, guild key, icon, link, category, reminder, objective, calendar row, current zone"},
     -- the player's settings about opening: the same key again; another key with Toggle Window on and off; Reset View
-    {Name = "opens-toggles", Recorded = "closed, closed, where it was, the other tab, closed by the same key, its first category", Target = "closed, closed, where it was, the other tab, closed by the same key, its first category"},
+    {Name = "opens-toggles", Recorded = "closed, closed, where it was, the other tab, closed by the same key, its first category, by the icon too", Target = "closed, closed, where it was, the other tab, closed by the same key, its first category, by the icon too"},
     -- the same ways with Classic chosen
-    {Name = "opens-classic", Both = true, Headless = true, Recorded = "today's 5, modern closed", Target = "today's 5, modern closed"},
+    {Name = "opens-classic", Both = true, Headless = true, Recorded = "today's 6, modern closed", Target = "today's 6, modern closed"},
     -- one of Blizzard's tabs the modern one has not, and a Summary
     {Name = "opens-what-it-lacks", Both = true, Headless = true, Recorded = "today's, today's", Target = "today's, today's"},
     -- Go to in the menu of a row, of something on a row, and of something outside, each with the other one chosen
     {Name = "opens-inside", Both = true, Headless = true, Recorded = "from modern: modern, from today's: today's, part of a row: today's, outside: modern", Target = "from modern: modern, from today's: today's, part of a row: today's, outside: modern"},
     -- Blizzard's functions: its key; a toggle and a selection right after; the same with the window open; statistics; an
     -- achievement the addon has not; one selected on Blizzard's tab in today's window; Classic
-    {Name = "opens-blizzards-ways", Both = true, Headless = true, Recorded = "opened at the next frame, only selected, not closed between, Statistics, Blizzard's own shown and selected, stays in today's, classic: today's at once", Target = "opened at the next frame, only selected, not closed between, Statistics, Blizzard's own shown and selected, stays in today's, classic: today's at once"},
+    {Name = "opens-blizzards-ways", Both = true, Headless = true, Recorded = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once", Target = "opened at the next frame, only selected, not closed between, Statistics to Guild and closed, Blizzard's own shown and selected, pets in today's, pets in today's, micro button let go, stays in today's, classic: today's at once"},
+    -- with Tab Priority on, one that is also below that tab's Summary, which the modern one does not list
+    {Name = "opens-tab-priority", Recorded = "its own category", Target = "its own category"},
     {Name = "opens-other-by-icon", Both = true, Headless = true, Recorded = "says modern, says classic, opens today's", Target = "says modern, says classic, opens today's"}
 }
 
@@ -4301,6 +4303,7 @@ local function GetWays()
         {Name = "icon", Do = function() addon.Icon.OnLeftClick() end, IsDone = function(window) return window.Tab.Name == "PvP" end},
         {Name = "link", Do = function() KrowiAF_SelectAchievementFromID(achievement.Id) end, IsDone = IsSelected},
         {Name = "category", Do = function() KrowiAF_SelectCategory(category) end, IsDone = IsCategory},
+        {Name = "objective", Do = function() KrowiAF_AchievementsObjectivesOtherAchievementMixin.OnClick({Id = achievement.Id, GetParent = function() end}, "LeftButton") end, IsDone = IsSelected},
         {Name = "calendar row", Do = function() KrowiAF_AchievementButtonLightMixin.OnClick({Achievement = achievement}, "LeftButton") end, IsDone = IsSelected}
     }
     return ways, category
@@ -4360,7 +4363,15 @@ steps["opens-toggles"] = function()
         modernWindow.Open("Expansions")
         Frame():Hide()
         Press("Events")
-        tinsert(got, IsFirst(Window().Tab.SelectedCategory) and "its first category" or "another category")
+        local category = Window().Tab.SelectedCategory
+        tinsert(got, IsFirst(category) and not category.IsWatchList and category.NumOfAch > 0 and "its first category" or "another category")
+    end, {["window.resetViewOnOpen"] = true})
+    listed = Listed(Window().CategoriesFrame)
+    Window():SelectCategory(listed[#listed])
+    Frame():Hide()
+    WithChosen("Classic", function()
+        ClickIcon()
+        tinsert(got, IsFirst(Window().Tab.SelectedCategory) and "by the icon too" or "not by the icon")
     end, {["window.resetViewOnOpen"] = true})
     return table.concat(got, ", ")
 end
@@ -4454,16 +4465,37 @@ steps["opens-blizzards-ways"] = function(env)
             Frame():Hide()
             Window():OpenTab("Specials")
             modernWindow.GameTab = nil
-            addon.Settings.Set("window.toggleWindow", false)
             blizzards.Toggle(true)
             env.World.RunTimers()
-            tinsert(got, tostring(modernWindow.GetOpenTabName()))
+            local opened = tostring(modernWindow.GetOpenTabName())
+            blizzards.Toggle(false, true)
+            env.World.RunTimers()
+            opened = ("%s to %s"):format(opened, tostring(modernWindow.GetOpenTabName()))
+            blizzards.Toggle(false, true)
+            env.World.RunTimers()
+            tinsert(got, ("%s and %s"):format(opened, State()))
 
             Frame():Hide()
             blizzards.Toggle(false, true)
             blizzards.Select(987654321)
             env.World.RunTimers()
             tinsert(got, blizzards.Frame.shown and blizzards.Original[1] == 987654321 and not Frame():IsShown() and "Blizzard's own shown and selected" or "nothing of Blizzard's")
+
+            for _, isShown in ipairs({false, true}) do -- the pet journal, with today's window closed and open
+                blizzards.Frame.shown, blizzards.Frame.selectedTab, blizzards.Category = isShown, 3, nil
+                Frame():Hide()
+                blizzards.Toggle()
+                AchievementFrame_UpdateAndSelectCategory(15117)
+                env.World.RunTimers()
+                local isRight = blizzards.Frame.shown and blizzards.Frame.selectedTab == 1 and blizzards.Category == 15117 and not Frame():IsShown()
+                tinsert(got, isRight and "pets in today's" or "pets elsewhere")
+            end
+
+            blizzards.Frame.shown = false
+            blizzards.MicroButton:Click()
+            tinsert(got, Frame():IsShown() and not blizzards.MicroButton.IsPressed and "micro button let go" or "micro button pressed")
+            Frame():Hide()
+            blizzards.Frame.shown = true
 
             env.World.Selection.SetOpen(nil)
             blizzards.Select(achievement.Id)
@@ -4481,6 +4513,26 @@ steps["opens-blizzards-ways"] = function(env)
         error(problem, 0)
     end
     return table.concat(got, ", ")
+end
+
+steps["opens-tab-priority"] = function()
+    local achievement, category = FindKnown()
+    local summary
+    for _, candidate in ipairs(addon.Tabs.Expansions.Categories) do
+        summary = summary or candidate.IsSummary and candidate
+    end
+    assert(summary, "no Summary")
+    local more = achievement.MoreCategories
+    achievement.MoreCategories = {summary}
+    local ok, got = pcall(WithChosen, "Modern", function()
+        KrowiAF_SelectAchievementFromID(achievement.Id)
+        return Window().Tab.SelectedCategory == category and AchievementRow(achievement) and "its own category" or "elsewhere"
+    end, {["window.tabPriority.enabled"] = true, ["window.tabPriority.tab"] = GetTabIndex("Expansions")})
+    achievement.MoreCategories = more
+    if not ok then
+        error(got, 0)
+    end
+    return got
 end
 
 steps["opens-other-by-icon"] = function(env)

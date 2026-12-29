@@ -252,6 +252,11 @@ function addon.ChangeAchievementMicroButtonOnClick()
     local tab = addon.SavedVariables.SavedData.Get("Tabs")[addon.Settings.Get("window.microButtonTab")]
     AchievementMicroButton:SetScript("OnClick", function(self)
         KrowiAF_ToggleAchievementFrame(tab.AddonName, tab.Name)
+        -- Blizzard's button stays pressed until its own window opens or closes, which another chosen window never does
+        local chosen = addon.Slots.AchievementWindows.FindChosen()
+        if chosen and chosen.HasTab(tab.AddonName, tab.Name) and not (AchievementFrame and AchievementFrame:IsShown()) then
+            self:SetNormal()
+        end
     end)
 end
 

@@ -38,7 +38,8 @@ local function RunWaiting()
     local toggle = waiting
     waiting = nil
     if toggle then
-        toggle.Chosen.Toggle(toggle.TabName)
+        -- to the tab that was asked for whatever the player's settings, as Blizzard's own
+        toggle.Chosen.Toggle(toggle.TabName, nil, toggle.TabName ~= nil and not toggle.Chosen.IsOpen(toggle.TabName))
     end
 end
 
@@ -83,6 +84,23 @@ function addon.OverwriteFunctions()
             return
         end
         ToggleTodays(toggleStatFrame, toggleGuildView)
+    end
+
+    -- The pet journal's button toggles the window and then goes to a category of Blizzard's own, which only today's window
+    -- shows. Blizzard's code selected it in the hidden window by now; the tab it is on has to be opened with it
+    if addon.Util.IsModern then
+        hooksecurefunc("AchievementFrame_UpdateAndSelectCategory", function(category)
+            if not waiting then
+                return
+            end
+            waiting = nil
+            if AchievementFrame:IsShown() then
+                AchievementFrameTab_OnClick(1)
+            else
+                ToggleTodays()
+            end
+            AchievementFrame_UpdateAndSelectCategory(category) -- returns at once while it is still selected
+        end)
     end
 
     AchievementFrame_DisplayComparison = function(unit)
