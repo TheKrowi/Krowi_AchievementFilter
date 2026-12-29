@@ -14,7 +14,7 @@ The mix in four steps, as a player goes through it:
 3. A click on one opens **the wide window** for that expansion: its categories on the left, the achievements in the middle.
 4. A click on an achievement shows it large on the right. The path at the top (*Expansions > Wrath of the Lich King > Raids > Ulduar*) goes back to any step.
 
-It is one window of one size; only what is in it changes. **The pictures do not show that yet:** the wall and Home were made 1130 wide with four tiles in a row, the wide window 1480. In the mix the wall and Home are 1480 wide too, with five tiles.
+It is one window of one size; only what is in it changes. All of it, the pages without a painting and the narrow form included, was drawn in the game at that size on 2026-12-29 (a throwaway prototype, never merged). What that taught is worked in below.
 
 ## The facts it rests on
 Counted on 2026-12-29 from the category snapshot (`.claude/tools/headless/snapshots/CategoryTree.Retail.txt`) and the game's tables on Retail (`.claude/skills/add-category-data/_lookup_rows.ps1`).
@@ -55,21 +55,24 @@ Everything here is the session's proposal until the brief is signed.
 | Tiles | Painting | Seen in the game? |
 |---|---|---|
 | 12 expansions | a raid of that expansion, from the Adventure Guide. Which raid stands for which is a matter of taste and can be changed one by one | yes, in the rough design |
-| Cross-Expansion, the 13th | **none of its own, and the rough picture left it out.** First to try: the old world map of Azeroth. Else it stands as a wide row under the wall | no |
+| Cross-Expansion, the 13th | the old loading picture of the Eastern Kingdoms (file 1498772, heroes around a map), without its border and logo. It closes the wall as one wide tile over what is left of the last row, so no cell stays empty. The world map of Azeroth was too empty | yes |
 | 200 raids and dungeons used as categories | all 200 have one in the Adventure Guide | some |
 | 18 of these, from The Burning Crusade | **they share 5 paintings**, one per place (Auchindoun, Hellfire Citadel, Coilfang Reservoir, Tempest Keep, Caverns of Time). They are the wings of one place, so the page shows that place's painting once, with its wings as rows below | no |
-| 154 zones and continents | no painting; 153 have map art. A cut of the zone's own map is always the right one, but it is a map, not a painting. To try in the game; if it does not look good, zones are rows | no |
-| professions, pet battles, reputation, delves and the like | none: rows with the icon of the achievement or profession | the rows, yes |
-| holidays | four have the art of their boss in the group finder (Midsummer, Hallow's End, Love is in the Air, Brewfest); for the others none was found, so a card with the holiday's icon | no |
-| battlegrounds | the older ones have a loading picture of their own. The newest are stored in another form, so whether an addon can show them is open | no |
+| 154 zones and continents | no painting; 153 have map art. A cut of the zone's own map (`C_Map.GetMapArtLayerTextures`, with what the player explored over it), darkened. It is the right picture and tells zones apart, but its place names are too small to read on a tile. To check in the build: that a tile whose map is still loading looks finished | yes |
+| professions | no tiles. The right part shows Blizzard's own drawing of the profession (`Professions-Recipe-Background-<name>`), laid over itself to be bright enough. Archaeology has none | yes, Blacksmithing |
+| pet battles, reputation, delves and the like | none: cards with the icon of the achievement | yes |
+| holidays | four have the art of their boss in the group finder (Midsummer, Hallow's End, Love is in the Air, Brewfest), but it is too small for a tile. So a card with the holiday's icon, and no picture on the right | yes, Winter Veil |
+| battlegrounds | all have a loading picture of their own; the border and logo are cut off. The newest (Deephaul Ravine, Slayer's Rise) stand in the later columns of `LoadingScreens` and show like the others | yes |
 
 The Adventure Guide's paintings are small (about 307 by 228 usable points), so a tile is at most 300 wide. A larger one looks blocky, which the rough design showed. The large painting on the right is therefore faded out towards the text and never wider than about one and a half times that.
+
+**Next to Blizzard's windows** (2026-12-29): a reviewer ranked the twelve prototype pages mixed with five of Blizzard's own. Ours came between Blizzard's best and weakest (5.6 to 8 of 10, against 5 to 8.5). It would take the raid and both walls for Blizzard's work and doubts the other nine: many numbers at once, or a plain picture. Weakest: the narrow raid, Professions and Cross-Expansion. It recognised Blizzard's five, so the test was not blind. Left for the build: the notch in the progress ring (Blizzard's own art), place names on the maps, and shared left and right edges for all parts of a page.
 
 ### Deep categories
 - **The list on the left holds one expansion only,** with its painting and name on top. That takes one level away, leaving four: *Raids > Ulduar > a difficulty*, or *Zones > Eastern Kingdoms > a zone > Exploration*.
 - Each level is 18 further in, with the same height and a smaller width. One path is open at a time, as merged. The list scrolls by itself to the open one.
 - **The selected row is the page you look at.** In the rough picture *Raids* is lit while the page shows Ulduar: a mistake. Ulduar must be lit below *Raids*, and *Raids* only drawn as open.
-- **A category with achievements and children** shows its achievements in the middle; its children stand on the left. One with children only shows them in the middle as tiles or rows, so no page is ever empty.
+- **A category with achievements and children** shows its achievements in the middle; its children stand on the left. One with children only shows them in the middle, and **never just repeats the list on the left**: children with a picture as tiles, small ones with their achievements under a heading each (Professions, a zone's Quests and Exploration). An expansion shows tiles for Zones, Dungeons and Raids, cards for the rest and its latest achievements; Cross-Expansion, whose children have no pictures, shows what is almost earned in all of them.
 - With *merge small categories* on, the merged ones come under a quiet line with their name, as now.
 
 ### The opened achievement, and the empty space below it
@@ -77,7 +80,7 @@ The right part, from top to bottom: painting and icon, name, description, reward
 
 - Objectives go in two columns, one when a name does not fit, and the part scrolls by itself: some achievements have hundreds.
 - **When little is left to show,** the space goes to the painting, which then stands taller, and then to the other achievements of the same meta or series. It is never padded with made-up text.
-- **With nothing selected** it shows the category: painting, progress, and up to three you have almost earned there. A click on a category does not select an achievement by itself.
+- **With nothing selected** it shows the category: painting, progress, and up to four you have almost earned there, counted as the numbers above count them. With fewer than three left, the latest earned fill the rest. A click on a category does not select an achievement by itself.
 
 ### Home
 - **"Only Now" goes.** The heading becomes *Time Limited*: that text is already in all 11 languages and names the category below the Summary that lists what can be earned for a limited time, where a line under the cards then leads. *Limited Time* would say the same, but as a new text next to it, the two would look like different things.
@@ -147,7 +150,7 @@ The options page and help page (step 6 of [the earlier brief](../2026-12-29-mode
 ## Rollout
 Each step is a branch of its own with tests and review, for Retail, with the switch in debug mode only. No release is part of this.
 
-1. A look in the game at what the paintings table marks "no": zone maps, Cross-Expansion, battlegrounds, the holidays, and the size of the screen in units. An hour at most; it can change the table.
+1. A look in the game at what the paintings table still marks "no" (the shared paintings of The Burning Crusade) and at the size of the screen in units. The rest was seen on 2026-12-29.
 2. The frame: size, scale, the two forms, the icons at the side.
 3. The list on the left and the cards.
 4. The opened achievement on the right.
