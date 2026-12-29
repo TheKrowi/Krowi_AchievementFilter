@@ -101,6 +101,12 @@ function block:HasChanged()
     return false
 end
 
+-- Has the features draw what they show below it again, which they do when it differs, such as a map pin that cannot be set in a
+-- fight. Whether it is higher or lower by that
+function block:HasAddedChanged()
+    return addon.Slots.RowBlocks.Display(self, self.Achievement, false) ~= self.Added
+end
+
 -- [[ Its parts ]] --
 
 local function MakeText(self)
@@ -311,6 +317,7 @@ function block:Draw(achievement, width, closedHeight)
 
     self:SetWidth(width) -- the features' blocks go by it
     local added = addon.Slots.RowBlocks.Display(self, achievement, false)
+    self.Added = added
 
     self.Description:SetWidth(width - besideDate + 10)
     self.Description:SetText(contents.Description)

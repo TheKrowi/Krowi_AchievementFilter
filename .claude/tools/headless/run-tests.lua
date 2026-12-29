@@ -2535,6 +2535,7 @@ suites.modern = function(c)
             World = world,
             Fire = frames.Fire,
             WithKey = withKey, -- a key held down
+            SetCombat = function(inCombat) rawset(env, "InCombatLockdown", function() return inCombat end) end,
             Links = guild.Links, -- put in the chat
             GetFocused = function() return model.Focused end, -- the achievement the game was told is open
             GetHeaderButton = function() -- today's row of header buttons is not modelled

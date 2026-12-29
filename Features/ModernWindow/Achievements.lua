@@ -64,11 +64,17 @@ local function MakeCheck(self)
     check.Icon = check:CreateTexture(nil, "OVERLAY")
     check.Icon:SetAllPoints()
     check.Icon:SetAtlas("common-icon-checkmark-yellow")
-    check:SetScript("OnClick", function()
+    check:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    check:SetScript("OnClick", function(_, button)
+        if button == "RightButton" or IsModifierKeyDown() then -- as anywhere on the row
+            self:OnClick(button)
+            return
+        end
         PlaySound(trackingSlots.IsAchievementTracked(self.Achievement.Id) and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         self:ToggleTracking()
     end)
     check:SetScript("OnEnter", function()
+        self:UpdateTracked(true)
         Krowi_Tooltip:SetOwner(check, "ANCHOR_RIGHT")
         Krowi_Tooltip:SetText(trackingSlots.IsAchievementTracked(self.Achievement.Id) and UNTRACK_ACHIEVEMENT_TOOLTIP or TRACK_ACHIEVEMENT_TOOLTIP, nil, nil, nil, nil, true)
     end)
@@ -79,6 +85,9 @@ end
 local function MakeRow(self)
     Mixin(self, row)
     self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    self.UpdateLeft = function() -- made once, not at every leave
+        self:UpdateTracked()
+    end
     self:SetScript("OnEnter", self.OnEnter)
     self:SetScript("OnLeave", self.OnLeave)
     self:SetScript("OnClick", self.OnClick)
@@ -98,15 +107,29 @@ local function MakeRow(self)
 end
 
 function row:OnEnter()
-    self:UpdateTracked()
+    self:UpdateTracked(true)
     addon.Gui.AchievementTooltip:ShowTooltip(self, self.Achievement)
 end
 
--- Also when the mouse leaves a part of the row that it stops at: then it may still be on the row, or not
+-- Also when the mouse leaves a part of the row that it stops at. It may go to another part of the row, which the game tells
+-- only afterwards, so the tick waits for the next frame
 function row.OnLeave(frame)
     Krowi_Tooltip:Hide()
-    local self = frame.Achievement and frame or frame:GetParent()
-    self:UpdateTracked()
+    local self = frame.UpdateLeft and frame or frame:GetParent()
+    C_Timer.After(0, self.UpdateLeft)
+end
+
+-- Whether the mouse is on the row or a part of it. Not whether it is within its edges: a menu or another window can lie over it
+local function IsHovered(self)
+    if self:IsMouseMotionFocus() or self.Check:IsMouseMotionFocus() then
+        return true
+    end
+    for _, icon in ipairs(self.ExtraIcons or {}) do
+        if icon:IsMouseMotionFocus() then
+            return true
+        end
+    end
+    return false
 end
 
 function row:OnClick(button)
@@ -127,10 +150,11 @@ function row:ToggleTracking()
     return trackingSlots.Toggle(self.Achievement.Id)
 end
 
-function row:UpdateTracked()
+-- isEntered: the mouse comes on it now
+function row:UpdateTracked(isEntered)
     local id = self.Achievement.Id
     local isTracked = trackingSlots.IsAchievementTracked(id)
-    local isOffered = isTracked or (self:IsMouseOver() or self.Achievement == self.Window.Tab.SelectedAchievement) and trackingSlots.CanTrack(id)
+    local isOffered = isTracked or (isEntered or IsHovered(self) or self.Achievement == self.Window.Tab.SelectedAchievement) and trackingSlots.CanTrack(id)
     self.Check:SetShown(isOffered)
     self.Check.Icon:SetDesaturated(not isTracked)
     self.Check.Icon:SetAlpha(isTracked and 1 or 0.6)
@@ -148,6 +172,12 @@ function row:PlaceExtraIcon(icon, index)
         icon:SetPoint("TOPRIGHT", -36 - (index - marksInLine - 1) * markSize, -5)
     end
     icon:HookScript("OnLeave", self.OnLeave)
+    -- What it does nothing with is a click on the row
+    icon:HookScript("OnMouseUp", function(_, button)
+        if icon:IsMouseOver() and (button == "RightButton" or button == "LeftButton" and not icon.OnClickCallback) then
+            self:OnClick(button)
+        end
+    end)
 end
 
 local factions = {
@@ -169,6 +199,11 @@ function row:UpdateOther()
     local date = modernWindow.GetOthersDate(self.Achievement.Id)
     self.Other:SetText(date)
     if date then
+        for _, icon in ipairs(self.ExtraIcons or {}) do
+            if icon.OnLeaveCallback and icon:IsMouseMotionFocus() then -- closes what it shows beside the row
+                icon.OnLeaveCallback(icon)
+            end
+        end
         extraIconFactory.ResetExtraIcons(self)
     else
         extraIconFactory.SetExtraIcons(self, self.Achievement)
@@ -273,14 +308,25 @@ local function ScrollToAchievement(self, achievement, alignment)
     self.ScrollBox:ScrollToElementData(GetElement(self, achievement), alignment or ScrollBoxConstants.AlignCenter, nil, ScrollBoxConstants.NoScrollInterpolation)
 end
 
+-- Lists it once more though the filters hide it, until the caller takes AlwaysVisible away again. Only then: its row says so
+function modernWindow.LetThrough(achievement, category)
+    if addon.Filters.Validate(addon.Filters:GetFilters(category), achievement, category.IgnoreFilters) < 0 then
+        achievement.AlwaysVisible = true
+    end
+end
+
 -- [[ The open achievement ]] --
 
 -- What the game says many times a second in a fight is heard only while there is something open to follow
 local function UpdateListening(self)
     if self.Opened and self:IsVisible() then
         self:RegisterEvent("CRITERIA_UPDATE")
+        self:RegisterEvent("PLAYER_REGEN_DISABLED")
+        self:RegisterEvent("PLAYER_REGEN_ENABLED")
     else
         self:UnregisterEvent("CRITERIA_UPDATE")
+        self:UnregisterEvent("PLAYER_REGEN_DISABLED")
+        self:UnregisterEvent("PLAYER_REGEN_ENABLED")
     end
 end
 
@@ -330,8 +376,9 @@ local function GetHeightAboveView(self)
     return index and box:GetExtentUntil(index) + self.OpenedHeight <= box:GetDerivedScrollOffset() and self.OpenedHeight or nil
 end
 
-local function FollowGame(self)
-    if self.Opened and self:IsVisible() and self.Block:HasChanged() then
+-- withAdded: also what the features show below it
+local function FollowGame(self, withAdded)
+    if self.Opened and self:IsVisible() and (self.Block:HasChanged() or withAdded and self.Block:HasAddedChanged()) then
         local heightAbove = GetHeightAboveView(self)
         Open(self)
         LayOut(self, heightAbove and (self.OpenedHeight or rowHeight) - heightAbove or 0)
@@ -414,7 +461,7 @@ function list:ShowResults(query)
         -- One the filters hide was let through when it was selected, and a search changes nothing about that
         local selected = not self.HasChanged and tab.SelectedAchievement or nil
         if selected then
-            selected.AlwaysVisible = true
+            modernWindow.LetThrough(selected, tab.SelectedCategory)
         end
         Redraw(self)
         if selected then
@@ -501,6 +548,10 @@ local function OnEvent(self, event, ...)
         end
         return
     end
+    if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
+        C_Timer.After(0, self.OnCombat) -- the lockdown starts only after the event
+        return
+    end
     local id = addon.Gui.AchievementButton.TrackingEventAchievementId(event, ...)
     if not id then
         return
@@ -520,12 +571,14 @@ local function OnShow(self)
         end
     end)
     UpdateListening(self)
-    FollowGame(self) -- what was done while it was closed
+    FollowGame(self, true) -- what was done while it was closed
 end
 
 local function OnHide(self)
     self:UnregisterEvent("CONTENT_TRACKING_UPDATE")
     self:UnregisterEvent("CRITERIA_UPDATE")
+    self:UnregisterEvent("PLAYER_REGEN_DISABLED")
+    self:UnregisterEvent("PLAYER_REGEN_ENABLED")
 end
 
 local function CreateView(window, shownList)
@@ -574,6 +627,9 @@ function modernWindow.MakeAchievements(frame, window)
     made.OnWaited = function() -- made once, not at every event
         made.IsWaiting = nil
         FollowGame(made)
+    end
+    made.OnCombat = function()
+        FollowGame(made, true)
     end
     made:SetScript("OnEvent", OnEvent)
     made:SetScript("OnShow", OnShow)
