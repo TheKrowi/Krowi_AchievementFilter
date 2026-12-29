@@ -102,6 +102,7 @@ function model.New(env)
         elseif type(relativeTo) == "number" then relativeTo, relativePoint, x, y = self._parent, point, relativeTo, relativePoint end
         self._points[#self._points + 1] = { point, relativeTo, relativePoint or point, x or 0, y or 0 }
     end
+    function Frame:GetNumPoints() return #self._points end
     function Frame:GetPoint(index) return unpack(self._points[index or 1] or {}) end
     -- its place against the screen, clamped to it as the game does for a frame told so
     local function Place(frame)
@@ -255,6 +256,7 @@ function model.New(env)
             Draw()
         end
         function box:GetVisibleExtent() return Visible() end
+        function box:GetExtentUntil(index) return Until(index) end
         function box:GetDerivedScrollOffset() return self._at end
         function box:GetDerivedScrollRange() return Range() end
         function box:FullUpdate(immediately)
@@ -296,6 +298,10 @@ function model.New(env)
         AddManagedScrollBarVisibilityBehavior = Noop
     }
     env.ScrollBoxConstants = { AlignBegin = 0, AlignCenter = 0.5, AlignNearest = -1, NoScrollInterpolation = true, UpdateImmediately = true }
+    rawset(env, "canaccessallvalues", function(...)
+        for i = 1, select("#", ...) do if not env.canaccessvalue((select(i, ...))) then return false end end
+        return true
+    end)
     -- the achievement the game is told is open; it sends the progress of that one
     rawset(env, "CRITERIA_TYPE_ACHIEVEMENT", 8) -- Blizzard_FrameXMLBase's, there before any window
     rawset(env, "EVALUATION_TREE_FLAG_PROGRESS_BAR", 1)

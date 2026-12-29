@@ -27,8 +27,13 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
-- In the game, step 1: `open-fits`, `open-as-todays` and `open-most-objectives` have never run; opening one in a fight; memory with the switch off.
+- In the game, step 1: `open-fits`, `open-as-todays` and `open-most-objectives` have never run; opening one in a fight, with the game's news while it is open; whether criteria are ever hidden in a real encounter, Mythic+ or PvP match; the date of the other player beside an open row; memory with the switch off.
 
 ## Review findings
 | Finding | Fixed in | Lesson |
 |---|---|---|
+| Step 1, code review: the date of the player compared with was tied to the middle of the row, which moves when the row grows | `Achievements.lua`, `open-compare-date` | none: a row that grows for the first time; the other parts were moved, this one missed |
+| Step 1, code review: closing a high one by a click while scrolled down in it left the list far below it | `ToggleSelected`, `open-stays-in-place` | none: covered by the scenario now |
+| Step 1, code review: a redraw or the game's news about an open one above the view moved what was being read | `KeepInPlace`, `open-stays-in-place` | none: covered by the scenario now |
+| Step 1, taint review: nothing says whether the game ever hides criteria, and they were compared unprobed | `Objectives.lua` stays closed or as it was, `open-secrets`; the addon's own criteria (`Achievement:SetCustomCriteria`) reckon unprobed, as in today's window | none: no case seen |
+| Step 1, taint review: the once-a-second check makes a table for the addon's own criteria | said so in the code and in `Check-Repo.jobs` | none |

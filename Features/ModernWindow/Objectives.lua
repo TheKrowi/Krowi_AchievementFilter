@@ -25,9 +25,21 @@ local function GetText(text, quantity, reqQuantity)
     return reqQuantity and reqQuantity > 1 and quantity .. " / " .. reqQuantity or nil
 end
 
+-- Nothing says whether the game ever hides these, as it does with others in a fight: false first when it does
+local function Readable(...)
+    if canaccessallvalues(...) then
+        return true, ...
+    end
+    return false
+end
+
+-- False when the game hides one
 local function ReadCriteria(contents, id)
     for i = 1, addon.GetAchievementNumCriteria(id) do
-        local text, criteriaType, isDone, quantity, reqQuantity, _, flags, assetId, quantityString = addon.GetAchievementCriteriaInfo(id, i)
+        local isReadable, text, criteriaType, isDone, quantity, reqQuantity, _, flags, assetId, quantityString = Readable(addon.GetAchievementCriteriaInfo(id, i))
+        if not isReadable then
+            return false
+        end
         contents.Criteria[i] = {IsDone = isDone, Quantity = quantity, Text = text}
         if criteriaType == CRITERIA_TYPE_ACHIEVEMENT and assetId then
             -- done by the criterion, not by the achievement: the criterion can ask for more
@@ -41,6 +53,7 @@ local function ReadCriteria(contents, id)
             end
         end
     end
+    return true
 end
 
 local function ReadSteps(contents, id)
@@ -51,6 +64,7 @@ local function ReadSteps(contents, id)
     end
 end
 
+-- Nil when the game hides any of it
 local function Read(achievement)
     local id = achievement.Id
     local _, _, _, completed, _, _, _, description, _, _, reward, _, wasEarnedByMe = addon.GetAchievementInfo(id)
@@ -58,13 +72,14 @@ local function Read(achievement)
     if addon.Filters.IsShownAsEarned(completed, wasEarnedByMe) and addon.GetPreviousAchievement(id) then
         contents.IsSeries = true
         ReadSteps(contents, id)
-    else
-        ReadCriteria(contents, id)
+    elseif not ReadCriteria(contents, id) then
+        return
     end
     return contents
 end
 
--- Whether the game answers something else than what is drawn. Makes no table: it is asked at most once a second while one is open
+-- Whether the game answers something else than what is drawn; what it hides by now stays as it was. Asked at most once a second
+-- while one is open, and makes no table, but for the few achievements whose criteria are the addon's own (Achievement:SetCustomCriteria)
 function block:HasChanged()
     local contents = self.Contents
     if contents.IsSeries then -- changes with an earn only, which redraws the list
@@ -75,7 +90,10 @@ function block:HasChanged()
         return true
     end
     for i, criterion in ipairs(contents.Criteria) do
-        local text, _, isDone, quantity = addon.GetAchievementCriteriaInfo(id, i)
+        local isReadable, text, _, isDone, quantity = Readable(addon.GetAchievementCriteriaInfo(id, i))
+        if not isReadable then
+            return false
+        end
         if isDone ~= criterion.IsDone or quantity ~= criterion.Quantity or text ~= criterion.Text then
             return true
         end
@@ -285,6 +303,9 @@ end
 -- Returns how high the row becomes, or nil when it has nothing to show that a closed one, closedHeight high, does not
 function block:Draw(achievement, width, closedHeight)
     local contents = Read(achievement)
+    if not contents then
+        return
+    end
     self.Achievement, self.Contents = achievement, contents
     local top = 6 + self.OneLine:GetStringHeight() -- of the block in its row: under the name
 

@@ -106,7 +106,12 @@ modern.Scenarios = {
     {Name = "open-nothing-more", Headless = true, Recorded = "selected, as high as before, a long description opens", Target = "selected, as high as before, a long description opens"},
     {Name = "open-columns", Headless = true, Recorded = "as fit 3, one 1, forced 2, cut, runs over, own line", Target = "as fit 3, one 1, forced 2, cut, runs over, own line"},
     -- the one selected next stands below it, above it, or partly out of the list; and one higher than the list
-    {Name = "open-stays-in-place", Headless = true, Recorded = "below, above, whole in view, from its top, also by a click", Target = "below, above, whole in view, from its top, also by a click"},
+    {Name = "open-stays-in-place", Headless = true, Recorded = "below, above, whole in view, from its top, also by a click, in view when closed, stays when it changes in view, a redraw and the game's news above the view move nothing",
+        Target = "below, above, whole in view, from its top, also by a click, in view when closed, stays when it changes in view, a redraw and the game's news above the view move nothing"},
+    -- the game hides one: when it is opened, and later
+    {Name = "open-secrets", Headless = true, Recorded = "stays closed, stays as it was", Target = "stays closed, stays as it was"},
+    -- Compare: the other's date hangs from the top of the row, whatever its height
+    {Name = "open-compare-date", Recorded = "from the top", Target = "from the top"},
     {Name = "open-one-at-a-time", Recorded = "moved, closed, gone with its row, back", Target = "moved, closed, gone with its row, back"},
     {Name = "open-comes-back", Recorded = "after another tab, after closing, after a redraw", Target = "after another tab, after closing, after a redraw"},
     {Name = "open-search", Recorded = "none among results, open again", Target = "none among results, open again"},
@@ -1322,7 +1327,7 @@ local function PlaceOf(achievement)
     end
 end
 
-steps["open-stays-in-place"] = function()
+steps["open-stays-in-place"] = function(env)
     local achievements = OpenAchievements()
     local criteria = {}
     for _, i in ipairs({8, 11}) do
@@ -1355,8 +1360,61 @@ steps["open-stays-in-place"] = function()
         box:ScrollToElementData(Listed(AchievementList())[4])
         AchievementRow(achievements[5]):Click()
         tinsert(seen, PlaceOf(achievements[5]) == 0 and "also by a click" or "not by a click")
+        box:SetScrollPercentage((box:GetDerivedScrollOffset() + 300) / box:GetDerivedScrollRange())
+        AchievementRow(achievements[5]):Click()
+        tinsert(seen, AchievementRow(achievements[5]) and IsClosed(achievements[5]) and "in view when closed" or "out of view when closed")
+
+        AchievementList():ShowAchievement(achievements[5])
+        box:SetScrollPercentage((box:GetDerivedScrollOffset() + 100) / box:GetDerivedScrollRange())
+        before = PlaceOf(achievements[5])
+        criteria[achievements[5].Id] = ManyTexts(60)
+        env.Fire("CRITERIA_UPDATE")
+        env.World.RunTimers()
+        tinsert(seen, PlaceOf(achievements[5]) == before and "stays when it changes in view" or "moves when it changes in view")
+        criteria[achievements[5].Id] = ManyTexts(80)
+        local function FarBelow()
+            box:ScrollToElementData(Listed(AchievementList())[20])
+            return PlaceOf(achievements[20])
+        end
+        local isKept = FarBelow() == 0
+        criteria[achievements[5].Id] = ManyTexts(10)
+        AchievementList():OnChanged()
+        isKept = isKept and PlaceOf(achievements[20]) == 0
+        criteria[achievements[5].Id] = ManyTexts(30)
+        env.Fire("CRITERIA_UPDATE")
+        env.World.RunTimers()
+        isKept = isKept and PlaceOf(achievements[20]) == 0
+        criteria[achievements[5].Id] = nil
+        AchievementList():OnChanged()
+        tinsert(seen, isKept and PlaceOf(achievements[20]) == 0 and AchievementList().Opened == nil and "a redraw and the game's news above the view move nothing" or "moved below it")
         return table.concat(seen, ", ")
     end)
+end
+
+steps["open-secrets"] = function(env)
+    local achievement = OpenAchievements()[1]
+    local hidden = env.Compare.Hidden
+    local criterion = Text("One")
+    return WithGame({Criteria = {[achievement.Id] = {Text("Zero"), criterion}}}, function()
+        criterion[4] = hidden
+        AchievementRow(achievement):Click()
+        local isClosed = IsClosed(achievement) and AchievementRow(achievement).Selected:IsShown()
+        AchievementRow(achievement):Click()
+        criterion[4] = 0
+        AchievementRow(achievement):Click()
+        criterion[4] = hidden
+        return ("%s, %s"):format(isClosed and "stays closed" or "opened", IsOpen(achievement) and not Block():HasChanged() and "stays as it was" or "changes")
+    end)
+end
+
+steps["open-compare-date"] = function()
+    local other = AchievementRow(OpenAchievements()[1]).Other
+    for i = 1, other:GetNumPoints() do
+        if not other:GetPoint(i):find("^TOP") then
+            return "hangs on " .. other:GetPoint(i)
+        end
+    end
+    return "from the top"
 end
 
 steps["open-one-at-a-time"] = function()

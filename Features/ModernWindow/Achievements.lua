@@ -74,7 +74,7 @@ local function MakeRow(self)
     self.NotObtainable:SetAtlas("common-icon-redx")
     self.Other = modernWindow.MakeOthersText(self, "GameFontDisableSmall")
     self.Other:SetPoint("TOPRIGHT", -10, -38) -- under the player's own date
-    self.Other:SetPoint("LEFT", self, "RIGHT", -78, 0)
+    self.Other:SetPoint("TOPLEFT", self, "TOPRIGHT", -78, -38)
 end
 
 function row:OnEnter()
@@ -238,23 +238,38 @@ local function UpdateSelected(frame)
     end
 end
 
--- The rows in view, then the list around them. moved: how much higher what is above the open one has become, so that it
--- stays where it is
+-- offset: where the list was scrolled to; moved: how much higher what is above that has become
+local function KeepInPlace(self, offset, moved)
+    local range = self.ScrollBox:GetDerivedScrollRange()
+    if moved ~= 0 and range > 0 then
+        self.ScrollBox:SetScrollPercentage(max(0, min(1, (offset + moved) / range)), ScrollBoxConstants.NoScrollInterpolation)
+    end
+end
+
+-- The rows in view, then the list around them
 local function LayOut(self, moved)
     local box = self.ScrollBox
     box:ForEachFrame(UpdateSelected)
     local offset = box:GetDerivedScrollOffset()
     box:FullUpdate(ScrollBoxConstants.UpdateImmediately)
-    local range = box:GetDerivedScrollRange()
-    if moved ~= 0 and range > 0 then
-        box:SetScrollPercentage(max(0, min(1, (offset + moved) / range)), ScrollBoxConstants.NoScrollInterpolation)
+    KeepInPlace(self, offset, moved)
+end
+
+-- How high the open one is when all of it stands above what is in view, else nil: what is in view then moves with its height
+local function GetHeightAboveView(self)
+    if not self.Opened then
+        return
     end
+    local box = self.ScrollBox
+    local index = box:GetDataProvider():FindIndex(GetElement(self, self.Opened))
+    return index and box:GetExtentUntil(index) + self.OpenedHeight <= box:GetDerivedScrollOffset() and self.OpenedHeight or nil
 end
 
 local function FollowGame(self)
     if self.Opened and self:IsVisible() and self.Block:HasChanged() then
+        local heightAbove = GetHeightAboveView(self)
         Open(self)
-        LayOut(self, 0)
+        LayOut(self, heightAbove and (self.OpenedHeight or rowHeight) - heightAbove or 0)
     end
 end
 
@@ -283,8 +298,13 @@ local function Redraw(self)
     if not isSelectedListed then
         tab.SelectedAchievement = nil
     end
+    local heightAbove = retainScrollPosition and GetHeightAboveView(self)
+    local offset = heightAbove and self.ScrollBox:GetDerivedScrollOffset()
     Open(self) -- first: the list asks how high its row is
     self.ScrollBox:SetDataProvider(provider, retainScrollPosition)
+    if heightAbove then
+        KeepInPlace(self, offset, (self.OpenedHeight or rowHeight) - heightAbove)
+    end
     if isSelectedListed and not retainScrollPosition then
         ScrollToAchievement(self, tab.SelectedAchievement)
     end
@@ -397,9 +417,7 @@ end
 
 function list:ToggleSelected(achievement)
     SetSelected(self, achievement ~= self.Window.Tab.SelectedAchievement and achievement or nil)
-    if self.Opened then
-        ScrollToAchievement(self, self.Opened, ScrollBoxConstants.AlignNearest)
-    end
+    ScrollToAchievement(self, achievement, ScrollBoxConstants.AlignNearest) -- also one that closed around a list scrolled far into it
 end
 
 -- Selects the achievement and brings its row into view (Gui/Windows.lua). Listed anew, since one the filters hide is only
