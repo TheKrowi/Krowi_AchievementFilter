@@ -69,7 +69,8 @@ local function Start()
     -- the event timeline (Timeline/; docs/work/2026-12-05-event-timeline): its slash command and the minimap icon's
     -- Shift click; the window itself is made at its first open
     eventReminders.Timeline.Load()
-    addon.Slots.HeaderButtons.Add({Order = 20, Make = function(header) return eventReminders.Timeline.LoadButton(header) end})
+    addon.Slots.HeaderButtons.Add({Order = 20, Make = function(header) return eventReminders.Timeline.LoadButton(header) end,
+        MakeIn = function(parent) return eventReminders.Timeline.NewButton(parent) end})
     addon.Slots.IconClicks.Add({Modifier = "Shift", Label = addon.L["Icon Shift Left click"], Run = eventReminders.Timeline.Open})
     local listener = CreateFrame("Frame")
     eventReminders.Listener = listener

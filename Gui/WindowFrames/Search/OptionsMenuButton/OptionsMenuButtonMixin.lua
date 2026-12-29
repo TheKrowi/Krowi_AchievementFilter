@@ -14,6 +14,9 @@ function KrowiAF_SearchOptionsMenuButtonMixin:OnLoad()
                 if addon.Util.IsClassicWithAchievements then
                     self:GetParent():Focus()
                 end
+                if self.OnPicked then -- of the box it was made for
+                    self.OnPicked()
+                end
             end,
         }
     }

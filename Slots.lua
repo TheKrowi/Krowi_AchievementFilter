@@ -192,7 +192,8 @@ end
 
 -- The row of buttons on the achievement window's header (Gui/HeaderButtons.lua; docs/work/2026-12-25-calendar-feature),
 -- each entry by Order: Make(header) makes the feature's button when the window loads and returns it. The row places it;
--- a button's OffsetX and OffsetY move it from its place
+-- a button's OffsetX and OffsetY move it from its place. MakeIn(parent) makes one more for another achievement window
+-- (AchievementWindows, below), which places it itself and may be there first; an entry without it has none there
 slots.HeaderButtons = {Entries = {}}
 
 function slots.HeaderButtons.Add(entry)
@@ -203,9 +204,14 @@ function slots.HeaderButtons.Make(entry, header)
     return ProtectedCall(entry.Make, header)
 end
 
+function slots.HeaderButtons.MakeIn(entry, parent)
+    return entry.MakeIn and ProtectedCall(entry.MakeIn, parent)
+end
+
 -- What a feature makes on the achievement window outside the row (docs/work/2026-12-25-browsing-history-feature), each
 -- entry by Order: Make() makes it when the window loads, after the row of header buttons, and may return a frame, hidden,
--- that the window shows on the addon's own tabs and hides on Blizzard's (Gui/Gui.lua)
+-- that the window shows on the addon's own tabs and hides on Blizzard's (Gui/Gui.lua). MakeIn(parent, window) makes and
+-- returns one more, with its own size, for another achievement window (its table of Gui/Windows.lua), as HeaderButtons'
 slots.TabFrames = {Entries = {}}
 
 function slots.TabFrames.Add(entry)
@@ -216,18 +222,23 @@ function slots.TabFrames.Make(entry)
     return ProtectedCall(entry.Make)
 end
 
--- An achievement selected or let go in the list of one of the addon's tabs, in today's window only
--- (Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua), each entry by Order: OnSelected(tab), what the open tab
--- has selected (Gui/Windows.lua): its SelectedCategory and SelectedAchievement, the achievement nil when none is selected
+function slots.TabFrames.MakeIn(entry, parent, window)
+    return entry.MakeIn and ProtectedCall(entry.MakeIn, parent, window)
+end
+
+-- An achievement selected or let go in the list of one of the addon's tabs, in any achievement window (today's:
+-- Gui/WindowFrames/AchievementsFrame/AchievementsFrameMixin.lua), each entry by Order: OnSelected(tab, window), what the
+-- window's open tab has selected (Gui/Windows.lua): its SelectedCategory and SelectedAchievement, the achievement nil when
+-- none is selected
 slots.SelectionWatchers = {Entries = {}}
 
 function slots.SelectionWatchers.Add(entry)
     return Add(slots.SelectionWatchers.Entries, entry)
 end
 
-function slots.SelectionWatchers.Selected(tab)
+function slots.SelectionWatchers.Selected(tab, window)
     for _, entry in ipairs(slots.SelectionWatchers.Entries) do
-        ProtectedCall(entry.OnSelected, tab)
+        ProtectedCall(entry.OnSelected, tab, window)
     end
 end
 

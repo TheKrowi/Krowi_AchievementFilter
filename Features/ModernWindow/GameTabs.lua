@@ -166,6 +166,7 @@ function modernWindow.ShowLists()
         end
     end
     ShowFilterButton(not isSearching and gameTab or nil) -- the addon's filters say nothing about what the game lists
+    modernWindow.UpdateHeader()
 end
 
 -- The open one, read anew; the first category the first time, and when the one selected is gone

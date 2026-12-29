@@ -9,7 +9,7 @@ local feature = addon.AchievementCalendar
 -- (SavedVariables/).
 
 local function Start()
-    addon.Slots.HeaderButtons.Add({Order = 10, Make = function(header) return feature.Load(header) end}) -- the window makes it when it loads
+    addon.Slots.HeaderButtons.Add({Order = 10, Make = function(header) return feature.Load(header) end, MakeIn = function(parent) return feature.MakeButtonIn(parent) end}) -- a window makes it when it loads
     addon.Slots.MovableFrames.Add({Order = 10, GetFrame = function() return KrowiAF_AchievementCalendarFrame end, Position = "Calendar"})
     feature.FollowSettings()
     feature.FixFirstWeekDay(true) -- last: it may load Blizzard_Calendar

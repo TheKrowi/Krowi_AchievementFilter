@@ -147,6 +147,7 @@ local function Update()
     UpdateButton(button)
     button.Name:SetText(current and current.Name or nil)
     button.State:SetText(current and GetState() or nil)
+    modernWindow.UpdateHeader()
     modernWindow.Window.AchievementsFrame.ScrollBox:ForEachFrame(UpdateRow)
     local statistics = modernWindow.GameTabs.Statistics.List
     if statistics and statistics.ScrollBox:GetDataProvider() then
@@ -276,19 +277,19 @@ local function OnHide(self)
     end
 end
 
--- After the search box, which the name ends at
+-- After what the name ends at
 function modernWindow.MakeCompareButton(frame)
     local button = addon.Gui.HeaderButtons.NewRound(frame, icon)
     button:SetPoint("TOPLEFT", 60, -21)
     button.Name = button:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     button.Name:SetPoint("BOTTOMLEFT", button, "RIGHT", 2, 0)
-    button.Name:SetPoint("RIGHT", modernWindow.Window.SearchBox, "LEFT", -12, 0)
+    button.Name:SetPoint("RIGHT", frame.LeftOfSearch, "LEFT", -12, 0)
     button.Name:SetTextColor(otherR, otherG, otherB)
     button.Name:SetJustifyH("LEFT")
     button.Name:SetWordWrap(false)
     button.State = button:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     button.State:SetPoint("TOPLEFT", button, "RIGHT", 2, -2)
-    button.State:SetPoint("RIGHT", modernWindow.Window.SearchBox, "LEFT", -12, 0)
+    button.State:SetPoint("RIGHT", frame.LeftOfSearch, "LEFT", -12, 0)
     button.State:SetJustifyH("LEFT")
     button.State:SetWordWrap(false)
     button:SetScript("OnClick", OnClick)

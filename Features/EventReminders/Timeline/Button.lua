@@ -22,11 +22,16 @@ local function OnLeave(self)
     end
 end
 
-function timeline.LoadButton(header)
-    local button = addon.Gui.HeaderButtons.NewRound(header, "Interface\\Icons\\INV_Misc_PocketWatch_01")
+-- For any achievement window; Timeline.Button is today's window's, which the skins dress
+function timeline.NewButton(parent)
+    local button = addon.Gui.HeaderButtons.NewRound(parent, "Interface\\Icons\\INV_Misc_PocketWatch_01")
     button:SetScript("OnClick", timeline.Toggle)
     button:SetScript("OnEnter", OnEnter)
     button:SetScript("OnLeave", OnLeave)
-    timeline.Button = button
     return button
+end
+
+function timeline.LoadButton(header)
+    timeline.Button = timeline.NewButton(header)
+    return timeline.Button
 end

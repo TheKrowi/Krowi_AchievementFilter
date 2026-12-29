@@ -11,6 +11,7 @@
     <Script file="Statistics.lua" />
     <Script file="Tabs.lua" />
     <Script file="Switching.lua" />
+    <Script file="Header.lua" />
     <Script file="FilterButton.lua" />
     <Script file="Search.lua" />
     <Script file="Compare.lua" />

@@ -14,13 +14,14 @@ local function Scene(ready)
         return false
     end
     kit.LoadAchievementUI() -- makes the arrows
-    if not feature.PrevButton then -- making them raised (Slots.lua, TabFrames)
+    local button = feature.Of(addon.Windows.Today).PrevButton
+    if not button then -- making them raised (Slots.lua, TabFrames)
         return false
     end
     return kit.ShowAchievement(kit.PickAchievement(kit.EarnedByMe) or kit.PickAchievement(kit.NotEarned), function()
         C_Timer.After(feature.RecordDelay * 2, function() -- once the selection is in the history
-            feature.PrevButton:OnEnter()
-            kit.Ready(ready, {Button = feature.PrevButton})
+            button:OnEnter()
+            kit.Ready(ready, {Button = button})
         end)
     end)
 end

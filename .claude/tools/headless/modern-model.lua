@@ -29,7 +29,7 @@ function model.New(env)
     for _, method in ipairs({ "SetFrameStrata", "SetToplevel", "EnableMouse", "RegisterForDrag", "RegisterForClicks", "SetJustifyH", "SetJustifyV",
         "SetMaxLines", "SetAllPoints", "SetColorTexture", "SetTexCoord", "SetVertexColor", "SetAlpha", "SetFontObject",
         "SetSpacing", "SetMotionScriptsWhileDisabled", "SetPropagateMouseMotion", "SetNormalTexture", "SetPushedTexture", "SetHighlightTexture", "SetBlendMode", "AddMaskTexture",
-        "SetStatusBarTexture", "SetStatusBarColor", "SetClampRectInsets", "SetDisabledFontObject", "SetPropagateMouseClicks" }) do
+        "SetStatusBarTexture", "SetStatusBarColor", "SetClampRectInsets", "SetDisabledFontObject", "SetPropagateMouseClicks", "SetFontString" }) do
         Frame[method] = Noop
     end
 
@@ -94,6 +94,8 @@ function model.New(env)
     -- one anchored on both sides and given no width is as wide as the window's list
     function Frame:GetWidth() return self._w == 0 and #self._points == 2 and 430 or self._w end
     function Frame:GetHeight() return self._h end
+    function Frame:SetScale(scale) self._ownScale = scale end
+    function Frame:GetScale() return self._ownScale or 1 end
     function Frame:GetEffectiveScale() return self._scale or 1 end
     function Frame:SetFrameLevel(level) self._level = level end
     function Frame:GetFrameLevel() return self._level or 1 end
@@ -348,6 +350,14 @@ function model.New(env)
             function frame:HasFocus() return self._focus == true end
             function frame:SetFocus() if not self._focus then self._focus = true Run(self, "OnEditFocusGained") end end
             function frame:ClearFocus() if self._focus then self._focus = false Run(self, "OnEditFocusLost") end end
+        elseif template and template:match("^KrowiAF_AchievementFrameBrowsingHistory%a+Button_Template$") then -- Buttons.xml
+            for key, method in pairs(env[template:gsub("_Template", "Mixin")]) do frame[key] = method end
+            frame.HistoryOffset = template:find("Prev") and -1 or 1
+            for _, kind in ipairs({ "OnEnter", "OnLeave", "OnClick" }) do frame._scripts[kind] = frame[kind] end
+        elseif template == "KrowiAF_SearchOptionsMenuButton_Template" then -- OptionsMenuButton.xml
+            for key, method in pairs(env.KrowiAF_SearchOptionsMenuButtonMixin) do frame[key] = method end
+            frame._shown, frame._scripts.OnMouseDown = false, frame.OnMouseDown
+            frame:OnLoad()
         elseif template == "WowStyle1FilterDropdownTemplate" then -- opened, it asks for its menu anew, as in the game
             local function Build(self)
                 local menu, entries = Menu()

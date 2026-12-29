@@ -558,7 +558,7 @@ function gameEnv.HistoryTooltipLine()
     end
     local categoryId = category.Id
     tinsert(observations, "history-tooltip-unknown-achievement lists " .. id .. ", which neither the game nor the addon knows")
-    local history = addon.BrowsingHistory
+    local history = addon.BrowsingHistory.Of(addon.Windows.Today)
     local records, index = history:GetAllRecords(), history:GetCurrentIndex()
     tinsert(records, {CategoryId = categoryId, AchievementId = id})
     history.Index = #records

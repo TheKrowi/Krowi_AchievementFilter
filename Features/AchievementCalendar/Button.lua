@@ -8,9 +8,8 @@ local function SetOffsets(button)
     button.OffsetY = addon.Settings.Get("window.calendarButton.offsetY")
 end
 
-local function CreateCalendarButton(header, frame)
-    local button = CreateFrame("Button", "KrowiAF_AchievementFrameCalendarButton", header)
-    SetOffsets(button)
+local function NewButton(name, parent)
+    local button = CreateFrame("Button", name, parent)
     button:SetSize(40, 40)
 
     local ntex = button:CreateTexture()
@@ -36,14 +35,14 @@ local function CreateCalendarButton(header, frame)
     button:SetFontString(fs)
 
     button:SetScript("OnClick", function()
-		frame:Show()
+		addon.Windows.Today:Prepare() -- the calendar is made with that window, whose Blizzard part it needs
+		KrowiAF_AchievementCalendarFrame:Show()
 	end)
-
-	AchievementFrame:HookScript("OnShow", function()
-        local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
-		button:SetText(currentCalendarTime.monthDay)
-    end)
     return button
+end
+
+local function SetDay(button)
+    button:SetText(C_DateAndTime.GetCurrentCalendarTime().monthDay)
 end
 
 -- The calendar's frame and its button, once, when the achievement window makes its header buttons (Slots.lua,
@@ -51,7 +50,20 @@ end
 function feature.Load(header)
     local frame = CreateFrame("Frame", "KrowiAF_AchievementCalendarFrame", UIParent, "KrowiAF_AchievementCalendarFrame_Template")
     addon.Gui:SetFrameToLastPosition(frame, "Calendar")
-    return CreateCalendarButton(header, frame)
+    local button = NewButton("KrowiAF_AchievementFrameCalendarButton", header)
+    SetOffsets(button)
+    AchievementFrame:HookScript("OnShow", function()
+        SetDay(button)
+    end)
+    return button
+end
+
+-- Another achievement window's, which places it: the offsets are about today's
+function feature.MakeButtonIn(parent)
+    local button = NewButton(nil, parent)
+    button:SetScript("OnShow", SetDay)
+    SetDay(button)
+    return button
 end
 
 -- The calendar's place back to its first one, on a made frame at once; without one it opens there

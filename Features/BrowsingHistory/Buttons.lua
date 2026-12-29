@@ -1,8 +1,10 @@
 local _, addon = ...
 local browsingHistory = addon.BrowsingHistory
 
--- The back and forward arrows on the achievement window (Buttons.xml), and what records a selection
+-- The back and forward arrows on each achievement window (Buttons.xml), and what records a selection. An arrow's History is
+-- that of its window (Records.lua)
 
+local history = browsingHistory.History
 local switch = "window.trackBrowsingHistory"
 
 KrowiAF_AchievementFrameBrowsingHistoryPrevNextAchievementButtonMixin = {}
@@ -16,16 +18,17 @@ function KrowiAF_AchievementFrameBrowsingHistoryPrevNextAchievementButtonMixin:O
 end
 
 function KrowiAF_AchievementFrameBrowsingHistoryPrevNextAchievementButtonMixin:Click()
-    browsingHistory:SetIndexOffset(self.HistoryOffset)
-    browsingHistory:Update()
-    local record = browsingHistory:GetCurrentRecord()
+    local own = self.History
+    own:SetIndexOffset(self.HistoryOffset)
+    own:Update()
+    local record = own:GetCurrentRecord()
     if not record then
-        browsingHistory:Unlock()
+        own:Unlock()
         return
     end
     local category = addon.Data.Categories[record.CategoryId]
     local achievement = addon.Data.Achievements[record.AchievementId]
-    addon.Windows.Today:SelectAchievementWithCategory(achievement, category)
+    own.Window:SelectAchievementWithCategory(achievement, category)
 
     if Krowi_Tooltip:GetOwner() == self then
         self:OnEnter()
@@ -46,8 +49,8 @@ local function GetCategoryPath(categoryId)
     return path
 end
 
-local function SetTooltipHistory()
-    local records = browsingHistory:GetAllRecords()
+local function SetTooltipHistory(own)
+    local records = own:GetAllRecords()
     GameTooltip_AddBlankLineToTooltip(Krowi_Tooltip)
     if #records < 1 then
         local color = addon.Util.Colors.LightGreyRGB
@@ -56,9 +59,9 @@ local function SetTooltipHistory()
         return
     end
 
-    local currentIndex = browsingHistory:GetCurrentIndex()
-    local firstIndex = max(browsingHistory:GetMinIndex(), currentIndex - 10)
-    local lastIndex = min(currentIndex + 10, browsingHistory:GetMaxIndex())
+    local currentIndex = own:GetCurrentIndex()
+    local firstIndex = max(own:GetMinIndex(), currentIndex - 10)
+    local lastIndex = min(currentIndex + 10, own:GetMaxIndex())
     for i = firstIndex, lastIndex do
         local color = i == currentIndex and addon.Util.Colors.LightGreenRGB or addon.Util.Colors.LightGreyRGB
         local path = GetCategoryPath(records[i].CategoryId)
@@ -73,7 +76,7 @@ KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButtonMixin = CreateFromMi
 function KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButtonMixin:OnEnter()
     Krowi_Tooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT", 0, self:GetHeight())
     Krowi_Tooltip:SetText(addon.L["Go back one achievement"])
-    SetTooltipHistory()
+    SetTooltipHistory(self.History)
 end
 
 KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButtonMixin = CreateFromMixins(KrowiAF_AchievementFrameBrowsingHistoryPrevNextAchievementButtonMixin)
@@ -81,24 +84,33 @@ KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButtonMixin = CreateFromMi
 function KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButtonMixin:OnEnter()
     Krowi_Tooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT", 0, self:GetHeight())
     Krowi_Tooltip:SetText(addon.L["Go forward one achievement"])
-    SetTooltipHistory()
+    SetTooltipHistory(self.History)
 end
 
 local prevName, nextName = "KrowiAF_AchievementFrameBrowsingHistoryPrevAchievementButton", "KrowiAF_AchievementFrameBrowsingHistoryNextAchievementButton"
 
-local function MakeButton(name, parent)
-    return CreateFrame("Button", name, parent, name .. "_Template")
+-- isNamed: today's keep their names, which the skins and other addons know
+local function MakeButton(own, template, parent, isNamed)
+    local button = CreateFrame("Button", isNamed and template or nil, parent, template .. "_Template")
+    button.History = own
+    return button
+end
+
+local function MakeButtons(own, parent, isNamed)
+    own.PrevButton, own.NextButton = MakeButton(own, prevName, parent, isNamed), MakeButton(own, nextName, parent, isNamed)
+    return own.PrevButton, own.NextButton
 end
 
 -- Shown while the switch is on, whoever changed it; a switch turned on after a login without the feature comes with the
 -- next reload, as every feature's
 local function ShowOrHide()
-    if not browsingHistory.PrevButton then
-        return
-    end
     local on = addon.Settings.Get(switch)
-    browsingHistory.PrevButton:SetShown(on)
-    browsingHistory.NextButton:SetShown(on)
+    for _, own in next, browsingHistory.Histories do
+        if own.PrevButton then
+            own.PrevButton:SetShown(on)
+            own.NextButton:SetShown(on)
+        end
+    end
 end
 
 function browsingHistory.FollowSwitch()
@@ -108,6 +120,7 @@ end
 -- Once, when the achievement window has loaded (Slots.lua, TabFrames). Returns the frame that shows on the addon's own
 -- tabs only; none on Classic, whose header shows the arrows on every tab
 function browsingHistory.LoadButtons()
+    local own = browsingHistory.Of(addon.Windows.Today)
     local frame, prevButton, nextButton
     if AchievementFrame.HeaderDetails then
         -- Blizzard's Back button sits on the same spot of this strip, so the arrows live in a frame of the addon's tabs
@@ -118,22 +131,34 @@ function browsingHistory.LoadButtons()
         frame:SetPoint("TOPLEFT", KrowiAF_CategoriesFrame, "TOPRIGHT")
         frame:SetPoint("BOTTOMRIGHT", AchievementFrame.HeaderDetails, "BOTTOMRIGHT")
         frame:Hide() -- until one of the addon's tabs is selected
-        prevButton, nextButton = MakeButton(prevName, frame), MakeButton(nextName, frame)
+        prevButton, nextButton = MakeButtons(own, frame, true)
         prevButton:SetPoint("LEFT", frame, "LEFT", 3, 0)
         nextButton:SetPoint("LEFT", prevButton, "RIGHT", -5, 0)
     else
         local header = AchievementFrame.Header
-        nextButton, prevButton = MakeButton(nextName, header), MakeButton(prevName, header)
+        prevButton, nextButton = MakeButtons(own, header, true)
         nextButton:SetPoint("RIGHT", header.PointBorder, "LEFT", 10, -1)
         prevButton:SetPoint("RIGHT", nextButton, "LEFT", 5, 0)
     end
-    browsingHistory.PrevButton, browsingHistory.NextButton = prevButton, nextButton
     ShowOrHide() -- the switch can be turned off between the login and the window's load
-    browsingHistory:Update()
+    own:Update()
     return frame
 end
 
-function browsingHistory:Update()
+-- For another achievement window (Slots.lua, TabFrames)
+function browsingHistory.MakeButtonsIn(parent, window)
+    local own = browsingHistory.Of(window)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetSize(59, 32) -- the two, as close together as today's
+    local prevButton, nextButton = MakeButtons(own, frame)
+    prevButton:SetPoint("LEFT")
+    nextButton:SetPoint("LEFT", prevButton, "RIGHT", -5, 0)
+    ShowOrHide()
+    own:Update()
+    return frame
+end
+
+function history:Update()
     if not self.PrevButton then -- making the arrows raised (Slots.lua, TabFrames)
         return
     end
@@ -141,31 +166,37 @@ function browsingHistory:Update()
     self.NextButton:SetEnabled(self:GetCurrentIndex() < self:GetMaxIndex())
 end
 
--- The key bindings: a press is a click on an arrow that can be clicked, so nothing before the window's first load, with
--- the switch turned off, or at the end of the history
-local function Press(button)
-    if button and addon.Settings.Get(switch) and button:IsEnabled() then
+-- The key bindings: a press is a click on that arrow of the window in front while it can be clicked, so nothing before the
+-- window's first load, with the switch turned off, or at the end of the history
+local function Press(name)
+    if not addon.Settings.Get(switch) then
+        return
+    end
+    local own = browsingHistory.Histories[addon.Windows.GetFront()]
+    local button = own and own[name]
+    if button and button:IsEnabled() then
         button:Click()
     end
 end
 
 function browsingHistory.PressPrev()
-    Press(browsingHistory.PrevButton)
+    Press("PrevButton")
 end
 
 function browsingHistory.PressNext()
-    Press(browsingHistory.NextButton)
+    Press("NextButton")
 end
 
 -- An achievement was selected or let go on a tab of the addon (Slots.lua, SelectionWatchers): recorded once the
 -- selection settled, since a click on another one lets the first go
 browsingHistory.RecordDelay = 0.1
-function browsingHistory.OnSelected(tab)
+function browsingHistory.OnSelected(tab, window)
     if not addon.Settings.Get(switch) then
         return
     end
-    addon.Util.DelayFunction("KrowiAF_AddToBrowsingHistory", browsingHistory.RecordDelay, function()
-        browsingHistory:Add(tab.SelectedCategory, tab.SelectedAchievement)
-        browsingHistory:Update()
+    local own = browsingHistory.Of(window)
+    addon.Util.DelayFunction(own, browsingHistory.RecordDelay, function() -- one wait for each window
+        own:Add(tab.SelectedCategory, tab.SelectedAchievement)
+        own:Update()
     end)
 end

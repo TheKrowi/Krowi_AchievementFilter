@@ -7,7 +7,7 @@ local modernWindow = addon.ModernWindow
 -- Without its menu: a tab that shows what the game lists can have one of its own (GameTabs.lua)
 function modernWindow.MakeFilterButtonFrame(frame)
     local button = CreateFrame("DropdownButton", nil, frame, "WowStyle1FilterDropdownTemplate")
-    button:SetPoint("RIGHT", frame.SwitchButton, "LEFT", -8, 0)
+    button:SetPoint("RIGHT", frame.LastHeaderButton, "LEFT", -8, 0)
     return button
 end
 
