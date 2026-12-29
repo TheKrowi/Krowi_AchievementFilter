@@ -220,7 +220,7 @@ modern.Scenarios = {
     -- the copy is whole or not there; before the addon's own data is loaded it is as whole
     {Name = "compare-whole", Headless = true, Recorded = "nothing when stopped, whole before the load", Target = "nothing when stopped, whole before the load"},
     {Name = "compare-interface-hidden", Headless = true, Recorded = "still there", Target = "still there"},
-    {Name = "compare-statistics", Headless = true, Recorded = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end", Target = "none, 42, --, ?, own beside it, cut ones in the tooltip, back at the end"},
+    {Name = "compare-statistics", Headless = true, Recorded = "none, 42, --, ?, own beside it, cut ones in the tooltip, money in gold, whole in the tooltip, back at the end", Target = "none, 42, --, ?, own beside it, cut ones in the tooltip, money in gold, whole in the tooltip, back at the end"},
     {Name = "compare-button", Headless = true, Recorded = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened", Target = "no target, a creature, yourself, out of reach, hidden, a player, comparing, within reach since, right when opened"},
     {Name = "compare-ends", Headless = true, Recorded = "click, closing, answer after the end ignored, never cleared", Target = "click, closing, answer after the end ignored, never cleared"},
     {Name = "compare-late", Headless = true, Recorded = "waiting, No answer, 1 achievement points, an old wait changes nothing", Target = "waiting, No answer, 1 achievement points, an old wait changes nothing"},
@@ -3917,7 +3917,15 @@ steps["compare-statistics"] = function(env)
     row:OnEnter()
     row.Other._truncated = nil
     tinsert(got, table.concat(env.Guild.Tooltip, " ") == "Statistic 90101 7 42" and "cut ones in the tooltip" or "not in the tooltip")
-    modernWindow.EndCompare()
+    local gold = "28339|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t"
+    local money = gold .. " 94|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t"
+    env.Statistics.Values[90101] = money
+    row:Update()
+    tinsert(got, row.Value:GetText() == gold and "money in gold" or row.Value:GetText())
+    row:OnEnter()
+    tinsert(got, env.Guild.Tooltip[2] == money and "whole in the tooltip" or "not whole in the tooltip")
+    env.Statistics.Values[90101] = "7"
+    row:Update()    modernWindow.EndCompare()
     tinsert(got, select(4, StatisticRow(90101).Value:GetPoint()) == x and not StatisticRow(90101).Other:GetText() and "back at the end" or "not back")
     env.Statistics.Values[90101] = nil
     return table.concat(got, ", ")

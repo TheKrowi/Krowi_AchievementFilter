@@ -19,32 +19,47 @@ local function GetValue(id)
     return value or "--"
 end
 
+-- Two amounts of money next to each other are too wide, and the game cuts one in the middle of a coin: up to its first coin
+local function GetShort(value)
+    return value and (value:match("^[^|]+|T.-|t") or value)
+end
+
+function row:DrawValue()
+    self.Value:SetText(self.OthersValue and GetShort(self.OwnValue) or self.OwnValue)
+end
+
 function row:Update()
     local value = GetValue(self.Id)
-    if value ~= self.ShownValue then
-        self.ShownValue = value
-        self.Value:SetText(value)
+    if value ~= self.OwnValue then
+        self.OwnValue = value
+        self:DrawValue()
     end
 end
 
 -- The value of the player compared with (Compare.lua) at the right end, and the player's own before it
 function row:UpdateOther()
     local value = modernWindow.GetOthersStatistic(self.Id)
-    self.Other:SetText(value)
+    self.OthersValue = value
+    self.Other:SetText(GetShort(value))
+    self:DrawValue()
     self.Value:ClearAllPoints()
     self.Value:SetPoint("RIGHT", value and -20 - comparedWidth or -10, 0)
     self.Value:SetWidth(value and comparedWidth or 0) -- 0: as wide as the text
 end
 
+local function IsCut(text, value)
+    return text:IsTruncated() or value ~= GetShort(value)
+end
+
 -- What is cut in whole, in the addon's own tooltip
 function row:OnEnter()
-    local isValueCut = self.Value:IsTruncated() or self.Other:IsTruncated()
+    local isValueCut = self.OthersValue and (IsCut(self.Value, self.OwnValue) or IsCut(self.Other, self.OthersValue))
     if self.Label:IsTruncated() or isValueCut then
         Krowi_Tooltip:SetOwner(self, "ANCHOR_RIGHT")
         Krowi_Tooltip:SetText(self.Label:GetText(), 1, 1, 1, 1, true)
         if isValueCut then
-            Krowi_Tooltip:AddLine(self.Value:GetText())
-            Krowi_Tooltip:AddLine(self.Other:GetText(), self.Other:GetTextColor())
+            Krowi_Tooltip:AddLine(self.OwnValue)
+            Krowi_Tooltip:AddLine(self.OthersValue, self.Other:GetTextColor())
         end
         Krowi_Tooltip:Show()
     end
