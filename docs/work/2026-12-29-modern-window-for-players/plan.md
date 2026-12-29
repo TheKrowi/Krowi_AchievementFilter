@@ -54,6 +54,8 @@ The reader of the objectives is the feature's own. Today's mixin draws while it 
 - In the game: `Run-GameTests.ps1 -Matrix -Steps ModernWindow-alone -Suites modern` with today's suites after it, and pictures of an achievement of each kind.
 
 ## Follow-ups
+- **The round in the game, for steps 1 to 5 and Compare at once.** `Get-AffectedSuites.ps1` on step 5's branch names every suite it can select and every matrix step, on Retail and on Mists (`-Client Classic`): `Run-GameTests.ps1 -Matrix` with all of them. Decided for what it leaves to the session: `Api/API.lua` by `opens-ways` and by the kit's hand (below); no other suites, since the rest is the shared load, which each of them runs. Then the memory after login with the switch off and on.
+- `bench-playtime.lua`: its paths `tooltip-earned-by` and `achievement-earned` stop on a missing `Name` in `BlizzardDefault.lua`, on step 4's code too. Speed of today's Summary, 20 refreshes on a real saved file: 120 and 123 ms before step 5, 130 and 137 ms after, so at most 0.9 ms more each, within the limit; the list is the same.
 - In the game, step 5: every `start-*` scenario that runs there; the first opening of a session on the start page with Blizzard's part never loaded, and how long it takes; the page on the tab with the most bars, with the most latest achievements the setting allows; today's Summary on Retail and Mists, whose numbers moved to a file of their own.
 - Step 5 waits for look choice J as well as for its round in the game.
 - In the game, step 5, in a fight: the first opening of a session on the start page, which counts the tab and reads the latest achievements in one go. A "script ran too long" there is what docs/work/2026-10-25-toast-script-too-long was about.

@@ -299,6 +299,8 @@ modern.Scenarios = {
     {Name = "start-earn", Headless = true, Recorded = "first of the latest, counted", Target = "first of the latest, counted"},
     -- the other window read the latest before the earn, and this one is made after it
     {Name = "start-earn-between", Both = true, Headless = true, Recorded = "the modern one has it, today's has it", Target = "the modern one has it, today's has it"},
+    -- the whole list of what the character earned is walked and sorted for it
+    {Name = "start-reads-once", Both = true, Headless = true, Recorded = "once for both windows, not again", Target = "once for both windows, not again"},
     -- one another character earned can be tracked with Earned By on Character
     {Name = "start-tracking", Headless = true, Recorded = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed", Target = "dimmed under the mouse, tracked, no longer tracked, tracked while closed, deaf when closed"},
     {Name = "start-nothing-earned", Headless = true, Recorded = "says so, bars", Target = "says so, bars"}
@@ -5122,6 +5124,30 @@ steps["start-earn-between"] = function(env)
         Try(OpenModern, CloseModern, OpenToday, CloseToday, today.SummaryFrame, today.SummaryFrame.AchievementsFrame, "today's")
         env.OpenToday()
         return table.concat(got, ", ")
+    end)
+end
+
+steps["start-reads-once"] = function(env)
+    local achievement = FindUnearned(OpenAchievements())
+    local page, summary = OpenStartPage()
+    env.OpenToday()
+    addon.Windows.Today:SelectCategory(summary)
+    local achievements, reads = addon.SavedVariables.Achievements, 0
+    local refresh = achievements.RefreshLastCompleted
+    -- 3: as many as there are, so that the number is no reason to read them again
+    return WithSettings({["summary.numAchievements"] = 3}, function()
+        env.World.RunTimers()
+        achievements.RefreshLastCompleted = function(...) reads = reads + 1 refresh(...) end
+        local ok, problem = pcall(env.Earn, achievement)
+        local first = reads
+        page:OnChanged()
+        addon.Windows.Today.SummaryFrame:OnChanged()
+        achievements.RefreshLastCompleted = refresh
+        env.UndoEarn(achievement)
+        if not ok then
+            error(problem, 0)
+        end
+        return ("%s, %s"):format(first == 1 and "once for both windows" or first .. " times", reads == first and "not again" or "again")
     end)
 end
 
