@@ -64,6 +64,15 @@ Measured on Retail with `C_AddOnProfiler` on 2026-12-07. On a reload's loading s
 - **The retired keys leave players' files**: done in stage 3 of docs/work/2026-12-07-saved-data-owners, whose migration 4 deletes `Characters`, `BrowsingHistory`, the four reminder lists and the Pop Out's two logs (`Settings/Conversion.lua`, `DroppedKeys`).
 - **`TabKeys` keeps the tab names in the language they were first registered in** (`Api/TabDataApi.lua`, `GetIndexOrInsertTab`: only a new tab is added), so the tab priority dropdown may show old names after the game's language changes. Seen while mapping the keys, not checked in game.
 
+## From the shared saved-data files in Krowi_Util (2026-12-31)
+
+Krowi_Util holds a shared version of the settings store, the owners and the migration runner (its docs/work/2026-12-31-saved-data, merged, not released). Its review found four weak spots that KAF's own copy has too. Each was shown with a small script on KAF's files on 2026-12-31, and none reaches a player with today's code, so nothing was changed. **Taking over the shared files fixes all four**; until then, look here before a change that touches the condition named.
+
+- **A table an owner makes without `Create` and `Converts` gets no `Version`** (`SavedVariables/Owner.lua`, `Table` and `Set`): only `KrowiAF_DebugTable` and `KrowiAF_MapVerifier`, both still at format 1. `KrowiAF_SavedData` and `KrowiAF_Achievements` are stamped on a first install. *Before raising the format of either of the two:* give its spec `Unversioned = 1`.
+- **`Defaults` also runs on the live keys that wait for their conversion** (`Owner.lua`, `Load`): a file without a `CharacterList` gets an empty one. A list that is there is left as it is, and migration 4 gives the same result for an empty list as for none. *Before a new `Defaults` or `Converts` key:* a default there must not write the old shape.
+- **A migration step that replaces `sv.Settings` and then raises loses `Version`** (`Settings/Migrations.lua`, `RunStep`), so every migration would run again. Steps 2 to 5 change the table in place. *Before a new step:* change `sv.Settings` in place, never replace it.
+- **A profile switched, copied, deleted or reset inside `WithDefaults` changes the real saved table** (`Settings/Store.lua`). Only an option's `get` runs there, and only the four profile buttons call these (`Options/Profiles.lua`). *Before a new caller:* never from a `get`.
+
 ## From the filters suite's in-game runs (2026-12-06, docs/work/2026-12-05-filters-suite)
 
 - **Each suite in a frame of its own in `/kaftest run`**: the runner starts each suite from the previous one's end in the same script, so a long chain can be cut by "script ran too long". On 2026-12-06 that cut `special`'s teardown on `main` and `timeline`'s put-back, which left five event reminder toggles changed in Krowi's saved file (put back by hand). A `C_Timer.After(0)` between suites in `Tests/Tests.lua`, with a check that the summary and `KrowiGameInput`'s done marker still come once at the end.
